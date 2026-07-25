@@ -1,0 +1,206 @@
+"""
+face_engine.py - Moteur de reconnaissance faciale LOCAL (OpenCV DNN / faceNet)
+Milestone 2 - Option A2 (embeddings 128-d, clustering par individu)
+
+100% offline. Aucun appel externe. Les poids sont dans D:\\Gaia\\models\\
+Les visages connus/inconnus sont stockes dans D:\\Gaia\\faces\\
+
+Logique :
+  - detection   : Haar Cascade (frontalface, inclus dans opencv-contrib, 0 telechargement)
+  - embedding   : openface_nn4.small2.v1.t7 (faceNet, DNN) -> vecteur 128-d
+  - identification : similarite cosinus vs known -> match ou inconnu_N
+  - clustering   : chaque inconnu devient un nouvel individu (inconnu_1, 2, ...)
+
+On ne casse rien d'autre (supervisor.py continue de tourner cote MJPEG).
+"""
+import os
+import json
+import time
+import numpy as np
+import cv2
+
+# --- chemins (disque D: pour tout le fonctionnement) ---
+BASE_MODELS = r"D:\Gaia\models"
+BASE_FACES = r"D:\Gaia\faces"
+KNOWN_DIR = os.path.join(BASE_FACES, "known")
+UNKNOWN_DIR = os.path.join(BASE_FACES, "unknown")
+REGISTRY = os.path.join(BASE_FACES, "registry.json")
+
+# poids
+EMB_T7 = os.path.join(BASE_MODELS, "openface_nn4.small2.v1.t7")
+HAAR = os.path.join(cv2.data.haarcascades, "haarcascade_frontalface_default.xml")
+
+# seuils (robustes : on est tolerant, pas de faux positifs hatives)
+COS_MATCH = 0.55   # > 0.55 = meme personne (faceNet cosinus: 1=identique)
+MIN_FACE = 80      # taille minimale du visage en pixels (filtre le bruit)
+
+
+class FaceEngine:
+    def __init__(self):
+        self.det_cascade = cv2.CascadeClassifier(HAAR)
+        self.emb_net = cv2.dnn.readNetFromTorch(EMB_T7)
+        # force CPU (on n'a pas besoin de GPU pour ca, robuste)
+        self.emb_net.setPreferableBackend(cv2.dnn.DNN_BACKEND_DEFAULT)
+        self.known = {}          # nom -> embedding (np.array 128)
+        self._next_unknown = 1
+        self._load_registry()
+
+    # ---- registre persistant ----
+    def _load_registry(self):
+        if os.path.exists(REGISTRY):
+            try:
+                with open(REGISTRY, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                for name, info in data.get("individuals", {}).items():
+                    emb = info.get("embedding")
+                    if emb:
+                        self.known[name] = np.array(emb, dtype=np.float32)
+                self._next_unknown = data.get("next_unknown", len(self.known) + 1)
+            except Exception:
+                pass
+        # scan du dossier known/ pour les references image (si pas dans registry)
+        self._scan_known_dir()
+
+    def _save_registry(self):
+        data = {
+            "next_unknown": self._next_unknown,
+            "individuals": {
+                name: {"embedding": emb.tolist(), "source": "face_engine"}
+                for name, emb in self.known.items()
+            },
+        }
+        os.makedirs(BASE_FACES, exist_ok=True)
+        with open(REGISTRY, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+
+    def _scan_known_dir(self):
+        """Ajoute les visages de known/<nom>/ref*.jpg comme references."""
+        if not os.path.isdir(KNOWN_DIR):
+            return
+        for nom in os.listdir(KNOWN_DIR):
+            d = os.path.join(KNOWN_DIR, nom)
+            if not os.path.isdir(d):
+                continue
+            if nom in self.known:
+                continue
+            embs = []
+            for fn in os.listdir(d):
+                if fn.lower().endswith((".jpg", ".jpeg", ".png")):
+                    img = cv2.imread(os.path.join(d, fn))
+                    if img is not None:
+                        e = self._embedding(img)
+                        if e is not None:
+                            embs.append(e)
+            if embs:
+                self.known[nom] = np.mean(embs, axis=0)
+
+    # ---- detection + embedding ----
+    def _embedding(self, face_img):
+        """Extrait l'embedding 128-d d'un crop visage (BGR)."""
+        try:
+            blob = cv2.dnn.blobFromImage(face_img, 1.0 / 255, (96, 96),
+                                          (0, 0, 0), swapRB=True, crop=False)
+            self.emb_net.setInput(blob)
+            vec = self.emb_net.forward()
+            return vec.flatten().astype(np.float32)
+        except Exception:
+            return None
+
+    def detect_faces(self, frame):
+        """Retourne liste de dicts: {bbox:(x,y,w,h), embedding:np.array, conf:float}
+        Detection via Haar Cascade (opencv-contrib, 0 telechargement).
+        On redimensionne a 640px de large pour fiabiliser Haar (il rate les
+        tres grandes resolutions / gros plans)."""
+        h, w = frame.shape[:2]
+        scale = 640.0 / w if w > 640 else 1.0
+        small = cv2.resize(frame, (int(w * scale), int(h * scale))) if scale != 1.0 else frame
+        gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
+        rects = self.det_cascade.detectMultiScale(
+            gray, scaleFactor=1.05, minNeighbors=3, minSize=(60, 60))
+        out = []
+        for (x, y, bw, bh) in rects:
+            # remet a l'echelle originale
+            X, Y, BW, BH = int(x / scale), int(y / scale), int(bw / scale), int(bh / scale)
+            x2, y2 = X + BW, Y + BH
+            crop = frame[Y:y2, X:x2]
+            if crop.size == 0:
+                continue
+            emb = self._embedding(crop)
+            if emb is None:
+                continue
+            out.append({"bbox": (X, Y, BW, BH), "embedding": emb, "conf": 1.0})
+        return out
+
+    # ---- detection robuste (multi-frames) ----
+    def detect_faces_robust(self, frame_provider, n=6, min_presence=2):
+        """Lit n frames via frame_provider() (callable -> BGR ou None),
+        accumule les visages et ne garde que ceux presents sur >= min_presence
+        frames (elimine les faux positifs d'une frame isolee et les frames ratees).
+        Retourne liste de {bbox, embedding, conf} (1 par visage stable)."""
+        from collections import defaultdict
+        hist = defaultdict(list)  # key=(x//30,y//30) -> list de (bbox,emb,conf)
+        for _ in range(n):
+            frame = frame_provider()
+            if frame is None:
+                continue
+            faces = self.detect_faces(frame)
+            for f in faces:
+                (x, y, w, h) = f["bbox"]
+                key = (x // 30, y // 30)
+                hist[key].append(f)
+        result = []
+        for key, occ in hist.items():
+            if len(occ) >= min_presence:
+                # meilleur embedding = celui de la frame la plus confiante
+                best = max(occ, key=lambda f: f["conf"])
+                result.append(best)
+        return result
+
+    # ---- identification / clustering ----
+    def identify(self, embedding):
+        """Retourne (nom, score). nom='inconnu_N' si nouveau."""
+        best_name, best_score = "inconnu", -1.0
+        for name, emb in self.known.items():
+            score = float(np.dot(embedding, emb) / (np.linalg.norm(embedding) * np.linalg.norm(emb) + 1e-8))
+            if score > best_score:
+                best_score, best_name = score, name
+        if best_score >= COS_MATCH:
+            return best_name, best_score
+        # nouvel individu
+        new_id = f"inconnu_{self._next_unknown}"
+        self._next_unknown += 1
+        self.known[new_id] = embedding
+        self._save_registry()
+        return new_id, best_score
+
+    def register(self, name, embedding):
+        """Enregistre un nom pour un embedding (utilise par le dialogue d'identification)."""
+        self.known[name] = embedding
+        self._save_registry()
+
+    # ---- sauvegarde capture ----
+    def save_unknown(self, frame, unknown_id):
+        """Sauvegarde une capture d'un visage inconnu dans D:\\Gaia\\faces\\unknown\\"""
+        d = os.path.join(UNKNOWN_DIR, unknown_id)
+        os.makedirs(d, exist_ok=True)
+        ts = time.strftime("%Y%m%d_%H%M%S")
+        path = os.path.join(d, f"{ts}.jpg")
+        cv2.imwrite(path, frame)
+        return path
+
+
+# instance globale (chargee une fois)
+_ENGINE = None
+
+
+def get_engine():
+    global _ENGINE
+    if _ENGINE is None:
+        _ENGINE = FaceEngine()
+    return _ENGINE
+
+
+if __name__ == "__main__":
+    eng = FaceEngine()
+    print(f"[face_engine] charge: {len(eng.known)} individu(s) connu(s)")
+    print(f"[face_engine] prochain inconnu = inconnu_{eng._next_unknown}")

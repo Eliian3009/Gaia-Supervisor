@@ -1,0 +1,48 @@
+# Gaia-Supervisor - .gitignore
+# Ne jamais versionner de donnees, environnements ou secrets.
+
+# Environnement Python (venv isole sur D:)
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Donnees de fonctionnement (visages, archives) - sur D:\Gaia, hors repo
+faces/
+archive/
+# si un dossier local data existe
+data/
+
+# Fichiers de configuration / secrets
+.env
+*.env
+secrets.*
+credentials.*
+
+# Temp / verifies
+hermes-verify-*
+*.verify.*
+__pycache__/
+
+# OS / edition
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Build / dist
+build/
+dist/
+*.egg-info/
+
+# Modeles binaires lourds (poids DNN) - a garder hors git (D:\Gaia\models)
+models/
+*.caffemodel
+*.t7
+*.onnx
+*.prototxt
+
+# FFmpeg binaire (109 Mo) - garde hors git, reinstalle via le projet
+ffmpeg/
+
+# Logs
+*.log
