@@ -44,5 +44,12 @@ models/
 # FFmpeg binaire (109 Mo) - garde hors git, reinstalle via le projet
 ffmpeg/
 
+# MediaMTX binaire (46 Mo) - hors git, reinstalle via le projet
+mediamtx/
+
+# Rapports de test generes (batterie tests/)
+tests/last_report.json
+tests/last_unit.json
+
 # Logs
 *.log

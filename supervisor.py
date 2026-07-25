@@ -40,6 +40,15 @@ except Exception as _fe:
     FACE_ENGINE_OK = False
     print(f"[WARN] face_engine indisponible: {_fe}")
 
+# --- voix (M3 : STT/TTS local) ---
+try:
+    import voice_engine as ve
+    VOICE_OK = True
+except Exception as _ve:
+    ve = None
+    VOICE_OK = False
+    print(f"[WARN] voice_engine indisponible: {_ve}")
+
 OLLAMA_CHAT = "http://localhost:11434/v1/chat/completions"
 VISION_MODEL = "gemma4:12b"
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -58,6 +67,9 @@ STATE = {
     "last_faces": [],      # [{name, bbox:(x,y,w,h), score}] derniere reco
     "motion": False,       # mouvement detecte sur la frame courante
     "recog_thread": None,  # thread de reconnaissance arriere-plan
+    "listening": False,     # M3: ecoute vocale active
+    "voice_thread": None,   # M3: thread d'ecoute micro
+    "last_transcript": "",  # M3: dernier texte transcrit
 }
 
 
@@ -134,6 +146,7 @@ footer{border-top:1px solid var(--line);padding:10px 20px;color:var(--dim);font-
       <button class="ghost" onclick="snapshot()">📸 SNAPSHOT</button>
       <button class="ghost" onclick="autoQuality()">🎚 QUALITÉ AUTO</button>
       <button class="ghost" onclick="recognize()">👤 RECONNAÎTRE</button>
+      <button class="ghost" id="btnMic" onclick="toggleVoice()">🎤 PARLER</button>
     </div>
     <div class="videowrap" id="videowrap">
       <img id="feed" alt="flux caméra">
@@ -145,6 +158,10 @@ footer{border-top:1px solid var(--line);padding:10px 20px;color:var(--dim);font-
       <button onclick="describe()">👁 DIS-MOI CE QUE TU VOIS (@vision)</button>
     </div>
     <pre id="desc">...</pre>
+    <div style="margin-top:10px">
+      <h4 style="color:var(--amber2);margin:8px 0 4px">🎤 Gaia écoute (M3)</h4>
+      <pre id="transcript">... (clique PARLER puis parle)</pre>
+    </div>
   </div>
   <div class="card">
     <h3>🧰 Gestionnaire de périphériques</h3>
@@ -260,6 +277,26 @@ async function pollFaces(){
   }catch(e){}
 }
 setInterval(pollFaces,1500);
+async function toggleVoice(){
+  const btn=document.getElementById('btnMic');
+  const r=await (await fetch('/api/voice/transcript')).json();
+  if(r.listening){
+    await fetch('/api/voice/stop',{method:'POST'});
+    btn.classList.remove('on'); btn.textContent='🎤 PARLER';
+  } else {
+    await fetch('/api/voice/start',{method:'POST'});
+    btn.classList.add('on'); btn.textContent='🎤 ÉCOUTE...';
+    document.getElementById('transcript').textContent='... (parle, Gaia t\'écoute)';
+  }
+}
+async function pollTranscript(){
+  try{
+    const r=await (await fetch('/api/voice/transcript')).json();
+    const t=r.transcript||'...';
+    document.getElementById('transcript').textContent='Toi: '+t;
+  }catch(e){}
+}
+setInterval(pollTranscript,2000);
 refresh();
 setInterval(refresh,8000);
 </script></body></html>"""
@@ -379,6 +416,86 @@ def start_recognition_thread():
         t = threading.Thread(target=recognition_loop, daemon=True)
         t.start()
         STATE["recog_thread"] = t
+
+
+# ---------------------------------------------------------------------------
+# M3 - ECOUTE VOCALE (STT local, pipeline micro -> Ollama -> TTS)
+# ---------------------------------------------------------------------------
+def voice_listen_loop():
+    """Thread : capture le micro, transcrit (faster-whisper), envoie a Ollama,
+    lit la reponse (Piper TTS). Boucle tant que STATE['listening']=True."""
+    import sounddevice as sd
+    import soundfile as sf
+    import tempfile
+    import requests
+    sr = 16000
+    block = 1.0  # secondes par bloc
+    with sd.InputStream(samplerate=sr, channels=1, dtype="int16") as stream:
+        while True:
+            with STATE["lock"]:
+                if not STATE["listening"]:
+                    break
+            data = stream.read(int(sr * block))[0]
+            # on accumule ~3s puis on transcrit (simple VAD : seuil d'energie)
+            rms = float((data.astype(float) ** 2).mean()) ** 0.5
+            if rms < 200:  # silence
+                continue
+            # capture d'un segment de ~3s
+            frames = [data]
+            for _ in range(2):
+                d = stream.read(int(sr * block))[0]
+                frames.append(d)
+            audio = np.concatenate(frames)
+            tmp = tempfile.mktemp(suffix=".wav")
+            sf.write(tmp, audio, sr)
+            try:
+                text = ve.transcribe(tmp)
+            except Exception:
+                text = ""
+            if not text.strip():
+                continue
+            with STATE["lock"]:
+                STATE["last_transcript"] = text
+            # envoie a Ollama (meme modele vision ou un LLM leger)
+            body = {
+                "model": "qwen2.5:14b",
+                "messages": [
+                    {"role": "system", "content": "Tu es Gaia, un compagnon local francophone. Reponds de facon concise et naturelle en francais."},
+                    {"role": "user", "content": text},
+                ],
+                "max_tokens": 200,
+            }
+            try:
+                r = requests.post(OLLAMA_CHAT, json=body, timeout=120)
+                reply = r.json()["choices"][0]["message"].get("content", "")
+            except Exception as e:
+                reply = f"(erreur LLM: {e})"
+            # ajuste la voix si retour type "parle plus lent"
+            fb = ve.apply_feedback(text)
+            if fb:
+                reply = fb
+            ve.speak(reply)
+            try:
+                os.remove(tmp)
+            except Exception:
+                pass
+
+
+def start_voice_thread():
+    if STATE["voice_thread"] is None or not STATE["voice_thread"].is_alive():
+        with STATE["lock"]:
+            STATE["listening"] = True
+        t = threading.Thread(target=voice_listen_loop, daemon=True)
+        t.start()
+        STATE["voice_thread"] = t
+
+
+def stop_voice_thread():
+    with STATE["lock"]:
+        STATE["listening"] = False
+
+
+
 
 
 # ---------------------------------------------------------------------------
@@ -535,6 +652,40 @@ def api_recognize():
         return JSONResponse({"faces": result})
     except Exception as e:
         return JSONResponse({"error": str(e)})
+
+
+# ---------------------------------------------------------------------------
+# M3 - ROUTES VOIX
+# ---------------------------------------------------------------------------
+@app.post("/api/voice/start")
+def api_voice_start():
+    if not VOICE_OK or ve is None:
+        return JSONResponse({"error": "voice_engine indisponible"})
+    start_voice_thread()
+    return JSONResponse({"listening": True})
+
+
+@app.post("/api/voice/stop")
+def api_voice_stop():
+    stop_voice_thread()
+    return JSONResponse({"listening": False})
+
+
+@app.get("/api/voice/transcript")
+def api_voice_transcript():
+    with STATE["lock"]:
+        return JSONResponse({"transcript": STATE["last_transcript"], "listening": STATE["listening"]})
+
+
+@app.post("/api/speak")
+def api_speak(payload: dict):
+    if not VOICE_OK or ve is None:
+        return JSONResponse({"error": "voice_engine indisponible"})
+    text = payload.get("text", "")
+    if not text:
+        return JSONResponse({"error": "texte vide"})
+    path = ve.speak(text)
+    return JSONResponse({"spoken": path is not None})
 
 
 def _pid_on_port(port):
