@@ -115,20 +115,29 @@ def transcribe(audio_path, language="fr"):
 # TTS (Piper)
 # ---------------------------------------------------------------------------
 def speak(text):
-    """Lit le texte a voix haute via Piper (offline, module Python)."""
+    """Lit le texte a voix haute via Piper (offline, module Python).
+
+    Retourne le chemin du wav genere, ou None si echec / modele absent.
+    """
     if not os.path.exists(PIPER_MODEL):
         return None
     try:
         import sounddevice as sd
         import soundfile as sf
-        from piper import PiperVoice
-        voice = PiperVoice.from_file(PIPER_MODEL, PIPER_CFG)
-        wav = os.path.join(BASE_VOIX, "out.wav")
+        import numpy as np
+        from piper import PiperVoice, SynthesisConfig
+        voice = PiperVoice.load(PIPER_MODEL, PIPER_CFG, use_cuda=False)
         speed = max(0.5, min(2.0, PREFS_DATA.get("tts_speed", 1.0)))
-        voice.synthesize(text, wav, length_scale=1.0 / speed)
-        data, sr = sf.read(wav)
+        wav = os.path.join(BASE_VOIX, "out.wav")
+        chunks = []
+        for chunk in voice.synthesize(text, SynthesisConfig(length_scale=1.0 / speed)):
+            chunks.append(chunk.audio_float_array)
+        audio = np.concatenate(chunks) if chunks else np.zeros(1, dtype=np.float32)
+        sr = chunk.sample_rate if chunks else 22050
+        sf.write(wav, audio, sr)
+        data, sr2 = sf.read(wav)
         vol = PREFS_DATA.get("tts_volume", 1.0)
-        sd.play(data * vol, sr)
+        sd.play(data * vol, sr2)
         sd.wait()
         return wav
     except Exception:
