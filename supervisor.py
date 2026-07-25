@@ -29,6 +29,17 @@ from fastapi.staticfiles import StaticFiles
 
 import devices
 
+# --- reconnaissance faciale (Phase 1, option A2 : OpenCV DNN faceNet) ---
+# IMPORTANT: face_engine a besoin de opencv-contrib 4.9 (Caffe/Torch). Le serveur
+# doit tourner dans le venv D:\Gaia\.venv (pas le venv Hermes cv2 5.0).
+try:
+    import face_engine as fe
+    FACE_ENGINE_OK = True
+except Exception as _fe:
+    fe = None
+    FACE_ENGINE_OK = False
+    print(f"[WARN] face_engine indisponible: {_fe}")
+
 OLLAMA_CHAT = "http://localhost:11434/v1/chat/completions"
 VISION_MODEL = "gemma4:12b"
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -44,6 +55,9 @@ STATE = {
     "ffmpeg": None,        # subprocess FFmpeg (pipe MJPEG)
     "latest_jpg": None,    # derniere frame JPEG (bytes) pour le flux
     "quality": 60,
+    "last_faces": [],      # [{name, bbox:(x,y,w,h), score}] derniere reco
+    "motion": False,       # mouvement detecte sur la frame courante
+    "recog_thread": None,  # thread de reconnaissance arriere-plan
 }
 
 
@@ -119,11 +133,13 @@ footer{border-top:1px solid var(--line);padding:10px 20px;color:var(--dim);font-
       <button class="ghost" onclick="toggleFull()">⛶ PLEIN ÉCRAN</button>
       <button class="ghost" onclick="snapshot()">📸 SNAPSHOT</button>
       <button class="ghost" onclick="autoQuality()">🎚 QUALITÉ AUTO</button>
+      <button class="ghost" onclick="recognize()">👤 RECONNAÎTRE</button>
     </div>
     <div class="videowrap" id="videowrap">
       <img id="feed" alt="flux caméra">
       <div class="overlay" id="ovl">EN ATTENTE</div>
       <div class="fps" id="fps">-- fps</div>
+      <div class="overlay" id="reco" style="top:auto;bottom:8px;left:10px;color:var(--amber);font-weight:600">RECO: --</div>
     </div>
     <div style="margin-top:10px">
       <button onclick="describe()">👁 DIS-MOI CE QUE TU VOIS (@vision)</button>
@@ -229,6 +245,21 @@ async function describe(){
   const r=await (await fetch('/api/describe',{method:'POST'})).json();
   document.getElementById('desc').textContent=r.reply||r.error||'(vide)';
 }
+async function recognize(){
+  document.getElementById('reco').textContent='RECO: analyse...';
+  const r=await (await fetch('/api/recognize',{method:'POST'})).json();
+  if(r.error){ document.getElementById('reco').textContent='RECO: '+r.error; return; }
+  const names=r.faces.map(f=>f.name+' ('+f.score+')').join(', ')||'aucun visage';
+  document.getElementById('reco').textContent='RECO: '+names;
+}
+async function pollFaces(){
+  try{
+    const r=await (await fetch('/api/faces')).json();
+    const names=r.faces.map(f=>f.name+' ('+f.score+')').join(', ')||'--';
+    document.getElementById('reco').textContent='RECO: '+names+(r.motion?' · 🏃':'');
+  }catch(e){}
+}
+setInterval(pollFaces,1500);
 refresh();
 setInterval(refresh,8000);
 </script></body></html>"""
@@ -277,6 +308,77 @@ def camera_friendly_name(cams, index):
         if c["index"] == index:
             return c["name"]
     return cams[0]["name"] if cams else "UVC HD Camera"
+
+
+# ---------------------------------------------------------------------------
+# RECONNAISSANCE ARRIERE-PLAN (Phase 1)
+#   - tourne tant que le flux est actif
+#   - detecte le mouvement (diff de frames)
+#   - si mouvement : detecte les visages (face_engine) -> identifie -> sauvegarde
+# ---------------------------------------------------------------------------
+def recognition_loop():
+    """Thread : analyse continue de la frame MJPEG pour mouvement + visages."""
+    import cv2
+    prev = None
+    last_reco = 0.0  # throttle : ne re-reconnaît pas à chaque frame
+    while True:
+        with STATE["lock"]:
+            running = STATE["running"]
+            jpg = STATE["latest_jpg"]
+        if not running or jpg is None or fe is None:
+            time.sleep(0.3)
+            continue
+        frame = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR)
+        if frame is None:
+            time.sleep(0.1)
+            continue
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        gray = cv2.resize(gray, (320, 180))
+        motion = False
+        if prev is not None:
+            diff = cv2.absdiff(prev, gray)
+            motion = float(diff.mean()) > 5.0  # seuil de mouvement (ajustable)
+        prev = gray
+        with STATE["lock"]:
+            STATE["motion"] = motion
+        # reconnaissance seulement si mouvement ET throttle 1.5s
+        now = time.time()
+        if motion and (now - last_reco > 1.5):
+            last_reco = now
+            try:
+                eng = fe.get_engine()
+                faces = eng.detect_faces_robust(
+                    lambda: _frame_for_reco(), n=5, min_presence=2)
+                result = []
+                for f in faces:
+                    name, score = eng.identify(f["embedding"])
+                    result.append({"name": name, "bbox": f["bbox"], "score": round(score, 2)})
+                    # sauvegarde les inconnus pour archivage
+                    if name.startswith("inconnu"):
+                        eng.save_unknown(frame, name)
+                with STATE["lock"]:
+                    STATE["last_faces"] = result
+            except Exception:
+                pass
+        time.sleep(0.3)
+
+
+def _frame_for_reco():
+    """Renvoie la frame courante pour le provider de detect_faces_robust."""
+    with STATE["lock"]:
+        jpg = STATE["latest_jpg"]
+    if jpg is None:
+        return None
+    import cv2
+    return cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR)
+
+
+def start_recognition_thread():
+    """Demarre le thread de reconnaissance si pas deja actif."""
+    if STATE["recog_thread"] is None or not STATE["recog_thread"].is_alive():
+        t = threading.Thread(target=recognition_loop, daemon=True)
+        t.start()
+        STATE["recog_thread"] = t
 
 
 # ---------------------------------------------------------------------------
@@ -341,6 +443,7 @@ def api_run(payload: dict):
             STATE["cam_index"] = cam_index
             STATE["ffmpeg"] = fproc
             STATE["running"] = True
+            start_recognition_thread()  # Phase 1: thread de reco arriere-plan
         # attendre que la 1ere frame arrive (pas de sleep aveugle)
         t0 = time.time()
         ok = False
@@ -396,6 +499,42 @@ def api_describe():
         return JSONResponse({"reply": reply})
     except Exception as e:
         return JSONResponse({"error": f"Ollama ({VISION_MODEL}) : {e}"})
+
+
+@app.get("/api/faces")
+def api_faces():
+    """Renvoie les visages detectes/reconnus (Phase 1)."""
+    with STATE["lock"]:
+        faces = STATE["last_faces"]
+        motion = STATE["motion"]
+        ok = FACE_ENGINE_OK
+    return JSONResponse({"faces": faces, "motion": motion, "face_engine_ok": ok})
+
+
+@app.post("/api/recognize")
+def api_recognize():
+    """Force une reconnaissance immediate (Phase 1)."""
+    if not FACE_ENGINE_OK or fe is None:
+        return JSONResponse({"error": "face_engine indisponible"})
+    with STATE["lock"]:
+        jpg = STATE["latest_jpg"]
+        running = STATE["running"]
+    if not running or jpg is None:
+        return JSONResponse({"error": "camera inactive"})
+    try:
+        eng = fe.get_engine()
+        faces = eng.detect_faces_robust(lambda: _frame_for_reco(), n=5, min_presence=2)
+        result = []
+        for f in faces:
+            name, score = eng.identify(f["embedding"])
+            result.append({"name": name, "bbox": f["bbox"], "score": round(score, 2)})
+            if name.startswith("inconnu"):
+                eng.save_unknown(cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR), name)
+        with STATE["lock"]:
+            STATE["last_faces"] = result
+        return JSONResponse({"faces": result})
+    except Exception as e:
+        return JSONResponse({"error": str(e)})
 
 
 def _pid_on_port(port):
