@@ -51,6 +51,9 @@ mediamtx/
 tests/last_report.json
 tests/last_unit.json
 
+# Etat runtime du launcher (fenetre UI courante) - hors repo
+ui_window.json
+
 # Logs
 *.log
 

@@ -54,11 +54,13 @@ input[type=color]{padding:2px;width:38px;height:30px}
 .view h2{margin:0 0 4px;font-size:1.15rem;font-weight:600}
 .view .sub{color:var(--dim);font-size:.78rem;margin-bottom:16px}
 .grid{display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.grid-sup{display:grid;gap:var(--gap);grid-template-columns:minmax(0,2.2fr) minmax(280px,1fr);align-items:start}
+@media (max-width:900px){.grid-sup{grid-template-columns:1fr}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:var(--pad)}
 .card h3{margin:0 0 12px;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;
   color:var(--accent);border-bottom:1px solid var(--line);padding-bottom:9px;display:flex;align-items:center;gap:8px}
 .videowrap{position:relative;border:1px solid var(--line);border-radius:10px;background:#000;overflow:hidden;margin-top:10px}
-#feed{width:100%;display:block;min-height:300px;background:#000}
+#feed{width:100%;display:block;min-height:300px;background:#000;font-size:0;color:transparent}
 .overlay{position:absolute;top:8px;left:10px;font-size:.72rem;color:var(--accent);text-shadow:0 0 6px #000;
   pointer-events:none;background:rgba(0,0,0,.45);padding:3px 9px;border-radius:6px}
 .fps{position:absolute;top:8px;right:10px;font-size:.72rem;color:var(--accent);text-shadow:0 0 6px #000;
@@ -106,7 +108,7 @@ pre{white-space:pre-wrap;max-height:230px;overflow:auto;background:var(--panel2)
     <section class="view active" id="view-supervision">
       <h2>Supervision caméra</h2>
       <div class="sub">Flux vidéo live, vision et reconnaissance faciale — 100% local.</div>
-      <div class="grid">
+      <div class="grid grid-sup">
         <div class="card" id="panel-video">
           <h3>◉ Flux caméra (MJPEG live)</h3>
           <div class="statbar">
@@ -200,6 +202,16 @@ pre{white-space:pre-wrap;max-height:230px;overflow:auto;background:var(--panel2)
           <div class="muted">Essaye <code>../../windows/system32/cmd.exe</code> → doit être bloqué.</div>
         </div>
 
+        <div class="card labo-card" id="panel-faces">
+          <h3>🧑 Visages / Consolidation (M2+)</h3>
+          <div class="muted">Capture un visage via la webcam, le compare à la base. Si déjà stocké mais non identifié (score proche du seuil), la capture est archivée avec le candidat probable.</div>
+          <div class="row" style="margin-top:8px">
+            <button class="primary" onclick="faceConsolidate()">📸 Capturer &amp; comparer</button>
+            <button onclick="faceArchive()">🗂 Voir les archives</button>
+          </div>
+          <pre id="faceOut">...</pre>
+        </div>
+
         <div class="card labo-card" id="panel-domotic">
           <h3>🏠 Domotique (M5) <span class="tag">expérimental</span></h3>
           <div class="todo">À venir : orchestration Home Assistant / n8n. L'architecture est prête (agent local, endpoints /api/*), il suffira de brancher un adaptateur. Cette carte sert de banc d'essai.</div>
@@ -236,6 +248,28 @@ pre{white-space:pre-wrap;max-height:230px;overflow:auto;background:var(--panel2)
             <button onclick="usbWatch()">👁 Surveiller (ajout/retrait)</button>
           </div>
           <pre id="usbOut">...</pre>
+        </div>
+
+        <div class="card labo-card" id="panel-chat">
+          <h3>💬 Historique conversationnel (M14)</h3>
+          <div class="muted">Mémorise les échanges par identité (visage). Gaia garde le fil avec chaque personne.</div>
+          <div class="row" style="margin-top:8px">
+            <input id="chatWho" value="Eliian" style="width:120px" placeholder="identité">
+            <button class="primary" onclick="chatLoad()">📂 Charger</button>
+            <button onclick="chatAdd()">➕ Ajouter un tour</button>
+          </div>
+          <pre id="chatOut">...</pre>
+        </div>
+
+        <div class="card labo-card" id="panel-imgrag">
+          <h3>🖼 RAG images (M19)</h3>
+          <div class="muted">Indexe tes photos (D:\Gaia\photos) via vision gemma4 local, puis interroge-les. Ollama + gemma4 requis.</div>
+          <div class="row" style="margin-top:8px">
+            <button class="primary" onclick="imgRagIndex()">⚙ Indexer les photos</button>
+            <input id="imgRagQ" placeholder="ta question sur tes photos..." style="flex:1" onkeydown="if(event.key==='Enter')imgRagQuery()">
+            <button onclick="imgRagQuery()">🔎 Rechercher</button>
+          </div>
+          <pre id="imgRagOut">...</pre>
         </div>
 
       </div>
@@ -445,10 +479,27 @@ async function archVerify(){ try{
   $("archOut").textContent='Snapshot '+name+': '+(v.ok?'✓ intègre ('+v.checked+' fichiers)':'✗ corrompu '+JSON.stringify(v));
 }catch(e){ $("archOut").textContent='erreur verification'; } }
 
+/* ---------- LABO : Visages / Consolidation (M2+) ---------- */
+async function faceConsolidate(){ try{
+  $("faceOut").textContent='capture en cours...';
+  const r=await (await fetch('/api/faces/consolidate',{method:'POST'})).json();
+  if(r.error){ $("faceOut").textContent='erreur: '+r.error; return; }
+  const res=(r.results||[]).map(x=>{
+    const e = x.etat==='match' ? '✓ identifié' : x.etat==='proche' ? '~ archivé (déjà stocké/non id)' : '? nouveau';
+    return e+' score='+x.score+(x.candidat?' candidat='+x.candidat:'')+(x.archive?' ['+x.archive+']':'');
+  }).join('\n') || '(aucun visage détecté)';
+  $("faceOut").textContent='Visages: '+r.faces+'\n'+res;
+}catch(e){ $("faceOut").textContent='erreur capture'; } }
+async function faceArchive(){ try{
+  const r=await (await fetch('/api/faces/archive')).json();
+  const a=(r.archive||[]).map(x=>x.ts+' candidat='+x.candidat_probable+' score='+x.score).join('\n')||'(aucune archive)';
+  $("faceOut").textContent=a;
+}catch(e){ $("faceOut").textContent='erreur archive'; } }
+
 /* ---------- PERSONNALISATION ---------- */
-const PANELS=["video","devices","memory","agenda","presence","security","domotic","rag","archive","usb"];
+const PANELS=["video","devices","memory","agenda","presence","security","domotic","rag","archive","usb","faces"];
 let uiCfg={theme:'dark',accent:'#ff8c1e',density:'comfortable',font_scale:1.0,
-  panels:{video:true,devices:true,memory:true,agenda:true,presence:true,security:true,domotic:true,rag:true,archive:true,usb:true}};
+  panels:{video:true,devices:true,memory:true,agenda:true,presence:true,security:true,domotic:true,rag:true,archive:true,usb:true,faces:true}};
 function applyUi(){
   document.documentElement.setAttribute('data-theme',uiCfg.theme);
   document.documentElement.setAttribute('data-density',uiCfg.density);
@@ -499,14 +550,44 @@ function esc(s){ return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>'
 let toastT; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add('show');
   clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200); }
 
+/* ---------- M14 historique conversationnel ---------- */
+async function chatLoad(){ try{
+  const who=encodeURIComponent($("chatWho").value||"invite");
+  const r=await fetch("/api/chat/history?who="+who+"&limit=50"); const d=await r.json();
+  const h=d.history||[];
+  $("chatOut").textContent = h.length? h.map(e=>`[${e.role}] ${e.text}`).join("\n") : "(aucun échange)";
+}catch(e){ $("chatOut").textContent="erreur chargement"; } }
+async function chatAdd(){ try{
+  const who=$("chatWho").value||"invite";
+  const text=prompt("Message à mémoriser :"); if(!text) return;
+  const role=confirm("OK = message de la personne (user)\nAnnuler = réponse de Gaia")?"user":"gaia";
+  await fetch("/api/chat/append",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({who,role,text})});
+  chatLoad();
+}catch(e){ $("chatOut").textContent="erreur ajout"; } }
+
+/* ---------- M19 RAG images ---------- */
+async function imgRagIndex(){ try{
+  $("imgRagOut").textContent="indexation en cours (vision locale)...";
+  const r=await fetch("/api/image-rag/index",{method:"POST"}); const d=await r.json();
+  $("imgRagOut").textContent = d.error? ("erreur: "+d.error) : ("indexé: "+(d.photos||0)+" photo(s)");
+}catch(e){ $("imgRagOut").textContent="erreur indexation"; } }
+async function imgRagQuery(){ try{
+  const q=encodeURIComponent($("imgRagQ").value||"");
+  const r=await fetch("/api/image-rag/query?q="+q+"&top_k=5"); const d=await r.json();
+  const res=d.results||[];
+  $("imgRagOut").textContent = res.length? res.map(x=>`• ${x.file||x.path||''} — ${x.desc||x.description||''}`).join("\n") : "(aucun résultat)";
+}catch(e){ $("imgRagOut").textContent="erreur recherche"; } }
+
 /* ---------- init ---------- */
 refresh(); syncState(); setInterval(refresh,8000);
 memList(); agList(); loadUi();
-$("nav").querySelectorAll('button').forEach(b=>{ if(b.dataset.view==='labo') b.onclick=((ob)=>()=>{
-  document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));
-  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-  ob.classList.add('active'); $('view-labo').classList.add('active'); presLoad();
-}) (b)); });
+$("nav").querySelectorAll('button').forEach(b=>{
+  if(b.dataset.view==='labo') b.onclick=()=>{
+    document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    b.classList.add('active'); $('view-labo').classList.add('active'); presLoad();
+  };
+});
 </script>
 </body>
 </html>
