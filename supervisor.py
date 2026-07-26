@@ -50,6 +50,11 @@ except Exception as _ve:
     print(f"[WARN] voice_engine indisponible: {_ve}")
 
 OLLAMA_CHAT = "http://localhost:11434/v1/chat/completions"
+# --- M3 : modeles LLM de reponse vocale (par ordre de preference, tous installes) ---
+VOICE_LLM_MODELS = ["qwen2.5:14b-instruct-q4_K_M", "nemotron-nano:9b", "qwen2.5:3b"]
+VOICE_SYSTEM = ("Tu es Gaia, un compagnon local francophone et serviable. "
+                "Reponds de facon concise et naturelle en francais.")
+VOICE_MAX_TOKENS = 200
 VISION_MODEL = "gemma4:12b"
 BASE = os.path.dirname(os.path.abspath(__file__))
 FFMPEG = os.path.join(BASE, "ffmpeg", "ffmpeg-8.1.2-essentials_build", "bin", "ffmpeg.exe")
@@ -70,6 +75,7 @@ STATE = {
     "listening": False,     # M3: ecoute vocale active
     "voice_thread": None,   # M3: thread d'ecoute micro
     "last_transcript": "",  # M3: dernier texte transcrit
+    "last_reply": "",       # M3: derniere reponse de Gaia (affichee dans l'UI)
 }
 
 
@@ -293,9 +299,13 @@ async function pollTranscript(){
   try{
     const r=await (await fetch('/api/voice/transcript')).json();
     const t=r.transcript||'...';
-    document.getElementById('transcript').textContent='Toi: '+t;
+    const g=r.reply||'';
+    let html='<b style="color:var(--amber2)">Toi:</b> '+escapeHtml(t);
+    if(g) html+='\n<b style="color:var(--amber)">Gaia:</b> '+escapeHtml(g);
+    document.getElementById('transcript').textContent=html;
   }catch(e){}
 }
+function escapeHtml(s){ return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 setInterval(pollTranscript,2000);
 refresh();
 setInterval(refresh,8000);
@@ -421,6 +431,55 @@ def start_recognition_thread():
 # ---------------------------------------------------------------------------
 # M3 - ECOUTE VOCALE (STT local, pipeline micro -> Ollama -> TTS)
 # ---------------------------------------------------------------------------
+def sanitize_voice(text, max_len=2000):
+    """Trust=0 : borne la longueur et nettoie la transcription avant envoi Ollama.
+    Note : le texte part en role:'user' (jamais 'system'), sans eval/exec/shell ->
+    pas d'elevation d'instruction possible. On borne juste pour eviter le
+    token-overflow/DoS et on strip les espaces/blancs.
+    """
+    if not text:
+        return ""
+    t = " ".join(str(text).split())  # normalise espaces/newlines
+    return t.strip()[:max_len]
+
+
+def voice_respond(text):
+    """Prend une transcription (deja sanitisée), interroge Ollama (fallback de
+    modeles) et renvoie la reponse de Gaia. Factorise le loop micro ET l'endpoint
+    de test (verification sans micro)."""
+    clean = sanitize_voice(text)
+    if not clean:
+        return ""
+    reply = ""
+    for model in VOICE_LLM_MODELS:
+        try:
+            r = requests.post(OLLAMA_CHAT, json={
+                "model": model,
+                "messages": [
+                    {"role": "system", "content": VOICE_SYSTEM},
+                    {"role": "user", "content": clean},
+                ],
+                "max_tokens": VOICE_MAX_TOKENS,
+            }, timeout=120)
+            if r.status_code != 200 or "choices" not in r.json():
+                continue  # modele indisponible -> fallback suivant
+            reply = r.json()["choices"][0]["message"].get("content", "")
+            if reply and reply.strip():
+                print(f"[voice] LLM: {model} -> {len(reply)} car.")
+                break
+        except Exception as e:
+            print(f"[voice] erreur LLM {model}: {e}")
+            continue
+    if not reply:
+        reply = "(aucun modele LLM disponible)"
+    # ajuste la voix si retour type "parle plus lent" -> message confirme (N'ecrase
+    # PAS la reponse LLM : on le prepend pour que l'utilisateur entende les deux)
+    fb = ve.apply_feedback(text)
+    if fb:
+        reply = fb + " " + reply
+    return reply
+
+
 def voice_listen_loop():
     """Thread : capture le micro, transcrit (faster-whisper), envoie a Ollama,
     lit la reponse (Piper TTS). Boucle tant que STATE['listening']=True."""
@@ -446,42 +505,34 @@ def voice_listen_loop():
                 d = stream.read(int(sr * block))[0]
                 frames.append(d)
             audio = np.concatenate(frames)
-            tmp = tempfile.mktemp(suffix=".wav")
+            # bug #1 : NamedTemporaryFile(delete=False) au lieu de mktemp() (TOCTOU)
+            with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tf:
+                tmp = tf.name
             sf.write(tmp, audio, sr)
             try:
                 text = ve.transcribe(tmp)
-            except Exception:
-                text = ""
-            if not text.strip():
-                continue
-            with STATE["lock"]:
-                STATE["last_transcript"] = text
-            # envoie a Ollama (meme modele vision ou un LLM leger)
-            body = {
-                "model": "qwen2.5:14b",
-                "messages": [
-                    {"role": "system", "content": "Tu es Gaia, un compagnon local francophone. Reponds de facon concise et naturelle en francais."},
-                    {"role": "user", "content": text},
-                ],
-                "max_tokens": 200,
-            }
-            try:
-                r = requests.post(OLLAMA_CHAT, json=body, timeout=120)
-                reply = r.json()["choices"][0]["message"].get("content", "")
+                if not text.strip():
+                    continue
+                with STATE["lock"]:
+                    STATE["last_transcript"] = text
+                reply = voice_respond(text)
+                with STATE["lock"]:
+                    STATE["last_reply"] = reply  # bug corrige: ecrit sous lock
+                ve.speak(reply)
             except Exception as e:
-                reply = f"(erreur LLM: {e})"
-            # ajuste la voix si retour type "parle plus lent"
-            fb = ve.apply_feedback(text)
-            if fb:
-                reply = fb
-            ve.speak(reply)
-            try:
-                os.remove(tmp)
-            except Exception:
-                pass
+                print(f"[voice] erreur segment: {e}")
+            finally:
+                # bug #2 : nettoyage garantit meme si speak/transcribe plante
+                try:
+                    os.remove(tmp)
+                except Exception:
+                    pass
 
 
 def start_voice_thread():
+    # guard anti-double ouverture du micro (clic double sur le bouton)
+    if STATE["voice_thread"] is not None and STATE["voice_thread"].is_alive():
+        return
     if STATE["voice_thread"] is None or not STATE["voice_thread"].is_alive():
         with STATE["lock"]:
             STATE["listening"] = True
@@ -674,7 +725,27 @@ def api_voice_stop():
 @app.get("/api/voice/transcript")
 def api_voice_transcript():
     with STATE["lock"]:
-        return JSONResponse({"transcript": STATE["last_transcript"], "listening": STATE["listening"]})
+        return JSONResponse({"transcript": STATE["last_transcript"],
+                             "reply": STATE["last_reply"],
+                             "listening": STATE["listening"]})
+
+
+@app.post("/api/voice/test")
+def api_voice_test(payload: dict):
+    """Endpoint dev : simule un tour complet micro->Ollama->TTS sans micro.
+    Prend 'text', le passe dans voice_respond (LLM + feedback), lit la reponse
+    (TTS) et la stocke dans STATE. Permet la verification ad-hoc du pipeline."""
+    if not VOICE_OK or ve is None:
+        return JSONResponse({"error": "voice_engine indisponible"})
+    text = payload.get("text", "")
+    if not text:
+        return JSONResponse({"error": "texte vide"})
+    reply = voice_respond(text)
+    with STATE["lock"]:
+        STATE["last_transcript"] = text
+        STATE["last_reply"] = reply
+    path = ve.speak(reply)
+    return JSONResponse({"transcript": text, "reply": reply, "spoken": path is not None})
 
 
 @app.post("/api/speak")
