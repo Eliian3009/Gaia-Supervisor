@@ -40,6 +40,15 @@ except Exception as _fe:
     FACE_ENGINE_OK = False
     print(f"[WARN] face_engine indisponible: {_fe}")
 
+# --- consolidation visages (capture -> compare base -> archive si deja stocke/non id) ---
+try:
+    import face_consolidate as fc
+    FACE_CONS_OK = True
+except Exception as _fc:
+    fc = None
+    FACE_CONS_OK = False
+    print(f"[WARN] face_consolidate indisponible: {_fc}")
+
 # --- voix (M3 : STT/TTS local) ---
 try:
     import voice_engine as ve
@@ -95,6 +104,60 @@ except Exception as _uw:
     uw = None
     USB_OK = False
     print(f"[WARN] usb_watch indisponible: {_uw}")
+
+# --- alertes proactives (M13 : regles locales) ---
+try:
+    import alerts as al
+    ALERTS_OK = True
+except Exception as _al:
+    al = None
+    ALERTS_OK = False
+    print(f"[WARN] alerts indisponible: {_al}")
+
+# --- skills pluggables (M15 : regles locales type JARVIS) ---
+try:
+    import skills as sk
+    SKILLS_OK = True
+except Exception as _sk:
+    sk = None
+    SKILLS_OK = False
+    print(f"[WARN] skills indisponible: {_sk}")
+
+# --- diagnostic materiel (M22 : sante) ---
+try:
+    import hardware_diag as hd
+    HD_OK = True
+except Exception as _hd:
+    hd = None
+    HD_OK = False
+    print(f"[WARN] hardware_diag indisponible: {_hd}")
+
+# --- helpers secu defensive (M21 : privacy/confidentialite) ---
+try:
+    import security_utils as su
+    SU_OK = True
+except Exception as _su:
+    su = None
+    SU_OK = False
+    print(f"[WARN] security_utils indisponible: {_su}")
+
+# --- historique conversationnel (M14 : persistant par identite) ---
+try:
+    import chat_history as ch
+    CHAT_OK = True
+except Exception as _ch:
+    ch = None
+    CHAT_OK = False
+    print(f"[WARN] chat_history indisponible: {_ch}")
+
+# --- RAG images (M19 : indexation photos via vision gemma4) ---
+try:
+    import image_rag as ir
+    IMGRAG_OK = True
+except Exception as _ir:
+    ir = None
+    IMGRAG_OK = False
+    print(f"[WARN] image_rag indisponible: {_ir}")
 
 # --- secu defensive (M9 : garde-fou path-traversal sur D:\Gaia) ---
 try:
@@ -1171,6 +1234,208 @@ def api_usb_watch():
     uw.save_state(diff.get("current", {}))
     return JSONResponse({"added": diff["added"], "removed": diff["removed"],
                          "unchanged": diff["unchanged"]})
+
+
+# ---------------------------------------------------------------------------
+# CONSOLIDATION VISAGES (capture -> compare base -> archive si deja stocke/non id)
+# ---------------------------------------------------------------------------
+@app.post("/api/faces/consolidate")
+def api_faces_consolidate():
+    """Prend une photo via la webcam, compare a la base, archive si deja stocke
+    mais non identifie (score entre SEUIL_ARCHIVE et COS_MATCH).
+    Retourne le resultat de consolidation (match / proche=archive / nouveau)."""
+    if not FACE_CONS_OK or fc is None:
+        return JSONResponse({"error": "face_consolidate indisponible"})
+    try:
+        import cv2
+        cap = cv2.VideoCapture(0)
+        ok = False
+        frame = None
+        for _ in range(20):
+            ok, frame = cap.read()
+            if ok and frame is not None:
+                break
+        cap.release()
+        if not ok or frame is None:
+            return JSONResponse({"error": "impossible de capturer depuis la webcam"}, status_code=500)
+        res = fc.consolidate_from_frame(frame)
+        return JSONResponse(res)
+    except Exception as e:
+        return JSONResponse({"error": str(e)}, status_code=500)
+
+
+@app.get("/api/faces/archive")
+def api_faces_archive():
+    """Liste les captures archivees (visages proches deja representes en base)."""
+    if not FACE_CONS_OK or fc is None:
+        return JSONResponse({"error": "face_consolidate indisponible"})
+    return JSONResponse({"archive": fc.list_archive()})
+
+
+# ---------------------------------------------------------------------------
+# M13 - ROUTES ALERTES PROACTIVES
+# ---------------------------------------------------------------------------
+@app.get("/api/alerts/rules")
+def api_alerts_rules():
+    """Liste les regles d'alerte actives."""
+    if not ALERTS_OK or al is None:
+        return JSONResponse({"error": "alerts indisponible"})
+    return JSONResponse({"rules": al.load_rules()})
+
+
+@app.post("/api/alerts/rules")
+def api_alerts_rules_set(payload: dict):
+    """Active/desactive une regle. Payload: {type, enabled}."""
+    if not ALERTS_OK or al is None:
+        return JSONResponse({"error": "alerts indisponible"})
+    t = payload.get("type")
+    if not t:
+        return JSONResponse({"error": "type manquant"}, status_code=400)
+    rules = al.load_rules()
+    for r in rules:
+        if r["type"] == t:
+            r["enabled"] = bool(payload.get("enabled", r.get("enabled")))
+    al.save_rules(rules)
+    return JSONResponse({"ok": True, "rules": rules})
+
+
+@app.get("/api/alerts/list")
+def api_alerts_list(limit: int = 50):
+    """Liste les alertes declenchees."""
+    if not ALERTS_OK or al is None:
+        return JSONResponse({"error": "alerts indisponible"})
+    return JSONResponse({"alerts": al.list_alerts(limit)})
+
+
+@app.post("/api/alerts/evaluate")
+def api_alerts_evaluate(payload: dict = None):
+    """Evalue les regles sur un etat fourni (presence/recognition/usb).
+    Payload: {presence_events?, last_recognition?, usb_added?}."""
+    if not ALERTS_OK or al is None:
+        return JSONResponse({"error": "alerts indisponible"})
+    p = payload or {}
+    created = al.evaluate(
+        presence_events=p.get("presence_events"),
+        last_recognition=p.get("last_recognition"),
+        usb_added=p.get("usb_added"),
+    )
+    return JSONResponse({"created": created, "total": len(al.list_alerts())})
+
+
+# ---------------------------------------------------------------------------
+# M15 - ROUTES SKILLS PLUGABLES (reutilise skills.py existant)
+# ---------------------------------------------------------------------------
+@app.get("/api/skills")
+def api_skills_get():
+    """Liste + contenu des skills charges depuis le dossier skills/."""
+    if not SKILLS_OK or sk is None:
+        return JSONResponse({"error": "skills indisponible"})
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "skills")
+    return JSONResponse({"dir": d, "loaded": sk.load_skills(d)})
+
+
+@app.post("/api/skills/apply")
+def api_skills_apply(payload: dict):
+    """Injecte un skill dans un contexte. Payload: {name, ctx}."""
+    if not SKILLS_OK or sk is None:
+        return JSONResponse({"error": "skills indisponible"})
+    name = payload.get("name", "")
+    ctx = payload.get("ctx", "")
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "skills")
+    return JSONResponse({"result": sk.apply_skill(name, ctx, d)})
+
+
+# ---------------------------------------------------------------------------
+# M21 - ROUTES CONFIDENTIALITE / SECU DEFENSIVE (reutilise security_utils.py)
+# ---------------------------------------------------------------------------
+@app.get("/api/security/safe")
+def api_security_safe(path: str = ""):
+    """Teste si 'path' reste sous D:\\Gaia (garde-fou traversal)."""
+    if not SU_OK or su is None:
+        return JSONResponse({"error": "security_utils indisponible"})
+    base = r"D:\Gaia"
+    joined = su.safe_join(base, path)
+    return JSONResponse({"path": path, "safe": joined is not None,
+                         "resolved": joined})
+
+
+# ---------------------------------------------------------------------------
+# M22 - ROUTES SANTE MATERIEL (reutilise hardware_diag.py)
+# ---------------------------------------------------------------------------
+@app.get("/api/health")
+def api_health():
+    """Diagnostic materiel (CPU/RAM/disque)."""
+    if not HD_OK or hd is None:
+        return JSONResponse({"error": "hardware_diag indisponible"})
+    return JSONResponse(hd.diagnose())
+
+
+# ---------------------------------------------------------------------------
+# M14 - ROUTES HISTORIQUE CONVERSATIONNEL (persistant par identite)
+# ---------------------------------------------------------------------------
+@app.get("/api/chat/history")
+def api_chat_history(who: str = "invite", limit: int = 50):
+    """Lit les 'limit' derniers tours de conversation de 'who'."""
+    if not CHAT_OK or ch is None:
+        return JSONResponse({"error": "chat_history indisponible"})
+    return JSONResponse({"who": who, "history": ch.history(who, limit)})
+
+
+@app.post("/api/chat/append")
+def api_chat_append(payload: dict):
+    """Ajoute un tour. Payload: {who, role:'user'|'gaia', text}."""
+    if not CHAT_OK or ch is None:
+        return JSONResponse({"error": "chat_history indisponible"})
+    who = payload.get("who", "invite")
+    role = payload.get("role", "user")
+    text = payload.get("text", "")
+    if not text or not str(text).strip():
+        return JSONResponse({"error": "text vide"}, status_code=400)
+    entry = ch.append(str(who), str(role), str(text))
+    return JSONResponse({"entry": entry})
+
+
+@app.get("/api/chat/people")
+def api_chat_people():
+    """Liste les identites ayant un historique."""
+    if not CHAT_OK or ch is None:
+        return JSONResponse({"error": "chat_history indisponible"})
+    return JSONResponse({"people": ch.people()})
+
+
+# ---------------------------------------------------------------------------
+# M19 - ROUTES RAG IMAGES (indexation photos via vision gemma4)
+# ---------------------------------------------------------------------------
+@app.get("/api/image-rag/info")
+def api_image_rag_info():
+    """Etat de l'index (nb photos, modele, dossier source)."""
+    if not IMGRAG_OK or ir is None:
+        return JSONResponse({"error": "image_rag indisponible"})
+    return JSONResponse(ir.index_info())
+
+
+@app.post("/api/image-rag/index")
+def api_image_rag_index():
+    """Indexe D:\\Gaia\\photos via vision gemma4 (Ollama local requis)."""
+    if not IMGRAG_OK or ir is None:
+        return JSONResponse({"error": "image_rag indisponible"})
+    try:
+        n = ir.index_photos()
+        return JSONResponse({"ok": True, "photos": n})
+    except Exception as e:
+        return JSONResponse({"error": str(e)}, status_code=500)
+
+
+@app.get("/api/image-rag/query")
+def api_image_rag_query(q: str = "", top_k: int = 5):
+    """Requete les photos dont la description matche 'q'."""
+    if not IMGRAG_OK or ir is None:
+        return JSONResponse({"error": "image_rag indisponible"})
+    try:
+        k = max(1, min(20, int(top_k)))
+    except (TypeError, ValueError):
+        k = 5
+    return JSONResponse({"query": q, "results": ir.query(q or "", top_k=k)})
 
 
 def _pid_on_port(port):
