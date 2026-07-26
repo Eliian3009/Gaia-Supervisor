@@ -460,6 +460,79 @@ except Exception as e:
 
 
 # ---------------------------------------------------------------------------
+print("\n== T17 : memory_store (M6) mémoire locale + rag_judge ==")
+try:
+    import tempfile, shutil
+    import memory_store as ms
+    tmp = tempfile.mkdtemp()
+    ms.MEM_DIR = tmp
+    ms.MEM_FILE = os.path.join(tmp, "memory.json")
+    a = ms.remember("Gaia doit rester 100% offline", category="principe")
+    b = ms.remember("Préférence: répondre en français", category="profil")
+    ok_add = a is not None and b is not None and len(ms.memory_list()) == 2
+    record("T17 remember ajoute 2 souvenirs", ok_add, f"count={len(ms.memory_list())}")
+    # recall pertinence via rag_judge * weight
+    res = ms.recall("langue préférée française")
+    ok_recall = any("français" in r["text"] for r in res)
+    record("T17b recall pertinent (français)", ok_recall,
+           f"top={[r['text'][:20] for r in res]}")
+    # reinforce monte le poids
+    before = ms.memory_list()[0]["weight"]
+    ms.reinforce(a["id"], delta=0.5)
+    after = [x for x in ms.memory_list() if x["id"] == a["id"]][0]["weight"]
+    record("T17c reinforce monte le poids", after > before,
+           f"{before} -> {after}")
+except Exception as e:
+    record("T17 memory_store", False, f"{type(e).__name__}: {e}")
+
+
+# ---------------------------------------------------------------------------
+print("\n== T18 : api_security (renfort guard safe_join) ==")
+try:
+    import api_security as aps
+    root = aps.GAIA_ROOT  # portable : D:\Gaia en local, /gaia en Docker
+    leg = aps.resolve_gaia_file("faces/known/Eliian/ref.jpg")
+    ok_leg = leg is not None and leg.startswith(root)
+    record("T18 chemin légitime résolu", ok_leg, f"root={root} -> {leg}")
+    # traversal bloqué
+    bad = aps.resolve_gaia_file("../registry.json")
+    bad2 = aps.resolve_gaia_file("/etc/passwd")
+    record("T18 traversal ../ bloqué", bad is None, ".. refuse")
+    record("T18 absolu /etc bloqué", bad2 is None, "absolu refuse")
+    record("T18 is_gaia_path(leg)", aps.is_gaia_path(leg), f"True sous {root}")
+except Exception as e:
+    record("T18 api_security", False, f"{type(e).__name__}: {e}")
+
+
+# ---------------------------------------------------------------------------
+print("\n== T19 : daily_agent.agenda_dedup (fix bug doublons) ==")
+try:
+    import tempfile
+    import daily_agent as da
+    tmp = tempfile.mkdtemp()
+    da.AGENDA_DIR = tmp
+    da.AGENDA_FILE = os.path.join(tmp, "agenda.json")
+    # on injecte des doublons (id:1049500 répété, comme vu en smoke-test)
+    dup = [
+        {"id": 1049500, "texte": "A", "heure": "18:30", "fait": False, "cree": "t1"},
+        {"id": 1049500, "texte": "A", "heure": "18:30", "fait": False, "cree": "t2"},
+        {"id": 1049500, "texte": "A", "heure": "18:30", "fait": False, "cree": "t3"},
+        {"id": 999, "texte": "B", "heure": None, "fait": False, "cree": "t4"},
+    ]
+    da._save_agenda_atomic(dup)
+    removed = da.agenda_dedup()
+    lst = da.agenda_list()
+    ok_dedup = removed == 2 and len(lst) == 2
+    record("T19 agenda_dedup supprime 2 doublons", ok_dedup,
+           f"removed={removed} reste={len(lst)}")
+    # agenda_list dédoublonne aussi à la lecture
+    lst2 = da.agenda_list()
+    record("T19b agenda_list sans doublon", len(lst2) == 2, "lecture propre")
+except Exception as e:
+    record("T19 daily_agent dedup", False, f"{type(e).__name__}: {e}")
+
+
+# ---------------------------------------------------------------------------
 total = len(RESULTS)
 passed = sum(1 for r in RESULTS if r["ok"])
 print(f"\n=== BILAN : {passed}/{total} PASS ===")

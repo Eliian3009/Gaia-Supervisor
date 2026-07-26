@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaia-Supervisor</title>
+<style>
+:root{
+  --bg:#0e0e11; --panel:#16161b; --panel2:#1e1e25; --line:#2c2c34;
+  --ink:#e9e7e2; --dim:#8e8b84; --accent:#ff8c1e; --accent-ink:#0e0e11;
+  --danger:#e0533a; --ok:#46c08a; --radius:12px; --gap:16px;
+  --fs:1.0; --pad:16px;
+}
+:root[data-theme="light"]{
+  --bg:#f4f3f0; --panel:#ffffff; --panel2:#efeef0; --line:#ddd9d2;
+  --ink:#1a1a1e; --dim:#6b6862; --accent-ink:#fff; --radius:12px;
+}
+*{box-sizing:border-box}
+html{font-size:calc(15px * var(--fs))}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+  padding:9px 14px;border-radius:9px;margin:3px 3px 3px 0;cursor:pointer;font:inherit;font-size:.86rem;
+  transition:border-color .15s,background .15s}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button.danger{border-color:var(--danger);color:var(--danger)}
+button.danger:hover{background:var(--danger);color:#fff}
+button.ghost{background:transparent;color:var(--dim)}
+button.ghost:hover{color:var(--accent);border-color:var(--line)}
+button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+select,input,textarea{background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+  padding:7px 10px;border-radius:8px;font:inherit;font-size:.86rem}
+input[type=color]{padding:2px;width:38px;height:30px}
+:root[data-density="compact"]{--gap:10px;--pad:10px}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+.side{background:var(--panel);border-right:1px solid var(--line);padding:var(--pad);display:flex;flex-direction:column}
+.brand{font-weight:700;letter-spacing:.5px;font-size:1.05rem;margin:4px 0 2px}
+.brand .a{color:var(--accent)}
+.brand small{display:block;color:var(--dim);font-weight:400;font-size:.66rem;letter-spacing:.5px;margin-top:2px}
+.nav{margin-top:18px;display:flex;flex-direction:column;gap:4px;flex:1}
+.nav button{text-align:left;background:transparent;border:1px solid transparent;color:var(--dim);
+  border-radius:9px;padding:10px 12px;font-weight:500}
+.nav button:hover{color:var(--ink);border-color:var(--line)}
+.nav button.active{background:var(--panel2);color:var(--ink);border-color:var(--line)}
+.nav button.active::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:var(--accent);margin-right:9px;vertical-align:middle}
+.clock{color:var(--dim);font-size:.72rem;font-variant-numeric:tabular-nums;margin-top:auto;padding-top:12px}
+.main{padding:var(--pad);overflow:auto}
+.view{display:none}
+.view.active{display:block}
+.view h2{margin:0 0 4px;font-size:1.15rem;font-weight:600}
+.view .sub{color:var(--dim);font-size:.78rem;margin-bottom:16px}
+.grid{display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:var(--pad)}
+.card h3{margin:0 0 12px;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;
+  color:var(--accent);border-bottom:1px solid var(--line);padding-bottom:9px;display:flex;align-items:center;gap:8px}
+.videowrap{position:relative;border:1px solid var(--line);border-radius:10px;background:#000;overflow:hidden;margin-top:10px}
+#feed{width:100%;display:block;min-height:300px;background:#000}
+.overlay{position:absolute;top:8px;left:10px;font-size:.72rem;color:var(--accent);text-shadow:0 0 6px #000;
+  pointer-events:none;background:rgba(0,0,0,.45);padding:3px 9px;border-radius:6px}
+.fps{position:absolute;top:8px;right:10px;font-size:.72rem;color:var(--accent);text-shadow:0 0 6px #000;
+  pointer-events:none;background:rgba(0,0,0,.45);padding:3px 9px;border-radius:6px;font-variant-numeric:tabular-nums}
+.led{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3a3a42;margin-right:6px;vertical-align:middle}
+.led.on{background:var(--accent);box-shadow:0 0 8px var(--accent);animation:blink 1.3s infinite}
+@keyframes blink{50%{opacity:.4}}
+.statbar{display:flex;gap:14px;align-items:center;margin:8px 0;flex-wrap:wrap}
+pre{white-space:pre-wrap;max-height:230px;overflow:auto;background:var(--panel2);padding:10px;
+  border:1px solid var(--line);border-radius:8px;font-size:.82rem}
+.lst{font-size:.84rem;line-height:1.7;max-height:200px;overflow:auto}
+.lst b{color:var(--accent)}
+.tag{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+  padding:1px 8px;margin:2px;font-size:.68rem;color:var(--dim)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--dim);font-size:.78rem}
+.ok{color:var(--ok)} .bad{color:var(--danger)}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--panel2);border:1px solid var(--line);
+  border-left:3px solid var(--accent);padding:12px 16px;border-radius:10px;font-size:.84rem;opacity:0;
+  transform:translateY(8px);transition:.25s;pointer-events:none;max-width:320px}
+.toast.show{opacity:1;transform:none}
+.field{display:flex;flex-direction:column;gap:5px;margin:8px 0}
+.field label{font-size:.74rem;color:var(--dim)}
+.labo-card .todo{border:1px dashed var(--line);border-radius:9px;padding:12px;color:var(--dim);font-size:.8rem}
+.sw{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.sw:last-child{border-bottom:none}
+.ico{width:16px;height:16px;display:inline-block}
+@media (max-width:760px){.app{grid-template-columns:1fr}.side{flex-direction:row;flex-wrap:wrap;align-items:center}.nav{flex-direction:row;flex-wrap:wrap;margin-top:8px}.clock{width:100%}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">▌GAIA<span class="a">·</span>SUPERVISOR<small>local · offline · MJPEG</small></div>
+    <nav class="nav" id="nav">
+      <button data-view="supervision" class="active">◉ Supervision</button>
+      <button data-view="labo">🧪 Labo</button>
+      <button data-view="settings">⚙ Personnalisation</button>
+    </nav>
+    <div class="clock" id="clock">--:--:--</div>
+  </aside>
+
+  <main class="main">
+    <!-- ============ SUPERVISION ============ -->
+    <section class="view active" id="view-supervision">
+      <h2>Supervision caméra</h2>
+      <div class="sub">Flux vidéo live, vision et reconnaissance faciale — 100% local.</div>
+      <div class="grid">
+        <div class="card" id="panel-video">
+          <h3>◉ Flux caméra (MJPEG live)</h3>
+          <div class="statbar">
+            <span><span class="led" id="led"></span><span id="stat" class="muted">[ OFF ]</span></span>
+            <span class="muted">Source : <select id="camsel"></select></span>
+            <span class="muted">Qualité : <select id="qsel">
+              <option value="50">50 (léger)</option><option value="60" selected>60</option><option value="75">75</option></select></span>
+          </div>
+          <div class="row">
+            <button id="btnOn" class="primary" onclick="setRunning(true)">▶ Démarrer</button>
+            <button id="btnOff" class="danger" onclick="setRunning(false)">■ Arrêter</button>
+            <button class="ghost" onclick="toggleFull()">⛶ Plein écran</button>
+            <button class="ghost" onclick="snapshot()">📸 Capture</button>
+            <button class="ghost" onclick="autoQuality()">🎚 Qualité auto</button>
+            <button class="ghost" onclick="recognize()">👤 Reconnaître</button>
+            <button class="ghost" id="btnMic" onclick="toggleVoice()">🎤 Parler</button>
+          </div>
+          <div class="videowrap" id="videowrap">
+            <img id="feed" alt="flux caméra">
+            <div class="overlay" id="ovl">EN ATTENTE</div>
+            <div class="fps" id="fps">-- fps</div>
+            <div class="overlay" id="reco" style="top:auto;bottom:8px;left:10px;color:var(--accent);font-weight:600">RECO: --</div>
+          </div>
+          <div style="margin-top:10px"><button onclick="describe()">👁 Dis-moi ce que tu vois (@vision)</button></div>
+          <pre id="desc">...</pre>
+          <div style="margin-top:10px">
+            <div class="muted" style="margin-bottom:4px">🎤 Gaia écoute (M3)</div>
+            <pre id="transcript">... (clique Parler puis parle)</pre>
+          </div>
+        </div>
+
+        <div class="card" id="panel-devices">
+          <h3>🧰 Périphériques</h3>
+          <div class="muted" style="margin:6px 0 2px">Caméras</div><div id="cams" class="lst"></div>
+          <div class="muted" style="margin:10px 0 2px">Micros <span id="micn"></span></div><div id="mics" class="lst"></div>
+          <div class="muted" style="margin:10px 0 2px">Enceintes <span id="spkn"></span></div><div id="spk" class="lst"></div>
+          <div class="row" style="margin-top:10px">
+            <button class="ghost" onclick="refresh()">🔄 Rafraîchir</button>
+            <span class="muted">Micro :</span><select id="micact"></select>
+            <span class="muted">Enceinte :</span><select id="spkact"></select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LABO ============ -->
+    <section class="view" id="view-labo">
+      <h2>🧪 Labo — expérimentations</h2>
+      <div class="sub">Gaia apprend et s'adapte. Teste les capabilities au-delà de la caméra et du chat vocal.</div>
+      <div class="grid">
+
+        <div class="card labo-card" id="panel-memory">
+          <h3>🧠 Mémoire (M6)</h3>
+          <div class="field"><label>Texte à mémoriser</label>
+            <textarea id="memText" rows="2" placeholder="ex : sangoku préfère qu'on lui réponde en français"></textarea></div>
+          <div class="row">
+            <select id="memCat"><option value="note">note</option><option value="pref">préférence</option><option value="fait">fait</option></select>
+            <button class="primary" onclick="memRemember()">Mémoriser</button>
+            <input id="memQuery" placeholder="rappeler : mot-clé" style="flex:1" onkeydown="if(event.key==='Enter')memRecall()">
+            <button onclick="memRecall()">Rappeler</button>
+          </div>
+          <pre id="memOut">...</pre>
+          <div class="muted">Souvenirs stockés sur D:\Gaia\memory\memory.json</div>
+        </div>
+
+        <div class="card labo-card" id="panel-agenda">
+          <h3>📅 Agenda familial (M4)</h3>
+          <div class="row">
+            <input id="agText" placeholder="ex : acheter du pain" style="flex:1" onkeydown="if(event.key==='Enter')agAdd()">
+            <input id="agHeure" placeholder="HH:MM" style="width:90px">
+            <button class="primary" onclick="agAdd()">Ajouter</button>
+          </div>
+          <pre id="agOut">...</pre>
+        </div>
+
+        <div class="card labo-card" id="panel-presence">
+          <h3>🚪 Présence (M7)</h3>
+          <div class="muted">Journal des entrées/sorties détectées (debounce temporel).</div>
+          <pre id="presOut">...</pre>
+          <button class="ghost" onclick="presLoad()">🔄 Recharger le journal</button>
+        </div>
+
+        <div class="card labo-card" id="panel-security">
+          <h3>🔒 Sécurité défensive (M9)</h3>
+          <div class="muted">Garde-fou anti path-traversal sur D:\Gaia. Teste un chemin :</div>
+          <div class="row">
+            <input id="secPath" value="faces/known/Eliian/ref.jpg" style="flex:1" onkeydown="if(event.key==='Enter')secTest()">
+            <button onclick="secTest()">Vérifier</button>
+          </div>
+          <pre id="secOut">...</pre>
+          <div class="muted">Essaye <code>../../windows/system32/cmd.exe</code> → doit être bloqué.</div>
+        </div>
+
+        <div class="card labo-card" id="panel-domotic">
+          <h3>🏠 Domotique (M5) <span class="tag">expérimental</span></h3>
+          <div class="todo">À venir : orchestration Home Assistant / n8n. L'architecture est prête (agent local, endpoints /api/*), il suffira de brancher un adaptateur. Cette carte sert de banc d'essai.</div>
+        </div>
+
+        <div class="card labo-card" id="panel-rag">
+          <h3>📚 RAG documents (M8) <span class="tag">expérimental</span></h3>
+          <div class="todo">À venir : indexer tes PDF / photos et interroger Gaia dessus (moteur déjà présent : rag_judge isolé, sans LLM). Carte placeholder pour le Labo.</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ PERSONNALISATION ============ -->
+    <section class="view" id="view-settings">
+      <h2>⚙ Personnalisation</h2>
+      <div class="sub">Ton Gaia, ton style. Sauvegardé localement (D:\Gaia\config\ui.json) et dans le navigateur.</div>
+      <div class="grid">
+        <div class="card">
+          <h3>Apparence</h3>
+          <div class="sw"><span>Thème</span>
+            <select id="setTheme" onchange="applyUi()"><option value="dark">Sombre</option><option value="light">Clair</option></select></div>
+          <div class="sw"><span>Couleur d'accent</span>
+            <input type="color" id="setAccent" onchange="applyUi()"></div>
+          <div class="sw"><span>Densité</span>
+            <select id="setDensity" onchange="applyUi()"><option value="comfortable">Confortable</option><option value="compact">Compact</option></select></div>
+          <div class="sw"><span>Taille texte</span>
+            <input type="range" id="setFont" min="0.8" max="1.4" step="0.05" onchange="applyUi()" oninput="applyUi()" style="width:160px"></div>
+          <div class="row" style="margin-top:12px">
+            <button class="primary" onclick="saveUi()">💾 Sauvegarder</button>
+            <button class="ghost" onclick="resetUi()">Réinitialiser</button>
+          </div>
+          <div class="muted" id="uiStatus" style="margin-top:8px"></div>
+        </div>
+        <div class="card">
+          <h3>Panneaux affichés</h3>
+          <div id="panelToggles"></div>
+          <div class="muted" style="margin-top:8px">Masque les sections qui ne t'intéressent pas.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let fpsVal=0, lastTs=0;
+function tickClock(){ $("clock").textContent=new Date().toLocaleTimeString('fr-FR'); }
+setInterval(tickClock,1000); tickClock();
+
+/* ---------- navigation ---------- */
+document.querySelectorAll('#nav button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    b.classList.add('active');
+    $('view-'+b.dataset.view).classList.add('active');
+    if(b.dataset.view==='labo'){ presLoad(); }
+  };
+});
+
+/* ---------- flux vidéo ---------- */
+const feed=$("feed");
+feed.onload=()=>{ const now=performance.now(); if(lastTs){const dt=now-lastTs; if(dt>0) fpsVal=Math.round(1000/dt);} lastTs=now; $("fps").textContent=fpsVal+' fps'; };
+function startStream(){ feed.src='/video_feed?'+Date.now(); }
+async function refresh(){
+  const d=await (await fetch('/api/devices')).json();
+  $("cams").innerHTML=(d.cameras||[]).map(c=>'<b>•</b> '+c.name+' <span class="tag">#'+c.index+'</span>').join('')||'⚠️ aucune caméra';
+  const sel=$("camsel"); sel.innerHTML='';
+  (d.cameras||[]).forEach(c=>{const o=document.createElement('option');o.value=c.index;o.text=c.name+' (#'+c.index+')';sel.appendChild(o);});
+  const a=d.audio||{};
+  $("micn").textContent='('+(a.mics||[]).length+')'; $("spkn").textContent='('+(a.speakers||[]).length+')';
+  $("mics").innerHTML=(a.mics||[]).map(m=>'<b>•</b> '+m.name+' <span class="tag">#'+m.index+'</span>').join('')||'aucun';
+  $("spk").innerHTML=(a.speakers||[]).map(s=>'<b>•</b> '+s.name+' <span class="tag">#'+s.index+'</span>').join('')||'aucune';
+  const ma=$("micact"); ma.innerHTML=''; (a.mics||[]).forEach(m=>{const o=document.createElement('option');o.value=m.index;o.text=m.name;ma.appendChild(o);});
+  const sa=$("spkact"); sa.innerHTML=''; (a.speakers||[]).forEach(s=>{const o=document.createElement('option');o.value=s.index;o.text=s.name;sa.appendChild(o);});
+}
+let streamOn=false;
+async function setRunning(on){
+  await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({running:on,cam_index:+$("camsel").value,quality:+$("qsel").value})});
+  await syncState();
+}
+async function syncState(){
+  try{
+    const s=await (await fetch('/api/status')).json();
+    streamOn=s.running;
+    $("stat").textContent=s.running?'[ ON ]':'[ OFF ]';
+    $("led").className=s.running?'led on':'led';
+    $("ovl").textContent=s.running?'LIVE':'EN ATTENTE';
+    if(s.running) startStream(); else feed.removeAttribute('src');
+  }catch(e){}
+}
+function toggleFull(){ const w=$("videowrap");
+  if(!document.fullscreenElement){ w.requestFullscreen&&w.requestFullscreen(); } else { document.exitFullscreen&&document.exitFullscreen(); } }
+async function snapshot(){
+  try{ const r=await fetch('/video_feed',{cache:'no-store'}); const reader=r.body.getReader();
+    let buf=new Uint8Array(0),acc='';
+    while(true){ const {done,value}=await reader.read(); if(done)break;
+      const nb=new Uint8Array(buf.length+value.length); nb.set(buf); nb.set(value,buf.length); buf=nb;
+      acc+=new TextDecoder().decode(value,{stream:true});
+      const he=acc.indexOf('\r\n\r\n'); if(he!==-1){ const after=acc.slice(he+4);
+        const soi=after.indexOf('\xff\xd8'),eoi=after.indexOf('\xff\xd9');
+        if(soi!==-1&&eoi!==-1){ const jpg=buf.slice(he+4+soi,he+4+eoi+2);
+          const url=URL.createObjectURL(new Blob([jpg],{type:'image/jpeg'}));
+          const a=document.createElement('a'); a.href=url; a.download='gaia-'+Date.now()+'.jpg'; a.click();
+          URL.revokeObjectURL(url); reader.cancel(); toast('Capture ok'); break; } } }
+  }catch(e){ toast('Capture err'); }
+}
+async function autoQuality(){
+  const r=await fetch('/video_feed',{cache:'no-store'}); const reader=r.body.getReader();
+  let bytes=0; const tEnd=performance.now()+2000;
+  while(performance.now()<tEnd){ const {done,value}=await reader.read(); if(done)break; bytes+=value.length; }
+  reader.cancel();
+  const kbps=bytes*8/2/1000; let q=60; if(kbps<3000)q=75; else if(kbps>12000)q=50;
+  $("qsel").value=q; toast('Qualité -> '+q+' ('+Math.round(kbps)+' kbps)');
+}
+async function describe(){ $("desc").textContent='... analyse ...';
+  const r=await (await fetch('/api/describe',{method:'POST'})).json();
+  $("desc").textContent=r.reply||r.error||'(vide)'; }
+async function recognize(){ $("reco").textContent='RECO: analyse...';
+  const r=await (await fetch('/api/recognize',{method:'POST'})).json();
+  if(r.error){ $("reco").textContent='RECO: '+r.error; return; }
+  $("reco").textContent='RECO: '+(r.faces.map(f=>f.name+' ('+f.score+')').join(', ')||'aucun visage'); }
+async function pollFaces(){ try{ const r=await (await fetch('/api/faces')).json();
+  $("reco").textContent='RECO: '+(r.faces.map(f=>f.name+' ('+f.score+')').join(', ')||'--')+(r.motion?' · 🏃':'');
+}catch(e){} }
+setInterval(pollFaces,1500);
+async function toggleVoice(){ const btn=$("btnMic"); const r=await (await fetch('/api/voice/transcript')).json();
+  if(r.listening){ await fetch('/api/voice/stop',{method:'POST'}); btn.classList.remove('on'); btn.textContent='🎤 Parler'; }
+  else { await fetch('/api/voice/start',{method:'POST'}); btn.classList.add('on'); btn.textContent='🎤 Écoute...';
+    $("transcript").textContent='... (parle, Gaia t\'écoute)'; } }
+async function pollTranscript(){ try{ const r=await (await fetch('/api/voice/transcript')).json();
+  let html='<b style="color:var(--accent)">Toi:</b> '+esc(r.transcript||'...');
+  if(r.reply) html+='\n<b style="color:var(--accent)">Gaia:</b> '+esc(r.reply);
+  $("transcript").textContent=html;
+}catch(e){} }
+setInterval(pollTranscript,2000);
+
+/* ---------- LABO : mémoire ---------- */
+async function memRemember(){ const t=$("memText").value.trim(); if(!t){toast('Texte vide');return;}
+  const r=await (await fetch('/api/memory/remember',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({texte:t,category:$("memCat").value})})).json();
+  $("memOut").textContent='✓ '+JSON.stringify(r.item,null,1); $("memText").value=''; memList(); }
+async function memRecall(){ const q=$("memQuery").value.trim();
+  const r=await (await fetch('/api/memory/recall?q='+encodeURIComponent(q)+'&top_k=3')).json();
+  $("memOut").textContent=(r.memories||[]).map(m=>'• ['+m.category+'] '+m.text+' (poids '+m.weight+')').join('\n')||'(rien)'; }
+async function memList(){ const r=await (await fetch('/api/memory/list')).json();
+  $("memOut").textContent=(r.memories||[]).slice(-8).map(m=>'• ['+m.category+'] '+m.text).join('\n')||'(vide)'; }
+
+/* ---------- LABO : agenda ---------- */
+async function agAdd(){ const t=$("agText").value.trim(); if(!t){toast('Texte vide');return;}
+  const r=await (await fetch('/api/agenda',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({texte:t,heure:$("agHeure").value||null})})).json();
+  if(r.error){toast(r.error);return;} agList(); $("agText").value=''; $("agHeure").value=''; }
+async function agList(){ const r=await (await fetch('/api/agenda')).json();
+  $("agOut").textContent=(r.agenda||[]).map(a=>'• '+(a.heure||'—')+'  '+a.texte+(a.fait?' ✓':'')).join('\n')||'(vide)'; }
+
+/* ---------- LABO : présence ---------- */
+async function presLoad(){ try{
+  const r=await (await fetch('/api/presence')).json();
+  $("presOut").textContent=(r.events||[]).slice(-20).reverse().map(e=>e.iso+'  '+e.name+'  '+(e.event==='enter'?'🚪 entrée':'👋 sortie')).join('\n')||'(journal vide)';
+}catch(e){ $("presOut").textContent='endpoint /api/presence à brancher'; } }
+
+/* ---------- LABO : sécurité ---------- */
+async function secTest(){ const p=$("secPath").value;
+  const r=await (await fetch('/api/secure/path?path='+encodeURIComponent(p))).json();
+  $("secOut").textContent='safe='+r.safe+'\nresolved='+(r.resolved||'(bloqué)'); }
+
+/* ---------- PERSONNALISATION ---------- */
+const PANELS=["video","devices","memory","agenda","presence","security","domotic","rag"];
+let uiCfg={theme:'dark',accent:'#ff8c1e',density:'comfortable',font_scale:1.0,
+  panels:{video:true,devices:true,memory:true,agenda:true,presence:true,security:true,domotic:true,rag:true}};
+function applyUi(){
+  document.documentElement.setAttribute('data-theme',uiCfg.theme);
+  document.documentElement.setAttribute('data-density',uiCfg.density);
+  document.documentElement.style.setProperty('--accent',uiCfg.accent);
+  document.documentElement.style.setProperty('--accent-ink',uiCfg.theme==='light'?'#fff':'#0e0e11');
+  document.documentElement.style.setProperty('--fs',uiCfg.font_scale);
+  // panneaux
+  const map={video:'panel-video',devices:'panel-devices',memory:'panel-memory',agenda:'panel-agenda',
+    presence:'panel-presence',security:'panel-security',domotic:'panel-domotic',rag:'panel-rag'};
+  PANELS.forEach(p=>{ const el=document.getElementById(map[p]); if(el) el.style.display=(uiCfg.panels[p]?'':'none'); });
+}
+function fillUiForm(){
+  $("setTheme").value=uiCfg.theme; $("setAccent").value=uiCfg.accent;
+  $("setDensity").value=uiCfg.density; $("setFont").value=uiCfg.font_scale;
+  const box=$("panelToggles"); box.innerHTML='';
+  const names={video:'Flux vidéo',devices:'Périphériques',memory:'Mémoire',agenda:'Agenda',
+    presence:'Présence',security:'Sécurité',domotic:'Domotique',rag:'RAG docs'};
+  PANELS.forEach(p=>{ const row=document.createElement('div'); row.className='sw';
+    row.innerHTML='<span>'+names[p]+'</span>';
+    const c=document.createElement('input'); c.type='checkbox'; c.checked=uiCfg.panels[p];
+    c.onchange=()=>{uiCfg.panels[p]=c.checked; applyUi();}; row.appendChild(c); box.appendChild(row); });
+}
+async function loadUi(){
+  try{ const r=await (await fetch('/api/ui')).json(); Object.assign(uiCfg,r);
+    try{ const ls=JSON.parse(localStorage.getItem('gaia_ui')||'{}'); if(ls.accent) uiCfg.accent=ls.accent;
+      if(ls.theme) uiCfg.theme=ls.theme; if(ls.font_scale) uiCfg.font_scale=ls.font_scale;
+      if(ls.density) uiCfg.density=ls.density; if(ls.panels) Object.assign(uiCfg.panels,ls.panels);}catch(e){}
+  }catch(e){}
+  applyUi(); fillUiForm();
+}
+async function saveUi(){
+  uiCfg.theme=$("setTheme").value; uiCfg.accent=$("setAccent").value;
+  uiCfg.density=$("setDensity").value; uiCfg.font_scale=parseFloat($("setFont").value);
+  PANELS.forEach(p=>{ const c=document.querySelector('#panelToggles input'); });
+  // récupère l'état des cases
+  const checks=document.querySelectorAll('#panelToggles input');
+  checks.forEach((c,i)=>{ uiCfg.panels[PANELS[i]]=c.checked; });
+  localStorage.setItem('gaia_ui',JSON.stringify({accent:uiCfg.accent,theme:uiCfg.theme,density:uiCfg.density,font_scale:uiCfg.font_scale,panels:uiCfg.panels}));
+  await fetch('/api/ui',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(uiCfg)});
+  applyUi(); $("uiStatus").textContent='✓ Sauvegardé sur D:\\Gaia\\config\\ui.json'; toast('Personnalisation sauvegardée');
+}
+function resetUi(){ uiCfg={theme:'dark',accent:'#ff8c1e',density:'comfortable',font_scale:1.0,
+  panels:{video:true,devices:true,memory:true,agenda:true,presence:true,security:true,domotic:true,rag:true}};
+  applyUi(); fillUiForm(); localStorage.removeItem('gaia_ui'); toast('Réinitialisé'); }
+
+/* ---------- util ---------- */
+function esc(s){ return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+let toastT; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200); }
+
+/* ---------- init ---------- */
+refresh(); syncState(); setInterval(refresh,8000);
+memList(); agList(); loadUi();
+$("nav").querySelectorAll('button').forEach(b=>{ if(b.dataset.view==='labo') b.onclick=((ob)=>()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  ob.classList.add('active'); $('view-labo').classList.add('active'); presLoad();
+}) (b)); });
+</script>
+</body>
+</html>

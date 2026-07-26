@@ -207,8 +207,43 @@ def _heure_fournie(heure):
 
 
 def agenda_list():
+    """Retourne l'agenda, deduplique par 'id' (garde l'entree la plus recente
+    via 'cree'). Corrige le bug des doublons (id:1049500 repete) sans toucher
+    au reste du comportement."""
     with _agenda_lock:
-        return _load_agenda()
+        items = _load_agenda()
+    # deduplique : meme id -> on garde celui avec 'cree' le plus recent
+    by_id = {}
+    for it in items:
+        key = it.get("id")
+        if key is None:
+            # pas d'id -> on le garde tel quel (ne devrait pas arriver)
+            by_id.setdefault(f"__no_id_{len(by_id)}", it)
+            continue
+        exist = by_id.get(key)
+        if exist is None or (it.get("cree") or "") >= (exist.get("cree") or ""):
+            by_id[key] = it
+    return list(by_id.values())
+
+
+def agenda_dedup():
+    """Nettoie le fichier agenda.json des doublons par 'id' (idempotent).
+    Retourne le nombre d'entrees supprimees."""
+    with _agenda_lock:
+        items = _load_agenda()
+        seen = set()
+        uniq = []
+        removed = 0
+        for it in items:
+            key = it.get("id")
+            if key in seen:
+                removed += 1
+                continue
+            seen.add(key)
+            uniq.append(it)
+        if removed:
+            _save_agenda_atomic(uniq)
+    return removed
 
 
 def agenda_due_now():

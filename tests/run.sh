@@ -12,7 +12,7 @@ docker build -t "$IMAGE" -f "$DPROJ\\tests\\Dockerfile" "$DPROJ\\tests"
 
 echo "== [run.sh] tests =="
 docker run --rm -v "$DPROJ:/app" -v "$DGAIA:/gaia" \
-  -e GAIA_MODELS=/gaia/models -e GAIA_FACES=/gaia/faces "$IMAGE"
+  -e GAIA_MODELS=/gaia/models -e GAIA_FACES=/gaia/faces -e GAIA_ROOT=/gaia "$IMAGE"
 
 echo "== [run.sh] rapport =="
 cat "$DPROJ\\tests\\last_unit.json"

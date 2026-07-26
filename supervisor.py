@@ -60,6 +60,24 @@ except Exception as _da:
     _presence_tracker = None
     print(f"[WARN] daily_agent indisponible: {_da}")
 
+# --- memoire locale (M6 : rag_judge + JSON D:\Gaia\memory) ---
+try:
+    import memory_store as ms
+    MEMORY_OK = True
+except Exception as _ms:
+    ms = None
+    MEMORY_OK = False
+    print(f"[WARN] memory_store indisponible: {_ms}")
+
+# --- secu defensive (M9 : garde-fou path-traversal sur D:\Gaia) ---
+try:
+    import api_security as sec
+    SECURITY_OK = True
+except Exception as _sec:
+    sec = None
+    SECURITY_OK = False
+    print(f"[WARN] api_security indisponible: {_sec}")
+
 OLLAMA_CHAT = "http://localhost:11434/v1/chat/completions"
 # --- M3 : modeles LLM de reponse vocale (par ordre de preference, tous installes) ---
 VOICE_LLM_MODELS = ["qwen2.5:14b-instruct-q4_K_M", "nemotron-nano:9b", "qwen2.5:3b"]
@@ -215,18 +233,18 @@ async function refresh(){
 let streamOn=false;
 async function setRunning(on){
   await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({running:on,cam_index:+document.getElementById('camsel').value,quality:+document.getElementById('qsel').value})});
-  streamOn=on;
-  document.getElementById('stat').textContent = on ? '[ ON ]' : '[ OFF ]';
-  document.getElementById('led').className = on ? 'led on' : 'led';
-  document.getElementById('ovl').textContent = on ? 'LIVE' : 'EN ATTENTE';
-  document.getElementById('footstat').textContent = on ? 'flux actif' : 'prêt';
-  if(on){
-    // recharge propre : vide src, attend 1 tick, puis remet (evite le 0 fps au 1er lancement)
-    feed.removeAttribute('src');
-    requestAnimationFrame(()=>{ startStream(); });
-  } else {
-    feed.removeAttribute('src');
-  }
+  await syncState();  // reflete l'ETAT REEL du serveur, pas juste le clic
+}
+async function syncState(){
+  try{
+    const s=await (await fetch('/api/status')).json();
+    streamOn=s.running;
+    document.getElementById('stat').textContent = s.running ? '[ ON ]' : '[ OFF ]';
+    document.getElementById('led').className = s.running ? 'led on' : 'led';
+    document.getElementById('ovl').textContent = s.running ? 'LIVE' : 'EN ATTENTE';
+    document.getElementById('footstat').textContent = s.running ? 'flux actif' : 'prêt';
+    if(s.running){ startStream(); } else { feed.removeAttribute('src'); }
+  }catch(e){ /* serveur injoignable : on laisse l'UI en etat neutre */ }
 }
 function startStream(){
   // <img> + cache-buster : l'img recharge chaque frame MJPEG (rendu fiable)
@@ -319,6 +337,7 @@ async function pollTranscript(){
 function escapeHtml(s){ return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 setInterval(pollTranscript,2000);
 refresh();
+syncState();  // synchronise l'UI avec l'etat REEL du serveur au chargement
 setInterval(refresh,8000);
 </script></body></html>"""
 
@@ -380,6 +399,11 @@ def recognition_loop():
     prev = None
     last_reco = 0.0  # throttle : ne re-reconnaît pas à chaque frame
     while True:
+        # arret propre demande par /api/run(running:false) -> on sort
+        if STATE.get("_reco_stop"):
+            with STATE["lock"]:
+                STATE["_reco_stop"] = False
+            break
         with STATE["lock"]:
             running = STATE["running"]
             jpg = STATE["latest_jpg"]
@@ -572,9 +596,91 @@ def stop_voice_thread():
 # ---------------------------------------------------------------------------
 # ROUTES
 # ---------------------------------------------------------------------------
+import os as _os
+
+UI_CONFIG_DIR = _os.path.join(r"D:\Gaia", "config")
+UI_CONFIG_FILE = _os.path.join(UI_CONFIG_DIR, "ui.json")
+
+DEFAULT_UI = {
+    "theme": "dark",          # dark | light
+    "accent": "#ff8c1e",      # couleur d'accent (orange Gaia par defaut)
+    "density": "comfortable", # comfortable | compact
+    "panels": {               # panneaux affichables/masquables (aligne avec index.html)
+        "video": True,
+        "devices": True,
+        "memory": True,
+        "agenda": True,
+        "presence": True,
+        "security": True,
+        "domotic": True,
+        "rag": True,
+    },
+    "font_scale": 1.0,        # echelle typo globale
+}
+
+
+def _ui_load():
+    try:
+        if _os.path.exists(UI_CONFIG_FILE):
+            with open(UI_CONFIG_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            merged = dict(DEFAULT_UI)
+            merged.update(data)
+            merged["panels"] = {**DEFAULT_UI["panels"], **data.get("panels", {})}
+            return merged
+    except Exception:
+        pass
+    return dict(DEFAULT_UI)
+
+
+def _ui_save(cfg):
+    try:
+        _os.makedirs(UI_CONFIG_DIR, exist_ok=True)
+        tmp = UI_CONFIG_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(cfg, f, ensure_ascii=False, indent=2)
+        _os.replace(tmp, UI_CONFIG_FILE)
+    except Exception:
+        pass
+    return cfg
+
+
+@app.get("/api/ui")
+def api_ui_get():
+    """Renvoi la config UI personnalisee (persistee sur D:\\Gaia\\config\\ui.json)."""
+    return JSONResponse(_ui_load())
+
+
+@app.post("/api/ui")
+def api_ui_post(payload: dict):
+    """Sauvegarde la config UI. Fusionne avec les defauts, clamp les valeurs."""
+    cur = _ui_load()
+    if isinstance(payload.get("theme"), str) and payload["theme"] in ("dark", "light"):
+        cur["theme"] = payload["theme"]
+    if isinstance(payload.get("accent"), str) and payload["accent"].startswith("#"):
+        cur["accent"] = payload["accent"][:9]
+    if isinstance(payload.get("density"), str) and payload["density"] in ("comfortable", "compact"):
+        cur["density"] = payload["density"]
+    try:
+        fs = float(payload.get("font_scale", cur["font_scale"]))
+        cur["font_scale"] = max(0.8, min(1.4, fs))
+    except (TypeError, ValueError):
+        pass
+    if isinstance(payload.get("panels"), dict):
+        for k in DEFAULT_UI["panels"]:
+            if k in payload["panels"]:
+                cur["panels"][k] = bool(payload["panels"][k])
+    _ui_save(cur)
+    return JSONResponse(cur)
+
+
 @app.get("/", response_class=HTMLResponse)
 def index():
-    return HTML
+    try:
+        with open(_os.path.join(BASE, "static", "index.html"), "r", encoding="utf-8") as f:
+            return HTMLResponse(f.read())
+    except Exception:
+        return HTML
 
 
 @app.get("/api/devices")
@@ -609,13 +715,17 @@ def api_run(payload: dict):
     cam_index = int(payload.get("cam_index", 0))
     quality = int(payload.get("quality", 60))
     with STATE["lock"]:
-        # stop existant (FFmpeg + thread lecteur)
+        # stop complet et propre (FFmpeg + thread lecteur + reco)
         if STATE["ffmpeg"] is not None:
             try:
                 STATE["ffmpeg"].terminate()
             except Exception:
                 pass
             STATE["ffmpeg"] = None
+        # on arrete aussi le thread de reco s'il tourne (evite l'empilement)
+        rt = STATE.get("recog_thread")
+        if rt is not None and rt.is_alive():
+            STATE["_reco_stop"] = True
         STATE["latest_jpg"] = None
         STATE["running"] = False
         STATE["quality"] = quality
@@ -631,6 +741,7 @@ def api_run(payload: dict):
             STATE["cam_index"] = cam_index
             STATE["ffmpeg"] = fproc
             STATE["running"] = True
+            STATE["_reco_stop"] = False
             start_recognition_thread()  # Phase 1: thread de reco arriere-plan
         # attendre que la 1ere frame arrive (pas de sleep aveugle)
         t0 = time.time()
@@ -651,6 +762,19 @@ def api_run(payload: dict):
                 STATE["running"] = False
             return JSONResponse({"running": False, "error": "FFmpeg n'a pas produit de frame (camera accessible ?)"})
     return JSONResponse({"running": STATE["running"], "cam_index": cam_index})
+
+
+@app.get("/api/status")
+def api_status():
+    """Etat REEL du serveur (utilise pour synchroniser l'UI au chargement)."""
+    with STATE["lock"]:
+        return JSONResponse({
+            "running": STATE["running"],
+            "cam_index": STATE["cam_index"],
+            "listening": STATE.get("listening", False),
+            "face_engine_ok": FACE_ENGINE_OK,
+            "voice_ok": VOICE_OK,
+        })
 
 
 @app.post("/api/describe")
@@ -818,6 +942,111 @@ def api_agent_test(payload: dict):
         STATE["last_reply"] = reply
     path = ve.speak(reply) if (VOICE_OK and ve is not None) else None
     return JSONResponse({"consigne": consigne, "reply": reply, "spoken": path is not None})
+
+
+# ---------------------------------------------------------------------------
+# M6 - ROUTES MEMOIRE LOCALE (rag_judge + JSON D:\Gaia\memory)
+# ---------------------------------------------------------------------------
+@app.post("/api/memory/remember")
+def api_memory_remember(payload: dict):
+    """Stocke un souvenir. Payload: {texte, category?, weight?}.
+    category horde (def 'note'), weight clamp [0.1,5.0]. Retourne l'entree."""
+    if not MEMORY_OK or ms is None:
+        return JSONResponse({"error": "memory_store indisponible"})
+    texte = payload.get("texte", "")
+    if not texte or not str(texte).strip():
+        return JSONResponse({"error": "texte vide"}, status_code=400)
+    category = payload.get("category", "note")
+    try:
+        weight = float(payload.get("weight", 1.0))
+    except (TypeError, ValueError):
+        weight = 1.0
+    item = ms.remember(str(texte), category=str(category), weight=weight)
+    return JSONResponse({"item": item})
+
+
+@app.get("/api/memory/recall")
+def api_memory_recall(q: str = "", top_k: int = 3):
+    """Rappelle les 'top_k' souvenirs les plus pertinents pour 'q'.
+    Score = rag_judge(chunk) * weight (sans LLM)."""
+    if not MEMORY_OK or ms is None:
+        return JSONResponse({"error": "memory_store indisponible"})
+    try:
+        k = max(1, min(10, int(top_k)))
+    except (TypeError, ValueError):
+        k = 3
+    items = ms.recall(q or "", top_k=k)
+    return JSONResponse({"query": q, "memories": items})
+
+
+@app.get("/api/memory/list")
+def api_memory_list():
+    """Liste brute de tous les souvenirs (debug/UI)."""
+    if not MEMORY_OK or ms is None:
+        return JSONResponse({"error": "memory_store indisponible"})
+    return JSONResponse({"memories": ms.memory_list()})
+
+
+@app.post("/api/memory/reinforce")
+def api_memory_reinforce(payload: dict):
+    """Remonte le poids d'un souvenir (retour positif). Payload: {id, delta?}."""
+    if not MEMORY_OK or ms is None:
+        return JSONResponse({"error": "memory_store indisponible"})
+    mem_id = payload.get("id")
+    if mem_id is None:
+        return JSONResponse({"error": "id manquant"}, status_code=400)
+    try:
+        delta = float(payload.get("delta", 0.15))
+    except (TypeError, ValueError):
+        delta = 0.15
+    item = ms.reinforce(int(mem_id), delta=delta)
+    if item is None:
+        return JSONResponse({"error": "id introuvable"}, status_code=404)
+    return JSONResponse({"item": item})
+
+
+# ---------------------------------------------------------------------------
+# M9 - ROUTE SECRU DEFENSIVE (garde-fou path-traversal sur D:\Gaia)
+# ---------------------------------------------------------------------------
+@app.get("/api/secure/path")
+def api_secure_path(path: str = ""):
+    """Verifie qu'un chemin calcule reste sous D:\Gaia (M9, preparatif).
+    Retourne {safe: bool, resolved?} sans jamais servir le fichier.
+    Sert de contrat pour tout futur endpoint servant un fichier utilisateur."""
+    if not SECURITY_OK or sec is None:
+        return JSONResponse({"error": "api_security indisponible"})
+    resolved = sec.resolve_gaia_file(path)
+    safe = resolved is not None and sec.is_gaia_path(resolved)
+    return JSONResponse({"path": path, "safe": bool(safe),
+                         "resolved": resolved if safe else None})
+
+
+# ---------------------------------------------------------------------------
+# M7 - ROUTE PRESENCE (journal d'entrees/sorties, Labo)
+# ---------------------------------------------------------------------------
+@app.get("/api/presence")
+def api_presence(limit: int = 50):
+    """Renvoie les 'limit' derniers evenements de presence (M7).
+    Lit D:\\Gaia\\logs\\presence.jsonl (ecrit par daily_agent.PresenceTracker)."""
+    if not DAILY_OK or da is None:
+        return JSONResponse({"error": "daily_agent indisponible", "events": []})
+    path = getattr(da, "PRESENCE_LOG", None)
+    events = []
+    try:
+        if path and os.path.exists(path):
+            with open(path, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        events.append(json.loads(line))
+                    except Exception:
+                        pass
+    except Exception:
+        pass
+    events = events[-max(1, min(200, int(limit))):]
+    return JSONResponse({"events": events, "file": path})
 
 
 def _pid_on_port(port):
