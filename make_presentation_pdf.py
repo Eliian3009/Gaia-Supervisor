@@ -11,16 +11,18 @@ from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table,
 
 OUT = r"C:\Users\sangoku\Documents\Gaia-Vault\03-Projects\Gaia-Supervisor\GAIA-Supervisor-Presentation.pdf"
 
-# palette Hermes
-BG = colors.HexColor("#0d0d0f")
-PANEL = colors.HexColor("#16161a")
-LINE = colors.HexColor("#2a2a31")
-AMBER = colors.HexColor("#ff8c1a")
-AMBER2 = colors.HexColor("#ffb347")
-TXT = colors.HexColor("#e8e6e1")
-DIM = colors.HexColor("#8a8780")
-GREEN = colors.HexColor("#5fd38a")
-RED = colors.HexColor("#e0533a")
+# palette Hermes — thème "nous" (défaut actuel), mode sombre (darkColors)
+# source: hermes-agent/apps/desktop/src/themes/presets.ts (nousTheme.darkColors)
+BG = colors.HexColor("#0D2F86")       # background (bleu nuit profond)
+PANEL = colors.HexColor("#12378F")     # card
+LINE = colors.HexColor("#3158AD")      # border
+AMBER = colors.HexColor("#FFE6CB")      # primary / titre (crème psyche)
+AMBER2 = colors.HexColor("#B5C7F3")     # mutedForeground / sous-titres (bleu clair)
+TXT = colors.HexColor("#FFE6CB")        # foreground (crème)
+DIM = colors.HexColor("#B5C7F3")       # mutedForeground
+ACCENT = colors.HexColor("#1540B1")     # accent (psyché blue)
+GREEN = colors.HexColor("#5fd38a")      # statut LIVRÉ (vert, usage courant)
+RED = colors.HexColor("#C0473A")        # destructive (rouge Hermes dark)
 
 ss = getSampleStyleSheet()
 def st(name, **kw):
@@ -28,18 +30,29 @@ def st(name, **kw):
     return ParagraphStyle(name, parent=base, **kw)
 
 title = st("t", parent=ss["Title"], textColor=AMBER, fontSize=26, spaceAfter=4, alignment=0)
-sub = st("s", textColor=DIM, fontSize=11, spaceAfter=10)
-h1 = st("h1", textColor=AMBER2, fontSize=15, spaceBefore=12, spaceAfter=6)
-h2 = st("h2", textColor=AMBER2, fontSize=12, spaceBefore=8, spaceAfter=3, fontName="Helvetica-Bold")
+sub = st("s", textColor=AMBER, fontSize=11, spaceAfter=10)
+h1 = st("h1", textColor=AMBER, fontSize=15, spaceBefore=12, spaceAfter=6)
+h2 = st("h2", textColor=AMBER, fontSize=12, spaceBefore=8, spaceAfter=3, fontName="Helvetica-Bold")
 body = st("b", textColor=TXT, fontSize=10, leading=14, spaceAfter=5)
 dim = st("d", textColor=DIM, fontSize=8.5, leading=11)
-bullet = st("bu", textColor=colors.HexColor("#1a1a1a"), fontSize=10, leading=13, leftIndent=10, bulletIndent=0, spaceAfter=2)
+bullet = st("bu", textColor=TXT, fontSize=10, leading=13, leftIndent=10, bulletIndent=0, spaceAfter=2)
 
-doc = SimpleDocTemplate(OUT, pagesize=A4,
-                        leftMargin=18*mm, rightMargin=18*mm,
-                        topMargin=16*mm, bottomMargin=16*mm,
-                        title="Gaia-Supervisor — Présentation")
+from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate
+doc = BaseDocTemplate(OUT, pagesize=A4,
+                      leftMargin=18*mm, rightMargin=18*mm,
+                      topMargin=16*mm, bottomMargin=16*mm,
+                      title="Gaia-Supervisor — Présentation")
+# Frame plein-page (sans background) ; le fond est peint par onPage (PageTemplate).
+_frame = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height,
+               id="main", showBoundary=0)
 W = doc.width
+
+def _paint_bg(canvas, doc_):
+    """Peint TOUTE la page (marges incluses) avec la couleur Hermes (nous dark)."""
+    canvas.saveState()
+    canvas.setFillColor(BG)
+    canvas.rect(0, 0, doc_.pagesize[0], doc_.pagesize[1], fill=1, stroke=0)
+    canvas.restoreState()
 
 def rule(c=AMBER, w=1.0):
     return HRFlowable(width="100%", thickness=w, color=c, spaceBefore=2, spaceAfter=6)
@@ -164,5 +177,7 @@ story += [card([
     "Caméra / flux HLS live : marqués MANUEL (non automatisables en headless).",
 ], bg=BG)]
 
+from reportlab.platypus import PageTemplate
+doc.addPageTemplates([PageTemplate(id="main", frames=[_frame], onPage=_paint_bg)])
 doc.build(story)
 print("PDF ecrit:", OUT, os.path.getsize(OUT), "bytes")
