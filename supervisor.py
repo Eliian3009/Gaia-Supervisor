@@ -49,6 +49,17 @@ except Exception as _ve:
     VOICE_OK = False
     print(f"[WARN] voice_engine indisponible: {_ve}")
 
+# --- agent quotidien (M4 : presence + agenda) ---
+try:
+    import daily_agent as da
+    DAILY_OK = True
+    _presence_tracker = da.PresenceTracker()  # instance globale persistante (debounce)
+except Exception as _da:
+    da = None
+    DAILY_OK = False
+    _presence_tracker = None
+    print(f"[WARN] daily_agent indisponible: {_da}")
+
 OLLAMA_CHAT = "http://localhost:11434/v1/chat/completions"
 # --- M3 : modeles LLM de reponse vocale (par ordre de preference, tous installes) ---
 VOICE_LLM_MODELS = ["qwen2.5:14b-instruct-q4_K_M", "nemotron-nano:9b", "qwen2.5:3b"]
@@ -405,6 +416,15 @@ def recognition_loop():
                         eng.save_unknown(frame, name)
                 with STATE["lock"]:
                     STATE["last_faces"] = result
+                # M4 : presence (entrees/sorties) - hook try/except, hors lock
+                # reco_done=motion : si pas de mouvement, on ne declare pas
+                # "absent" a tort (R2). Le greet TTS passe par daily_agent.tts_say
+                # (queue serilisee) -> hors chemin critique (R1).
+                if DAILY_OK and da is not None and _presence_tracker is not None:
+                    try:
+                        _presence_tracker.update(result, reco_done=motion)
+                    except Exception as _pe:
+                        print(f"[presence] erreur: {_pe}")
             except Exception:
                 pass
         time.sleep(0.3)
@@ -757,6 +777,47 @@ def api_speak(payload: dict):
         return JSONResponse({"error": "texte vide"})
     path = ve.speak(text)
     return JSONResponse({"spoken": path is not None})
+
+
+# ---------------------------------------------------------------------------
+# M4 - ROUTES AGENT QUOTIDIEN (agenda + accompagnateur)
+# ---------------------------------------------------------------------------
+@app.get("/api/agenda")
+def api_agenda_get():
+    if not DAILY_OK or da is None:
+        return JSONResponse({"error": "daily_agent indisponible"})
+    return JSONResponse({"agenda": da.agenda_list()})
+
+
+@app.post("/api/agenda")
+def api_agenda_post(payload: dict):
+    """Ajoute une entree agenda. Payload: {texte, heure?} (heure 'HH:MM').
+    Validation stricte (R5) : texte str bornee, heure regex, pas d'eval/exec."""
+    if not DAILY_OK or da is None:
+        return JSONResponse({"error": "daily_agent indisponible"})
+    texte = payload.get("texte", "")
+    heure = payload.get("heure")
+    item = da.agenda_add(texte, heure)
+    if item is None:
+        return JSONResponse({"error": "texte vide ou invalide (heure HH:MM)"}, status_code=400)
+    return JSONResponse({"item": item})
+
+
+@app.post("/api/agent/test")
+def api_agent_test(payload: dict):
+    """Endpoint dev : consigne -> LLM (M3) via voice_respond (trust=0, role user).
+    Prend 'consigne', lit la reponse (TTS) et la stocke dans STATE."""
+    if not DAILY_OK or da is None:
+        return JSONResponse({"error": "daily_agent indisponible"})
+    consigne = payload.get("consigne", "")
+    if not consigne:
+        return JSONResponse({"error": "consigne vide"})
+    reply = da.ask_agent(consigne)
+    with STATE["lock"]:
+        STATE["last_transcript"] = consigne
+        STATE["last_reply"] = reply
+    path = ve.speak(reply) if (VOICE_OK and ve is not None) else None
+    return JSONResponse({"consigne": consigne, "reply": reply, "spoken": path is not None})
 
 
 def _pid_on_port(port):
