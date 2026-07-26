@@ -25,7 +25,7 @@ code jusqu'a obtenir un VERT fiable, puis on corrige si besoin.
 | 5 | Vision @vision (gemma4:12b) | curl POST /api/describe | 🟡 A VERIFIER | deja prouve en MJPEG (gemma4 repond) ; a re-tester via capture ponctuelle OpenCV |
 | 6 | Arret propre OFF (`/api/run` running=false) | curl POST | 🟢 OK | running=False confirme (pas de leak FFmpeg apres correction) |
 | 7 | UI retro orange/noir | navigateur | ⚪ MANUEL | a ouvrir dans Chrome : http://127.0.0.1:8001 (render visuel non testable en headless) |
-| 8 | Secu (path traversal /hls) | curl ../ | 🟡 A VERIFIER | os.path.basename ajoute (correction agent_06) ; a confirmer par test |
+| 8 | Secu (path traversal) | grep_code + T9 | 🟢 OK + préventif | Aucun endpoint ne sert un fichier utilisateur (vérif code 2026-07-25 : pas de send_file/FileResponse/open utilisateur). Garde-fou `security_utils.safe_join()` ajouté (préventif, non encore branché). La mention « os.path.basename agent_06 » était ERRONÉE (doc désync du code) — corrigée. |
 
 ## Décision bloquante (a trancher avant correction)
 Le flux HLS LOCAL (FFmpeg->fichier) ne marche PAS sous Windows (segments jamais ecrits).
