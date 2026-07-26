@@ -206,8 +206,15 @@ pre{white-space:pre-wrap;max-height:230px;overflow:auto;background:var(--panel2)
         </div>
 
         <div class="card labo-card" id="panel-rag">
-          <h3>📚 RAG documents (M8) <span class="tag">expérimental</span></h3>
-          <div class="todo">À venir : indexer tes PDF / photos et interroger Gaia dessus (moteur déjà présent : rag_judge isolé, sans LLM). Carte placeholder pour le Labo.</div>
+          <h3>📚 RAG documents (M8)</h3>
+          <div class="muted">Indexe tes PDF / texte depuis <code>D:\Gaia\docs</code> et interroge-les localement (rag_judge, sans LLM).</div>
+          <div class="row" style="margin-top:8px">
+            <button class="primary" onclick="ragIndex()">⚙ Indexer D:\Gaia\docs</button>
+            <input id="ragQuery" placeholder="ta question sur tes docs..." style="flex:1" onkeydown="if(event.key==='Enter')ragQuery()">
+            <button onclick="ragQuery()">🔎 Rechercher</button>
+          </div>
+          <div class="muted" id="ragInfo" style="margin-top:6px">--</div>
+          <pre id="ragOut">...</pre>
         </div>
 
       </div>
@@ -258,7 +265,7 @@ document.querySelectorAll('#nav button').forEach(b=>{
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
     b.classList.add('active');
     $('view-'+b.dataset.view).classList.add('active');
-    if(b.dataset.view==='labo'){ presLoad(); }
+    if(b.dataset.view==='labo'){ presLoad(); ragInfo(); }
   };
 });
 
@@ -369,6 +376,20 @@ async function presLoad(){ try{
 async function secTest(){ const p=$("secPath").value;
   const r=await (await fetch('/api/secure/path?path='+encodeURIComponent(p))).json();
   $("secOut").textContent='safe='+r.safe+'\nresolved='+(r.resolved||'(bloqué)'); }
+
+/* ---------- LABO : RAG documents (M8) ---------- */
+async function ragInfo(){ try{ const r=await (await fetch('/api/rag/info')).json();
+  $("ragInfo").textContent=(r.count||0)+' chunks indexés'+(r.updated?' · maj '+r.updated:''); }catch(e){} }
+async function ragIndex(){ $("ragInfo").textContent='indexation en cours...';
+  try{ const r=await (await fetch('/api/rag/index',{method:'POST'})).json();
+    $("ragInfo").textContent='✓ '+r.chunks+' chunks indexés'; ragInfo();
+  }catch(e){ $("ragInfo").textContent='erreur indexation'; } }
+async function ragQuery(){ const q=$("ragQuery").value.trim(); if(!q){toast('Question vide');return;}
+  try{ const r=await (await fetch('/api/rag/query?q='+encodeURIComponent(q)+'&top_k=5')).json();
+    const res=r.results||[];
+    $("ragOut").textContent = res.length ? res.map(x=>'• ['+x.src+' #'+x.chunk+' s='+x.score+']\n  '+x.text).join('\n\n')
+      : '(aucun chunk pertinent — indexe d\'abord D:\\Gaia\\docs)';
+  }catch(e){ $("ragOut").textContent='erreur requête'; } }
 
 /* ---------- PERSONNALISATION ---------- */
 const PANELS=["video","devices","memory","agenda","presence","security","domotic","rag"];

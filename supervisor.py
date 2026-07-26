@@ -69,6 +69,15 @@ except Exception as _ms:
     MEMORY_OK = False
     print(f"[WARN] memory_store indisponible: {_ms}")
 
+# --- RAG documents (M8 : indexation PDF/texte local, rag_judge) ---
+try:
+    import rag_docs as rd
+    RAG_OK = True
+except Exception as _rd:
+    rd = None
+    RAG_OK = False
+    print(f"[WARN] rag_docs indisponible: {_rd}")
+
 # --- secu defensive (M9 : garde-fou path-traversal sur D:\Gaia) ---
 try:
     import api_security as sec
@@ -1047,6 +1056,42 @@ def api_presence(limit: int = 50):
         pass
     events = events[-max(1, min(200, int(limit))):]
     return JSONResponse({"events": events, "file": path})
+
+
+# ---------------------------------------------------------------------------
+# M8 - ROUTES RAG DOCUMENTS (indexation PDF/texte local, Labo)
+# ---------------------------------------------------------------------------
+@app.get("/api/rag/info")
+def api_rag_info():
+    """Etat de l'index RAG (nb chunks, date maj, dossier source)."""
+    if not RAG_OK or rd is None:
+        return JSONResponse({"error": "rag_docs indisponible"})
+    return JSONResponse(rd.index_info())
+
+
+@app.post("/api/rag/index")
+def api_rag_index():
+    """Reindexe D:\\Gaia\\docs (PDF + texte). Couteux si beaucoup de fichiers."""
+    if not RAG_OK or rd is None:
+        return JSONResponse({"error": "rag_docs indisponible"})
+    try:
+        n = rd.index_docs()
+        return JSONResponse({"ok": True, "chunks": n})
+    except Exception as e:
+        return JSONResponse({"error": str(e)}, status_code=500)
+
+
+@app.get("/api/rag/query")
+def api_rag_query(q: str = "", top_k: int = 5):
+    """Requete les chunks pertinents pour 'q' (score = similarite * qualite)."""
+    if not RAG_OK or rd is None:
+        return JSONResponse({"error": "rag_docs indisponible"})
+    try:
+        k = max(1, min(20, int(top_k)))
+    except (TypeError, ValueError):
+        k = 5
+    results = rd.query(q or "", top_k=k)
+    return JSONResponse({"query": q, "results": results})
 
 
 def _pid_on_port(port):
