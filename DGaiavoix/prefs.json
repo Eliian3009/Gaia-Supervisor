@@ -1,8 +1,0 @@
-{
-  "tts_voice": "fr_FR-siwis-medium",
-  "tts_speed": 1.0,
-  "tts_volume": 1.0,
-  "stt_model": "small",
-  "wake_word": "gaia",
-  "auto_adjust": true
-}

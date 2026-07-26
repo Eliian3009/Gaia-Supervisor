@@ -53,3 +53,7 @@ tests/last_unit.json
 
 # Logs
 *.log
+
+# Dossier voix Gaia (sur D:\Gaia\voix) - artefact de chemin Windows, hors repo
+voix/
+*Gaia*voix/
