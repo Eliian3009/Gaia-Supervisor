@@ -217,6 +217,27 @@ pre{white-space:pre-wrap;max-height:230px;overflow:auto;background:var(--panel2)
           <pre id="ragOut">...</pre>
         </div>
 
+        <div class="card labo-card" id="panel-archive">
+          <h3>🗄 Archive & apprentissage (M11)</h3>
+          <div class="muted">Coffre-fort des silos d'apprentissage (identité visuelle, mémoire, logs). Snapshot + intégrité SHA256.</div>
+          <div class="row" style="margin-top:8px">
+            <button class="primary" onclick="archSnapshot()">📸 Snapshot des silos</button>
+            <button onclick="archList()">📂 Lister les snapshots</button>
+            <button onclick="archVerify()">✅ Vérifier l'intégrité</button>
+          </div>
+          <pre id="archOut">...</pre>
+        </div>
+
+        <div class="card labo-card" id="panel-usb">
+          <h3>🔌 Matériel USB (M16)</h3>
+          <div class="muted">Détecte les nouvelles caméras USB, teste la connexion (OpenCV) et propose de les ajouter comme source Gaia.</div>
+          <div class="row" style="margin-top:8px">
+            <button class="primary" onclick="usbScan()">🔍 Scanner le matériel</button>
+            <button onclick="usbWatch()">👁 Surveiller (ajout/retrait)</button>
+          </div>
+          <pre id="usbOut">...</pre>
+        </div>
+
       </div>
     </section>
 
@@ -391,10 +412,43 @@ async function ragQuery(){ const q=$("ragQuery").value.trim(); if(!q){toast('Que
       : '(aucun chunk pertinent — indexe d\'abord D:\\Gaia\\docs)';
   }catch(e){ $("ragOut").textContent='erreur requête'; } }
 
+/* ---------- LABO : USB matériel (M16) ---------- */
+async function usbScan(){ try{
+  const r=await (await fetch('/api/usb/scan')).json();
+  const open=(r.cameras_open||[]).map(c=>'#'+c.index+' '+c.name).join('\n')||'(aucune ouverte)';
+  const pnp=(r.cameras_pnp||[]).map(c=>c.name+' ['+c.vid+':'+c.pid+']').join('\n')||'(aucune PnP)';
+  $("usbOut").textContent='Caméras ouvertes (OpenCV):\n'+open+'\n\nPnP détectées:\n'+pnp;
+}catch(e){ $("usbOut").textContent='erreur scan'; } }
+async function usbWatch(){ try{
+  const r=await (await fetch('/api/usb/watch',{method:'POST'})).json();
+  const a=(r.added||[]).map(c=>'+ '+c.name).join('\n')||'(aucun ajout)';
+  const rem=(r.removed||[]).map(c=>'- '+c.name).join('\n')||'(aucun retrait)';
+  $("usbOut").textContent='Ajouts:\n'+a+'\n\nRetraits:\n'+rem+'\n\nStable: '+r.unchanged;
+}catch(e){ $("usbOut").textContent='erreur watch'; } }
+
+/* ---------- LABO : Archive & apprentissage (M11) ---------- */
+async function archSnapshot(){ try{
+  const r=await (await fetch('/api/archive/snapshot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tag:'manual'})})).json();
+  $("archOut").textContent = r.ok ? '✓ snapshot '+r.ts+' ('+r.count+' fichiers)\n'+r.dest : 'erreur: '+(r.error||'?');
+}catch(e){ $("archOut").textContent='erreur snapshot'; } }
+async function archList(){ try{
+  const r=await (await fetch('/api/archive/list')).json();
+  const s=(r.snapshots||[]).map(x=>x.ts+' ('+x.count+' fichiers)').join('\n')||'(aucun)';
+  $("archOut").textContent=s;
+}catch(e){ $("archOut").textContent='erreur liste'; } }
+async function archVerify(){ try{
+  const r=await (await fetch('/api/archive/list')).json();
+  const snaps=r.snapshots||[];
+  if(!snaps.length){ $("archOut").textContent='(aucun snapshot a verifier)'; return; }
+  const name=snaps[snaps.length-1].name;
+  const v=await (await fetch('/api/archive/verify?name='+encodeURIComponent(name))).json();
+  $("archOut").textContent='Snapshot '+name+': '+(v.ok?'✓ intègre ('+v.checked+' fichiers)':'✗ corrompu '+JSON.stringify(v));
+}catch(e){ $("archOut").textContent='erreur verification'; } }
+
 /* ---------- PERSONNALISATION ---------- */
-const PANELS=["video","devices","memory","agenda","presence","security","domotic","rag"];
+const PANELS=["video","devices","memory","agenda","presence","security","domotic","rag","archive","usb"];
 let uiCfg={theme:'dark',accent:'#ff8c1e',density:'comfortable',font_scale:1.0,
-  panels:{video:true,devices:true,memory:true,agenda:true,presence:true,security:true,domotic:true,rag:true}};
+  panels:{video:true,devices:true,memory:true,agenda:true,presence:true,security:true,domotic:true,rag:true,archive:true,usb:true}};
 function applyUi(){
   document.documentElement.setAttribute('data-theme',uiCfg.theme);
   document.documentElement.setAttribute('data-density',uiCfg.density);

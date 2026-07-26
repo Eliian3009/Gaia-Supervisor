@@ -41,8 +41,10 @@ def _clear_for_test():
     _save([])
 
 
-def remember(text, category="note", weight=1.0):
+def remember(text, category="note", weight=1.0, sujet=None):
     """Ajoute un souvenir. 'weight' monte avec les retours positifs (M6).
+    'sujet' (optionnel) lie le souvenir a une identite (ex: 'Eliian') pour
+    relier la connaissance a la memoire visuelle (pont memory <-> faces).
     Retourne l'entree creee."""
     text = (text or "").strip()
     if not text:
@@ -54,6 +56,8 @@ def remember(text, category="note", weight=1.0):
         "weight": float(weight),
         "cree": datetime.now().isoformat(timespec="seconds"),
     }
+    if sujet:
+        item["sujet"] = str(sujet)
     items = _load()
     items.append(item)
     _save(items)

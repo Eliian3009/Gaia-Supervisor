@@ -78,6 +78,24 @@ except Exception as _rd:
     RAG_OK = False
     print(f"[WARN] rag_docs indisponible: {_rd}")
 
+# --- archive / apprentissage (M11 : coffre-fort des silos d'apprentissage) ---
+try:
+    import archive_manager as am
+    ARCHIVE_OK = True
+except Exception as _am:
+    am = None
+    ARCHIVE_OK = False
+    print(f"[WARN] archive_manager indisponible: {_am}")
+
+# --- detection materiel USB (M16 : nouveaux peripheriques + connexion) ---
+try:
+    import usb_watch as uw
+    USB_OK = True
+except Exception as _uw:
+    uw = None
+    USB_OK = False
+    print(f"[WARN] usb_watch indisponible: {_uw}")
+
 # --- secu defensive (M9 : garde-fou path-traversal sur D:\Gaia) ---
 try:
     import api_security as sec
@@ -958,7 +976,8 @@ def api_agent_test(payload: dict):
 # ---------------------------------------------------------------------------
 @app.post("/api/memory/remember")
 def api_memory_remember(payload: dict):
-    """Stocke un souvenir. Payload: {texte, category?, weight?}.
+    """Stocke un souvenir. Payload: {texte, category?, weight?, sujet?}.
+    'sujet' lie le souvenir a une identite (pont memory <-> faces, M11).
     category horde (def 'note'), weight clamp [0.1,5.0]. Retourne l'entree."""
     if not MEMORY_OK or ms is None:
         return JSONResponse({"error": "memory_store indisponible"})
@@ -966,11 +985,12 @@ def api_memory_remember(payload: dict):
     if not texte or not str(texte).strip():
         return JSONResponse({"error": "texte vide"}, status_code=400)
     category = payload.get("category", "note")
+    sujet = payload.get("sujet")
     try:
         weight = float(payload.get("weight", 1.0))
     except (TypeError, ValueError):
         weight = 1.0
-    item = ms.remember(str(texte), category=str(category), weight=weight)
+    item = ms.remember(str(texte), category=str(category), weight=weight, sujet=sujet)
     return JSONResponse({"item": item})
 
 
@@ -1092,6 +1112,65 @@ def api_rag_query(q: str = "", top_k: int = 5):
         k = 5
     results = rd.query(q or "", top_k=k)
     return JSONResponse({"query": q, "results": results})
+
+
+# ---------------------------------------------------------------------------
+# M11 - ROUTES ARCHIVE / APPRENTISSAGE (coffre-fort des silos)
+# ---------------------------------------------------------------------------
+@app.post("/api/archive/snapshot")
+def api_archive_snapshot(payload: dict = None):
+    """Snapshot des silos d'apprentissage (faces/memory/logs) vers D:\\Gaia\\archive.
+    Payload optionnel: {tag?}. Retourne le resume manifest."""
+    if not ARCHIVE_OK or am is None:
+        return JSONResponse({"error": "archive_manager indisponible"})
+    tag = (payload or {}).get("tag", "")
+    try:
+        m = am.snapshot(tag=str(tag))
+        return JSONResponse({"ok": True, "count": m.get("count"), "ts": m.get("ts"), "dest": m.get("dest")})
+    except Exception as e:
+        return JSONResponse({"error": str(e)}, status_code=500)
+
+
+@app.get("/api/archive/list")
+def api_archive_list():
+    """Liste les snapshots dispo."""
+    if not ARCHIVE_OK or am is None:
+        return JSONResponse({"error": "archive_manager indisponible"})
+    return JSONResponse({"snapshots": am.list_snapshots()})
+
+
+@app.get("/api/archive/verify")
+def api_archive_verify(name: str = ""):
+    """Verifie l'integrite d'un snapshot (recalcule les hash SHA256)."""
+    if not ARCHIVE_OK or am is None:
+        return JSONResponse({"error": "archive_manager indisponible"})
+    if not name:
+        return JSONResponse({"error": "name manquant"}, status_code=400)
+    return JSONResponse(am.verify_snapshot(name))
+
+
+# ---------------------------------------------------------------------------
+# M16 - ROUTES DETECTION MATERIEL USB (nouveaux peripheriques + connexion)
+# ---------------------------------------------------------------------------
+@app.get("/api/usb/scan")
+def api_usb_scan():
+    """Scan des cameras USB connectees (PnP + index OpenCV ouverts)."""
+    if not USB_OK or uw is None:
+        return JSONResponse({"error": "usb_watch indisponible"})
+    return JSONResponse(uw.scan())
+
+
+@app.post("/api/usb/watch")
+def api_usb_watch():
+    """Detecte les ajouts/retraits vs le dernier etat sauvegarde.
+    Sauvegarde le nouvel etat. Retourne {added, removed, unchanged}."""
+    if not USB_OK or uw is None:
+        return JSONResponse({"error": "usb_watch indisponible"})
+    prev = uw.load_state()
+    diff = uw.detect_changes(prev)
+    uw.save_state(diff.get("current", {}))
+    return JSONResponse({"added": diff["added"], "removed": diff["removed"],
+                         "unchanged": diff["unchanged"]})
 
 
 def _pid_on_port(port):
