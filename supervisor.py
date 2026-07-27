@@ -147,10 +147,10 @@ except Exception as _dom:
 # --- Synthese sante globale (agrege les sous-systemes existants) ---
 try:
     import health_dash as HDASH
-    HD_OK = True
+    HDASH_OK = True
 except Exception as _hd:
     HDASH = None
-    HD_OK = False
+    HDASH_OK = False
     print(f"[WARN] health_dash indisponible: {_hd}")
 
 # --- alertes proactives (M13 : regles locales) ---
@@ -174,10 +174,10 @@ except Exception as _sk:
 # --- diagnostic materiel (M22 : sante) ---
 try:
     import hardware_diag as hd
-    HD_OK = True
+    HDIAG_OK = True
 except Exception as _hd:
     hd = None
-    HD_OK = False
+    HDIAG_OK = False
     print(f"[WARN] hardware_diag indisponible: {_hd}")
 
 # --- helpers secu defensive (M21 : privacy/confidentialite) ---
@@ -1469,7 +1469,7 @@ async def api_domotic_toggle(request: Request):
 @app.get("/api/status/full")
 def api_status_full():
     """Tableau de bord unique : etat de tous les sous-systemes Gaia."""
-    if not HD_OK or HDASH is None:
+    if not HDASH_OK or HDASH is None:
         return JSONResponse({"error": "health_dash indisponible"})
     try:
         return JSONResponse(HDASH.snapshot())
@@ -1604,7 +1604,7 @@ def api_security_safe(path: str = ""):
 @app.get("/api/health")
 def api_health():
     """Diagnostic materiel (CPU/RAM/disque)."""
-    if not HD_OK or hd is None:
+    if not HDIAG_OK or hd is None:
         return JSONResponse({"error": "hardware_diag indisponible"})
     return JSONResponse(hd.diagnose())
 

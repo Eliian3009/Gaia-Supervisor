@@ -37,6 +37,8 @@ DEFAULTS = {
     "mobile_allowed": True,
     "ollama_base": OLLAMA_BASE_DEFAULT,   # permet au mini-PC de pointer sur le noeud puissance
     "mesh_nodes": [],                      # liste de noeuds connus pour gaia_mesh
+    "ntfy_base": "https://ntfy.sh",        # serveur ntfy (auto-heberge possible)
+    "ntfy_topic": "gaia-mesh",             # topic de notifications (configurable)
 }
 
 
