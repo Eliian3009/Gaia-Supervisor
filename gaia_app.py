@@ -62,7 +62,7 @@ class GaiaServerThread(QThread):
             # evite le reload (sinon double process)
             config = uvicorn.Config(
                 supervisor.app, host=HOST, port=PORT,
-                log_level="warning", reload=False
+                log_level="warning", reload=False, log_config=None
             )
             self._server = uvicorn.Server(config)
             self.started.emit(True, "serveur OK")
@@ -216,22 +216,89 @@ class PanelSupervision(QWidget):
         lay.addWidget(self.status_lbl)
         self.score_lbl = QLabel(""); self.score_lbl.setObjectName("muted")
         lay.addWidget(self.score_lbl)
-        # vidéo
+        # vidéo + ON/OFF
         card = QFrame(); card.setObjectName("card"); cl = QVBoxLayout(card)
-        cl.addWidget(QLabel("🎥 Supervision caméra"))
+        hl = QHBoxLayout()
+        hl.addWidget(QLabel("🎥 Supervision caméra"))
+        self.btn_cam = QPushButton("▶ Démarrer"); self.btn_cam.setObjectName("primary")
+        self.btn_cam.clicked.connect(self.toggle_cam)
+        hl.addStretch(); hl.addWidget(self.btn_cam)
+        cl.addLayout(hl)
         self.video = VideoWidget(); cl.addWidget(self.video)
         lay.addWidget(card)
+        # chat écrit + micro
+        chat = QFrame(); chat.setObjectName("card"); ccl = QVBoxLayout(chat)
+        ccl.addWidget(QLabel("💬 Dialogue avec Gaia (écrit / oral)"))
+        self.chat_out = QPlainTextEdit(); self.chat_out.setReadOnly(True); self.chat_out.setMaximumHeight(120)
+        ccl.addWidget(self.chat_out)
+        row = QHBoxLayout()
+        self.chat_in = QLineEdit(); self.chat_in.setPlaceholderText("écris à Gaia… (Entrée pour envoyer)")
+        self.chat_in.returnPressed.connect(self.send_chat)
+        row.addWidget(self.chat_in)
+        self.btn_send = QPushButton("➤ Envoyer"); self.btn_send.setObjectName("primary")
+        self.btn_send.clicked.connect(self.send_chat)
+        row.addWidget(self.btn_send)
+        self.btn_mic = QPushButton("🎤 Parler")
+        self.btn_mic.clicked.connect(self.toggle_mic)
+        row.addWidget(self.btn_mic)
+        ccl.addLayout(row)
+        lay.addWidget(chat)
         # dernier événement
-        self.evt = QPlainTextEdit(); self.evt.setReadOnly(True); self.evt.setMaximumHeight(90)
+        self.evt = QPlainTextEdit(); self.evt.setReadOnly(True); self.evt.setMaximumHeight(80)
         lay.addWidget(QLabel("📜 Activité"))
         lay.addWidget(self.evt)
         lay.addStretch()
+        self._cam_on = False
+        self._mic_on = False
         self._timer = QTimer(self); self._timer.timeout.connect(self.refresh)
         self._timer.start(4000)
 
+    def toggle_cam(self):
+        if self._cam_on:
+            self.video.stop(); self._cam_on = False; self.btn_cam.setText("▶ Démarrer")
+        else:
+            self.video.start(); self._cam_on = True; self.btn_cam.setText("⏸ Arrêter")
+
+    def send_chat(self):
+        msg = self.chat_in.text().strip()
+        if not msg:
+            return
+        self.chat_out.appendPlainText(f"Toi: {msg}")
+        self.chat_in.clear()
+        r = api_post("/api/chat", {"message": msg})
+        if "reply" in r:
+            self.chat_out.appendPlainText(f"Gaia: {r['reply']}")
+        elif "error" in r:
+            self.chat_out.appendPlainText(f"Gaia: (erreur: {r['error'][:80]})")
+        else:
+            self.chat_out.appendPlainText("Gaia: (pas de réponse)")
+
+    def toggle_mic(self):
+        if self._mic_on:
+            api_post("/api/voice/stop"); self._mic_on = False
+            self.btn_mic.setText("🎤 Parler"); self.chat_out.appendPlainText("— micro arrêté —")
+            return
+        r = api_post("/api/voice/start")
+        if "error" in r:
+            self.chat_out.appendPlainText(f"(micro: {r['error'][:80]})"); return
+        self._mic_on = True; self.btn_mic.setText("🔴 Écoute…")
+        self.chat_out.appendPlainText("— Gaia t'écoute… —")
+        # poll transcript
+        self._poll = QTimer(self); self._poll.timeout.connect(self._poll_transcript)
+        self._poll.start(1500)
+
+    def _poll_transcript(self):
+        d = api_get("/api/voice/transcript")
+        if d.get("reply"):
+            self.chat_out.appendPlainText(f"Gaia: {d['reply']}")
+            api_post("/api/voice/stop"); self._mic_on = False
+            self.btn_mic.setText("🎤 Parler"); self._poll.stop()
+        elif d.get("transcript"):
+            self.chat_out.appendPlainText(f"Toi: {d['transcript']}")
+
     def on_server(self, ok):
         if ok:
-            self.video.start()
+            self.video.start(); self._cam_on = True; self.btn_cam.setText("⏸ Arrêter")
             self.refresh()
         else:
             self.status_lbl.setText("❌ serveur indisponible")
@@ -454,6 +521,147 @@ class PanelReseau(QWidget):
         self.out.setPlainText(json.dumps(r, ensure_ascii=False, indent=1))
         self.mac.clear()
         self.scan_intr()
+
+
+class PanelAgenda(QWidget):
+    def __init__(self):
+        super().__init__()
+        lay = QVBoxLayout(self)
+        card = QFrame(); card.setObjectName("card"); cl = QVBoxLayout(card)
+        cl.addWidget(QLabel("📅 Agenda (gestion manuelle + ajouts Gaia)"))
+        row = QHBoxLayout()
+        self.heure = QLineEdit(); self.heure.setPlaceholderText("HH:MM"); self.heure.setMaximumWidth(70)
+        self.cat = QLineEdit(); self.cat.setPlaceholderText("catégorie (travail/perso/urgent)"); self.cat.setMaximumWidth(170)
+        self.prio = QLineEdit(); self.prio.setPlaceholderText("prio 1-3"); self.prio.setMaximumWidth(60)
+        row.addWidget(self.heure); row.addWidget(self.cat); row.addWidget(self.prio)
+        cl.addLayout(row)
+        self.texte = QLineEdit(); self.texte.setPlaceholderText("nouvelle entrée… (Entrée pour ajouter)")
+        self.texte.returnPressed.connect(self.add)
+        cl.addWidget(self.texte)
+        btn = QPushButton("➕ Ajouter"); btn.setObjectName("primary"); btn.clicked.connect(self.add)
+        cl.addWidget(btn)
+        lay.addWidget(card)
+        self.listw = QListWidget()
+        lay.addWidget(QLabel("📋 Entrées (double-clic = fait/non-fait, Suppr = supprimer)"))
+        lay.addWidget(self.listw)
+        self.listw.itemDoubleClicked.connect(self.toggle)
+        self._t = QTimer(self); self._t.timeout.connect(self.load); self._t.start(5000)
+        self.load()
+
+    def add(self):
+        t = self.texte.text().strip()
+        if not t:
+            return
+        cat = self.cat.text().strip() or "perso"
+        prio = self.prio.text().strip() or "2"
+        h = self.heure.text().strip() or None
+        r = api_post("/api/agenda", {"texte": t, "heure": h, "categorie": cat, "priorite": prio})
+        if "error" in r:
+            self.texte.setText(""); return
+        self.texte.clear(); self.heure.clear(); self.load()
+
+    def load(self):
+        d = api_get("/api/agenda")
+        self.listw.clear()
+        for a in (d.get("agenda") or []):
+            mark = "✓" if a.get("fait") else "•"
+            txt = f"{mark} {a.get('heure') or '--:--'} [{a.get('categorie','')}] (p{a.get('priorite',2)}) {a.get('texte','')[:60]}"
+            it = QListWidgetItem(txt)
+            if a.get("fait"):
+                it.setForeground(QColor(OKC))
+            it.setData(1, a.get("id"))
+            self.listw.addItem(it)
+
+    def toggle(self, item):
+        aid = item.data(1)
+        if aid is None:
+            return
+        api_post("/api/agenda/toggle", {"id": aid}); self.load()
+
+    def keyPressEvent(self, ev):
+        if ev.key() == Qt.Key.Key_Delete and self.listw.currentItem():
+            aid = self.listw.currentItem().data(1)
+            if aid is not None:
+                api_post("/api/agenda/del", {"id": aid}); self.load()
+        super().keyPressEvent(ev)
+
+
+class PanelCourriel(QWidget):
+    def __init__(self):
+        super().__init__()
+        lay = QVBoxLayout(self)
+        card = QFrame(); card.setObjectName("card"); cl = QVBoxLayout(card)
+        cl.addWidget(QLabel("✉ Courriel (app password chiffré, contrôle total)"))
+        row = QHBoxLayout()
+        self.email = QLineEdit(); self.email.setPlaceholderText("ton@gmail.com")
+        self.pw = QLineEdit(); self.pw.setEchoMode(QLineEdit.EchoMode.Password)
+        self.pw.setPlaceholderText("app password 16 car."); self.pw.setMaximumWidth(150)
+        row.addWidget(self.email); row.addWidget(self.pw)
+        btn = QPushButton("🔒 Tester & enregistrer"); btn.setObjectName("primary")
+        btn.clicked.connect(self.setup); row.addWidget(btn)
+        cl.addLayout(row)
+        self.stat = QLabel(""); self.stat.setObjectName("muted"); cl.addWidget(self.stat)
+        lay.addWidget(card)
+        # composer
+        comp = QFrame(); comp.setObjectName("card"); ccl = QVBoxLayout(comp)
+        ccl.addWidget(QLabel("✍ Composer (brouillon -> validation)"))
+        self.to = QLineEdit(); self.to.setPlaceholderText("destinataire@exemple.com")
+        self.subj = QLineEdit(); self.subj.setPlaceholderText("sujet")
+        self.body = QPlainTextEdit(); self.body.setPlaceholderText("message…"); self.body.setMaximumHeight(80)
+        ccl.addWidget(self.to); ccl.addWidget(self.subj); ccl.addWidget(self.body)
+        brow = QHBoxLayout()
+        self.btn_draft = QPushButton("📝 Préparer"); self.btn_draft.setObjectName("primary")
+        self.btn_draft.clicked.connect(self.draft); brow.addWidget(self.btn_draft)
+        self.btn_send = QPushButton("📤 Confirmer envoi"); self.btn_send.setEnabled(False)
+        self.btn_send.clicked.connect(self.send); brow.addWidget(self.btn_send)
+        self.btn_cancel = QPushButton("✖ Annuler"); self.btn_cancel.clicked.connect(self.cancel)
+        brow.addWidget(self.btn_cancel)
+        ccl.addLayout(brow)
+        lay.addWidget(comp)
+        # liste
+        lay.addWidget(QLabel("📥 Boîte de réception"))
+        self.listw = QListWidget(); lay.addWidget(self.listw)
+        self._t = QTimer(self); self._t.timeout.connect(self.list); self._t.start(10000)
+        self.list()
+
+    def setup(self):
+        r = api_post("/api/email/setup", {"email": self.email.text().strip(),
+                                          "app_password": self.pw.text()})
+        if r.get("ok"):
+            self.stat.setText("✓ configuré (" + r.get("email", "") + ")"); self.pw.clear(); self.list()
+        else:
+            self.stat.setText("échec: " + str(r.get("error", ""))[:80])
+
+    def list(self):
+        d = api_get("/api/email/list?limit=15")
+        self.listw.clear()
+        for m in (d.get("messages") or []):
+            self.listw.addItem(f"• {m.get('subject','')[:50]}  —  {m.get('from','')[:30]}")
+
+    def draft(self):
+        r = api_post("/api/email/draft", {"to": self.to.text().strip(),
+                                          "subject": self.subj.text().strip(),
+                                          "body": self.body.toPlainText()})
+        if r.get("ok"):
+            self._draft = r.get("draft_id"); self.btn_send.setEnabled(True)
+            self.stat.setText("Brouillon prêt — confirme pour envoyer")
+        else:
+            self.stat.setText("erreur: " + str(r.get("error", ""))[:80])
+
+    def send(self):
+        if not getattr(self, "_draft", None):
+            return
+        r = api_post("/api/email/send", {"draft_id": self._draft})
+        self.btn_send.setEnabled(False)
+        if r.get("ok"):
+            self.stat.setText("✓ envoyé à " + r.get("sent_to", "")); self.body.clear()
+        else:
+            self.stat.setText("échec: " + str(r.get("error", ""))[:80])
+
+    def cancel(self):
+        if getattr(self, "_draft", None):
+            api_post("/api/email/cancel", {"draft_id": self._draft})
+        self._draft = None; self.btn_send.setEnabled(False); self.stat.setText("brouillon annulé")
 
 
 class PanelSante(QWidget):

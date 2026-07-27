@@ -215,6 +215,15 @@ except Exception as _sec:
     SECURITY_OK = False
     print(f"[WARN] api_security indisponible: {_sec}")
 
+# --- messagerie (gestionnaire courriel local, chiffre, controle total) ---
+try:
+    import email_client as ec
+    EMAIL_OK = True
+except Exception as _em:
+    ec = None
+    EMAIL_OK = False
+    print(f"[WARN] email_client indisponible: {_em}")
+
 OLLAMA_CHAT = "http://localhost:11434/v1/chat/completions"
 # --- M3 : modeles LLM de reponse vocale (par ordre de preference, tous installes) ---
 VOICE_LLM_MODELS = ["qwen2.5:14b-instruct-q4_K_M", "nemotron-nano:9b", "qwen2.5:3b"]
@@ -1652,7 +1661,113 @@ def _free_port(port):
         sys.exit(1)
 
 
+# ---------------------------------------------------------------------------
+# MESSAGERIE (gestionnaire courriel local, chiffre, controle total)
+# Flux : setup (test+store chiffre) -> list (read) -> draft (prepare) ->
+#        send/cancel (validation humaine) / delete (validation humaine)
+# ---------------------------------------------------------------------------
+@app.post("/api/email/setup")
+def api_email_setup(payload: dict):
+    """Teste la connexion IMAP puis stocke (chiffre AES-GCM). Payload:
+    {email, app_password}. JAMAIS en clair, JAMAIS dans le repo."""
+    if not EMAIL_OK or ec is None:
+        return JSONResponse({"error": "email_client indisponible"})
+    email_addr = (payload.get("email") or "").strip()
+    app_pw = payload.get("app_password") or ""
+    if not email_addr or not app_pw:
+        return JSONResponse({"error": "email + app_password requis"}, status_code=400)
+    return JSONResponse(ec.save_credentials(email_addr, app_pw))
+
+
+@app.get("/api/email/status")
+def api_email_status():
+    if not EMAIL_OK or ec is None:
+        return JSONResponse({"error": "email_client indisponible"})
+    return JSONResponse({"configured": ec.has_credentials()})
+
+
+@app.get("/api/email/list")
+def api_email_list(limit: int = 10, folder: str = "INBOX"):
+    """Lecture seule (IMAP). Aucun risque."""
+    if not EMAIL_OK or ec is None:
+        return JSONResponse({"error": "email_client indisponible"})
+    return JSONResponse(ec.list_messages(limit=limit, folder=folder))
+
+
+@app.post("/api/email/draft")
+def api_email_draft(payload: dict):
+    """Prepare un brouillon (PAS d'envoi). Retourne draft_id + preview."""
+    if not EMAIL_OK or ec is None:
+        return JSONResponse({"error": "email_client indisponible"})
+    to = (payload.get("to") or "").strip()
+    subject = (payload.get("subject") or "").strip()
+    body = payload.get("body") or ""
+    if not to or not subject:
+        return JSONResponse({"error": "to + subject requis"}, status_code=400)
+    # validation basique email (Trust=0)
+    if "@" not in to or "." not in to.split("@")[-1]:
+        return JSONResponse({"error": "adresse invalide"}, status_code=400)
+    return JSONResponse(ec.draft(to, subject, body))
+
+
+@app.post("/api/email/send")
+def api_email_send(payload: dict):
+    """EXECUTE l'envoi APRES validation humaine (draft_id fourni)."""
+    if not EMAIL_OK or ec is None:
+        return JSONResponse({"error": "email_client indisponible"})
+    draft_id = payload.get("draft_id")
+    if not draft_id:
+        return JSONResponse({"error": "draft_id requis"}, status_code=400)
+    return JSONResponse(ec.confirm_send(draft_id))
+
+
+@app.post("/api/email/cancel")
+def api_email_cancel(payload: dict):
+    """Annule un brouillon (aucun envoi)."""
+    if not EMAIL_OK or ec is None:
+        return JSONResponse({"error": "email_client indisponible"})
+    return JSONResponse(ec.cancel_draft(payload.get("draft_id")))
+
+
+@app.post("/api/email/delete")
+def api_email_delete(payload: dict):
+    """Suppression (vers Trash) APRES validation humaine. Payload: {id, folder?}."""
+    if not EMAIL_OK or ec is None:
+        return JSONResponse({"error": "email_client indisponible"})
+    msg_id = payload.get("id")
+    folder = payload.get("folder", "INBOX")
+    if not msg_id:
+        return JSONResponse({"error": "id requis"}, status_code=400)
+    return JSONResponse(ec.delete_message(msg_id, folder=folder))
+
+
+@app.post("/api/chat")
+def api_chat(payload: dict):
+    """Chat ecrit via Ollama local (offline). Payload: {message, history?}.
+    Retourne {reply}. Pas de donnees externe."""
+    msg = (payload.get("message") or "").strip()
+    if not msg:
+        return JSONResponse({"error": "message vide"}, status_code=400)
+    try:
+        import requests as _r
+        sys_p = ("Tu es Gaia, compagnon local francophone et serviable. "
+                 "Reponds de facon concise et naturelle en francais.")
+        h = [{"role": "system", "content": sys_p}]
+        hist = payload.get("history") or []
+        for m in hist[-10:]:
+            if isinstance(m, dict) and m.get("role") in ("user", "assistant"):
+                h.append({"role": m["role"], "content": str(m["content"])[:1000]})
+        h.append({"role": "user", "content": msg[:2000]})
+        resp = _r.post(OLLAMA_CHAT, json={"model": "qwen2.5:3b", "messages": h,
+                          "stream": False, "options": {"num_ctx": 2048}}, timeout=60)
+        reply = resp.json().get("choices", [{}])[0].get("message", {}).get("content", "")
+        return JSONResponse({"reply": reply.strip()})
+    except Exception as e:
+        return JSONResponse({"error": f"Ollama: {str(e)[:120]}"})
+
+
 if __name__ == "__main__":
     import uvicorn
     _free_port(8001)
-    uvicorn.run(app, host="127.0.0.1", port=8001)
+
+    uvicorn.run(app, host="127.0.0.1", port=8001, log_config=None, access_log=False)

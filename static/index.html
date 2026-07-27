@@ -127,6 +127,7 @@ pre{white-space:pre-wrap;max-height:230px;overflow:auto;background:var(--bg);pad
     <nav class="nav" id="nav">
       <button data-view="supervision" class="active">◉ Supervision</button>
       <button data-view="reseau">📡 Réseau</button>
+      <button data-view="courriel">✉ Courriel</button>
       <button data-view="labo">🧪 Labo</button>
       <button data-view="settings">⚙ Personnalisation</button>
     </nav>
@@ -220,6 +221,63 @@ pre{white-space:pre-wrap;max-height:230px;overflow:auto;background:var(--bg);pad
           <span class="muted" id="netIntrCount"></span>
         </div>
         <ul id="netDevList" class="lst" style="list-style:none;padding:0;margin-top:10px"></ul>
+      </div>
+    </section>
+
+    <!-- ============ COURRIEL ============ -->
+    <section class="view" id="view-courriel">
+      <h2>✉ Courriel — gestionnaire local</h2>
+      <div class="sub">Tes identifiants (app password) sont chiffrés en local, jamais en clair. Aucun envoi/suppression sans ta validation.</div>
+
+      <div class="card">
+        <h3>🔐 Configuration (app password Gmail)</h3>
+        <div class="muted">Page locale : tu tapes tes IDs ici, on teste la connexion AVANT stockage (chiffré AES-GCM). Jamais ton mot de passe principal.</div>
+        <div class="field" style="margin-top:8px">
+          <label>Ton adresse Gmail</label>
+          <input id="emEmail" placeholder="ex: toi@gmail.com" style="flex:1" onkeydown="if(event.key==='Enter')emSetup()">
+        </div>
+        <div class="field">
+          <label>App password (16 caractères, généré dans ton compte Google)</label>
+          <input id="emPw" type="password" placeholder="xxxx xxxx xxxx xxxx" style="flex:1" onkeydown="if(event.key==='Enter')emSetup()">
+        </div>
+        <div class="row">
+          <button class="primary" onclick="emSetup()">🔒 Tester & enregistrer</button>
+          <span class="muted" id="emSetupStatus"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📥 Boîte de réception</h3>
+        <div class="row" style="margin-top:8px">
+          <button class="primary" onclick="emList()">🔄 Rafraîchir</button>
+          <span class="muted" id="emListCount"></span>
+        </div>
+        <ul id="emList" class="lst" style="list-style:none;padding:0;margin-top:10px"></ul>
+      </div>
+
+      <div class="card">
+        <h3>✍ Composer (brouillon -> validation)</h3>
+        <div class="muted">Le brouillon est préparé. Tu confirmes l'envoi séparément (contrôle total).</div>
+        <div class="field" style="margin-top:8px">
+          <label>À</label>
+          <input id="emTo" placeholder="destinataire@exemple.com" style="flex:1">
+        </div>
+        <div class="field">
+          <label>Sujet</label>
+          <input id="emSubject" placeholder="sujet" style="flex:1">
+        </div>
+        <div class="field">
+          <label>Message</label>
+          <textarea id="emBody" rows="4" placeholder="ton message..." style="flex:1"></textarea>
+        </div>
+        <div class="row">
+          <button class="primary" onclick="emDraft()">📝 Préparer le brouillon</button>
+        </div>
+        <div id="emDraftPreview" class="muted" style="margin-top:8px"></div>
+        <div class="row" id="emDraftActions" style="margin-top:8px;display:none">
+          <button class="danger" onclick="emSend()">📤 Confirmer l'envoi</button>
+          <button class="ghost" onclick="emCancel()">✖ Annuler</button>
+        </div>
       </div>
     </section>
 
@@ -819,6 +877,47 @@ async function netMarkKnown(mac){
   }catch(e){ toast('erreur'); }
 }
 
+/* ---------- COURRIEL (gestionnaire local, controle total) ---------- */
+let emCurrentDraft=null;
+async function emSetup(){
+  const email=$('emEmail').value.trim(), pw=$('emPw').value;
+  if(!email||!pw){ toast('Email + app password requis'); return; }
+  $('emSetupStatus').textContent='test en cours...';
+  try{ const r=await (await fetch('/api/email/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,app_password:pw})})).json();
+    if(r.ok){ $('emSetupStatus').textContent='✓ configuré ('+r.email+')'; $('emPw').value=''; toast('Courriel configuré (chiffré)'); emList(); }
+    else { $('emSetupStatus').textContent='échec: '+(r.error||''); toast('Connexion échouée'); }
+  }catch(e){ $('emSetupStatus').textContent='erreur'; }
+}
+async function emList(){
+  try{ const r=await (await fetch('/api/email/list?limit=15')).json();
+    if(!r.ok){ $('emListCount').textContent=r.error||'erreur'; return; }
+    const ms=r.messages||[];
+    $('emListCount').textContent=ms.length+' messages';
+    $('emList').innerHTML=ms.map(m=>'<li style="padding:8px 0;border-bottom:1px solid var(--line)"><b>'+(m.subject||'(sans sujet)')+'</b><br><span class="muted">'+(m.from||'')+' · '+(m.date||'')+'</span></li>').join('')||'(vide)';
+  }catch(e){ $('emListCount').textContent='erreur'; }
+}
+async function emDraft(){
+  const to=$('emTo').value.trim(), subject=$('emSubject').value.trim(), body=$('emBody').value;
+  if(!to||!subject){ toast('À + sujet requis'); return; }
+  try{ const r=await (await fetch('/api/email/draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to,subject,body})})).json();
+    if(r.ok){ emCurrentDraft=r.draft_id; $('emDraftPreview').textContent='Brouillon: '+r.preview; $('emDraftActions').style.display='flex'; toast('Brouillon prêt — confirme pour envoyer'); }
+    else { $('emDraftPreview').textContent='erreur: '+(r.error||''); }
+  }catch(e){ $('emDraftPreview').textContent='erreur'; }
+}
+async function emSend(){
+  if(!emCurrentDraft){ toast('Aucun brouillon'); return; }
+  if(!confirm('CONFIRMER l\'envoi de ce courriel ?')){ toast('Envoi annulé'); return; }
+  try{ const r=await (await fetch('/api/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({draft_id:emCurrentDraft})})).json();
+    if(r.ok){ toast('✓ Envoyé à '+r.sent_to); emCurrentDraft=null; $('emDraftActions').style.display='none'; $('emDraftPreview').textContent=''; $('emBody').value=''; }
+    else { toast('Échec: '+(r.error||'')); }
+  }catch(e){ toast('erreur envoi'); }
+}
+async function emCancel(){
+  if(!emCurrentDraft) return;
+  try{ await (await fetch('/api/email/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({draft_id:emCurrentDraft})})).json(); }catch(e){}
+  emCurrentDraft=null; $('emDraftActions').style.display='none'; $('emDraftPreview').textContent='Brouillon annulé'; toast('Brouillon annulé');
+}
+
 /* ---------- init ---------- */
 refresh(); syncState(); setInterval(refresh,8000);
 memList(); agList(); loadUi();
@@ -832,6 +931,11 @@ $("nav").querySelectorAll('button').forEach(b=>{
     document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
     b.classList.add('active'); $('view-reseau').classList.add('active'); netWifiStatus(); netIntrScan();
+  };
+  if(b.dataset.view==='courriel') b.onclick=()=>{
+    document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    b.classList.add('active'); $('view-courriel').classList.add('active'); emList();
   };
 });
 </script>

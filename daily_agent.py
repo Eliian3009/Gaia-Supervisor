@@ -35,6 +35,7 @@ LEAVE_SECONDS = 45.0      # absent >= 45s = "leave" (R2 : 30-60s)
 GREET_COOLDOWN = 300.0    # 1 salutation max / personne / 5 min (R3)
 AGENDA_MAX = 500          # borne texte agenda (R5)
 HEURE_RE = re.compile(r"^\d{2}:\d{2}$")
+_agenda_id_seq = [0]       # compteur global pour ids uniques (evite collision meme ms)
 
 # --- queue TTS serilisee (R1) ---
 _tts_lock = threading.Lock()
@@ -175,9 +176,9 @@ def _save_agenda_atomic(items):
     os.replace(tmp, AGENDA_FILE)  # atomique (R5)
 
 
-def agenda_add(texte, heure=None):
+def agenda_add(texte, heure=None, categorie="perso", priorite=2, rappel=False):
     """Ajoute une entree agenda. heure 'HH:MM' validee par regex ou None.
-    Si 'heure' fournie mais invalide -> None (rejet, R5).
+    categorie in {travail,perso,urgent}, priorite 1-3, rappel bool.
     Retourne l'entree, ou None si texte vide ou heure invalide."""
     texte = (texte or "").strip()[:AGENDA_MAX]
     if not texte:
@@ -187,10 +188,24 @@ def agenda_add(texte, heure=None):
     if heure is None and _heure_fournie(heure_brute):
         # heure fournie mais invalide -> rejet
         return None
+    if categorie not in ("travail", "perso", "urgent"):
+        categorie = "perso"
+    try:
+        priorite = int(priorite)
+    except Exception:
+        priorite = 2
+    if priorite < 1 or priorite > 3:
+        priorite = 2
+    with _agenda_lock:
+        _agenda_id_seq[0] += 1
+        item_id = int(time.time() * 1000) * 1000 + (_agenda_id_seq[0] % 1000)
     item = {
-        "id": int(time.time() * 1000),
+        "id": item_id,
         "texte": texte,
         "heure": heure,
+        "categorie": categorie,
+        "priorite": priorite,
+        "rappel": bool(rappel),
         "fait": False,
         "cree": datetime.now().isoformat(timespec="seconds"),
     }
@@ -258,6 +273,63 @@ def agenda_due_now():
         if due:
             _save_agenda_atomic(items)
     return due
+
+
+def agenda_del(item_id):
+    """Supprime une entree par id (int). Retourne True si supprime."""
+    with _agenda_lock:
+        items = _load_agenda()
+        new = [i for i in items if i.get("id") != item_id]
+        if len(new) != len(items):
+            _save_agenda_atomic(new)
+            return True
+    return False
+
+
+def agenda_toggle(item_id):
+    """Bascule l'etat 'fait' d'une entree. Retourne le nouvel etat ou None."""
+    with _agenda_lock:
+        items = _load_agenda()
+        for i in items:
+            if i.get("id") == item_id:
+                i["fait"] = not i.get("fait", False)
+                _save_agenda_atomic(items)
+                return i["fait"]
+    return None
+
+
+def agenda_update(item_id, texte=None, heure=None, categorie=None, priorite=None):
+    """Met a jour texte/heure/categorie/priorite d'une entree. Retourne l'item ou None."""
+    texte = (texte or "").strip()[:AGENDA_MAX] if texte is not None else None
+    if texte == "":
+        return None
+    h = _validate_heure(heure) if heure is not None else None
+    if heure is not None and h is None and _heure_fournie(heure):
+        return None
+    if categorie is not None and categorie not in ("travail", "perso", "urgent"):
+        categorie = None
+    if priorite is not None:
+        try:
+            priorite = int(priorite)
+            if priorite < 1 or priorite > 3:
+                priorite = None
+        except Exception:
+            priorite = None
+    with _agenda_lock:
+        items = _load_agenda()
+        for i in items:
+            if i.get("id") == item_id:
+                if texte is not None:
+                    i["texte"] = texte
+                if heure is not None:
+                    i["heure"] = h
+                if categorie is not None:
+                    i["categorie"] = categorie
+                if priorite is not None:
+                    i["priorite"] = priorite
+                _save_agenda_atomic(items)
+                return i
+    return None
 
 
 # ---------------------------------------------------------------------------
