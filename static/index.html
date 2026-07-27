@@ -6,20 +6,25 @@
 <title>Gaia-Supervisor</title>
 <style>
 :root{
-  --bg:#1a1614; --panel:#221d1a; --panel2:#2b2420; --line:#3e3632;
-  --ink:#e8dccf; --dim:#9a8b7d; --accent:#d4a373; --accent-ink:#1a1614;
-  --danger:#e0765a; --ok:#7dc98f; --radius:12px; --gap:16px;
-  --fs:1.0; --pad:16px; --shadow:0 1px 3px rgba(0,0,0,.45);
+  --bg:#120e0c; --panel:#1a1512; --panel2:#211a16; --line:#332a25;
+  --ink:#e3d5c6; --dim:#8d7d6e; --accent:#cf9a6a; --accent-ink:#120e0c;
+  --danger:#d56b50; --ok:#76c089; --radius:12px; --gap:16px;
+  --fs:1.0; --pad:16px; --shadow:0 1px 3px rgba(0,0,0,.55);
 }
-:root[data-theme="light"]{
-  --bg:#f4f3f0; --panel:#ffffff; --panel2:#efeef0; --line:#ddd9d2;
-  --ink:#1a1a1e; --dim:#6b6862; --accent-ink:#fff; --radius:12px;
-}
-*{box-sizing:border-box}
-html{font-size:calc(15px * var(--fs))}
 body{margin:0;background:var(--bg);color:var(--ink);
   font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   line-height:1.5;-webkit-font-smoothing:antialiased}
+:root[data-theme="light"]{
+  --bg:#ece4d8; --panel:#fbf6ee; --panel2:#f2ebdf; --line:#d8ccba;
+  --ink:#2c241d; --dim:#6f6151; --accent:#b5763e; --accent-ink:#fbf6ee; --radius:12px;
+}
+/* texture grain chaud subtil (type Cursor/sepia) */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.app,.toast{position:relative;z-index:1}
+*{box-sizing:border-box}
+html{font-size:calc(15px * var(--fs))}
 a{color:var(--accent)}
 button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);
   padding:9px 14px;border-radius:9px;margin:3px 3px 3px 0;cursor:pointer;font:inherit;font-size:.86rem;
@@ -258,6 +263,16 @@ pre{white-space:pre-wrap;max-height:230px;overflow:auto;background:var(--bg);pad
           <pre id="usbOut">...</pre>
         </div>
 
+        <div class="card labo-card" id="panel-net">
+          <h3>📡 Réseau local (wifi / BT)</h3>
+          <div class="muted">Liste les réseaux wifi visibles et les appareils Bluetooth à portée — 100% local, sans dépendance externe.</div>
+          <div class="row" style="margin-top:8px">
+            <button class="primary" onclick="netScan()">📡 Scanner le réseau</button>
+          </div>
+          <div class="muted" style="margin:10px 0 2px">📶 Wi-Fi</div><pre id="wifiOut">...</pre>
+          <div class="muted" style="margin:10px 0 2px">🔵 Bluetooth</div><pre id="btOut">...</pre>
+        </div>
+
         <div class="card labo-card" id="panel-chat">
           <h3>💬 Historique conversationnel (M14)</h3>
           <div class="muted">Mémorise les échanges par identité (visage). Gaia garde le fil avec chaque personne.</div>
@@ -469,6 +484,15 @@ async function usbWatch(){ try{
   const rem=(r.removed||[]).map(c=>'- '+c.name).join('\n')||'(aucun retrait)';
   $("usbOut").textContent='Ajouts:\n'+a+'\n\nRetraits:\n'+rem+'\n\nStable: '+r.unchanged;
 }catch(e){ $("usbOut").textContent='erreur watch'; } }
+
+/* ---------- LABO : ajout reseau wifi/BT (M16+) ---------- */
+async function netScan(){ try{
+  const r=await (await fetch('/api/network/scan')).json();
+  const w=(r.wifi||[]).map(n=>'📶 '+(n.ssid||'?')+'  ('+(n.signal??'?')+'%)').join('\n')||'(aucun reseau)';
+  const b=(r.bluetooth||[]).map(d=>'🔵 '+d).join('\n')||'(aucun appareil)';
+  $("wifiOut").textContent=w;
+  $("btOut").textContent=b;
+}catch(e){ $("wifiOut").textContent='erreur scan'; } }
 
 /* ---------- LABO : Archive & apprentissage (M11) ---------- */
 async function archSnapshot(){ try{

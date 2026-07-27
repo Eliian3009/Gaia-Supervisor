@@ -105,6 +105,15 @@ except Exception as _uw:
     USB_OK = False
     print(f"[WARN] usb_watch indisponible: {_uw}")
 
+# --- peripheriques reseau locaux (wifi + bluetooth) : natif Windows, offline ---
+try:
+    import network_devices as nd
+    NET_OK = True
+except Exception as _nd:
+    nd = None
+    NET_OK = False
+    print(f"[WARN] network_devices indisponible: {_nd}")
+
 # --- alertes proactives (M13 : regles locales) ---
 try:
     import alerts as al
@@ -1234,6 +1243,17 @@ def api_usb_watch():
     uw.save_state(diff.get("current", {}))
     return JSONResponse({"added": diff["added"], "removed": diff["removed"],
                          "unchanged": diff["unchanged"]})
+
+
+# ---------------------------------------------------------------------------
+# PERIPHERIQUES RESEAU LOCAUX : wifi (netsh) + bluetooth (PowerShell natif)
+# ---------------------------------------------------------------------------
+@app.get("/api/network/scan")
+def api_network_scan():
+    """Liste les reseaux wifi visibles et les peripheriques Bluetooth presents."""
+    if not NET_OK or nd is None:
+        return JSONResponse({"error": "network_devices indisponible"})
+    return JSONResponse(nd.scan())
 
 
 # ---------------------------------------------------------------------------
