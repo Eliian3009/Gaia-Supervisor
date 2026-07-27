@@ -23,7 +23,7 @@ import threading
 import numpy as np
 import requests
 from pathlib import Path
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, Response, Request
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -113,6 +113,26 @@ except Exception as _nd:
     nd = None
     NET_OK = False
     print(f"[WARN] network_devices indisponible: {_nd}")
+
+# --- M17 voix contextuelle / M18 apprentissage / M20 agenda intelligent ---
+try:
+    import contextual_voice as cv
+    import learning_log as ll
+    import smart_agenda as sa
+    M17_20_OK = True
+except Exception as _m:
+    cv = ll = sa = None
+    M17_20_OK = False
+    print(f"[WARN] M17/M18/M20 indisponibles: {_m}")
+
+# --- M23/M24/M25 stubs (offline, non implementes) ---
+try:
+    import future_stubs as fs
+    FS_OK = True
+except Exception as _fs:
+    fs = None
+    FS_OK = False
+    print(f"[WARN] future_stubs indisponible: {_fs}")
 
 # --- alertes proactives (M13 : regles locales) ---
 try:
@@ -1257,8 +1277,51 @@ def api_network_scan():
 
 
 # ---------------------------------------------------------------------------
-# CONSOLIDATION VISAGES (capture -> compare base -> archive si deja stocke/non id)
+# M17 VOIX CONTEXTUELLE / M18 APPRENTISSAGE / M20 AGENDA INTELLIGENT
 # ---------------------------------------------------------------------------
+@app.get("/api/voice/context")
+def api_voice_context(identity: str = None, known: bool = False, hour: int = None):
+    """Formule de salutation contextuelle (identite + moment)."""
+    if not M17_20_OK or cv is None:
+        return JSONResponse({"error": "M17 indisponible"})
+    return JSONResponse(cv.speak_greeting(identity=identity, known=known, hour=hour))
+
+
+@app.post("/api/learn/feedback")
+async def api_learn_feedback(request: Request):
+    """Enregistre un retour utilisateur comme signal d'apprentissage (M18)."""
+    if not M17_20_OK or ll is None:
+        return JSONResponse({"error": "M18 indisponible"})
+    data = await request.json()
+    return JSONResponse(ll.record_feedback(data.get("text", ""), kind=data.get("kind")))
+
+
+@app.get("/api/agenda/smart")
+def api_agenda_smart():
+    """Etat intelligent agenda : prochain RDV, conflits, dus (M20)."""
+    if not M17_20_OK or sa is None:
+        return JSONResponse({"error": "M20 indisponible"})
+    return JSONResponse(sa.overview())
+
+
+@app.post("/api/agenda/smart")
+async def api_agenda_smart_add(request: Request):
+    """Ajoute un RDV + renvoie l'overview (M20)."""
+    if not M17_20_OK or sa is None:
+        return JSONResponse({"error": "M20 indisponible"})
+    data = await request.json()
+    return JSONResponse(sa.suggest_slot(data.get("texte", ""), heure=data.get("heure")))
+
+
+@app.get("/api/future/stubs")
+def api_future_stubs():
+    """M23/M24/M25 : stubs offline (non implementes)."""
+    if not FS_OK or fs is None:
+        return JSONResponse({"error": "future_stubs indisponible"})
+    return JSONResponse(fs.info())
+
+
+
 @app.post("/api/faces/consolidate")
 def api_faces_consolidate():
     """Prend une photo via la webcam, compare a la base, archive si deja stocke

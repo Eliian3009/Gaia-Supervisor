@@ -273,6 +273,39 @@ pre{white-space:pre-wrap;max-height:230px;overflow:auto;background:var(--bg);pad
           <div class="muted" style="margin:10px 0 2px">🔵 Bluetooth</div><pre id="btOut">...</pre>
         </div>
 
+        <div class="card labo-card" id="panel-voice">
+          <h3>🔊 Voix contextuelle (M17)</h3>
+          <div class="muted">Formule la salutation selon l'identité détectée et l'heure — ton local adaptatif.</div>
+          <div class="row" style="margin-top:8px">
+            <input id="vcWho" placeholder="identité (ex: Eliian)" style="width:140px">
+            <label class="muted"><input type="checkbox" id="vcKnown"> connu</label>
+            <button class="primary" onclick="voiceCtx()">🗣 Saluer</button>
+          </div>
+          <pre id="vcOut">...</pre>
+        </div>
+
+        <div class="card labo-card" id="panel-learn">
+          <h3>🧠 Apprentissage (M18)</h3>
+          <div class="muted">Note tes retours : Gaia les croise avec sa mémoire pour s'améliorer.</div>
+          <div class="row" style="margin-top:8px">
+            <input id="lfText" placeholder="ton retour (ex: oui, c'est ça)" style="flex:1">
+            <button class="primary" onclick="learnAdd()">💾 Noter</button>
+          </div>
+          <pre id="lfOut">...</pre>
+        </div>
+
+        <div class="card labo-card" id="panel-smartag">
+          <h3>📅 Agenda intelligent (M20)</h3>
+          <div class="muted">Prochain RDV, conflits d'heure, rappels — au-dessus de l'agenda M4.</div>
+          <div class="row" style="margin-top:8px">
+            <input id="agText" placeholder="RDV (ex: appel dentiste)" style="flex:1">
+            <input id="agHeure" placeholder="HH:MM" style="width:80px">
+            <button class="primary" onclick="agAdd()">➕ Ajouter</button>
+            <button onclick="agOverview()">🔎 Voir</button>
+          </div>
+          <pre id="agOut">...</pre>
+        </div>
+
         <div class="card labo-card" id="panel-chat">
           <h3>💬 Historique conversationnel (M14)</h3>
           <div class="muted">Mémorise les échanges par identité (visage). Gaia garde le fil avec chaque personne.</div>
@@ -493,6 +526,31 @@ async function netScan(){ try{
   $("wifiOut").textContent=w;
   $("btOut").textContent=b;
 }catch(e){ $("wifiOut").textContent='erreur scan'; } }
+
+/* ---------- LABO : M17 voix contextuelle ---------- */
+async function voiceCtx(){ try{
+  const who=$("vcWho").value||null, known=$("vcKnown").checked;
+  const r=await (await fetch('/api/voice/context?identity='+encodeURIComponent(who||'')+'&known='+known)).json();
+  $("vcOut").textContent=r.text?('🗣 '+r.text+(r.spoken?' (prononcé)':' (non prononcé: '+(r.error||'')+')')):'err: '+JSON.stringify(r);
+}catch(e){ $("vcOut").textContent='erreur'; } }
+
+/* ---------- LABO : M18 apprentissage ---------- */
+async function learnAdd(){ try{
+  const t=$("lfText").value||'';
+  const r=await (await fetch('/api/learn/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})})).json();
+  $("lfOut").textContent=r.ok?('💾 noté ['+(r.entry&&r.entry.kind)+']: '+t):'err: '+JSON.stringify(r);
+}catch(e){ $("lfOut").textContent='erreur'; } }
+
+/* ---------- LABO : M20 agenda intelligent ---------- */
+async function agAdd(){ try{
+  const t=$("agText").value||'', h=$("agHeure").value||null;
+  const r=await (await fetch('/api/agenda/smart',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texte:t,heure:h})})).json();
+  $("agOut").textContent=JSON.stringify(r.overview||r,null,1);
+}catch(e){ $("agOut").textContent='erreur'; } }
+async function agOverview(){ try{
+  const r=await (await fetch('/api/agenda/smart')).json();
+  $("agOut").textContent=JSON.stringify(r,null,1);
+}catch(e){ $("agOut").textContent='erreur'; } }
 
 /* ---------- LABO : Archive & apprentissage (M11) ---------- */
 async function archSnapshot(){ try{
