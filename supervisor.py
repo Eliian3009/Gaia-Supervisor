@@ -28,6 +28,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 import devices
+import gaia_common as gc
 
 # --- reconnaissance faciale (Phase 1, option A2 : OpenCV DNN faceNet) ---
 # IMPORTANT: face_engine a besoin de opencv-contrib 4.9 (Caffe/Torch). Le serveur
@@ -224,7 +225,7 @@ except Exception as _em:
     EMAIL_OK = False
     print(f"[WARN] email_client indisponible: {_em}")
 
-OLLAMA_CHAT = "http://localhost:11434/v1/chat/completions"
+OLLAMA_CHAT = f"{gc.cfg('ollama_base', 'http://127.0.0.1:11434')}/v1/chat/completions"  # NORME: ollama_base depuis gaia_common (mini-PC -> 10.0.0.1)
 # --- M3 : modeles LLM de reponse vocale (par ordre de preference, tous installes) ---
 VOICE_LLM_MODELS = ["qwen2.5:14b-instruct-q4_K_M", "nemotron-nano:9b", "qwen2.5:3b"]
 VOICE_SYSTEM = ("Tu es Gaia, un compagnon local francophone et serviable. "
@@ -1783,19 +1784,8 @@ def api_email_delete(payload: dict):
 
 
 def load_gaia_cfg():
-    """Charge D:\\Gaia\\config\\gaia.json (config central). Fallback valeurs par defaut."""
-    defaults = {"chat_model": "nemotron-nano:9b", "voice_model": "qwen2.5:14b-instruct-q4_K_M",
-                "vision_model": "gemma4:12b", "embedding_model": "nomic-embed-text:latest",
-                "rag_top_k": 4, "health_threshold": 50, "server_port": 8001,
-                "mobile_allowed": True}
-    cfg_p = Path(r"D:\Gaia\config\gaia.json")
-    if cfg_p.exists():
-        try:
-            d = json.loads(cfg_p.read_text(encoding="utf-8"))
-            defaults.update({k: d[k] for k in defaults if k in d})
-        except Exception:
-            pass
-    return defaults
+    """Config central via gaia_common (NORME: source unique de config)."""
+    return gc.load_cfg()
 
 
 @app.post("/api/chat")

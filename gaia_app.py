@@ -20,6 +20,7 @@ from pathlib import Path
 # --- chemins ---
 HERE = Path(__file__).resolve().parent
 BASE_GAIA = Path(r"D:\Gaia")
+import gaia_common as gc  # NORME: source unique de config
 # cv2 (opencv) est exclu du bundle PyInstaller one-folder pour accelerer le
 # build ; il est copie a cote du .exe au deploiement (D:\Gaia\bin\lib).
 # En mode one-file (cv2 deja bundlé), on NE DOIT PAS ajouter ce dossier a
@@ -731,6 +732,34 @@ class PanelSante(QWidget):
         self.out.setPlainText("\n".join(lines))
 
 
+class PanelReves(QWidget):
+    """💭 Rêves — Gaia rêve de ses souvenirs (module gaia_dreams, détournement infra)."""
+    def __init__(self):
+        super().__init__()
+        lay = QVBoxLayout(self)
+        self.title = QLabel("💭 Rêves de Gaia"); self.title.setObjectName("title")
+        lay.addWidget(self.title)
+        self.out = QPlainTextEdit(); self.out.setReadOnly(True)
+        lay.addWidget(self.out)
+        btn = QPushButton("✨ Rêver"); btn.clicked.connect(self.dream)
+        lay.addWidget(btn)
+        lay.addStretch()
+        self.refresh()
+
+    def refresh(self):
+        d = api_get("/api/dream")
+        if "error" in d:
+            self.out.setPlainText(str(d)); return
+        txt = d.get("dream") or d.get("text") or ""
+        self.out.setPlainText(txt)
+
+    def dream(self):
+        d = api_post("/api/dream", {"cycle": True})
+        if "error" in d:
+            self.out.setPlainText(str(d)); return
+        self.out.setPlainText(d.get("dream") or d.get("text") or str(d))
+
+
 # ---------------------------------------------------------------------------
 # 6) FENÊTRE PRINCIPALE + TRAY
 # ---------------------------------------------------------------------------
@@ -745,13 +774,16 @@ class GaiaApp(QMainWindow):
         self.server = GaiaServerThread()
         self.server.started.connect(self._on_server)
         self.server.start()
-        # tabs
+        # tabs (NORME: toutes les fonctionnalités visibles)
         tabs = QTabWidget()
         self.tab_sup = PanelSupervision()
         tabs.addTab(self.tab_sup, "👁 Supervision")
         tabs.addTab(PanelDomotic(), "🏠 Domotique")
         tabs.addTab(PanelMemoire(), "🧠 Mémoire")
         tabs.addTab(PanelReseau(), "📡 Réseau")
+        tabs.addTab(PanelAgenda(), "📅 Agenda")
+        tabs.addTab(PanelCourriel(), "✉️ Courriel")
+        tabs.addTab(PanelReves(), "💭 Rêves")
         tabs.addTab(PanelSante(), "💚 Santé")
         self.setCentralWidget(tabs)
         # tray
