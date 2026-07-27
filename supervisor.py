@@ -134,6 +134,15 @@ except Exception as _fs:
     FS_OK = False
     print(f"[WARN] future_stubs indisponible: {_fs}")
 
+# --- M5 domotique (offline-first, Home Assistant via REST si configure) ---
+try:
+    import domotic as dom
+    DOM_OK = True
+except Exception as _dom:
+    dom = None
+    DOM_OK = False
+    print(f"[WARN] domotic indisponible: {_dom}")
+
 # --- alertes proactives (M13 : regles locales) ---
 try:
     import alerts as al
@@ -1319,6 +1328,27 @@ def api_future_stubs():
     if not FS_OK or fs is None:
         return JSONResponse({"error": "future_stubs indisponible"})
     return JSONResponse(fs.info())
+
+
+# ---------------------------------------------------------------------------
+# M5 DOMOTIQUE (offline-first, HA via REST si configure)
+# ---------------------------------------------------------------------------
+@app.get("/api/domotic/devices")
+def api_domotic_devices():
+    """Liste les appareils domotiques (cache local offline)."""
+    if not DOM_OK or dom is None:
+        return JSONResponse({"error": "domotic indisponible"})
+    return JSONResponse(dom.list_devices())
+
+
+@app.post("/api/domotic/toggle")
+async def api_domotic_toggle(request: Request):
+    """Bascule/definit l'etat d'un appareil (entity_id valide par regex)."""
+    if not DOM_OK or dom is None:
+        return JSONResponse({"error": "domotic indisponible"})
+    data = await request.json()
+    eid = data.get("entity_id", "")
+    return JSONResponse(dom.toggle(eid, state=data.get("state")))
 
 
 

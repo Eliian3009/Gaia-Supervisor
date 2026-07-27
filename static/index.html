@@ -306,6 +306,18 @@ pre{white-space:pre-wrap;max-height:230px;overflow:auto;background:var(--bg);pad
           <pre id="agOut">...</pre>
         </div>
 
+        <div class="card labo-card" id="panel-domotic">
+          <h3>🏠 Domotique (M5)</h3>
+          <div class="muted">Pilote tes appareils (Home Assistant via REST si configuré dans <code>D:\Gaia\config\domotic.json</code>). Sinon mode hors-ligne.</div>
+          <div class="row" style="margin-top:8px">
+            <button class="primary" onclick="domList()">🔎 Appareils</button>
+            <input id="domEnt" placeholder="entity_id (ex: light.salon)" style="flex:1">
+            <input id="domState" placeholder="on/off" style="width:70px">
+            <button onclick="domToggle()">⚡ Appliquer</button>
+          </div>
+          <pre id="domOut">...</pre>
+        </div>
+
         <div class="card labo-card" id="panel-chat">
           <h3>💬 Historique conversationnel (M14)</h3>
           <div class="muted">Mémorise les échanges par identité (visage). Gaia garde le fil avec chaque personne.</div>
@@ -551,6 +563,17 @@ async function agOverview(){ try{
   const r=await (await fetch('/api/agenda/smart')).json();
   $("agOut").textContent=JSON.stringify(r,null,1);
 }catch(e){ $("agOut").textContent='erreur'; } }
+
+/* ---------- LABO : M5 domotique ---------- */
+async function domList(){ try{
+  const r=await (await fetch('/api/domotic/devices')).json();
+  $("domOut").textContent=JSON.stringify(r,null,1);
+}catch(e){ $("domOut").textContent='erreur'; } }
+async function domToggle(){ try{
+  const eid=$("domEnt").value||'', st=$("domState").value||null;
+  const r=await (await fetch('/api/domotic/toggle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entity_id:eid,state:st})})).json();
+  $("domOut").textContent=JSON.stringify(r,null,1);
+}catch(e){ $("domOut").textContent='erreur'; } }
 
 /* ---------- LABO : Archive & apprentissage (M11) ---------- */
 async function archSnapshot(){ try{
