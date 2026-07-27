@@ -20,6 +20,11 @@ from pathlib import Path
 # --- chemins ---
 HERE = Path(__file__).resolve().parent
 BASE_GAIA = Path(r"D:\Gaia")
+# cv2 (opencv) est exclu du bundle PyInstaller pour accelerer le build ;
+# il est copie a cote du .exe au deploiement (D:\Gaia\bin\lib).
+_BINLIB = BASE_GAIA / "bin" / "lib"
+if _BINLIB.exists() and str(_BINLIB) not in sys.path:
+    sys.path.insert(0, str(_BINLIB))
 ICON = BASE_GAIA / "assets" / "gaia.ico"
 HOST, PORT = "127.0.0.1", 8001
 BASE_URL = f"http://{HOST}:{PORT}"
