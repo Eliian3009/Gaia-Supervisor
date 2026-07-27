@@ -744,7 +744,8 @@ class PanelSante(QWidget):
 
 class PanelReves(QWidget):
     """💭 Rêves — Gaia rêve de ses souvenirs (module gaia_dreams, détournement infra).
-    Au demarrage: un reve auto est genere. Bouton pour illustrer le reve (image)."""
+    Au demarrage: un reve auto est genere. Bouton pour illustrer le reve (image).
+    Galerie: historique des reves illustres (PNG dans D:\\Gaia\\memory\\dreams)."""
     def __init__(self):
         super().__init__()
         lay = QVBoxLayout(self)
@@ -763,9 +764,38 @@ class PanelReves(QWidget):
         self.btn_img.clicked.connect(self.illustrate)
         row.addWidget(self.btn_img)
         lay.addLayout(row)
+        # galerie des reves illustres
+        gal = QHBoxLayout()
+        self.gal_list = QListWidget(); self.gal_list.setMaximumHeight(120)
+        self.gal_list.itemClicked.connect(self._show_gal)
+        gal.addWidget(self.gal_list)
+        self.btn_gal = QPushButton("📚 Galerie")
+        self.btn_gal.clicked.connect(self.load_gallery)
+        gal.addWidget(self.btn_gal)
+        lay.addLayout(gal)
         lay.addStretch()
         # reve auto au demarrage
         self.dream(auto=True)
+        self.load_gallery()
+
+    def load_gallery(self):
+        import glob
+        self.gal_list.clear()
+        for p in sorted(glob.glob(r"D:\Gaia\memory\dreams\*.png"), reverse=True)[:30]:
+            import os
+            self.gal_list.addItem(f"{os.path.basename(p)}  ({os.path.getsize(p)//1024} Ko)")
+
+    def _show_gal(self, item):
+        import os, glob
+        name = item.text().split("  (")[0]
+        found = [p for p in glob.glob(r"D:\Gaia\memory\dreams\*.png") if os.path.basename(p) == name]
+        if not found:
+            return
+        pix = QPixmap(found[0])
+        if not pix.isNull():
+            self.img.setPixmap(pix.scaledToWidth(280, Qt.TransformationMode.SmoothTransformation))
+        else:
+            self.img.setText("🖼 " + name)
 
     def refresh(self):
         d = api_get("/api/dream")
