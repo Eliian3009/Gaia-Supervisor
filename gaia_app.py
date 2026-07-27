@@ -747,6 +747,17 @@ class PanelSante(QWidget):
                 lines.append(f"• {k}: {v}")
         self.out.setPlainText("\n".join(lines))
 
+    def _refresh_face(self):
+        if not self.isVisible():
+            return
+        d = api_get("/api/faces")
+        faces = (d.get("faces") or []) if "error" not in d else []
+        if faces:
+            names = ", ".join(f"{f.get('name','?')} ({f.get('score',0):.2f})" for f in faces)
+            self.face_lbl.setText("👤 Personne reconnue : " + names)
+        else:
+            self.face_lbl.setText("👤 Personne reconnue : —")
+
 
 class PanelReves(QWidget):
     """💭 Rêves — Gaia rêve de ses souvenirs (module gaia_dreams, détournement infra).
