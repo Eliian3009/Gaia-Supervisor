@@ -31,12 +31,9 @@ FACES = [
 
 
 def _api_get(path):
-    try:
-        import urllib.request, json
-        r = urllib.request.urlopen("http://127.0.0.1:8001" + path, timeout=8)
-        return json.loads(r.read())
-    except Exception:
-        return {}
+    """Delegue a api_get de gaia_app (NORME: unique client HTTP local)."""
+    from gaia_app import api_get
+    return api_get(path)
 
 
 class CubeScene(QWidget):

@@ -226,7 +226,8 @@ except Exception as _em:
     EMAIL_OK = False
     print(f"[WARN] email_client indisponible: {_em}")
 
-OLLAMA_CHAT = f"{gc.cfg('ollama_base', 'http://127.0.0.1:11434')}/v1/chat/completions"  # NORME: ollama_base depuis gaia_common (mini-PC -> 10.0.0.1)
+OLLAMA_BASE = gc.cfg("ollama_base", "http://127.0.0.1:11434")  # NORME: unique source (mini-PC -> 10.0.0.1)
+OLLAMA_CHAT = f"{OLLAMA_BASE}/v1/chat/completions"  # NORME: derive de OLLAMA_BASE
 # --- M3 : modeles LLM de reponse vocale (par ordre de preference, tous installes) ---
 VOICE_LLM_MODELS = ["qwen2.5:14b-instruct-q4_K_M", "nemotron-nano:9b", "qwen2.5:3b"]
 VOICE_SYSTEM = ("Tu es Gaia, un compagnon local francophone et serviable. "
@@ -951,7 +952,7 @@ def api_status():
             "face_engine_ok": FACE_ENGINE_OK,
             "voice_ok": VOICE_OK,
             "model": gc.cfg("chat_model"),
-            "ollama_base": gc.cfg("ollama_base", "http://127.0.0.1:11434"),
+            "ollama_base": OLLAMA_BASE,
             "mesh": mesh,
         })
 
