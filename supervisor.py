@@ -1783,21 +1783,30 @@ def api_email_delete(payload: dict):
 
 
 @app.post("/api/chat")
-def api_chat(payload: dict):
-    """Chat ecrit via Ollama local (offline). Payload: {message, history?}.
-    Modele configurable (gros modele = coherence) : nemotron-nano:9b par defaut
-    (ou D:\\Gaia\\config\\gaia.json -> {"chat_model": "..."}), fallback qwen2.5:3b."""
-    msg = (payload.get("message") or "").strip()
-    if not msg:
-        return JSONResponse({"error": "message vide"}, status_code=400)
-    # modele : config > defaut gros > fallback basique
-    chat_model = "nemotron-nano:9b"
+def load_gaia_cfg():
+    """Charge D:\\Gaia\\config\\gaia.json (config central). Fallback valeurs par defaut."""
+    defaults = {"chat_model": "nemotron-nano:9b", "voice_model": "qwen2.5:14b-instruct-q4_K_M",
+                "vision_model": "gemma4:12b", "embedding_model": "nomic-embed-text:latest",
+                "rag_top_k": 4, "health_threshold": 50, "server_port": 8001,
+                "mobile_allowed": True}
     cfg_p = Path(r"D:\Gaia\config\gaia.json")
     if cfg_p.exists():
         try:
-            chat_model = json.loads(cfg_p.read_text(encoding="utf-8")).get("chat_model", chat_model)
+            d = json.loads(cfg_p.read_text(encoding="utf-8"))
+            defaults.update({k: d[k] for k in defaults if k in d})
         except Exception:
             pass
+    return defaults
+
+
+def api_chat(payload: dict):
+    """Chat ecrit via Ollama local (offline). Payload: {message, history?}.
+    Modele configurable (gros modele = coherence) via D:\\Gaia\\config\\gaia.json."""
+    msg = (payload.get("message") or "").strip()
+    if not msg:
+        return JSONResponse({"error": "message vide"}, status_code=400)
+    cfg = load_gaia_cfg()
+    chat_model = cfg.get("chat_model", "nemotron-nano:9b")
     try:
         import requests as _r
         sys_p = ("Tu es Gaia, compagnon local francophone et serviable. "
