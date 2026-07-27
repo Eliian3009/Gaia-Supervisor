@@ -1980,6 +1980,16 @@ def api_notify(payload: dict):
         return JSONResponse(gc.err(str(e)[:160]))
 
 
+@app.get("/api/offload/status")
+def api_offload_status():
+    """Etat du routage intelligent des taches LLM (puissance <-> tete)."""
+    try:
+        import gaia_offload as off
+        return JSONResponse(off.status())
+    except Exception as e:
+        return JSONResponse(gc.err(str(e)[:160]))
+
+
 if __name__ == "__main__":
     import uvicorn
     _free_port(8001)
