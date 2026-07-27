@@ -143,6 +143,15 @@ except Exception as _dom:
     DOM_OK = False
     print(f"[WARN] domotic indisponible: {_dom}")
 
+# --- Synthese sante globale (agrege les sous-systemes existants) ---
+try:
+    import health_dash as HDASH
+    HD_OK = True
+except Exception as _hd:
+    HDASH = None
+    HD_OK = False
+    print(f"[WARN] health_dash indisponible: {_hd}")
+
 # --- alertes proactives (M13 : regles locales) ---
 try:
     import alerts as al
@@ -1349,6 +1358,20 @@ async def api_domotic_toggle(request: Request):
     data = await request.json()
     eid = data.get("entity_id", "")
     return JSONResponse(dom.toggle(eid, state=data.get("state")))
+
+
+# ---------------------------------------------------------------------------
+# SYNTHESE SANTE GLOBALE (agrege sous-systemes)
+# ---------------------------------------------------------------------------
+@app.get("/api/status/full")
+def api_status_full():
+    """Tableau de bord unique : etat de tous les sous-systemes Gaia."""
+    if not HD_OK or HDASH is None:
+        return JSONResponse({"error": "health_dash indisponible"})
+    try:
+        return JSONResponse(HDASH.snapshot())
+    except Exception as e:
+        return JSONResponse({"error": "snapshot failed", "detail": str(e)}, status_code=200)
 
 
 
