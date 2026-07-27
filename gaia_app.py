@@ -41,7 +41,8 @@ BASE_URL = f"http://{HOST}:{PORT}"
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QTabWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QLineEdit, QTextEdit, QPlainTextEdit, QFrame,
-    QSystemTrayIcon, QMenu, QMessageBox, QSizePolicy, QScrollArea
+    QSystemTrayIcon, QMenu, QMessageBox, QSizePolicy, QScrollArea,
+    QListWidget, QListWidgetItem
 )
 from PyQt6.QtGui import QIcon, QPixmap, QImage, QAction, QFont, QColor, QPalette, QPainter
 from PyQt6.QtCore import Qt, QUrl, QByteArray, QThread, pyqtSignal, QSize, QTimer
@@ -329,7 +330,28 @@ class PanelReseau(QWidget):
     def __init__(self):
         super().__init__()
         lay = QVBoxLayout(self)
-        # barre d'action
+
+        # --- barre WiFi : etat + connecter/deconnecter + SSID ---
+        wcard = QFrame(); wcard.setObjectName("card"); wl = QVBoxLayout(wcard)
+        wl.addWidget(QLabel("📶 Contrôle Wi-Fi (carte locale)"))
+        wbar = QHBoxLayout()
+        self.wstat = QLabel("état: ?"); self.wstat.setObjectName("muted")
+        wbar.addWidget(self.wstat)
+        self.ssid = QLineEdit(); self.ssid.setPlaceholderText("SSID (profil déjà connu Windows)")
+        wbar.addWidget(self.ssid)
+        self.btn_conn = QPushButton("🔌 Connecter"); self.btn_conn.setObjectName("primary")
+        self.btn_conn.clicked.connect(self.wifi_connect)
+        wbar.addWidget(self.btn_conn)
+        self.btn_disc = QPushButton("⏏ Déconnecter")
+        self.btn_disc.clicked.connect(self.wifi_disconnect)
+        wbar.addWidget(self.btn_disc)
+        self.btn_sett = QPushButton("⚙ Paramètres")
+        self.btn_sett.clicked.connect(self.wifi_settings)
+        wbar.addWidget(self.btn_sett)
+        wl.addLayout(wbar)
+        lay.addWidget(wcard)
+
+        # --- barre action scan intrusif ---
         bar = QHBoxLayout()
         self.btn_scan = QPushButton("🔎 Scan intrusif"); self.btn_scan.setObjectName("primary")
         self.btn_scan.clicked.connect(self.scan_intr)
@@ -341,10 +363,13 @@ class PanelReseau(QWidget):
         self.stat = QLabel(""); self.stat.setObjectName("muted")
         bar.addWidget(self.stat)
         lay.addLayout(bar)
-        # liste des appareils connectes
-        self.listw = QPlainTextEdit(); self.listw.setReadOnly(True)
-        lay.addWidget(QLabel("🖥 Appareils connectés (intrus en rouge)"))
+
+        # liste des appareils connectes (avec bouton Identifier)
+        lay.addWidget(QLabel("🖥 Appareils connectés (intrus en rouge) — double-clic pour identifier"))
+        self.listw = QListWidget()
+        self.listw.itemDoubleClicked.connect(self.identify)
         lay.addWidget(self.listw)
+
         # whitelist
         card = QFrame(); card.setObjectName("card"); cl = QVBoxLayout(card)
         cl.addWidget(QLabel("✅ Whitelist de confiance (appareils connus)"))
@@ -355,11 +380,41 @@ class PanelReseau(QWidget):
         row.addWidget(btn)
         cl.addLayout(row)
         lay.addWidget(card)
+
         self.out = QPlainTextEdit(); self.out.setReadOnly(True)
-        lay.addWidget(QLabel("📤 Détail scan"))
+        lay.addWidget(QLabel("📤 Détail / Identification"))
         lay.addWidget(self.out)
+
         self._t = QTimer(self); self._t.timeout.connect(self.scan_intr)
-        lay.addStretch()
+        self._w = QTimer(self); self._w.timeout.connect(self.refresh_wifi); self._w.start(3000)
+        self.refresh_wifi()
+
+    def refresh_wifi(self):
+        st = api_get("/api/network/wifi/status")
+        if "error" in st:
+            self.wstat.setText("état: erreur"); return
+        txt = "connecté" if st.get("connected") else "déconnecté"
+        ss = f" ({st.get('ssid')} {st.get('signal')}%)" if st.get("ssid") else ""
+        self.wstat.setText(f"état: {txt}{ss}")
+
+    def wifi_connect(self):
+        ssid = self.ssid.text().strip()
+        if not ssid:
+            self.out.setPlainText("Entrez un SSID (profil déjà connu sous Windows)."); return
+        r = api_post("/api/network/wifi/connect", {"ssid": ssid})
+        self.out.setPlainText(json.dumps(r, ensure_ascii=False, indent=1))
+        self.refresh_wifi()
+
+    def wifi_disconnect(self):
+        r = api_post("/api/network/wifi/disconnect")
+        self.out.setPlainText(json.dumps(r, ensure_ascii=False, indent=1))
+        self.refresh_wifi()
+
+    def wifi_settings(self):
+        try:
+            os.startfile("ms-settings:network-wifi")
+        except Exception:
+            pass
 
     def toggle_auto(self):
         if self.auto.isChecked():
@@ -374,14 +429,22 @@ class PanelReseau(QWidget):
         if "error" in d:
             self.stat.setText("erreur: " + str(d["error"])[:80]); return
         self.stat.setText(f"Connectés: {d['total_connected']} | Connus: {d['known_count']} | ⚠ Inconnus: {d['unknown_count']}")
-        # liste colorée (rouge = intrus)
-        lines = []
+        self.listw.clear()
         for c in d.get("connected", []):
-            intrus = c["mac"] not in {x["mac"] for x in d.get("intrusions", [])}
-            mark = "⚠ INTRUS" if c["mac"] in {x["mac"] for x in d.get("intrusions", [])} else "  ok"
-            lines.append(f"{mark}  {c['ip']:15}  {c['mac']}")
-        self.listw.setPlainText("\n".join(lines) or "(aucun)")
-        self.out.setPlainText(json.dumps(d, ensure_ascii=False, indent=1)[:3000])
+            intrus = c["mac"] in {x["mac"] for x in d.get("intrusions", [])}
+            mark = "⚠ INTRUS" if intrus else "  ok"
+            it = QListWidgetItem(f"{mark}  {c['ip']:15}  {c['mac']}")
+            if intrus:
+                it.setForeground(QColor("#d65a31"))
+            it.setData(1, c["ip"])  # IP stockee pour identify
+            self.listw.addItem(it)
+
+    def identify(self, item):
+        ip = item.data(1)
+        if not ip:
+            return
+        r = api_post("/api/network/identify", {"ip": ip})
+        self.out.setPlainText(json.dumps(r, ensure_ascii=False, indent=1))
 
     def mark(self):
         mac = self.mac.text().strip()
@@ -390,7 +453,7 @@ class PanelReseau(QWidget):
         r = api_post("/api/network/known", {"mac": mac})
         self.out.setPlainText(json.dumps(r, ensure_ascii=False, indent=1))
         self.mac.clear()
-        self.scan_intr()  # rafraîchit après ajout
+        self.scan_intr()
 
 
 class PanelSante(QWidget):
