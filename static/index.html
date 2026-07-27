@@ -100,7 +100,24 @@ pre{white-space:pre-wrap;max-height:230px;overflow:auto;background:var(--bg);pad
 .sw{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
 .sw:last-child{border-bottom:none}
 .ico{width:16px;height:16px;display:inline-block}
-@media (max-width:760px){.app{grid-template-columns:1fr}.side{flex-direction:row;flex-wrap:wrap;align-items:center}.nav{flex-direction:row;flex-wrap:wrap;margin-top:8px}.clock{width:100%}}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;bottom:0;left:0;right:0;top:auto;flex-direction:row;flex-wrap:nowrap;
+    align-items:center;justify-content:space-around;border-right:none;border-top:1px solid var(--line);
+    padding:6px;z-index:10;background:var(--panel)}
+  .brand,.clock{display:none}
+  .nav{flex-direction:row;flex-wrap:nowrap;margin-top:0;gap:2px;flex:1;justify-content:space-around}
+  .nav button{padding:10px 6px;font-size:.72rem;text-align:center;flex:1}
+  .nav button.active::before{display:none}
+  .main{padding:10px;padding-bottom:64px}
+  button{padding:12px 16px;font-size:.95rem}
+  .row{display:flex;flex-wrap:wrap;gap:8px}
+  .row button{flex:1 1 auto;min-width:44%}
+  #netDevList button{min-width:auto;padding:6px 10px;font-size:.8rem}
+}
+@media (max-width:760px) and (orientation:portrait){
+  .videowrap{min-height:42vh}
+}
 </style>
 </head>
 <body>
@@ -109,6 +126,7 @@ pre{white-space:pre-wrap;max-height:230px;overflow:auto;background:var(--bg);pad
     <div class="brand">▌GAIA<span class="a">·</span>SUPERVISOR<small>local · offline · MJPEG</small></div>
     <nav class="nav" id="nav">
       <button data-view="supervision" class="active">◉ Supervision</button>
+      <button data-view="reseau">📡 Réseau</button>
       <button data-view="labo">🧪 Labo</button>
       <button data-view="settings">⚙ Personnalisation</button>
     </nav>
@@ -164,6 +182,44 @@ pre{white-space:pre-wrap;max-height:230px;overflow:auto;background:var(--bg);pad
             <span class="muted">Enceinte :</span><select id="spkact"></select>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ============ RESEAU ============ -->
+    <section class="view" id="view-reseau">
+      <h2>📡 Réseau — intrusion & contrôle</h2>
+      <div class="sub">Même logique que l'app desktop. Appareils connectés, scan intrusif, connexion WiFi, identification.</div>
+
+      <div class="card">
+        <h3>📶 État WiFi</h3>
+        <div class="statbar">
+          <span id="netWifiState" class="muted">—</span>
+          <span id="netWifiSsid" class="tag"></span>
+          <span id="netWifiSignal" class="tag"></span>
+        </div>
+        <div class="row">
+          <button id="btnNetConnect" class="primary" onclick="netWifiConnect()">🔌 Connecter</button>
+          <button id="btnNetDisconnect" class="danger" onclick="netWifiDisconnect()">⏻ Déconnecter</button>
+          <button class="ghost" onclick="netWifiStatus()">🔄 État</button>
+          <button class="ghost" onclick="netWifiSettings()">⚙ Paramètres</button>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label>SSID à connecter (validé, pas de commande arbitraire)</label>
+          <div class="row">
+            <input id="netSsid" placeholder="ex: Chez moé TBNK de Cali..." style="flex:1">
+            <button class="primary" onclick="netWifiConnect()">➕ Connexion</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🛡 Scan intrusion</h3>
+        <div class="muted">Appareils sur le réseau vs appareils connus (whitelist D:\Gaia\config\known_devices.json). Les inconnus sont surlignés en rouge.</div>
+        <div class="row" style="margin-top:8px">
+          <button class="primary" onclick="netIntrScan()">🔍 Scanner</button>
+          <span class="muted" id="netIntrCount"></span>
+        </div>
+        <ul id="netDevList" class="lst" style="list-style:none;padding:0;margin-top:10px"></ul>
       </div>
     </section>
 
@@ -714,6 +770,55 @@ async function imgRagQuery(){ try{
   $("imgRagOut").textContent = res.length? res.map(x=>`• ${x.file||x.path||''} — ${x.desc||x.description||''}`).join("\n") : "(aucun résultat)";
 }catch(e){ $("imgRagOut").textContent="erreur recherche"; } }
 
+/* ---------- RESEAU (web, mirroir desktop) ---------- */
+async function netWifiStatus(){
+  try{ const r=await (await fetch('/api/network/wifi/status')).json();
+    $('netWifiState').textContent=r.connected?'connecté':'déconnecté';
+    $('netWifiState').className=r.connected?'ok':'bad';
+    $('netWifiSsid').textContent=r.ssid?('SSID: '+r.ssid):'';
+    $('netWifiSignal').textContent=r.signal!=null?('signal: '+r.signal+'%'):'';
+  }catch(e){ $('netWifiState').textContent='erreur'; }
+}
+async function netWifiConnect(){
+  const ssid=$('netSsid').value.trim();
+  if(!ssid){ toast('SSID vide'); return; }
+  try{ const r=await (await fetch('/api/network/wifi/connect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ssid})})).json();
+    toast(r.ok?'Connexion: '+(r.message||'ok'):('échec: '+(r.error||''))); netWifiStatus();
+  }catch(e){ toast('erreur connexion'); }
+}
+async function netWifiDisconnect(){
+  try{ const r=await (await fetch('/api/network/wifi/disconnect',{method:'POST'})).json();
+    toast(r.ok?'Déconnecté':('échec: '+(r.error||''))); netWifiStatus();
+  }catch(e){ toast('erreur'); }
+}
+function netWifiSettings(){ try{ window.open('ms-settings:network-wifi'); }catch(e){} }
+async function netIntrScan(){
+  try{ const r=await (await fetch('/api/network/intrusion',{method:'POST'})).json();
+    const devs=r.connected||[]; const known=Array.isArray(r.known)?r.known:[];
+    const knownMac=new Set(known.map(k=>k.mac));
+    const ul=$('netDevList'); ul.innerHTML='';
+    devs.forEach(d=>{ const li=document.createElement('li');
+      const intrus=!knownMac.has(d.mac);
+      li.style.padding='8px 10px'; li.style.borderBottom='1px solid var(--line)';
+      li.style.color=intrus?'var(--danger)':'var(--ink)';
+      li.innerHTML='<b>'+(d.ip||'?')+'</b> · '+(d.mac||'?')+(intrus?' ⚠ INCONNU':' ✓ connu')+
+        ' <button class="ghost" style="float:right" onclick="netIdentify(\''+(d.ip||'')+'\')">🔎 Identifier</button>'+
+        (intrus?' <button class="ghost" style="float:right" onclick="netMarkKnown(\''+(d.mac||'')+'\')">✓ Connu</button>':'');
+      ul.appendChild(li); });
+    $('netIntrCount').textContent=devs.length+' appareils ('+devs.filter(d=>!knownMac.has(d.mac)).length+' inconnus)';
+  }catch(e){ $('netIntrCount').textContent='erreur scan'; }
+}
+async function netIdentify(ip){
+  try{ const r=await (await fetch('/api/network/identify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ip})})).json();
+    toast((r.ok?'🔎 '+(r.hostname||r.vendor||r.mac||ip):'échec'));
+  }catch(e){ toast('erreur identification'); }
+}
+async function netMarkKnown(mac){
+  try{ const r=await (await fetch('/api/network/known',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mac})})).json();
+    toast(r.ok?'✓ marqué connu':'échec'); netIntrScan();
+  }catch(e){ toast('erreur'); }
+}
+
 /* ---------- init ---------- */
 refresh(); syncState(); setInterval(refresh,8000);
 memList(); agList(); loadUi();
@@ -722,6 +827,11 @@ $("nav").querySelectorAll('button').forEach(b=>{
     document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
     b.classList.add('active'); $('view-labo').classList.add('active'); presLoad();
+  };
+  if(b.dataset.view==='reseau') b.onclick=()=>{
+    document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    b.classList.add('active'); $('view-reseau').classList.add('active'); netWifiStatus(); netIntrScan();
   };
 });
 </script>
