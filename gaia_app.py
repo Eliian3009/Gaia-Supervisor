@@ -458,6 +458,8 @@ class PanelReseau(QWidget):
         self.refresh_wifi()
 
     def refresh_wifi(self):
+        if not self.isVisible():
+            return
         st = api_get("/api/network/wifi/status")
         if "error" in st:
             self.wstat.setText("état: erreur"); return
@@ -493,6 +495,8 @@ class PanelReseau(QWidget):
             self._t.stop()
 
     def scan_intr(self):
+        if not self.isVisible():
+            return
         d = api_post("/api/network/intrusion")
         if "error" in d:
             self.stat.setText("erreur: " + str(d["error"])[:80]); return
@@ -562,6 +566,8 @@ class PanelAgenda(QWidget):
         self.texte.clear(); self.heure.clear(); self.load()
 
     def load(self):
+        if not self.isVisible():
+            return
         d = api_get("/api/agenda")
         self.listw.clear()
         for a in (d.get("agenda") or []):
@@ -672,6 +678,8 @@ class PanelCourriel(QWidget):
             self.stat.setText("OAuth échoué: " + str(r.get("error", ""))[:80])
 
     def list(self):
+        if not self.isVisible():
+            return
         d = api_get("/api/email/list?limit=15")
         self.listw.clear()
         for m in (d.get("messages") or []):
@@ -718,6 +726,8 @@ class PanelSante(QWidget):
         self._t = QTimer(self); self._t.timeout.connect(self.refresh); self._t.start(8000)
 
     def refresh(self):
+        if not self.isVisible():
+            return
         d = api_get("/api/status/full")
         if "error" in d:
             self.out.setPlainText(str(d)); return

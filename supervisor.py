@@ -830,15 +830,18 @@ def index():
         return HTML
 
 
-@app.get("/api/devices")
-def api_devices():
-    return JSONResponse(devices.list_all())
+@app.get("/video_feed")
+def video_feed(request: Request):
+    return StreamingResponse(gen_mjpeg(request), media_type="multipart/x-mixed-replace; boundary=frame")
 
 
-def gen_mjpeg():
-    """Generateur MJPEG : sert la derniere frame en multipart/x-mixed-replace."""
+async def gen_mjpeg(request: Request):
+    """Generateur MJPEG : sert la derniere frame en multipart/x-mixed-replace.
+    S'arrete proprement si le client se deconnecte (evite la fuite de generateurs)."""
     boundary = b"frame"
     while True:
+        if await request.is_disconnected():
+            return
         with STATE["lock"]:
             jpg = STATE["latest_jpg"]
             running = STATE["running"]
@@ -1478,11 +1481,11 @@ async def api_domotic_toggle(request: Request):
 def api_status_full():
     """Tableau de bord unique : etat de tous les sous-systemes Gaia."""
     if not HDASH_OK or HDASH is None:
-        return JSONResponse({"error": "health_dash indisponible"})
+        return JSONResponse(gc.err("health_dash indisponible"))
     try:
-        return JSONResponse(HDASH.snapshot())
+        return JSONResponse(gc.ok(**HDASH.snapshot()))
     except Exception as e:
-        return JSONResponse({"error": "snapshot failed", "detail": str(e)}, status_code=200)
+        return JSONResponse(gc.err(str(e)[:160]))
 
 
 
@@ -1613,8 +1616,8 @@ def api_security_safe(path: str = ""):
 def api_health():
     """Diagnostic materiel (CPU/RAM/disque)."""
     if not HDIAG_OK or hd is None:
-        return JSONResponse({"error": "hardware_diag indisponible"})
-    return JSONResponse(hd.diagnose())
+        return JSONResponse(gc.err("hardware_diag indisponible"))
+    return JSONResponse(gc.ok(**hd.diagnose()))
 
 
 # ---------------------------------------------------------------------------
