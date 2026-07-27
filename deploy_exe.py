@@ -36,9 +36,10 @@ def deploy():
         else:
             shutil.copy2(s, d)
     print("copie build ->", DST_DIR)
-    # 2) libs exclues du bundle -> D:\Gaia\bin\lib (pour import cv2/numpy)
+    # 2) libs exclues du bundle one-folder -> D:\Gaia\bin\lib
+    #    (uniquement cv2 ; numpy est deja present via le venv/bundle)
     os.makedirs(BINLIB, exist_ok=True)
-    for mod in ["cv2", "numpy"]:
+    for mod in ["cv2"]:
         _copy_dir(os.path.join(VENV, mod), os.path.join(BINLIB, mod))
     print("libs exclues copiees ->", BINLIB)
     # 3) raccourci Startup -> pointe sur le .exe

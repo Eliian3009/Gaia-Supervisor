@@ -19,7 +19,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=["cv2", "numpy", "torch", "av", "ctranslate2",
+    excludes=["cv2", "torch", "av", "ctranslate2",
                "PyQt6.Qt6.Qsci", "PyQt6.Qt6.QtDesigner",
                "PyQt6.Qt6.QtQml", "PyQt6.Qt6.QtQuick"],
     win_no_prefer_redirects=False,

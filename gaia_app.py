@@ -20,11 +20,19 @@ from pathlib import Path
 # --- chemins ---
 HERE = Path(__file__).resolve().parent
 BASE_GAIA = Path(r"D:\Gaia")
-# cv2 (opencv) est exclu du bundle PyInstaller pour accelerer le build ;
-# il est copie a cote du .exe au deploiement (D:\Gaia\bin\lib).
+# cv2 (opencv) est exclu du bundle PyInstaller one-folder pour accelerer le
+# build ; il est copie a cote du .exe au deploiement (D:\Gaia\bin\lib).
+# En mode one-file (cv2 deja bundlé), on NE DOIT PAS ajouter ce dossier a
+# sys.path (sinon numpy/cv2 externe casse le bundle). On ajoute bin\lib
+# uniquement si cv2 n'est pas deja importable depuis le bundle.
 _BINLIB = BASE_GAIA / "bin" / "lib"
-if _BINLIB.exists() and str(_BINLIB) not in sys.path:
-    sys.path.insert(0, str(_BINLIB))
+try:
+    import cv2  # deja bundlé (one-file) ?
+    _CV2_OK = True
+except Exception:
+    _CV2_OK = False
+    if _BINLIB.exists() and str(_BINLIB) not in sys.path:
+        sys.path.insert(0, str(_BINLIB))
 ICON = BASE_GAIA / "assets" / "gaia.ico"
 HOST, PORT = "127.0.0.1", 8001
 BASE_URL = f"http://{HOST}:{PORT}"
