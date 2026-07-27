@@ -53,6 +53,9 @@ class CubeScene(QWidget):
         self._ink_phase = 0.0
 
     def _tick(self):
+        if self.isDestroyed() or not self.isVisible():
+            self._t.stop()
+            return
         self._ink_phase += 0.02
         # physique douce: le cube revient au centre si pas de survol
         self.hover *= 0.92
@@ -60,6 +63,12 @@ class CubeScene(QWidget):
             self.sink = max(0.0, self.sink - 0.02)
         self.angle += 0.003
         self.update()
+
+    def stop(self):
+        try:
+            self._t.stop()
+        except Exception:
+            pass
 
     def enterEvent(self, e):
         self._sinking = False
@@ -194,3 +203,74 @@ class PanelCube(QWidget):
         self.scene.project_name = self.name_edit.text() or "Projet sans nom"
         self.scene.renaming = False
         self.scene.update()
+
+    def stop(self):
+        try:
+            self.scene.stop()
+        except Exception:
+            pass
+
+
+class CubeHome(QWidget):
+    """Home principal: le Cube est l'interface. CubeScene plein ecran +
+    dock lateral discret de raccourcis vers les panneaux (faces 6 + modules).
+    Clique une face/raccourci -> ouvre le panneau dans une fenetre modale.
+    Import local de gaia_app (evite circular import: gaia_app importe ui_cube)."""
+    FACES_OPEN = [
+        ("1. Preparation", "PanelAgenda"),
+        ("2. Arborescence", "PanelReseau"),
+        ("3. Code & 3D", "Panel3D"),
+        ("4. Documents", "PanelMemoire"),
+        ("5. Tests & Verif", "PanelSante"),
+        ("6. Statut & Notifs", "PanelCourriel"),
+    ]
+    MODULES = [
+        ("👁 Supervision", "PanelSupervision"),
+        ("🏠 Domotique", "PanelDomotic"),
+        ("💭 Rêves", "PanelReves"),
+    ]
+
+    def __init__(self):
+        super().__init__()
+        import gaia_app as _ga
+        self._panels = {n: getattr(_ga, n) for n in
+                        [p[1] for p in self.FACES_OPEN] + [p[1] for p in self.MODULES]}
+        lay = QHBoxLayout(self)
+        self.scene = CubeScene()
+        lay.addWidget(self.scene, 3)
+        dock = QVBoxLayout()
+        title = QLabel("🧊 Ga-ia — Cube")
+        title.setObjectName("title")
+        dock.addWidget(title)
+        for label, pname in self.FACES_OPEN:
+            b = QPushButton(label)
+            b.clicked.connect(lambda _=None, pname=pname: self._open(pname))
+            dock.addWidget(b)
+        dock.addWidget(QLabel("———"))
+        for label, pname in self.MODULES:
+            b = QPushButton(label)
+            b.clicked.connect(lambda _=None, pname=pname: self._open(pname))
+            dock.addWidget(b)
+        dock.addStretch()
+        lay.addLayout(dock, 1)
+
+    def _open(self, pname):
+        P = self._panels.get(pname)
+        if not P:
+            return
+        try:
+            w = P()
+            w.setWindowFlags(Qt.WindowType.Window)
+            w.show()
+            w.raise_()
+        except Exception as e:
+            from PyQt6.QtWidgets import QMessageBox
+            QMessageBox.warning(self, "Gaia", "Ouverture: " + str(e)[:120])
+
+    def stop(self):
+        try:
+            self.scene.stop()
+        except Exception:
+            pass
+
+

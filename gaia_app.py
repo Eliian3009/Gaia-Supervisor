@@ -911,23 +911,10 @@ class GaiaApp(QMainWindow):
                 else "puissance")
         except Exception:
             self.role = "puissance"
-        # tabs (NORME: toutes les fonctionnalités visibles)
-        tabs = QTabWidget()
-        self.tab_sup = PanelSupervision()
-        tabs.addTab(self.tab_sup, "👁 Supervision")
-        tabs.addTab(PanelDomotic(), "🏠 Domotique")
-        tabs.addTab(PanelReseau(), "📡 Réseau")
-        tabs.addTab(PanelReves(), "💭 Rêves")
-        tabs.addTab(PanelSante(), "💚 Santé")
-        # UI cinematique cube (simulation proto_12: encre + 6 faces + crystal)
-        tabs.addTab(PanelCube(), "🧊 Cube")
-        if self.role == "puissance":
-            # Ga-ia-puissance : atelier complet
-            tabs.addTab(PanelMemoire(), "🧠 Mémoire")
-            tabs.addTab(PanelAgenda(), "📅 Agenda")
-            tabs.addTab(PanelCourriel(), "✉️ Courriel")
-            tabs.addTab(Panel3D(), "🧊 3D")
-        self.setCentralWidget(tabs)
+        # home principal: le Cube est l'interface (proto_12)
+        from ui_cube import CubeHome
+        self.home = CubeHome()
+        self.setCentralWidget(self.home)
         self.setWindowTitle("Ga-ia-%s — Gaia-Supervisor" % self.role.capitalize())
         # barre de statut live
         self.statusBar().showMessage("⏳ Gaia démarre…")
@@ -969,7 +956,18 @@ class GaiaApp(QMainWindow):
             QMessageBox.warning(self, "Gaia", "Serveur: " + msg)
 
     def closeEvent(self, ev):
-        self.server.stop()
+        try:
+            self.server.stop()
+        except Exception:
+            pass
+        # arrete proprement les timers enfants (CubeScene etc.)
+        for w in self.findChildren(QWidget):
+            stop = getattr(w, "stop", None)
+            if callable(stop):
+                try:
+                    stop()
+                except Exception:
+                    pass
         ev.accept()
 
 
