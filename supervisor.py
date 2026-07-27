@@ -1782,7 +1782,6 @@ def api_email_delete(payload: dict):
     return JSONResponse(ec.delete_message(msg_id, folder=folder))
 
 
-@app.post("/api/chat")
 def load_gaia_cfg():
     """Charge D:\\Gaia\\config\\gaia.json (config central). Fallback valeurs par defaut."""
     defaults = {"chat_model": "nemotron-nano:9b", "voice_model": "qwen2.5:14b-instruct-q4_K_M",
@@ -1799,6 +1798,7 @@ def load_gaia_cfg():
     return defaults
 
 
+@app.post("/api/chat")
 def api_chat(payload: dict):
     """Chat ecrit via Ollama local (offline). Payload: {message, history?}.
     Modele configurable (gros modele = coherence) via D:\\Gaia\\config\\gaia.json."""
@@ -1817,15 +1817,17 @@ def api_chat(payload: dict):
             if isinstance(m, dict) and m.get("role") in ("user", "assistant"):
                 h.append({"role": m["role"], "content": str(m["content"])[:1000]})
         h.append({"role": "user", "content": msg[:2000]})
-        try:
-            resp = _r.post(OLLAMA_CHAT, json={"model": chat_model, "messages": h,
+        def _ollama_reply(model, messages):
+            # OLLAMA_CHAT = endpoint OpenAI-compatible (/v1/chat/completions)
+            r = _r.post(OLLAMA_CHAT, json={"model": model, "messages": messages,
                           "stream": False, "options": {"num_ctx": 2048}}, timeout=90)
-            reply = resp.json().get("choices", [{}])[0].get("message", {}).get("content", "")
+            return r.json().get("choices", [{}])[0].get("message", {}).get("content", "")
+        try:
+            reply = _ollama_reply(chat_model, h)
         except Exception:
             # fallback modele basique
-            resp = _r.post(OLLAMA_CHAT, json={"model": "qwen2.5:3b", "messages": h,
-                          "stream": False, "options": {"num_ctx": 2048}}, timeout=60)
-            reply = resp.json().get("choices", [{}])[0].get("message", {}).get("content", "")
+            chat_model = "qwen2.5:3b"
+            reply = _ollama_reply(chat_model, h)
         return JSONResponse({"reply": reply.strip(), "model": chat_model})
     except Exception as e:
         return JSONResponse({"error": f"Ollama: {str(e)[:120]}"})
@@ -1839,6 +1841,16 @@ def api_oauth_start(payload: dict):
         return JSONResponse(oq.start(payload.get("provider", "")))
     except Exception as e:
         return JSONResponse({"ok": False, "error": str(e)[:120]})
+
+
+@app.post("/api/agents/route")
+def api_agents_route(payload: dict):
+    """Route multi-agent (P5). Payload: {text}. Retourne {agent, action, result}."""
+    try:
+        import gaia_agents as ga
+        return JSONResponse(ga.route((payload.get("text") or "").strip()))
+    except Exception as e:
+        return JSONResponse({"ok": False, "error": f"agents: {str(e)[:120]}"})
 
 
 @app.post("/api/oauth/poll")
