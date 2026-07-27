@@ -600,6 +600,14 @@ class PanelCourriel(QWidget):
         btn = QPushButton("🔒 Tester & enregistrer"); btn.setObjectName("primary")
         btn.clicked.connect(self.setup); row.addWidget(btn)
         cl.addLayout(row)
+        # connexion par QR (OAuth Google/Microsoft)
+        qr_row = QHBoxLayout()
+        self.btn_qg = QPushButton("🔳 QR Google"); self.btn_qg.clicked.connect(lambda: self.oauth_start("google"))
+        self.btn_qm = QPushButton("🔳 QR Microsoft"); self.btn_qm.clicked.connect(lambda: self.oauth_start("microsoft"))
+        qr_row.addWidget(self.btn_qg); qr_row.addWidget(self.btn_qm)
+        cl.addLayout(qr_row)
+        self.qr_lbl = QLabel(); self.qr_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter); self.qr_lbl.setMinimumSize(180, 180)
+        cl.addWidget(self.qr_lbl)
         self.stat = QLabel(""); self.stat.setObjectName("muted"); cl.addWidget(self.stat)
         lay.addWidget(card)
         # composer
@@ -631,6 +639,36 @@ class PanelCourriel(QWidget):
             self.stat.setText("✓ configuré (" + r.get("email", "") + ")"); self.pw.clear(); self.list()
         else:
             self.stat.setText("échec: " + str(r.get("error", ""))[:80])
+
+    def oauth_start(self, provider):
+        from PyQt6.QtGui import QPixmap
+        r = api_post("/api/oauth/start", {"provider": provider})
+        if not r.get("ok"):
+            self.stat.setText("OAuth: " + str(r.get("error", ""))[:100]); return
+        # affiche QR
+        uri = r.get("qr", "")
+        if uri.startswith("data:image/png;base64,"):
+            b64 = uri.split(",", 1)[1]
+            pix = QPixmap()
+            pix.loadFromData(QByteArray.fromBase64(b64.encode()), "PNG")
+            self.qr_lbl.setPixmap(pix)
+        self.stat.setText(f"Scanne avec ton tel ({provider}) puis autorise — code: {r.get('user_code','')}")
+        self._oauth_state = r.get("state")
+        self._oauth_timer = QTimer(self); self._oauth_timer.timeout.connect(
+            lambda: self.oauth_poll(provider)); self._oauth_timer.start(4000)
+
+    def oauth_poll(self, provider):
+        if not getattr(self, "_oauth_state", None):
+            return
+        r = api_post("/api/oauth/poll", {"state": self._oauth_state})
+        if r.get("authorized"):
+            self._oauth_timer.stop()
+            self.qr_lbl.clear()
+            self.stat.setText(f"✓ connecté via {provider} (token chiffré)")
+            self.list()
+        elif r.get("ok") is False:
+            self._oauth_timer.stop()
+            self.stat.setText("OAuth échoué: " + str(r.get("error", ""))[:80])
 
     def list(self):
         d = api_get("/api/email/list?limit=15")

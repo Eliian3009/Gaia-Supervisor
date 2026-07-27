@@ -247,6 +247,17 @@ pre{white-space:pre-wrap;max-height:230px;overflow:auto;background:var(--bg);pad
       </div>
 
       <div class="card">
+        <h3>🔳 Connexion par QR (Google / Microsoft)</h3>
+        <div class="muted">Tes identifiants restent sur google.com / microsoft.com. Gaia affiche un QR, tu autorises depuis ton tél, token chiffré stocké.</div>
+        <div class="row" style="margin-top:8px">
+          <button class="primary" onclick="emOauth('google')">🔳 QR Google</button>
+          <button class="primary" onclick="emOauth('microsoft')">🔳 QR Microsoft</button>
+          <span class="muted" id="emOauthStatus"></span>
+        </div>
+        <div id="emQr" style="margin-top:10px;text-align:center"></div>
+      </div>
+
+      <div class="card">
         <h3>📥 Boîte de réception</h3>
         <div class="row" style="margin-top:8px">
           <button class="primary" onclick="emList()">🔄 Rafraîchir</button>
@@ -887,6 +898,24 @@ async function emSetup(){
     if(r.ok){ $('emSetupStatus').textContent='✓ configuré ('+r.email+')'; $('emPw').value=''; toast('Courriel configuré (chiffré)'); emList(); }
     else { $('emSetupStatus').textContent='échec: '+(r.error||''); toast('Connexion échouée'); }
   }catch(e){ $('emSetupStatus').textContent='erreur'; }
+}
+let emOauthTimer=null;
+async function emOauth(provider){
+  $('emOauthStatus').textContent='génération QR...';
+  try{ const r=await (await fetch('/api/oauth/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider})})).json();
+    if(!r.ok){ $('emOauthStatus').textContent='OAuth: '+(r.error||''); return; }
+    $('emQr').innerHTML = r.qr ? '<img src="'+r.qr+'" style="width:180px;height:180px;border-radius:8px">'
+                                : '<div class="muted">QR indispo — ouvre: '+r.verification_url+'</div>';
+    $('emOauthStatus').textContent='Scanne le QR, puis autorise ('+provider+') — code: '+r.user_code;
+    const state=r.state;
+    if(emOauthTimer) clearInterval(emOauthTimer);
+    emOauthTimer=setInterval(async ()=>{
+      try{ const p=await (await fetch('/api/oauth/poll',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state})})).json();
+        if(p.authorized){ clearInterval(emOauthTimer); $('emQr').innerHTML=''; $('emOauthStatus').textContent='✓ connecté via '+provider+' (token chiffré)'; toast('Connecté '+provider); emList(); }
+        else if(p.ok===false){ clearInterval(emOauthTimer); $('emOauthStatus').textContent='OAuth échoué: '+(p.error||''); }
+      }catch(e){}
+    },4000);
+  }catch(e){ $('emOauthStatus').textContent='erreur'; }
 }
 async function emList(){
   try{ const r=await (await fetch('/api/email/list?limit=15')).json();

@@ -1766,6 +1766,55 @@ def api_chat(payload: dict):
         return JSONResponse({"error": f"Ollama: {str(e)[:120]}"})
 
 
+@app.post("/api/oauth/start")
+def api_oauth_start(payload: dict):
+    """Demarre une connexion OAuth QR (Google/Microsoft). Retourne url+QR."""
+    try:
+        import oauth_qr as oq
+        return JSONResponse(oq.start(payload.get("provider", "")))
+    except Exception as e:
+        return JSONResponse({"ok": False, "error": str(e)[:120]})
+
+
+@app.post("/api/oauth/poll")
+def api_oauth_poll(payload: dict):
+    """Verifie l'autorisation OAuth (polling). Retourne {ok, authorized}."""
+    try:
+        import oauth_qr as oq
+        return JSONResponse(oq.poll(payload.get("state", "")))
+    except Exception as e:
+        return JSONResponse({"ok": False, "error": str(e)[:120]})
+
+
+@app.get("/api/oauth/status")
+def api_oauth_status():
+    """Etat des connexions OAuth (sans exposer les tokens)."""
+    try:
+        import oauth_qr as oq
+        return JSONResponse({
+            "google": oq.has_token("google"),
+            "microsoft": oq.has_token("microsoft"),
+        })
+    except Exception as e:
+        return JSONResponse({"error": str(e)[:120]})
+
+
+@app.get("/api/oauth/callback")
+def api_oauth_callback(state: str = "", code: str = ""):
+    """Callback Google (PKCE). Echange le code contre un token, stocke chiffre."""
+    try:
+        import oauth_qr as oq
+        r = oq.exchange_code(state, code)
+        if r.get("ok"):
+            return HTMLResponse("<html><body style='font-family:Segoe UI;text-align:center;"
+                                "padding:40px'><h2>✓ Gaia connecté à Google</h2>"
+                                "<p>Tu peux fermer cet onglet et revenir à Gaia.</p></body></html>")
+        return HTMLResponse(f"<html><body style='font-family:Segoe UI;text-align:center;"
+                            f"padding:40px'><h2>Échec OAuth</h2><p>{r.get('error','')}</p></body></html>")
+    except Exception as e:
+        return HTMLResponse(f"<html><body>erreur: {str(e)[:120]}</body></html>")
+
+
 if __name__ == "__main__":
     import uvicorn
     _free_port(8001)
