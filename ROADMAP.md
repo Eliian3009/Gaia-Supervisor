@@ -1,51 +1,45 @@
-# Gaia-Supervisor — Feuille de route
+# 🗺️ ROADMAP — Gaia-Supervisor
+*Dernière MAJ : 2026-07-27 — état réel du projet (vérifié ad-hoc).*
 
-## État (2026-07-27)
-- App bureau PyQt6 : 7 onglets (Supervision / Domotique / Mémoire / Réseau / Santé + Agenda / Courriel)
-- Chat : nemotron-nano:9b (gros modèle = cohérence) par défaut, fallback qwen2.5:3b
-- Config central : D:\Gaia\config\gaia.json (chat_model / voice_model / vision_model / ...)
-- OAuth QR Google PKCE : token chiffré D:\Gaia\config\oauth_tokens.json
-- OAuth Microsoft : codé (device-code), à enregistrer sur apps.dev.microsoft.com/?tenant=consumers
-- Simulation/éval : gaia_sim.py (fiabilité 95.8% sur 3 modèles)
-- Délégation code locale : gaia_coder.py (nemotron 9B, gratuit, validation py_compile)
-- Build : standalone one-file 2.6 GB déployé D:\Gaia\bin\Gaia-Supervisor-standalone.exe
-- Raccourci bureau : C:\Users\sangoku\Desktop\Gaia-Supervisor.lnk
+Compagnon IA local offline-first (Trust=0). Serveur FastAPI (:8001) + app PyQt6 (.exe)
++ Ollama local (nemotron-nano:9b). Mini-PC = tête (10.0.0.2), cette machine = puissance
+(10.0.0.1 via Ollama LAN). Norme commune : `gaia_common.py` + `CONVENTIONS.md`.
 
-## P1 — Fiabiliser ✅
-- [x] gaia.json config central
-- [x] chat nemotron configurable + fallback
-- [x] rapport gaia_sim réel (nemotron/3b/14b)
-- [ ] URI Google redirect : http://127.0.0.1:8001/oauth/callback (action user)
+## ✅ DÉJÀ LIVRÉ (prouvé)
+- Normalisation `gaia_common` appliquée à : supervisor, gaia_app, gaia_dreams,
+  gaia_agents, gaia_coder, gaia_sim, image_rag (ollama_base dynamique, config 1 source).
+- 9/9 onglets UI : Supervision, Domotique, Mémoire, Réseau, Agenda, Courriel, 💭 Rêves, 🧊 3D, Santé.
+- Moteur 3D `gaia_3d.py` : LLM→JSON spec→CadQuery daemon chaud→STL (piece_51292.stl généré en réel).
+- Revue subagent : bugs #2 (ntfy_topic DEFAULTS) + #3 (collision HD_OK) corrigés.
+- Pont RJ45 bidirectionnel vérifié (Ollama 10.0.0.1 + 10.0.0.2 status 200).
+- Clé USB `F:\gaia-setup.ps1` (auto IP+DNS+config+ping confirm+log historique).
 
-## P2 — Compléter app desktop ✅
-- [x] Onglet Réseau (scan intrusif, identify, whitelist)
-- [x] Onglet Mémoire RAG
-- [x] Onglet Agenda (catégorie/priorité)
-- [x] Onglet Courriel (QR Google + app password)
-- [ ] Notifications desktop (intrusion / rappel agenda)
-- [ ] Face recognition live dans Supervision
+## 🟢 P1 — Stabilisation (cette semaine)
+- [ ] Token API local (`api_security.py` existe, à brancher) avant exposition mesh hors 127.0.0.1.
+- [ ] Smoke-test ~30 lignes (health / run-stop / memory / 3D cube) exécutable avant chaque build .exe.
+- [ ] `gaia_common.ollama_chat` : gestion d'erreur réseau + `num_ctx` configurable (pas codé en dur 2048).
+- [ ] Rebuild .exe + test live mini-PC (via `F:\gaia-setup.ps1` admin).
 
-## P3 — Courriel complet
-- [x] OAuth Google PKCE
-- [x] OAuth Microsoft device-code (code prêt)
-- [ ] Enregistrement Microsoft (apps.dev.microsoft.com/?tenant=consumers)
-- [ ] Sync boîte + pièces jointes
-- [ ] Règles auto (skills.py type JARVIS)
+## 🟡 P2 — Robustesse
+- [ ] Migrer supervisor vers `ok()/err()` (commencer par endpoints consommés par gaia_app — 41 dicts nus restants).
+- [ ] Découper supervisor en `APIRouter` par domaine (camera / memory / network / email).
+- [ ] `gen_mjpeg` : interruption propre si client déconnecte (fuite de générateurs).
+- [ ] Throttle QTimer quand onglet inactif (UX).
 
-## P4 — Qualité / Skills ✅ partiel
-- [x] gaia-desktop-build (pièges documentés)
-- [x] gaia-coder-local (délégation nemotron)
-- [ ] gaia-sim-reliability, gaia-chat-model-config, gaia-agenda-endpoints, gaia-desktop-shortcut
-- [ ] Tests automatisés (tests/) intégrant gaia_sim
-- [ ] PDF présentation + README livrable
+## 🔵 P3 — Fonctionnalités
+- [ ] Face recognition live dans Supervision (M2 pas fini).
+- [ ] Notifications desktop (intrusion / rappel).
+- [ ] Offload intelligent : gros modèles sur puissance, petits sur mini-PC (gaia_mesh en place).
+- [ ] Barre de statut live (ping mini-PC, Ollama, modèle actif).
+- [ ] Rêve auto au démarrage de l'app.
 
-## P5 — Vision long terme
-- [ ] Multi-agent (5 agents : cyber/vision/domotique/agenda/voice)
-- [ ] Apprentissage (learning_log + rag_judge)
-- [ ] Mobile app dédiée (au-delà UI web)
+## 🟣 P4 — Polish
+- [ ] OAuth Microsoft (enregistrement user côté Microsoft — AADSTS50020 live.com).
+- [ ] Mobile app dédiée.
+- [ ] Skills manquantes (gaia-sim-reliability).
 
-## Série de tests (post-P5)
-- Tests ad-hoc par protocole Q/R + parcours utilisateur
-- Corriger/optimiser jusqu'à 100% fiable
-- Optimiser réponses + ping (latence)
-- Relecture finale : supprimer incohérences
+## Note dette technique (revue subagent 2026-07-27)
+- supervisor = God module (1929 lignes, 81 endpoints) — à découper.
+- Promesse "Trust=0 / sandbox 3D" : daemon isolé + timeout + JSON spec (pas de code LLM exécuté),
+  mais pas un sandbox complet (subprocess pleins privilèges). Documenté honnêtement.
+- Chemins `D:\Gaia\...` en dur : OK 1 machine, à passer par config pour le mesh 2-machines.
