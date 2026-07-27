@@ -235,6 +235,15 @@ VISION_MODEL = "gemma4:12b"
 BASE = os.path.dirname(os.path.abspath(__file__))
 FFMPEG = os.path.join(BASE, "ffmpeg", "ffmpeg-8.1.2-essentials_build", "bin", "ffmpeg.exe")
 
+# notifications push (iPhone/ntfy) - optionnel
+try:
+    import gaia_notify as gn
+    GN_OK = True
+except Exception as _gn:
+    gn = None
+    GN_OK = False
+    print(f"[WARN] gaia_notify indisponible: {_gn}")
+
 app = FastAPI(title="Gaia-Supervisor")
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "static")), name="static")
 
@@ -1359,10 +1368,18 @@ def api_network_scan():
 @app.post("/api/network/intrusion")
 def api_network_intrusion():
     """Scan INTRUSIF : appareils connectes vs whitelist de confiance.
-    Retourne les inconnus (intrus potentiels)."""
+    Retourne les inconnus (intrus potentiels). Notifie si intrus detecte."""
     if not NET_OK or nd is None:
-        return JSONResponse({"error": "network_devices indisponible"})
-    return JSONResponse(nd.intrusions())
+        return JSONResponse(gc.err("network_devices indisponible"))
+    d = nd.intrusions()
+    if GN_OK and gn is not None:
+        try:
+            n = (d.get("unknown_count") or 0) if isinstance(d, dict) else 0
+            if n > 0:
+                gn.notify("⚠ Intrusion réseau", f"{n} appareil(s) inconnu(s) détecté(s)", priority="high")
+        except Exception:
+            pass
+    return JSONResponse(d)
 
 
 @app.post("/api/network/known")
@@ -1947,6 +1964,20 @@ def api_oauth_callback(state: str = "", code: str = ""):
                             f"padding:40px'><h2>Échec OAuth</h2><p>{r.get('error','')}</p></body></html>")
     except Exception as e:
         return HTMLResponse(f"<html><body>erreur: {str(e)[:120]}</body></html>")
+
+
+@app.post("/api/notify")
+def api_notify(payload: dict):
+    """Envoie une notification push (ntfy/iPhone). payload: {title, message, priority}.
+    Degrade en silence si gaia_notify indisponible. Retourne {ok} (NORME)."""
+    if not GN_OK or gn is None:
+        return JSONResponse(gc.err("gaia_notify indisponible"))
+    try:
+        gn.notify(payload.get("title", "Gaia"), payload.get("message", ""),
+                  priority=payload.get("priority", "default"))
+        return JSONResponse(gc.ok(sent=True))
+    except Exception as e:
+        return JSONResponse(gc.err(str(e)[:160]))
 
 
 if __name__ == "__main__":
