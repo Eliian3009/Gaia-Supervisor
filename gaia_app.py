@@ -14,6 +14,7 @@ Architecture :
 
 Trust=0 : aucune donnée externe exec/eval ; inputs valides par regex.
 """
+import bootstrap  # reorg: injecte core/ + modules/ dans sys.path (doit etre 1er)
 import os, sys, json, time, threading, urllib.request, urllib.error
 from pathlib import Path
 

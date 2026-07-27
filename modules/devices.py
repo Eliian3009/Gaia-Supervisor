@@ -7,12 +7,16 @@ Le nom "friendly" des cameras (ex: "UVC HD Camera") vient de FFmpeg
 (-list_devices) car OpenCV/DirectShow ne le fournit pas fiablement.
 On le met en cache pour ne pas relancer FFmpeg a chaque appel.
 """
+import bootstrap  # reorg: assure sys.path core/ + modules/
 import os
 import re
 import cv2
 import sounddevice as sd
 
-BASE = os.path.dirname(os.path.abspath(__file__))
+# BASE = racine du repo (parent de modules/), PAS __file__ (qui serait modules/).
+# Le ffmpeg.exe est a la racine du repo, pas dans modules/.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+BASE = os.path.dirname(_HERE)  # remonte de modules/ vers la racine
 FFMPEG = os.path.join(BASE, "ffmpeg", "ffmpeg-8.1.2-essentials_build", "bin", "ffmpeg.exe")
 
 _DSHOW_CACHE = None  # {index: "nom dshow"}

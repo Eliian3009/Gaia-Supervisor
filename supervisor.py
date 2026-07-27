@@ -12,6 +12,7 @@ en multipart/x-mixed-replace (/video_feed). L'UI l'affiche dans un <img>
 MediaMTX est installe a cote (./mediamtx) en standby pour un routage WebRTC
 multi-cam ulterieur (le flux HLS RTSP etait capricieux sous Windows).
 """
+import bootstrap  # reorg: injecte core/ + modules/ dans sys.path (doit etre 1er)
 import os
 import sys
 import cv2
