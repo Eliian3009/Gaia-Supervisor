@@ -1061,16 +1061,57 @@ def api_agenda_get():
 
 @app.post("/api/agenda")
 def api_agenda_post(payload: dict):
-    """Ajoute une entree agenda. Payload: {texte, heure?} (heure 'HH:MM').
-    Validation stricte (R5) : texte str bornee, heure regex, pas d'eval/exec."""
+    """Ajoute une entree agenda. Payload: {texte, heure?, categorie?, priorite?}."""
     if not DAILY_OK or da is None:
         return JSONResponse({"error": "daily_agent indisponible"})
     texte = payload.get("texte", "")
     heure = payload.get("heure")
-    item = da.agenda_add(texte, heure)
+    categorie = payload.get("categorie", "perso")
+    try:
+        priorite = int(payload.get("priorite", 2))
+    except Exception:
+        priorite = 2
+    item = da.agenda_add(texte, heure, categorie, priorite)
     if item is None:
         return JSONResponse({"error": "texte vide ou invalide (heure HH:MM)"}, status_code=400)
     return JSONResponse({"item": item})
+
+
+@app.post("/api/agenda/del")
+def api_agenda_del(payload: dict):
+    """Supprime une entree. Payload: {id}."""
+    if not DAILY_OK or da is None:
+        return JSONResponse({"error": "daily_agent indisponible"})
+    item_id = payload.get("id")
+    if item_id is None:
+        return JSONResponse({"error": "id requis"}, status_code=400)
+    ok = da.agenda_del(item_id)
+    return JSONResponse({"ok": bool(ok)})
+
+
+@app.post("/api/agenda/toggle")
+def api_agenda_toggle(payload: dict):
+    """Bascule fait/non-fait. Payload: {id}."""
+    if not DAILY_OK or da is None:
+        return JSONResponse({"error": "daily_agent indisponible"})
+    item_id = payload.get("id")
+    if item_id is None:
+        return JSONResponse({"error": "id requis"}, status_code=400)
+    res = da.agenda_toggle(item_id)
+    return JSONResponse({"ok": True, "item": res} if isinstance(res, dict) else {"ok": bool(res)})
+
+
+@app.post("/api/agenda/update")
+def api_agenda_update(payload: dict):
+    """Met a jour texte/heure/categorie/priorite. Payload: {id, texte?, heure?, categorie?, priorite?}."""
+    if not DAILY_OK or da is None:
+        return JSONResponse({"error": "daily_agent indisponible"})
+    item_id = payload.get("id")
+    if item_id is None:
+        return JSONResponse({"error": "id requis"}, status_code=400)
+    res = da.agenda_update(item_id, payload.get("texte"), payload.get("heure"),
+                           payload.get("categorie"), payload.get("priorite"))
+    return JSONResponse({"ok": True, "item": res} if isinstance(res, dict) else {"ok": bool(res)})
 
 
 @app.post("/api/agent/test")
@@ -1744,10 +1785,19 @@ def api_email_delete(payload: dict):
 @app.post("/api/chat")
 def api_chat(payload: dict):
     """Chat ecrit via Ollama local (offline). Payload: {message, history?}.
-    Retourne {reply}. Pas de donnees externe."""
+    Modele configurable (gros modele = coherence) : nemotron-nano:9b par defaut
+    (ou D:\\Gaia\\config\\gaia.json -> {"chat_model": "..."}), fallback qwen2.5:3b."""
     msg = (payload.get("message") or "").strip()
     if not msg:
         return JSONResponse({"error": "message vide"}, status_code=400)
+    # modele : config > defaut gros > fallback basique
+    chat_model = "nemotron-nano:9b"
+    cfg_p = Path(r"D:\Gaia\config\gaia.json")
+    if cfg_p.exists():
+        try:
+            chat_model = json.loads(cfg_p.read_text(encoding="utf-8")).get("chat_model", chat_model)
+        except Exception:
+            pass
     try:
         import requests as _r
         sys_p = ("Tu es Gaia, compagnon local francophone et serviable. "
@@ -1758,10 +1808,16 @@ def api_chat(payload: dict):
             if isinstance(m, dict) and m.get("role") in ("user", "assistant"):
                 h.append({"role": m["role"], "content": str(m["content"])[:1000]})
         h.append({"role": "user", "content": msg[:2000]})
-        resp = _r.post(OLLAMA_CHAT, json={"model": "qwen2.5:3b", "messages": h,
+        try:
+            resp = _r.post(OLLAMA_CHAT, json={"model": chat_model, "messages": h,
+                          "stream": False, "options": {"num_ctx": 2048}}, timeout=90)
+            reply = resp.json().get("choices", [{}])[0].get("message", {}).get("content", "")
+        except Exception:
+            # fallback modele basique
+            resp = _r.post(OLLAMA_CHAT, json={"model": "qwen2.5:3b", "messages": h,
                           "stream": False, "options": {"num_ctx": 2048}}, timeout=60)
-        reply = resp.json().get("choices", [{}])[0].get("message", {}).get("content", "")
-        return JSONResponse({"reply": reply.strip()})
+            reply = resp.json().get("choices", [{}])[0].get("message", {}).get("content", "")
+        return JSONResponse({"reply": reply.strip(), "model": chat_model})
     except Exception as e:
         return JSONResponse({"error": f"Ollama: {str(e)[:120]}"})
 
