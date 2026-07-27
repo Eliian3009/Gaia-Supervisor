@@ -247,6 +247,17 @@ except Exception as _gn:
 app = FastAPI(title="Gaia-Supervisor")
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "static")), name="static")
 
+# --- Securite API locale (P1) ---
+# Si GAIA_API_TOKEN est defini (env), tout endpoint /api/* exige le header
+# X-Gaia-Token. Desactive (Trust=0 local) si non configure. Mesh-safe.
+API_TOKEN = os.environ.get("GAIA_API_TOKEN", "")
+@app.middleware("http")
+async def _api_token_guard(request: Request, call_next):
+    if API_TOKEN and request.url.path.startswith("/api/"):
+        if request.headers.get("X-Gaia-Token") != API_TOKEN:
+            return JSONResponse(gc.err("token invalide"), status_code=401)
+    return await call_next(request)
+
 STATE = {
     "running": False,
     "cam_index": 0,

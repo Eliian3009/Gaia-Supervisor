@@ -739,6 +739,8 @@ class PanelSante(QWidget):
             self.face_lbl.setText("👤 Personne reconnue : " + names)
         else:
             self.face_lbl.setText("👤 Personne reconnue : —")
+        if not self.isVisible():
+            return
         d = api_get("/api/status/full")
         if "error" in d:
             self.out.setPlainText(str(d)); return
