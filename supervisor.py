@@ -1312,6 +1312,40 @@ async def api_network_mark_known(request: Request):
     return JSONResponse(nd.mark_known(data.get("mac", "")))
 
 
+@app.get("/api/network/wifi/status")
+def api_network_wifi_status():
+    """Etat de la connexion WiFi (SSID, signal, etat)."""
+    if not NET_OK or nd is None:
+        return JSONResponse({"error": "network_devices indisponible"})
+    return JSONResponse(nd.wifi_status())
+
+
+@app.post("/api/network/wifi/connect")
+async def api_network_wifi_connect(request: Request):
+    """Connecte au SSID (profil Windows deja connu). SSID valide par regex."""
+    if not NET_OK or nd is None:
+        return JSONResponse({"error": "network_devices indisponible"})
+    data = await request.json()
+    return JSONResponse(nd.wifi_connect(data.get("ssid", "")))
+
+
+@app.post("/api/network/wifi/disconnect")
+def api_network_wifi_disconnect():
+    """Deconnecte la carte WiFi."""
+    if not NET_OK or nd is None:
+        return JSONResponse({"error": "network_devices indisponible"})
+    return JSONResponse(nd.wifi_disconnect())
+
+
+@app.post("/api/network/identify")
+async def api_network_identify(request: Request):
+    """Interroge un appareil (IP) : hostname + MAC + fabricant (OUI local)."""
+    if not NET_OK or nd is None:
+        return JSONResponse({"error": "network_devices indisponible"})
+    data = await request.json()
+    return JSONResponse(nd.identify_device(data.get("ip", "")))
+
+
 # ---------------------------------------------------------------------------
 # M17 VOIX CONTEXTUELLE / M18 APPRENTISSAGE / M20 AGENDA INTELLIGENT
 # ---------------------------------------------------------------------------
