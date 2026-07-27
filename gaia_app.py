@@ -1,0 +1,470 @@
+"""Gaia-Supervisor — Application de bureau AUTONOME (.exe via PyInstaller).
+
+UI native PyQt6 (zéro navigateur), thème brun sombre, offline.
+Reutilise 100% de la logique existante :
+  - demarre supervisor.py (serveur FastAPI) en thread local
+  - consomme ses endpoints REST (/api/*, /video_feed MJPEG)
+  - modules : health_dash, domotic, memory_store, network_devices, etc.
+
+Architecture :
+  GaiaApp(QMainWindow)
+    └─ GaiaServerThread  -> uvicorn supervisor:app sur 127.0.0.1:8001
+    └─ tabs : Supervision | Domotique | Memoire | Reseau | Sante
+    └─ VideoWidget : lit /video_feed (MJPEG) via QNetworkAccessManager
+
+Trust=0 : aucune donnée externe exec/eval ; inputs valides par regex.
+"""
+import os, sys, json, time, threading, urllib.request, urllib.error
+from pathlib import Path
+
+# --- chemins ---
+HERE = Path(__file__).resolve().parent
+BASE_GAIA = Path(r"D:\Gaia")
+ICON = BASE_GAIA / "assets" / "gaia.ico"
+HOST, PORT = "127.0.0.1", 8001
+BASE_URL = f"http://{HOST}:{PORT}"
+
+# --- PyQt6 ---
+from PyQt6.QtWidgets import (
+    QApplication, QMainWindow, QWidget, QTabWidget, QVBoxLayout, QHBoxLayout,
+    QLabel, QPushButton, QLineEdit, QTextEdit, QPlainTextEdit, QFrame,
+    QSystemTrayIcon, QMenu, QMessageBox, QSizePolicy, QScrollArea
+)
+from PyQt6.QtGui import QIcon, QPixmap, QImage, QAction, QFont, QColor, QPalette, QPainter
+from PyQt6.QtCore import Qt, QUrl, QByteArray, QThread, pyqtSignal, QSize, QTimer
+from PyQt6.QtNetwork import QNetworkAccessManager, QNetworkRequest, QNetworkReply
+
+# ---------------------------------------------------------------------------
+# 1) SERVEUR (reutilise supervisor.py)
+# ---------------------------------------------------------------------------
+class GaiaServerThread(QThread):
+    started = pyqtSignal(bool, str)
+    def __init__(self):
+        super().__init__(); self._proc = None
+    def run(self):
+        try:
+            import uvicorn
+            import supervisor  # charger le module (effets de bord: imports options)
+            # evite le reload (sinon double process)
+            config = uvicorn.Config(
+                supervisor.app, host=HOST, port=PORT,
+                log_level="warning", reload=False
+            )
+            self._server = uvicorn.Server(config)
+            self.started.emit(True, "serveur OK")
+            self._server.run()
+        except Exception as e:
+            self.started.emit(False, str(e)[:160])
+    def stop(self):
+        try:
+            if getattr(self, "_server", None):
+                self._server.should_exit = True
+        except Exception:
+            pass
+
+# ---------------------------------------------------------------------------
+# 2) HELPERS HTTP
+# ---------------------------------------------------------------------------
+def api_get(path, timeout=8):
+    try:
+        with urllib.request.urlopen(BASE_URL + path, timeout=timeout) as r:
+            return json.loads(r.read().decode("utf-8", "replace"))
+    except Exception as e:
+        return {"error": str(e)[:120]}
+
+def api_post(path, data=None, timeout=10):
+    try:
+        req = urllib.request.Request(
+            BASE_URL + path,
+            data=json.dumps(data or {}).encode("utf-8"),
+            headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read().decode("utf-8", "replace"))
+    except Exception as e:
+        return {"error": str(e)[:120]}
+
+# ---------------------------------------------------------------------------
+# 3) THÈME BRUN SOMBRE (cohérent avec l'UI web existante)
+# ---------------------------------------------------------------------------
+BG      = "#120e0c"
+PANEL   = "#1c1714"
+PANEL2  = "#241d18"
+LINE    = "#3a2f27"
+INK     = "#e3d5c6"
+MUTED   = "#9c8b7a"
+ACCENT  = "#cf9a6a"
+ACCENT2 = "#ff8c1e"
+OKC     = "#7fae6b"
+WARN    = "#d9a441"
+BADC    = "#cf6b5a"
+
+def apply_theme(app):
+    app.setStyle("Fusion")
+    p = QPalette()
+    p.setColor(QPalette.ColorRole.Window, QColor(BG))
+    p.setColor(QPalette.ColorRole.WindowText, QColor(INK))
+    p.setColor(QPalette.ColorRole.Base, QColor(PANEL))
+    p.setColor(QPalette.ColorRole.AlternateBase, QColor(PANEL2))
+    p.setColor(QPalette.ColorRole.Text, QColor(INK))
+    p.setColor(QPalette.ColorRole.Button, QColor(PANEL2))
+    p.setColor(QPalette.ColorRole.ButtonText, QColor(INK))
+    p.setColor(QPalette.ColorRole.Highlight, QColor(ACCENT))
+    p.setColor(QPalette.ColorRole.HighlightedText, QColor(BG))
+    p.setColor(QPalette.ColorRole.Link, QColor(ACCENT))
+    p.setColor(QPalette.ColorRole.ToolTipBase, QColor(PANEL2))
+    p.setColor(QPalette.ColorRole.ToolTipText, QColor(INK))
+    app.setPalette(p)
+    app.setStyleSheet(f"""
+        QWidget {{ background:{BG}; color:{INK}; font-family:'Segoe UI',sans-serif; }}
+        QLabel#title {{ font-size:18px; font-weight:600; color:{ACCENT}; }}
+        QLabel#muted {{ color:{MUTED}; font-size:12px; }}
+        QFrame#card {{ background:{PANEL}; border:1px solid {LINE}; border-radius:10px; }}
+        QPushButton {{ background:{PANEL2}; color:{INK}; border:1px solid {LINE};
+                      border-radius:7px; padding:7px 12px; font-size:13px; }}
+        QPushButton:hover {{ background:{LINE}; border-color:{ACCENT}; }}
+        QPushButton#primary {{ background:{ACCENT}; color:{BG}; font-weight:600; border:none; }}
+        QPushButton#primary:hover {{ background:{ACCENT2}; }}
+        QLineEdit, QTextEdit, QPlainTextEdit {{ background:{PANEL2}; color:{INK};
+                      border:1px solid {LINE}; border-radius:7px; padding:6px 9px; }}
+        QTabWidget::pane {{ border:1px solid {LINE}; border-radius:10px; top:6px; }}
+        QTabBar::tab {{ background:{PANEL}; color:{MUTED}; padding:8px 16px;
+                        border-top-left-radius:7px; border-top-right-radius:7px; }}
+        QTabBar::tab:selected {{ background:{PANEL2}; color:{ACCENT}; }}
+        QScrollArea {{ border:none; }}
+        QScrollBar:vertical {{ width:9px; background:{BG}; }}
+        QScrollBar::handle:vertical {{ background:{LINE}; border-radius:5px; }}
+    """)
+
+# ---------------------------------------------------------------------------
+# 4) WIDGET VIDÉO (MJPEG /video_feed via QNetworkAccessManager)
+# ---------------------------------------------------------------------------
+class VideoWidget(QWidget):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setMinimumSize(320, 240)
+        self._pix = QPixmap()
+        self._manager = QNetworkAccessManager(self)
+        self._manager.finished.connect(self._on_data)
+        self._buf = QByteArray()
+        self._boundary = b"--frame"
+        self._req = None
+
+    def start(self):
+        self._buf.clear()
+        req = QNetworkRequest(QUrl(f"{BASE_URL}/video_feed"))
+        self._req = self._manager.get(req)
+
+    def stop(self):
+        if self._req:
+            self._req.abort(); self._req = None
+
+    def _on_data(self, reply):
+        if reply.error() != QNetworkReply.NetworkError.NoError:
+            # reconnexion différée
+            QTimer.singleShot(1500, self.start); return
+        self._buf.append(reply.readAll())
+        # découpe des frames JPEG (--frame ... \r\n\r\n <jpeg> \r\n)
+        data = bytes(self._buf)
+        idx = data.find(b"\xff\xd8\xff")
+        end = data.find(b"\xff\xd9")
+        if idx != -1 and end != -1 and end > idx:
+            jpg = data[idx:end+2]
+            self._buf = QByteArray(data[end+2:])
+            img = QImage.fromData(QByteArray(jpg), "JPEG")
+            if not img.isNull():
+                self._pix = QPixmap.fromImage(img)
+                self.update()
+        QTimer.singleShot(30, self.start)  # boucle MJPEG
+
+    def paintEvent(self, ev):
+        from PyQt6.QtGui import QPainter
+        painter = QPainter(self)
+        if not self._pix.isNull():
+            scaled = self._pix.scaled(self.size(), Qt.AspectRatioMode.KeepAspectRatio,
+                                      Qt.TransformationMode.SmoothTransformation)
+            x = (self.width() - scaled.width()) // 2
+            y = (self.height() - scaled.height()) // 2
+            painter.drawPixmap(x, y, scaled)
+        else:
+            painter.setPen(QColor(MUTED))
+            painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "📷 caméra…")
+        painter.end()
+
+# ---------------------------------------------------------------------------
+# 5) PANNEAUX (onglets)
+# ---------------------------------------------------------------------------
+class PanelSupervision(QWidget):
+    def __init__(self):
+        super().__init__()
+        lay = QVBoxLayout(self)
+        # statut global
+        self.status_lbl = QLabel("⏳ démarrage…"); self.status_lbl.setObjectName("title")
+        lay.addWidget(self.status_lbl)
+        self.score_lbl = QLabel(""); self.score_lbl.setObjectName("muted")
+        lay.addWidget(self.score_lbl)
+        # vidéo
+        card = QFrame(); card.setObjectName("card"); cl = QVBoxLayout(card)
+        cl.addWidget(QLabel("🎥 Supervision caméra"))
+        self.video = VideoWidget(); cl.addWidget(self.video)
+        lay.addWidget(card)
+        # dernier événement
+        self.evt = QPlainTextEdit(); self.evt.setReadOnly(True); self.evt.setMaximumHeight(90)
+        lay.addWidget(QLabel("📜 Activité"))
+        lay.addWidget(self.evt)
+        lay.addStretch()
+        self._timer = QTimer(self); self._timer.timeout.connect(self.refresh)
+        self._timer.start(4000)
+
+    def on_server(self, ok):
+        if ok:
+            self.video.start()
+            self.refresh()
+        else:
+            self.status_lbl.setText("❌ serveur indisponible")
+
+    def refresh(self):
+        d = api_get("/api/status/full")
+        if "error" in d:
+            self.status_lbl.setText("⚠️ " + str(d["error"])[:60]); return
+        score = d.get("score", 0); etat = d.get("etat", "?")
+        col = OKC if etat == "nominal" else (WARN if etat == "degrade" else BADC)
+        self.status_lbl.setText(f"💚 Gaia — {etat.upper()}")
+        self.status_lbl.setStyleSheet(f"color:{col};")
+        self.score_lbl.setText(f"Score santé : {score}/100")
+        lines = []
+        for k, v in (d.get("systems") or {}).items():
+            st = v.get("ok") if "ok" in v else v.get("configured")
+            lines.append(f"• {k}: {'✓' if st else '✗'}")
+        self.evt.setPlainText("\n".join(lines))
+
+
+class PanelDomotic(QWidget):
+    def __init__(self):
+        super().__init__()
+        lay = QVBoxLayout(self)
+        card = QFrame(); card.setObjectName("card"); cl = QVBoxLayout(card)
+        cl.addWidget(QLabel("🏠 Domotique (M5)"))
+        cl.addWidget(QLabel("Contrôleur Home Assistant si configuré dans D:\\Gaia\\config\\domotic.json, sinon mode hors-ligne."))
+        row = QHBoxLayout()
+        self.eid = QLineEdit(); self.eid.setPlaceholderText("entity_id (ex: light.salon)")
+        self.state = QLineEdit(); self.state.setPlaceholderText("on/off (vide=bascule)")
+        self.state.setMaximumWidth(90)
+        row.addWidget(self.eid); row.addWidget(self.state)
+        btn = QPushButton("⚡ Appliquer"); btn.setObjectName("primary"); btn.clicked.connect(self.toggle)
+        row.addWidget(btn)
+        cl.addLayout(row)
+        lay.addWidget(card)
+        self.out = QPlainTextEdit(); self.out.setReadOnly(True)
+        lay.addWidget(QLabel("📤 Résultat"))
+        lay.addWidget(self.out)
+        self.btn_list = QPushButton("🔎 Lister appareils"); self.btn_list.clicked.connect(self.list_dev)
+        lay.addWidget(self.btn_list)
+        lay.addStretch()
+        self.list_dev()
+
+    def list_dev(self):
+        d = api_get("/api/domotic/devices")
+        self.out.setPlainText(json.dumps(d, ensure_ascii=False, indent=1)[:2000])
+
+    def toggle(self):
+        d = api_post("/api/domotic/toggle",
+                    {"entity_id": self.eid.text(), "state": (self.state.text() or None)})
+        self.out.setPlainText(json.dumps(d, ensure_ascii=False, indent=1)[:2000])
+
+
+class PanelMemoire(QWidget):
+    def __init__(self):
+        super().__init__()
+        lay = QVBoxLayout(self)
+        card = QFrame(); card.setObjectName("card"); cl = QVBoxLayout(card)
+        cl.addWidget(QLabel("🧠 Mémoire (M6)"))
+        self.inp = QLineEdit(); self.inp.setPlaceholderText("nouvelle note à mémoriser…")
+        cl.addWidget(self.inp)
+        btn = QPushButton("💾 Mémoriser"); btn.setObjectName("primary")
+        btn.clicked.connect(self.remember); cl.addWidget(btn)
+        lay.addWidget(card)
+        self.out = QPlainTextEdit(); self.out.setReadOnly(True)
+        lay.addWidget(QLabel("📚 Mémoire actuelle"))
+        lay.addWidget(self.out)
+        self.btn_list = QPushButton("🔎 Recharger"); self.btn_list.clicked.connect(self.load)
+        lay.addWidget(self.btn_list)
+        lay.addStretch()
+        self.load()
+
+    def load(self):
+        try:
+            import memory_store as ms
+            items = ms.memory_list()
+            txt = "\n".join(f"• [{i.get('category','?')}] {i.get('text','')[:80]}" for i in items[-50:])
+            self.out.setPlainText(txt or "(vide)")
+        except Exception as e:
+            self.out.setPlainText("erreur: " + str(e)[:120])
+
+    def remember(self):
+        t = self.inp.text().strip()
+        if not t:
+            return
+        try:
+            import memory_store as ms
+            ms.remember(t, category="note")
+            self.inp.clear(); self.load()
+        except Exception as e:
+            self.out.setPlainText("erreur: " + str(e)[:120])
+
+
+class PanelReseau(QWidget):
+    def __init__(self):
+        super().__init__()
+        lay = QVBoxLayout(self)
+        # barre d'action
+        bar = QHBoxLayout()
+        self.btn_scan = QPushButton("🔎 Scan intrusif"); self.btn_scan.setObjectName("primary")
+        self.btn_scan.clicked.connect(self.scan_intr)
+        bar.addWidget(self.btn_scan)
+        self.auto = QPushButton("⚡ Auto: OFF"); self.auto.setCheckable(True)
+        self.auto.clicked.connect(self.toggle_auto)
+        bar.addWidget(self.auto)
+        bar.addStretch()
+        self.stat = QLabel(""); self.stat.setObjectName("muted")
+        bar.addWidget(self.stat)
+        lay.addLayout(bar)
+        # liste des appareils connectes
+        self.listw = QPlainTextEdit(); self.listw.setReadOnly(True)
+        lay.addWidget(QLabel("🖥 Appareils connectés (intrus en rouge)"))
+        lay.addWidget(self.listw)
+        # whitelist
+        card = QFrame(); card.setObjectName("card"); cl = QVBoxLayout(card)
+        cl.addWidget(QLabel("✅ Whitelist de confiance (appareils connus)"))
+        row = QHBoxLayout()
+        self.mac = QLineEdit(); self.mac.setPlaceholderText("MAC à marquer comme connu (ex: AA:BB:CC:DD:EE:FF)")
+        row.addWidget(self.mac)
+        btn = QPushButton("➕ Marquer connu"); btn.clicked.connect(self.mark)
+        row.addWidget(btn)
+        cl.addLayout(row)
+        lay.addWidget(card)
+        self.out = QPlainTextEdit(); self.out.setReadOnly(True)
+        lay.addWidget(QLabel("📤 Détail scan"))
+        lay.addWidget(self.out)
+        self._t = QTimer(self); self._t.timeout.connect(self.scan_intr)
+        lay.addStretch()
+
+    def toggle_auto(self):
+        if self.auto.isChecked():
+            self.auto.setText("⚡ Auto: ON (10s)")
+            self._t.start(10000); self.scan_intr()
+        else:
+            self.auto.setText("⚡ Auto: OFF")
+            self._t.stop()
+
+    def scan_intr(self):
+        d = api_post("/api/network/intrusion")
+        if "error" in d:
+            self.stat.setText("erreur: " + str(d["error"])[:80]); return
+        self.stat.setText(f"Connectés: {d['total_connected']} | Connus: {d['known_count']} | ⚠ Inconnus: {d['unknown_count']}")
+        # liste colorée (rouge = intrus)
+        lines = []
+        for c in d.get("connected", []):
+            intrus = c["mac"] not in {x["mac"] for x in d.get("intrusions", [])}
+            mark = "⚠ INTRUS" if c["mac"] in {x["mac"] for x in d.get("intrusions", [])} else "  ok"
+            lines.append(f"{mark}  {c['ip']:15}  {c['mac']}")
+        self.listw.setPlainText("\n".join(lines) or "(aucun)")
+        self.out.setPlainText(json.dumps(d, ensure_ascii=False, indent=1)[:3000])
+
+    def mark(self):
+        mac = self.mac.text().strip()
+        if not mac:
+            return
+        r = api_post("/api/network/known", {"mac": mac})
+        self.out.setPlainText(json.dumps(r, ensure_ascii=False, indent=1))
+        self.mac.clear()
+        self.scan_intr()  # rafraîchit après ajout
+
+
+class PanelSante(QWidget):
+    def __init__(self):
+        super().__init__()
+        lay = QVBoxLayout(self)
+        self.title = QLabel("💚 Santé Gaia"); self.title.setObjectName("title")
+        lay.addWidget(self.title)
+        self.out = QPlainTextEdit(); self.out.setReadOnly(True)
+        lay.addWidget(self.out)
+        btn = QPushButton("🔎 Actualiser"); btn.clicked.connect(self.refresh)
+        lay.addWidget(btn)
+        lay.addStretch()
+        self.refresh()
+        self._t = QTimer(self); self._t.timeout.connect(self.refresh); self._t.start(8000)
+
+    def refresh(self):
+        d = api_get("/api/status/full")
+        if "error" in d:
+            self.out.setPlainText(str(d)); return
+        lines = [f"SCORE {d.get('score')}/100 — {d.get('etat','?').upper()}", ""]
+        for k, v in (d.get("systems") or {}).items():
+            if "ok" in v:
+                lines.append(f"• {k}: {'✓' if v['ok'] else '✗'}")
+            elif "configured" in v:
+                lines.append(f"• {k}: {'⚙ configuré' if v['configured'] else '○ hors-ligne'}")
+            else:
+                lines.append(f"• {k}: {v}")
+        self.out.setPlainText("\n".join(lines))
+
+
+# ---------------------------------------------------------------------------
+# 6) FENÊTRE PRINCIPALE + TRAY
+# ---------------------------------------------------------------------------
+class GaiaApp(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Gaia-Supervisor")
+        self.resize(900, 620)
+        if ICON.exists():
+            self.setWindowIcon(QIcon(str(ICON)))
+        # serveur
+        self.server = GaiaServerThread()
+        self.server.started.connect(self._on_server)
+        self.server.start()
+        # tabs
+        tabs = QTabWidget()
+        self.tab_sup = PanelSupervision()
+        tabs.addTab(self.tab_sup, "👁 Supervision")
+        tabs.addTab(PanelDomotic(), "🏠 Domotique")
+        tabs.addTab(PanelMemoire(), "🧠 Mémoire")
+        tabs.addTab(PanelReseau(), "📡 Réseau")
+        tabs.addTab(PanelSante(), "💚 Santé")
+        self.setCentralWidget(tabs)
+        # tray
+        self.tray = QSystemTrayIcon(self)
+        if ICON.exists():
+            self.tray.setIcon(QIcon(str(ICON)))
+        self.tray.setToolTip("Gaia-Supervisor")
+        menu = QMenu()
+        show_a = QAction("Afficher", self); show_a.triggered.connect(self.showNormal)
+        quit_a = QAction("Quitter", self); quit_a.triggered.connect(self.close)
+        menu.addAction(show_a); menu.addAction(quit_a)
+        self.tray.setContextMenu(menu); self.tray.show()
+
+    def _on_server(self, ok, msg):
+        if ok:
+            QTimer.singleShot(600, lambda: self.tab_sup.on_server(True))
+        else:
+            self.tab_sup.on_server(False)
+            QMessageBox.warning(self, "Gaia", "Serveur: " + msg)
+
+    def closeEvent(self, ev):
+        self.server.stop()
+        ev.accept()
+
+
+def main():
+    app = QApplication(sys.argv)
+    apply_theme(app)
+    if ICON.exists():
+        app.setWindowIcon(QIcon(str(ICON)))
+    win = GaiaApp()
+    win.show()
+    rc = app.exec()
+    sys.exit(rc)
+
+
+if __name__ == "__main__":
+    main()

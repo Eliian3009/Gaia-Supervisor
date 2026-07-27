@@ -1294,6 +1294,24 @@ def api_network_scan():
     return JSONResponse(nd.scan())
 
 
+@app.post("/api/network/intrusion")
+def api_network_intrusion():
+    """Scan INTRUSIF : appareils connectes vs whitelist de confiance.
+    Retourne les inconnus (intrus potentiels)."""
+    if not NET_OK or nd is None:
+        return JSONResponse({"error": "network_devices indisponible"})
+    return JSONResponse(nd.intrusions())
+
+
+@app.post("/api/network/known")
+async def api_network_mark_known(request: Request):
+    """Ajoute un MAC a la whitelist de confiance (action user uniquement)."""
+    if not NET_OK or nd is None:
+        return JSONResponse({"error": "network_devices indisponible"})
+    data = await request.json()
+    return JSONResponse(nd.mark_known(data.get("mac", "")))
+
+
 # ---------------------------------------------------------------------------
 # M17 VOIX CONTEXTUELLE / M18 APPRENTISSAGE / M20 AGENDA INTELLIGENT
 # ---------------------------------------------------------------------------
