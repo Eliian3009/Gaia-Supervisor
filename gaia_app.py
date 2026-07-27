@@ -22,6 +22,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 BASE_GAIA = Path(r"D:\Gaia")
 import gaia_common as gc  # NORME: source unique de config
+from ui_cube import PanelCube  # UI cinematique cube (simulation proto_12)
 # cv2 (opencv) est exclu du bundle PyInstaller one-folder pour accelerer le
 # build ; il est copie a cote du .exe au deploiement (D:\Gaia\bin\lib).
 # En mode one-file (cv2 deja bundlé), on NE DOIT PAS ajouter ce dossier a
@@ -916,6 +917,8 @@ class GaiaApp(QMainWindow):
         tabs.addTab(PanelReseau(), "📡 Réseau")
         tabs.addTab(PanelReves(), "💭 Rêves")
         tabs.addTab(PanelSante(), "💚 Santé")
+        # UI cinematique cube (simulation proto_12: encre + 6 faces + crystal)
+        tabs.addTab(PanelCube(), "🧊 Cube")
         if self.role == "puissance":
             # Ga-ia-puissance : atelier complet
             tabs.addTab(PanelMemoire(), "🧠 Mémoire")

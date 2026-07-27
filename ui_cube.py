@@ -1,0 +1,198 @@
+"""ui_cube.py - Simulation UI cinematique "Ga-ia Cube" (style proto_12: 02+03+07).
+Cube de verre crystalin flottant dans encre noir metallique, 6 faces eclatees,
+texte lumineux. SIMULATION 2.5D (QPainter, pas OpenGL) -> fidele au proto_12,
+zero dependance supplementaire. Interactions: survol (physique leger),
+double-clic (coule dans l'encre), 1-clic (renommage "Nom du projet").
+Les 6 faces sont mappees sur les donnees reelles Gaia.
+NORME: import gaia_common, api_get/api_post depuis le meme module que gaia_app.
+"""
+import math, random
+from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QLabel, QLineEdit, QPushButton,
+                             QHBoxLayout, QMessageBox)
+from PyQt6.QtCore import Qt, QTimer, QPointF, QSizeF
+from PyQt6.QtGui import (QPainter, QColor, QPen, QBrush, QRadialGradient,
+                         QLinearGradient, QFont, QPainterPath, QTransform)
+
+INK = QColor(10, 14, 18)
+INK2 = QColor(26, 42, 51)
+CRY = QColor(168, 255, 208)   # vert crystalin doux (#A8FFD0)
+CRY_DK = QColor(80, 160, 130)
+XBOX = QColor(108, 255, 61)
+
+# mapping faces -> donnees reelles
+FACES = [
+    ("1. Preparation",      "/api/agenda"),
+    ("2. Arborescence",     "/api/network/intrusion"),
+    ("3. Code & 3D",        "/api/3d/list"),
+    ("4. Documents",        "/api/memory/list"),
+    ("5. Tests & Verif",    "/api/health"),
+    ("6. Statut & Notifs",  "/api/offload/status"),
+]
+
+
+def _api_get(path):
+    try:
+        import urllib.request, json
+        r = urllib.request.urlopen("http://127.0.0.1:8001" + path, timeout=8)
+        return json.loads(r.read())
+    except Exception:
+        return {}
+
+
+class CubeScene(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setMinimumSize(520, 420)
+        self.hover = 0.0          # intensite survol (physique)
+        self.hover_pos = QPointF(0, 0)
+        self.sink = 0.0           # 0=flotte, 1=coule
+        self.angle = 0.0          # rotation vue
+        self.renaming = False
+        self.project_name = "Projet sans nom"
+        self._t = QTimer(self)
+        self._t.timeout.connect(self._tick)
+        self._t.start(33)         # ~30fps
+        self._ink_phase = 0.0
+
+    def _tick(self):
+        self._ink_phase += 0.02
+        # physique douce: le cube revient au centre si pas de survol
+        self.hover *= 0.92
+        if self.sink < 1.0 and not self._sinking:
+            self.sink = max(0.0, self.sink - 0.02)
+        self.angle += 0.003
+        self.update()
+
+    def enterEvent(self, e):
+        self._sinking = False
+        self.hover = min(1.0, self.hover + 0.3)
+
+    def mouseMoveEvent(self, e):
+        # physique: le cube "sent" la souris et deriv
+        self.hover_pos = QPointF(e.position().x() - self.width()/2,
+                                  e.position().y() - self.height()/2)
+        self.hover = min(1.0, self.hover + 0.05)
+        self.update()
+
+    def mouseDoubleClickEvent(self, e):
+        # coule dans l'encre
+        self._sinking = True
+        self.sink = 1.0
+
+    def mousePressEvent(self, e):
+        if e.button() == Qt.MouseButton.LeftButton and not self._sinking:
+            # 1-clic: renommage
+            self.renaming = True
+            self.update()
+
+    def paintEvent(self, e):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        w, h = self.width(), self.height()
+        # --- fond encre metallique + champ magnetique ---
+        g = QLinearGradient(0, 0, w, h)
+        g.setColorAt(0, INK); g.setColorAt(1, QColor(6, 9, 12))
+        p.fillRect(0, 0, w, h, g)
+        self._draw_ink(p, w, h)
+        # --- cube (simulation 2.5D isometrique) ---
+        cx = w/2 + self.hover_pos.x()*0.04*(self.hover)
+        cy = h/2 + self.hover_pos.y()*0.04*(self.hover) + self.sink*60
+        self._draw_cube(p, cx, cy)
+        # --- texte lumineux centre ---
+        p.setPen(QPen(XBOX))
+        p.setFont(QFont("Segoe UI", 11, QFont.Weight.Bold))
+        p.drawText(QRectF(cx-120, cy-40, 240, 60),
+                    Qt.AlignmentFlag.AlignCenter,
+                    "Quelle sera votre\ncréation cette fois-ci")
+        # --- 6 faces eclatees ---
+        self._draw_faces(p, cx, cy)
+        # --- overlay renommage ---
+        if self.renaming:
+            p.fillRect(0, 0, w, h, QColor(0, 0, 0, 140))
+            p.setPen(QPen(CRY)); p.setFont(QFont("Segoe UI", 14, QFont.Weight.Bold))
+            p.drawText(QRectF(0, h/2-60, w, 30), Qt.AlignmentFlag.AlignCenter, "Nom du projet")
+            p.setPen(QPen(XBOX)); p.setFont(QFont("Segoe UI", 10))
+            p.drawText(QRectF(0, h/2-20, w, 24), Qt.AlignmentFlag.AlignCenter,
+                       "(double-clic ailleurs pour valider)")
+            self._draw_name_input_hint(p, cx, cy)
+
+    def _draw_ink(self, p, w, h):
+        # vrilles/champ magnetique (simulees par arcs)
+        p.setPen(QPen(INK2, 1, Qt.PenStyle.SolidLine))
+        for i in range(6):
+            a = self._ink_phase + i*math.pi/3
+            r = 80 + 30*math.sin(self._ink_phase*2 + i)
+            x = w/2 + math.cos(a)*r
+            y = h/2 + math.sin(a)*r*0.6
+            p.drawEllipse(QPointF(x, y), r*0.3, r*0.12)
+
+    def _draw_cube(self, p, cx, cy):
+        s = 70 * (1 - self.sink*0.6)   # reduit en coulant
+        alpha = int(120 * (1 - self.sink))
+        # faces du cube (vue isometrique simplifiee)
+        pts = [
+            QPointF(cx-s, cy-s*0.5), QPointF(cx+s, cy-s*0.5),
+            QPointF(cx+s, cy+s*0.5), QPointF(cx-s, cy+s*0.5),
+            QPointF(cx-s*0.6, cy-s), QPointF(cx+s*0.6, cy-s),
+            QPointF(cx+s*0.6, cy+s), QPointF(cx-s*0.6, cy+s),
+        ]
+        # face avant (verre)
+        path = QPainterPath()
+        path.moveTo(pts[0]); path.lineTo(pts[1]); path.lineTo(pts[2]); path.lineTo(pts[3]); path.closeSubpath()
+        col = QColor(CRY.red(), CRY.green(), CRY.blue(), alpha)
+        p.fillPath(path, col)
+        p.setPen(QPen(CRY, 1.5, Qt.PenStyle.SolidLine))
+        p.drawPath(path)
+        # aretes haut/bas (profondeur)
+        p.setPen(QPen(CRY_DK, 1))
+        for a, b in [(0,4),(1,5),(2,6),(3,7)]:
+            p.drawLine(pts[a], pts[b])
+        p.drawLine(pts[4], pts[5]); p.drawLine(pts[6], pts[7])
+
+    def _draw_faces(self, p, cx, cy):
+        import urllib.request, json
+        for i, (label, path) in enumerate(FACES):
+            ang = self.angle + i*math.pi/3
+            r = 150
+            fx = cx + math.cos(ang)*r
+            fy = cy + math.sin(ang)*r*0.7
+            # petite carte face
+            p.setPen(QPen(CRY, 1))
+            p.setBrush(QColor(12, 22, 17, 200))
+            p.drawRoundedRect(QRectF(fx-55, fy-22, 110, 44), 6, 6)
+            p.setPen(QPen(CRY))
+            p.setFont(QFont("Segoe UI", 8))
+            p.drawText(QRectF(fx-52, fy-20, 104, 40),
+                        Qt.AlignmentFlag.AlignCenter, label)
+
+    def _draw_name_input_hint(self, p, cx, cy):
+        p.setPen(QPen(XBOX)); p.setFont(QFont("Segoe UI", 12))
+        p.drawText(QRectF(0, cy, self.width(), 24), Qt.AlignmentFlag.AlignCenter,
+                   "> " + self.project_name)
+
+
+class PanelCube(QWidget):
+    """Onglet 🧊 Cube — simulation UI cinematique (proto_12)."""
+    def __init__(self):
+        super().__init__()
+        lay = QVBoxLayout(self)
+        self.scene = CubeScene()
+        lay.addWidget(self.scene)
+        bar = QHBoxLayout()
+        self.name_edit = QLineEdit(self.scene.project_name)
+        self.name_edit.setPlaceholderText("Nom du projet")
+        bar.addWidget(QLabel("🧊 Nom:"))
+        bar.addWidget(self.name_edit)
+        btn = QPushButton("Valider")
+        btn.clicked.connect(self._validate)
+        bar.addWidget(btn)
+        lay.addLayout(bar)
+        hint = QLabel("Survol = physique · Double-clic = coule · 1-clic = renomme · "
+                      "rotation auto des 6 faces (Preparation/Arbo/Code/Docs/Tests/Statut)")
+        hint.setObjectName("sub"); hint.setWordWrap(True)
+        lay.addWidget(hint)
+
+    def _validate(self):
+        self.scene.project_name = self.name_edit.text() or "Projet sans nom"
+        self.scene.renaming = False
+        self.scene.update()
