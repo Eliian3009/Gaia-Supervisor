@@ -6,14 +6,41 @@ ces dossiers dans sys.path afin que tous les imports locaux FLAT existants
 ('import supervisor', 'from gaia_common import ...') continuent de resoudre,
 SANS refactorer 44 fichiers en imports relatifs.
 
+Gere tous les contextes:
+  - lancement direct (python gaia_app.py / uvicorn supervisor:app) depuis n'importe
+    quel cwd : _HERE = dirname(abspath(__file__)) = racine repo.
+  - .exe PyInstaller one-file : __file__ pointe dans _MEIPASS (tmp) -> on retombe
+    sur dirname(abspath(sys.argv[0])) (dossier du .exe) puis core/ modules/.
+  - import depuis un dossier tiers : fallback via sys.argv[0].
+
 Usage: mettre 'import bootstrap' en TOUT PREMIER dans supervisor.py et gaia_app.py.
 Idempotent (ne double pas les paths). Trust=0, offline.
 """
 import os
 import sys
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_DIRS = [_HERE, os.path.join(_HERE, "core"), os.path.join(_HERE, "modules")]
+def _resolve_root():
+    # 1. emplacement de ce fichier (cas normal)
+    here = os.path.dirname(os.path.abspath(__file__))
+    if os.path.isdir(os.path.join(here, "core")):
+        return here
+    # 2. mode PyInstaller one-file : _MEIPASS est le dossier temporaire, le .exe
+    #    est dans sys.argv[0] ; on cherche core/ autour du .exe.
+    if getattr(sys, "_MEIPASS", None):
+        for cand in (sys._MEIPASS, os.path.dirname(os.path.abspath(sys.argv[0]))):
+            if os.path.isdir(os.path.join(cand, "core")):
+                return cand
+    # 3. fallback : dossier du script lance
+    exe = os.path.dirname(os.path.abspath(sys.argv[0]))
+    if os.path.isdir(os.path.join(exe, "core")):
+        return exe
+    # 4. dernier recours : cwd
+    if os.path.isdir(os.path.join(os.getcwd(), "core")):
+        return os.getcwd()
+    return here
+
+_ROOT = _resolve_root()
+_DIRS = [_ROOT, os.path.join(_ROOT, "core"), os.path.join(_ROOT, "modules")]
 
 
 def _add_paths():
