@@ -11,7 +11,9 @@ Usage:
 import json, sys, tempfile, subprocess
 from pathlib import Path
 
-OLLAMA = "http://127.0.0.1:11434/api/chat"
+import gaia_common as gc  # NORME: ollama_base depuis config unique
+
+OLLAMA = f"{gc.cfg('ollama_base', 'http://127.0.0.1:11434')}/api/chat"  # NORME: respecte ollama_base
 SYS = ("Tu es un assistant de programmation Python expert. "
        "Reponds UNIQUEMENT avec le code Python demande, sans explication, "
        "sans markdown, sans bloc ```. Code valide et concis.")

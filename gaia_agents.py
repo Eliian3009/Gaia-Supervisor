@@ -27,7 +27,9 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-OLLAMA_CHAT = "http://127.0.0.1:11434/api/chat"
+import gaia_common as gc  # NORME: ollama_base depuis config unique
+
+OLLAMA_CHAT = f"{gc.cfg('ollama_base', 'http://127.0.0.1:11434')}/api/chat"  # NORME: respecte ollama_base
 NEMOTRON = "nemotron-nano:9b"
 
 # --- imports des modules existants (tolérants) ---

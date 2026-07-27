@@ -27,7 +27,9 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-OLLAMA_CHAT = "http://localhost:11434/v1/chat/completions"
+import gaia_common as gc  # NORME: ollama_base depuis config unique
+
+OLLAMA_CHAT = f"{gc.cfg('ollama_base', 'http://127.0.0.1:11434')}/v1/chat/completions"  # NORME: respecte ollama_base (mini-PC -> 10.0.0.1)
 NEMOTRON = "nemotron-nano:9b"
 DREAMS_DIR = Path(r"D:\Gaia\memory")
 DREAMS_PATH = DREAMS_DIR / "dreams.json"

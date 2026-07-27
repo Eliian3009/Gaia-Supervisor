@@ -16,11 +16,13 @@ import json
 import time
 from datetime import datetime
 
+import gaia_common as gc  # NORME: ollama_base depuis config unique
+
 BASE_GAIA = r"D:\Gaia"
 PHOTOS_DIR = os.path.join(BASE_GAIA, "photos")
 INDEX_FILE = os.path.join(BASE_GAIA, "memory", "image_rag_index.json")
 
-OLLAMA_URL = "http://localhost:11434/api/generate"
+OLLAMA_URL = f"{gc.cfg('ollama_base', 'http://127.0.0.1:11434')}/api/generate"  # NORME: respecte ollama_base
 VISION_MODEL = "gemma4"   # modele de vision local (Ollama)
 
 

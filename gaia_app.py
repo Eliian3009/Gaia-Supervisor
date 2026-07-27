@@ -760,6 +760,55 @@ class PanelReves(QWidget):
         self.out.setPlainText(d.get("dream") or d.get("text") or str(d))
 
 
+class Panel3D(QWidget):
+    """🧊 3D — moteur de creation de pieces imprimables pilote par Gaia.
+    Prompt texte -> Gaia genere du code CadQuery (sandbox) -> STL (D:\\Gaia\\models)."""
+    def __init__(self):
+        super().__init__()
+        lay = QVBoxLayout(self)
+        self.title = QLabel("🧊 Création 3D (Gaia CAD)"); self.title.setObjectName("title")
+        lay.addWidget(self.title)
+        self.prompt = QLineEdit()
+        self.prompt.setPlaceholderText("demande une pièce : ex 'support telephone inclinable 60mm, trou vis M3'")
+        self.prompt.returnPressed.connect(self.generate)
+        lay.addWidget(self.prompt)
+        row = QHBoxLayout()
+        self.btn = QPushButton("✨ Générer STL"); self.btn.setObjectName("primary")
+        self.btn.clicked.connect(self.generate)
+        row.addWidget(self.btn)
+        self.btn_list = QPushButton("📂 Mes modèles")
+        self.btn_list.clicked.connect(self.refresh_list)
+        row.addWidget(self.btn_list)
+        lay.addLayout(row)
+        self.out = QPlainTextEdit(); self.out.setReadOnly(True)
+        lay.addWidget(self.out)
+        self.listw = QListWidget()
+        lay.addWidget(self.listw)
+        lay.addStretch()
+        self.refresh_list()
+
+    def generate(self):
+        p = self.prompt.text().strip()
+        if not p:
+            self.out.setPlainText("écris une demande d'abord")
+            return
+        self.out.setPlainText("⏳ Gaia conçoit la pièce (sandbox CAD)…")
+        d = api_post("/api/3d/generate", {"prompt": p})
+        if "error" in d:
+            self.out.setPlainText("❌ " + str(d["error"])[:200])
+            return
+        info = "✅ STL généré : %s\n  volume=%s  verts=%s  taille=%s Ko\n  %s" % (
+            d.get("name"), d.get("volume"), d.get("verts"), d.get("size_kb"), d.get("stl"))
+        self.out.setPlainText(info)
+        self.refresh_list()
+
+    def refresh_list(self):
+        self.listw.clear()
+        d = api_get("/api/3d/list")
+        for m in (d.get("models") or []):
+            self.listw.addItem("%s (%s Ko)" % (m.get("name"), m.get("size_kb")))
+
+
 # ---------------------------------------------------------------------------
 # 6) FENÊTRE PRINCIPALE + TRAY
 # ---------------------------------------------------------------------------
@@ -785,6 +834,7 @@ class GaiaApp(QMainWindow):
         tabs.addTab(PanelCourriel(), "✉️ Courriel")
         tabs.addTab(PanelReves(), "💭 Rêves")
         tabs.addTab(PanelSante(), "💚 Santé")
+        tabs.addTab(Panel3D(), "🧊 3D")
         self.setCentralWidget(tabs)
         # tray
         self.tray = QSystemTrayIcon(self)

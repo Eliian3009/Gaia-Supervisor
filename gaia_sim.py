@@ -13,6 +13,8 @@ import os, sys, time, json, argparse, threading, urllib.request, urllib.error
 from pathlib import Path
 from datetime import datetime
 
+import gaia_common as gc  # NORME: ollama_base depuis config unique
+
 HERE = Path(__file__).resolve().parent
 BASE_GAIA = Path(r"D:\Gaia")
 LOG_DIR = BASE_GAIA / "logs"
@@ -63,7 +65,7 @@ def eval_model_direct(model, protocol, timeout=90):
     try:
         import requests
         t0 = time.time()
-        resp = requests.post("http://127.0.0.1:11434/api/chat",
+        resp = requests.post(f"{gc.cfg('ollama_base', 'http://127.0.0.1:11434')}/api/chat",
             json={"model": model, "messages": [{"role": "user", "content": protocol["q"]}],
                   "stream": False}, timeout=timeout)
         lat = time.time() - t0

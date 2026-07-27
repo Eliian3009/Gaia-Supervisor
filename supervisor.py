@@ -1867,6 +1867,32 @@ def api_oauth_poll(payload: dict):
         return JSONResponse({"ok": False, "error": str(e)[:120]})
 
 
+@app.post("/api/3d/generate")
+def api_3d_generate(payload: dict):
+    """Moteur 3D pilote par Gaia : prompt texte -> code CadQuery (nemotron) ->
+    execution sandboxee (subprocess) -> STL imprimable. Trust=0: code jamais exec
+    dans le serveur. Retourne {ok, stl, volume, verts, prompt} (NORME)."""
+    try:
+        import gaia_3d as g3
+        prompt = (payload.get("prompt") or "").strip()
+        if not prompt:
+            return JSONResponse({"ok": False, "error": "prompt vide"})
+        d = g3.generate(prompt, name=payload.get("name"), model=payload.get("model"))
+        return JSONResponse(d)
+    except Exception as e:
+        return JSONResponse({"ok": False, "error": f"3d: {str(e)[:120]}"})
+
+
+@app.get("/api/3d/list")
+def api_3d_list():
+    """Liste les modeles STL generes (D:\\Gaia\\models)."""
+    try:
+        import gaia_3d as g3
+        return JSONResponse(g3.list_models())
+    except Exception as e:
+        return JSONResponse({"ok": False, "error": str(e)[:120]})
+
+
 @app.get("/api/oauth/status")
 def api_oauth_status():
     """Etat des connexions OAuth (sans exposer les tokens)."""
