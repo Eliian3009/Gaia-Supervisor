@@ -914,6 +914,11 @@ def api_run(payload: dict):
 @app.get("/api/status")
 def api_status():
     """Etat REEL du serveur (utilise pour synchroniser l'UI au chargement)."""
+    try:
+        import gaia_mesh as mesh_mod
+        mesh = {"mini_pc": bool(mesh_mod.Mesh().best_node())} if True else {}
+    except Exception:
+        mesh = {}
     with STATE["lock"]:
         return JSONResponse({
             "running": STATE["running"],
@@ -921,6 +926,9 @@ def api_status():
             "listening": STATE.get("listening", False),
             "face_engine_ok": FACE_ENGINE_OK,
             "voice_ok": VOICE_OK,
+            "model": gc.cfg("chat_model"),
+            "ollama_base": gc.cfg("ollama_base", "http://127.0.0.1:11434"),
+            "mesh": mesh,
         })
 
 
@@ -1858,6 +1866,22 @@ def api_dream(payload: dict):
                              "ts": d.get("ts"), "quality": d.get("quality")})
     except Exception as e:
         return JSONResponse({"ok": False, "error": f"dream: {str(e)[:120]}"})
+@app.get("/api/dream/image")
+def api_dream_image():
+    """Illustre le dernier reve de Gaia par une image generee (diffusion local).
+    Retourne {ok, img, ...} (NORME)."""
+    try:
+        import gaia_dreams as gd
+        import gaia_dreams_image as gdi
+        d = gd.dream_last()
+        if not d:
+            return JSONResponse({"ok": False, "error": "aucun reve"})
+        r = gdi.illustrate(d.get("text", ""), name="dream_%d" % int(time.time()))
+        return JSONResponse(r)
+    except Exception as e:
+        return JSONResponse({"ok": False, "error": f"dream_img: {str(e)[:120]}"})
+
+
 def api_oauth_poll(payload: dict):
     """Verifie l'autorisation OAuth (polling). Retourne {ok, authorized}."""
     try:

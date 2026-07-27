@@ -733,7 +733,8 @@ class PanelSante(QWidget):
 
 
 class PanelReves(QWidget):
-    """💭 Rêves — Gaia rêve de ses souvenirs (module gaia_dreams, détournement infra)."""
+    """💭 Rêves — Gaia rêve de ses souvenirs (module gaia_dreams, détournement infra).
+    Au demarrage: un reve auto est genere. Bouton pour illustrer le reve (image)."""
     def __init__(self):
         super().__init__()
         lay = QVBoxLayout(self)
@@ -741,10 +742,20 @@ class PanelReves(QWidget):
         lay.addWidget(self.title)
         self.out = QPlainTextEdit(); self.out.setReadOnly(True)
         lay.addWidget(self.out)
-        btn = QPushButton("✨ Rêver"); btn.clicked.connect(self.dream)
-        lay.addWidget(btn)
+        self.img = QLabel(); self.img.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.img.setMinimumHeight(200); self.img.setText("🖼 (aucune image)")
+        lay.addWidget(self.img)
+        row = QHBoxLayout()
+        self.btn = QPushButton("✨ Rêver"); self.btn.setObjectName("primary")
+        self.btn.clicked.connect(self.dream)
+        row.addWidget(self.btn)
+        self.btn_img = QPushButton("🎨 Illustrer")
+        self.btn_img.clicked.connect(self.illustrate)
+        row.addWidget(self.btn_img)
+        lay.addLayout(row)
         lay.addStretch()
-        self.refresh()
+        # reve auto au demarrage
+        self.dream(auto=True)
 
     def refresh(self):
         d = api_get("/api/dream")
@@ -753,11 +764,23 @@ class PanelReves(QWidget):
         txt = d.get("dream") or d.get("text") or ""
         self.out.setPlainText(txt)
 
-    def dream(self):
+    def dream(self, auto: bool = False):
         d = api_post("/api/dream", {"cycle": True})
         if "error" in d:
             self.out.setPlainText(str(d)); return
         self.out.setPlainText(d.get("dream") or d.get("text") or str(d))
+
+    def illustrate(self):
+        self.btn_img.setEnabled(False); self.btn_img.setText("⏳ ...")
+        d = api_get("/api/dream/image")
+        self.btn_img.setEnabled(True); self.btn_img.setText("🎨 Illustrer")
+        if "error" in d or not d.get("ok"):
+            self.img.setText("⚠ " + str(d.get("error", ""))[:60]); return
+        pix = QPixmap(d.get("img", ""))
+        if not pix.isNull():
+            self.img.setPixmap(pix.scaledToWidth(280, Qt.TransformationMode.SmoothTransformation))
+        else:
+            self.img.setText("🖼 générée (non affichable)")
 
 
 class Panel3D(QWidget):
@@ -836,6 +859,11 @@ class GaiaApp(QMainWindow):
         tabs.addTab(PanelSante(), "💚 Santé")
         tabs.addTab(Panel3D(), "🧊 3D")
         self.setCentralWidget(tabs)
+        # barre de statut live
+        self.statusBar().showMessage("⏳ Gaia démarre…")
+        self._st = QTimer(self)
+        self._st.timeout.connect(self._update_status)
+        self._st.start(3000)
         # tray
         self.tray = QSystemTrayIcon(self)
         if ICON.exists():
@@ -846,6 +874,22 @@ class GaiaApp(QMainWindow):
         quit_a = QAction("Quitter", self); quit_a.triggered.connect(self.close)
         menu.addAction(show_a); menu.addAction(quit_a)
         self.tray.setContextMenu(menu); self.tray.show()
+
+    def _update_status(self):
+        """Barre de statut live : modele, Ollama, mini-PC (mesh)."""
+        try:
+            d = api_get("/api/status")
+            if "error" in d:
+                self.statusBar().showMessage("⚠ serveur: " + str(d["error"])[:60])
+                return
+            model = d.get("model") or gc.cfg("chat_model")
+            ollama = d.get("ollama_base") or "127.0.0.1:11434"
+            mesh = d.get("mesh", {})
+            mini = "🟢" if mesh.get("mini_pc") else "⚪"
+            txt = f"🧠 {model}  |  🔗 Ollama {ollama}  |  🖥 mini-PC {mini}"
+            self.statusBar().showMessage(txt)
+        except Exception as e:
+            self.statusBar().showMessage("⚠ statut: " + str(e)[:60])
 
     def _on_server(self, ok, msg):
         if ok:
