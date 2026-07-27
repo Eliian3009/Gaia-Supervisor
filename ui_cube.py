@@ -46,6 +46,7 @@ class CubeScene(QWidget):
         self.angle = 0.0          # rotation vue
         self.renaming = False
         self.project_name = "Projet sans nom"
+        self._sinking = False       # etat coulee (double-clic)
         self._t = QTimer(self)
         self._t.timeout.connect(self._tick)
         self._t.start(33)         # ~30fps
