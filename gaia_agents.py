@@ -66,6 +66,11 @@ try:
     RJ_OK = True
 except Exception:
     rj = None; RJ_OK = False
+try:
+    import gaia_dreams as gd
+    GD_OK = True
+except Exception:
+    gd = None; GD_OK = False
 
 # --- heuristique mots-cles (fallback si nemotron HS) ---
 KEYWORDS = {
@@ -74,6 +79,7 @@ KEYWORDS = {
     "domotique": ["lampe", "lumiere", "maison", "domotique", "home assistant", "tele"],
     "agenda": ["rappel", "alarme", "rendez", "agenda", "reunion", "tache", "ajoute", "supprime"],
     "voice": ["parle", "dis", "vocal", "micro", "ecoute", "repond vocalement"],
+    "dream": ["reve", "rever", "songe", "intuition", "premonition", "medite", "pense a moi", "parle de toi"],
 }
 
 
@@ -159,10 +165,25 @@ class AgentCoordinator:
             pass
         return {"ok": True, "action": "speak", "result": {"spoken": reply}}
 
+    def _agent_dream(self, text):
+        if not GD_OK:
+            return {"ok": False, "error": "gaia_dreams indisponible"}
+        # genere un reve depuis les souvenirs, ou recit le dernier
+        if any(w in text.lower() for w in ("dernier", "raconte", "quoi", "dis")):
+            d = gd.dream_last()
+            if not d:
+                d = gd.dream_cycle()
+        else:
+            d = gd.dream_cycle()
+        if not d:
+            return {"ok": False, "error": "reve vide"}
+        return {"ok": True, "action": "dream", "result": {
+            "text": d.get("text"), "ts": d.get("ts"), "quality": d.get("quality")}}
+
     _DISPATCH = {
         "cyber": "_agent_cyber", "vision": "_agent_vision",
         "domotique": "_agent_domotique", "agenda": "_agent_agenda",
-        "voice": "_agent_voice",
+        "voice": "_agent_voice", "dream": "_agent_dream",
     }
 
     def route(self, text: str) -> dict:

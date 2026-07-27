@@ -1853,7 +1853,21 @@ def api_agents_route(payload: dict):
         return JSONResponse({"ok": False, "error": f"agents: {str(e)[:120]}"})
 
 
-@app.post("/api/oauth/poll")
+@app.post("/api/dream")
+def api_dream(payload: dict):
+    """Touche personnelle de l'assistant : Gaia reve a partir de ses souvenirs.
+    Payload: {text?}. Retourne {text, ts, quality}."""
+    try:
+        import gaia_dreams as gd
+        recit = (payload.get("text") or "").lower()
+        if any(w in recit for w in ("dernier", "raconte", "quoi", "dis")):
+            d = gd.dream_last() or gd.dream_cycle()
+        else:
+            d = gd.dream_cycle()
+        return JSONResponse({"ok": True, "text": d.get("text"),
+                             "ts": d.get("ts"), "quality": d.get("quality")})
+    except Exception as e:
+        return JSONResponse({"ok": False, "error": f"dream: {str(e)[:120]}"})
 def api_oauth_poll(payload: dict):
     """Verifie l'autorisation OAuth (polling). Retourne {ok, authorized}."""
     try:
