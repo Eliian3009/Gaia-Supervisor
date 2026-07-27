@@ -899,19 +899,30 @@ class GaiaApp(QMainWindow):
         self.server = GaiaServerThread()
         self.server.started.connect(self._on_server)
         self.server.start()
+        # detection du role (séparation prime / puissance)
+        import gaia_common as _gc
+        try:
+            self.role = _gc.cfg("role") or (
+                "prime" if "192.168.2.50" in (_gc.cfg("ollama_tete", "") or "")
+                else "puissance")
+        except Exception:
+            self.role = "puissance"
         # tabs (NORME: toutes les fonctionnalités visibles)
         tabs = QTabWidget()
         self.tab_sup = PanelSupervision()
         tabs.addTab(self.tab_sup, "👁 Supervision")
         tabs.addTab(PanelDomotic(), "🏠 Domotique")
-        tabs.addTab(PanelMemoire(), "🧠 Mémoire")
         tabs.addTab(PanelReseau(), "📡 Réseau")
-        tabs.addTab(PanelAgenda(), "📅 Agenda")
-        tabs.addTab(PanelCourriel(), "✉️ Courriel")
         tabs.addTab(PanelReves(), "💭 Rêves")
         tabs.addTab(PanelSante(), "💚 Santé")
-        tabs.addTab(Panel3D(), "🧊 3D")
+        if self.role == "puissance":
+            # Ga-ia-puissance : atelier complet
+            tabs.addTab(PanelMemoire(), "🧠 Mémoire")
+            tabs.addTab(PanelAgenda(), "📅 Agenda")
+            tabs.addTab(PanelCourriel(), "✉️ Courriel")
+            tabs.addTab(Panel3D(), "🧊 3D")
         self.setCentralWidget(tabs)
+        self.setWindowTitle("Ga-ia-%s — Gaia-Supervisor" % self.role.capitalize())
         # barre de statut live
         self.statusBar().showMessage("⏳ Gaia démarre…")
         self._st = QTimer(self)
