@@ -13,12 +13,13 @@ import urllib.error
 import urllib.parse
 import subprocess
 import tempfile
+import gaia_common as gc  # NORME: source unique de config
 
 REPO_URL = re.compile(r"https?://github\.com/([\w.-]+)/([\w.-]+)(?:/.*)?$")
 GITHUB_API = "https://api.github.com"
 
-# dossier de clone local (sur la cle USB ou disque Gaia)
-CLONE_ROOT = os.environ.get("GAIA_REPOS", r"D:\Gaia\repos")
+# dossier de clone local (sur la cle USB ou disque Gaia) -> via gaia_common
+CLONE_ROOT = gc.cfg("base_repos", r"D:\Gaia\repos")
 
 
 def search_repos(query, limit=10):
