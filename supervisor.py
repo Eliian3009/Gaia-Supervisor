@@ -624,13 +624,22 @@ def recognition_loop():
 
 
 def _frame_for_reco():
-    """Renvoie la frame courante pour le provider de detect_faces_robust."""
+    """Provider pour detect_faces_robust : lit la frame fraiche du flux MJPEG
+    a chaque appel. Skip les frames trop sombres (webcam UVC renvoie du noir
+    par intermittences) pour ne pas polluer la detection robuste."""
     with STATE["lock"]:
         jpg = STATE["latest_jpg"]
     if jpg is None:
         return None
     import cv2
-    return cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR)
+    frame = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR)
+    if frame is None:
+        return None
+    # filtre luminance : on ignore les frames quasi-noires (< 25)
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    if float(gray.mean()) < 25.0:
+        return None
+    return frame
 
 
 def start_recognition_thread():

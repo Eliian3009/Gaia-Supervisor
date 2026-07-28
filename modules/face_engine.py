@@ -132,17 +132,22 @@ class FaceEngine:
         return out
 
     # ---- detection robuste (multi-frames) ----
-    def detect_faces_robust(self, frame_provider, n=6, min_presence=2):
-        """Lit n frames via frame_provider() (callable -> BGR ou None),
+    def detect_faces_robust(self, frame_provider, n=6, min_presence=2, max_tries=30):
+        """Lit des frames via frame_provider() (callable -> BGR ou None),
         accumule les visages et ne garde que ceux presents sur >= min_presence
         frames (elimine les faux positifs d'une frame isolee et les frames ratees).
-        Retourne liste de {bbox, embedding, conf} (1 par visage stable)."""
+        max_tries : nb max d'appels au provider (pour depasser les frames noires
+        intermittentes de la webcam). Retourne liste de {bbox, embedding, conf}."""
         from collections import defaultdict
         hist = defaultdict(list)  # key=(x//30,y//30) -> list de (bbox,emb,conf)
-        for _ in range(n):
+        tries = 0
+        valid = 0
+        while valid < n and tries < max_tries:
+            tries += 1
             frame = frame_provider()
             if frame is None:
                 continue
+            valid += 1
             faces = self.detect_faces(frame)
             for f in faces:
                 (x, y, w, h) = f["bbox"]
