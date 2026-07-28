@@ -13,7 +13,7 @@ Norme :
 
 Signe : co-architecte (assistant) + utilisateur. Projet Gaia-Supervisor.
 """
-import sys, json, os
+import sys, json, os, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -54,6 +54,7 @@ DEFAULTS = {
     "server_host": "127.0.0.1",
     "mobile_allowed": True,
     "ollama_base": OLLAMA_BASE_DEFAULT,   # permet au mini-PC de pointer sur le noeud puissance
+    "ollama_num_ctx": 2048,               # P1: contexte Ollama configurable (defaut 2048)
     "mesh_nodes": [],                      # liste de noeuds connus pour gaia_mesh
     "ntfy_base": "https://ntfy.sh",        # serveur ntfy (auto-heberge possible)
     "ntfy_topic": "gaia-mesh",             # topic de notifications (configurable)
@@ -97,14 +98,61 @@ def err(message, code=None):
 
 
 # --- client Ollama unifie (format OpenAI /v1/chat/completions) ---
-def ollama_chat(messages, model=None, timeout=90, ollama_base=None):
+# P1: gestion erreur reseau (timeout/connection refused/HTTP) + num_ctx configurable.
+# Retour : str (contenu) en succes, ou "" (et log) en echec apres retries.
+# On ne leve JAMAIS d'exception vers l'appelant (robustesse > perf).
+def ollama_chat(messages, model=None, timeout=90, ollama_base=None,
+                num_ctx=None, max_retries=2, temperature=0.7):
+    """Interroge Ollama (endpoint OpenAI-compatible) de facon resiliente.
+
+    - num_ctx configurable (cfg 'ollama_num_ctx', defaut 2048) ; passe None pour
+      laisser Ollama choisir son defaut.
+    - gestion d'erreur reseau : ConnectionError/Timeout/HTTP != 200 -> retry
+      (max_retries, backoff 1s). Echec definitif -> "" (jamais d'exception).
+    - compat arriere : signature identique pour les appelants existants.
+    """
     import requests
     base = ollama_base or cfg("ollama_base", OLLAMA_BASE_DEFAULT)
     url = f"{base}/v1/chat/completions"
     model = model or cfg("chat_model", NEMOTRON)
-    r = requests.post(url, json={"model": model, "messages": messages,
-                       "stream": False, "options": {"num_ctx": 2048}}, timeout=timeout)
-    return r.json().get("choices", [{}])[0].get("message", {}).get("content", "")
+    if num_ctx is None:
+        num_ctx = cfg("ollama_num_ctx", 2048)
+    payload = {
+        "model": model,
+        "messages": messages,
+        "stream": False,
+        "temperature": temperature,
+        "options": {"num_ctx": int(num_ctx)},
+    }
+    last_err = ""
+    for attempt in range(1, max_retries + 1):
+        try:
+            r = requests.post(url, json=payload, timeout=timeout)
+            if r.status_code != 200:
+                last_err = f"HTTP {r.status_code}"
+                # 503/502 = Ollama pas pret -> retry utile ; sinon on arrete vite
+                if r.status_code not in (502, 503, 504):
+                    break
+            else:
+                data = r.json()
+                return data.get("choices", [{}])[0].get("message", {}).get("content", "")
+        except requests.exceptions.ConnectionError:
+            last_err = "connexion refusee (Ollama down ?)"
+        except requests.exceptions.Timeout:
+            last_err = f"timeout (> {timeout}s)"
+        except Exception as e:
+            last_err = f"{type(e).__name__}: {e}"[:120]
+        # backoff avant retry
+        if attempt < max_retries:
+            time.sleep(min(attempt, 3))
+    # echec definitif : on log (tolerant) et on retourne "" (jamais d'exception)
+    try:
+        import learning_log as ll
+        ll.record_feedback(f"[ollama_chat] echec apres {max_retries} essais: {last_err}",
+                           kind="error", source="gaia_common")
+    except Exception:
+        pass
+    return ""
 
 
 # --- HTTP helpers ---
