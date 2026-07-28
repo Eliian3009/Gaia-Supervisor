@@ -9,8 +9,11 @@
 - **Puissance (10.0.0.1)** = orchestrateur + gros calcul (RTX 4070 Ti, 12 Go).
   Expose Ollama en LAN : `OLLAMA_HOST=0.0.0.0:11434`.
 - **Mini-PC (10.0.0.2, Radeon 780M)** = tete legere. IP fixe RJ45 /24.
-  Modeles locaux legers : `qwen2.5:3b` (chat), `nomic-embed-text` (embeddings).
-  Vision lourde (`gemma4:12b`) = fallback vers puissance si besoin.
+  Modeles locaux : `qwen2.5:3b` (chat leger), `nomic-embed-text` (embeddings RAG/memoire),
+  `gemma4:12b` (vision, present en local comme fallback si le lien LAN tombe).
+  Config `gaia.json` : `ollama_base=http://127.0.0.1:11434` (local) +
+  `ollama_base_fallback=http://10.0.0.1:11434` (puissance, pour vision lourde).
+  Si le local tombe : `ollama_chat` (P1) bascule sur le fallback, jamais d'exception.
 - Lien RJ45 EXCLUSIF (pas de Wi-Fi entre les 2). Mini-PC a internet par son Wi-Fi propre.
 
 ## Modeles
@@ -24,8 +27,10 @@
 ## Conventions de code (irréprochable)
 - UNE source de config : `core/gaia_common.py` (`cfg(key)`, `load_cfg()`), `GAIA_BASE` overridable env.
 - Contrat API : `ok(**data)` / `err(msg)` → toujours `{"ok": bool, ...}`.
-- Client Ollama unique : `ollama_chat(messages, model, ollama_base, num_ctx, max_retries)`.
-  Resilient (P1) : erreur reseau → retry + backoff → '' (jamais d'exception).
+- Client Ollama unique : `ollama_chat(messages, model, ollama_base, num_ctx, max_retries,
+  ollama_base_fallback)`. Resilient (P1) : erreur reseau -> retry + backoff -> '' (jamais
+  d'exception). Le Mini-PC utilise `ollama_base=127.0.0.1` (local) et bascule sur
+  `ollama_base_fallback=10.0.0.1` (puissance) si le local est down.
 - `bootstrap.py` injecte `core/` + `modules/` dans sys.path (1er import).
 - `core/env_guard.py` : garde-fou cv2 4.9 (fuite PYTHONPATH venv Hermes).
 - Pas de chemin/port/IP en dur : tout via `cfg()` + `GAIA_BASE`.
