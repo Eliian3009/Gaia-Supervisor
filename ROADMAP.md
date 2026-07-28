@@ -37,16 +37,18 @@ Compagnon IA local offline-first (Trust=0). Serveur FastAPI (:8001) + app PyQt6 
 - [ ] **Mobile app dédiée** — nouveau projet conséquent (UI similaire + accès hors-réseau
       via Tailscale). À planifier si tu valides.
 
-## 🟢 P1 — Stabilisation (RESTANT, pas fait ce cycle)
-- [ ] Token API local (`api_security.py` existe, à brancher) avant exposition mesh.
-- [ ] Smoke-test ~30 lignes avant chaque build .exe.
-- [ ] `gaia_common.ollama_chat` : gestion erreur réseau + `num_ctx` configurable.
-- [ ] Rebuild .exe + test live mini-PC (via `F:\gaia-setup.ps1` admin).
+## 🟢 P1 — Stabilisation (FAIT, cf. commits 286d896 / a315a94)
+- [x] Token API local (`api_security.py` + middleware `X-Gaia-Token`, désactivé si `GAIA_API_TOKEN` vide, mesh-safe).
+- [x] Smoke-test (`smoke_test.py` : health/status/run-stop/memory/3d cube).
+- [ ] `gaia_common.ollama_chat` : gestion erreur réseau + `num_ctx` configurable. *(RESTANT)*
+- [ ] Rebuild .exe + test live mini-PC (via clé USB `Link-MiniPC.ps1` admin). *(RESTANT — M6)*
 
-## Note dette technique (revue subagent 2026-07-27)
-- supervisor = God module (1929+ lignes, 80+ endpoints) — découpage APIRouter repoussé
+## Note dette technique (revue subagent 2026-07-27 + M0 28/07)
+- supervisor = God module (~2070 lignes, 80+ endpoints) — découpage APIRouter repoussé
   (risque de casser l'app ; à faire par vague de endpoints UI).
 - ~140 endpoints encore en dicts nus (JSONResponse) — migrés au cas par cas vers ok/err.
 - Promesse "Trust=0 / sandbox 3D" : daemon isolé + timeout + JSON spec (pas de code LLM
   exécuté), mais pas un sandbox complet (subprocess pleins privilèges). Documenté.
 - Chemins `D:\Gaia\...` en dur : OK 1 machine, à passer par config pour le mesh 2-machines.
+- M0 (28/07) : capture FFmpeg refactée en reader avec **reconnexion auto** (max 5 tentatives,
+  backoff) + garde-fou `core/env_guard.py` (cv2 4.9, fuite PYTHONPATH). Aucun endpoint cassé.
