@@ -163,6 +163,15 @@ except Exception as _al:
     ALERTS_OK = False
     print(f"[WARN] alerts indisponible: {_al}")
 
+# --- presence proactive (M7 : detection presence + alertes ntfy) ---
+try:
+    import presence as pr
+    PRESENCE_OK = True
+except Exception as _pr:
+    pr = None
+    PRESENCE_OK = False
+    print(f"[WARN] presence indisponible: {_pr}")
+
 # --- skills pluggables (M15 : regles locales type JARVIS) ---
 try:
     import skills as sk
@@ -270,6 +279,7 @@ STATE = {
     "last_faces": [],      # [{name, bbox:(x,y,w,h), score}] derniere reco
     "motion": False,       # mouvement detecte sur la frame courante
     "recog_thread": None,  # thread de reconnaissance arriere-plan
+    "presence_thread": None,  # M7: thread de presence proactive
     "listening": False,     # M3: ecoute vocale active
     "voice_thread": None,   # M3: thread d'ecoute micro
     "last_transcript": "",  # M3: dernier texte transcrit
@@ -650,6 +660,16 @@ def start_recognition_thread():
         STATE["recog_thread"] = t
 
 
+def start_presence_thread():
+    """Demarre le thread de presence proactive (M7) si pas deja actif."""
+    if PRESENCE_OK and pr is not None:
+        if STATE.get("presence_thread") is None or not STATE["presence_thread"].is_alive():
+            t = threading.Thread(target=pr.scan_loop, daemon=True)
+            t.start()
+            STATE["presence_thread"] = t
+            print("[M7] Thread presence proactive demarre (scan_loop)")
+
+
 # ---------------------------------------------------------------------------
 # M3 - ECOUTE VOCALE (STT local, pipeline micro -> Ollama -> TTS)
 # ---------------------------------------------------------------------------
@@ -924,6 +944,7 @@ def api_run(payload: dict):
             STATE["running"] = True
             STATE["_reco_stop"] = False
             start_recognition_thread()  # Phase 1: thread de reco arriere-plan
+            start_presence_thread()     # M7: thread presence proactive (scan_loop)
         # attendre que la 1ere frame arrive (pas de sleep aveugle)
         t0 = time.time()
         ok = False
