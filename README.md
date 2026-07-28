@@ -88,6 +88,36 @@ D:\Gaia\.venv\Scripts\python.exe supervisor.py
 Le serveur refuse de démarrer si le port `8001` est déjà pris (pas d'auto-kill) :
 `tuez le PID affiché manuellement, puis relancez.`
 
+## 🔌 Réseau & lien Mini-PC (RJ45, exclusif)
+
+La liaison entre cette machine (puissance) et le Mini-PC (tête) se fait **uniquement
+par câble RJ45 direct** (adaptateur « Lien direct mini pc », Realtek 2.5GbE). Aucun Wi-Fi.
+
+| Rôle | Machine | IP fixe (sous-réseau `/24`) |
+|------|---------|------------------------------|
+| Puissance | Cette machine | `10.0.0.1` |
+| Tête | Mini-PC | `10.0.0.2` |
+
+### Partage de fichiers (GaiaShare)
+- Partage SMB `GaiaShare` → `D:\Gaia\share` (lecture « Tout le monde »).
+- Créé via `Make-Share.ps1` (admin) ; ouverture firewall via `Configure-Puissance.ps1` (admin).
+- Le Mini-PC mappe `\\10.0.0.1\GaiaShare` en lecteur `G:` (script USB ci-dessous).
+
+### Clé USB auto-lien (pour le Mini-PC)
+Les fichiers suivants se copient à la racine d'une clé USB :
+- `Link-MiniPC.ps1` — configure l'IP RJ45 du Mini-PC (`10.0.0.2`), ouvre le firewall
+  (partage SMB + ports Steam Remote Play `27036`/`27015`), mappe `GaiaShare`, teste le lien.
+- `startup.bat` — lance `Link-MiniPC.ps1` en **administrateur** (UAC). Compatible PowerShell 5.1.
+- `autorun.inf` — auto-run si le système l'autorise.
+
+```bat
+rem Sur le Mini-PC : brancher la clé, lancer startup.bat (admin), cliquer Oui (UAC).
+rem Le script fixe 10.0.0.2, ouvre les ports, mappe G: et ping 10.0.0.1.
+```
+
+> ⚠️ Topologie à jour (2026-07-28) : les anciennes IP `192.168.2.x` de la mémoire sont
+> **obsolètes** — le lien direct utilise `10.0.0.x`.
+
 ## 🔒 Sécurité défensive
 
 - Aucun endpoint ne sert un fichier utilisateur → pas de vulnérabilité path-traversal exposée.
