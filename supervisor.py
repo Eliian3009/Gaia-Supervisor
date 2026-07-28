@@ -1015,6 +1015,16 @@ def api_status():
         })
 
 
+@app.get("/api/presence")
+def api_presence():
+    """M7 : etat de presence (qui est present, dernier vu). Cote Mini-PC."""
+    try:
+        import presence as pres_mod
+        return JSONResponse(gc.ok(**pres_mod.get_status()))
+    except Exception as e:
+        return JSONResponse(gc.err(f"presence: {e}", code="presence"))
+
+
 @app.post("/api/describe")
 def api_describe():
     with STATE["lock"]:
