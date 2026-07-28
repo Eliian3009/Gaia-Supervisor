@@ -211,6 +211,61 @@ class PanelCube(QWidget):
             pass
 
 
+class PanelGithub(QWidget):
+    """Recherche GitHub + injection de lien/repo a analyser/cloner.
+    Moteur: modules.github_search (API publique, clone local optionnel)."""
+    def __init__(self):
+        super().__init__()
+        lay = QVBoxLayout(self)
+        self.title = QLabel("🔎 Recherche GitHub")
+        self.title.setObjectName("title")
+        lay.addWidget(self.title)
+        row = QHBoxLayout()
+        self.q = QLineEdit(); self.q.setPlaceholderText("rechercher un repo (ex: local llm rag)")
+        self.q.returnPressed.connect(self._search)
+        row.addWidget(self.q)
+        b = QPushButton("🔍"); b.clicked.connect(self._search); row.addWidget(b)
+        lay.addLayout(row)
+        row2 = QHBoxLayout()
+        self.link = QLineEdit(); self.link.setPlaceholderText("coller un lien GitHub a analyser/cloner")
+        row2.addWidget(self.link)
+        b2 = QPushButton("⬇ Cloner/Analyser"); b2.clicked.connect(self._inject); row2.addWidget(b2)
+        lay.addLayout(row2)
+        self.out = QPlainTextEdit(); self.out.setReadOnly(True)
+        lay.addWidget(self.out)
+        lay.addStretch()
+
+    def _search(self):
+        from modules.github_search import search_repos
+        self.out.setPlainText("⏳ recherche…")
+        res = search_repos(self.q.text().strip())
+        if isinstance(res, dict) and "error" in res:
+            self.out.setPlainText("❌ " + res["error"]); return
+        lines = [f"🔎 {len(res)} repos :", ""]
+        for r in res:
+            lines.append(f"★ {r['stars']}  {r['name']}\n   {r['desc'][:80]}\n   {r['url']}")
+        self.out.setPlainText("\n".join(lines))
+
+    def _inject(self):
+        from modules.github_search import clone_or_pull, repo_info, analyze_local
+        url = self.link.text().strip()
+        if not url:
+            return
+        self.out.setPlainText("⏳ clone/analyse…")
+        parts = url.rstrip("/").replace(".git","").split("/")
+        owner, repo = (parts[-2], parts[-1]) if len(parts) >= 2 else (None, None)
+        info = repo_info(owner, repo) if owner else {}
+        cl = clone_or_pull(url)
+        if "error" in cl:
+            self.out.setPlainText("❌ clone: " + cl["error"]); return
+        an = analyze_local(cl["path"])
+        txt = f"✅ {cl['action']} -> {cl['path']}\n"
+        if "error" not in info:
+            txt += f"★ {info.get('stars')}  {info.get('lang')}\n{info.get('desc','')}\n"
+        txt += f"\n📁 {an.get('files')} fichiers, deps: {', '.join(an.get('deps',[]))}\n"
+        txt += "Exemple: " + ", ".join(an.get("sample", [])[:8])
+        self.out.setPlainText(txt)
+
 class CubeHome(QWidget):
     """Home principal: le Cube est l'interface. CubeScene plein ecran +
     dock lateral discret de raccourcis vers les panneaux (faces 6 + modules).
@@ -228,6 +283,7 @@ class CubeHome(QWidget):
         ("👁 Supervision", "PanelSupervision"),
         ("🏠 Domotique", "PanelDomotic"),
         ("💭 Rêves", "PanelReves"),
+        ("🔎 GitHub", "PanelGithub"),
     ]
 
     def __init__(self):

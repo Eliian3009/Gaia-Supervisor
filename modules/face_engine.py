@@ -18,10 +18,11 @@ import json
 import time
 import numpy as np
 import cv2
+import gaia_common as gc  # NORME: chemins via cfg (base_faces/base_models)
 
-# --- chemins (disque D: pour tout le fonctionnement) ---
-BASE_MODELS = r"D:\Gaia\models"
-BASE_FACES = r"D:\Gaia\faces"
+# --- chemins (dérivés de GAIA_BASE via gaia_common — irréprochable) ---
+BASE_MODELS = gc.cfg("base_models", r"D:\Gaia\models")
+BASE_FACES = gc.cfg("base_faces", r"D:\Gaia\faces")
 KNOWN_DIR = os.path.join(BASE_FACES, "known")
 UNKNOWN_DIR = os.path.join(BASE_FACES, "unknown")
 REGISTRY = os.path.join(BASE_FACES, "registry.json")
@@ -185,8 +186,18 @@ class FaceEngine:
 
     # ---- sauvegarde capture ----
     def save_unknown(self, frame, unknown_id):
-        """Sauvegarde une capture d'un visage inconnu dans D:\\Gaia\\faces\\unknown\\"""
+        """Sauvegarde une capture d'un visage inconnu dans D:/Gaia/faces/unknown/"""
         d = os.path.join(UNKNOWN_DIR, unknown_id)
+        os.makedirs(d, exist_ok=True)
+        ts = time.strftime("%Y%m%d_%H%M%S")
+        path = os.path.join(d, f"{ts}.jpg")
+        cv2.imwrite(path, frame)
+        return path
+
+    def save_known(self, frame, name):
+        """Sauvegarde une capture de reference d'un visage CONNU dans
+        D:/Gaia/faces/known/<name>/ (utile pour archive/re-entrainement)."""
+        d = os.path.join(KNOWN_DIR, name)
         os.makedirs(d, exist_ok=True)
         ts = time.strftime("%Y%m%d_%H%M%S")
         path = os.path.join(d, f"{ts}.jpg")

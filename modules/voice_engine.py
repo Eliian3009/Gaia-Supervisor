@@ -14,8 +14,9 @@ import os
 import json
 import subprocess
 import threading
+import gaia_common as gc  # NORME: chemins via cfg (base_voix)
 
-BASE_VOIX = r"D:\Gaia\voix"
+BASE_VOIX = gc.cfg("base_voix", r"D:\Gaia\voix")
 PREFS = os.path.join(BASE_VOIX, "prefs.json")
 PIPER_DIR = os.path.join(BASE_VOIX, "piper")
 PIPER_EXE = os.path.join(PIPER_DIR, "piper.exe")

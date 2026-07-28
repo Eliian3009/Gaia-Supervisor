@@ -1012,11 +1012,14 @@ def api_faces():
     return JSONResponse({"faces": faces, "motion": motion, "face_engine_ok": ok})
 
 
-@app.post("/api/recognize")
-def api_recognize():
-    """Force une reconnaissance immediate (Phase 1)."""
+@app.post("/api/register")
+def api_register(payload: dict = None):
+    """Enregistre le visage courant sous un nom (defaut Eliian). Phase 1 / UX.
+    body: {"name": "Eliian"} (optionnel)."""
     if not FACE_ENGINE_OK or fe is None:
         return JSONResponse({"error": "face_engine indisponible"})
+    name = (payload or {}).get("name") or "Eliian"
+    name = str(name).strip()[:40]
     with STATE["lock"]:
         jpg = STATE["latest_jpg"]
         running = STATE["running"]
@@ -1025,17 +1028,23 @@ def api_recognize():
     try:
         eng = fe.get_engine()
         faces = eng.detect_faces_robust(lambda: _frame_for_reco(), n=5, min_presence=2)
-        result = []
-        for f in faces:
-            name, score = eng.identify(f["embedding"])
-            result.append({"name": name, "bbox": f["bbox"], "score": round(score, 2)})
-            if name.startswith("inconnu"):
-                eng.save_unknown(cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR), name)
-        with STATE["lock"]:
-            STATE["last_faces"] = result
-        return JSONResponse({"faces": result})
+        if not faces:
+            return JSONResponse({"error": "aucun visage detecte (sois devant la camera, luminosite OK)"})
+        # meilleur visage = celui avec le plus haut conf
+        best = max(faces, key=lambda f: f["conf"])
+        eng.register(name, best["embedding"])
+        # sauvegarde reference image
+        frame = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR)
+        eng.save_known(frame, name)
+        return JSONResponse({"registered": name, "score": round(best["conf"], 2)})
     except Exception as e:
         return JSONResponse({"error": str(e)})
+
+
+@app.post("/api/faces/register_name")
+def api_faces_register_name(payload: dict):
+    """Alias compatible UI: meme comportement que /api/register."""
+    return api_register(payload)
 
 
 # ---------------------------------------------------------------------------
