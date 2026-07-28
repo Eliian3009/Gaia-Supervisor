@@ -48,6 +48,9 @@ ffmpeg/
 # MediaMTX binaire (46 Mo) - hors git, reinstalle via le projet
 mediamtx/
 
+# Git worktrees (autres projets, build/dist inclus) - hors git
+.worktrees/
+
 # Rapports de test generes (batterie tests/)
 tests/last_report.json
 tests/last_unit.json
