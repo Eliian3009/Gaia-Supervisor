@@ -19,9 +19,9 @@ donnée ne sort.
 |---|---|---|
 | M1 | Supervision caméra + vision (MJPEG/FFmpeg) | ✅ Livré |
 | M2 | Reconnaissance faciale (Haar + faceNet) | ✅ Livré |
-| M3 | Voix STT/TTS local (faster-whisper, Piper) | 🔧 En cours |
-| M4 | Agent quotidien (agenda, présence, accompagnateur) | 📋 Planifié |
-| M5 | Orchestration domotique (Home Assistant / n8n) | 📋 Planifié |
+| M3 | Voix STT/TTS local (faster-whisper, Piper) | ✅ Livré |
+| M4 | Agent quotidien (agenda, présence, accompagnateur) | ✅ Livré |
+| M5 | Multi-caméra (MediaMTX RTSP/WebRTC) | ⏳ Reporté (matériel : 1 seule caméra) |
 | M6 | Mémoire & apprentissage (RAG vault, par individu) | 📋 Planifié |
 | M7 | Présence proactive & alertes (moteur de règles) | 📋 Planifié |
 | M8 | Multi-modalité & documents (RAG PDF/photos) | 📋 Planifié |
@@ -43,7 +43,7 @@ donnée ne sort.
 ## 🧪 Tests & qualité
 
 Harnais Docker isolé (`tests/Dockerfile` : `python:3.11-slim` + `opencv-contrib-python==4.9.0.80`
-== venv `D:\Gaia\.venv`) pour ne pas fuiter cv2 5.0 du venv Hermes.
+== venv `D:\\Gaia\\.venv`) pour ne pas fuiter cv2 5.0 du venv Hermes.
 
 - **Run élargi** : 24/24 PASS (sécu, M3 voix, vrai visage Eliian, calibrage seuil).
 - **Run intégration** (inspiré Projet-JARVIS) : 42/42 PASS (backup intégrité, diag matériel,
@@ -54,6 +54,19 @@ Harnais Docker isolé (`tests/Dockerfile` : `python:3.11-slim` + `opencv-contrib
 > ⚠️ **Tous les tests sont AD-HOC** (relance Docker réelle), jamais une « suite green » continue.
 > Les scripts de vérif temporaires (`%TEMP%/hermes-verify-*`) sont supprimés après preuve.
 > Caméra / flux HLS live = marqués **MANUEL** (non automatisables en headless).
+
+### Vérifications ad-hoc récentes (2026-07-28, commit 0572e1f)
+- **Phase 1** : `/api/recognize` → webcam luminance 106, 2 visages détectés (Eliian enregistré).
+- **M3 TTS** : Piper FR lit un texte → 4.1 s audio généré et joué.
+- **M3 STT** : faster-whisper transcrit le wav TTS → « Bonjour, je m'appelle Elian... ».
+- **M4** : PresenceTracker (enter après 3 s, leave après 45 s), agenda 13 entrées, `agenda_due_now` OK.
+
+## 🗺️ Phase 1 (reconnaissance intégrée)
+
+La reco n'est plus un script séparé : `supervisor.py` lance un thread de fond
+(`recognition_loop`) qui détecte le mouvement, capture la frame la plus claire (skip
+frames sombres < 25 lux), et identifie les visages via `face_engine`. Routes :
+`/api/faces` (auto), `/api/recognize` (force). UI : overlay « RECO » + bouton 👤 Reconnaître.
 
 ## 🚀 Démarrage (Windows)
 
