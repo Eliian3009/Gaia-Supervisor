@@ -83,7 +83,21 @@ def load_cfg():
 
 
 def cfg(key, default=None):
-    return load_cfg().get(key, default)
+    # Priorité: runtime override > gaia.json > DEFAULTS
+    return _runtime_override.get(key, load_cfg().get(key, default))
+
+
+# --- config runtime dynamique (pour multi-profils M13) ---
+_runtime_override = {}
+
+def update_runtime_config(overrides: dict):
+    """Met à jour la config à la volée (ex: switch profil M13)."""
+    global _runtime_override
+    _runtime_override.update(overrides)
+
+def get_runtime_override(key, default=None):
+    """Récupère une override runtime."""
+    return _runtime_override.get(key, default)
 
 
 # --- contrat API unifie : toujours {"ok": bool, ...} ---

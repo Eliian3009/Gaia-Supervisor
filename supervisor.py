@@ -154,6 +154,79 @@ except Exception as _hd:
     HDASH_OK = False
     print(f"[WARN] health_dash indisponible: {_hd}")
 
+# --- M10 MCP Server/Client ---
+try:
+    import mcp_server
+    import mcp_client
+    MCP_OK = True
+except Exception as _mcp:
+    mcp_server = mcp_client = None
+    MCP_OK = False
+    print(f"[WARN] MCP indisponible: {_mcp}")
+
+# --- M11 Télémétrie ---
+try:
+    import telemetry
+    TELEMETRY_OK = True
+except Exception as _tel:
+    telemetry = None
+    TELEMETRY_OK = False
+    print(f"[WARN] telemetry indisponible: {_tel}")
+
+# --- M12 Backup / Continuité ---
+try:
+    import backup
+    BACKUP_OK = True
+except Exception as _bk:
+    backup = None
+    BACKUP_OK = False
+    print(f"[WARN] backup indisponible: {_bk}")
+
+# --- M13 Multi-Profiles ---
+try:
+    import profiles
+    PROFILES_OK = True
+except Exception as _pf:
+    profiles = None
+    PROFILES_OK = False
+    print(f"[WARN] profiles indisponible: {_pf}")
+
+# --- M16/M17 Vision Avancée ---
+try:
+    import vision_engine
+    VISION_ENGINE_OK = True
+except Exception as _ve:
+    vision_engine = None
+    VISION_ENGINE_OK = False
+    print(f"[WARN] vision_engine indisponible: {_ve}")
+
+# --- M18 Narratif/Créatif ---
+try:
+    import creative
+    CREATIVE_OK = True
+except Exception as _cr:
+    creative = None
+    CREATIVE_OK = False
+    print(f"[WARN] creative indisponible: {_cr}")
+
+# --- M19 Prompts Contractuels ---
+try:
+    import prompt_contract
+    PROMPT_CONTRACT_OK = True
+except Exception as _pc:
+    prompt_contract = None
+    PROMPT_CONTRACT_OK = False
+    print(f"[WARN] prompt_contract indisponible: {_pc}")
+
+# --- M20 Autonomie Énergétique/Tokens ---
+try:
+    import energy_autonomy
+    ENERGY_OK = True
+except Exception as _en:
+    energy_autonomy = None
+    ENERGY_OK = False
+    print(f"[WARN] energy_autonomy indisponible: {_en}")
+
 # --- M14 Autonomie : boucle agent (Observer->Reason->Act->Verify) + auto-eval (Juge/Avocat/Evaluateur) ---
 try:
     import agent_loop
@@ -889,7 +962,7 @@ def stop_voice_thread():
 # ---------------------------------------------------------------------------
 import os as _os
 
-UI_CONFIG_DIR = _os.path.join(r"D:\Gaia", "config")
+UI_CONFIG_DIR = _os.path.join(gc.cfg("base", r"D:\Gaia"), "config")
 UI_CONFIG_FILE = _os.path.join(UI_CONFIG_DIR, "ui.json")
 
 DEFAULT_UI = {
