@@ -258,6 +258,11 @@ except Exception as _gn:
 app = FastAPI(title="Gaia-Supervisor")
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "static")), name="static")
 
+# --- Routers modulaires (M6: decoupage supervisor.py) ---
+from core.routers import faces_router, voice_router
+app.include_router(faces_router)
+app.include_router(voice_router)
+
 # --- Securite API locale (P1) ---
 # Si GAIA_API_TOKEN est defini (env), tout endpoint /api/* exige le header
 # X-Gaia-Token. Desactive (Trust=0 local) si non configure. Mesh-safe.
@@ -354,20 +359,22 @@ footer{border-top:1px solid var(--line);padding:10px 20px;color:var(--dim);font-
       <span class="small">Qualité : <select id="qsel"><option value="50">50 (léger)</option><option value="60" selected>60</option><option value="75">75</option></select></span>
     </div>
     <div>
-      <button id="btnOn" class="on" onclick="setRunning(true)">▶ DÉMARRER</button>
-      <button id="btnOff" class="off" onclick="setRunning(false)">■ ARRÊTER</button>
-      <button class="ghost" onclick="toggleFull()">⛶ PLEIN ÉCRAN</button>
-      <button class="ghost" onclick="snapshot()">📸 SNAPSHOT</button>
-      <button class="ghost" onclick="autoQuality()">🎚 QUALITÉ AUTO</button>
-      <button class="ghost" onclick="recognize()">👤 RECONNAÎTRE</button>
-      <button class="ghost" id="btnMic" onclick="toggleVoice()">🎤 PARLER</button>
-    </div>
-    <div class="videowrap" id="videowrap">
-      <img id="feed" alt="flux caméra">
-      <div class="overlay" id="ovl">EN ATTENTE</div>
-      <div class="fps" id="fps">-- fps</div>
-      <div class="overlay" id="reco" style="top:auto;bottom:8px;left:10px;color:var(--amber);font-weight:600">RECO: --</div>
-    </div>
+          <button id="btnOn" class="on" onclick="setRunning(true)">▶ DÉMARRER</button>
+          <button id="btnOff" class="off" onclick="setRunning(false)">■ ARRÊTER</button>
+          <button class="ghost" onclick="toggleFull()">⛶ PLEIN ÉCRAN</button>
+          <button class="ghost" onclick="snapshot()">📸 SNAPSHOT</button>
+          <button class="ghost" onclick="autoQuality()">🎚 QUALITÉ AUTO</button>
+          <button class="ghost" onclick="recognize()">👤 RECONNAÎTRE</button>
+          <button class="ghost" onclick="enrollFace()">👤 ENREGISTRER ELIIAN</button>
+          <button class="ghost" id="btnMic" onclick="toggleVoice()">🎤 PARLER</button>
+        </div>
+        <div class="videowrap" id="videowrap">
+          <img id="feed" alt="flux caméra">
+          <canvas id="faceOverlay" style="position:absolute;top:0;left:0;pointer-events:none;"></canvas>
+          <div class="overlay" id="ovl">EN ATTENTE</div>
+          <div class="fps" id="fps">-- fps</div>
+          <div class="overlay" id="reco" style="top:auto;bottom:8px;left:10px;color:var(--amber);font-weight:600">RECO: --</div>
+        </div>
     <div style="margin-top:10px">
       <button onclick="describe()">👁 DIS-MOI CE QUE TU VOIS (@vision)</button>
     </div>
@@ -483,12 +490,47 @@ async function recognize(){
   const names=r.faces.map(f=>f.name+' ('+f.score+')').join(', ')||'aucun visage';
   document.getElementById('reco').textContent='RECO: '+names;
 }
+async function enrollFace(){
+  const btn=document.querySelector('button[onclick="enrollFace()"]');
+  const orig=btn.textContent;
+  btn.textContent='⏳ ENREGISTREMENT...'; btn.disabled=true;
+  try{
+    const r=await (await fetch('/api/faces/register_name',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Eliian'})})).json();
+    if(r.error){ document.getElementById('reco').textContent='RECO: '+r.error; }
+    else { document.getElementById('reco').textContent='RECO: ✅ '+r.registered+' ('+r.score+')'; }
+  }catch(e){ document.getElementById('reco').textContent='RECO: err '+e; }
+  finally{ btn.textContent=orig; btn.disabled=false; }
+}
 async function pollFaces(){
   try{
     const r=await (await fetch('/api/faces')).json();
     const names=r.faces.map(f=>f.name+' ('+f.score+')').join(', ')||'--';
     document.getElementById('reco').textContent='RECO: '+names+(r.motion?' · 🏃':'');
+    // Dessiner overlay bboxes sur le canvas
+    drawFaceOverlay(r.faces);
   }catch(e){}
+}
+function drawFaceOverlay(faces){
+  const feed=document.getElementById('feed');
+  const canvas=document.getElementById('faceOverlay');
+  if(!feed.width || !feed.height || faces.length===0){ canvas.width=1; canvas.height=1; return; }
+  canvas.width=feed.clientWidth;
+  canvas.height=feed.clientHeight;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const scaleX=canvas.width/feed.naturalWidth;
+  const scaleY=canvas.height/feed.naturalHeight;
+  ctx.strokeStyle='#ff8c1a';
+  ctx.lineWidth=2;
+  ctx.font='12px monospace';
+  ctx.fillStyle='#ff8c1a';
+  faces.forEach(f=>{
+    if(!f.bbox) return;
+    const [x,y,w,h]=f.bbox;
+    const X=x*scaleX, Y=y*scaleY, W=w*scaleX, H=h*scaleY;
+    ctx.strokeRect(X,Y,W,H);
+    ctx.fillText(f.name+' ('+f.score+')', X, Y>12?Y-4:Y+H+14);
+  });
 }
 setInterval(pollFaces,1500);
 async function toggleVoice(){
@@ -556,6 +598,47 @@ def mjpeg_reader(proc):
     # fin du flux
     with STATE["lock"]:
         STATE["latest_jpg"] = None
+
+
+def _ffmpeg_watchdog():
+    """Thread surveillant : si FFmpeg meurt pendant que running=True, le relance.
+    Evite l'indisponibilite du flux si la camera coupe / FFmpeg crashe.
+    """
+    import time
+    last_restart = 0.0
+    while True:
+        time.sleep(1.0)
+        with STATE["lock"]:
+            running = STATE["running"]
+            fproc = STATE["ffmpeg"]
+            cam_index = STATE["cam_index"]
+            quality = STATE["quality"]
+        if not running or fproc is None:
+            continue
+        # FFmpeg encore vivant ?
+        if fproc.poll() is None:
+            continue
+        # mort -> on log et on relance (avec backoff minimal 5s pour eviter boucle serree)
+        now = time.time()
+        if now - last_restart < 5.0:
+            time.sleep(0.5)
+            continue
+        last_restart = now
+        print(f"[watchdog] FFmpeg termine (code={fproc.returncode}), relance auto...")
+        cams = devices.list_cameras()
+        if not any(c["index"] == cam_index for c in cams):
+            print(f"[watchdog] camera #{cam_index} plus dispo, arret watchdog")
+            with STATE["lock"]:
+                STATE["running"] = False
+                STATE["ffmpeg"] = None
+            break
+        cam_name = camera_friendly_name(cams, cam_index)
+        new_proc = start_ffmpeg_mjpeg(cam_name, quality)
+        t = threading.Thread(target=mjpeg_reader, args=(new_proc,), daemon=True)
+        t.start()
+        with STATE["lock"]:
+            STATE["ffmpeg"] = new_proc
+        print("[watchdog] FFmpeg relance, reader redemarre")
 
 
 def camera_friendly_name(cams, index):
@@ -945,7 +1028,13 @@ def api_run(payload: dict):
             STATE["_reco_stop"] = False
             start_recognition_thread()  # Phase 1: thread de reco arriere-plan
             start_presence_thread()     # M7: thread presence proactive (scan_loop)
-        # attendre que la 1ere frame arrive (pas de sleep aveugle)
+            # demarrer le watchdog FFmpeg (si pas deja lance)
+            if STATE.get("_watchdog_thread") is None or not STATE["_watchdog_thread"].is_alive():
+                w = threading.Thread(target=_ffmpeg_watchdog, daemon=True)
+                w.start()
+                with STATE["lock"]:
+                    STATE["_watchdog_thread"] = w
+                    # attendre que la 1ere frame arrive (pas de sleep aveugle)
         t0 = time.time()
         ok = False
         while time.time() - t0 < 8:
