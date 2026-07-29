@@ -154,6 +154,16 @@ except Exception as _hd:
     HDASH_OK = False
     print(f"[WARN] health_dash indisponible: {_hd}")
 
+# --- M14 Autonomie : boucle agent (Observer->Reason->Act->Verify) + auto-eval (Juge/Avocat/Evaluateur) ---
+try:
+    import agent_loop
+    import auto_eval
+    AUTONOMY_OK = True
+except Exception as _aut:
+    agent_loop = auto_eval = None
+    AUTONOMY_OK = False
+    print(f"[WARN] M14 autonomie indisponible: {_aut}")
+
 # --- alertes proactives (M13 : regles locales) ---
 try:
     import alerts as al
@@ -2091,44 +2101,96 @@ def api_oauth_status():
         return JSONResponse({"error": str(e)[:120]})
 
 
-@app.get("/api/oauth/callback")
-def api_oauth_callback(state: str = "", code: str = ""):
+# --- M14 AUTONOMIE : Boucle Agent (Observer->Reason->Act->Verify) + Auto-Eval ---
+@app.post("/api/autonomy/run")
+def api_autonomy_run(payload: dict):
+    """Lance un cycle d'autonomie complet.
+    Payload: {goal, role?, initial_observation?}
+    Retourne {status, plan, history}."""
+    if not AUTONOMY_OK or agent_loop is None:
+        return JSONResponse({"error": "agent_loop indisponible"})
+    
+    goal = (payload.get("goal") or "").strip()
+    if not goal:
+        return JSONResponse({"error": "goal requis"}, status_code=400)
+    
+    role = payload.get("role", "head")  # "orchestrator" (Puissance) ou "head" (Mini-PC)
+    initial_obs = payload.get("initial_observation")
+    
+    # Instance thread-safe
+    loop = agent_loop.get_agent_loop()
+    result = loop.run_cycle(goal, initial_observation=initial_obs)
+    
+    # Sérialiser l'historique
+    history = []
+    for a in result.get("history", []):
+        history.append({
+            "name": a.name,
+            "status": a.status.value if hasattr(a.status, 'value') else str(a.status),
+            "result": str(a.result)[:200] if a.result else None,
+            "error": a.error,
+            "duration_ms": a.duration_ms
+        })
+    
+    return JSONResponse({
+        "status": result["status"],
+        "plan_reasoning": result.get("plan", {}).reasoning if result.get("plan") else None,
+        "iterations": loop.state.iteration,
+        "history": history
+    })
+
+
+@app.post("/api/autonomy/eval")
+def api_autonomy_eval(payload: dict):
+    """Évalue une réponse via Juge/Avocat/Évaluateur (M14).
+    Payload: {question, answer, context?}
+    Retourne {decision, judge_score, flaws_count, action_plan}."""
+    if not AUTONOMY_OK or auto_eval is None:
+        return JSONResponse({"error": "auto_eval indisponible"})
+    
+    question = (payload.get("question") or "").strip()
+    answer = (payload.get("answer") or "").strip()
+    if not question or not answer:
+        return JSONResponse({"error": "question + answer requis"}, status_code=400)
+    
+    context = payload.get("context") or {}
+    ev = auto_eval.get_auto_evaluator()
+    result = ev.evaluate(question, answer, context)
+    
+    return JSONResponse({
+        "decision": result.decision.value,
+        "judge_score": result.judge.score,
+        "judge_justification": result.judge.justification,
+        "flaws_count": len(result.devil.flaws),
+        "flaws": result.devil.flaws[:5],  # top 5
+        "devil_summary": result.devil.summary,
+        "action_plan": result.action_plan
+    })
+
+
+@app.get("/api/autonomy/status")
+def api_autonomy_status():
+    """Etat du moteur d'autonomie."""
+    return JSONResponse({
+        "autonomy_ok": AUTONOMY_OK,
+        "agent_loop": "loaded" if AUTONOMY_OK and agent_loop else "missing",
+        "auto_eval": "loaded" if AUTONOMY_OK and auto_eval else "missing",
+    })
+
+
+@app.post("/api/oauth/callback")
+def api_oauth_callback(payload: dict):
     """Callback Google (PKCE). Echange le code contre un token, stocke chiffre."""
     try:
         import oauth_qr as oq
+        state = payload.get("state", "")
+        code = payload.get("code", "")
         r = oq.exchange_code(state, code)
         if r.get("ok"):
-            return HTMLResponse("<html><body style='font-family:Segoe UI;text-align:center;"
-                                "padding:40px'><h2>✓ Gaia connecté à Google</h2>"
-                                "<p>Tu peux fermer cet onglet et revenir à Gaia.</p></body></html>")
-        return HTMLResponse(f"<html><body style='font-family:Segoe UI;text-align:center;"
-                            f"padding:40px'><h2>Échec OAuth</h2><p>{r.get('error','')}</p></body></html>")
+            return JSONResponse({"ok": True, "message": "Gaia connecté à Google"})
+        return JSONResponse({"ok": False, "error": r.get('error', '')})
     except Exception as e:
-        return HTMLResponse(f"<html><body>erreur: {str(e)[:120]}</body></html>")
-
-
-@app.post("/api/notify")
-def api_notify(payload: dict):
-    """Envoie une notification push (ntfy/iPhone). payload: {title, message, priority}.
-    Degrade en silence si gaia_notify indisponible. Retourne {ok} (NORME)."""
-    if not GN_OK or gn is None:
-        return JSONResponse(gc.err("gaia_notify indisponible"))
-    try:
-        gn.notify(payload.get("title", "Gaia"), payload.get("message", ""),
-                  priority=payload.get("priority", "default"))
-        return JSONResponse(gc.ok(sent=True))
-    except Exception as e:
-        return JSONResponse(gc.err(str(e)[:160]))
-
-
-@app.get("/api/offload/status")
-def api_offload_status():
-    """Etat du routage intelligent des taches LLM (puissance <-> tete)."""
-    try:
-        import gaia_offload as off
-        return JSONResponse(off.status())
-    except Exception as e:
-        return JSONResponse(gc.err(str(e)[:160]))
+        return JSONResponse({"ok": False, "error": str(e)[:120]})
 
 
 if __name__ == "__main__":
