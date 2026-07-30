@@ -1,6 +1,6 @@
 """GaiaChat — Panneau de conversation avec Ga-ia (agent ToolRegistry).
 Widget PyQt6 intégrable dans Gaia-Opal.
-Permet de dialoguer en langage naturel avec les 133 outils du cluster.
+Permet de dialoguer en langage naturel avec les 142 outils du cluster.
 """
 import sys, os, json, re, threading
 from pathlib import Path
@@ -105,8 +105,9 @@ class MessageBubble(QFrame):
 # ====================================================================
 class GaiaAgent:
     """Agent conversationnel Ga-ia — LLM naturel (Ollama local) + ToolRegistry.
-    
+
     - Réponses naturelles via nemotron-nano:9b (local, offline, gratuit)
+    - Function-calling : détecte appels outils -> exécute -> réponse finale
     - Fallback heuristique si Ollama indisponible
     - Commandes explicites : `tools`, `tool <nom>`, `!<outil>`, `aide`
     """
@@ -128,6 +129,26 @@ class GaiaAgent:
         if self._registry is None:
             self._load_tools()
         return self._registry
+
+    def _tool_schema(self) -> list[dict]:
+        """Retourne le schema des outils pour function-calling (format OpenAI)."""
+        if self.registry is None:
+            return []
+        schemas = []
+        for t in self.registry.find():
+            name = t.name if hasattr(t, 'name') else t.get('name', '?')
+            desc = t.description if hasattr(t, 'description') else t.get('description', '')
+            cat = t.category if hasattr(t, 'category') else t.get('category', '')
+            params = {"type": "object", "properties": {}, "additionalProperties": True}
+            schemas.append({
+                "type": "function",
+                "function": {
+                    "name": name,
+                    "description": f"[{cat}] {desc[:100]}",
+                    "parameters": params
+                }
+            })
+        return schemas
 
     def set_model(self, model: str):
         self._model = model
@@ -163,8 +184,8 @@ class GaiaAgent:
         if low in ("thèmes", "themes", "theme"):
             return self._cmd_themes()
 
-        # === LLM naturel ===
-        reply = self._llm_reply(text)
+        # === LLM avec function-calling ===
+        reply = self._llm_reply_with_tools(text)
         if reply:
             self._push_history(text, reply)
             return reply
@@ -172,31 +193,85 @@ class GaiaAgent:
         # === Fallback heuristique ===
         return self._heuristic(text)
 
-    def _llm_reply(self, text: str) -> str:
-        """Appelle Ollama (nemotron) pour une réponse naturelle."""
+    def _llm_reply_with_tools(self, text: str) -> str:
+        """Appelle Ollama avec function-calling: detecte appels outils -> execute -> reponse finale."""
         try:
             from core.gaia_common import ollama_chat, cfg
         except Exception:
             return ""
+
+        # 1. Premier appel: LLM decide s'il faut utiliser des outils
         sys_p = (
             "Tu es Ga-ia, l'assistant personnel du système Gaia-OS. "
             "Tu es serviable, concis et en français. "
             "Le cluster Gaia comporte 3 nœuds : VM (10.0.0.10), PC Puissance (10.0.0.1, Ollama), "
             "Mini-PC (10.0.0.2). Tu as accès à un ToolRegistry d'outils. "
             "Contexte des outils disponibles :\n" + self._tool_context() + "\n\n"
-            "Réponds de façon naturelle et utile. Si tu peux exécuter une action via un outil, "
-            "indique la commande `!<outil>` à utiliser."
+            "Si la demande nécessite une action via un outil, réponds UNIQUEMENT avec un JSON :\n"
+            '{"tool_calls": [{"name": "nom_outil", "arguments": {"arg": "val"}}]}\n'
+            "Si aucun outil n'est nécessaire, réponds normalement en français."
         )
         messages = [{"role": "system", "content": sys_p}]
-        # Historique (5 derniers tours)
         for h in self._history[-5:]:
             messages.append(h)
         messages.append({"role": "user", "content": text})
+
         try:
-            out = ollama_chat(messages, model=self._model, timeout=60)
-            return out.strip() if out else ""
+            out = ollama_chat(messages, model=self._model, timeout=60, format="json")
+            if not out:
+                return ""
         except Exception:
             return ""
+
+        # 2. Essaye de parser JSON tool_calls
+        tool_calls = None
+        try:
+            match = re.search(r'\{.*"tool_calls".*\}', out, re.DOTALL)
+            if match:
+                data = json.loads(match.group())
+                tool_calls = data.get("tool_calls")
+        except Exception:
+            pass
+
+        if not tool_calls:
+            # Pas d'appel outil -> reponse naturelle directe
+            return out.strip()
+
+        # 3. Execute les outils
+        tool_results = []
+        for call in tool_calls:
+            name = call.get("name")
+            args = call.get("arguments", {})
+            if not name:
+                continue
+            try:
+                result = self.registry.call(name, **args)
+                tool_results.append({"tool": name, "result": result})
+            except Exception as e:
+                tool_results.append({"tool": name, "result": {"ok": False, "error": str(e)}})
+
+        # 4. Second appel: LLM formule la reponse finale avec les resultats
+        sys_p2 = (
+            "Tu es Ga-ia. Tu as execute des outils. Voici les resultats :\n"
+            + json.dumps(tool_results, ensure_ascii=False, indent=2)
+            + "\n\nRéponds de façon naturelle et concise en français en integrant ces resultats."
+        )
+        messages2 = [{"role": "system", "content": sys_p2}]
+        messages2.append({"role": "user", "content": text})
+        try:
+            final = ollama_chat(messages2, model=self._model, timeout=60)
+            return final.strip() if final else "Outils exécutés (voir détails ci-dessus)."
+        except Exception:
+            # Fallback: formatte les resultats manuellement
+            lines = ["**Outils exécutés :**"]
+            for tr in tool_results:
+                r = tr["result"]
+                if r.get("ok"):
+                    data = {k: v for k, v in r.items() if k != "ok"}
+                    lines.append(f"✅ `{tr['tool']}` → {json.dumps(data, ensure_ascii=False)[:200]}")
+                else:
+                    lines.append(f"⚠ `{tr['tool']}` → {r.get('error', 'erreur')}")
+            return "\n".join(lines)
 
     def _push_history(self, user_text, agent_text):
         self._history.append({"role": "user", "content": user_text})
@@ -393,7 +468,7 @@ class GaiaAgent:
 # ====================================================================
 class GaiaChatPanel(QWidget):
     """Panneau de chat complet avec Ga-ia."""
-    
+
     send_requested = pyqtSignal(str)  # Quand l'utilisateur envoie un message
 
     def __init__(self, parent=None):
