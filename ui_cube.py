@@ -40,70 +40,35 @@ class CubeScene(QWidget):
     def __init__(self):
         super().__init__()
         self.setMinimumSize(520, 420)
-        self.hover = 0.0          # intensite survol (physique)
-        self.hover_pos = QPointF(0, 0)
-        self.sink = 0.0           # 0=flotte, 1=coule
-        self.angle = 0.0          # rotation vue
         self.renaming = False
         self.project_name = "Projet sans nom"
-        self._sinking = False       # etat coulee (double-clic)
-        self._t = QTimer(self)
-        self._t.timeout.connect(self._tick)
-        self._t.start(33)         # ~30fps
-        self._ink_phase = 0.0
-
-    def _tick(self):
-        if self.isDestroyed() or not self.isVisible():
-            self._t.stop()
-            return
-        self._ink_phase += 0.02
-        # physique douce: le cube revient au centre si pas de survol
-        self.hover *= 0.92
-        if self.sink < 1.0 and not self._sinking:
-            self.sink = max(0.0, self.sink - 0.02)
-        self.angle += 0.003
-        self.update()
+        self._face_data = {}  # cache des données API par face
+        self._data_loaded = False
 
     def stop(self):
-        try:
-            self._t.stop()
-        except Exception:
-            pass
-
-    def enterEvent(self, e):
-        self._sinking = False
-        self.hover = min(1.0, self.hover + 0.3)
-
-    def mouseMoveEvent(self, e):
-        # physique: le cube "sent" la souris et deriv
-        self.hover_pos = QPointF(e.position().x() - self.width()/2,
-                                  e.position().y() - self.height()/2)
-        self.hover = min(1.0, self.hover + 0.05)
-        self.update()
-
-    def mouseDoubleClickEvent(self, e):
-        # coule dans l'encre
-        self._sinking = True
-        self.sink = 1.0
+        pass  # plus de timer à arrêter
 
     def mousePressEvent(self, e):
-        if e.button() == Qt.MouseButton.LeftButton and not self._sinking:
+        if e.button() == Qt.MouseButton.LeftButton:
             # 1-clic: renommage
             self.renaming = True
             self.update()
+
+    def mouseDoubleClickEvent(self, e):
+        # double-clic: valider renommage
+        self.renaming = False
+        self.update()
 
     def paintEvent(self, e):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         w, h = self.width(), self.height()
-        # --- fond encre metallique + champ magnetique ---
+        # --- fond encre metallique ---
         g = QLinearGradient(0, 0, w, h)
         g.setColorAt(0, INK); g.setColorAt(1, QColor(6, 9, 12))
         p.fillRect(0, 0, w, h, g)
-        self._draw_ink(p, w, h)
-        # --- cube (simulation 2.5D isometrique) ---
-        cx = w/2 + self.hover_pos.x()*0.04*(self.hover)
-        cy = h/2 + self.hover_pos.y()*0.04*(self.hover) + self.sink*60
+        # --- cube statique (centré) ---
+        cx, cy = w/2, h/2
         self._draw_cube(p, cx, cy)
         # --- texte lumineux centre ---
         p.setPen(QPen(XBOX))
@@ -111,7 +76,7 @@ class CubeScene(QWidget):
         p.drawText(QRectF(cx-120, cy-40, 240, 60),
                     Qt.AlignmentFlag.AlignCenter,
                     "Quelle sera votre\ncréation cette fois-ci")
-        # --- 6 faces eclatees ---
+        # --- 6 faces eclatees (statiques, data en cache) ---
         self._draw_faces(p, cx, cy)
         # --- overlay renommage ---
         if self.renaming:
@@ -121,61 +86,79 @@ class CubeScene(QWidget):
             p.setPen(QPen(XBOX)); p.setFont(QFont("Segoe UI", 10))
             p.drawText(QRectF(0, h/2-20, w, 24), Qt.AlignmentFlag.AlignCenter,
                        "(double-clic ailleurs pour valider)")
-            self._draw_name_input_hint(p, cx, cy)
-
-    def _draw_ink(self, p, w, h):
-        # vrilles/champ magnetique (simulees par arcs)
-        p.setPen(QPen(INK2, 1, Qt.PenStyle.SolidLine))
-        for i in range(6):
-            a = self._ink_phase + i*math.pi/3
-            r = 80 + 30*math.sin(self._ink_phase*2 + i)
-            x = w/2 + math.cos(a)*r
-            y = h/2 + math.sin(a)*r*0.6
-            p.drawEllipse(QPointF(x, y), r*0.3, r*0.12)
+            p.setPen(QPen(XBOX)); p.setFont(QFont("Segoe UI", 12))
+            p.drawText(QRectF(0, cy, self.width(), 24), Qt.AlignmentFlag.AlignCenter,
+                       "> " + self.project_name)
 
     def _draw_cube(self, p, cx, cy):
-        s = 70 * (1 - self.sink*0.6)   # reduit en coulant
-        alpha = int(120 * (1 - self.sink))
-        # faces du cube (vue isometrique simplifiee)
+        s = 70
+        alpha = 120
         pts = [
             QPointF(cx-s, cy-s*0.5), QPointF(cx+s, cy-s*0.5),
             QPointF(cx+s, cy+s*0.5), QPointF(cx-s, cy+s*0.5),
             QPointF(cx-s*0.6, cy-s), QPointF(cx+s*0.6, cy-s),
             QPointF(cx+s*0.6, cy+s), QPointF(cx-s*0.6, cy+s),
         ]
-        # face avant (verre)
         path = QPainterPath()
         path.moveTo(pts[0]); path.lineTo(pts[1]); path.lineTo(pts[2]); path.lineTo(pts[3]); path.closeSubpath()
         col = QColor(CRY.red(), CRY.green(), CRY.blue(), alpha)
         p.fillPath(path, col)
         p.setPen(QPen(CRY, 1.5, Qt.PenStyle.SolidLine))
         p.drawPath(path)
-        # aretes haut/bas (profondeur)
         p.setPen(QPen(CRY_DK, 1))
         for a, b in [(0,4),(1,5),(2,6),(3,7)]:
             p.drawLine(pts[a], pts[b])
         p.drawLine(pts[4], pts[5]); p.drawLine(pts[6], pts[7])
 
     def _draw_faces(self, p, cx, cy):
-        import urllib.request, json
+        # Données statiques affichées (pas d'appel HTTP dans paintEvent)
         for i, (label, path) in enumerate(FACES):
-            ang = self.angle + i*math.pi/3
+            ang = i * math.pi / 3  # angle fixe, pas d'animation
             r = 150
-            fx = cx + math.cos(ang)*r
-            fy = cy + math.sin(ang)*r*0.7
-            # petite carte face
+            fx = cx + math.cos(ang) * r
+            fy = cy + math.sin(ang) * r * 0.7
             p.setPen(QPen(CRY, 1))
             p.setBrush(QColor(12, 22, 17, 200))
             p.drawRoundedRect(QRectF(fx-55, fy-22, 110, 44), 6, 6)
             p.setPen(QPen(CRY))
             p.setFont(QFont("Segoe UI", 8))
+            # Affiche le label + data en cache si dispo
+            cached = self._face_data.get(path, "")
+            display = label
+            if cached:
+                display = f"{label}\n{cached}"
             p.drawText(QRectF(fx-52, fy-20, 104, 40),
-                        Qt.AlignmentFlag.AlignCenter, label)
+                        Qt.AlignmentFlag.AlignCenter, display)
 
-    def _draw_name_input_hint(self, p, cx, cy):
-        p.setPen(QPen(XBOX)); p.setFont(QFont("Segoe UI", 12))
-        p.drawText(QRectF(0, cy, self.width(), 24), Qt.AlignmentFlag.AlignCenter,
-                   "> " + self.project_name)
+    def load_face_data(self):
+        """Appelé depuis l'extérieur (timer lent) pour charger les données API en cache."""
+        from gaia_app import api_get
+        for label, path in FACES:
+            try:
+                d = api_get(path)
+                if "error" not in d:
+                    # Extrait une info courte selon l'endpoint
+                    if "agenda" in path:
+                        items = d.get("agenda") or []
+                        self._face_data[path] = f"{len(items)} entrées"
+                    elif "network" in path:
+                        total = d.get("total_connected") or d.get("connected") or 0
+                        self._face_data[path] = f"{len(total) if isinstance(total, list) else total} appareils"
+                    elif "3d" in path:
+                        models = d.get("models") or []
+                        self._face_data[path] = f"{len(models)} modèles"
+                    elif "memory" in path:
+                        self._face_data[path] = f"{len(d)} notes" if isinstance(d, list) else "OK"
+                    elif "health" in path:
+                        self._face_data[path] = f"Score {d.get('score', '?')}/100"
+                    elif "offload" in path:
+                        self._face_data[path] = "OK" if d.get("ok") else "OFF"
+                else:
+                    self._face_data[path] = "err"
+            except Exception:
+                self._face_data[path] = "err"
+        self._data_loaded = True
+        self.update()  # rafraîchit l'affichage avec les nouvelles données
 
 
 class PanelCube(QWidget):
@@ -194,10 +177,20 @@ class PanelCube(QWidget):
         btn.clicked.connect(self._validate)
         bar.addWidget(btn)
         lay.addLayout(bar)
-        hint = QLabel("Survol = physique · Double-clic = coule · 1-clic = renomme · "
-                      "rotation auto des 6 faces (Preparation/Arbo/Code/Docs/Tests/Statut)")
+        hint = QLabel("1-clic = renomme · Double-clic = valide · Données rafraîchies auto (15s)")
         hint.setObjectName("sub"); hint.setWordWrap(True)
         lay.addWidget(hint)
+
+        # Timer lent pour charger les données API (hors paintEvent)
+        self._data_timer = QTimer(self)
+        self._data_timer.timeout.connect(self._load_face_data)
+        self._data_timer.start(15000)  # 15 secondes
+        # Premier chargement immédiat
+        QTimer.singleShot(500, self._load_face_data)
+
+    def _load_face_data(self):
+        if self.isVisible():
+            self.scene.load_face_data()
 
     def _validate(self):
         self.scene.project_name = self.name_edit.text() or "Projet sans nom"
@@ -206,7 +199,7 @@ class PanelCube(QWidget):
 
     def stop(self):
         try:
-            self.scene.stop()
+            self._data_timer.stop()
         except Exception:
             pass
 
@@ -310,6 +303,16 @@ class CubeHome(QWidget):
         dock.addStretch()
         lay.addLayout(dock, 1)
 
+        # Timer lent pour charger les données API
+        self._data_timer = QTimer(self)
+        self._data_timer.timeout.connect(self._load_face_data)
+        self._data_timer.start(15000)
+        QTimer.singleShot(500, self._load_face_data)
+
+    def _load_face_data(self):
+        if self.isVisible():
+            self.scene.load_face_data()
+
     def _open(self, pname):
         P = self._panels.get(pname)
         if not P:
@@ -325,7 +328,7 @@ class CubeHome(QWidget):
 
     def stop(self):
         try:
-            self.scene.stop()
+            self._data_timer.stop()
         except Exception:
             pass
 

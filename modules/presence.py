@@ -165,7 +165,7 @@ def stop():
 
 # --- point d'entree test (cote Mini-PC, hors .exe) ---
 if __name__ == "__main__":
-    print("presence.py - test boucle (ctrl+C pour stop)")
+    gc.log_event("auto", "presence.py - test boucle (ctrl+C pour stop)", "info")
     import cv2
     eng = __import__("face_engine").FaceEngine()
     cap = cv2.VideoCapture(int(gc.cfg("cam_index", 0)))

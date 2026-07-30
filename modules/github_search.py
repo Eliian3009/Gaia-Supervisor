@@ -1,6 +1,6 @@
 """github_search.py - Moteur de recherche GitHub + analyse de repo/lien.
 Recherche publique (API GitHub, sans token pour la recherche basique).
-Injection d'un lien repo -> clone local (F:\\gaia\\repos ou D:\\Gaia\\repos) ou
+Injection d'un lien repo -> clone local (F:\\gaia\\repos ou gc.cfg("base", r"D:\Gaia")) ou
 analyse metadonnees. OFFLINE-FIRST: si pas de reseau, echec propre.
 Trust=0: le lien est valide par regex, jamais exec sur contenu externe.
 NORME: api_get/post non utilises (appel direct urllib vers api.github.com).
@@ -8,12 +8,12 @@ NORME: api_get/post non utilises (appel direct urllib vers api.github.com).
 import re
 import os
 import json
+import gaia_common as gc  # NORME: source unique de config
 import urllib.request
 import urllib.error
 import urllib.parse
 import subprocess
 import tempfile
-import gaia_common as gc  # NORME: source unique de config
 
 REPO_URL = re.compile(r"https?://github\.com/([\w.-]+)/([\w.-]+)(?:/.*)?$")
 GITHUB_API = "https://api.github.com"

@@ -69,7 +69,7 @@ class PromptContract:
 
 
 # Répertoire des contrats
-PROMPTS_DIR = Path(gc.cfg("base_prompts", "D:/Gaia/prompts"))
+PROMPTS_DIR = Path(gc.cfg("base_prompts", gc.cfg("base", "D:/Gaia") + "/prompts"))
 CONTRACTS_DIR = PROMPTS_DIR / "contracts"
 TEMPLATES_DIR = PROMPTS_DIR / "templates"
 METRICS_DIR = PROMPTS_DIR / "metrics"
@@ -492,7 +492,7 @@ JSON: {"story": "...", "metadata": {"genre": "{{genre}}", "word_count": 0, "char
         ]
     ))
     
-    print("Default contracts registered.")
+    gc.log_event("auto", "Default contracts registered.", "info")
 
 
 # Test ad-hoc
@@ -506,4 +506,4 @@ if __name__ == "__main__":
         "answer": "Paris est la capitale de la France. C'est une ville de 2 millions d'habitants.",
         "context": {"rag_chunks": [{"text": "Paris est la capitale et la plus grande ville de France."}]}
     })
-    print(f"Judge test: {json.dumps(result, indent=2, ensure_ascii=False)[:500]}")
+    gc.log_event("auto", f"Judge test: {json.dumps(result, indent=2, ensure_ascii=False)[:500]}", "info")

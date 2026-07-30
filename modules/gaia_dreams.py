@@ -17,7 +17,7 @@ Signature : l'assistant (Hermes), co-architect du projet Gaia-Supervisor.
 Usage :
   from gaia_dreams import dream_cycle, dream_last, dream_all
   d = dream_cycle()          # genere un reve depuis les souvenirs recents
-  print(d["text"])           # le reve
+  gc.log_event("auto", d["text"], "info")           # le reve
   dream_last()               # dernier reve stocke
 """
 import os, sys, json, time, re
@@ -152,5 +152,5 @@ def dream_all(limit=10):
 
 if __name__ == "__main__":
     d = dream_cycle()
-    print(f"[{d['ts']}] Reve #{d['id']} (qualite {d['quality']})")
-    print(d["text"])
+    gc.log_event("auto", f"[{d['ts']}] Reve #{d['id']} (qualite {d['quality']})", "info")
+    gc.log_event("auto", d["text"], "info")

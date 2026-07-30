@@ -2,7 +2,7 @@
 
 Moteur de regles "si X alors alerte". Les regles sont evaluees contre l'etat
 recent (journal de presence, dernieres reconnaissances). Les alertes sont
-consignees dans D:\\Gaia\\memory\\alerts.jsonl (horodatage + motif + details).
+consignees dans gc.cfg("base", r"D:\Gaia").jsonl (horodatage + motif + details).
 
 Regles predefinies (type):
   - "presence_nuit"      : entree detectee entre 22h et 6h

@@ -233,4 +233,4 @@ def learn_quality(chunk: str) -> float:
 if __name__ == "__main__":
     for t in ["scan le reseau", "ajoute une alarme 8h", "qui est devant la camera",
               "allume la lampe", "parle moi"]:
-        print(t, "->", route(t).get("agent"))
+        gc.log_event("auto", t, "->", route(t, "info").get("agent"))

@@ -63,10 +63,10 @@ class AgentState:
 
 
 class GaiaMCPClient:
-    """Client MCP léger pour appeler les outils distants (Puissance:8001/mcp)."""
+    """Client MCP léger pour appeler les outils distants (Puissance:gc.cfg('server_port')/mcp)."""
     
     def __init__(self, server_url: str = None):
-        self.server_url = server_url or gc.cfg("mcp_server_url", "http://10.0.0.1:8001/mcp")
+        self.server_url = server_url or gc.cfg("mcp_server_url", f"http://10.0.0.1:{gc.cfg('server_port')}/mcp")
     
     def call_tool_sync(self, tool_name: str, args: dict) -> dict:
         """Appel synchrone via HTTP POST (wrapper simple JSON-RPC)."""
@@ -288,7 +288,7 @@ def start_autonomy_thread(role: str = "head", mcp_url: str = None):
     _agent_loop_instance = GaiaAgentLoop(role=role, mcp_url=mcp_url)
     _autonomy_thread = threading.Thread(target=_autonomy_loop, daemon=True)
     _autonomy_thread.start()
-    print(f"[M14] Thread autonomie démarré (role={role})")
+    gc.log_event("auto", f"[M14] Thread autonomie démarré (role={role})", "info")
 
 
 def _autonomy_loop():
@@ -311,8 +311,8 @@ def get_agent_loop(role: str = "head", mcp_url: str = None) -> Optional[GaiaAgen
 if __name__ == "__main__":
     # Test ad-hoc: PYTHONPATH= D:\Gaia\.venv\Scripts\python.exe -c "
     # from modules.agent_loop import GaiaAgentLoop
-    # agent = GaiaAgentLoop(role='head', mcp_url='http://10.0.0.1:8001/mcp')
+    # agent = GaiaAgentLoop(role='head', mcp_url='http://10.0.0.1gc.cfg("server_port")/mcp')
     # result = agent.run_cycle('Surveille la pièce et alerte si visage inconnu', initial_observation={'type': 'camera_start'})
-    # print(result['status'], len(result['history']))
+    # gc.log_event("auto", result['status'], len(result['history'], "info"))
     # "
-    print("agent_loop.py - Import OK. Test via ligne de commande ci-dessus.")
+    gc.log_event("auto", "agent_loop.py - Import OK. Test via ligne de commande ci-dessus.", "info")

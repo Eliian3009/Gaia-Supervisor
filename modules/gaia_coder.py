@@ -10,8 +10,8 @@ Usage:
 """
 import json, sys, tempfile, subprocess
 from pathlib import Path
-
 import gaia_common as gc  # NORME: ollama_base depuis config unique
+
 
 OLLAMA = f"{gc.cfg('ollama_base', 'http://127.0.0.1:11434')}/api/chat"  # NORME: respecte ollama_base
 SYS = ("Tu es un assistant de programmation Python expert. "
@@ -72,4 +72,4 @@ def _write_tmp(code: str) -> str:
 
 if __name__ == "__main__":
     r = gen_code("def add(a, b):\n    return a + b\n")
-    print(json.dumps(r, ensure_ascii=False, indent=1))
+    gc.log_event("auto", json.dumps(r, ensure_ascii=False, indent=1), "info")

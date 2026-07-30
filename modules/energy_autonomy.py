@@ -329,13 +329,13 @@ def get_energy_endpoints(app):
 # Test ad-hoc
 if __name__ == "__main__":
     mgr = EnergyAutonomyManager()
-    print("EnergyAutonomyManager init OK")
-    print(f"Token budget: {mgr.token_budget.max_tokens_per_cycle} (reserve: {mgr.token_budget.reserve_tokens})")
-    print(f"Circadian: {mgr.circadian.sleep_start}-{mgr.circadian.sleep_end}")
-    print(f"Context window: {mgr.context_manager.max_items} items, {mgr.context_manager.max_tokens} tokens")
+    gc.log_event("auto", "EnergyAutonomyManager init OK", "info")
+    gc.log_event("auto", f"Token budget: {mgr.token_budget.max_tokens_per_cycle} (reserve: {mgr.token_budget.reserve_tokens})", "info")
+    gc.log_event("auto", f"Circadian: {mgr.circadian.sleep_start}-{mgr.circadian.sleep_end}", "info")
+    gc.log_event("auto", f"Context window: {mgr.context_manager.max_items} items, {mgr.context_manager.max_tokens} tokens", "info")
     
     # Test
     ok, msg = mgr.check_token_budget(500)
-    print(f"Budget check: {ok} - {msg}")
+    gc.log_event("auto", f"Budget check: {ok} - {msg}", "info")
     mgr.record_action("test_action", tokens=100, duration_ms=500)
-    print(f"Status: {mgr.get_status()}")
+    gc.log_event("auto", f"Status: {mgr.get_status()}", "info")

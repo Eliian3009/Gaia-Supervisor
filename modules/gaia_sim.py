@@ -12,8 +12,8 @@ Usage :
 import os, sys, time, json, argparse, threading, urllib.request, urllib.error
 from pathlib import Path
 from datetime import datetime
-
 import gaia_common as gc  # NORME: ollama_base depuis config unique
+
 
 HERE = Path(__file__).resolve().parent
 BASE_GAIA = Path(r"D:\Gaia")
@@ -65,7 +65,7 @@ def eval_model_direct(model, protocol, timeout=90):
     try:
         import requests
         t0 = time.time()
-        resp = requests.post(f"{gc.cfg('ollama_base', 'http://127.0.0.1:11434')}/api/chat",
+        resp = requests.post(f"{gc.cfg('ollama_base')}/api/chat",
             json={"model": model, "messages": [{"role": "user", "content": protocol["q"]}],
                   "stream": False}, timeout=timeout)
         lat = time.time() - t0
@@ -148,8 +148,8 @@ def run(models, port=8035):
     }
     out = LOG_DIR / f"sim_report_{datetime.now():%Y%m%d_%H%M%S}.json"
     out.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps(report, ensure_ascii=False, indent=1))
-    print(f"\nRAPPORT: {out}")
+    gc.log_event("auto", json.dumps(report, ensure_ascii=False, indent=1), "info")
+    gc.log_event("auto", f"\nRAPPORT: {out}", "info")
     return report
 
 

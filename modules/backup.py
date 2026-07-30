@@ -12,12 +12,12 @@ import threading
 from pathlib import Path
 from dataclasses import dataclass, asdict
 from typing import Dict, List, Optional
+import gaia_common as gc
 
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-import gaia_common as gc
 
 
 # Chemins clés
@@ -310,13 +310,13 @@ def backup_usb_sync() -> Dict:
 # Test ad-hoc
 if __name__ == "__main__":
     bm = BackupManager()
-    print("BackupManager init OK")
-    print("Git repo:", bm.repo_root)
-    print("Config dir:", CONFIG_DIR.exists())
-    print("Memory dir:", MEMORY_DIR.exists())
+    gc.log_event("auto", "BackupManager init OK", "info")
+    gc.log_event("auto", f"Git repo: {bm.repo_root}", "info")
+    gc.log_event("auto", f"Config dir: {CONFIG_DIR.exists()}", "info")
+    gc.log_event("auto", f"Memory dir: {MEMORY_DIR.exists()}", "info")
     # Test commit
     r = bm.git_commit("test commit from backup.py")
-    print("Commit:", r)
+    gc.log_event("auto", f"Commit: {r}", "info")
     # Test snapshot
     s = bm.snapshot_config("test")
-    print("Snapshot config:", s)
+    gc.log_event("auto", f"Snapshot config: {s}", "info")

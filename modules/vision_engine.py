@@ -14,12 +14,12 @@ from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Any
 from collections import deque
+import gaia_common as gc
 
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-import gaia_common as gc
 
 
 @dataclass
@@ -358,7 +358,7 @@ def vision_index_frame(frame_b64: str = None, metadata: Dict = None) -> bool:
 # Test ad-hoc
 if __name__ == "__main__":
     ve = VisionEngine()
-    print("VisionEngine init OK")
-    print(f"Vision model: {ve.vision_model}")
-    print(f"YOLO model: {ve.yolo_model_path}")
-    print(f"Detection classes: {ve.detection_classes}")
+    gc.log_event("auto", "VisionEngine init OK", "info")
+    gc.log_event("auto", f"Vision model: {ve.vision_model}", "info")
+    gc.log_event("auto", f"YOLO model: {ve.yolo_model_path}", "info")
+    gc.log_event("auto", f"Detection classes: {ve.detection_classes}", "info")

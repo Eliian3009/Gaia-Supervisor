@@ -795,6 +795,44 @@ class PanelReves(QWidget):
         self.dream(auto=True)
         self.load_gallery()
 
+
+class PanelGithub(QWidget):
+    """🔎 GitHub — dépôts, issues, PR (via gh CLI, offline si non dispo)."""
+    def __init__(self):
+        super().__init__()
+        lay = QVBoxLayout(self)
+        self.title = QLabel("🔎 GitHub — Dépôts & Issues")
+        self.title.setObjectName("title")
+        lay.addWidget(self.title)
+        self.out = QPlainTextEdit()
+        self.out.setReadOnly(True)
+        lay.addWidget(self.out)
+        btn = QPushButton("🔄 Rafraîchir")
+        btn.clicked.connect(self.refresh)
+        lay.addWidget(btn)
+        lay.addStretch()
+        self.refresh()
+
+    def refresh(self):
+        import subprocess, shlex
+        try:
+            r = subprocess.run(
+                ["gh", "repo", "list", "Eliian3009", "--limit", "10",
+                 "--json", "name,description,updatedAt,isPrivate"],
+                capture_output=True, text=True, timeout=10
+            )
+            if r.returncode == 0:
+                repos = json.loads(r.stdout)
+                lines = ["📦 **Dépôts Eliian3009**\\n"]
+                for repo in repos:
+                    lines.append(f"  • {repo['name']}: {repo.get('description','')[:60]}")
+                self.out.setPlainText("\\n".join(lines))
+            else:
+                self.out.setPlainText("⚠ gh CLI non disponible ou non connecté")
+        except Exception as e:
+            self.out.setPlainText(f"⚠ Erreur: {e}")
+
+
     def load_gallery(self):
         import glob
         self.gal_list.clear()
@@ -956,19 +994,19 @@ class GaiaApp(QMainWindow):
             QMessageBox.warning(self, "Gaia", "Serveur: " + msg)
 
     def closeEvent(self, ev):
-        try:
-            self.server.stop()
-        except Exception:
-            pass
-        # arrete proprement les timers enfants (CubeScene etc.)
-        for w in self.findChildren(QWidget):
-            stop = getattr(w, "stop", None)
-            if callable(stop):
-                try:
-                    stop()
-                except Exception:
-                    pass
-        ev.accept()
+            try:
+                self.server.stop()
+            except Exception:
+                pass
+            # arrete proprement les timers enfants (CubeHome etc.)
+            for w in self.findChildren(QWidget):
+                stop = getattr(w, "stop", None)
+                if callable(stop):
+                    try:
+                        stop()
+                    except Exception:
+                        pass
+            ev.accept()
 
 
 def main():

@@ -1,7 +1,7 @@
 """chat_history.py - M14 : historique conversationnel persistant (Gaia).
 
 Chaque individu identifie (visage) a son propre journal de conversation dans
-D:\\Gaia\\memory\\chat\\<identite>.jsonl. Les tours sont {ts, role, text}.
+gc.cfg("base", r"D:\Gaia")\\<identite>.jsonl. Les tours sont {ts, role, text}.
 Permet a Gaia d'avoir une continuite : elle se rappelle les echanges passes
 avec chaque personne. 100% offline, aucune donnee externe.
 

@@ -292,7 +292,7 @@ def get_profiles_endpoints(app):
 # Test ad-hoc
 if __name__ == "__main__":
     pm = ProfileManager()
-    print("Profils:", pm.list_profiles())
+    gc.log_event("auto", "Profils:", pm.list_profiles(), "info")
     p = pm.get_active()
-    print("Actif:", p.display_name if p else "aucun")
-    print("Namespace mémoire:", pm.get_memory_namespace())
+    gc.log_event("auto", "Actif:", p.display_name if p else "aucun", "info")
+    gc.log_event("auto", "Namespace mémoire:", pm.get_memory_namespace(), "info")

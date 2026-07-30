@@ -126,6 +126,6 @@ def ollama_base_for(role="puissance"):
 if __name__ == "__main__":
     m = Mesh()
     m.discover()
-    print("Noeuds:", [(n.get("name"), m._state.get(n.get("name"), {}).get("alive"))
+    gc.log_event("auto", "Noeuds:", [(n.get("name", "info"), m._state.get(n.get("name"), {}).get("alive"))
                        for n in m.nodes])
-    print("Meilleur noeud puissance:", m.best_node("puissance"))
+    gc.log_event("auto", "Meilleur noeud puissance:", m.best_node("puissance", "info"))

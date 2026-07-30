@@ -1,6 +1,6 @@
 """
 mcp_client.py - MCP Client Gaia M10 (Mini-PC / Écran)
-Appelle les outils distants sur Puissance:8001/mcp via JSON-RPC SSE.
+Appelle les outils distants sur Puissancegc.cfg("server_port")/mcp via JSON-RPC SSE.
 """
 import sys
 from pathlib import Path
@@ -16,10 +16,10 @@ import threading
 
 
 class GaiaMCPClient:
-    """Client MCP léger pour appeler les outils distants (Puissance:8001/mcp)."""
+    """Client MCP léger pour appeler les outils distants (Puissancegc.cfg("server_port")/mcp)."""
     
     def __init__(self, server_url: str = None):
-        self.server_url = server_url or gc.cfg("mcp_server_url", "http://10.0.0.1:8001/mcp")
+        self.server_url = server_url or gc.cfg("mcp_server_url", f"http://10.0.0.1:{gc.cfg('server_port')}/mcp")
         self._lock = threading.Lock()
         self._initialized = False
     
@@ -106,9 +106,9 @@ def mcp_get_config(key: str) -> str:
 # Test ad-hoc
 if __name__ == "__main__":
     client = get_mcp_client()
-    print("MCP Client init:", client.server_url)
-    print("Tools:", client.list_tools())
-    print("Resources:", client.list_resources())
+    gc.log_event("auto", "MCP Client init:", client.server_url, "info")
+    gc.log_event("auto", "Tools:", client.list_tools(), "info")
+    gc.log_event("auto", "Resources:", client.list_resources(), "info")
     # Test rag_search
     r = mcp_rag_search("test", 2)
-    print("rag_search:", r)
+    gc.log_event("auto", "rag_search:", r, "info")

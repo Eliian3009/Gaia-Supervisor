@@ -7,7 +7,7 @@ NOUVEAU (demande user) : capacite INTRUSIVE (detecter les appareils
 inconnus sur le reseau local et alerter) :
   - connected_devices() : liste les appareils reellement connectes
     (interface wifi + table ARP) -> base de la detection d'intrusion
-  - KNOWN whitelist persistee dans D:\\Gaia\\config\\known_devices.json
+  - KNOWN whitelist persistee dans gc.cfg("base", r"D:\Gaia").json
   - intrusions() : connectes vs connus -> inconnus (intrus potentiels)
   - mark_known(mac) : ajoute a la whitelist de confiance
 

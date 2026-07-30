@@ -346,9 +346,9 @@ def ask_agent(consigne):
 
 
 if __name__ == "__main__":
-    print("[daily_agent] OK")
-    print("  logs:", PRESENCE_LOG)
-    print("  agenda:", AGENDA_FILE)
+    gc.log_event("auto", "[daily_agent] OK", "info")
+    gc.log_event("auto", f"  logs: {PRESENCE_LOG}", "info")
+    gc.log_event("auto", f"  agenda: {AGENDA_FILE}", "info")
     t = PresenceTracker()
     ev = t.update([{"name": "sangoku"}], reco_done=True)
-    print("  immediate (debounce non atteint):", ev)
+    gc.log_event("auto", f"  immediate (debounce non atteint): {ev}", "info")

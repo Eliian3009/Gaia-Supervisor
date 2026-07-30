@@ -202,7 +202,7 @@ if __name__ == "__main__":
         answer="Paris est la capitale de la France. C'est une ville de 2 millions d'habitants.",
         context={"rag_chunks": [{"text": "Paris est la capitale et la plus grande ville de France."}]}
     )
-    print(f"Décision: {result.decision.value}")
-    print(f"Score Juge: {result.judge.score:.2f}")
-    print(f"Failles: {len(result.devil.flaws)}")
-    print(f"Plan: {result.action_plan}")
+    gc.log_event("auto", f"Décision: {result.decision.value}", "info")
+    gc.log_event("auto", f"Score Juge: {result.judge.score:.2f}", "info")
+    gc.log_event("auto", f"Failles: {len(result.devil.flaws)}", "info")
+    gc.log_event("auto", f"Plan: {result.action_plan}", "info")

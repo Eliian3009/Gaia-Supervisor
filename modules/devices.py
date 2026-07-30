@@ -97,4 +97,4 @@ def list_all():
 
 if __name__ == "__main__":
     import json
-    print(json.dumps(list_all(), indent=2, ensure_ascii=False))
+    gc.log_event("auto", json.dumps(list_all(), indent=2, ensure_ascii=False))

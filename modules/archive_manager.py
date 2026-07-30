@@ -1,7 +1,7 @@
 """archive_manager.py - M11 : coffre-fort d'archivage des silos d'apprentissage.
 
 Snapshot periodique des memoires de Gaia (identite visuelle + connaissance +
-corpus RAG) vers D:\\Gaia\\archive\\<timestamp>\\, avec manifest d'integrite
+corpus RAG) vers gc.cfg("base", r"D:\Gaia")\\<timestamp>\\, avec manifest d'integrite
 (reutilise backup_integrity). 100% offline.
 
 Les silos archives ne sont JAMAIS modifies par le fonctionnement courant :

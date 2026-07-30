@@ -341,6 +341,91 @@ except Exception as _gn:
 app = FastAPI(title="Gaia-Supervisor")
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "static")), name="static")
 
+# --- Routes du noyau Gaia-OS (optionnelles) ---
+try:
+    from kernel.sysapi import get_sysapi
+    _sysapi = get_sysapi()
+    
+    @app.get("/api/kernel/status")
+    async def kernel_status():
+        return _sysapi.status()
+    
+    @app.get("/api/kernel/services")
+    async def kernel_services():
+        return {"services": _sysapi.services_list()}
+    
+    @app.get("/api/kernel/service/{name}")
+    async def kernel_service(name: str):
+        return _sysapi.service_detail(name)
+    
+    @app.post("/api/kernel/service/{name}/start")
+    async def kernel_service_start(name: str):
+        return _sysapi.service_start(name)
+    
+    @app.post("/api/kernel/service/{name}/stop")
+    async def kernel_service_stop(name: str):
+        return _sysapi.service_stop(name)
+    
+    @app.post("/api/kernel/service/{name}/restart")
+    async def kernel_service_restart(name: str):
+        return _sysapi.service_restart(name)
+    
+    @app.get("/api/kernel/events")
+    async def kernel_events(filter: str = None, limit: int = 20):
+        return _sysapi.events(event_filter=filter, limit=limit)
+    
+    @app.post("/api/kernel/audit")
+    async def kernel_audit(section: str = None):
+        return _sysapi.run_audit(section)
+    
+    @app.post("/api/kernel/router")
+    async def kernel_router(intent: str):
+        return _sysapi.router_dispatch(intent)
+    
+    @app.get("/api/kernel/router/routes")
+    async def kernel_router_routes():
+        return _sysapi.router_routes()
+    
+    @app.post("/api/kernel/gaia/reason")
+    async def kernel_gaia_reason(input: str = ""):
+        return _sysapi.gaia_reason(input)
+    
+    @app.get("/api/kernel/gaia/status")
+    async def kernel_gaia_status():
+        return _sysapi.gaia_status()
+    
+    @app.post("/api/kernel/gaia/dispatch")
+    async def kernel_gaia_dispatch(goal: str, node: str = None):
+        return _sysapi.gaia_dispatch(goal, node)
+    
+    @app.get("/api/kernel/gaia/tasks")
+    async def kernel_gaia_tasks():
+        return _sysapi.gaia_tasks()
+    
+    @app.get("/api/kernel/nodes")
+    async def kernel_nodes():
+        return _sysapi.nodes_status()
+    
+    @app.get("/api/kernel/nodes/healthcheck")
+    async def kernel_nodes_healthcheck():
+        return _sysapi.nodes_healthcheck()
+    
+    @app.get("/api/kernel/tools")
+    async def kernel_tools(query: str = "", category: str = ""):
+        return _sysapi.tools_search(query, category or None)
+    
+    @app.post("/api/kernel/tools/call")
+    async def kernel_tools_call(name: str = "", **kwargs):
+        return _sysapi.tools_call(name, **kwargs)
+    
+    @app.get("/api/kernel/tools/status")
+    async def kernel_tools_status():
+        return _sysapi.tools_status()
+except ImportError:
+    pass  # kernel non disponible
+except Exception:
+    pass  # silencieux
+
 # --- Routers modulaires (M6: decoupage supervisor.py) ---
 from core.routers import faces_router, voice_router
 app.include_router(faces_router)
@@ -2268,6 +2353,28 @@ def api_oauth_callback(payload: dict):
 
 if __name__ == "__main__":
     import uvicorn
+    import socket
+    import signal
+    import sys
+    
     _free_port(8001)
-
-    uvicorn.run(app, host="127.0.0.1", port=8001, log_config=None, access_log=False)
+    
+    # SO_REUSEADDR pour éviter "Address already in use" après redémarrage
+    def shutdown_handler(signum, frame):
+        print(f"[SHUTDOWN] Signal {signum} reçu, arrêt propre...")
+        sys.exit(0)
+    
+    signal.signal(signal.SIGTERM, shutdown_handler)
+    signal.signal(signal.SIGINT, shutdown_handler)
+    
+    # Windows: SIGBREAK pour Ctrl+Break
+    if hasattr(signal, 'SIGBREAK'):
+        signal.signal(signal.SIGBREAK, shutdown_handler)
+    
+    uvicorn.run(
+            app, 
+            host="127.0.0.1", 
+            port=8001, 
+            log_config=None, 
+            access_log=False
+        )

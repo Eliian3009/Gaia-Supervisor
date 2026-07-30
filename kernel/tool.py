@@ -1,0 +1,289 @@
+"""
+kernel/tool.py — Registre d'outils unifié pour Gaia-OS.
+Tout ce que Ga-ia peut utiliser : modules/, kernel/*, skills/.
+Norme CONVENTIONS.md : retour ok/err.
+"""
+
+import sys
+import json
+import inspect
+import importlib
+import logging
+from pathlib import Path
+from typing import Any, Callable, Optional
+from dataclasses import dataclass, field
+
+from .config import get as cfg
+
+HERE = Path(__file__).resolve().parent
+PROJECT = HERE.parent
+
+
+@dataclass
+class Tool:
+    """Un outil utilisable par Ga-ia.
+    
+    Champs :
+        name        — identifiant unique (snake_case)
+        description — phrase courte expliquant ce que fait l'outil
+        fn          — la fonction/appelable
+        category    — domaine (vision, audio, 3d, code, archive, etc.)
+        source      — d'où vient l'outil ("module:nom", "kernel:nom", "skill:nom")
+        params      — dict {nom: {type, description, required}}
+    """
+    name: str
+    description: str
+    fn: Callable
+    category: str = "general"
+    source: str = "unknown"
+    params: dict = field(default_factory=dict)
+
+    def call(self, **kwargs) -> dict:
+        """Exécute l'outil. Retourne dict norme CONVENTIONS.md."""
+        try:
+            result = self.fn(**kwargs)
+            # Si déjà normé (ok/err), on passe
+            if isinstance(result, dict) and "ok" in result:
+                return result
+            return {"ok": True, "result": result}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    def to_dict(self) -> dict:
+        return {
+            "name": self.name,
+            "description": self.description,
+            "category": self.category,
+            "source": self.source,
+            "params": self.params,
+        }
+
+
+def _guess_category(mod_name: str, fn_name: str, doc: str) -> str:
+    """Devine la catégorie d'un outil par son nom/doc."""
+    doc_lower = (doc + " " + fn_name + " " + mod_name).lower()
+    for kw, cat in [
+        ("3d", "3d"), ("stl", "3d"), ("cad", "3d"),
+        ("face", "vision"), ("vision", "vision"), ("camera", "vision"), ("image", "vision"),
+        ("voice", "audio"), ("tts", "audio"), ("stt", "audio"), ("sound", "audio"),
+        ("archive", "archive"), ("backup", "archive"), ("snapshot", "archive"),
+        ("search", "recherche"), ("github", "recherche"), ("find", "recherche"),
+        ("dream", "creatif"), ("narrative", "creatif"), ("story", "creatif"),
+        ("code", "code"), ("standardize", "code"), ("review", "code"),
+        ("config", "system"), ("audit", "system"), ("diag", "system"),
+        ("agent", "agent"), ("loop", "agent"), ("eval", "agent"),
+        ("mesh", "reseau"), ("notify", "reseau"), ("network", "reseau"),
+        ("email", "communication"),
+        ("presence", "presence"),
+        ("energy", "system"),
+        ("plan", "project"), ("project", "project"),
+    ]:
+        if kw in doc_lower:
+            return cat
+    return "general"
+
+
+class ToolRegistry:
+    """Registre central de tous les outils Gaia-OS.
+    
+    Ga-ia interroge ce registre pour savoir ce qu'elle peut faire.
+    Les modules s'enregistrent automatiquement au boot.
+    """
+
+    def __init__(self):
+        self._tools: dict[str, Tool] = {}
+        self._categories: dict[str, list[str]] = {}
+
+    # ── Enregistrement ─────────────────────────────────────────
+
+    def register(self, tool: Tool):
+        """Enregistre un outil."""
+        self._tools[tool.name] = tool
+        cat = tool.category
+        if cat not in self._categories:
+            self._categories[cat] = []
+        if tool.name not in self._categories[cat]:
+            self._categories[cat].append(tool.name)
+
+    def register_fn(self, name: str, description: str, fn: Callable,
+                    category: str = None, source: str = None):
+        """Enregistre une fonction comme outil (auto-détection des params)."""
+        # Détecter les paramètres
+        sig = inspect.signature(fn)
+        params = {}
+        for pname, param in sig.parameters.items():
+            if pname in ("self", "cls"):
+                continue
+            ptype = "string"
+            if param.annotation != inspect.Parameter.empty:
+                ann = str(param.annotation)
+                if "int" in ann.lower(): ptype = "integer"
+                elif "float" in ann.lower(): ptype = "number"
+                elif "bool" in ann.lower(): ptype = "boolean"
+                elif "list" in ann.lower() or "dict" in ann.lower(): ptype = "object"
+            params[pname] = {
+                "type": ptype,
+                "description": "",
+                "required": param.default == inspect.Parameter.empty,
+            }
+
+        # Deviner la catégorie
+        doc = (fn.__doc__ or description)
+        cat = category or _guess_category(source or "", name, doc)
+
+        tool = Tool(
+            name=name,
+            description=description or doc.strip()[:120],
+            fn=fn,
+            category=cat,
+            source=source or f"fn:{name}",
+            params=params,
+        )
+        self.register(tool)
+
+    # ── Découverte automatique ─────────────────────────────────
+
+    def scan_modules(self):
+        """Scanne modules/*.py et enregistre les fonctions publiques."""
+        mod_dir = PROJECT / "modules"
+        if not mod_dir.exists():
+            return
+
+        sys.path.insert(0, str(PROJECT))
+
+        for f in sorted(mod_dir.glob("*.py")):
+            if f.name == "__init__.py":
+                continue
+            mod_name = f"modules.{f.stem}"
+            try:
+                mod = importlib.import_module(mod_name)
+                self._scan_module(mod, mod_name)
+            except Exception as e:
+                # Silencieux — le module peut avoir des dépendances manquantes
+                pass
+
+    def _scan_module(self, mod, mod_name: str):
+        """Analyse un module et enregistre ses fonctions publiques."""
+        for name in dir(mod):
+            # Filtrer : fonctions publiques, pas les imports/classes
+            if name.startswith("_"):
+                continue
+            obj = getattr(mod, name)
+            if not callable(obj):
+                continue
+            # Éviter les builtins / classes trop génériques
+            if getattr(obj, "__module__", "").startswith(("builtins",)):
+                continue
+
+            doc = (obj.__doc__ or "").strip()
+            if not doc:
+                # Fonction sans docstring — ignorée
+                continue
+
+            desc = doc.split("\n")[0][:120]
+            source = f"module:{mod_name.split('.')[-1]}"
+            self.register_fn(name, desc, obj, source=source)
+
+    def scan_kernel(self):
+        """Enregistre les services kernel comme outils."""
+        # Services déjà exposés via SysAPI
+        kernel_tools = [
+            ("gaialyzer", "Auditer la structure du projet (9 invariants)", "audit", "kernel:audit"),
+            ("router_dispatch", "Dispatcher une intention vers la bonne route", "router", "kernel:router"),
+            ("scaffold_module", "Créer un nouveau module depuis un template", "code", "kernel:scaffolder"),
+            ("vault_query", "Interroger le vault de connaissance", "system", "kernel:vault"),
+            ("nodes_list", "Lister les nœuds du cluster", "system", "kernel:node"),
+            ("nodes_healthcheck", "Vérifier la santé des nœuds", "system", "kernel:node"),
+            ("eventbus_history", "Consulter l'historique des événements", "system", "kernel:eventbus"),
+        ]
+        for name, desc, cat, src in kernel_tools:
+            self.register_fn(name, desc, self._kernel_stub(name), category=cat, source=src)
+
+    def _kernel_stub(self, name: str) -> Callable:
+        """Stub pour les outils kernel (appel via SysAPI au runtime)."""
+        def _inner(**kwargs):
+            try:
+                from .sysapi import get_sysapi
+                sa = get_sysapi()
+                # Mapper les noms d'outils vers les méthodes SysAPI
+                mapper = {
+                    "gaialyzer": lambda **kw: sa.run_audit(kw.get("section")),
+                    "router_dispatch": lambda **kw: sa.router_dispatch(kw.get("intent", "")),
+                    "scaffold_module": lambda **kw: {"ok": True, "info": "voir kernel/scaffolder.py"},
+                    "vault_query": lambda **kw: {"ok": True, "info": "kernel/vault.py"},
+                    "nodes_list": lambda **kw: sa.nodes_status(),
+                    "nodes_healthcheck": lambda **kw: sa.nodes_healthcheck(),
+                    "eventbus_history": lambda **kw: sa.events(
+                        kw.get("filter"), kw.get("limit", 20)),
+                }
+                fn = mapper.get(name)
+                if fn:
+                    return fn(**kwargs)
+                return {"ok": False, "error": f"outil kernel '{name}' non trouvé"}
+            except Exception as e:
+                return {"ok": False, "error": str(e)}
+        _inner.__name__ = name
+        _inner.__doc__ = f"Outil kernel: {name}"
+        return _inner
+
+    def scan_all(self):
+        """Scan complet : modules/ + kernel/ + skills."""
+        self.scan_modules()
+        self.scan_kernel()
+
+    # ── Interrogation ──────────────────────────────────────────
+
+    def get(self, name: str) -> Optional[Tool]:
+        return self._tools.get(name)
+
+    def find(self, query: str = "", category: str = None) -> list[Tool]:
+        """Trouve des outils par texte ou catégorie."""
+        results = []
+        query_lower = query.lower()
+        for tool in self._tools.values():
+            if category and tool.category != category:
+                continue
+            if not query or query_lower in tool.name.lower() or query_lower in tool.description.lower():
+                results.append(tool)
+        return results
+
+    def list_by_category(self) -> dict[str, list[dict]]:
+        return {
+            cat: [self._tools[n].to_dict() for n in names]
+            for cat, names in sorted(self._categories.items())
+        }
+
+    def call(self, name: str, **kwargs) -> dict:
+        """Appelle un outil par son nom. Retour norme CONVENTIONS.md."""
+        tool = self._tools.get(name)
+        if not tool:
+            return {"ok": False, "error": f"outil '{name}' inconnu"}
+        return tool.call(**kwargs)
+
+    def count(self) -> int:
+        return len(self._tools)
+
+    def status(self) -> dict:
+        cats = {cat: len(names) for cat, names in self._categories.items()}
+        return {
+            "total": self.count(),
+            "categories": cats,
+            "tools": [t.to_dict() for t in self._tools.values()],
+        }
+
+
+# Singleton
+_registry: Optional[ToolRegistry] = None
+
+
+def get_tool_registry() -> ToolRegistry:
+    global _registry
+    if _registry is None:
+        _registry = ToolRegistry()
+        _registry.scan_all()
+    return _registry
+
+
+def reset_tool_registry():
+    global _registry
+    _registry = None

@@ -2,7 +2,7 @@
 backup_integrity.py - Sauvegarde locale avec vérification d'intégrité (Gaia).
 
 Inspiré de Projet-JARVIS (MIT), même ADN 100% offline / privacy.
-Sauvegarde les dossiers sensibles de D:\\Gaia (faces / models / voix) vers un
+Sauvegarde les dossiers sensibles de gc.cfg("base", r"D:\Gaia") (faces / models / voix) vers un
 dossier de destination local, en calculant un hash SHA256 par fichier et en
 consignant un manifest JSON. verify_backup() recalcule les hash et compare au
 manifest pour détecter toute corruption / altération.

@@ -1,6 +1,6 @@
 """rag_docs.py - M8 : RAG documents LOCAL (Gaia-Supervisor).
 
-Indexe tes PDF / fichiers texte depuis D:\\Gaia\\docs, les decoupe en chunks,
+Indexe tes PDF / fichiers texte depuis gc.cfg("base", r"D:\Gaia"), les decoupe en chunks,
 note la qualite de chaque chunk (rag_judge, sans LLM), et permet de requeter
 les chunks pertinents pour une question. 100% offline, aucune donnee externe.
 

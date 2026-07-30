@@ -381,8 +381,8 @@ def narrative_export(format: str = "markdown") -> str:
 # Test ad-hoc
 if __name__ == "__main__":
     ne = NarrativeEngine()
-    print("NarrativeEngine init OK")
-    print(f"Model: {ne.model}")
+    gc.log_event("auto", "NarrativeEngine init OK", "info")
+    gc.log_event("auto", f"Model: {ne.model}", "info")
     # Test generation
     r = ne.generate_story("Un robot qui rêve d'être humain", "sci-fi", "micro")
-    print(f"Story: {r['story'][:100]}...")
+    gc.log_event("auto", f"Story: {r['story'][:100]}...", "info")

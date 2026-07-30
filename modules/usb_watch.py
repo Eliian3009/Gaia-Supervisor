@@ -4,7 +4,7 @@ Reutilise devices.py (source de verite pour les cameras ouvertes via OpenCV/
 DirectShow + noms ffmpeg). Ajoute UNIQUEMENT ce qui manquait :
   - enumeration PnP bas niveau (VID/PID/instance_id via PowerShell Get-PnpDevice)
   - detection des ajouts/retraits entre deux scans (watch)
-  - sauvegarde d'etat dans D:\\Gaia\\memory\\usb_state.json
+  - sauvegarde d'etat dans gc.cfg("base", r"D:\Gaia").json
 
 100% local, sans cloud.
 
