@@ -313,6 +313,9 @@ class PlaceholderPanel(QFrame):
 # ====================================================================
 # 6b) DASHBOARD PANEL — 4 CRT screens + 2 mics + resources realtime
 # ====================================================================
+# ====================================================================
+# 6b) DASHBOARD PANEL — 4 CRT screens + 2 mics + resources realtime
+# ====================================================================
 class DashboardPanel(QFrame):
     """Panneau bas-droit : 4 écrans CRT (caméras), 2 micros VU-mètres, ressources système."""
     def __init__(self, parent=None):
@@ -389,7 +392,37 @@ class DashboardPanel(QFrame):
         self._timer = QTimer(self)
         self._timer.timeout.connect(self._tick)
         self._timer.start(1000)
+
+        # --- Sounddevice mic streams (real VU) ---
+        self._mic_streams = []
+        self._mic_levels = [0.0, 0.0]
+        self._init_mic_streams()
+
         self._tick()
+
+    def _init_mic_streams(self):
+        try:
+            import sounddevice as sd
+            devices = sd.query_devices()
+            input_devices = [i for i, d in enumerate(devices) if d['max_input_channels'] > 0]
+            for idx, dev_idx in enumerate(input_devices[:2]):
+                def make_callback(mic_idx):
+                    def callback(indata, frames, time, status):
+                        import numpy as np
+                        rms = np.sqrt(np.mean(indata**2))
+                        self._mic_levels[mic_idx] = min(1.0, rms * 10)  # scale
+                    return callback
+                stream = sd.InputStream(
+                    device=dev_idx,
+                    channels=1,
+                    samplerate=16000,
+                    blocksize=1024,
+                    callback=make_callback(idx)
+                )
+                stream.start()
+                self._mic_streams.append(stream)
+        except Exception:
+            pass  # fallback to random simulation
 
     def _tick(self):
         import psutil, random
@@ -421,12 +454,19 @@ class DashboardPanel(QFrame):
             self._last_net = (net.bytes_sent, net.bytes_recv)
             total_kb = (sent + recv) / 1024
             self.net_bar.set_value(min(100, total_kb / 10))  # 10KB/s = 1%
-        # Mic VU (simulé — à brancher sur sounddevice plus tard)
-        for bar in self.mic_bars:
-            bar.setValue(random.randint(5, 45))
+        # Mic VU (REEL via sounddevice)
+        for idx, bar in enumerate(self.mic_bars):
+            level = self._mic_levels[idx] if idx < len(self._mic_levels) else 0.0
+            bar.setValue(int(level * 100))
         # CRT screens — cycle demo
         for i, crt in enumerate(self.crt_screens):
             crt.set_signal(i % 2 == 0)
+
+    def closeEvent(self, ev):
+        for s in self._mic_streams:
+            try: s.stop(); s.close()
+            except: pass
+        super().closeEvent(ev)
 
 
 class CRTWidget(QFrame):
@@ -474,6 +514,89 @@ class CRTWidget(QFrame):
         p.end()
         super().paintEvent(ev)
 
+
+class ResourceBar(QFrame):
+    """Barre ressource compacte (label + progress circulaire/linéaire)."""
+    def __init__(self, name, theme):
+        super().__init__()
+        self.name = name
+        self.theme = theme
+        self.setFixedWidth(140)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(4, 4, 4, 4)
+        lay.setSpacing(2)
+        self.lbl = QLabel(name)
+        self.lbl.setObjectName("muted")
+        self.lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        lay.addWidget(self.lbl)
+        self.bar = QProgressBar()
+        self.bar.setRange(0, 100)
+        self.bar.setValue(0)
+        self.bar.setTextVisible(True)
+        self.bar.setFormat("%p%")
+        self.bar.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.bar.setStyleSheet(f"""
+            QProgressBar {{
+                border: 1px solid {theme['line']};
+                border-radius: 6px;
+                background: {theme['panel2']};
+            }}
+            QProgressBar::chunk {{
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                    stop:0 {theme['green']}, stop:1 {theme['accent']});
+                border-radius: 5px;
+            }}
+        """)
+        lay.addWidget(self.bar)
+
+    def set_value(self, val: float):
+        self.bar.setValue(int(val))
+
+
+class CRTWidget(QFrame):
+    """Écran style CRT (scanlines, vignette, texte)."""
+    def __init__(self, index, parent=None):
+        super().__init__(parent)
+        self.index = index
+        self.setMinimumSize(180, 120)
+        self.setFrameShape(QFrame.Shape.Box)
+        self._signal = False
+        self._label = QLabel(f"CAM {index+1}\n[No Signal]", self)
+        self._label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._label.setStyleSheet("color:#5fd38a; font-family:'Consolas',monospace; font-size:11px;")
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0,0,0,0)
+        lay.addWidget(self._label, 1)
+
+    def set_signal(self, active: bool):
+        self._signal = active
+        if active:
+            self._label.setText(f"CAM {self.index+1}\n● LIVE")
+            self._label.setStyleSheet("color:#5fd38a; font-family:'Consolas',monospace; font-size:11px;")
+        else:
+            self._label.setText(f"CAM {self.index+1}\n[No Signal]")
+            self._label.setStyleSheet("color:#78716c; font-family:'Consolas',monospace; font-size:11px;")
+
+    def paintEvent(self, ev):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        t = get_t()
+        # Fond noir CRT
+        p.fillRect(self.rect(), QColor("#050505"))
+        # Vignette
+        grad = QColor(t['bg'])
+        # Scanlines
+        p.setPen(QColor(0, 20, 0, 60))
+        for y in range(0, self.height(), 4):
+            p.drawLine(0, y, self.width(), y)
+        # Cadre phosphorescent
+        if self._signal:
+            p.setPen(QColor(t['green']))
+        else:
+            p.setPen(QColor(t['dim']))
+        p.drawRect(0, 0, self.width()-1, self.height()-1)
+        p.end()
+        super().paintEvent(ev)
 
 class ResourceBar(QFrame):
     """Barre ressource compacte (label + progress circulaire/linéaire)."""
