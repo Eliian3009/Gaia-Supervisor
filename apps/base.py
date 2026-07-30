@@ -1,0 +1,261 @@
+"""Base widgets and tool helpers for Gaia-Opal apps."""
+from __future__ import annotations
+
+import importlib
+import sys
+from pathlib import Path
+from typing import Any, Callable
+
+import bootstrap  # noqa: F401 - keep flat Gaia imports working
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import (
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
+
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+
+
+def _ensure_kernel_package() -> None:
+    """Ensure the repository, core, modules and kernel directories are importable."""
+    for path in (ROOT, ROOT / "core", ROOT / "modules", ROOT / "kernel"):
+        sp = str(path)
+        if path.is_dir() and sp not in sys.path:
+            sys.path.insert(0, sp)
+
+
+_ensure_kernel_package()
+
+try:
+    import gaia_common as gc
+except Exception:  # pragma: no cover - only used if bootstrap is broken
+    gc = None
+
+
+def _ok(**data: Any) -> dict[str, Any]:
+    if gc is not None and hasattr(gc, "ok"):
+        return gc.ok(**data)
+    return {"ok": True, **data}
+
+
+def _err(message: Any, code: str | None = None) -> dict[str, Any]:
+    if gc is not None and hasattr(gc, "err"):
+        return gc.err(message, code=code)
+    return {"ok": False, "error": str(message)[:160], **({"code": code} if code else {})}
+
+
+def normalize_result(result: Any) -> dict[str, Any]:
+    """Normalize legacy module results to the Gaia ok/err contract."""
+    if isinstance(result, dict):
+        if "ok" in result:
+            return result
+        if "error" in result:
+            return _err(result.get("error"))
+        return _ok(result=result)
+    return _ok(result=result)
+
+
+def _repair_registry_result(result: dict[str, Any]) -> dict[str, Any]:
+    """Preserve registry success while unwrapping legacy {'error': ...} payloads."""
+    if result.get("ok") and isinstance(result.get("result"), dict) and "error" in result["result"]:
+        return _err(result["result"].get("error"))
+    return result
+
+
+_FALLBACKS: dict[str, tuple[str, str]] = {
+    # Agenda
+    "agenda_add": ("daily_agent", "agenda_add"),
+    "agenda_list": ("daily_agent", "agenda_list"),
+    "agenda_del": ("daily_agent", "agenda_del"),
+    "agenda_toggle": ("daily_agent", "agenda_toggle"),
+    "agenda_update": ("daily_agent", "agenda_update"),
+    "agenda_due_now": ("daily_agent", "agenda_due_now"),
+    "overview": ("smart_agenda", "overview"),
+    # Health / presence / telemetry
+    "diagnose": ("hardware_diag", "diagnose"),
+    "get_status": ("presence", "get_status"),
+    "health_snapshot": ("health_dash", "snapshot"),
+    "telemetry_summary": ("telemetry", "get_telemetry"),
+    # 3D / dreams
+    "generate": ("gaia_3d", "generate"),
+    "dream_cycle": ("gaia_dreams", "dream_cycle"),
+    "dream_last": ("gaia_dreams", "dream_last"),
+    "dream_all": ("gaia_dreams", "dream_all"),
+    "illustrate": ("gaia_dreams_image", "illustrate"),
+    # Files / archives
+    "query": ("rag_docs", "query"),
+    "index_docs": ("rag_docs", "index_docs"),
+    "list_snapshots": ("archive_manager", "list_snapshots"),
+    # Mail
+    "test_connection": ("email_client", "test_connection"),
+    "draft": ("email_client", "draft"),
+    "confirm_send": ("email_client", "confirm_send"),
+    # Domotic / GitHub / devices
+    "list_devices": ("domotic", "list_devices"),
+    "toggle": ("domotic", "toggle"),
+    "search_repos": ("github_search", "search_repos"),
+    "repo_info": ("github_search", "repo_info"),
+    "list_audio_devices": ("devices", "list_audio_devices"),
+    "speak": ("voice_engine", "speak"),
+    "list_cameras": ("devices", "list_cameras"),
+    "recommended_threshold": ("face_config", "recommended_threshold"),
+    # Network aliases expected by Gaia-Opal.
+    "wifi_scan": ("network_devices", "wifi_networks"),
+    "wifi_status": ("network_devices", "wifi_status"),
+    "wifi_connect": ("network_devices", "wifi_connect"),
+    "wifi_disconnect": ("network_devices", "wifi_disconnect"),
+    "wifi_networks": ("network_devices", "wifi_networks"),
+    "bt_scan": ("bluetooth_devices", "bt_scan"),
+    "bt_status": ("bluetooth_devices", "bt_status"),
+    "bt_pair": ("bluetooth_devices", "bt_pair"),
+    "bt_sync": ("bluetooth_devices", "bt_sync"),
+    "bt_connect": ("bluetooth_devices", "bt_connect"),
+    "bt_disconnect": ("bluetooth_devices", "bt_disconnect"),
+}
+
+
+def _resolve_fallback(name: str) -> tuple[str, str] | None:
+    clean = name.strip()
+    if clean in _FALLBACKS:
+        return _FALLBACKS[clean]
+    short = clean.split(".")[-1]
+    if short in _FALLBACKS:
+        return _FALLBACKS[short]
+    if short.startswith("agenda_"):
+        return ("daily_agent", short)
+    if short.startswith("dream_"):
+        return ("gaia_dreams", short)
+    if short.startswith("wifi_"):
+        return ("network_devices", "wifi_networks" if short == "wifi_scan" else short)
+    if short.startswith("bt_"):
+        return ("bluetooth_devices", short)
+    if "." in clean:
+        module, func = clean.rsplit(".", 1)
+        return (module, func)
+    return None
+
+
+def _import_module(module_name: str):
+    try:
+        return importlib.import_module(module_name)
+    except Exception:
+        if not module_name.startswith("modules."):
+            return importlib.import_module(f"modules.{module_name}")
+        raise
+
+
+def _call_module_fallback(name: str, **kwargs: Any) -> dict[str, Any]:
+    target = _resolve_fallback(name)
+    if not target:
+        return _err(f"outil '{name}' inconnu", code="tool_not_found")
+    module_name, func_name = target
+    try:
+        mod = _import_module(module_name)
+    except Exception as exc:
+        if module_name == "bluetooth_devices":
+            try:
+                nd = _import_module("network_devices")
+                if func_name in ("bt_scan", "bt_status"):
+                    return normalize_result({"devices": nd.bluetooth_devices()})
+            except Exception:
+                pass
+        return _err(f"{module_name}: {exc}")
+    fn = getattr(mod, func_name, None)
+    if not callable(fn) and module_name == "network_devices" and func_name == "wifi_scan":
+        fn = getattr(mod, "wifi_networks", None)
+    if not callable(fn):
+        return _err(f"{module_name}.{func_name} indisponible", code="tool_not_found")
+    try:
+        return normalize_result(fn(**kwargs))
+    except TypeError:
+        return normalize_result(fn())
+    except Exception as exc:
+        return _err(exc)
+
+
+class BaseAppPanel(QWidget):
+    """Shared Gaia-Opal panel frame with header, status and tool dispatch."""
+
+    APP_ID = "base"
+    TITLE = "Application"
+    DESCRIPTION = ""
+    ICON = "□"
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent)
+        self._build_shell()
+
+    def _build_shell(self) -> None:
+        root = QVBoxLayout(self)
+        root.setContentsMargins(16, 12, 16, 12)
+        root.setSpacing(10)
+
+        header = QFrame()
+        header_layout = QVBoxLayout(header)
+        header_layout.setContentsMargins(0, 0, 0, 0)
+        header_layout.setSpacing(4)
+
+        title_row = QHBoxLayout()
+        self.title_label = QLabel(f"{self.ICON} {self.TITLE}")
+        self.title_label.setObjectName("title")
+        title_row.addWidget(self.title_label)
+        title_row.addStretch()
+        self.refresh_btn = QPushButton("Refresh")
+        self.refresh_btn.clicked.connect(self.refresh)
+        title_row.addWidget(self.refresh_btn)
+        header_layout.addLayout(title_row)
+
+        self.description_label = QLabel(self.DESCRIPTION)
+        self.description_label.setObjectName("muted")
+        self.description_label.setWordWrap(True)
+        header_layout.addWidget(self.description_label)
+
+        self.status_label = QLabel("Pret.")
+        self.status_label.setObjectName("status")
+        header_layout.addWidget(self.status_label)
+        root.addWidget(header)
+
+        self.body = QWidget()
+        self.body_layout = QVBoxLayout(self.body)
+        self.body_layout.setContentsMargins(0, 0, 0, 0)
+        self.body_layout.setSpacing(8)
+        root.addWidget(self.body, 1)
+
+    def set_status(self, text: str, ok: bool | None = None) -> None:
+        prefix = "OK" if ok is True else "ERR" if ok is False else "Info"
+        self.status_label.setText(f"{prefix}: {text}")
+
+    def refresh(self) -> None:
+        self.set_status("Rafraichi.")
+
+    def call_tool(self, name: str, **kwargs: Any) -> dict[str, Any]:
+        _ensure_kernel_package()
+        try:
+            from kernel.tool import get_tool_registry
+
+            registry = get_tool_registry()
+            result = _repair_registry_result(registry.call(name.split(".")[-1], **kwargs))
+            if isinstance(result, dict) and result.get("ok"):
+                return result
+            fallback = _call_module_fallback(name, **kwargs)
+            return fallback if fallback.get("ok") else result
+        except Exception:
+            return _call_module_fallback(name, **kwargs)
+
+
+def json_dumps(data: Any) -> str:
+    import json
+
+    return json.dumps(data, indent=2, ensure_ascii=False, default=str)
+
+
+def selected_text(list_widget) -> str:
+    item = list_widget.currentItem()
+    return item.text() if item else ""
+

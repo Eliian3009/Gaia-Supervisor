@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QSize
 from PyQt6.QtGui import QIcon, QFont, QPalette, QColor, QPainter, QPixmap, QAction
 import bootstrap
+from apps.registry import build_panel, list_apps, nav_items as registry_nav_items
 
 HERE = Path(__file__).resolve().parent
 
@@ -303,19 +304,8 @@ class GaiaOpalWindow(QMainWindow):
 
         # Navigation
         self.nav_buttons = []
-        self.nav_items = [
-            ("🧊", "Cube",      "Dashboard central"),
-            ("💬", "Chat",      "Conversation avec Ga-ia"),
-            ("📁", "Fichiers",  "Explorateur de fichiers"),
-            ("⚙",  "Terminal",  "Shell intégré"),
-            ("📋", "Agenda",    "Planification quotidienne"),
-            ("🌐", "Réseau",    "Scan et diagnostic réseau"),
-            ("✉",  "Courriel",  "Gestion des emails"),
-            ("🧊", "3D",        "Conception STL / CadQuery"),
-            ("💭", "Rêves",     "Génération onirique"),
-            ("💚", "Santé",     "Diagnostic système"),
-            ("🐙", "GitHub",    "Pull requests et issues"),
-        ]
+        self.app_specs = list_apps()
+        self.nav_items = registry_nav_items()
 
         nav_widget = QWidget()
         nav_layout = QVBoxLayout(nav_widget)
@@ -380,34 +370,13 @@ class GaiaOpalWindow(QMainWindow):
         self._st_timer.start(8000)
 
     def _create_panels(self):
-        """Crée les panneaux de modules."""
-        panels_classes = {} # index -> widget
-
-        # Cube
-        try:
-            from ui_cube import CubeHome
-            cube_panel = CubeHome()
-        except Exception as e:
-            cube_panel = PlaceholderPanel("Cube", "🧊", f"Erreur: {e}")
-
-        # Chat (réel)
-        try:
-            from gaia_chat import GaiaChatPanel
-            chat_panel = GaiaChatPanel()
-        except Exception as e:
-            chat_panel = PlaceholderPanel("Chat", "💬", f"Erreur: {e}")
-
-        # Index des panneaux (correspond aux boutons nav)
-        panels = [
-            cube_panel,                    # 0: Cube
-            chat_panel,                    # 1: Chat
-        ]
-        # Modules sans intégration => placeholder
-        for icon, name, desc in self.nav_items[2:]:
-            panels.append(PlaceholderPanel(name, icon, desc))
-
-        for p in panels:
-            self.panels.addWidget(p)
+        """Crée les panneaux enregistrés dans apps.registry."""
+        for spec in self.app_specs:
+            try:
+                panel = build_panel(spec.app_id)
+            except Exception as e:
+                panel = PlaceholderPanel(spec.title, spec.icon, f"{spec.description}\n\nErreur factory: {e}")
+            self.panels.addWidget(panel)
 
     def _switch_panel(self, index):
         """Change le panneau actif."""
