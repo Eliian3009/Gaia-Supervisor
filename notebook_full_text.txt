@@ -1,0 +1,72 @@
+AI Engineering in 76 Minutes (Complete Course/Speedrun!) - Gemini NotebookAI Engineering in 76 Minutes (Complete Course/Speedrun!) link Partag��addCr��er un bloc-notes content_copy Copier settings Param��tresSourcesdock_to_rightsortTout s��lectionnerattach_fileD��poser les fichiers iciimage{D9852DA3-5896-4FE2-872C-28F6004310F7}.pngvideo_youtubeAI Agents Full Course 2026: Master Agentic AI (2 Hours)video_youtubeAI Agents in 38 Minutes - Complete Course from Beginner to Prodrive_pdfai eng 1000 pages.pdfdrive_pdfAI ENGENEERING.pdfdrive_pdfAI Engineering Guidebook.pdfvideo_youtubeAI Engineering in 76 Minutes (Complete Course/Speedrun!)drive_pdfAI Engineering_ Building Applications with Foundation Models{Chip Huyen}(2025, O&_039_Reilly Media){107718120} libgen.li.pdfvideo_youtubeBuild Your Own AI Agent with n8n and Hostinger (No/Low Code!)video_youtubeComplete Agentic AI Course - AI Agents, RAG, Embeddings, Architectures, Framework, VectorDB & Memoryvideo_youtubeComplete Agentic AI Course | AI Agents, Guardrails, AI Ops, Architectures, Evals, Memory & Securityvideo_youtubeDon't learn AI Agents without Learning these Fundamentalsvideo_youtubeHow to Become an AI Engineer FAST (2026) | AI Engineering Roadmapvideo_youtubeHow to Become an AI Engineer FAST (2026) | AI Engineering Roadmap Built by Expertvideo_youtubeHow to Build AI Engineering Projects That Get You Interviewsvideo_youtubeI Built an LLM From Scratchvideo_youtubeI Tried 30 AI Engineering Courses: Here are the Best 5imageprojet rag 5.pngimageprojet rag 6.pngimageprojet rag 7.pngimageprojet rag.pngimageprojet rag2.pngimageprojet rag3.pngimageprojet rag4.pngvideo_youtubeSteal My Machine Learning Project Templatevideo_youtubeSystem Design for Beginners (2026)video_youtubeThis Agentic AI Resume Gets You Big Tech Interviews! ����Clavardermore_vertlandscape_2 ���� 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+R��sultats de recherche
+          
+
+
+
+Aucun ��moji trouv��
+
+
+
+
+Utilis��s r��cemment
+          
+
+
+
+
+ 
+
+
+
+Chargement en cours���
+          
+
+
+ AI Engineering in 76 Minutes (Complete Course/Speedrun!)  27 sources��25 juill. 2026Ce cours exhaustif pr��sente la ma��trise des agents IA, des entit��s autonomes capables d'ex��cuter des t��ches complexes sans programmation pr��alable. L'auteur d��taille le cycle op��rationnel de base, compos�� de l'observation, du raisonnement et de l'action, tout en comparant les plateformes majeures comme Codeex, Claude Code et Anti-gravity. Le contenu explore des strat��gies avanc��es telles que l'orchestration multi-agents, les boucles de v��rification et l'utilisation de vid��os pour l'apprentissage machine. On y apprend �� optimiser les r��sultats gr��ce au protocole MCP et �� des techniques de prompts contractuels pour garantir la pr��cision des ex��cutions. Enfin, le texte souligne l'importance de la gestion du contexte et des jetons pour maintenir une haute qualit�� de performance et r��duire les co��ts d'exploitation.copy_allthumb_upthumb_downExplique-moi la boucle observation-raisonnement-action des agents IA.Comment orchestrer plusieurs agents pour b��tir une application compl��te ?Apprends-moi �� cr��er des instructions qui s'auto-am��liorent avec gemini.md.keyboard_arrow_down 27 sources arrow_forwardStudiodock_to_left edit_fix_auto Aucune sortie de Studio n'a encore ��t�� cr����e pour ce bloc-notes! Revenez un peu plus tard.Les r��ponses de Gemini Notebook peuvent ��tre inexactes, veuillez donc les v��rifier.Applications GoogleCompte GoogleJulien de las herasjulien.dlh@gmail.comCe bloc-notes est en lecture seuleL'historique des clavardages est d��sormais enregistr�� entre les sessions; supprimez-le iciPasser au dernier messageFaites une copie de ce bloc-notes pour le conserver. Toute personne avec qui vous le partagez peut ��galement le copier par d��faut.

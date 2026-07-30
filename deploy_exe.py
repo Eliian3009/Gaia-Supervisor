@@ -5,7 +5,7 @@ Utilise la puissance locale : copie le .exe + libs exclues (cv2/numpy)
 """
 import os, shutil, sys, subprocess
 
-HERE = r"C:\Users\sangoku\Documents\Gaia-Vault\03-Projects\Gaia-Supervisor"
+HERE = os.path.dirname(os.path.abspath(__file__))
 SRC_DIR = os.path.join(HERE, "dist", "Gaia-Supervisor")   # one-folder build
 DST_DIR = r"D:\Gaia\bin"
 BINLIB = os.path.join(DST_DIR, "lib")

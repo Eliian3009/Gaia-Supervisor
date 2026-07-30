@@ -83,7 +83,21 @@ def load_cfg():
 
 
 def cfg(key, default=None):
-    return load_cfg().get(key, default)
+    # Priorité: runtime override > gaia.json > DEFAULTS
+    return _runtime_override.get(key, load_cfg().get(key, default))
+
+
+# --- config runtime dynamique (pour multi-profils M13) ---
+_runtime_override = {}
+
+def update_runtime_config(overrides: dict):
+    """Met à jour la config à la volée (ex: switch profil M13)."""
+    global _runtime_override
+    _runtime_override.update(overrides)
+
+def get_runtime_override(key, default=None):
+    """Récupère une override runtime."""
+    return _runtime_override.get(key, default)
 
 
 # --- contrat API unifie : toujours {"ok": bool, ...} ---
@@ -97,13 +111,19 @@ def err(message, code=None):
 
 
 # --- client Ollama unifie (format OpenAI /v1/chat/completions) ---
-def ollama_chat(messages, model=None, timeout=90, ollama_base=None):
+def ollama_chat(messages, model=None, timeout=90, ollama_base=None, format=None, temperature=None, num_predict=None):
     import requests
     base = ollama_base or cfg("ollama_base", OLLAMA_BASE_DEFAULT)
     url = f"{base}/v1/chat/completions"
     model = model or cfg("chat_model", NEMOTRON)
-    r = requests.post(url, json={"model": model, "messages": messages,
-                       "stream": False, "options": {"num_ctx": 2048}}, timeout=timeout)
+    payload = {"model": model, "messages": messages, "stream": False, "options": {"num_ctx": 2048}}
+    if format:
+        payload["format"] = format
+    if temperature is not None:
+        payload.setdefault("options", {})["temperature"] = temperature
+    if num_predict is not None:
+        payload.setdefault("options", {})["num_predict"] = num_predict
+    r = requests.post(url, json=payload, timeout=timeout)
     return r.json().get("choices", [{}])[0].get("message", {}).get("content", "")
 
 
@@ -125,3 +145,23 @@ def log_event(source, text, kind=None):
         ll.record_feedback(f"[{source}] {text}", kind=kind, source=source)
     except Exception:
         pass
+
+
+# --- helper JSON tolérant (pour réponses LLM format=json) ---
+def parse_json(text: str) -> dict:
+    """Parse JSON en tolérant les blocs markdown ```json ...``` et guillemets simples."""
+    import json, re
+    if not text:
+        return {}
+    # Extrait le premier bloc JSON valide
+    m = re.search(r"\{.*\}", text, re.DOTALL)
+    if m:
+        text = m.group(0)
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        # Remplace guillemets simples -> doubles (heuristique)
+        try:
+            return json.loads(text.replace("'", '"'))
+        except Exception:
+            return {}

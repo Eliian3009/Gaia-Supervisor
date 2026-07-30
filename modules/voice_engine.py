@@ -5,7 +5,7 @@ Milestone 3 - 100% offline, aucun appel cloud.
   - STT : faster-whisper (CTranslate2, GPU RTX 4070 Ti si dispo, sinon CPU)
   - TTS : Piper (modele local francais, offline)
   - Personnalisation : choix du timbre + vitesse + volume, sauvegardes dans
-    D:\\Gaia\\voix\\prefs.json (la voix s'ajuste selon tes demandes)
+    gc.cfg("base", r"D:\Gaia").json (la voix s'ajuste selon tes demandes)
   - Registry d'adaptation : si tu dis "parle plus lent", on note la pref.
 
 Tout est local. Aucune donnee ne sort de la machine.
@@ -147,5 +147,5 @@ def speak(text):
 
 if __name__ == "__main__":
     import torch
-    print("[voice_engine] prefs:", json.dumps(get_prefs(), indent=2))
-    print("[voice_engine] STT device:", "cuda" if torch.cuda.is_available() else "cpu")
+    gc.log_event("auto", "[voice_engine] prefs:", json.dumps(get_prefs(), indent=2), "info")
+    gc.log_event("auto", "[voice_engine] STT device:", "cuda" if torch.cuda.is_available() else "cpu")

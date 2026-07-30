@@ -5,12 +5,12 @@ construction CADVAUQE par Gaia (build_from_spec) -> execution SANDBOXEE
 
 Trust=0 : le LLM produit un JSON structure (facile a valider), JAMAIS du code
 CAD brut. Gaia traduit le JSON en CadQuery avec une API minimale et sure.
-Sortie : D:\\Gaia\\models\\<nom>.stl (imprimable).
+Sortie : gc.cfg("base", r"D:\Gaia")\\<nom>.stl (imprimable).
 """
 import sys, os, json, subprocess, tempfile, time, threading
 from pathlib import Path
-
 import gaia_common as gc
+
 
 MODELS_DIR = Path(r"D:\Gaia\models")
 MODELS_DIR.mkdir(parents=True, exist_ok=True)
@@ -204,4 +204,4 @@ def list_models():
 
 if __name__ == "__main__":
     d = generate("un support de telephone inclinable, 60mm de large, avec un trou pour vis M3")
-    print(json.dumps(d, indent=2, ensure_ascii=False))
+    gc.log_event("auto", json.dumps(d, indent=2, ensure_ascii=False), "info")

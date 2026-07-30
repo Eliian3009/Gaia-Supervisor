@@ -1,7 +1,7 @@
 """M5 - Domotique LOCAL (Gaia-Supervisor).
 
 Abstraction domotique offline-first :
-  - si D:\\Gaia\\config\\domotic.json configure un controleur (Home Assistant
+  - si gc.cfg("base", r"D:\Gaia").json configure un controleur (Home Assistant
     via REST/long-lived token), on interroge ses etats/actions
   - sinon : stub offline (liste vide, actions rejetees proprement)
   - jamais de dependance cloud, jamais d'eval/exec/shell

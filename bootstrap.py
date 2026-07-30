@@ -40,7 +40,8 @@ def _resolve_root():
     return here
 
 _ROOT = _resolve_root()
-_DIRS = [_ROOT, os.path.join(_ROOT, "core"), os.path.join(_ROOT, "modules")]
+_DIRS = [_ROOT, os.path.join(_ROOT, "core"), os.path.join(_ROOT, "modules"),
+         os.path.join(_ROOT, "kernel")]
 
 
 def _add_paths():

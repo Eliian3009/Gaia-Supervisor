@@ -1,0 +1,35 @@
+"""
+kernel/__init__.py — Gaia-OS Kernel.
+Noyau complet avec cycle de vie, services, bus, IPC.
+"""
+
+from .kernel import Kernel, get_kernel
+from .boot import boot_os, format_boot_report, ensure_syspath
+from .service import KernelService, ServiceRegistry, get_registry, ServiceState, reset_registry
+from .eventbus import EventBus, get_bus, reset_bus
+from .config import get as cfg, set_override, reload as reload_config
+from .ipc import IPC, get_ipc, reset_ipc
+from .scheduler import Scheduler, get_scheduler
+from .sysapi import SysAPI, get_sysapi
+from .router import Router
+from .audit import Gaialyzer
+from .node import Node, NodeRole, NodeState, NodeCapabilities, NodeRegistry, get_node_registry
+from .gaia import GaiaAgent, get_gaia_agent
+from .tool import Tool, ToolRegistry, get_tool_registry
+
+__all__ = [
+    "Kernel", "get_kernel",
+    "boot_os", "format_boot_report", "ensure_syspath",
+    "KernelService", "ServiceRegistry", "get_registry", "ServiceState",
+    "EventBus", "get_bus",
+    "cfg", "set_override", "reload_config",
+    "IPC", "get_ipc",
+    "Scheduler", "get_scheduler",
+    "SysAPI", "get_sysapi",
+    "Router", "Gaialyzer",
+    "Node", "NodeRole", "NodeState", "NodeCapabilities", "NodeRegistry", "get_node_registry",
+    "GaiaAgent", "get_gaia_agent",
+]
+
+# Version du noyau
+VERSION = "0.1.0"

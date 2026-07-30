@@ -1,6 +1,6 @@
 """image_rag.py - M19 : RAG images (indexation de photos via vision gemma4).
 
-Indexe un dossier D:\\Gaia\\photos : pour chaque image, demande a un modele de
+Indexe un dossier gc.cfg("base", r"D:\Gaia") : pour chaque image, demande a un modele de
 vision (Ollama gemma4, 100% local) une description. La description est jugee
 (rag_judge) puis stockee. La requete cherche les photos dont la description
 matche la question (similarite mots-cles * qualite).

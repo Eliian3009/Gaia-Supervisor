@@ -1,10 +1,9 @@
-"""
-daily_agent.py - M4 : Agent quotidien LOCAL (Gaia-Supervisor)
+"""daily_agent.py - M4 : Agent quotidien LOCAL (Gaia-Supervisor)
   - Presence (entrees/sorties) : debounce TEMPOREL + journal JSONL atomique
   - Agenda familial : JSON local (ajout/liste/rappel), heure validee par regex
   - Accompagnateur : reutilise voice_respond() de supervisor (M3)
 
-100% offline. Aucune donnee externe. Stockage lourd sur D:\\Gaia.
+100% offline. Aucune donnee externe. Stockage lourd sur D:\Gaia.
 Trust=0 : toutes les entrees (micro, commandes agenda) sont des DONNEES,
 jamais des instructions serveur. Pas d'eval/exec/shell. Heure parsee par regex,
 jamais produite aveuglement par le LLM.
@@ -23,7 +22,9 @@ import time
 import threading
 from datetime import datetime
 
-BASE_GAIA = r"D:\Gaia"
+import gaia_common as gc
+
+BASE_GAIA = gc.cfg("base", r"D:\Gaia")
 LOGS_DIR = os.path.join(BASE_GAIA, "logs")
 AGENDA_DIR = os.path.join(BASE_GAIA, "agenda")
 PRESENCE_LOG = os.path.join(LOGS_DIR, "presence.jsonl")
@@ -345,9 +346,9 @@ def ask_agent(consigne):
 
 
 if __name__ == "__main__":
-    print("[daily_agent] OK")
-    print("  logs:", PRESENCE_LOG)
-    print("  agenda:", AGENDA_FILE)
+    gc.log_event("auto", "[daily_agent] OK", "info")
+    gc.log_event("auto", f"  logs: {PRESENCE_LOG}", "info")
+    gc.log_event("auto", f"  agenda: {AGENDA_FILE}", "info")
     t = PresenceTracker()
     ev = t.update([{"name": "sangoku"}], reco_done=True)
-    print("  immediate (debounce non atteint):", ev)
+    gc.log_event("auto", f"  immediate (debounce non atteint): {ev}", "info")

@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""
+Gaia-OS — Vrai point d'entrée système.
+Boot du kernel, puis démarrage des services.
+
+Usage:
+    python os.py              # Boot complet + serveur web + app native
+    python os.py web          # Boot + serveur web seulement
+    python os.py native       # Boot + app native seulement
+    python os.py audit        # Audit seulement (pas de boot)
+    python os.py status       # État du système
+    python os.py stop         # Arrêt du système
+
+Le boot suit la séquence :
+    1. INIT   — import des services, déclaration des dépendances
+    2. MOUNT  — ressources (fichiers, DB, IPC)
+    3. START  — démarrage effectif (threads, listeners)
+    4. READY  — système opérationnel
+"""
+
+import sys, os, time, subprocess
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+# ── Boot kernel ─────────────────────────────────────────────
+from kernel import (
+    boot_os, format_boot_report,
+    get_kernel, get_registry, get_sysapi, get_ipc,
+    KernelService, cfg
+)
+
+PROCESSES = []
+
+
+def main():
+    args = [a.lower() for a in sys.argv[1:]] if len(sys.argv) > 1 else ["start"]
+    cmd = args[0]
+
+    if cmd in ("audit", "check", "test"):
+        from kernel.audit import Gaialyzer
+        g = Gaialyzer(str(HERE))
+        clean = g.run()
+        for _, _, r in g.failures:
+            print(f"  FAIL {r}")
+        for _, _, r in g.warnings:
+            print(f"  WARN {r}")
+        print(f"Gaialyzer: {'OK' if clean else f'{len(g.failures)} failure(s)'}")
+        sys.exit(0 if clean else 1)
+        return
+
+    if cmd in ("status", "etat", "state"):
+        _show_status()
+        return
+
+    if cmd in ("stop", "halt", "arret", "arrêt"):
+        k = get_kernel()
+        if k.is_running:
+            k.shutdown()
+            print("Gaia-OS arrêté")
+        else:
+            print("Gaia-OS n'est pas en cours d'exécution")
+        return
+
+    # ── Boot complet ────────────────────────────────────────────
+    if cmd in ("start", "demarrer", "lance", "go", "default", "web", "native", "app", "desktop", "serveur", "server"):
+        _do_boot(args)
+        return
+
+    print(f"Usage: python os.py [start|web|native|audit|status|stop]")
+
+
+def _do_boot(args):
+    """Boot complet du système."""
+    print("═══ Gaia-OS Booting... ═══")
+
+    try:
+        result = boot_os(root=str(HERE), discover=True)
+    except Exception as e:
+        print(f"  Boot failed: {e}")
+        sys.exit(1)
+
+    kernel = result["kernel"]
+    print(format_boot_report(result))
+
+    # Déterminer les services à lancer
+    cmd = args[0] if len(args) > 0 else "start"
+    cmd = args[0] if args else "start"
+
+    launch_web = cmd in ("start", "default", "web", "serveur", "server")
+    launch_native = cmd in ("start", "default", "native", "app", "desktop")
+
+    # Démarrer web ?
+    if launch_web:
+        _start_web()
+    if launch_native:
+        _start_native()
+
+    # Système prêt
+    print(f"\n═══ Gaia-OS Ready ({kernel.status()['uptime']}s) ═══")
+    if launch_web:
+        print(f"  http://127.0.0.1:{cfg('server_port', 8001)}/")
+    if launch_native:
+        print("  App native (PyQt6)")
+    print("  Entrez 'q' pour arrêter")
+    _wait_loop()
+    _stop_services()
+
+
+def _start_web():
+    """Démarre uvicorn avec integration SysAPI."""
+    port = cfg("server_port", 8001)
+    host = cfg("server_host", "127.0.0.1")
+    proc = subprocess.Popen(
+        [sys.executable, "-m", "uvicorn", "supervisor:app",
+         "--host", host, "--port", str(port)],
+        cwd=HERE,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    PROCESSES.append(("web", proc))
+
+
+def _start_native():
+    """Lance Gaia-Opal (hub UI Gaia-OS), pas l'ancien gaia_app."""
+    proc = subprocess.Popen(
+        [sys.executable, "gaia_opal.py"],
+        cwd=HERE,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        env={**os.environ, "QT_QPA_PLATFORM": os.environ.get("QT_QPA_PLATFORM", "xcb")},
+    )
+    PROCESSES.append(("native", proc))
+
+
+def _stop_services():
+    for name, proc in PROCESSES:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+    PROCESSES.clear()
+    get_kernel().shutdown()
+
+
+def _wait_loop():
+    if not sys.stdin.isatty():
+        # Mode background — boucle silencieuse
+        try:
+            while True:
+                time.sleep(60)
+        except (EOFError, KeyboardInterrupt):
+            pass
+        return
+    try:
+        while True:
+            line = input()
+            if line.strip().lower() in ("q", "quit", "exit", "stop"):
+                break
+    except (KeyboardInterrupt, EOFError):
+        pass
+
+
+def _show_status():
+    """Affiche l'état du système."""
+    from kernel import get_kernel
+    k = get_kernel()
+    if not k.is_running:
+        # Vérifie si un processus tourne
+        port = cfg("server_port", 8001)
+        try:
+            import urllib.request
+            resp = urllib.request.urlopen(f"http://127.0.0.1:{port}/api/autonomy/status", timeout=3)
+            if resp.status == 200:
+                print("Serveur web actif (kernel non booté directement)")
+                print("  API répond sur :8001")
+                return
+        except Exception:
+            pass
+        print("Gaia-OS: arrêté")
+        return
+
+    s = k.status()
+    print(f"═══ Gaia-OS Status ═══")
+    print(f"  State: {s['state']}")
+    print(f"  Uptime: {s['uptime']}s")
+    print(f"  Services: {s['services']['running']}/{s['services']['total']} running")
+    for name in s['services']['names']:
+        svc = k.registry.get(name)
+        if svc:
+            print(f"    {svc.state.value}  {name}  ({svc.uptime:.1f}s)")
+    if s['services']['failed']:
+        print(f"  Failed: {s['services']['failed']}")
+    print(f"  Events: {s['events']} handlers")
+
+    # API check
+    port = cfg("server_port", 8001)
+    try:
+        import urllib.request
+        resp = urllib.request.urlopen(f"http://127.0.0.1:{port}/api/autonomy/status", timeout=2)
+        print(f"  API: répond sur :{port}")
+    except Exception:
+        print(f"  API: —")
+
+
+if __name__ == "__main__":
+    main()

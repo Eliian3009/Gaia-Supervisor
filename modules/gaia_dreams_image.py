@@ -1,14 +1,14 @@
 """gaia_dreams_image.py - Illustre les reves de Gaia par une image generee (NORME gaia_common).
 Prend le texte d'un reve -> modele diffusion local (diffusers, SD-Turbo) ->
-image PNG dans D:\\Gaia\\memory\\dreams\\. 100% offline (Trust=0).
+image PNG dans gc.cfg("base", r"D:\Gaia")\\. 100% offline (Trust=0).
 
 Dependance optionnelle: diffusers + torch (CPU). Si absents -> degrade en silence
 (retourne None, l'UI affiche le texte seul). Pas de crash.
 """
 import os, time, contextlib
 from pathlib import Path
-
 import gaia_common as gc
+
 
 DREAMS_IMG_DIR = Path(r"D:\Gaia\memory\dreams")
 DREAMS_IMG_DIR.mkdir(parents=True, exist_ok=True)
@@ -92,4 +92,4 @@ def list_images():
 
 if __name__ == "__main__":
     d = illustrate("Gaia flotte dans un ocean de donnees, des souvenirs scintillants comme des etoiles")
-    print(d)
+    gc.log_event("auto", d, "info")

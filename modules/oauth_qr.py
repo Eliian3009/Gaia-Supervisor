@@ -7,9 +7,9 @@ un token via device-code flow (polling) et le stocke CHIFFRE.
 Flow :
   1. start(provider) -> genere auth URL + QR (PNG base64) + device_code state
   2. poll(state) -> si autorise, echange device_code contre access/refresh token
-  3. token stocke CHIFFRE dans D:\\Gaia\\config\\oauth_tokens.json
+  3. token stocke CHIFFRE dans gc.cfg("base", r"D:\Gaia").json
 
-client_id : a renseigner dans D:\\Gaia\\config\\oauth.json
+client_id : a renseigner dans gc.cfg("base", r"D:\Gaia").json
   {"google": "...", "microsoft": "..."}
 
 Requirements : segno (QR), requests. stdlib pour le chiffrement (cryptography).
@@ -17,7 +17,9 @@ Requirements : segno (QR), requests. stdlib pour le chiffrement (cryptography).
 import os, json, time, base64, threading
 from pathlib import Path
 
-BASE_GAIA = Path(r"D:\Gaia")
+import gaia_common as gc
+
+BASE_GAIA = Path(gc.cfg("base", r"D:\Gaia"))
 CONF_DIR = BASE_GAIA / "config"
 OAUTH_CONF = CONF_DIR / "oauth.json"
 TOKEN_FILE = CONF_DIR / "oauth_tokens.json"
@@ -31,14 +33,14 @@ PROVIDERS = {
         "scope": "https://www.googleapis.com/auth/gmail.readonly "
                  "https://www.googleapis.com/auth/gmail.send "
                  "https://www.googleapis.com/auth/gmail.labels",
-        "redirect": "http://127.0.0.1:8001/oauth/callback",
+        "redirect": f"http://127.0.0.1:{gc.cfg('server_port')}/oauth/callback",
     },
     "microsoft": {
         "auth": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
         "token": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
         "scope": "https://outlook.office.com/IMAP.AccessAsUser.All "
                  "https://outlook.office.com/SMTP.Send offline_access",
-        "redirect": "http://127.0.0.1:8001/oauth/callback",
+        "redirect": f"http://127.0.0.1:{gc.cfg('server_port')}/oauth/callback",
     },
 }
 

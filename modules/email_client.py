@@ -1,7 +1,7 @@
 """
 email_client.py - Gestionnaire de messagerie LOCAL (Gmail) pour Gaia.
 100% offline-control : tes identifiants (app password) sont chiffres AES-GCM
-dans D:\\Gaia\\config\\email.json et JAMAIS en clair, JAMAIS dans le repo.
+dans gc.cfg("base", r"D:\Gaia").json et JAMAIS en clair, JAMAIS dans le repo.
 
 CONTRAT DE CONFIANCE (Trust=0) :
 - Aucun envoi/suppression n'est execute sans validation humaine explicite.
@@ -10,9 +10,9 @@ CONTRAT DE CONFIANCE (Trust=0) :
   locale, on teste la connexion IMAP AVANT stockage, on chiffre, on oublie.
 - App password Gmail (16 chars) obligatoire (pas le mot de passe principal).
 
-Stockage : D:\\Gaia\\config\\email.json
+Stockage : gc.cfg("base", r"D:\Gaia").json
   { "email": "...", "salt": "<b64>", "nonce": "<b64>", "cipher": "<b64>" }
-La clef AES est derivee (scrypt) d'un secret local D:\\Gaia\\config\\.email_key
+La clef AES est derivee (scrypt) d'un secret local gc.cfg("base", r"D:\Gaia")\\.email_key
 (genere une fois, 0600, hors repo). Sans ce fichier -> impossible de lire.
 """
 import os
@@ -217,6 +217,6 @@ _DRAFTS: dict = {}
 
 
 if __name__ == "__main__":
-    print("[email_client] module charge")
-    print("  config:", EMAIL_JSON)
-    print("  key:", KEY_FILE)
+    gc.log_event("auto", "[email_client] module charge", "info")
+    gc.log_event("auto", "  config:", EMAIL_JSON, "info")
+    gc.log_event("auto", "  key:", KEY_FILE, "info")

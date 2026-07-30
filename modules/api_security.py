@@ -2,7 +2,7 @@
 api_security.py - RENFORT SECU DEFENSIVE (M9, preparatoire)
 
 Branche security_utils.safe_join() sur un cas d'usage reel : un endpoint qui
-servirait un fichier depuis D:\\Gaia (ex: /api/faces, futur /api/file).
+servirait un fichier depuis gc.cfg("base", r"D:\Gaia") (ex: /api/faces, futur /api/file).
 Aucun endpoint de supervisor.py ne sert de fichier utilisateur aujourd'hui
 (verif code 2026-07-26), mais ce module est pret a l'emploi : il refuse toute
 traversee de repertoire et log les tentatives bloquees.
@@ -18,7 +18,7 @@ GAIA_ROOT = os.environ.get("GAIA_ROOT", r"D:\Gaia")
 
 
 def resolve_gaia_file(user_relpath):
-    """Retourne le chemin absolu securise sous D:\\Gaia, ou None si blocage.
+    """Retourne le chemin absolu securise sous gc.cfg("base", r"D:\Gaia"), ou None si blocage.
     Log les tentatives de traversal (preparatif M9)."""
     if not user_relpath:
         return None

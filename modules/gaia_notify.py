@@ -63,4 +63,4 @@ def intrusion_event(detail=""):
 
 if __name__ == "__main__":
     ok = notify("Test Gaia", "Lien iPhone actif (ntfy)", priority="default", tags="bell")
-    print("notify test:", "envoye" if ok else "echec (hors-reseau ?)")
+    gc.log_event("auto", "notify test:", "envoye" if ok else "echec (hors-reseau ?)", "info")

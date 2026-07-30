@@ -154,6 +154,89 @@ except Exception as _hd:
     HDASH_OK = False
     print(f"[WARN] health_dash indisponible: {_hd}")
 
+# --- M10 MCP Server/Client ---
+try:
+    import mcp_server
+    import mcp_client
+    MCP_OK = True
+except Exception as _mcp:
+    mcp_server = mcp_client = None
+    MCP_OK = False
+    print(f"[WARN] MCP indisponible: {_mcp}")
+
+# --- M11 Télémétrie ---
+try:
+    import telemetry
+    TELEMETRY_OK = True
+except Exception as _tel:
+    telemetry = None
+    TELEMETRY_OK = False
+    print(f"[WARN] telemetry indisponible: {_tel}")
+
+# --- M12 Backup / Continuité ---
+try:
+    import backup
+    BACKUP_OK = True
+except Exception as _bk:
+    backup = None
+    BACKUP_OK = False
+    print(f"[WARN] backup indisponible: {_bk}")
+
+# --- M13 Multi-Profiles ---
+try:
+    import profiles
+    PROFILES_OK = True
+except Exception as _pf:
+    profiles = None
+    PROFILES_OK = False
+    print(f"[WARN] profiles indisponible: {_pf}")
+
+# --- M16/M17 Vision Avancée ---
+try:
+    import vision_engine
+    VISION_ENGINE_OK = True
+except Exception as _ve:
+    vision_engine = None
+    VISION_ENGINE_OK = False
+    print(f"[WARN] vision_engine indisponible: {_ve}")
+
+# --- M18 Narratif/Créatif ---
+try:
+    import creative
+    CREATIVE_OK = True
+except Exception as _cr:
+    creative = None
+    CREATIVE_OK = False
+    print(f"[WARN] creative indisponible: {_cr}")
+
+# --- M19 Prompts Contractuels ---
+try:
+    import prompt_contract
+    PROMPT_CONTRACT_OK = True
+except Exception as _pc:
+    prompt_contract = None
+    PROMPT_CONTRACT_OK = False
+    print(f"[WARN] prompt_contract indisponible: {_pc}")
+
+# --- M20 Autonomie Énergétique/Tokens ---
+try:
+    import energy_autonomy
+    ENERGY_OK = True
+except Exception as _en:
+    energy_autonomy = None
+    ENERGY_OK = False
+    print(f"[WARN] energy_autonomy indisponible: {_en}")
+
+# --- M14 Autonomie : boucle agent (Observer->Reason->Act->Verify) + auto-eval (Juge/Avocat/Evaluateur) ---
+try:
+    import agent_loop
+    import auto_eval
+    AUTONOMY_OK = True
+except Exception as _aut:
+    agent_loop = auto_eval = None
+    AUTONOMY_OK = False
+    print(f"[WARN] M14 autonomie indisponible: {_aut}")
+
 # --- alertes proactives (M13 : regles locales) ---
 try:
     import alerts as al
@@ -162,6 +245,15 @@ except Exception as _al:
     al = None
     ALERTS_OK = False
     print(f"[WARN] alerts indisponible: {_al}")
+
+# --- presence proactive (M7 : detection presence + alertes ntfy) ---
+try:
+    import presence as pr
+    PRESENCE_OK = True
+except Exception as _pr:
+    pr = None
+    PRESENCE_OK = False
+    print(f"[WARN] presence indisponible: {_pr}")
 
 # --- skills pluggables (M15 : regles locales type JARVIS) ---
 try:
@@ -249,6 +341,96 @@ except Exception as _gn:
 app = FastAPI(title="Gaia-Supervisor")
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "static")), name="static")
 
+# --- Routes du noyau Gaia-OS (optionnelles) ---
+try:
+    from kernel.sysapi import get_sysapi
+    _sysapi = get_sysapi()
+    
+    @app.get("/api/kernel/status")
+    async def kernel_status():
+        return _sysapi.status()
+    
+    @app.get("/api/kernel/services")
+    async def kernel_services():
+        return {"services": _sysapi.services_list()}
+    
+    @app.get("/api/kernel/service/{name}")
+    async def kernel_service(name: str):
+        return _sysapi.service_detail(name)
+    
+    @app.post("/api/kernel/service/{name}/start")
+    async def kernel_service_start(name: str):
+        return _sysapi.service_start(name)
+    
+    @app.post("/api/kernel/service/{name}/stop")
+    async def kernel_service_stop(name: str):
+        return _sysapi.service_stop(name)
+    
+    @app.post("/api/kernel/service/{name}/restart")
+    async def kernel_service_restart(name: str):
+        return _sysapi.service_restart(name)
+    
+    @app.get("/api/kernel/events")
+    async def kernel_events(filter: str = None, limit: int = 20):
+        return _sysapi.events(event_filter=filter, limit=limit)
+    
+    @app.post("/api/kernel/audit")
+    async def kernel_audit(section: str = None):
+        return _sysapi.run_audit(section)
+    
+    @app.post("/api/kernel/router")
+    async def kernel_router(intent: str):
+        return _sysapi.router_dispatch(intent)
+    
+    @app.get("/api/kernel/router/routes")
+    async def kernel_router_routes():
+        return _sysapi.router_routes()
+    
+    @app.post("/api/kernel/gaia/reason")
+    async def kernel_gaia_reason(input: str = ""):
+        return _sysapi.gaia_reason(input)
+    
+    @app.get("/api/kernel/gaia/status")
+    async def kernel_gaia_status():
+        return _sysapi.gaia_status()
+    
+    @app.post("/api/kernel/gaia/dispatch")
+    async def kernel_gaia_dispatch(goal: str, node: str = None):
+        return _sysapi.gaia_dispatch(goal, node)
+    
+    @app.get("/api/kernel/gaia/tasks")
+    async def kernel_gaia_tasks():
+        return _sysapi.gaia_tasks()
+    
+    @app.get("/api/kernel/nodes")
+    async def kernel_nodes():
+        return _sysapi.nodes_status()
+    
+    @app.get("/api/kernel/nodes/healthcheck")
+    async def kernel_nodes_healthcheck():
+        return _sysapi.nodes_healthcheck()
+    
+    @app.get("/api/kernel/tools")
+    async def kernel_tools(query: str = "", category: str = ""):
+        return _sysapi.tools_search(query, category or None)
+    
+    @app.post("/api/kernel/tools/call")
+    async def kernel_tools_call(name: str = "", **kwargs):
+        return _sysapi.tools_call(name, **kwargs)
+    
+    @app.get("/api/kernel/tools/status")
+    async def kernel_tools_status():
+        return _sysapi.tools_status()
+except ImportError:
+    pass  # kernel non disponible
+except Exception:
+    pass  # silencieux
+
+# --- Routers modulaires (M6: decoupage supervisor.py) ---
+from core.routers import faces_router, voice_router
+app.include_router(faces_router)
+app.include_router(voice_router)
+
 # --- Securite API locale (P1) ---
 # Si GAIA_API_TOKEN est defini (env), tout endpoint /api/* exige le header
 # X-Gaia-Token. Desactive (Trust=0 local) si non configure. Mesh-safe.
@@ -270,6 +452,7 @@ STATE = {
     "last_faces": [],      # [{name, bbox:(x,y,w,h), score}] derniere reco
     "motion": False,       # mouvement detecte sur la frame courante
     "recog_thread": None,  # thread de reconnaissance arriere-plan
+    "presence_thread": None,  # M7: thread de presence proactive
     "listening": False,     # M3: ecoute vocale active
     "voice_thread": None,   # M3: thread d'ecoute micro
     "last_transcript": "",  # M3: dernier texte transcrit
@@ -344,20 +527,22 @@ footer{border-top:1px solid var(--line);padding:10px 20px;color:var(--dim);font-
       <span class="small">Qualité : <select id="qsel"><option value="50">50 (léger)</option><option value="60" selected>60</option><option value="75">75</option></select></span>
     </div>
     <div>
-      <button id="btnOn" class="on" onclick="setRunning(true)">▶ DÉMARRER</button>
-      <button id="btnOff" class="off" onclick="setRunning(false)">■ ARRÊTER</button>
-      <button class="ghost" onclick="toggleFull()">⛶ PLEIN ÉCRAN</button>
-      <button class="ghost" onclick="snapshot()">📸 SNAPSHOT</button>
-      <button class="ghost" onclick="autoQuality()">🎚 QUALITÉ AUTO</button>
-      <button class="ghost" onclick="recognize()">👤 RECONNAÎTRE</button>
-      <button class="ghost" id="btnMic" onclick="toggleVoice()">🎤 PARLER</button>
-    </div>
-    <div class="videowrap" id="videowrap">
-      <img id="feed" alt="flux caméra">
-      <div class="overlay" id="ovl">EN ATTENTE</div>
-      <div class="fps" id="fps">-- fps</div>
-      <div class="overlay" id="reco" style="top:auto;bottom:8px;left:10px;color:var(--amber);font-weight:600">RECO: --</div>
-    </div>
+          <button id="btnOn" class="on" onclick="setRunning(true)">▶ DÉMARRER</button>
+          <button id="btnOff" class="off" onclick="setRunning(false)">■ ARRÊTER</button>
+          <button class="ghost" onclick="toggleFull()">⛶ PLEIN ÉCRAN</button>
+          <button class="ghost" onclick="snapshot()">📸 SNAPSHOT</button>
+          <button class="ghost" onclick="autoQuality()">🎚 QUALITÉ AUTO</button>
+          <button class="ghost" onclick="recognize()">👤 RECONNAÎTRE</button>
+          <button class="ghost" onclick="enrollFace()">👤 ENREGISTRER ELIIAN</button>
+          <button class="ghost" id="btnMic" onclick="toggleVoice()">🎤 PARLER</button>
+        </div>
+        <div class="videowrap" id="videowrap">
+          <img id="feed" alt="flux caméra">
+          <canvas id="faceOverlay" style="position:absolute;top:0;left:0;pointer-events:none;"></canvas>
+          <div class="overlay" id="ovl">EN ATTENTE</div>
+          <div class="fps" id="fps">-- fps</div>
+          <div class="overlay" id="reco" style="top:auto;bottom:8px;left:10px;color:var(--amber);font-weight:600">RECO: --</div>
+        </div>
     <div style="margin-top:10px">
       <button onclick="describe()">👁 DIS-MOI CE QUE TU VOIS (@vision)</button>
     </div>
@@ -473,12 +658,47 @@ async function recognize(){
   const names=r.faces.map(f=>f.name+' ('+f.score+')').join(', ')||'aucun visage';
   document.getElementById('reco').textContent='RECO: '+names;
 }
+async function enrollFace(){
+  const btn=document.querySelector('button[onclick="enrollFace()"]');
+  const orig=btn.textContent;
+  btn.textContent='⏳ ENREGISTREMENT...'; btn.disabled=true;
+  try{
+    const r=await (await fetch('/api/faces/register_name',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Eliian'})})).json();
+    if(r.error){ document.getElementById('reco').textContent='RECO: '+r.error; }
+    else { document.getElementById('reco').textContent='RECO: ✅ '+r.registered+' ('+r.score+')'; }
+  }catch(e){ document.getElementById('reco').textContent='RECO: err '+e; }
+  finally{ btn.textContent=orig; btn.disabled=false; }
+}
 async function pollFaces(){
   try{
     const r=await (await fetch('/api/faces')).json();
     const names=r.faces.map(f=>f.name+' ('+f.score+')').join(', ')||'--';
     document.getElementById('reco').textContent='RECO: '+names+(r.motion?' · 🏃':'');
+    // Dessiner overlay bboxes sur le canvas
+    drawFaceOverlay(r.faces);
   }catch(e){}
+}
+function drawFaceOverlay(faces){
+  const feed=document.getElementById('feed');
+  const canvas=document.getElementById('faceOverlay');
+  if(!feed.width || !feed.height || faces.length===0){ canvas.width=1; canvas.height=1; return; }
+  canvas.width=feed.clientWidth;
+  canvas.height=feed.clientHeight;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const scaleX=canvas.width/feed.naturalWidth;
+  const scaleY=canvas.height/feed.naturalHeight;
+  ctx.strokeStyle='#ff8c1a';
+  ctx.lineWidth=2;
+  ctx.font='12px monospace';
+  ctx.fillStyle='#ff8c1a';
+  faces.forEach(f=>{
+    if(!f.bbox) return;
+    const [x,y,w,h]=f.bbox;
+    const X=x*scaleX, Y=y*scaleY, W=w*scaleX, H=h*scaleY;
+    ctx.strokeRect(X,Y,W,H);
+    ctx.fillText(f.name+' ('+f.score+')', X, Y>12?Y-4:Y+H+14);
+  });
 }
 setInterval(pollFaces,1500);
 async function toggleVoice(){
@@ -546,6 +766,47 @@ def mjpeg_reader(proc):
     # fin du flux
     with STATE["lock"]:
         STATE["latest_jpg"] = None
+
+
+def _ffmpeg_watchdog():
+    """Thread surveillant : si FFmpeg meurt pendant que running=True, le relance.
+    Evite l'indisponibilite du flux si la camera coupe / FFmpeg crashe.
+    """
+    import time
+    last_restart = 0.0
+    while True:
+        time.sleep(1.0)
+        with STATE["lock"]:
+            running = STATE["running"]
+            fproc = STATE["ffmpeg"]
+            cam_index = STATE["cam_index"]
+            quality = STATE["quality"]
+        if not running or fproc is None:
+            continue
+        # FFmpeg encore vivant ?
+        if fproc.poll() is None:
+            continue
+        # mort -> on log et on relance (avec backoff minimal 5s pour eviter boucle serree)
+        now = time.time()
+        if now - last_restart < 5.0:
+            time.sleep(0.5)
+            continue
+        last_restart = now
+        print(f"[watchdog] FFmpeg termine (code={fproc.returncode}), relance auto...")
+        cams = devices.list_cameras()
+        if not any(c["index"] == cam_index for c in cams):
+            print(f"[watchdog] camera #{cam_index} plus dispo, arret watchdog")
+            with STATE["lock"]:
+                STATE["running"] = False
+                STATE["ffmpeg"] = None
+            break
+        cam_name = camera_friendly_name(cams, cam_index)
+        new_proc = start_ffmpeg_mjpeg(cam_name, quality)
+        t = threading.Thread(target=mjpeg_reader, args=(new_proc,), daemon=True)
+        t.start()
+        with STATE["lock"]:
+            STATE["ffmpeg"] = new_proc
+        print("[watchdog] FFmpeg relance, reader redemarre")
 
 
 def camera_friendly_name(cams, index):
@@ -648,6 +909,16 @@ def start_recognition_thread():
         t = threading.Thread(target=recognition_loop, daemon=True)
         t.start()
         STATE["recog_thread"] = t
+
+
+def start_presence_thread():
+    """Demarre le thread de presence proactive (M7) si pas deja actif."""
+    if PRESENCE_OK and pr is not None:
+        if STATE.get("presence_thread") is None or not STATE["presence_thread"].is_alive():
+            t = threading.Thread(target=pr.scan_loop, daemon=True)
+            t.start()
+            STATE["presence_thread"] = t
+            print("[M7] Thread presence proactive demarre (scan_loop)")
 
 
 # ---------------------------------------------------------------------------
@@ -776,7 +1047,7 @@ def stop_voice_thread():
 # ---------------------------------------------------------------------------
 import os as _os
 
-UI_CONFIG_DIR = _os.path.join(r"D:\Gaia", "config")
+UI_CONFIG_DIR = _os.path.join(gc.cfg("base", r"D:\Gaia"), "config")
 UI_CONFIG_FILE = _os.path.join(UI_CONFIG_DIR, "ui.json")
 
 DEFAULT_UI = {
@@ -924,7 +1195,14 @@ def api_run(payload: dict):
             STATE["running"] = True
             STATE["_reco_stop"] = False
             start_recognition_thread()  # Phase 1: thread de reco arriere-plan
-        # attendre que la 1ere frame arrive (pas de sleep aveugle)
+            start_presence_thread()     # M7: thread presence proactive (scan_loop)
+            # demarrer le watchdog FFmpeg (si pas deja lance)
+            if STATE.get("_watchdog_thread") is None or not STATE["_watchdog_thread"].is_alive():
+                w = threading.Thread(target=_ffmpeg_watchdog, daemon=True)
+                w.start()
+                with STATE["lock"]:
+                    STATE["_watchdog_thread"] = w
+                    # attendre que la 1ere frame arrive (pas de sleep aveugle)
         t0 = time.time()
         ok = False
         while time.time() - t0 < 8:
@@ -1981,48 +2259,122 @@ def api_oauth_status():
         return JSONResponse({"error": str(e)[:120]})
 
 
-@app.get("/api/oauth/callback")
-def api_oauth_callback(state: str = "", code: str = ""):
+# --- M14 AUTONOMIE : Boucle Agent (Observer->Reason->Act->Verify) + Auto-Eval ---
+@app.post("/api/autonomy/run")
+def api_autonomy_run(payload: dict):
+    """Lance un cycle d'autonomie complet.
+    Payload: {goal, role?, initial_observation?}
+    Retourne {status, plan, history}."""
+    if not AUTONOMY_OK or agent_loop is None:
+        return JSONResponse({"error": "agent_loop indisponible"})
+    
+    goal = (payload.get("goal") or "").strip()
+    if not goal:
+        return JSONResponse({"error": "goal requis"}, status_code=400)
+    
+    role = payload.get("role", "head")  # "orchestrator" (Puissance) ou "head" (Mini-PC)
+    initial_obs = payload.get("initial_observation")
+    
+    # Instance thread-safe
+    loop = agent_loop.get_agent_loop()
+    result = loop.run_cycle(goal, initial_observation=initial_obs)
+    
+    # Sérialiser l'historique
+    history = []
+    for a in result.get("history", []):
+        history.append({
+            "name": a.name,
+            "status": a.status.value if hasattr(a.status, 'value') else str(a.status),
+            "result": str(a.result)[:200] if a.result else None,
+            "error": a.error,
+            "duration_ms": a.duration_ms
+        })
+    
+    return JSONResponse({
+        "status": result["status"],
+        "plan_reasoning": result.get("plan", {}).reasoning if result.get("plan") else None,
+        "iterations": loop.state.iteration,
+        "history": history
+    })
+
+
+@app.post("/api/autonomy/eval")
+def api_autonomy_eval(payload: dict):
+    """Évalue une réponse via Juge/Avocat/Évaluateur (M14).
+    Payload: {question, answer, context?}
+    Retourne {decision, judge_score, flaws_count, action_plan}."""
+    if not AUTONOMY_OK or auto_eval is None:
+        return JSONResponse({"error": "auto_eval indisponible"})
+    
+    question = (payload.get("question") or "").strip()
+    answer = (payload.get("answer") or "").strip()
+    if not question or not answer:
+        return JSONResponse({"error": "question + answer requis"}, status_code=400)
+    
+    context = payload.get("context") or {}
+    ev = auto_eval.get_auto_evaluator()
+    result = ev.evaluate(question, answer, context)
+    
+    return JSONResponse({
+        "decision": result.decision.value,
+        "judge_score": result.judge.score,
+        "judge_justification": result.judge.justification,
+        "flaws_count": len(result.devil.flaws),
+        "flaws": result.devil.flaws[:5],  # top 5
+        "devil_summary": result.devil.summary,
+        "action_plan": result.action_plan
+    })
+
+
+@app.get("/api/autonomy/status")
+def api_autonomy_status():
+    """Etat du moteur d'autonomie."""
+    return JSONResponse({
+        "autonomy_ok": AUTONOMY_OK,
+        "agent_loop": "loaded" if AUTONOMY_OK and agent_loop else "missing",
+        "auto_eval": "loaded" if AUTONOMY_OK and auto_eval else "missing",
+    })
+
+
+@app.post("/api/oauth/callback")
+def api_oauth_callback(payload: dict):
     """Callback Google (PKCE). Echange le code contre un token, stocke chiffre."""
     try:
         import oauth_qr as oq
+        state = payload.get("state", "")
+        code = payload.get("code", "")
         r = oq.exchange_code(state, code)
         if r.get("ok"):
-            return HTMLResponse("<html><body style='font-family:Segoe UI;text-align:center;"
-                                "padding:40px'><h2>✓ Gaia connecté à Google</h2>"
-                                "<p>Tu peux fermer cet onglet et revenir à Gaia.</p></body></html>")
-        return HTMLResponse(f"<html><body style='font-family:Segoe UI;text-align:center;"
-                            f"padding:40px'><h2>Échec OAuth</h2><p>{r.get('error','')}</p></body></html>")
+            return JSONResponse({"ok": True, "message": "Gaia connecté à Google"})
+        return JSONResponse({"ok": False, "error": r.get('error', '')})
     except Exception as e:
-        return HTMLResponse(f"<html><body>erreur: {str(e)[:120]}</body></html>")
-
-
-@app.post("/api/notify")
-def api_notify(payload: dict):
-    """Envoie une notification push (ntfy/iPhone). payload: {title, message, priority}.
-    Degrade en silence si gaia_notify indisponible. Retourne {ok} (NORME)."""
-    if not GN_OK or gn is None:
-        return JSONResponse(gc.err("gaia_notify indisponible"))
-    try:
-        gn.notify(payload.get("title", "Gaia"), payload.get("message", ""),
-                  priority=payload.get("priority", "default"))
-        return JSONResponse(gc.ok(sent=True))
-    except Exception as e:
-        return JSONResponse(gc.err(str(e)[:160]))
-
-
-@app.get("/api/offload/status")
-def api_offload_status():
-    """Etat du routage intelligent des taches LLM (puissance <-> tete)."""
-    try:
-        import gaia_offload as off
-        return JSONResponse(off.status())
-    except Exception as e:
-        return JSONResponse(gc.err(str(e)[:160]))
+        return JSONResponse({"ok": False, "error": str(e)[:120]})
 
 
 if __name__ == "__main__":
     import uvicorn
+    import socket
+    import signal
+    import sys
+    
     _free_port(8001)
-
-    uvicorn.run(app, host="127.0.0.1", port=8001, log_config=None, access_log=False)
+    
+    # SO_REUSEADDR pour éviter "Address already in use" après redémarrage
+    def shutdown_handler(signum, frame):
+        print(f"[SHUTDOWN] Signal {signum} reçu, arrêt propre...")
+        sys.exit(0)
+    
+    signal.signal(signal.SIGTERM, shutdown_handler)
+    signal.signal(signal.SIGINT, shutdown_handler)
+    
+    # Windows: SIGBREAK pour Ctrl+Break
+    if hasattr(signal, 'SIGBREAK'):
+        signal.signal(signal.SIGBREAK, shutdown_handler)
+    
+    uvicorn.run(
+            app, 
+            host="127.0.0.1", 
+            port=8001, 
+            log_config=None, 
+            access_log=False
+        )

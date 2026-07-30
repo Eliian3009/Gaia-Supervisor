@@ -2,8 +2,8 @@
 face_engine.py - Moteur de reconnaissance faciale LOCAL (OpenCV DNN / faceNet)
 Milestone 2 - Option A2 (embeddings 128-d, clustering par individu)
 
-100% offline. Aucun appel externe. Les poids sont dans D:\\Gaia\\models\\
-Les visages connus/inconnus sont stockes dans D:\\Gaia\\faces\\
+100% offline. Aucun appel externe. Les poids sont dans gc.cfg("base", r"D:\Gaia")\\
+Les visages connus/inconnus sont stockes dans gc.cfg("base", r"D:\Gaia")\\
 
 Logique :
   - detection   : Haar Cascade (frontalface, inclus dans opencv-contrib, 0 telechargement)
@@ -185,24 +185,24 @@ class FaceEngine:
         self._save_registry()
 
     # ---- sauvegarde capture ----
-    def save_unknown(self, frame, unknown_id):
-        """Sauvegarde une capture d'un visage inconnu dans D:/Gaia/faces/unknown/"""
-        d = os.path.join(UNKNOWN_DIR, unknown_id)
-        os.makedirs(d, exist_ok=True)
-        ts = time.strftime("%Y%m%d_%H%M%S")
-        path = os.path.join(d, f"{ts}.jpg")
-        cv2.imwrite(path, frame)
-        return path
+        def save_unknown(self, frame, unknown_id):
+            """Sauvegarde une capture d'un visage inconnu dans {BASE_FACES}/unknown/"""
+            d = os.path.join(UNKNOWN_DIR, unknown_id)
+            os.makedirs(d, exist_ok=True)
+            ts = time.strftime("%Y%m%d_%H%M%S")
+            path = os.path.join(d, f"{ts}.jpg")
+            cv2.imwrite(path, frame)
+            return path
 
-    def save_known(self, frame, name):
-        """Sauvegarde une capture de reference d'un visage CONNU dans
-        D:/Gaia/faces/known/<name>/ (utile pour archive/re-entrainement)."""
-        d = os.path.join(KNOWN_DIR, name)
-        os.makedirs(d, exist_ok=True)
-        ts = time.strftime("%Y%m%d_%H%M%S")
-        path = os.path.join(d, f"{ts}.jpg")
-        cv2.imwrite(path, frame)
-        return path
+        def save_known(self, frame, name):
+            """Sauvegarde une capture de reference d'un visage CONNU dans
+            {BASE_FACES}/known/<name>/ (utile pour archive/re-entrainement)."""
+            d = os.path.join(KNOWN_DIR, name)
+            os.makedirs(d, exist_ok=True)
+            ts = time.strftime("%Y%m%d_%H%M%S")
+            path = os.path.join(d, f"{ts}.jpg")
+            cv2.imwrite(path, frame)
+            return path
 
 
 # instance globale (chargee une fois)
@@ -218,5 +218,5 @@ def get_engine():
 
 if __name__ == "__main__":
     eng = FaceEngine()
-    print(f"[face_engine] charge: {len(eng.known)} individu(s) connu(s)")
-    print(f"[face_engine] prochain inconnu = inconnu_{eng._next_unknown}")
+    gc.log_event("auto", f"[face_engine] charge: {len(eng.known)} individu(s) connu(s)", "info")
+    gc.log_event("auto", f"[face_engine] prochain inconnu = inconnu_{eng._next_unknown}", "info")

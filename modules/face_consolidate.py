@@ -9,7 +9,7 @@ Reutilise FaceEngine (embeddings faceNet, COS_MATCH). Pour un visage capture :
   - SEUIL_ARCHIVE <= score < COS_MATCH -> PROCHE : visage deja represente dans
         la base mais sous le seuil d'identification -> on ARCHIVE la capture
         (cropped + metadonnees: candidat probable, score) dans
-        D:\\Gaia\\faces\\archive\\ au lieu de polluer le registry d'inconnu_N
+        gc.cfg("base", r"D:\Gaia")\\ au lieu de polluer le registry d'inconnu_N
   - score < SEUIL_ARCHIVE        -> NOUVEAU : cree inconnu_N (comportement standard)
 
 100% offline. Aucun appel externe.
