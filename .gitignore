@@ -1,66 +1,17 @@
-# Gaia-Supervisor - .gitignore
-# Ne jamais versionner de donnees, environnements ou secrets.
-
-# Environnement Python (venv isole sur D:)
-.venv/
-venv/
+# Fichiers volumineux / non versionnés
+.hermes/desktop-attachments/*.iso
+recovered/
+dist_*/
+build_*/
 __pycache__/
 *.pyc
+*.spec
+build_exe*.spec
+build_debug.spec
 
-# Donnees de fonctionnement (visages, archives) - sur D:\Gaia, hors repo
-faces/
-archive/
-# si un dossier local data existe
-data/
-
-# Fichiers de configuration / secrets
-.env
-*.env
-secrets.*
-credentials.*
-
-# Temp / verifies
-hermes-verify-*
-*.verify.*
-__pycache__/
-
-# OS / edition
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# Build / dist
-build/
+# Build artifacts PyInstaller
 dist/
-dist_folder/
-*.egg-info/
+build/
 
-# Modeles binaires lourds (poids DNN) - a garder hors git (D:\Gaia\models)
-models/
-*.caffemodel
-*.t7
-*.onnx
-*.prototxt
-
-# FFmpeg binaire (109 Mo) - garde hors git, reinstalle via le projet
-ffmpeg/
-
-# MediaMTX binaire (46 Mo) - hors git, reinstalle via le projet
-mediamtx/
-
-# Git worktrees (autres projets, build/dist inclus) - hors git
-.worktrees/
-
-# Rapports de test generes (batterie tests/)
-tests/last_report.json
-tests/last_unit.json
-
-# Etat runtime du launcher (fenetre UI courante) - hors repo
-ui_window.json
-
-# Logs
-*.log
-
-# Dossier voix Gaia (sur D:\Gaia\voix) - artefact de chemin Windows, hors repo
-voix/
-*Gaia*voix/
+# Temp
+/hermes-verify-*.py

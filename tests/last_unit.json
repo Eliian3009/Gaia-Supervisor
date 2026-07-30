@@ -1,0 +1,262 @@
+{
+  "total": 51,
+  "pass": 51,
+  "results": [
+    {
+      "name": "T1 import devices",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "T1 import face_engine",
+      "ok": true,
+      "detail": "ok (poids charg\u00e9s)"
+    },
+    {
+      "name": "T2 list_all forme",
+      "ok": true,
+      "detail": "cl\u00e9s=['cameras', 'audio'] (6 ms)"
+    },
+    {
+      "name": "T3 audio forme",
+      "ok": true,
+      "detail": "mics=0 speakers=0"
+    },
+    {
+      "name": "T4 cosinus visages identiques ~1",
+      "ok": true,
+      "detail": "cos(A,B)=1.0000"
+    },
+    {
+      "name": "T5 discrimination visage-r\u00e9el vs bruit < seuil",
+      "ok": true,
+      "detail": "cos(Eliian,bruit)=0.5424 < 0.55"
+    },
+    {
+      "name": "T5b (info) bruit vs bruit = cos \u00e9lev\u00e9 (attendu, non discriminable)",
+      "ok": true,
+      "detail": "cos(bruitA,bruitC)=0.9069"
+    },
+    {
+      "name": "T6 identify nouvel inconnu",
+      "ok": true,
+      "detail": "nom=inconnu_1 score=-1.000"
+    },
+    {
+      "name": "T6b reconnaissance imm\u00e9diate",
+      "ok": true,
+      "detail": "nom2=inconnu_1 score=1.000"
+    },
+    {
+      "name": "T7 registre persistant",
+      "ok": true,
+      "detail": "recharg\u00e9 1 individu(s) depuis /tmp/tmpbjekkv6w/registry.json"
+    },
+    {
+      "name": "T8 pas d'endpoint fichier (= pas de traversal exploitable)",
+      "ok": true,
+      "detail": "aucun send_file/FileResponse/open utilisateur trouv\u00e9"
+    },
+    {
+      "name": "T8 pas d'endpoint fichier (= pas de traversal exploitable)",
+      "ok": true,
+      "detail": "aucun send_file/FileResponse/open utilisateur trouv\u00e9"
+    },
+    {
+      "name": "T9 safe_join l\u00e9gitime",
+      "ok": true,
+      "detail": "root+rel -> /gaia/faces/known/Eliian/ref.jpg"
+    },
+    {
+      "name": "T9 safe_join bloque ../",
+      "ok": true,
+      "detail": "../registry.json rejet\u00e9"
+    },
+    {
+      "name": "T9 safe_join bloque absolu",
+      "ok": true,
+      "detail": "/etc/passwd rejet\u00e9"
+    },
+    {
+      "name": "T9 safe_join bloque ..\\",
+      "ok": true,
+      "detail": "..\\..\\D: rejet\u00e9"
+    },
+    {
+      "name": "T10 prefs charg\u00e9es",
+      "ok": true,
+      "detail": "wake=gaia speed=1.0"
+    },
+    {
+      "name": "T10 apply_feedback 'plus lent'",
+      "ok": true,
+      "detail": "1.0 -> 0.85 | msg=Compris, j'ajuste ma voix (vitesse 0.85, volume 1.00)."
+    },
+    {
+      "name": "T10 speak() d\u00e9grad\u00e9 gracieux (pas de crash)",
+      "ok": true,
+      "detail": "retourne None car mod\u00e8le Piper absent en Docker"
+    },
+    {
+      "name": "T11 Haar d\u00e9tecte Eliian",
+      "ok": true,
+      "detail": "2 visage(s) d\u00e9tect\u00e9(s)"
+    },
+    {
+      "name": "T11 cos(Eliian,Eliian)=1.0",
+      "ok": true,
+      "detail": "cos=1.0000"
+    },
+    {
+      "name": "T11 cos(Eliian,bruit) < seuil",
+      "ok": true,
+      "detail": "cos=0.5424 < 0.55"
+    },
+    {
+      "name": "T11 cos(Eliian,miroir) \u00e9lev\u00e9",
+      "ok": true,
+      "detail": "cos(miroir)=0.8781 (robustesse pose)"
+    },
+    {
+      "name": "T12 seuil 0.60 s\u00e9pare bruit(<) / miroir(>=)",
+      "ok": true,
+      "detail": "bruit=0.5424 miroir=0.8781 -> COS_MATCH=0.60 recommand\u00e9"
+    },
+    {
+      "name": "T13 seuil recommand\u00e9 = 0.60",
+      "ok": true,
+      "detail": "recommande=0.6"
+    },
+    {
+      "name": "T13 face_engine utilise 0.55 (pre-modif)",
+      "ok": true,
+      "detail": "face_engine.COS_MATCH=0.55 -> modif 0.60 \u00e0 appliquer quand 'vert'"
+    },
+    {
+      "name": "T13 cible 0.60 valid\u00e9e par T12",
+      "ok": true,
+      "detail": "T12 a prouv\u00e9 0.60; modif face_engine \u00e0 faire en temps voulu"
+    },
+    {
+      "name": "T14 robust ne crash pas sur frames vides",
+      "ok": true,
+      "detail": "retourne list, 0 visage(s) sur frames vides/blank"
+    },
+    {
+      "name": "T14 robust ignore les faux positifs (blank)",
+      "ok": true,
+      "detail": "aucun visage d\u00e9tect\u00e9 sur image vide -> pas de clustering parasite"
+    },
+    {
+      "name": "T13 backup 3 fichiers + manifest",
+      "ok": true,
+      "detail": "count=3"
+    },
+    {
+      "name": "T13b verify_backup int\u00e8gre",
+      "ok": true,
+      "detail": "checked=3 missing=[] corrupted=[]"
+    },
+    {
+      "name": "T13c verify d\u00e9tecte corruption",
+      "ok": true,
+      "detail": "corrupted=['faces/eliian.jpg']"
+    },
+    {
+      "name": "T14 diagnose() forme dict",
+      "ok": true,
+      "detail": "cl\u00e9s=['psutil', 'platform', 'cpu', 'ram', 'disk'] psutil=False"
+    },
+    {
+      "name": "T14b disque mesur\u00e9 (fallback shutil)",
+      "ok": true,
+      "detail": "free=1022702678016"
+    },
+    {
+      "name": "T14c cpu cores (os.cpu_count fallback)",
+      "ok": true,
+      "detail": "logical=20"
+    },
+    {
+      "name": "T15 chunk vide -> 0.0",
+      "ok": true,
+      "detail": "score=0.0"
+    },
+    {
+      "name": "T15b scores dans [0,1]",
+      "ok": true,
+      "detail": "good=0.9864 poor=0.23"
+    },
+    {
+      "name": "T15c bon chunk > chunk r\u00e9p\u00e9titif",
+      "ok": true,
+      "detail": "0.9864 > 0.23"
+    },
+    {
+      "name": "T16 load_skills concat\u00e8ne .md/.txt",
+      "ok": true,
+      "detail": "82 caract\u00e8res charg\u00e9s"
+    },
+    {
+      "name": "T16b apply_skill injecte en t\u00eate",
+      "ok": true,
+      "detail": "pr\u00e9fixe r\u00e8gle + contexte"
+    },
+    {
+      "name": "T16c skill absent -> ctx inchang\u00e9",
+      "ok": true,
+      "detail": "d\u00e9gradation gracieuse"
+    },
+    {
+      "name": "T16d dossier absent -> vide",
+      "ok": true,
+      "detail": "pas d'exception"
+    },
+    {
+      "name": "T17 remember ajoute 2 souvenirs",
+      "ok": true,
+      "detail": "count=2"
+    },
+    {
+      "name": "T17b recall pertinent (fran\u00e7ais)",
+      "ok": true,
+      "detail": "top=['Gaia doit rester 100', 'Pr\u00e9f\u00e9rence: r\u00e9pondre']"
+    },
+    {
+      "name": "T17c reinforce monte le poids",
+      "ok": true,
+      "detail": "1.0 -> 1.5"
+    },
+    {
+      "name": "T18 chemin l\u00e9gitime r\u00e9solu",
+      "ok": true,
+      "detail": "root=/gaia -> /gaia/faces/known/Eliian/ref.jpg"
+    },
+    {
+      "name": "T18 traversal ../ bloqu\u00e9",
+      "ok": true,
+      "detail": ".. refuse"
+    },
+    {
+      "name": "T18 absolu /etc bloqu\u00e9",
+      "ok": true,
+      "detail": "absolu refuse"
+    },
+    {
+      "name": "T18 is_gaia_path(leg)",
+      "ok": true,
+      "detail": "True sous /gaia"
+    },
+    {
+      "name": "T19 agenda_dedup supprime 2 doublons",
+      "ok": true,
+      "detail": "removed=2 reste=2"
+    },
+    {
+      "name": "T19b agenda_list sans doublon",
+      "ok": true,
+      "detail": "lecture propre"
+    }
+  ],
+  "timestamp": "2026-07-26T19:12:12"
+}

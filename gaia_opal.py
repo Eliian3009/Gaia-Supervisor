@@ -1,24 +1,24 @@
-"""Gaia-Opal — Interface desktop native pour Gaia-OS (style Hermes Desktop).
-Layout 3 Panels : Sidebar + Zone centrale + Preview.
+"""Gaia-Opal — Interface desktop native pour Gaia-OS (style Cursor IDE).
+Layout : ActivityBar + Sidebar (liste) + Zone centrale + Preview optionnel.
 3 thèmes commutable à chaud : Claude Sepia, Gaia Crystal, Ga-ia Violet.
 PyQt6 / offline / Trust=0.
 """
-import sys, os, json
+import sys, os, json, subprocess, socket, threading
 from pathlib import Path
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
     QPushButton, QLabel, QStackedWidget, QFrame, QListWidget,
-    QListWidgetItem, QSplitter, QSizePolicy, QMenu, QSystemTrayIcon,
-    QMessageBox
+    QListWidgetItem, QSplitter, QSizePolicy, QTextEdit, QLineEdit,
+    QScrollArea, QStatusBar
 )
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QSize
-from PyQt6.QtGui import QIcon, QFont, QPalette, QColor, QPainter, QPixmap, QAction
+from PyQt6.QtGui import QIcon, QFont, QPalette, QColor, QPainter, QAction
 import bootstrap
 
 HERE = Path(__file__).resolve().parent
 
 # ====================================================================
-# 1) THÈMES (palettes commutables)
+# 1) THÈMES
 # ====================================================================
 THEMES = {
     "Claude Sepia": {
@@ -26,17 +26,19 @@ THEMES = {
         "desc": "Brun chaud, bleu doux",
         "bg":       "#1c1917",
         "panel":    "#171412",
-        "panel2":   "#292524",
+        "panel2":   "#221c18",
         "line":     "#292524",
         "accent":   "#3b82f6",
         "accent2":  "#60a5fa",
         "ink":      "#e7e5e4",
         "muted":    "#a8a29e",
+        "dim":      "#78716c",
         "sel":      "#44403c",
         "green":    "#5fd38a",
         "red":      "#cf6b5a",
         "gold":     "#d4a853",
         "purple":   "#9b6bff",
+        "bar":      "#120e0c",
     },
     "Gaia Crystal": {
         "name": "Gaia Crystal",
@@ -49,11 +51,13 @@ THEMES = {
         "accent2":  "#6eaa8a",
         "ink":      "#e0e4e8",
         "muted":    "#8896a8",
+        "dim":      "#5a6a7e",
         "sel":      "#1e2a3a",
         "green":    "#5fd38a",
         "red":      "#cf6b5a",
         "gold":     "#d4a853",
         "purple":   "#9b6bff",
+        "bar":      "#06080c",
     },
     "Ga-ia Violet": {
         "name": "Ga-ia Violet",
@@ -66,61 +70,72 @@ THEMES = {
         "accent2":  "#a855f7",
         "ink":      "#ece3f5",
         "muted":    "#a392b8",
+        "dim":      "#7a6a92",
         "sel":      "#2e1f42",
         "green":    "#5fd38a",
         "red":      "#cf6b5a",
         "gold":     "#fbbf24",
         "purple":   "#c084fc",
+        "bar":      "#0a0610",
     }
 }
 
 THEME_NAMES = list(THEMES.keys())
-THEME_DEFAULT = THEME_NAMES[0]  # Claude Sepia par défaut
+THEME_DEFAULT = THEME_NAMES[0]
+
+_current_theme_name = THEME_DEFAULT
+
+def get_t():
+    return THEMES.get(_current_theme_name, THEMES[THEME_DEFAULT])
+
+def set_theme(name):
+    global _current_theme_name
+    if name in THEMES:
+        _current_theme_name = name
 
 def apply_theme_opal(app_or_widget, theme_name=None):
-    """Applique un thème à l'application ou un widget.
-    Si theme_name=None, conserve le thème actuel.
-    Retourne le dict du thème appliqué."""
-    if theme_name is None:
-        theme_name = getattr(apply_theme_opal, "_current", THEME_DEFAULT)
-    t = THEMES.get(theme_name, THEMES[THEME_DEFAULT])
-    apply_theme_opal._current = theme_name
+    global _current_theme_name
+    if theme_name and theme_name in THEMES:
+        _current_theme_name = theme_name
+    t = get_t()
 
     qss = f"""
     QMainWindow {{ background:{t['bg']}; }}
     QWidget {{ background:{t['bg']}; color:{t['ink']}; font-family:'Segoe UI',sans-serif; }}
-    QFrame, QSplitter::handle {{ background:{t['panel']}; }}
+    QFrame, QSplitter::handle {{ background:transparent; }}
+    QFrame#sidepane {{ background:{t['panel']}; border-right:1px solid {t['line']}; }}
+    QFrame#activitybar {{ background:{t['bar']}; }}
+    QFrame#preview {{ background:{t['panel']}; border-left:1px solid {t['line']}; }}
     QLabel {{ color:{t['ink']}; background:transparent; }}
-    QLabel#title {{ font-size:16px; font-weight:600; color:{t['accent']}; }}
+    QLabel#title {{ font-size:15px; font-weight:600; color:{t['ink']}; }}
     QLabel#muted {{ color:{t['muted']}; font-size:11px; }}
-    QLabel#status {{ color:{t['muted']}; font-size:10px; background:transparent; }}
-    QPushButton {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['line']};
-                  border-radius:6px; padding:6px 12px; font-size:12px; }}
-    QPushButton:hover {{ background:{t['line']}; border-color:{t['accent']}; }}
-    QPushButton#primary {{ background:{t['accent']}; color:{t['bg']}; font-weight:600; border:none; }}
+    QLabel#dim {{ color:{t['dim']}; font-size:10px; }}
+    QPushButton {{ background:transparent; color:{t['ink']}; border:none;
+                  border-radius:4px; padding:6px 10px; font-size:12px; text-align:left; }}
+    QPushButton:hover {{ background:{t['sel']}; }}
+    QPushButton:checked {{ background:{t['sel']}; color:{t['accent']}; }}
+    QPushButton#bar_btn {{ background:transparent; border:none; border-radius:6px;
+                           padding:8px; font-size:18px; min-width:36px; min-height:36px; }}
+    QPushButton#bar_btn:hover {{ background:{t['sel']}; }}
+    QPushButton#bar_btn:checked {{ background:{t['sel']}; color:{t['accent']}; }}
+    QPushButton#primary {{ background:{t['accent']}; color:{t['bg']}; font-weight:600; }}
     QPushButton#primary:hover {{ background:{t['accent2']}; }}
-    QPushButton#theme {{ background:transparent; border:1px solid {t['line']};
-                        border-radius:14px; padding:4px 10px; font-size:10px; }}
-    QPushButton#theme:hover {{ border-color:{t['accent']}; color:{t['accent']}; }}
-    QPushButton#nav {{ background:transparent; border:none; border-radius:6px;
-                      padding:8px; text-align:left; font-size:12px; }}
-    QPushButton#nav:hover {{ background:{t['sel']}; }}
-    QPushButton#nav:checked {{ background:{t['sel']}; border-left:3px solid {t['accent']}; color:{t['accent']}; }}
-    QListWidget {{ background:{t['panel']}; border:none; outline:none; }}
-    QListWidget::item {{ background:{t['panel']}; color:{t['muted']}; padding:8px; border-radius:4px; }}
+    QListWidget {{ background:transparent; border:none; outline:none; font-family:'Consolas','Courier New',monospace; font-size:12px; }}
+    QListWidget::item {{ background:transparent; color:{t['muted']}; padding:4px 8px; border-radius:3px; }}
+    QListWidget::item:hover {{ background:{t['sel']}; color:{t['ink']}; }}
     QListWidget::item:selected {{ background:{t['sel']}; color:{t['accent']}; }}
     QLineEdit {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['line']};
-                border-radius:6px; padding:6px; }}
+                border-radius:6px; padding:6px 10px; font-size:12px; }}
     QTextEdit {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['line']};
                 border-radius:6px; padding:6px; }}
     QScrollArea {{ border:none; background:transparent; }}
-    QScrollBar:vertical {{ width:6px; background:{t['bg']}; }}
-    QScrollBar::handle:vertical {{ background:{t['line']}; border-radius:3px; min-height:20px; }}
+    QScrollBar:vertical {{ width:4px; background:transparent; }}
+    QScrollBar::handle:vertical {{ background:{t['line']}; border-radius:2px; min-height:20px; }}
     QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height:0; }}
-    QSplitter::handle {{ width:2px; background:{t['line']}; }}
-    QStatusBar {{ background:{t['panel']}; color:{t['muted']}; font-size:10px; border-top:1px solid {t['line']}; }}
+    QStatusBar {{ background:{t['panel']}; color:{t['dim']}; font-size:10px; border-top:1px solid {t['line']}; }}
     QToolTip {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['line']}; }}
     """
+
     if isinstance(app_or_widget, QApplication):
         app_or_widget.setStyle("Fusion")
         p = QPalette()
@@ -136,29 +151,79 @@ def apply_theme_opal(app_or_widget, theme_name=None):
         p.setColor(QPalette.ColorRole.Link, QColor(t['accent']))
         p.setColor(QPalette.ColorRole.ToolTipBase, QColor(t['panel2']))
         p.setColor(QPalette.ColorRole.ToolTipText, QColor(t['ink']))
+        p.setColor(QPalette.ColorRole.Window, QColor(t['bar']))
         app_or_widget.setPalette(p)
     app_or_widget.setStyleSheet(qss)
     return t
 
-def current_theme():
-    """Retourne le nom du thème actif."""
-    return getattr(apply_theme_opal, "_current", THEME_DEFAULT)
-
 # ====================================================================
-# 2) WIDGETS DE BASE
+# 2) SIDEBAR CONTENT LIST (style Cursor - conversations/fichiers)
 # ====================================================================
-class SidebarButton(QPushButton):
-    """Bouton de navigation dans la sidebar."""
-    def __init__(self, icon_text, label, parent=None):
+class SidebarList(QListWidget):
+    """Liste style Cursor : entrées monospace tronquées."""
+    def __init__(self, parent=None):
         super().__init__(parent)
-        self._icon_text = icon_text
-        self.setText(f"{icon_text}  {label}")
-        self.setObjectName("nav")
-        self.setCheckable(True)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setVerticalScrollMode(self.ScrollMode.ScrollPerPixel)
+        self.itemClicked.connect(self._on_click)
 
-class ClusterIndicator(QWidget):
-    """Indicateur de statut des 3 nœuds du cluster."""
+    def _on_click(self, item):
+        pass  # override par module
+
+    def set_items(self, items, selected_index=0):
+        self.clear()
+        for text in items:
+            i = QListWidgetItem(text)
+            i.setToolTip(text)
+            self.addItem(i)
+        if items and selected_index < len(items):
+            self.setCurrentRow(selected_index)
+
+# ====================================================================
+# 3) ACTIVITY BAR (slim, gauche)
+# ====================================================================
+class ActivityBar(QFrame):
+    """Barre d'activité verticale (VS Code style)."""
+    activated = pyqtSignal(int)
+
+    def __init__(self, items, parent=None):
+        super().__init__(parent)
+        self.setObjectName("activitybar")
+        self.setFixedWidth(44)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(4, 8, 4, 8)
+        layout.setSpacing(2)
+
+        self._btns = []
+        for i, (icon, tooltip) in enumerate(items):
+            btn = QPushButton(icon)
+            btn.setObjectName("bar_btn")
+            btn.setToolTip(tooltip)
+            btn.setCheckable(True)
+            btn.clicked.connect(lambda checked, idx=i: self._activate(idx))
+            layout.addWidget(btn)
+            self._btns.append(btn)
+
+        layout.addStretch()
+
+        # Theme toggle en bas
+        self.theme_btn = QPushButton("🎨")
+        self.theme_btn.setObjectName("bar_btn")
+        self.theme_btn.setToolTip("Changer le thème")
+        self.theme_btn.setCheckable(False)
+        layout.addWidget(self.theme_btn)
+
+    def _activate(self, index):
+        self.activated.emit(index)
+
+    def set_active(self, index):
+        for i, btn in enumerate(self._btns):
+            btn.setChecked(i == index)
+
+# ====================================================================
+# 4) PANEL INDICATEUR CLUSTER
+# ====================================================================
+class ClusterDots(QWidget):
+    """3 points de statut des nœuds, compact."""
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setFixedHeight(24)
@@ -169,61 +234,53 @@ class ClusterIndicator(QWidget):
         }
         self._timer = QTimer(self)
         self._timer.timeout.connect(self._poll)
-        self._timer.start(5000)
+        self._timer.start(8000)
+        self._poll()
 
     def _poll(self):
-        """Vérifie la connectivité des nœuds (ping local basique)."""
-        # VM = test local + bridge
-        # PC = localhost
-        # Mini-PC = ping 10.0.0.2
-        import subprocess
         for name, info in self._nodes.items():
             ip = info["ip"]
             if ip == "10.0.0.1":
-                # PC toujours OK (nous sommes dessus)
                 self._nodes[name]["status"] = "online"
             else:
                 try:
-                    r = subprocess.run(
-                        ["ping", "-n", "1", "-w", "500", ip],
-                        capture_output=True, timeout=1, text=True
-                    )
+                    r = subprocess.run(["ping","-n","1","-w","500",ip],
+                                       capture_output=True, timeout=1, text=False)
+                    # Ignorer l'encodage du binaire ping (locale CP850/UTF-8)
                     self._nodes[name]["status"] = "online" if r.returncode == 0 else "offline"
                 except Exception:
                     self._nodes[name]["status"] = "unknown"
-        self.update()
 
     def paintEvent(self, ev):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        t = current_theme()
-        theme = THEMES.get(t, THEMES[THEME_DEFAULT])
+        t = get_t()
         x = 2
         for name, info in self._nodes.items():
-            status = info["status"]
-            color = (QColor(theme["green"]) if status == "online"
-                     else QColor(theme["red"]) if status == "offline"
-                     else QColor(theme["muted"]))
+            st = info["status"]
+            color = (QColor(t["green"]) if st == "online"
+                     else QColor(t["red"]) if st == "offline"
+                     else QColor(t["dim"]))
             p.setBrush(color)
             p.setPen(Qt.PenStyle.NoPen)
-            p.drawEllipse(x, 6, 10, 10)
-            p.setPen(QColor(theme["muted"]))
-            p.setFont(QFont("Segoe UI", 7))
-            p.drawText(x - 2, 20, 14, 10, Qt.AlignmentFlag.AlignCenter, name[:3])
-            x += 55
+            p.drawEllipse(x, 7, 8, 8)
+            p.setPen(QColor(t["dim"]))
+            p.setFont(QFont("Segoe UI", 6))
+            p.drawText(x-1, 18, 10, 8, Qt.AlignmentFlag.AlignCenter, name[:3])
+            x += 42
         p.end()
 
+# ====================================================================
+# 5) PANNEAU DE PRÉVISUALISATION
+# ====================================================================
 class PreviewPane(QFrame):
-    """Panneau de prévisualisation droite (optionnel)."""
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("preview")
         self.setFixedWidth(220)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(8, 8, 8, 8)
-        self._header = QLabel("🔍 Preview")
-        self._header.setObjectName("muted")
-        layout.addWidget(self._header)
+        layout.addWidget(QLabel("🔍 Preview"))
         self._content = QLabel("Sélectionne un élément\npour l'apercevoir")
         self._content.setObjectName("muted")
         self._content.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -234,31 +291,26 @@ class PreviewPane(QFrame):
         self._content.setText(text)
 
 # ====================================================================
-# 3) PANNEAUX MODULES
+# 6) MODULE PANELS
 # ====================================================================
 class PlaceholderPanel(QFrame):
-    """Panneau temporaire pour un module pas encore intégré."""
-    def __init__(self, title, icon, description, parent=None):
+    def __init__(self, title, icon, desc, parent=None):
         super().__init__(parent)
         layout = QVBoxLayout(self)
         layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._icon = QLabel(icon)
-        self._icon.setObjectName("title")
-        self._icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._icon.setStyleSheet("font-size: 48px;")
-        self._title = QLabel(title)
-        self._title.setObjectName("title")
-        self._title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._desc = QLabel(description)
-        self._desc.setObjectName("muted")
-        self._desc.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._desc.setWordWrap(True)
-        layout.addWidget(self._icon)
-        layout.addWidget(self._title)
-        layout.addWidget(self._desc)
+        layout.addWidget(QLabel(icon), alignment=Qt.AlignmentFlag.AlignCenter)
+        lbl = QLabel(title)
+        lbl.setStyleSheet("font-size:20px; font-weight:600;")
+        lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(lbl)
+        d = QLabel(desc)
+        d.setObjectName("muted")
+        d.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        d.setWordWrap(True)
+        layout.addWidget(d)
 
 # ====================================================================
-# 4) FENÊTRE PRINCIPALE
+# 7) FENÊTRE PRINCIPALE — NOUVEAU LAYOUT
 # ====================================================================
 class GaiaOpalWindow(QMainWindow):
     def __init__(self, app):
@@ -266,113 +318,105 @@ class GaiaOpalWindow(QMainWindow):
         self._app = app
         self.setWindowTitle("Gaia-Opal")
         self.setMinimumSize(900, 600)
-        self.resize(1100, 720)
+        self.resize(1200, 760)
 
-        # Widget central
-        central = QWidget()
-        self.setCentralWidget(central)
-        main_layout = QHBoxLayout(central)
-        main_layout.setContentsMargins(0, 0, 0, 0)
-        main_layout.setSpacing(0)
-
-        # === SIDEBAR ===
-        self.sidebar = QFrame()
-        self.sidebar.setObjectName("sidebar")
-        self.sidebar.setFixedWidth(200)
-        sidebar_layout = QVBoxLayout(self.sidebar)
-        sidebar_layout.setContentsMargins(8, 12, 8, 8)
-        sidebar_layout.setSpacing(0)
-
-        # Logo
-        self.logo = QLabel("🧊 Gaia-Opal")
-        self.logo.setObjectName("title")
-        sidebar_layout.addWidget(self.logo)
-        sidebar_layout.addSpacing(4)
-
-        # Thème selector
-        theme_row = QHBoxLayout()
-        self.theme_label = QLabel("Thème:")
-        self.theme_label.setObjectName("muted")
-        theme_row.addWidget(self.theme_label)
-        self.theme_btn = QPushButton(THEME_DEFAULT)
-        self.theme_btn.setObjectName("theme")
-        self.theme_btn.clicked.connect(self._cycle_theme)
-        theme_row.addWidget(self.theme_btn, 1)
-        sidebar_layout.addLayout(theme_row)
-        sidebar_layout.addSpacing(12)
-
-        # Navigation
-        self.nav_buttons = []
-        self.nav_items = [
-            ("🧊", "Cube",      "Dashboard central"),
-            ("💬", "Chat",      "Conversation avec Ga-ia"),
-            ("📁", "Fichiers",  "Explorateur de fichiers"),
-            ("⚙",  "Terminal",  "Shell intégré"),
-            ("📋", "Agenda",    "Planification quotidienne"),
-            ("🌐", "Réseau",    "Scan et diagnostic réseau"),
-            ("✉",  "Courriel",  "Gestion des emails"),
-            ("🧊", "3D",        "Conception STL / CadQuery"),
-            ("💭", "Rêves",     "Génération onirique"),
-            ("💚", "Santé",     "Diagnostic système"),
-            ("🐙", "GitHub",    "Pull requests et issues"),
+        # Modules list
+        self.modules = [
+            ("🧊", "Cube",       "Dashboard et visualisation"),
+            ("💬", "Chat",       "Conversation avec Ga-ia"),
+            ("📁", "Fichiers",   "Explorateur de fichiers"),
+            ("📋", "Agenda",     "Planification quotidienne"),
+            ("🌐", "Réseau",     "Scan et diagnostic réseau"),
+            ("✉",  "Courriel",   "Gestion des emails"),
+            ("🧊", "3D",         "Conception STL / CadQuery"),
+            ("⚙",  "Terminal",   "Shell intégré"),
+            ("💚", "Santé",      "Diagnostic système"),
+            ("🐙", "GitHub",     "Pull requests et issues"),
+            ("💭", "Rêves",      "Génération onirique"),
         ]
 
-        nav_widget = QWidget()
-        nav_layout = QVBoxLayout(nav_widget)
-        nav_layout.setContentsMargins(0, 0, 0, 0)
-        nav_layout.setSpacing(2)
+        # Contenu panel par défaut pour chaque module
+        self._side_content = {
+            "Cube":     ["🧊 Dashboard", "Visualisation 3D", "Statut cluster", "Thèmes"],
+            "Chat":     ["💬 Conversations", "Discussion en cours...", "Historique",
+                          "Favoris", "Archives"],
+            "Fichiers": ["📁 Projets", "Gaia-Vault/", "Récemment ouverts",
+                          "Recherche..."],
+            "Agenda":   ["📋 Aujourd'hui", "Cette semaine", "Échéances"],
+            "Réseau":   ["🌐 Scan réseau", "Interfaces", "Nœuds", "Logs connexions"],
+            "Courriel": ["✉ Boîte réception", "Envoyés", "Brouillons", "Comptes"],
+            "3D":       ["🧊 Modèles STL", "Designs récents", "Bibliothèque"],
+            "Terminal": ["⚙ Sessions", "Historique", "Scripts"],
+            "Santé":    ["💚 Diagnostic", "Processus", "Ressources", "Serveurs"],
+            "GitHub":   ["🐙 Pull requests", "Issues", "Dépôts"],
+            "Rêves":    ["💭 Générés", "Favoris", "Prompt Gallery"],
+        }
 
-        for i, (icon, name, desc) in enumerate(self.nav_items):
-            btn = SidebarButton(icon, name)
-            btn.clicked.connect(lambda checked, idx=i: self._switch_panel(idx))
-            nav_layout.addWidget(btn)
-            self.nav_buttons.append(btn)
+        # ================================================================
+        # LAYOUT : ActivityBar | SidePanel | Splitter(Main | Preview)
+        # ================================================================
+        central = QWidget()
+        self.setCentralWidget(central)
+        main_row = QHBoxLayout(central)
+        main_row.setContentsMargins(0, 0, 0, 0)
+        main_row.setSpacing(0)
 
-        nav_layout.addStretch()
-        sidebar_layout.addWidget(nav_widget, 1)
+        # Activity Bar
+        bar_items = [(icon, name) for icon, name, _ in self.modules]
+        self.activity_bar = ActivityBar(bar_items)
+        self.activity_bar.activated.connect(self._switch_module)
+        self.activity_bar.theme_btn.clicked.connect(self._cycle_theme)
 
-        # Cluster indicator
-        sidebar_layout.addSpacing(8)
-        self.cluster_indicator = ClusterIndicator()
-        sidebar_layout.addWidget(self.cluster_indicator)
+        # Side Panel (contexte du module)
+        self.side_panel = QFrame()
+        self.side_panel.setObjectName("sidepane")
+        self.side_panel.setFixedWidth(220)
+        sp_layout = QVBoxLayout(self.side_panel)
+        sp_layout.setContentsMargins(6, 10, 6, 6)
+        sp_layout.setSpacing(2)
 
-        self.sidebar.setLayout(sidebar_layout)
+        self.side_title = QLabel()
+        self.side_title.setObjectName("title")
+        sp_layout.addWidget(self.side_title)
+        sp_layout.addSpacing(6)
 
-        # === SPLITTER (Main + Preview) ===
+        self.side_list = SidebarList()
+        sp_layout.addWidget(self.side_list, 1)
+
+        # Cluster dots en bas
+        sp_layout.addSpacing(4)
+        sp_layout.addWidget(ClusterDots())
+
+        # Main area
         self.splitter = QSplitter(Qt.Orientation.Horizontal)
-
-        # === ZONE CENTRALE ===
         self.panels = QStackedWidget()
-        self.panels.setObjectName("panels")
-        self._create_panels()
-
-        # === PREVIEW PANE ===
         self.preview = PreviewPane()
-
         self.splitter.addWidget(self.panels)
         self.splitter.addWidget(self.preview)
         self.splitter.setStretchFactor(0, 3)
         self.splitter.setStretchFactor(1, 1)
-        self.splitter.setSizes([600, 220])
-
-        main_layout.addWidget(self.sidebar)
-        main_layout.addWidget(self.splitter, 1)
-
-        # Barre de statut
-        self.statusBar().showMessage("🌱 Gaia-Opal prêt")
-
-        # Toggle preview
+        self.splitter.setSizes([700, 220])
         self._preview_visible = True
 
-        # Thème initial
-        self._theme_index = 0
-        apply_theme_opal(self._app, THEME_DEFAULT)
-        self._apply_widget_theme()
+        # Assemble
+        main_row.addWidget(self.activity_bar)
+        main_row.addWidget(self.side_panel)
+        main_row.addWidget(self.splitter, 1)
 
-        # Sélectionner le premier panneau
-        if self.nav_buttons:
-            self.nav_buttons[0].setChecked(True)
-            self._switch_panel(0)
+        # Status bar
+        self.statusBar().showMessage("🌱 Gaia-Opal prêt")
+
+        # Créer les panneaux
+        self._create_panels()
+        self._current_module = 0
+
+        # Thème initial
+        apply_theme_opal(self._app, THEME_DEFAULT)
+        self._apply_side_theme()
+
+        # Sélection premier module
+        self.activity_bar.set_active(0)
+        self._switch_module(0)
 
         # Timer statut
         self._st_timer = QTimer(self)
@@ -380,97 +424,76 @@ class GaiaOpalWindow(QMainWindow):
         self._st_timer.start(8000)
 
     def _create_panels(self):
-        """Crée les panneaux de modules."""
-        panels_classes = {} # index -> widget
-
-        # Cube
         try:
             from ui_cube import CubeHome
             cube_panel = CubeHome()
         except Exception as e:
-            cube_panel = PlaceholderPanel("Cube", "🧊", f"Erreur: {e}")
+            cube_panel = PlaceholderPanel("Cube", "🧊", f"{e}")
 
-        # Chat (réel)
         try:
             from gaia_chat import GaiaChatPanel
             chat_panel = GaiaChatPanel()
         except Exception as e:
-            chat_panel = PlaceholderPanel("Chat", "💬", f"Erreur: {e}")
+            chat_panel = PlaceholderPanel("Chat", "💬", f"{e}")
 
-        # Index des panneaux (correspond aux boutons nav)
-        panels = [
-            cube_panel,                    # 0: Cube
-            chat_panel,                    # 1: Chat
-        ]
-        # Modules sans intégration => placeholder
-        for icon, name, desc in self.nav_items[2:]:
+        panels = [cube_panel, chat_panel]
+        for icon, name, desc in self.modules[2:]:
             panels.append(PlaceholderPanel(name, icon, desc))
 
         for p in panels:
             self.panels.addWidget(p)
 
-    def _switch_panel(self, index):
-        """Change le panneau actif."""
+    def _switch_module(self, index):
+        self._current_module = index
+        self.activity_bar.set_active(index)
         self.panels.setCurrentIndex(index)
-        for i, btn in enumerate(self.nav_buttons):
-            btn.setChecked(i == index)
 
-    def _toggle_preview(self):
-        """Affiche ou cache le panneau preview."""
-        self._preview_visible = not self._preview_visible
-        self.preview.setVisible(self._preview_visible)
+        icon, name, desc = self.modules[index]
+        self.side_title.setText(f"{icon}  {name}")
+        content = self._side_content.get(name, [desc])
+        self.side_list.set_items(content)
+        self.statusBar().showMessage(f"📂 {name} — {desc}")
 
     def _cycle_theme(self):
-        """Passe au thème suivant."""
         names = THEME_NAMES
-        self._theme_index = (self._theme_index + 1) % len(names)
-        theme_name = names[self._theme_index]
-        apply_theme_opal(self._app, theme_name)
-        self._apply_widget_theme()
-        self.theme_btn.setText(theme_name)
-        self.statusBar().showMessage(f"🎨 Thème: {theme_name}")
+        idx = (names.index(_current_theme_name) + 1) % len(names) if _current_theme_name in names else 0
+        set_theme(names[idx])
+        apply_theme_opal(self._app, names[idx])
+        self._apply_side_theme()
+        self.activity_bar.theme_btn.setToolTip(f"🎨 {names[idx]}")
+        self.statusBar().showMessage(f"🎨 Thème: {names[idx]}")
+        # Rafraîchir la side list
+        self._switch_module(self._current_module)
 
-    def _apply_widget_theme(self):
-        """Réapplique le style aux widgets enfants."""
-        t = THEMES.get(current_theme(), THEMES[THEME_DEFAULT])
-        self.sidebar.setStyleSheet(f"""
-            QFrame#sidebar {{ background:{t['panel']}; border-right:1px solid {t['line']}; }}
-            QWidget {{ background:transparent; color:{t['ink']}; }}
+    def _apply_side_theme(self):
+        t = get_t()
+        self.side_panel.setStyleSheet(f"""
+            QFrame#sidepane {{ background:{t['panel']}; border-right:1px solid {t['line']}; }}
         """)
-        self.preview.setStyleSheet(f"""
-            QFrame#preview {{ background:{t['panel']}; border-left:1px solid {t['line']}; }}
-        """)
-        self.cluster_indicator.update()
 
     def _update_status(self):
-        """Met à jour la barre de statut."""
-        t = THEMES.get(current_theme(), THEMES[THEME_DEFAULT])
-        # Vérifie si le serveur tourne
-        import socket
+        t = get_t()
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         server_ok = s.connect_ex(('127.0.0.1', 8001)) == 0
         s.close()
-        status = "🟢" if server_ok else "🔴"
+        dot = "🟢" if server_ok else "🔴"
         self.statusBar().showMessage(
-            f"{status} Serveur {':8001' if server_ok else 'hors-ligne'}  |  "
-            f"🔗 10.0.0.1 PC  |  10.0.0.10 VM  |  10.0.0.2 Mini-PC  |  "
-            f"🎨 {current_theme()}"
+            f"{dot} Serveur {'Hors-ligne' if not server_ok else ':8001'}  |  "
+            f"🔗 10.0.0.1 PC · 10.0.0.10 VM · 10.0.0.2 Mini-PC  |  "
+            f"🎨 {_current_theme_name}"
         )
 
     def closeEvent(self, ev):
-        """Arrêt propre."""
-        try:
-            self.cluster_indicator._timer.stop()
-        except Exception:
-            pass
-        try:
-            self._st_timer.stop()
-        except Exception:
-            pass
+        try: self._st_timer.stop()
+        except: pass
+        # Stop cluster timer in ClusterDots
+        for child in self.findChildren(ClusterDots):
+            try: child._timer.stop()
+            except: pass
         ev.accept()
 
 # ====================================================================
-# 5) ENTRY POINT
+# 8) ENTRY POINT
 # ====================================================================
 def main():
     app = QApplication(sys.argv)

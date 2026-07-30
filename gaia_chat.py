@@ -104,13 +104,17 @@ class MessageBubble(QFrame):
 # Agent Ga-ia (logique conversationnelle + ToolRegistry)
 # ====================================================================
 class GaiaAgent:
-    """Agent conversationnel Ga-ia — connecté au ToolRegistry.
-    Fonctionne sans LLM backend : parsing par mots-clés pour démo.
-    (remplaçable par Ollama plus tard)
+    """Agent conversationnel Ga-ia — LLM naturel (Ollama local) + ToolRegistry.
+    
+    - Réponses naturelles via nemotron-nano:9b (local, offline, gratuit)
+    - Fallback heuristique si Ollama indisponible
+    - Commandes explicites : `tools`, `tool <nom>`, `!<outil>`, `aide`
     """
     def __init__(self):
         self._registry = None
         self._load_tools()
+        self._model = "nemotron-nano:9b"
+        self._history = []   # [{role, content}]
 
     def _load_tools(self):
         try:
@@ -125,54 +129,100 @@ class GaiaAgent:
             self._load_tools()
         return self._registry
 
+    def set_model(self, model: str):
+        self._model = model
+
+    def _tool_context(self) -> str:
+        """Construit le contexte des outils pour le LLM."""
+        if self.registry is None:
+            return ""
+        cats = self.registry.list_by_category()
+        lines = [f"{len(cats)} catégories, {self._count_tools()} outils au total."]
+        for cat, tools_list in sorted(cats.items()):
+            names = ", ".join(t.get("name", "?") for t in tools_list[:8])
+            lines.append(f"- [{cat}] : {names}")
+        return "\n".join(lines)
+
     def process(self, user_input: str) -> str:
-        """Traite l'entrée utilisateur et retourne une réponse."""
+        """Traite l'entrée utilisateur et retourne une réponse naturelle."""
         if not user_input.strip():
             return "Dis-moi ce que tu veux faire !"
 
-        text = user_input.strip().lower()
+        text = user_input.strip()
 
-        # === Commandes explicites ===
-        if text in ("help", "aide", "?"):
+        # === Commandes explicites (non-LLM) ===
+        low = text.lower()
+        if low in ("help", "aide", "?"):
             return self._cmd_help()
-
-        if text == "tools" or text.startswith("tool ") or text == "outils":
+        if low == "tools" or low.startswith("tool ") or low == "outils":
             return self._cmd_list_tools(text)
-
-        if text.startswith("!") or "exécute " in text or "lance " in text:
-            return self._cmd_call_tool(user_input)
-
-        if text in ("status", "état", "cluster"):
+        if low.startswith("!") or "exécute " in low or "lance " in low:
+            return self._cmd_call_tool(text)
+        if low in ("status", "état", "cluster"):
             return self._cmd_status()
-
-        if text in ("thèmes", "themes", "theme"):
+        if low in ("thèmes", "themes", "theme"):
             return self._cmd_themes()
 
-        # === Tentative de compréhension naturelle ===
-        for keyword, intent in [
-            ("cluster", "status"),
-            ("santé", "health"),
-            ("réseau", "network"),
-            ("scan", "network"),
-            ("outil", "tools"),
-            ("contenu", "tools"),
-            ("disponible", "tools"),
-            ("aide", "help"),
-            ("création 3d", "3d"),
-            ("imprimante", "3d"),
-            ("email", "email"),
-            ("courriel", "email"),
-            ("agenda", "agenda"),
-            ("rappel", "agenda"),
-            ("rendez-vous", "agenda"),
-        ]:
-            if keyword in text:
-                intent_fn = getattr(self, f"_intent_{intent}", None)
-                if intent_fn:
-                    return intent_fn()
+        # === LLM naturel ===
+        reply = self._llm_reply(text)
+        if reply:
+            self._push_history(text, reply)
+            return reply
 
-        # Réponse générique
-        return self._cmd_help()
+        # === Fallback heuristique ===
+        return self._heuristic(text)
+
+    def _llm_reply(self, text: str) -> str:
+        """Appelle Ollama (nemotron) pour une réponse naturelle."""
+        try:
+            from core.gaia_common import ollama_chat, cfg
+        except Exception:
+            return ""
+        sys_p = (
+            "Tu es Ga-ia, l'assistant personnel du système Gaia-OS. "
+            "Tu es serviable, concis et en français. "
+            "Le cluster Gaia comporte 3 nœuds : VM (10.0.0.10), PC Puissance (10.0.0.1, Ollama), "
+            "Mini-PC (10.0.0.2). Tu as accès à un ToolRegistry d'outils. "
+            "Contexte des outils disponibles :\n" + self._tool_context() + "\n\n"
+            "Réponds de façon naturelle et utile. Si tu peux exécuter une action via un outil, "
+            "indique la commande `!<outil>` à utiliser."
+        )
+        messages = [{"role": "system", "content": sys_p}]
+        # Historique (5 derniers tours)
+        for h in self._history[-5:]:
+            messages.append(h)
+        messages.append({"role": "user", "content": text})
+        try:
+            out = ollama_chat(messages, model=self._model, timeout=60)
+            return out.strip() if out else ""
+        except Exception:
+            return ""
+
+    def _push_history(self, user_text, agent_text):
+        self._history.append({"role": "user", "content": user_text})
+        self._history.append({"role": "assistant", "content": agent_text})
+        if len(self._history) > 20:
+            self._history = self._history[-20:]
+
+    def _heuristic(self, text: str) -> str:
+        """Fallback sans LLM (Ollama down)."""
+        low = text.lower()
+        for keyword, intent in [
+            ("cluster", "status"), ("santé", "health"), ("réseau", "network"),
+            ("scan", "network"), ("outil", "tools"), ("contenu", "tools"),
+            ("disponible", "tools"), ("aide", "help"), ("création 3d", "3d"),
+            ("imprimante", "3d"), ("email", "email"), ("courriel", "email"),
+            ("agenda", "agenda"), ("rappel", "agenda"), ("rendez-vous", "agenda"),
+        ]:
+            if keyword in low:
+                fn = getattr(self, f"_intent_{intent}", None)
+                if fn:
+                    return fn()
+        return (
+            "🧊 Je n'arrive pas à contacter le LLM local (Ollama). "
+            "Vérifie qu'Ollama tourne sur 127.0.0.1:11434.\n\n"
+            "En attendant, voici mes commandes : `tools`, `cluster`, `aide`…"
+        )
 
     def _cmd_help(self) -> str:
         lines = [
@@ -195,7 +245,6 @@ class GaiaAgent:
         if self.registry is None:
             return "⚠ ToolRegistry non disponible"
 
-        # Filtrer par mot-clé
         parts = text.split()
         if len(parts) > 1:
             query = parts[-1]
@@ -214,7 +263,6 @@ class GaiaAgent:
                 lines.append(f"• `{name}` [{cat}] — {desc}")
             return "\n".join(lines)
 
-        # Liste par catégories
         cats = self.registry.list_by_category()
         lines = [f"**📦 ToolRegistry — {self._count_tools()} outils, {len(cats)} catégories :**\n"]
         for cat, tools_list in sorted(cats.items()):
@@ -229,7 +277,6 @@ class GaiaAgent:
         if self.registry is None:
             return "⚠ ToolRegistry non disponible"
 
-        # Format: !tool_name arg1=val1 arg2=val2
         clean = text.lstrip("!").strip()
         parts = clean.split()
         if not parts:
@@ -241,7 +288,11 @@ class GaiaAgent:
                 k, v = p.split("=", 1)
                 kwargs[k.strip()] = v.strip()
 
-        result = self.registry.call(tool_name, **kwargs)
+        try:
+            result = self.registry.call(tool_name, **kwargs)
+        except Exception as e:
+            return f"⚠ Erreur appel outil : {e}"
+
         if result.get("ok"):
             data = {k: v for k, v in result.items() if k != "ok"}
             if data:
@@ -249,7 +300,6 @@ class GaiaAgent:
             return f"**✅ {tool_name} exécuté avec succès**"
         else:
             error = result.get("error", "erreur inconnue")
-            # Chercher des outils similaires
             similar = self.registry.find(tool_name)
             tip = ""
             if similar:
