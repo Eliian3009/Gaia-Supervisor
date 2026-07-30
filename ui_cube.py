@@ -9,7 +9,7 @@ NORME: import gaia_common, api_get/api_post depuis le meme module que gaia_app.
 import math, random
 from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QLabel, QLineEdit, QPushButton,
                              QHBoxLayout, QMessageBox)
-from PyQt6.QtCore import Qt, QTimer, QPointF, QSizeF
+from PyQt6.QtCore import Qt, QTimer, QPointF, QSizeF, QRectF
 from PyQt6.QtGui import (QPainter, QColor, QPen, QBrush, QRadialGradient,
                          QLinearGradient, QFont, QPainterPath, QTransform)
 

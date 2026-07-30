@@ -64,3 +64,6 @@ ui_window.json
 # Dossier voix Gaia (sur D:\Gaia\voix) - artefact de chemin Windows, hors repo
 voix/
 *Gaia*voix/
+
+# Runtime sim state (WiFi/BT)
+state/*_sim.json

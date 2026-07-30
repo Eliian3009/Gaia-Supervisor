@@ -152,6 +152,7 @@ def _select_backend():
 
 
 def bluetooth_backend():
+    """Retourne le backend Bluetooth actif ('sim' ou 'windows')."""
     return _select_backend()
 
 
@@ -295,6 +296,7 @@ def _sim_scan(warning=None):
 
 
 def bt_scan():
+    """Scan Bluetooth : liste les appareils visibles (SIM ou Windows)."""
     backend = _select_backend()
     if backend == "windows":
         try:
@@ -311,6 +313,7 @@ def bluetooth_devices():
 
 
 def bt_status():
+    """Etat Bluetooth : powered, connected, paired_count, backend."""
     backend = _select_backend()
     warning = None
     if backend == "windows":
@@ -385,6 +388,7 @@ def _maybe_windows_warning():
 
 
 def bt_pair(addr=None, force=False, address=None, device=None, name=None):
+    """Appaire un appareil Bluetooth. force=True contourne avec avertissement."""
     clean = _coerce_addr(addr, address=address, device=device, name=name)
     if not clean:
         return gc.err("Adresse Bluetooth invalide", code="invalid_bt_addr")
@@ -413,6 +417,7 @@ def bt_pair(addr=None, force=False, address=None, device=None, name=None):
 
 
 def bt_sync(addr=None, force=False, address=None, device=None, name=None):
+    """Synchronise un appareil Bluetooth appaire. force=True avec avertissement."""
     clean = _coerce_addr(addr, address=address, device=device, name=name)
     if not clean:
         return gc.err("Adresse Bluetooth invalide", code="invalid_bt_addr")
@@ -447,6 +452,7 @@ def bt_sync(addr=None, force=False, address=None, device=None, name=None):
 
 
 def bt_connect(addr=None, force=False, address=None, device=None, name=None):
+    """Connecte un appareil Bluetooth. force=True contourne avec avertissement."""
     clean = _coerce_addr(addr, address=address, device=device, name=name)
     if not clean:
         return gc.err("Adresse Bluetooth invalide", code="invalid_bt_addr")
@@ -476,6 +482,7 @@ def bt_connect(addr=None, force=False, address=None, device=None, name=None):
 
 
 def bt_disconnect(addr=None, force=False, address=None, device=None, name=None):
+    """Deconnecte un (ou tous les) appareil(s) Bluetooth. force=True avec avertissement."""
     warning = _maybe_windows_warning()
     state = _load_state()
     targets = []

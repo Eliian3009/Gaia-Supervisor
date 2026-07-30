@@ -40,11 +40,16 @@ def _resolve_root():
     return here
 
 _ROOT = _resolve_root()
-_DIRS = [_ROOT, os.path.join(_ROOT, "core"), os.path.join(_ROOT, "modules"),
-         os.path.join(_ROOT, "kernel")]
+# IMPORTANT: ne PAS ajouter kernel/ au path — sinon `import kernel` charge
+# kernel/kernel.py comme module top-level et casse les imports relatifs du package.
+_DIRS = [_ROOT, os.path.join(_ROOT, "core"), os.path.join(_ROOT, "modules")]
 
 
 def _add_paths():
+    # retire un éventuel kernel/ déjà injecté (sessions anciennes / PYTHONPATH)
+    kdir = os.path.join(_ROOT, "kernel")
+    while kdir in sys.path:
+        sys.path.remove(kdir)
     for d in _DIRS:
         if os.path.isdir(d) and d not in sys.path:
             sys.path.insert(0, d)

@@ -23,11 +23,24 @@ ROOT = HERE.parent
 
 
 def _ensure_kernel_package() -> None:
-    """Ensure the repository, core, modules and kernel directories are importable."""
-    for path in (ROOT, ROOT / "core", ROOT / "modules", ROOT / "kernel"):
+    """Garantit que `kernel` se résout comme package (pas kernel/kernel.py).
+
+    bootstrap peut placer `kernel/` en tête de sys.path ; on remet la racine
+    repo en premier et on retire le dossier kernel/ du path pour éviter
+    l'ombre du module kernel/kernel.py.
+    """
+    kernel_dir = str(ROOT / "kernel")
+    while kernel_dir in sys.path:
+        sys.path.remove(kernel_dir)
+    for path in (ROOT, ROOT / "core", ROOT / "modules"):
         sp = str(path)
         if path.is_dir() and sp not in sys.path:
             sys.path.insert(0, sp)
+        elif path.is_dir() and sys.path[0] != str(ROOT):
+            # racine toujours en tête
+            if sp == str(ROOT):
+                sys.path.remove(sp)
+                sys.path.insert(0, sp)
 
 
 _ensure_kernel_package()
