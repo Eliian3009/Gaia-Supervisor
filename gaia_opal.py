@@ -9,7 +9,7 @@ from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
     QPushButton, QLabel, QStackedWidget, QFrame, QListWidget,
     QListWidgetItem, QSplitter, QSizePolicy, QTextEdit, QLineEdit,
-    QScrollArea, QStatusBar
+    QScrollArea, QStatusBar, QGridLayout, QProgressBar
 )
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QSize
 from PyQt6.QtGui import QIcon, QFont, QPalette, QColor, QPainter, QAction
@@ -309,6 +309,219 @@ class PlaceholderPanel(QFrame):
         d.setWordWrap(True)
         layout.addWidget(d)
 
+
+# ====================================================================
+# 6b) DASHBOARD PANEL — 4 CRT screens + 2 mics + resources realtime
+# ====================================================================
+class DashboardPanel(QFrame):
+    """Panneau bas-droit : 4 écrans CRT (caméras), 2 micros VU-mètres, ressources système."""
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setObjectName("dashboard")
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(8, 8, 8, 8)
+        layout.setSpacing(8)
+
+        t = get_t()
+        # --- Titre ---
+        title = QLabel("📊  Dashboard — Supervision Live")
+        title.setStyleSheet(f"font-size:14px; font-weight:600; color:{t['accent']};")
+        layout.addWidget(title)
+
+        # --- GRID 2x2 : 4 CRT screens ---
+        grid = QGridLayout()
+        grid.setSpacing(6)
+        self.crt_screens = []
+        for i in range(4):
+            crt = CRTWidget(index=i)
+            self.crt_screens.append(crt)
+            row, col = divmod(i, 2)
+            grid.addWidget(crt, row, col)
+        layout.addLayout(grid, 3)
+
+        # --- 2 Mic VU-meters ---
+        mic_row = QHBoxLayout()
+        mic_row.setSpacing(12)
+        self.mic_bars = []
+        for m in range(2):
+            vbox = QVBoxLayout()
+            lbl = QLabel(f"🎤 Mic {m+1}")
+            lbl.setObjectName("muted")
+            lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            vbox.addWidget(lbl)
+            bar = QProgressBar()
+            bar.setRange(0, 100)
+            bar.setValue(0)
+            bar.setTextVisible(False)
+            bar.setFixedHeight(80)
+            bar.setOrientation(Qt.Orientation.Vertical)
+            bar.setStyleSheet(f"""
+                QProgressBar {{
+                    border: 1px solid {t['line']};
+                    border-radius: 4px;
+                    background: {t['panel2']};
+                }}
+                QProgressBar::chunk {{
+                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                        stop:0 {t['green']}, stop:1 {t['accent']});
+                    border-radius: 3px;
+                }}
+            """)
+            self.mic_bars.append(bar)
+            vbox.addWidget(bar, 1, alignment=Qt.AlignmentFlag.AlignCenter)
+            mic_row.addLayout(vbox)
+        layout.addLayout(mic_row, 1)
+
+        # --- Ressources système ---
+        res_row = QHBoxLayout()
+        res_row.setSpacing(8)
+        self.cpu_bar = ResourceBar("CPU", t)
+        self.ram_bar = ResourceBar("RAM", t)
+        self.gpu_bar = ResourceBar("GPU", t)
+        self.net_bar = ResourceBar("NET", t)
+        res_row.addWidget(self.cpu_bar)
+        res_row.addWidget(self.ram_bar)
+        res_row.addWidget(self.gpu_bar)
+        res_row.addWidget(self.net_bar)
+        layout.addLayout(res_row)
+
+        # Timer rafraîchissement
+        self._timer = QTimer(self)
+        self._timer.timeout.connect(self._tick)
+        self._timer.start(1000)
+        self._tick()
+
+    def _tick(self):
+        import psutil, random
+        # CPU
+        cpu = psutil.cpu_percent(interval=None)
+        self.cpu_bar.set_value(cpu)
+        # RAM
+        ram = psutil.virtual_memory().percent
+        self.ram_bar.set_value(ram)
+        # GPU (fallback si pas de nvidia-smi)
+        try:
+            import subprocess
+            out = subprocess.run(
+                ["nvidia-smi", "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits"],
+                capture_output=True, text=True, timeout=0.5
+            )
+            gpu = int(out.stdout.strip()) if out.returncode == 0 else 0
+        except Exception:
+            gpu = random.randint(0, 5)  # fallback visuel
+        self.gpu_bar.set_value(gpu)
+        # NET (octets/s sur interface active)
+        net = psutil.net_io_counters()
+        if not hasattr(self, '_last_net'):
+            self._last_net = (net.bytes_sent, net.bytes_recv)
+            self.net_bar.set_value(0)
+        else:
+            sent = net.bytes_sent - self._last_net[0]
+            recv = net.bytes_recv - self._last_net[1]
+            self._last_net = (net.bytes_sent, net.bytes_recv)
+            total_kb = (sent + recv) / 1024
+            self.net_bar.set_value(min(100, total_kb / 10))  # 10KB/s = 1%
+        # Mic VU (simulé — à brancher sur sounddevice plus tard)
+        for bar in self.mic_bars:
+            bar.setValue(random.randint(5, 45))
+        # CRT screens — cycle demo
+        for i, crt in enumerate(self.crt_screens):
+            crt.set_signal(i % 2 == 0)
+
+
+class CRTWidget(QFrame):
+    """Écran style CRT (scanlines, vignette, texte)."""
+    def __init__(self, index, parent=None):
+        super().__init__(parent)
+        self.index = index
+        self.setMinimumSize(180, 120)
+        self.setFrameShape(QFrame.Shape.Box)
+        self._signal = False
+        self._label = QLabel(f"CAM {index+1}\n[No Signal]", self)
+        self._label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._label.setStyleSheet("color:#5fd38a; font-family:'Consolas',monospace; font-size:11px;")
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0,0,0,0)
+        lay.addWidget(self._label, 1)
+
+    def set_signal(self, active: bool):
+        self._signal = active
+        if active:
+            self._label.setText(f"CAM {self.index+1}\n● LIVE")
+            self._label.setStyleSheet("color:#5fd38a; font-family:'Consolas',monospace; font-size:11px;")
+        else:
+            self._label.setText(f"CAM {self.index+1}\n[No Signal]")
+            self._label.setStyleSheet("color:#78716c; font-family:'Consolas',monospace; font-size:11px;")
+
+    def paintEvent(self, ev):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        t = get_t()
+        # Fond noir CRT
+        p.fillRect(self.rect(), QColor("#050505"))
+        # Vignette
+        grad = QColor(t['bg'])
+        # Scanlines
+        p.setPen(QColor(0, 20, 0, 60))
+        for y in range(0, self.height(), 4):
+            p.drawLine(0, y, self.width(), y)
+        # Cadre phosphorescent
+        if self._signal:
+            p.setPen(QColor(t['green']))
+        else:
+            p.setPen(QColor(t['dim']))
+        p.drawRect(0, 0, self.width()-1, self.height()-1)
+        p.end()
+        super().paintEvent(ev)
+
+
+class ResourceBar(QFrame):
+    """Barre ressource compacte (label + progress circulaire/linéaire)."""
+    def __init__(self, name, theme):
+        super().__init__()
+        self.name = name
+        self.theme = theme
+        self.setFixedWidth(140)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(4, 4, 4, 4)
+        lay.setSpacing(2)
+        self.lbl = QLabel(name)
+        self.lbl.setObjectName("muted")
+        self.lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        lay.addWidget(self.lbl)
+        self.bar = QProgressBar()
+        self.bar.setRange(0, 100)
+        self.bar.setValue(0)
+        self.bar.setTextVisible(True)
+        self.bar.setFormat("%p%")
+        self.bar.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.bar.setStyleSheet(f"""
+            QProgressBar {{
+                border: 1px solid {theme['line']};
+                border-radius: 6px;
+                background: {theme['panel2']};
+                color: {theme['ink']};
+                font-size: 11px;
+                font-weight: 600;
+            }}
+            QProgressBar::chunk {{
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                    stop:0 {theme['green']}, stop:1 {theme['accent']});
+                border-radius: 5px;
+            }}
+        """)
+        lay.addWidget(self.bar, 1)
+
+    def set_value(self, val: float):
+        self.bar.setValue(int(val))
+        # Couleur label selon seuil
+        if val > 80:
+            self.lbl.setStyleSheet(f"color:{self.theme['red']}; font-size:10px;")
+        elif val > 50:
+            self.lbl.setStyleSheet(f"color:{self.theme['gold']}; font-size:10px;")
+        else:
+            self.lbl.setStyleSheet(f"color:{self.theme['muted']}; font-size:10px;")
+
 # ====================================================================
 # 7) FENÊTRE PRINCIPALE — NOUVEAU LAYOUT
 # ====================================================================
@@ -324,6 +537,7 @@ class GaiaOpalWindow(QMainWindow):
         self.modules = [
             ("🧊", "Cube",       "Dashboard et visualisation"),
             ("💬", "Chat",       "Conversation avec Ga-ia"),
+            ("📊", "Dashboard",  "Supervision Live — 4 CRT + 2 Mic + Ressources"),
             ("📁", "Fichiers",   "Explorateur de fichiers"),
             ("📋", "Agenda",     "Planification quotidienne"),
             ("🌐", "Réseau",     "Scan et diagnostic réseau"),
@@ -340,6 +554,7 @@ class GaiaOpalWindow(QMainWindow):
             "Cube":     ["🧊 Dashboard", "Visualisation 3D", "Statut cluster", "Thèmes"],
             "Chat":     ["💬 Conversations", "Discussion en cours...", "Historique",
                           "Favoris", "Archives"],
+            "Dashboard":["📊 4×CRT Live", "🎤 Mic 1·2 VU", "💻 CPU/RAM/GPU/NET", "⚡ Alertes"],
             "Fichiers": ["📁 Projets", "Gaia-Vault/", "Récemment ouverts",
                           "Recherche..."],
             "Agenda":   ["📋 Aujourd'hui", "Cette semaine", "Échéances"],
@@ -424,24 +639,29 @@ class GaiaOpalWindow(QMainWindow):
         self._st_timer.start(8000)
 
     def _create_panels(self):
-        try:
-            from ui_cube import CubeHome
-            cube_panel = CubeHome()
-        except Exception as e:
-            cube_panel = PlaceholderPanel("Cube", "🧊", f"{e}")
+            try:
+                from ui_cube import CubeHome
+                cube_panel = CubeHome()
+            except Exception as e:
+                cube_panel = PlaceholderPanel("Cube", "🧊", f"{e}")
 
-        try:
-            from gaia_chat import GaiaChatPanel
-            chat_panel = GaiaChatPanel()
-        except Exception as e:
-            chat_panel = PlaceholderPanel("Chat", "💬", f"{e}")
+            try:
+                from gaia_chat import GaiaChatPanel
+                chat_panel = GaiaChatPanel()
+            except Exception as e:
+                chat_panel = PlaceholderPanel("Chat", "💬", f"{e}")
 
-        panels = [cube_panel, chat_panel]
-        for icon, name, desc in self.modules[2:]:
-            panels.append(PlaceholderPanel(name, icon, desc))
+            try:
+                dashboard_panel = DashboardPanel()
+            except Exception as e:
+                dashboard_panel = PlaceholderPanel("Dashboard", "📊", f"{e}")
 
-        for p in panels:
-            self.panels.addWidget(p)
+            panels = [cube_panel, chat_panel, dashboard_panel]
+            for icon, name, desc in self.modules[3:]:
+                panels.append(PlaceholderPanel(name, icon, desc))
+
+            for p in panels:
+                self.panels.addWidget(p)
 
     def _switch_module(self, index):
         self._current_module = index
