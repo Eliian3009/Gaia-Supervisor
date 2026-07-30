@@ -137,6 +137,7 @@ def wifi_networks():
 # Peripheriques Bluetooth presents
 # ---------------------------------------------------------------------------
 def bluetooth_devices():
+    """Liste les peripheriques Bluetooth presents (Get-PnpDevice)."""
     out = _run('powershell -NoProfile -Command "Get-PnpDevice -Class Bluetooth -PresentOnly | Select-Object -ExpandProperty FriendlyName"')
     devs = [d.strip() for d in out.splitlines() if d.strip()]
     seen, uniq = set(), []
@@ -144,6 +145,35 @@ def bluetooth_devices():
         if d not in seen:
             seen.add(d); uniq.append(d)
     return uniq
+
+
+_BT_NAME_RE = re.compile(r"^[\wÀ-ÿ\-_. ]{1,64}$")
+
+
+def bt_connect(device):
+    """Appaire/connecte un peripherique Bluetooth par nom (regex-safe)."""
+    if not _BT_NAME_RE.match(device or ""):
+        return {"ok": False, "error": "nom BT invalide"}
+    safe = device.strip().replace('"', "")
+    out = _run(
+        f'powershell -NoProfile -Command "Get-PnpDevice -Class Bluetooth | '
+        f'Where-Object {{$_.FriendlyName -like \'*{safe}*\'}} | '
+        f'Enable-PnpDevice -Confirm:$false"', timeout=15)
+    if out.startswith("ERR:"):
+        return {"ok": False, "error": "echec BT", "detail": out[4:].strip()[:200]}
+    return {"ok": True, "device": safe, "detail": (out.strip() or "demande envoyee")[:200]}
+
+
+def bt_disconnect(device):
+    """Desappaire/desactive un peripherique Bluetooth par nom (regex-safe)."""
+    if not _BT_NAME_RE.match(device or ""):
+        return {"ok": False, "error": "nom BT invalide"}
+    safe = device.strip().replace('"', "")
+    out = _run(
+        f'powershell -NoProfile -Command "Get-PnpDevice -Class Bluetooth | '
+        f'Where-Object {{$_.FriendlyName -like \'*{safe}*\'}} | '
+        f'Disable-PnpDevice -Confirm:$false"', timeout=15)
+    return {"ok": True, "device": safe, "detail": (out.strip() or "desactive")[:200]}
 
 # ---------------------------------------------------------------------------
 # Appareils CONNECTES au reseau local (detection d'intrusion)
