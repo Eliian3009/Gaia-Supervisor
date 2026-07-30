@@ -2,3 +2,4 @@
 *events.db
 *events.sqlite
 *.jsonl
+*.json

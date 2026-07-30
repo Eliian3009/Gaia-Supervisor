@@ -1,5 +1,7 @@
+"""apps/ — Applications Gaia-OS (user space UI sous Gaia-Opal).
+
+Ga-ia-OS est le hub central : chaque app combine des outils du ToolRegistry.
 """
-apps/ — Applications Gaia-OS (user space UI).
-- native/ : PyQt6 HUD (app native)
-- web/    : FastAPI dashboard (serveur web)
-"""
+from .registry import list_apps, get_app, build_panel, nav_items
+
+__all__ = ["list_apps", "get_app", "build_panel", "nav_items"]

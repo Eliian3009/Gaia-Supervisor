@@ -301,21 +301,11 @@ class GaiaOpalWindow(QMainWindow):
         sidebar_layout.addLayout(theme_row)
         sidebar_layout.addSpacing(12)
 
-        # Navigation
+        # Navigation — apps Gaia-OS (registre central)
+        from apps.registry import list_apps, nav_items
+        self._app_specs = list_apps()
         self.nav_buttons = []
-        self.nav_items = [
-            ("🧊", "Cube",      "Dashboard central"),
-            ("💬", "Chat",      "Conversation avec Ga-ia"),
-            ("📁", "Fichiers",  "Explorateur de fichiers"),
-            ("⚙",  "Terminal",  "Shell intégré"),
-            ("📋", "Agenda",    "Planification quotidienne"),
-            ("🌐", "Réseau",    "Scan et diagnostic réseau"),
-            ("✉",  "Courriel",  "Gestion des emails"),
-            ("🧊", "3D",        "Conception STL / CadQuery"),
-            ("💭", "Rêves",     "Génération onirique"),
-            ("💚", "Santé",     "Diagnostic système"),
-            ("🐙", "GitHub",    "Pull requests et issues"),
-        ]
+        self.nav_items = nav_items()
 
         nav_widget = QWidget()
         nav_layout = QVBoxLayout(nav_widget)
@@ -380,34 +370,17 @@ class GaiaOpalWindow(QMainWindow):
         self._st_timer.start(8000)
 
     def _create_panels(self):
-        """Crée les panneaux de modules."""
-        panels_classes = {} # index -> widget
-
-        # Cube
-        try:
-            from ui_cube import CubeHome
-            cube_panel = CubeHome()
-        except Exception as e:
-            cube_panel = PlaceholderPanel("Cube", "🧊", f"Erreur: {e}")
-
-        # Chat (réel)
-        try:
-            from gaia_chat import GaiaChatPanel
-            chat_panel = GaiaChatPanel()
-        except Exception as e:
-            chat_panel = PlaceholderPanel("Chat", "💬", f"Erreur: {e}")
-
-        # Index des panneaux (correspond aux boutons nav)
-        panels = [
-            cube_panel,                    # 0: Cube
-            chat_panel,                    # 1: Chat
-        ]
-        # Modules sans intégration => placeholder
-        for icon, name, desc in self.nav_items[2:]:
-            panels.append(PlaceholderPanel(name, icon, desc))
-
-        for p in panels:
-            self.panels.addWidget(p)
+        """Charge les apps du registre Gaia-OS (plus de placeholders)."""
+        from apps.registry import build_panel
+        for spec in getattr(self, "_app_specs", []):
+            try:
+                panel = build_panel(spec.id)
+            except Exception as e:
+                panel = PlaceholderPanel(
+                    spec.title, spec.icon,
+                    f"App « {spec.id} » indisponible:\n{e}\n\n{spec.description}",
+                )
+            self.panels.addWidget(panel)
 
     def _switch_panel(self, index):
         """Change le panneau actif."""

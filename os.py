@@ -123,11 +123,13 @@ def _start_web():
 
 
 def _start_native():
+    """Lance Gaia-Opal (hub UI Gaia-OS), pas l'ancien gaia_app."""
     proc = subprocess.Popen(
-        [sys.executable, "gaia_app.py"],
+        [sys.executable, "gaia_opal.py"],
         cwd=HERE,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
+        env={**os.environ, "QT_QPA_PLATFORM": os.environ.get("QT_QPA_PLATFORM", "xcb")},
     )
     PROCESSES.append(("native", proc))
 
