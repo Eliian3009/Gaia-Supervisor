@@ -123,8 +123,10 @@ def _start_web():
 
 
 def _start_native():
+    native = os.environ.get("GAIA_NATIVE", "gaia_opal.py").strip() or "gaia_opal.py"
+    native = Path(native).name  # env de fallback, sans chemin arbitraire.
     proc = subprocess.Popen(
-        [sys.executable, "gaia_app.py"],
+        [sys.executable, native],
         cwd=HERE,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
