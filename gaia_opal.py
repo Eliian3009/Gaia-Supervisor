@@ -381,17 +381,33 @@ class GaiaOpalWindow(QMainWindow):
 
     def _create_panels(self):
         """Crée les panneaux de modules."""
+        panels_classes = {} # index -> widget
+
         # Cube
         try:
             from ui_cube import CubeHome
             cube_panel = CubeHome()
         except Exception as e:
             cube_panel = PlaceholderPanel("Cube", "🧊", f"Erreur: {e}")
-        self.panels.addWidget(cube_panel)
 
+        # Chat (réel)
+        try:
+            from gaia_chat import GaiaChatPanel
+            chat_panel = GaiaChatPanel()
+        except Exception as e:
+            chat_panel = PlaceholderPanel("Chat", "💬", f"Erreur: {e}")
+
+        # Index des panneaux (correspond aux boutons nav)
+        panels = [
+            cube_panel,                    # 0: Cube
+            chat_panel,                    # 1: Chat
+        ]
         # Modules sans intégration => placeholder
-        for icon, name, desc in self.nav_items[1:]:
-            self.panels.addWidget(PlaceholderPanel(name, icon, desc))
+        for icon, name, desc in self.nav_items[2:]:
+            panels.append(PlaceholderPanel(name, icon, desc))
+
+        for p in panels:
+            self.panels.addWidget(p)
 
     def _switch_panel(self, index):
         """Change le panneau actif."""
