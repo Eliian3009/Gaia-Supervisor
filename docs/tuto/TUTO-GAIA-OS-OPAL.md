@@ -22,7 +22,7 @@ Backend réseau : auto `windows` (Mini-PC) ou `sim` (VM/cloud). Forcer : `GAIA_N
 
 ## 1. Hub Gaia-Opal (Cube)
 
-<img alt="Hub Gaia-Opal Cube" src="/opt/cursor/artifacts/screenshots/01-opal-hub.png" />
+<img alt="Hub Gaia-Opal Cube" src="01-opal-hub.png" />
 
 - Sidebar = toutes les apps (Cube, Chat, Fichiers, Terminal, Agenda, **Réseau**, Courriel, 3D, Rêves, Santé, GitHub, Vision, Voix, Maison).
 - Thèmes commutables : Claude Sepia · Gaia Crystal · Ga-ia Violet.
@@ -34,7 +34,7 @@ Backend réseau : auto `windows` (Mini-PC) ou `sim` (VM/cloud). Forcer : `GAIA_N
 
 ## 2. App Réseau — Wi‑Fi
 
-<img alt="Réseau Wi-Fi" src="/opt/cursor/artifacts/screenshots/02-network-wifi.png" />
+<img alt="Réseau Wi-Fi" src="02-network-wifi.png" />
 
 | Action | Comportement validé |
 |--------|---------------------|
@@ -49,7 +49,7 @@ Trust=0 : pas d’action silencieuse. Sans force, WPA sans mdp → `needs_confir
 
 ## 3. App Réseau — Bluetooth
 
-<img alt="Réseau Bluetooth" src="/opt/cursor/artifacts/screenshots/02b-network-bluetooth.png" />
+<img alt="Réseau Bluetooth" src="02b-network-bluetooth.png" />
 
 | Action | Comportement validé |
 |--------|---------------------|
@@ -63,7 +63,7 @@ Trust=0 : pas d’action silencieuse. Sans force, WPA sans mdp → `needs_confir
 
 ## 4. Agenda
 
-<img alt="Agenda" src="/opt/cursor/artifacts/screenshots/03-agenda.png" />
+<img alt="Agenda" src="03-agenda.png" />
 
 - Liste / ajout / toggle / suppression via `daily_agent` + overview `smart_agenda`.
 - Données locales Trust=0.
@@ -72,7 +72,7 @@ Trust=0 : pas d’action silencieuse. Sans force, WPA sans mdp → `needs_confir
 
 ## 5. Terminal (outils)
 
-<img alt="Terminal" src="/opt/cursor/artifacts/screenshots/04-terminal.png" />
+<img alt="Terminal" src="04-terminal.png" />
 
 - Appel direct de n’importe quel outil du ToolRegistry (nom + args JSON).
 - Utile pour tester une API avant d’en faire une app dédiée.
@@ -81,7 +81,7 @@ Trust=0 : pas d’action silencieuse. Sans force, WPA sans mdp → `needs_confir
 
 ## 6. Santé
 
-<img alt="Santé" src="/opt/cursor/artifacts/screenshots/05-health.png" />
+<img alt="Santé" src="05-health.png" />
 
 - Diagnostic matériel (`diagnose`) + présence + télémétrie si dispo.
 - Mode dégradé OK si un module manque.
@@ -90,9 +90,9 @@ Trust=0 : pas d’action silencieuse. Sans force, WPA sans mdp → `needs_confir
 
 ## 7. Voix / Vision / Maison
 
-<img alt="Voix" src="/opt/cursor/artifacts/screenshots/06-voice.png" />
-<img alt="Vision" src="/opt/cursor/artifacts/screenshots/07-vision.png" />
-<img alt="Maison" src="/opt/cursor/artifacts/screenshots/08-home.png" />
+<img alt="Voix" src="06-voice.png" />
+<img alt="Vision" src="07-vision.png" />
+<img alt="Maison" src="08-home.png" />
 
 - **Voix** : micros/enceintes + TTS (`speak`).
 - **Vision** : caméras + seuil facial + statut présence.
