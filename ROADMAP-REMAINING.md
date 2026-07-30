@@ -105,6 +105,7 @@ bloqueur restant est matériel (M5 : 2e caméra).
 4. **M5** : quand 2e caméra dispo
 
 ## 📁 Fichiers de suivi
+- `FEUILLE-DE-ROUTE.md` — **plan d'action agent** (vagues 1→4, ordre d'exécution)
 - `PHASE1-ROADMAP.md` — Phase 1
 - `M3-M4-M6-ROADMAP.md` — M3/M4/M6
 - `ROADMAP-REMAINING.md` — ce fichier
