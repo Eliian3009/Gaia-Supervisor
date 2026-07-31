@@ -18,7 +18,8 @@ services:
       - N8N_SECURE_COOKIE=false
       - N8N_DIAGNOSTICS_ENABLED=false          # pas de télémétrie
       - N8N_PERSONALIZATION_ENABLED=false
-      - N8N_USER_MANAGEMENT_DISABLED=true       # single user local
+      # Mode owner unique : pas de login UI, activation via toggle dans l'UI
+      - N8N_USER_MANAGEMENT_DISABLED=true
       - GENERIC_TIMEZONE=Europe/Paris
       - TZ=Europe/Paris
       - GAIA_PROJECT=/data/gaia-project

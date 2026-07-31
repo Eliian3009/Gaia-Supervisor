@@ -1,16 +1,13 @@
 {
+  "id": "a1b2c3d4-1111-2222-3333-444455556666",
   "name": "Gaia-Watch-Tests-ntfy",
   "nodes": [
     {
       "parameters": {
-        "rule": {
-          "interval": [
-            { "field": "minutes", "minutesInterval": 30 }
-          ]
-        }
+        "rule": { "interval": [ { "field": "minutes", "minutesInterval": 30 } ] }
       },
       "id": "schedule1",
-      "name": "Schedule (toutes 30 min)",
+      "name": "Schedule_30min",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1,
       "position": [250, 300]
@@ -21,7 +18,7 @@
         "options": { "cwd": "/data/gaia-project" }
       },
       "id": "gitstat",
-      "name": "Git status (changements ?)",
+      "name": "Git_status",
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [480, 300]
@@ -29,16 +26,14 @@
     {
       "parameters": {
         "conditions": {
-          "string": [
-            { "value1": "={{ $json.stdout }}", "operation": "notEmpty" }
-          ]
+          "string": [ { "value1": "={{ $json.stdout }}", "operation": "notEmpty" } ]
         }
       },
       "id": "ifchanged",
-      "name": "Y a-t-il des changements ?",
+      "name": "If_changed",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [710, 300]
+      "position": [700, 300]
     },
     {
       "parameters": {
@@ -46,52 +41,47 @@
         "options": { "cwd": "/data/gaia-project" }
       },
       "id": "runtests",
-      "name": "Tests ad-hoc (import supervisor + syntaxe)",
+      "name": "Run_tests",
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
-      "position": [940, 200]
+      "position": [930, 200]
     },
     {
       "parameters": {
         "url": "http://host.docker.internal:8080/gaia-tests",
         "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [ { "name": "Title", "value": "Gaia Tests" } ]
-        },
+        "headerParameters": { "parameters": [ { "name": "Title", "value": "Gaia Tests" } ] },
         "specifyBody": "json",
-        "jsonBody": "={{ $('runtests').item.json.stdout }}",
+        "jsonBody": "={{ $node['Run_tests'].json.stdout }}",
         "options": {}
       },
       "id": "ntfy",
-      "name": "Post ntfy (iPhone)",
+      "name": "Post_ntfy",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4,
-      "position": [1170, 200]
+      "position": [1160, 200]
     },
     {
-      "parameters": {
-        "command": "echo \"no changes - skip\"",
-        "options": { "cwd": "/data/gaia-project" }
-      },
+      "parameters": { "command": "echo \"no changes - skip\"", "options": { "cwd": "/data/gaia-project" } },
       "id": "skip",
-      "name": "Skip (pas de changement)",
+      "name": "Skip",
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
-      "position": [940, 400]
+      "position": [930, 400]
     }
   ],
   "connections": {
-    "schedule1": { "main": [ [ { "node": "gitstat", "type": "main", "index": 0 } ] ] },
-    "gitstat": { "main": [ [ { "node": "ifchanged", "type": "main", "index": 0 } ] ] },
-    "ifchanged": {
+    "Schedule_30min": { "main": [ [ { "node": "Git_status", "type": "main", "index": 0 } ] ] },
+    "Git_status": { "main": [ [ { "node": "If_changed", "type": "main", "index": 0 } ] ] },
+    "If_changed": {
       "main": [
-        [ { "node": "runtests", "type": "main", "index": 0 } ],
-        [ { "node": "skip", "type": "main", "index": 0 } ]
+        [ { "node": "Run_tests", "type": "main", "index": 0 } ],
+        [ { "node": "Skip", "type": "main", "index": 0 } ]
       ]
     },
-    "runtests": { "main": [ [ { "node": "ntfy", "type": "main", "index": 0 } ] ] }
+    "Run_tests": { "main": [ [ { "node": "Post_ntfy", "type": "main", "index": 0 } ] ] }
   },
-  "active": false,
+  "active": true,
   "settings": { "executionOrder": "v1" },
   "versionId": 1
 }

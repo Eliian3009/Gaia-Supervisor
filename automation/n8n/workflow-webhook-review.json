@@ -1,14 +1,11 @@
 {
+  "id": "b2c3d4e5-2222-3333-4444-555566667777",
   "name": "Gaia-Webhook-ReviewCode",
   "nodes": [
     {
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "review-code",
-        "responseMode": "onReceived"
-      },
+      "parameters": { "httpMethod": "POST", "path": "review-code", "responseMode": "onReceived" },
       "id": "webhook",
-      "name": "Webhook /review-code",
+      "name": "Webhook_review",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [250, 300]
@@ -22,29 +19,25 @@
         "options": {}
       },
       "id": "callgaia",
-      "name": "POST Gaia /api/code_review",
+      "name": "Call_Gaia",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4,
       "position": [520, 300]
     },
     {
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ $json }}",
-        "options": {}
-      },
+      "parameters": { "respondWith": "json", "responseBody": "={{ $json }}", "options": {} },
       "id": "respond",
-      "name": "Réponse (fixed_code + summary)",
+      "name": "Respond",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [790, 300]
     }
   ],
   "connections": {
-    "webhook": { "main": [ [ { "node": "callgaia", "type": "main", "index": 0 } ] ] },
-    "callgaia": { "main": [ [ { "node": "respond", "type": "main", "index": 0 } ] ] }
+    "Webhook_review": { "main": [ [ { "node": "Call_Gaia", "type": "main", "index": 0 } ] ] },
+    "Call_Gaia": { "main": [ [ { "node": "Respond", "type": "main", "index": 0 } ] ] }
   },
-  "active": false,
+  "active": true,
   "settings": { "executionOrder": "v1" },
   "versionId": 1
 }
