@@ -2465,6 +2465,42 @@ def api_oauth_callback(payload: dict):
         return JSONResponse({"ok": False, "error": str(e)[:120]})
 
 
+@app.get("/api/models")
+def api_models(online: bool = False):
+    """Liste des modeles dispo selon l'etat offline/online (source unique:
+    core.models_config). online=true ajoute les modeles cloud si endpoint configure."""
+    try:
+        from core.models_config import list_models, is_online_endpoint_configured
+        return JSONResponse({
+            "ok": True,
+            "online": online,
+            "online_endpoint_configured": is_online_endpoint_configured(),
+            "models": list_models(online),
+        })
+    except Exception as e:
+        return JSONResponse({"ok": False, "error": str(e)[:120]})
+
+
+@app.get("/api/online")
+def api_online():
+    """Ping le endpoint cloud (nemotron v3 portail) pour confirmer l'etat online.
+    Retourne {online: bool, endpoint: str}."""
+    try:
+        from core.models_config import is_online_endpoint_configured
+        base = gc.cfg("nemotron_v3_base", "")
+        if not is_online_endpoint_configured():
+            return JSONResponse({"online": False, "endpoint": "", "reason": "no endpoint configured"})
+        # ping lege r (HEAD sur le base)
+        import urllib.request
+        try:
+            urllib.request.urlopen(base, timeout=4)
+            return JSONResponse({"online": True, "endpoint": base})
+        except Exception:
+            return JSONResponse({"online": False, "endpoint": base, "reason": "unreachable"})
+    except Exception as e:
+        return JSONResponse({"online": False, "error": str(e)[:120]})
+
+
 if __name__ == "__main__":
     import uvicorn
     import socket

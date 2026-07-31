@@ -943,11 +943,11 @@ class GaiaApp(QMainWindow):
         self.server = GaiaServerThread()
         self.server.started.connect(self._on_server)
         self.server.start()
-        # detection du role (séparation prime / puissance)
+        # detection du role (séparation prime / puissance) — IP lue depuis config (NORME: rien en dur)
         import gaia_common as _gc
         try:
             self.role = _gc.cfg("role") or (
-                "prime" if "192.168.2.50" in (_gc.cfg("ollama_tete", "") or "")
+                "prime" if (_gc.cfg("head_ip", "10.0.0.2") in (_gc.cfg("ollama_tete", "") or ""))
                 else "puissance")
         except Exception:
             self.role = "puissance"
@@ -956,6 +956,12 @@ class GaiaApp(QMainWindow):
         self.home = CubeHome()
         self.setCentralWidget(self.home)
         self.setWindowTitle("Ga-ia-%s — Gaia-Supervisor" % self.role.capitalize())
+        # --- Toolbar : bascule Offline/Online + voyant + dropdown modeles (Phase G) ---
+        from core.ui_model_switcher import ModelSwitcher
+        tb = self.addToolBar("ModelSwitcher")
+        self.model_switcher = ModelSwitcher(self, api_base="http://127.0.0.1:8001")
+        self.model_switcher.model_changed.connect(self._on_model_change)
+        tb.addWidget(self.model_switcher)
         # barre de statut live
         self.statusBar().showMessage("⏳ Gaia démarre…")
         self._st = QTimer(self)
@@ -1009,6 +1015,17 @@ class GaiaApp(QMainWindow):
                     except Exception:
                         pass
             ev.accept()
+
+    def _on_model_change(self, model_id: str):
+        """L'utilisateur a choisi un modele dans le dropdown -> on le persiste
+        dans la config (NORME: source unique gaia_common). Le backend lit
+        cfg('chat_model') au prochain appel."""
+        try:
+            import gaia_common as _gc
+            _gc.set_cfg("chat_model", model_id)
+            self.statusBar().showMessage(f"🧠 Modèle: {model_id}")
+        except Exception as e:
+            self.statusBar().showMessage(f"⚠ modèle non sauvegardé: {e}")
 
 
 def main():

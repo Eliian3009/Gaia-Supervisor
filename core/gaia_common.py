@@ -88,6 +88,22 @@ def cfg(key, default=None):
     return _runtime_override.get(key, load_cfg().get(key, default))
 
 
+def set_cfg(key, value):
+    """Ecrit une cle dans gaia.json (source unique de config, NORME).
+    Fusionne avec l'existant ; cree le fichier/repertoire si besoin."""
+    CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    d = {}
+    if CONFIG_PATH.exists():
+        try:
+            d = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            d = {}
+    d[key] = value
+    CONFIG_PATH.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
+    # reflete aussi en runtime override pour prise en compte immediate
+    _runtime_override[key] = value
+
+
 # --- config runtime dynamique (pour multi-profils M13) ---
 _runtime_override = {}
 
