@@ -1,0 +1,38 @@
+[15:41:37] DEBUT optimisation ping/reactivite — 3 fichiers cibles
+[15:41:37] [1/3 | 33%] Traitement : kernel/gaia.py ...
+[M18] remember() a échoué: remember() got an unexpected keyword argument 'contenu'
+[M18] remember() a échoué: remember() got an unexpected keyword argument 'contenu'
+[M18] remember() a échoué: remember() got an unexpected keyword argument 'contenu'
+[15:41:48]   -> ECHEC (ok=False, fixed_len=0, err=reponse vide (modele indisponible ?))
+[15:41:48] [2/3 | 67%] Traitement : kernel/node.py ...
+[M18] remember() a échoué: remember() got an unexpected keyword argument 'contenu'
+[M18] remember() a échoué: remember() got an unexpected keyword argument 'contenu'
+[M18] remember() a échoué: remember() got an unexpected keyword argument 'contenu'
+[15:41:49]   -> ECHEC (ok=False, fixed_len=0, err=reponse vide (modele indisponible ?))
+[15:41:49] [3/3 | 100%] Traitement : core/gaia_common.py ...
+[M18] remember() a échoué: remember() got an unexpected keyword argument 'contenu'
+[M18] remember() a échoué: remember() got an unexpected keyword argument 'contenu'
+[M18] remember() a échoué: remember() got an unexpected keyword argument 'contenu'
+[15:41:49]   -> ECHEC (ok=False, fixed_len=0, err=reponse vide (modele indisponible ?))
+[15:41:49] FIN — 0/3 reussis
+OPTIMIZE_PING_DONE
+{
+  "kernel/gaia.py": {
+    "ok": false,
+    "fixed_len": 0,
+    "summary": "",
+    "error": "reponse vide (modele indisponible ?)"
+  },
+  "kernel/node.py": {
+    "ok": false,
+    "fixed_len": 0,
+    "summary": "",
+    "error": "reponse vide (modele indisponible ?)"
+  },
+  "core/gaia_common.py": {
+    "ok": false,
+    "fixed_len": 0,
+    "summary": "",
+    "error": "reponse vide (modele indisponible ?)"
+  }
+}

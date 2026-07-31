@@ -107,13 +107,18 @@ def review_file(path: str, model: str = None, max_lines: int = 2000, extra_promp
         {"role": "user", "content": user_content},
     ]
     num_ctx = max(4096, min(32768, len(src) // 2 + 2048))
-    # retry (Ultra repond parfois sans <<FIXED>> a cause de la coupure de tokens)
+    # retry avec backoff (Ultra repond parfois sans <<FIXED>>, ou rate-limit 429)
     last = None
-    for attempt in range(1, 4):
+    import time as _time
+    for attempt in range(1, 5):
         raw = _chat(messages, model=model, num_ctx=num_ctx, timeout=240,
                     num_predict=4000, temperature=0.2)
         if not raw:
-            last = {"ok": False, "error": "reponse vide (modele indisponible ?)", "model": model}
+            # rate-limit / indisponible : backoff exponentiel avant retry
+            wait = 2 ** attempt * 5  # 10s, 20s, 40s, 80s
+            last = {"ok": False, "error": "reponse vide (modele indisponible / rate-limit ?)",
+                    "model": model, "retry_in": wait}
+            _time.sleep(wait)
             continue
         summary = raw.split("<<FIXED>>")[0].strip()
         summary = re.sub(r"```.*", "", summary, flags=re.DOTALL).strip()[:600]
