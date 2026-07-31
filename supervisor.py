@@ -2483,20 +2483,40 @@ def api_models(online: bool = False):
 
 @app.get("/api/online")
 def api_online():
-    """Ping le endpoint cloud (nemotron v3 portail) pour confirmer l'etat online.
+    """Ping le endpoint online (deepseek/OpenRouter par defaut) pour confirmer l'etat online.
     Retourne {online: bool, endpoint: str}."""
     try:
-        from core.models_config import is_online_endpoint_configured
-        base = gc.cfg("nemotron_v3_base", "")
-        if not is_online_endpoint_configured():
+        from core.models_config import deepseek_base, DEEPSEEK_MODEL
+        base = deepseek_base()
+        if not base or not str(base).startswith("http"):
             return JSONResponse({"online": False, "endpoint": "", "reason": "no endpoint configured"})
-        # ping lege r (HEAD sur le base)
-        import urllib.request
+        # ping leger (GET sur le base, ou POST chat minimal)
+        import urllib.request, json as _json
+        req = urllib.request.Request(
+            f"{base}/models",
+            headers={"Authorization": f"Bearer {gc.cfg('deepseek_key', '')}"} if gc.cfg("deepseek_key", "") else {},
+            method="GET",
+        )
         try:
-            urllib.request.urlopen(base, timeout=4)
-            return JSONResponse({"online": True, "endpoint": base})
+            urllib.request.urlopen(req, timeout=4)
+            return JSONResponse({"online": True, "endpoint": base, "model": DEEPSEEK_MODEL})
         except Exception:
-            return JSONResponse({"online": False, "endpoint": base, "reason": "unreachable"})
+            # fallback: certains endpoints n'exposent pas /models -> on tente un chat ping
+            try:
+                _ping = urllib.request.Request(
+                    f"{base}/chat/completions",
+                    data=_json.dumps({
+                        "model": DEEPSEEK_MODEL,
+                        "messages": [{"role": "user", "content": "ping"}],
+                        "max_tokens": 1,
+                    }).encode(),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                urllib.request.urlopen(_ping, timeout=6)
+                return JSONResponse({"online": True, "endpoint": base, "model": DEEPSEEK_MODEL})
+            except Exception:
+                return JSONResponse({"online": False, "endpoint": base, "reason": "unreachable"})
     except Exception as e:
         return JSONResponse({"online": False, "error": str(e)[:120]})
 
