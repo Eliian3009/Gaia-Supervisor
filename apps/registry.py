@@ -235,6 +235,78 @@ APPS: list[dict] = [
         "outils": ["generate", "Path", "CircadianConfig"],
         "entry": "3d",
     },
+    {
+        "id": "pdf_tools",
+        "nom": "PDF Tools",
+        "icone": "📄",
+        "famille": "Productivité & Docs",
+        "description": "Extraction texte/OCR, fusion, split, sécurisation et conversion images des PDF.",
+        "outils": ["pdf_extract_text", "pdf_ocr", "pdf_merge", "pdf_split", "pdf_secure", "pdf_to_images", "pdf_info"],
+        "entry": "pdf",
+    },
+    {
+        "id": "agenda_smart",
+        "nom": "Agenda Intelligent",
+        "icone": "📅",
+        "famille": "Productivité & Docs",
+        "description": "Gestion complète agenda: ajout, dédup, échéances du jour, bascule tâches.",
+        "outils": ["agenda_add", "agenda_dedup", "agenda_due_now", "agenda_list", "agenda_toggle", "agenda_update", "agenda_del"],
+        "entry": "agenda",
+    },
+    {
+        "id": "bluetooth_hub",
+        "nom": "Bluetooth Hub",
+        "icone": "🔵",
+        "famille": "Système & Énergie",
+        "description": "Liste/appaire/déconnecte périphériques Bluetooth (casque, enceinte, capteur).",
+        "outils": ["bluetooth_devices", "bt_connect", "bt_disconnect", "list_audio_devices"],
+        "entry": "bt",
+    },
+    {
+        "id": "telemetry_profiler",
+        "nom": "Télémétrie & Profil",
+        "icone": "📈",
+        "famille": "Système & Énergie",
+        "description": "Collecte télémétrie système + gestion profils utilisateur (Présence/Veille/Custom).",
+        "outils": ["TelemetryCollector", "TelemetryEvent", "ProfileManager", "ProfileConfig"],
+        "entry": "telemetry",
+    },
+    {
+        "id": "mcp_extensions",
+        "nom": "MCP & Extensions",
+        "icone": "🧩",
+        "famille": "Agent & Autonomie",
+        "description": "Gestion d'extensions (inject/run/stop) et client MCP pour outils externes.",
+        "outils": ["inject_extension", "run_extension", "stop_extension", "extension_status", "get_mcp_client", "mcp_generate_response"],
+        "entry": "ext",
+    },
+    {
+        "id": "vault_query",
+        "nom": "Vault Sémantique",
+        "icone": "🔎",
+        "famille": "Mémoire & Notes",
+        "description": "Interroge le vault (mémoire RAG) et résout les chemins Gaia sécurisés.",
+        "outils": ["vault_query", "resolve_gaia_file", "is_gaia_path", "safe_join"],
+        "entry": "vault",
+    },
+    {
+        "id": "video_summary",
+        "nom": "Vidéo & Résumé",
+        "icone": "🎬",
+        "famille": "Vision & Présence",
+        "description": "Analyse vidéo (scènes, détection changements) et résumé automatique.",
+        "outils": ["VideoSummary", "SceneAnalysis", "VisionEngine", "VisionDetection", "detect_changes"],
+        "entry": "video",
+    },
+    {
+        "id": "workflow_loops",
+        "nom": "Boucles de Travail",
+        "icone": "🔁",
+        "famille": "Automatisation",
+        "description": "Routines automatisées (matin/soir, surveillance, autonomie) via automation/workflows.py.",
+        "outils": ["routine_matin", "routine_soir", "surveillance", "autonomie_step", "start_autonomy_thread"],
+        "entry": "boucles",
+    },
 ]
 
 
@@ -303,6 +375,15 @@ def pipelines() -> list[dict]:
             except Exception:
                 out.append({"id": name, "pipes": []})
         return out
+    except ImportError:
+        return []
+
+
+def workflows() -> list[dict]:
+    """Liste des boucles de travail (automation/workflows.py), pour l'UI / Ga-ia."""
+    try:
+        from automation.workflows import list_workflows
+        return list_workflows()
     except ImportError:
         return []
 
