@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Gaia-Opal — Interface desktop native pour Gaia-OS (style Cursor IDE).
 Layout : ActivityBar + Sidebar (liste) + Zone centrale + Preview optionnel.
 3 thèmes commutable à chaud : Claude Sepia, Gaia Crystal, Ga-ia Violet.
@@ -9,7 +10,7 @@ from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
     QPushButton, QLabel, QStackedWidget, QFrame, QListWidget,
     QListWidgetItem, QSplitter, QSizePolicy, QTextEdit, QLineEdit,
-    QScrollArea, QStatusBar, QGridLayout, QProgressBar
+    QScrollArea, QStatusBar, QGridLayout, QProgressBar, QComboBox
 )
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QSize
 from PyQt6.QtGui import QIcon, QFont, QPalette, QColor, QPainter, QAction
@@ -244,9 +245,8 @@ class ClusterDots(QWidget):
                 self._nodes[name]["status"] = "online"
             else:
                 try:
-                    r = subprocess.run(["ping","-n","1","-w","500",ip],
+                    r = subprocess.run(["ping", "-n", "1", "-w", "500", ip],
                                        capture_output=True, timeout=1, text=False)
-                    # Ignorer l'encodage du binaire ping (locale CP850/UTF-8)
                     self._nodes[name]["status"] = "online" if r.returncode == 0 else "offline"
                 except Exception:
                     self._nodes[name]["status"] = "unknown"
@@ -309,10 +309,6 @@ class PlaceholderPanel(QFrame):
         d.setWordWrap(True)
         layout.addWidget(d)
 
-
-# ====================================================================
-# 6b) DASHBOARD PANEL — 4 CRT screens + 2 mics + resources realtime
-# ====================================================================
 # ====================================================================
 # 6b) DASHBOARD PANEL — 4 CRT screens + 2 mics + resources realtime
 # ====================================================================
@@ -410,7 +406,7 @@ class DashboardPanel(QFrame):
                     def callback(indata, frames, time, status):
                         import numpy as np
                         rms = np.sqrt(np.mean(indata**2))
-                        self._mic_levels[mic_idx] = min(1.0, rms * 10)  # scale
+                        self._mic_levels[mic_idx] = min(1.0, rms * 10)
                     return callback
                 stream = sd.InputStream(
                     device=dev_idx,
@@ -441,7 +437,7 @@ class DashboardPanel(QFrame):
             )
             gpu = int(out.stdout.strip()) if out.returncode == 0 else 0
         except Exception:
-            gpu = random.randint(0, 5)  # fallback visuel
+            gpu = random.randint(0, 5)
         self.gpu_bar.set_value(gpu)
         # NET (octets/s sur interface active)
         net = psutil.net_io_counters()
@@ -453,7 +449,7 @@ class DashboardPanel(QFrame):
             recv = net.bytes_recv - self._last_net[1]
             self._last_net = (net.bytes_sent, net.bytes_recv)
             total_kb = (sent + recv) / 1024
-            self.net_bar.set_value(min(100, total_kb / 10))  # 10KB/s = 1%
+            self.net_bar.set_value(min(100, total_kb / 10))
         # Mic VU (REEL via sounddevice)
         for idx, bar in enumerate(self.mic_bars):
             level = self._mic_levels[idx] if idx < len(self._mic_levels) else 0.0
@@ -552,99 +548,6 @@ class ResourceBar(QFrame):
     def set_value(self, val: float):
         self.bar.setValue(int(val))
 
-
-class CRTWidget(QFrame):
-    """Écran style CRT (scanlines, vignette, texte)."""
-    def __init__(self, index, parent=None):
-        super().__init__(parent)
-        self.index = index
-        self.setMinimumSize(180, 120)
-        self.setFrameShape(QFrame.Shape.Box)
-        self._signal = False
-        self._label = QLabel(f"CAM {index+1}\n[No Signal]", self)
-        self._label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._label.setStyleSheet("color:#5fd38a; font-family:'Consolas',monospace; font-size:11px;")
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(0,0,0,0)
-        lay.addWidget(self._label, 1)
-
-    def set_signal(self, active: bool):
-        self._signal = active
-        if active:
-            self._label.setText(f"CAM {self.index+1}\n● LIVE")
-            self._label.setStyleSheet("color:#5fd38a; font-family:'Consolas',monospace; font-size:11px;")
-        else:
-            self._label.setText(f"CAM {self.index+1}\n[No Signal]")
-            self._label.setStyleSheet("color:#78716c; font-family:'Consolas',monospace; font-size:11px;")
-
-    def paintEvent(self, ev):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        t = get_t()
-        # Fond noir CRT
-        p.fillRect(self.rect(), QColor("#050505"))
-        # Vignette
-        grad = QColor(t['bg'])
-        # Scanlines
-        p.setPen(QColor(0, 20, 0, 60))
-        for y in range(0, self.height(), 4):
-            p.drawLine(0, y, self.width(), y)
-        # Cadre phosphorescent
-        if self._signal:
-            p.setPen(QColor(t['green']))
-        else:
-            p.setPen(QColor(t['dim']))
-        p.drawRect(0, 0, self.width()-1, self.height()-1)
-        p.end()
-        super().paintEvent(ev)
-
-class ResourceBar(QFrame):
-    """Barre ressource compacte (label + progress circulaire/linéaire)."""
-    def __init__(self, name, theme):
-        super().__init__()
-        self.name = name
-        self.theme = theme
-        self.setFixedWidth(140)
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(4, 4, 4, 4)
-        lay.setSpacing(2)
-        self.lbl = QLabel(name)
-        self.lbl.setObjectName("muted")
-        self.lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        lay.addWidget(self.lbl)
-        self.bar = QProgressBar()
-        self.bar.setRange(0, 100)
-        self.bar.setValue(0)
-        self.bar.setTextVisible(True)
-        self.bar.setFormat("%p%")
-        self.bar.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.bar.setStyleSheet(f"""
-            QProgressBar {{
-                border: 1px solid {theme['line']};
-                border-radius: 6px;
-                background: {theme['panel2']};
-                color: {theme['ink']};
-                font-size: 11px;
-                font-weight: 600;
-            }}
-            QProgressBar::chunk {{
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                    stop:0 {theme['green']}, stop:1 {theme['accent']});
-                border-radius: 5px;
-            }}
-        """)
-        lay.addWidget(self.bar, 1)
-
-    def set_value(self, val: float):
-        self.bar.setValue(int(val))
-        # Couleur label selon seuil
-        if val > 80:
-            self.lbl.setStyleSheet(f"color:{self.theme['red']}; font-size:10px;")
-        elif val > 50:
-            self.lbl.setStyleSheet(f"color:{self.theme['gold']}; font-size:10px;")
-        else:
-            self.lbl.setStyleSheet(f"color:{self.theme['muted']}; font-size:10px;")
-
 # ====================================================================
 # 7) FENÊTRE PRINCIPALE — NOUVEAU LAYOUT
 # ====================================================================
@@ -664,11 +567,13 @@ class GaiaOpalWindow(QMainWindow):
             ("📁", "Fichiers",   "Explorateur de fichiers"),
             ("📋", "Agenda",     "Planification quotidienne"),
             ("🌐", "Réseau",     "Scan et diagnostic réseau"),
-            ("✉",  "Courriel",   "Gestion des emails"),
-            ("🧊", "3D",         "Conception STL / CadQuery"),
+            ("📷", "Caméra",     "Flux MJPEG live + vision"),
+            ("🎤", "Voix",       "STT + TTS local (M3)"),
+            ("👁",  "Présence",   "Détection présence proactive (M7)"),
             ("⚙",  "Terminal",   "Shell intégré"),
-            ("💚", "Santé",      "Diagnostic système"),
+            ("🧊", "3D",         "Conception STL / CadQuery"),
             ("🐙", "GitHub",     "Pull requests et issues"),
+            ("💚", "Santé",      "Diagnostic système"),
             ("💭", "Rêves",      "Génération onirique"),
         ]
 
@@ -682,11 +587,13 @@ class GaiaOpalWindow(QMainWindow):
                           "Recherche..."],
             "Agenda":   ["📋 Aujourd'hui", "Cette semaine", "Échéances"],
             "Réseau":   ["🌐 Scan réseau", "Interfaces", "Nœuds", "Logs connexions"],
-            "Courriel": ["✉ Boîte réception", "Envoyés", "Brouillons", "Comptes"],
-            "3D":       ["🧊 Modèles STL", "Designs récents", "Bibliothèque"],
+            "Caméra":   ["📷 Flux live", "Contrôles", "Snapshots", "Vision IA"],
+            "Voix":     ["🎤 Écoute", "Transcript", "Réponse Gaia", "TTS direct"],
+            "Présence": ["👁 Statut", "Journal", "Alertes ntfy", "Config"],
             "Terminal": ["⚙ Sessions", "Historique", "Scripts"],
-            "Santé":    ["💚 Diagnostic", "Processus", "Ressources", "Serveurs"],
+            "3D":       ["🧊 Modèles STL", "Designs récents", "Bibliothèque"],
             "GitHub":   ["🐙 Pull requests", "Issues", "Dépôts"],
+            "Santé":    ["💚 Diagnostic", "Processus", "Ressources", "Serveurs"],
             "Rêves":    ["💭 Générés", "Favoris", "Prompt Gallery"],
         }
 
@@ -705,7 +612,7 @@ class GaiaOpalWindow(QMainWindow):
         self.activity_bar.activated.connect(self._switch_module)
         self.activity_bar.theme_btn.clicked.connect(self._cycle_theme)
 
-        # Side Panel (contexte du module)
+        # Side Panel
         self.side_panel = QFrame()
         self.side_panel.setObjectName("sidepane")
         self.side_panel.setFixedWidth(220)
@@ -733,7 +640,7 @@ class GaiaOpalWindow(QMainWindow):
         self.splitter.addWidget(self.preview)
         self.splitter.setStretchFactor(0, 3)
         self.splitter.setStretchFactor(1, 1)
-        self.splitter.setSizes([700, 220])
+        self.splitter.setSizes([900, 220])
         self._preview_visible = True
 
         # Assemble
@@ -762,29 +669,77 @@ class GaiaOpalWindow(QMainWindow):
         self._st_timer.start(8000)
 
     def _create_panels(self):
-            try:
-                from ui_cube import CubeHome
-                cube_panel = CubeHome()
-            except Exception as e:
-                cube_panel = PlaceholderPanel("Cube", "🧊", f"{e}")
+        # Panneaux principaux (toujours présents)
+        try:
+            from ui_cube import CubeHome
+            cube_panel = CubeHome()
+        except Exception as e:
+            cube_panel = PlaceholderPanel("Cube", "🧊", f"{e}")
 
-            try:
-                from gaia_chat import GaiaChatPanel
-                chat_panel = GaiaChatPanel()
-            except Exception as e:
-                chat_panel = PlaceholderPanel("Chat", "💬", f"{e}")
+        try:
+            from gaia_chat import GaiaChatPanel
+            chat_panel = GaiaChatPanel()
+        except Exception as e:
+            chat_panel = PlaceholderPanel("Chat", "💬", f"{e}")
 
-            try:
-                dashboard_panel = DashboardPanel()
-            except Exception as e:
-                dashboard_panel = PlaceholderPanel("Dashboard", "📊", f"{e}")
+        try:
+            dashboard_panel = DashboardPanel()
+        except Exception as e:
+            dashboard_panel = PlaceholderPanel("Dashboard", "📊", f"{e}")
 
-            panels = [cube_panel, chat_panel, dashboard_panel]
-            for icon, name, desc in self.modules[3:]:
-                panels.append(PlaceholderPanel(name, icon, desc))
+        # Nouveaux panneaux M1-M5
+        try:
+            from gaia_opal_panels import CameraPanel
+            camera_panel = CameraPanel()
+        except Exception as e:
+            camera_panel = PlaceholderPanel("Caméra", "📷", f"{e}")
 
-            for p in panels:
-                self.panels.addWidget(p)
+        try:
+            from gaia_opal_panels import VoicePanel
+            voice_panel = VoicePanel()
+        except Exception as e:
+            voice_panel = PlaceholderPanel("Voix", "🎤", f"{e}")
+
+        try:
+            from gaia_opal_panels import AgendaPanel
+            agenda_panel = AgendaPanel()
+        except Exception as e:
+            agenda_panel = PlaceholderPanel("Agenda", "📋", f"{e}")
+
+        try:
+            from gaia_opal_panels import PresencePanel
+            presence_panel = PresencePanel()
+        except Exception as e:
+            presence_panel = PlaceholderPanel("Présence", "👁", f"{e}")
+
+        try:
+            from gaia_opal_panels import NetworkPanel
+            network_panel = NetworkPanel()
+        except Exception as e:
+            network_panel = PlaceholderPanel("Réseau", "🌐", f"{e}")
+
+        try:
+            from gaia_opal_panels import FilesPanel
+            files_panel = FilesPanel()
+        except Exception as e:
+            files_panel = PlaceholderPanel("Fichiers", "📁", f"{e}")
+
+        try:
+            from gaia_opal_panels import TerminalPanel
+            terminal_panel = TerminalPanel()
+        except Exception as e:
+            terminal_panel = PlaceholderPanel("Terminal", "⚙", f"{e}")
+
+        panels = [cube_panel, chat_panel, dashboard_panel,
+                  files_panel, agenda_panel, network_panel,
+                  camera_panel, voice_panel, presence_panel,
+                  terminal_panel]
+        # Le reste (3D, GitHub, Santé, Rêves) = placeholders
+        for icon, name, desc in self.modules[len(panels):]:
+            panels.append(PlaceholderPanel(name, icon, desc))
+
+        for p in panels:
+            self.panels.addWidget(p)
 
     def _switch_module(self, index):
         self._current_module = index
@@ -817,30 +772,25 @@ class GaiaOpalWindow(QMainWindow):
     def _update_status(self):
         t = get_t()
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        server_ok = s.connect_ex(('127.0.0.1', 8001)) == 0
+        s.settimeout(0.5)
+        online = 0
+        for ip in ("10.0.0.10", "10.0.0.2"):
+            try:
+                s.connect((ip, 8001))
+                online += 1
+            except Exception:
+                pass
         s.close()
-        dot = "🟢" if server_ok else "🔴"
         self.statusBar().showMessage(
-            f"{dot} Serveur {'Hors-ligne' if not server_ok else ':8001'}  |  "
-            f"🔗 10.0.0.1 PC · 10.0.0.10 VM · 10.0.0.2 Mini-PC  |  "
-            f"🎨 {_current_theme_name}"
+            f"🌱 Gaia-Opal | Cluster: {online}/2 nœuds | {socket.gethostname()} | {t['name']}"
         )
-
-    def closeEvent(self, ev):
-        try: self._st_timer.stop()
-        except: pass
-        # Stop cluster timer in ClusterDots
-        for child in self.findChildren(ClusterDots):
-            try: child._timer.stop()
-            except: pass
-        ev.accept()
 
 # ====================================================================
 # 8) ENTRY POINT
 # ====================================================================
 def main():
     app = QApplication(sys.argv)
-    app.setApplicationName("Gaia-Opal")
+    apply_theme_opal(app, THEME_DEFAULT)
     win = GaiaOpalWindow(app)
     win.show()
     sys.exit(app.exec())
