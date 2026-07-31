@@ -81,10 +81,26 @@ EXE rebuildé, function-calling branché, correcteur Nemotron Ultra opérationne
 | E3 | `os.py` boot sur Mini-PC en mode HEAD (capture/présence) | 30 min | ⏳ |
 | E4 | Lien RJ45 direct Puissance ↔ Mini-PC : ping + Ollama reachable | 15 min | ⏳ |
 | E5 | Dispatch réel : tâche IA→Puissance, tâche capture→Mini-PC (test) | 30 min | ⏳ |
+| E6 | **H24/7j** : service auto-start Mini-PC (systemd user / PowerShell planifié) | 20 min | ⏳ |
+| E7 | **Cron 5h** : recherche MAJ modèles Ollama + apps Gaia (script `update_check.py`) | 25 min | ⏳ |
+| E8 | **Cron 6h** : redémarrage auto sauf si MAJ en cours (flag lock `updating.lock`) | 20 min | ⏳ |
 
-**Sous-total E** : ~2h (déploiement physique, nécessite accès Mini-PC + câble RJ45).
+**Sous-total E** : ~2h45 (déploiement physique, nécessite accès Mini-PC + câble RJ45).
 
 ---
+
+## PHASE G — UI Offline/Online (modèles Gaia-Opal)
+
+> Demande user 2026-07-31 : bouton Offline/Online + voyant d'état + dropdown modèles
+> agencé selon l'état (offline = nemotron-nano:9b local ; online = nemotron-3-ultra:cloud + nemotron v3 portail).
+
+| # | Tâche | ⏱️ | État |
+|---|---|---|---|
+| G1 | `supervisor.py` : route `/api/models` (liste filtrée par état offline/online + ping cloud) | 30 min | ⏳ |
+| G2 | `gaia_app.py` : bouton Offline/Online + voyant (vert/rouge) + dropdown dynamique | 45 min | ⏳ |
+| G3 | Variable `ONLINE` globale + bascule runtime (sans redémarrage) | 20 min | ⏳ |
+
+**Sous-total G** : ~1h35.
 
 ## PHASE F — Documentation & registre
 
