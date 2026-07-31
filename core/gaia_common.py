@@ -72,8 +72,12 @@ DEFAULTS = {
     "ollama_base": OLLAMA_BASE_DEFAULT,   # permet au mini-PC de pointer sur le noeud puissance
     "ollama_num_ctx": 2048,               # P1: contexte Ollama configurable (defaut 2048)
     "mesh_nodes": [],                      # liste de noeuds connus pour gaia_mesh
-    "ntfy_base": "https://ntfy.sh",        # serveur ntfy (auto-heberge possible)
+    "ntfy_base": "http://10.0.0.1:8080",    # serveur ntfy LOCAL (lien RJ45 direct, offline)
     "ntfy_topic": "gaia-mesh",             # topic de notifications (configurable)
+    # Reactivite / ping optimal (lien RJ45 direct, offline)
+    "ping_timeout": 2.0,                    # timeout ping/ollama en s (court = reactif)
+    "discovery_interval": 15.0,            # intervalle healthcheck noeuds en s
+    "ollama_timeout_connect": 2,           # timeout connexion Ollama (reactif)
     # chemins dérivés de GAIA_BASE (irréprochable: une seule racine)
     "base_faces": PATHS["faces"],
     "base_models": PATHS["models"],

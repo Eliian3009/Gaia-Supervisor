@@ -134,8 +134,10 @@ class NodeRegistry:
 
     # ── Healthcheck ──────────────────────────────────────────────
 
-    def _ping(self, ip: str, timeout: float = 2.0) -> bool:
-        """Ping un hôte (Windows : -n 1)."""
+    def _ping(self, ip: str, timeout: float = None) -> bool:
+        """Ping un hôte (Windows : -n 1). Timeout via config (ping_timeout, def 2s)."""
+        if timeout is None:
+            timeout = float(gc.cfg("ping_timeout", 2.0))
         try:
             result = subprocess.run(
                 ["ping", "-n", "1", "-w", str(int(timeout * 1000)), ip],
@@ -145,8 +147,10 @@ class NodeRegistry:
         except (subprocess.TimeoutExpired, FileNotFoundError):
             return False
 
-    def _check_ollama(self, ip: str, timeout: float = 2.0) -> bool:
-        """Vérifie si Ollama répond sur un nœud."""
+    def _check_ollama(self, ip: str, timeout: float = None) -> bool:
+        """Vérifie si Ollama répond sur un nœud. Timeout via config (ping_timeout, def 2s)."""
+        if timeout is None:
+            timeout = float(gc.cfg("ping_timeout", 2.0))
         try:
             import urllib.request
             resp = urllib.request.urlopen(
@@ -193,8 +197,10 @@ class NodeRegistry:
 
     # ── Auto-discovery en continu ────────────────────────────────
 
-    def start_auto_discovery(self, interval: float = 15.0):
-        """Démarre le thread de healthcheck périodique."""
+    def start_auto_discovery(self, interval: float = None):
+        """Démarre le thread de healthcheck périodique. Interval via config (discovery_interval, def 15s)."""
+        if interval is None:
+            interval = float(gc.cfg("discovery_interval", 15.0))
         if self._running:
             return
         self._running = True
