@@ -749,11 +749,13 @@ def start_ffmpeg_mjpeg(cam_name, quality):
     return subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=-1)
 
 
-def mjpeg_reader():
+def mjpeg_reader(fproc=None):
     """Thread : lit le flux MJPEG et le stocke. Reconnexion AUTO si FFmpeg meurt
     (M0 robustesse) : si le pipe se ferme (EOF), on relance FFmpeg tant que
     STATE['running'] (max 5 tentatives, backoff). latest_jpg repasse None
-    pendant la coupure (comme avant) pour ne pas servir de frame figee."""
+    pendant la coupure (comme avant) pour ne pas servir de frame figee.
+    Si 'fproc' est fourni (par le watchdog), on lit ce process existant au
+    premier tour sans en relancer un nouveau."""
     import devices  # local : evite import au top si non dispo
     buf = b""
     retries = 0
@@ -764,11 +766,12 @@ def mjpeg_reader():
                 break
             cam_name = camera_friendly_name(devices.list_cameras(), STATE["cam_index"])
             quality = STATE["quality"]
-        fproc = start_ffmpeg_mjpeg(cam_name, quality)
-        with STATE["lock"]:
-            STATE["ffmpeg"] = fproc
-            STATE["capture_status"] = "connecting"
-        print(f"[capture] FFmpeg demarre (essai {retries + 1})")
+        if fproc is None or fproc.poll() is not None:
+            fproc = start_ffmpeg_mjpeg(cam_name, quality)
+            with STATE["lock"]:
+                STATE["ffmpeg"] = fproc
+                STATE["capture_status"] = "connecting"
+            print(f"[capture] FFmpeg demarre (essai {retries + 1}) cam={cam_name}")
         buf = b""
         while True:
             chunk = fproc.stdout.read(4096)
@@ -776,16 +779,22 @@ def mjpeg_reader():
                 break  # EOF -> FFmpeg est mort ou camera deconnectee
             buf += chunk
             # decoupe sur le delimiteur JPEG (SOI .. EOI)
+            # on cherche l'EOI APRES le SOI courant (pas dans tout le buffer)
             start = buf.find(b"\xff\xd8")
-            end = buf.find(b"\xff\xd9")
-            while start != -1 and end != -1 and end > start:
+            while start != -1:
+                end = buf.find(b"\xff\xd9", start + 2)
+                if end == -1:
+                    break  # frame pas encore complete -> on attend la suite
                 jpg = buf[start:end + 2]
                 with STATE["lock"]:
                     STATE["latest_jpg"] = jpg
                     STATE["capture_status"] = "live"
                 buf = buf[end + 2:]
                 start = buf.find(b"\xff\xd8")
-                end = buf.find(b"\xff\xd9")
+            # garde-fou : evite l'emballement memoire O(n^2) si flux corrompu
+            if len(buf) > 8_000_000:
+                soi = buf.rfind(b"\xff\xd8")
+                buf = buf[soi:] if soi != -1 else b""
         # FFmpeg EOF -> nettoyage
         try:
             fproc.terminate()
@@ -803,7 +812,16 @@ def mjpeg_reader():
                 STATE["capture_status"] = "error"
             print("[capture] reconnexion auto abandonnee (max tentatives)")
             break
-        time.sleep(min(2.0 * retries, 10.0))  # backoff progressif
+        # backoff progressif INTERROMPABLE : on check running toutes les 0.2s
+        # pour sortir immediatement si /api/run(running:false) est appele
+        backoff = min(2.0 * retries, 10.0)
+        tb = 0.0
+        while tb < backoff:
+            with STATE["lock"]:
+                if not STATE["running"]:
+                    break
+            time.sleep(0.2)
+            tb += 0.2
     with STATE["lock"]:
         STATE["capture_status"] = "stopped"
 
@@ -943,6 +961,18 @@ def _frame_for_reco():
     return frame
 
 
+def _latest_frame_bgr():
+    """Provider pour scan_loop (presence) : renvoie la derniere frame BGR
+    sans filtre luminance (la presence utilise son propre seuil)."""
+    with STATE["lock"]:
+        jpg = STATE["latest_jpg"]
+    if jpg is None:
+        return None
+    import cv2
+    import numpy as np
+    return cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR)
+
+
 def start_recognition_thread():
     """Demarre le thread de reconnaissance si pas deja actif."""
     if STATE["recog_thread"] is None or not STATE["recog_thread"].is_alive():
@@ -955,7 +985,12 @@ def start_presence_thread():
     """Demarre le thread de presence proactive (M7) si pas deja actif."""
     if PRESENCE_OK and pr is not None:
         if STATE.get("presence_thread") is None or not STATE["presence_thread"].is_alive():
-            t = threading.Thread(target=pr.scan_loop, daemon=True)
+            # frame_provider et engine requis par scan_loop
+            t = threading.Thread(
+                target=pr.scan_loop,
+                args=(lambda: _latest_frame_bgr(), fe.get_engine() if fe else None),
+                daemon=True
+            )
             t.start()
             STATE["presence_thread"] = t
             print("[M7] Thread presence proactive demarre (scan_loop)")
@@ -1196,9 +1231,36 @@ async def gen_mjpeg(request: Request):
         time.sleep(0.05)
 
 
-@app.get("/video_feed")
-def video_feed():
-    return StreamingResponse(gen_mjpeg(), media_type="multipart/x-mixed-replace; boundary=frame")
+# ---------------------------------------------------------------------------
+# CAMERA / DEVICES - routes utilitaires (consommées par le frontend Opal)
+# ---------------------------------------------------------------------------
+@app.get("/api/devices")
+def api_devices():
+    """Liste les cameras disponibles (dshow) + micros."""
+    try:
+        import devices as _dev
+        cams = _dev.list_cameras()
+    except Exception as e:
+        cams = []
+        print(f"[api_devices] erreur list_cameras: {e}")
+    try:
+        import sounddevice as sd
+        mics = [{"index": i, "name": d.get("name")} for i, d in enumerate(sd.query_devices()) if d.get("max_input_channels", 0) > 0]
+    except Exception:
+        mics = []
+    return JSONResponse({"cameras": cams, "micros": mics})
+
+
+@app.get("/api/camera/status")
+def api_camera_status():
+    """Etat du flux camera (mirroir /api/status mais focus camera)."""
+    with STATE["lock"]:
+        return JSONResponse({
+            "running": STATE["running"],
+            "cam_index": STATE["cam_index"],
+            "capture_status": STATE.get("capture_status", "stopped"),
+            "face_engine_ok": FACE_ENGINE_OK,
+        })
 
 
 @app.post("/api/run")
@@ -1233,15 +1295,19 @@ def api_run(payload: dict):
             STATE["quality"] = quality
             STATE["running"] = True
             STATE["_reco_stop"] = False
-            start_recognition_thread()  # Phase 1: thread de reco arriere-plan
-            start_presence_thread()     # M7: thread presence proactive (scan_loop)
-            # demarrer le watchdog FFmpeg (si pas deja lance)
-            if STATE.get("_watchdog_thread") is None or not STATE["_watchdog_thread"].is_alive():
-                w = threading.Thread(target=_ffmpeg_watchdog, daemon=True)
-                w.start()
-                with STATE["lock"]:
-                    STATE["_watchdog_thread"] = w
-                    # attendre que la 1ere frame arrive (pas de sleep aveugle)
+        start_recognition_thread()  # Phase 1: thread de reco arriere-plan
+        start_presence_thread()     # M7: thread presence proactive (scan_loop)
+        import threading
+        t = threading.Thread(target=mjpeg_reader, daemon=True)
+        t.start()
+        STATE["capture_thread"] = t
+        # demarrer le watchdog FFmpeg (si pas deja lance)
+        if STATE.get("_watchdog_thread") is None or not STATE["_watchdog_thread"].is_alive():
+            w = threading.Thread(target=_ffmpeg_watchdog, daemon=True)
+            w.start()
+            with STATE["lock"]:
+                STATE["_watchdog_thread"] = w
+        print(f"[api_run] camera #{cam_index} demarree, attente 1ere frame (max 8s)...")
         t0 = time.time()
         ok = False
         while time.time() - t0 < 8:
@@ -1250,18 +1316,19 @@ def api_run(payload: dict):
                     ok = True
                     break
             time.sleep(0.1)
+        print(f"[api_run] demarrage {'OK' if ok else 'ECHEC'} ({time.time()-t0:.2f}s)")
         if not ok:
-            # echec de demarrage : on stop proprement (le reader verra running=False)
-            with STATE["lock"]:
-                STATE["running"] = False
-                STATE["capture_status"] = "error"
-                fproc = STATE.get("ffmpeg")
-            if fproc is not None:
-                try:
-                    fproc.terminate()
-                except Exception:
-                    pass
-            return JSONResponse({"running": False, "error": "FFmpeg n'a pas produit de frame (camera accessible ?)"})
+                    # echec de demarrage : on stop proprement (le reader verra running=False)
+                    with STATE["lock"]:
+                        STATE["running"] = False
+                        STATE["capture_status"] = "error"
+                        fproc = STATE.get("ffmpeg")
+                    if fproc is not None:
+                        try:
+                            fproc.terminate()
+                        except Exception:
+                            pass
+                    return JSONResponse({"running": False, "error": "FFmpeg n'a pas produit de frame (camera accessible ?)"})
     return JSONResponse({"running": STATE["running"], "cam_index": cam_index})
 
 
@@ -1333,49 +1400,9 @@ def api_describe():
         return JSONResponse({"error": f"Ollama ({VISION_MODEL}) : {e}"})
 
 
-@app.get("/api/faces")
-def api_faces():
-    """Renvoie les visages detectes/reconnus (Phase 1)."""
-    with STATE["lock"]:
-        faces = STATE["last_faces"]
-        motion = STATE["motion"]
-        ok = FACE_ENGINE_OK
-    return JSONResponse({"faces": faces, "motion": motion, "face_engine_ok": ok})
-
-
-@app.post("/api/register")
-def api_register(payload: dict = None):
-    """Enregistre le visage courant sous un nom (defaut Eliian). Phase 1 / UX.
-    body: {"name": "Eliian"} (optionnel)."""
-    if not FACE_ENGINE_OK or fe is None:
-        return JSONResponse({"error": "face_engine indisponible"})
-    name = (payload or {}).get("name") or "Eliian"
-    name = str(name).strip()[:40]
-    with STATE["lock"]:
-        jpg = STATE["latest_jpg"]
-        running = STATE["running"]
-    if not running or jpg is None:
-        return JSONResponse({"error": "camera inactive"})
-    try:
-        eng = fe.get_engine()
-        faces = eng.detect_faces_robust(lambda: _frame_for_reco(), n=5, min_presence=2)
-        if not faces:
-            return JSONResponse({"error": "aucun visage detecte (sois devant la camera, luminosite OK)"})
-        # meilleur visage = celui avec le plus haut conf
-        best = max(faces, key=lambda f: f["conf"])
-        eng.register(name, best["embedding"])
-        # sauvegarde reference image
-        frame = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR)
-        eng.save_known(frame, name)
-        return JSONResponse({"registered": name, "score": round(best["conf"], 2)})
-    except Exception as e:
-        return JSONResponse({"error": str(e)})
-
-
-@app.post("/api/faces/register_name")
-def api_faces_register_name(payload: dict):
-    """Alias compatible UI: meme comportement que /api/register."""
-    return api_register(payload)
+# NOTE: les routes /api/faces, /api/register et /api/faces/register_name sont
+# definies dans core/routers/faces.py (faces_router, inclus en ligne 433).
+# On ne les duplique pas ici (evite conflit de route + import circulaire).
 
 
 # ---------------------------------------------------------------------------
@@ -2181,7 +2208,10 @@ def load_gaia_cfg():
 @app.post("/api/chat")
 def api_chat(payload: dict):
     """Chat ecrit via Ollama local (offline). Payload: {message, history?}.
-    Modele configurable (gros modele = coherence) via D:\\Gaia\\config\\gaia.json."""
+    Modele configurable (gros modele = coherence) via D:\\Gaia\\config\\gaia.json.
+    Function-calling par dispatch prompt (core.function_calling) : si le modele
+    emet un bloc <<TOOL:{"name":...,"args":...}>>, l'outil est execute via le
+    ToolRegistry et le resultat est renvoye dans tool_calls."""
     msg = (payload.get("message") or "").strip()
     if not msg:
         return JSONResponse({"error": "message vide"}, status_code=400)
@@ -2189,8 +2219,11 @@ def api_chat(payload: dict):
     chat_model = cfg.get("chat_model", "nemotron-nano:9b")
     try:
         import requests as _r
+        from core.function_calling import fc_system_prompt, run_function_calling
         sys_p = ("Tu es Gaia, compagnon local francophone et serviable. "
                  "Reponds de facon concise et naturelle en francais.")
+        # active le function-calling (dispatch prompt)
+        sys_p = sys_p + "\n\n" + fc_system_prompt()
         h = [{"role": "system", "content": sys_p}]
         hist = payload.get("history") or []
         for m in hist[-10:]:
@@ -2208,7 +2241,10 @@ def api_chat(payload: dict):
             # fallback modele basique
             chat_model = "qwen2.5:3b"
             reply = _ollama_reply(chat_model, h)
-        return JSONResponse({"reply": reply.strip(), "model": chat_model})
+        # function-calling : parse + execute les appels outils eventuels
+        clean_reply, tool_calls = run_function_calling(reply)
+        return JSONResponse({"reply": clean_reply.strip(), "model": chat_model,
+                              "tool_calls": tool_calls})
     except Exception as e:
         return JSONResponse({"error": f"Ollama: {str(e)[:120]}"})
 

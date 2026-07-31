@@ -25,10 +25,10 @@ def _get_devices():
 @router.get("/faces")
 def api_faces():
     STATE = _get_state()
+    _, ok = _get_face_engine()
     with STATE["lock"]:
         faces = STATE["last_faces"]
         motion = STATE["motion"]
-        ok = supervisor.FACE_ENGINE_OK
     return JSONResponse({"faces": faces, "motion": motion, "face_engine_ok": ok})
 
 
