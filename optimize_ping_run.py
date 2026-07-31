@@ -1,5 +1,6 @@
-import sys, os, json
+import sys, os, json, datetime
 from pathlib import Path
+
 HERE = Path(".").resolve()
 sys.path.insert(0, str(HERE))
 for d in (".", "core", "modules", "kernel"):
@@ -22,18 +23,49 @@ PROMPT = (
 
 TARGETS = ["kernel/gaia.py", "kernel/node.py", "core/gaia_common.py"]
 LOG = HERE / "optimize_ping.log"
+total = len(TARGETS)
 results = {}
-for t in TARGETS:
+
+
+def journal(msg: str):
+    """Journal d'avancement progressif (ecrit au fil de l'eau, PAS juste a la fin)."""
+    ts = datetime.datetime.now().strftime("%H:%M:%S")
+    line = f"[{ts}] {msg}\n"
+    with LOG.open("a", encoding="utf-8") as f:
+        f.write(line)
+    print(line, end="")
+
+
+# reinitialise le journal
+LOG.write_text("", encoding="utf-8")
+journal(f"DEBUT optimisation ping/reactivite — {total} fichiers cibles")
+
+for i, t in enumerate(TARGETS, 1):
+    pct = round(100 * i / total)
+    journal(f"[{i}/{total} | {pct}%] Traitement : {t} ...")
     try:
         res = cr.review_file(t, model="nemotron-3-ultra:cloud", extra_prompt=PROMPT)
+        ok = bool(res.get("ok"))
+        fixed_len = len(res.get("fixed_code", "") or "")
         results[t] = {
-            "ok": res.get("ok"),
-            "fixed_len": len(res.get("fixed_code", "")),
-            "summary": res.get("summary", "")[:200],
+            "ok": ok,
+            "fixed_len": fixed_len,
+            "summary": (res.get("summary") or "")[:200],
+            "error": res.get("error"),
         }
+        if ok and fixed_len:
+            journal(f"  -> OK ({fixed_len} car corriges)")
+        else:
+            journal(f"  -> ECHEC (ok={ok}, fixed_len={fixed_len}, err={results[t].get('error')})")
     except Exception as e:
         results[t] = {"error": repr(e)}
+        journal(f"  -> EXCEPTION {repr(e)}")
 
+    # ecrit le resume partiel a chaque etape (progressif)
+    with LOG.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({t: results[t]}, ensure_ascii=False) + "\n")
+
+journal(f"FIN — {sum(1 for r in results.values() if r.get('ok'))}/{total} reussis")
 LOG.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
 print("OPTIMIZE_PING_DONE")
 print(json.dumps(results, indent=2, default=str))
