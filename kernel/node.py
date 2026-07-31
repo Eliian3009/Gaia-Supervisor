@@ -104,7 +104,7 @@ class NodeRegistry:
                     cpu_cores=16,
                 ),
             )
-            # Mini-PC (tête : capture, sensors)
+            # Mini-PC (tête : capture, sensors, présence) — nœud physique RJ45 direct
             self._nodes["mini-pc"] = Node(
                 name="mini-pc",
                 ip="10.0.0.2",
@@ -116,15 +116,9 @@ class NodeRegistry:
                     cpu_cores=16,
                 ),
             )
-            # Cette VM (Ga-ia)
-            self._nodes["vm-gaia"] = Node(
-                name="vm-gaia",
-                ip="10.0.0.10",  # IP réservée pour la VM
-                role=NodeRole.VM,
-                capabilities=NodeCapabilities(
-                    cpu_cores=4,
-                ),
-            )
+            # Topologie 2 nœuds physiques (RJ45 direct, SANS VM) :
+            # pc-puissance (10.0.0.1, POWER) + mini-pc (10.0.0.2, HEAD).
+            # vm-gaia supprimé (décision 2026-07-31 : pas de VM).
 
     def get(self, name: str) -> Optional[Node]:
         return self._nodes.get(name)
