@@ -2249,6 +2249,31 @@ def api_chat(payload: dict):
         return JSONResponse({"error": f"Ollama: {str(e)[:120]}"})
 
 
+@app.post("/api/code_review")
+def api_code_review(payload: dict):
+    """Correcteur de code par Nemotron Ultra (relecture + optimisation).
+    Payload: {path, model?}. Relit le fichier via modules.code_reviewer et
+    renvoie {summary, issues, optimizations, fixed_code, model}.
+    Modele par defaut: nemotron-3-ultra:cloud (configurable: reviewer_model)."""
+    path = payload.get("path") or ""
+    model = payload.get("model")
+    if not path:
+        return JSONResponse({"error": "path requis"}, status_code=400)
+    # securise : doit etre dans le projet
+    root = os.path.dirname(os.path.abspath(__file__))
+    abs_path = os.path.abspath(path)
+    if not abs_path.startswith(root):
+        return JSONResponse({"error": "chemin hors projet interdit"}, status_code=400)
+    try:
+        from modules.code_reviewer import review_file
+        res = review_file(abs_path, model=model)
+        if not res.get("ok"):
+            return JSONResponse({"error": res.get("error", "echec"), "model": res.get("model")}, status_code=500)
+        return JSONResponse(res)
+    except Exception as e:
+        return JSONResponse({"error": f"code_review: {str(e)[:120]}"}, status_code=500)
+
+
 @app.post("/api/oauth/start")
 def api_oauth_start(payload: dict):
     """Demarre une connexion OAuth QR (Google/Microsoft). Retourne url+QR."""
