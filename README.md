@@ -29,21 +29,26 @@ donnée ne sort.
 | M10 | Companion unifié type JARVIS (Tailscale) | ✅ Livré (`gaia_agents.py`) |
 | M11 | Mémoire & apprentissage (RAG vault, par individu) | ✅ Livré (`memory_store`, `rag_docs`, `rag_judge`) |
 
-> Dernière synchro : 2026-07-30 — fusion des branches `main`, `Ia-principal-camera-voix-reco`,
-> `creation-3d`, `feat/scripts-modules` dans `feat/scripts-modules-mistral`.
-> Nouveaux modules : `cam_ext.py` (caméra distante comme extension), BT connect, `apps/registry.py` (23 apps).
+> Dernière synchro : 2026-07-31 — **toutes les branches fusionnées dans `main`**
+> (`feat/scripts-modules-mistral`, `Ia-principal-camera-voix-reco`, `feat/scripts-modules`,
+> `creation-3d`). Backup posés via tags `backup/pre-merge-*`. Voir `REGISTRE.md`.
+> Nouveaux modules : `cam_ext.py`, `apps/registry.py` (23 apps), `core/function_calling.py`
+> (function-calling par dispatch prompt).
 
 ## 🛠️ ToolRegistry & Applications
 
-Ga-ia expose **133 outils** répartis en **14 catégories** via `kernel/tool.py`
-(ToolRegistry unifié). Ils sont auto-découverts depuis `modules/` + `kernel/` au boot.
+Ga-ia expose **151 outils** (138 utiles, 14 catégories + symboles stdlib captés par
+introspection) via `kernel/tool.py` (ToolRegistry unifié). Auto-découverts depuis
+`modules/` + `kernel/` au boot. Inventaire complet dans `REGISTRE.md`.
 
 `apps/registry.py` regroupe ces outils en **23 applications** logiques (9 familles) :
 Sécurité & Réseau, Vision & Présence, Agent & Autonomie, Communication & Email,
 Créatif & Rêves, Code & Dev, Système & Énergie, Recherche & GitHub, Création 3D.
 
-Le chat Ga-ia (LLM nemotron-nano:9b local) comprend le langage courant et déclenche
-les outils via function-calling (ex: « fais-moi un STL de support téléphone » → `generate`).
+Le chat Ga-ia (LLM `nemotron-nano:9b` local) comprend le langage courant et déclenche
+les outils via **function-calling par dispatch prompt** (`core/function_calling.py`) :
+le modèle émet `<<TOOL:{"name":...,"args":...}>>`, le backend exécute via le ToolRegistry
+(ex: « fais-moi un STL de support téléphone » → `generate`).
 
 ## 🧱 Architecture
 
@@ -194,4 +199,4 @@ Gaia-Supervisor/
 
 ---
 
-*Gaia-Supervisor v1.2 · 100% local · 133 outils · 23 apps · aucune donnée externe*
+*Gaia-Supervisor v1.3 · 100% local · 151 outils (138 utiles) · 23 apps · aucune donnée externe*

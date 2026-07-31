@@ -1,0 +1,53 @@
+# CHANGELOG — Gaia-Supervisor
+
+## [1.3.0] — 2026-07-31
+
+### Fusion & structure
+- **Fusion de toutes les branches dans `main`** : `feat/scripts-modules-mistral`,
+  `Ia-principal-camera-voix-reco`, `feat/scripts-modules`, `creation-3d`
+  (fast-forward ou déjà ancêtres). Aucun conflit.
+- **Backup** posés via tags `backup/pre-merge-*` sur chaque branche locale.
+- `REGISTRE.md` ajouté : inventaire des 138 outils utiles, pipelines recommandés,
+  état de fusion, norme commune.
+
+### Correctifs caméra (P0/P1)
+- **Parser MJPEG réparé** (`supervisor.py`, `mjpeg_reader`) : recherche EOI après SOI,
+  extraction en boucle, garde-fou anti-emballement (buffer plafonné). Résout le freeze
+  du flux caméra (ancien bug : `find(SOI)` puis `find(EOI)` sans ordre → 0 frame, O(n²)).
+- **Stop propre** du thread reader (sortie sans blocage, plus de `time.sleep` infini).
+- **Backoff reconnexion interruptible** (check `running` toutes les 0.2 s).
+- **Doublon `/video_feed` supprimé** (2 définitions → 1).
+- **Routes 404 corrigées** : `/api/devices` et `/api/camera/status` ajoutées
+  (consommées par le frontend Opal).
+- **`/api/faces` 500 corrigé** (`core/routers/faces.py`) : `_get_face_engine()`
+  remplace `supervisor.FACE_ENGINE_OK` (supervisor=None → crash).
+- **Routes doublons retirées** de `supervisor.py` (`/api/faces`, `/api/register`)
+  — gérées par le router `faces_router` (inclus en ligne 433).
+
+### Function-calling (P2)
+- **`core/function_calling.py`** : protocole de dispatch prompt
+  (`<<TOOL:{"name":...,"args":...}>>`), parse + exécution via le ToolRegistry (151 outils).
+- **Branché dans `/api/chat`** : Gaia peut enchaîner les outils (ex: agenda → speak → notify).
+- Modèle de chat configurable via `D:\Gaia\config\gaia.json` (`chat_model`),
+  fallback `qwen2.5:3b`.
+
+### Build & livraison
+- **EXE rebuild** (`build_opal.spec`, PyInstaller 6.21) : `dist/Gaia-Opal.exe` (62 Mo),
+  copié sur le Bureau + raccourci `Gaia-Opal.lnk` recréé.
+
+### Documentation
+- README mis à jour (151 outils, fonction-calling, fusion `main`).
+- CHANGELOG créé.
+
+## [1.2.0] — 2026-07-30
+- Apps registry (23 apps / 9 familles).
+- PDF tools (7 outils : extract, merge, split, info, images, ocr, secure).
+- Gaia-Opal : panneaux M1-M5 + VU micro réel (sounddevice).
+
+## [1.1.0] — 2026-07-28
+- Phase 1 reconnaissance intégrée (`/api/faces`, `/api/recognize`).
+- Tests ad-hoc 24/24 + intégration 42/42.
+- Garde-fou `env_guard` (anti-fuite cv2 5.0).
+
+## [1.0.0] — initial
+- Supervisor FastAPI + UI web, ToolRegistry, caméra/vision/voix/présence.
