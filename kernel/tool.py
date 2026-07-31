@@ -22,7 +22,7 @@ PROJECT = HERE.parent
 @dataclass
 class Tool:
     """Un outil utilisable par Ga-ia.
-    
+
     Champs :
         name        — identifiant unique (snake_case)
         description — phrase courte expliquant ce que fait l'outil
@@ -59,6 +59,25 @@ class Tool:
         }
 
 
+def tool(category: str = "general"):
+    """Décorateur pour enregistrer une fonction comme outil Gaia.
+
+    Usage:
+        @tool(category="documents")
+        def pdf_extract_text(pdf_path: str, pages: str = "all") -> dict:
+            ...
+
+    La fonction sera auto-enregistrée dans ToolRegistry au scan_modules().
+    """
+    def decorator(fn: Callable) -> Callable:
+        # Marquer la fonction avec metadata pour scan_modules
+        fn._gaia_tool = True
+        fn._gaia_tool_category = category
+        fn._gaia_tool_name = fn.__name__
+        return fn
+    return decorator
+
+
 def _guess_category(mod_name: str, fn_name: str, doc: str) -> str:
     """Devine la catégorie d'un outil par son nom/doc."""
     doc_lower = (doc + " " + fn_name + " " + mod_name).lower()
@@ -85,7 +104,7 @@ def _guess_category(mod_name: str, fn_name: str, doc: str) -> str:
 
 class ToolRegistry:
     """Registre central de tous les outils Gaia-OS.
-    
+
     Ga-ia interroge ce registre pour savoir ce qu'elle peut faire.
     Les modules s'enregistrent automatiquement au boot.
     """
@@ -117,10 +136,14 @@ class ToolRegistry:
             ptype = "string"
             if param.annotation != inspect.Parameter.empty:
                 ann = str(param.annotation)
-                if "int" in ann.lower(): ptype = "integer"
-                elif "float" in ann.lower(): ptype = "number"
-                elif "bool" in ann.lower(): ptype = "boolean"
-                elif "list" in ann.lower() or "dict" in ann.lower(): ptype = "object"
+                if "int" in ann.lower():
+                    ptype = "integer"
+                elif "float" in ann.lower():
+                    ptype = "number"
+                elif "bool" in ann.lower():
+                    ptype = "boolean"
+                elif "list" in ann.lower() or "dict" in ann.lower():
+                    ptype = "object"
             params[pname] = {
                 "type": ptype,
                 "description": "",
@@ -158,7 +181,7 @@ class ToolRegistry:
             try:
                 mod = importlib.import_module(mod_name)
                 self._scan_module(mod, mod_name)
-            except Exception as e:
+            except Exception:
                 # Silencieux — le module peut avoir des dépendances manquantes
                 pass
 
@@ -175,6 +198,17 @@ class ToolRegistry:
             if getattr(obj, "__module__", "").startswith(("builtins",)):
                 continue
 
+            # Priorité 1 : décorateur @tool explicite
+            if getattr(obj, "_gaia_tool", False):
+                cat = getattr(obj, "_gaia_tool_category", "general")
+                tool_name = getattr(obj, "_gaia_tool_name", name)
+                doc = (obj.__doc__ or "").strip()
+                desc = doc.split("\n")[0][:120]
+                source = f"module:{mod_name.split('.')[-1]}"
+                self.register_fn(tool_name, desc, obj, category=cat, source=source)
+                continue
+
+            # Priorité 2 : fonctions avec docstring (heuristique)
             doc = (obj.__doc__ or "").strip()
             if not doc:
                 # Fonction sans docstring — ignorée
