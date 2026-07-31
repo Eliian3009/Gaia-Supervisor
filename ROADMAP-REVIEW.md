@@ -65,18 +65,19 @@ EXE rebuildé, function-calling branché, correcteur Nemotron Ultra opérationne
 
 ---
 
-## PHASE E — Déploiement Mini-PC physique (sans VM, lien RJ45 direct)
+## PHASE E — Déploiement Mini-PC = VPS Hermes (sans VM, lien RJ45 direct)
 
 > **Décision 2026-07-31** : pas de VM. Gaia tourne sur 2 nœuds physiques :
 > - **PC Puissance** (cette machine, 10.0.0.1, RTX 4070 Ti) = runtime + Ollama compute
-> - **Mini-PC** (Ryzen9 8845HS, 10.0.0.2) = tête : capture, présence, capteurs
+> - **Mini-PC = VPS Hermes** (Ryzen9 8845HS, 10.0.0.2) = tête : capture, présence, capteurs
 > Le kernel (`os.py` + `kernel/`) gère déjà cette topologie (`kernel/node.py` :
 > `pc-puissance` + `mini-pc` ; `kernel/gaia.py` : dispatch IA→Puissance / capture→Mini-PC).
+> `vm-gaia` supprimé de `NodeRegistry` (preuve ad-hoc OK).
 
 | # | Tâche | ⏱️ | État |
 |---|---|---|---|
-| E1 | Préparer le bundle Gaia pour Mini-PC (venv Python 3.13 + deps + kernel) | 30 min | ⏳ |
-| E2 | Script USB auto-lien Mini-PC (IP 10.0.0.2, firewall, map G:) | 20 min | ⏳ |
+| E1 | Préparer le bundle Gaia pour Mini-PC/VPS Hermes (venv Python 3.13 + deps + kernel) | 30 min | ⏳ |
+| E2 | Script auto-lien Mini-PC (IP 10.0.0.2, firewall, map G:) | 20 min | ⏳ |
 | E3 | `os.py` boot sur Mini-PC en mode HEAD (capture/présence) | 30 min | ⏳ |
 | E4 | Lien RJ45 direct Puissance ↔ Mini-PC : ping + Ollama reachable | 15 min | ⏳ |
 | E5 | Dispatch réel : tâche IA→Puissance, tâche capture→Mini-PC (test) | 30 min | ⏳ |
