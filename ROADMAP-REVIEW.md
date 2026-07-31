@@ -65,16 +65,23 @@ EXE rebuildé, function-calling branché, correcteur Nemotron Ultra opérationne
 
 ---
 
-## PHASE E — VM Nobara 44 (tâche #13 todolist)
+## PHASE E — Déploiement Mini-PC physique (sans VM, lien RJ45 direct)
+
+> **Décision 2026-07-31** : pas de VM. Gaia tourne sur 2 nœuds physiques :
+> - **PC Puissance** (cette machine, 10.0.0.1, RTX 4070 Ti) = runtime + Ollama compute
+> - **Mini-PC** (Ryzen9 8845HS, 10.0.0.2) = tête : capture, présence, capteurs
+> Le kernel (`os.py` + `kernel/`) gère déjà cette topologie (`kernel/node.py` :
+> `pc-puissance` + `mini-pc` ; `kernel/gaia.py` : dispatch IA→Puissance / capture→Mini-PC).
 
 | # | Tâche | ⏱️ | État |
 |---|---|---|---|
-| E1 | MàJ VM Nobara 43 → 44 + déps Python 3.13 | 30 min | ⏳ |
-| E2 | `os.py` : porter sur VM (orchestration kernel) | 45 min | ⏳ |
-| E3 | Tester kernel Gaia sur VM (boot + IPC) | 30 min | ⏳ |
-| E4 | Lien RJ45 VM ↔ Puissance (10.0.0.10) | 15 min | ⏳ |
+| E1 | Préparer le bundle Gaia pour Mini-PC (venv Python 3.13 + deps + kernel) | 30 min | ⏳ |
+| E2 | Script USB auto-lien Mini-PC (IP 10.0.0.2, firewall, map G:) | 20 min | ⏳ |
+| E3 | `os.py` boot sur Mini-PC en mode HEAD (capture/présence) | 30 min | ⏳ |
+| E4 | Lien RJ45 direct Puissance ↔ Mini-PC : ping + Ollama reachable | 15 min | ⏳ |
+| E5 | Dispatch réel : tâche IA→Puissance, tâche capture→Mini-PC (test) | 30 min | ⏳ |
 
-**Sous-total E** : ~2h (VM, nécessite accès hyperviseur).
+**Sous-total E** : ~2h (déploiement physique, nécessite accès Mini-PC + câble RJ45).
 
 ---
 
@@ -96,12 +103,15 @@ EXE rebuildé, function-calling branché, correcteur Nemotron Ultra opérationne
 - **BL déjà lancé** : ~80 min (scan A5, tourne)
 - **A6 + B (supervisé)** : ~4h30
 - **C (v3 portail)** : ~1h
-- **D (EXE/VM user)** : ~40 min
-- **E (VM Nobara)** : ~2h
+- **D (EXE user)** : ~40 min
+- **E (Mini-PC physique, sans VM)** : ~2h
 - **F (doc)** : ~45 min
 
 **≈ 9h de travail** (hors attente BL + validation humaine B).
 Le goulot : A5 (scan, 80 min BL) puis B (supervision manuelle, ~2h30).
+
+> **Note topologie** : pas de VM. 2 nœuds physiques RJ45 direct :
+> PC Puissance (10.0.0.1, RTX 4070 Ti) + Mini-PC (10.0.0.2, Ryzen9).
 
 ## Prochaines étapes immédiates
 1. ⏳ Attendre A5 (notification à la fin du scan).
