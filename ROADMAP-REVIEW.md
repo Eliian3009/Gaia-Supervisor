@@ -1,0 +1,110 @@
+# FEUILLE DE ROUTE — Gaia-Supervisor (avec temps estimés)
+
+Mise à jour : 2026-07-31. Basée sur l'état réel (branches fusionnées dans `main`,
+EXE rebuildé, function-calling branché, correcteur Nemotron Ultra opérationnel).
+
+## Légende
+- ⏱️ = temps estimé (sans le temps de réflexion/validation humaine)
+- 🔴/🟡/🟢 = priorité / risque
+- BL = background (lancer et oublier, notifié à la fin)
+
+---
+
+## PHASE A — Correcteur Nemotron Ultra (EN COURS)
+
+| # | Tâche | ⏱️ | État |
+|---|---|---|---|
+| A1 | Pull `nemotron-3-ultra:cloud` (Ollama) | 1 min | ✅ fait |
+| A2 | `code_reviewer.py` : correcteur + mode réflexion + retry | 15 min | ✅ fait |
+| A3 | `code_review_supervisor.py` : scan projet + rapport | 20 min | ✅ fait |
+| A4 | Route `/api/code_review` + outil ToolRegistry `review_code` | 10 min | ✅ fait |
+| A5 | **Scan complet 106 fichiers → `REVIEW-REPORT.md`** | **~80 min (BL)** | 🟡 en cours (proc_b55b09b2936b) |
+| A6 | Supervision humaine des corrections (par batch de 10) | ~30 min | ⏳ apès A5 |
+
+**Sous-total A** : ~2h30 (dont ~80 min BL déjà lancé).
+
+---
+
+## PHASE B — Application des corrections (supervisées)
+
+| # | Tâche | ⏱️ | État |
+|---|---|---|---|
+| B1 | Trier `REVIEW-REPORT.md` : P0 (bugs/security) vs P1 (norme) vs P2 (style) | 15 min | ⏳ |
+| B2 | Apply P0 (bugs critiques + fuites chemin/IP en dur) | 30 min | ⏳ |
+| B3 | Apply P1 (conformité norme gaia_common.cfg) | 45 min | ⏳ |
+| B4 | Tests ad-hoc post-apply (import + smoke) | 20 min | ⏳ |
+| B5 | Commit `fix(review): corrections Nemotron Ultra supervisées` | 5 min | ⏳ |
+
+**Sous-total B** : ~2h (supervisé, pas automatique).
+
+---
+
+## PHASE C — Nemotron v3 (portail Hermes)
+
+| # | Tâche | ⏱️ | État |
+|---|---|---|---|
+| C1 | Récupérer endpoint portail Hermes (nemotron v3) | 5 min | ⏳ (à confirmer) |
+| C2 | Brancher `reviewer_base` + `reviewer_model` dans `code_reviewer.py` | 10 min | ⏳ |
+| C3 | Comparatif coding : Ultra cloud vs v3 sur 3 fichiers réels | 30 min | ⏳ |
+| C4 | Choisir le meilleur correcteur (qualité + latence + offline?) | 10 min | ⏳ |
+
+**Sous-total C** : ~1h (dépend accès portail).
+
+---
+
+## PHASE D — Robustesse & EXE
+
+| # | Tâche | ⏱️ | État |
+|---|---|---|---|
+| D1 | Test EXE Bureau double-clic (user) | 5 min | ⏳ (user) |
+| D2 | Vérifier reconnexion auto caméra après reboot EXE | 15 min | ⏳ |
+| D3 | Rebuild EXE post-corrections (si B applique) | 10 min | ⏳ |
+| D4 | Raccourci Bureau + startup Windows (option) | 10 min | ⏳ |
+
+**Sous-total D** : ~40 min.
+
+---
+
+## PHASE E — VM Nobara 44 (tâche #13 todolist)
+
+| # | Tâche | ⏱️ | État |
+|---|---|---|---|
+| E1 | MàJ VM Nobara 43 → 44 + déps Python 3.13 | 30 min | ⏳ |
+| E2 | `os.py` : porter sur VM (orchestration kernel) | 45 min | ⏳ |
+| E3 | Tester kernel Gaia sur VM (boot + IPC) | 30 min | ⏳ |
+| E4 | Lien RJ45 VM ↔ Puissance (10.0.0.10) | 15 min | ⏳ |
+
+**Sous-total E** : ~2h (VM, nécessite accès hyperviseur).
+
+---
+
+## PHASE F — Documentation & registre
+
+| # | Tâche | ⏱️ | État |
+|---|---|---|---|
+| F1 | `REGISTRE.md` déjà fait (138 outils, pipelines) | — | ✅ |
+| F2 | `CHANGELOG.md` déjà fait (v1.3) | — | ✅ |
+| F3 | README déjà à jour (v1.3, 151 outils) | — | ✅ |
+| F4 | Doc correcteur (`docs/code-reviewer.md`) | 15 min | ⏳ |
+| F5 | Roadmap M8-M11 (RAG, sécu défensive) | 30 min | ⏳ planifié |
+
+**Sous-total F** : ~45 min.
+
+---
+
+## TOTAL ESTIMÉ (restant)
+- **BL déjà lancé** : ~80 min (scan A5, tourne)
+- **A6 + B (supervisé)** : ~4h30
+- **C (v3 portail)** : ~1h
+- **D (EXE/VM user)** : ~40 min
+- **E (VM Nobara)** : ~2h
+- **F (doc)** : ~45 min
+
+**≈ 9h de travail** (hors attente BL + validation humaine B).
+Le goulot : A5 (scan, 80 min BL) puis B (supervision manuelle, ~2h30).
+
+## Prochaines étapes immédiates
+1. ⏳ Attendre A5 (notification à la fin du scan).
+2. ⏳ Lire `REVIEW-REPORT.md` → trier P0/P1/P2.
+3. ⏳ Appliquer P0/P1 supervisés (B2/B3).
+4. ⏳ Tester + commit (B4/B5).
