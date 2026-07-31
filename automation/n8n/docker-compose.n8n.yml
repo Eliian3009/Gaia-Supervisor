@@ -1,0 +1,29 @@
+# docker-compose.n8n.yml — n8n local (OFFLINE, sans télémétrie)
+# Usage : docker compose -f docker-compose.n8n.yml up -d
+# Puis http://localhost:5678
+# IMPORTANT : n8n est EN MARGE de Gaia (automatisation perso), pas dans le kernel.
+
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: gaia-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_SECURE_COOKIE=false
+      - N8N_DIAGNOSTICS_ENABLED=false          # pas de télémétrie
+      - N8N_PERSONALIZATION_ENABLED=false
+      - N8N_USER_MANAGEMENT_DISABLED=true       # single user local
+      - GENERIC_TIMEZONE=Europe/Paris
+      - TZ=Europe/Paris
+      # Monte le projet pour que les workflows puissent lancer les tests
+      - GAIA_PROJECT=/data/gaia-project
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ../:/data/gaia-project:ro               # projet en lecture seule pour les workflows
+    extra_hosts:
+      - "host.docker.internal:host-gateway"     # accès au host (Ollama :11434, Gaia :8001)
+
+volumes:
+  n8n_data:

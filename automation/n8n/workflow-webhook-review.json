@@ -1,0 +1,50 @@
+{
+  "name": "Gaia-Webhook-ReviewCode",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "review-code",
+        "responseMode": "onReceived"
+      },
+      "id": "webhook",
+      "name": "Webhook /review-code",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://host.docker.internal:8001/api/code_review",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "callgaia",
+      "name": "POST Gaia /api/code_review",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "respond",
+      "name": "Réponse (fixed_code + summary)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [790, 300]
+    }
+  ],
+  "connections": {
+    "webhook": { "main": [ [ { "node": "callgaia", "type": "main", "index": 0 } ] ] },
+    "callgaia": { "main": [ [ { "node": "respond", "type": "main", "index": 0 } ] ] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "versionId": 1
+}
