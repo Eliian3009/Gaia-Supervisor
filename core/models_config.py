@@ -52,49 +52,51 @@ def list_models(online: bool) -> list[dict]:
     Chaque entrée : {"id", "label", "scope", "online_only"}
     - scope "local"  = Ollama sur ce noeud (toujours dispo offline)
     - scope "cloud"  = endpoint online (portail Hermes / OpenRouter / portail)
+
+    En online : Hermes (principal) en TETE, puis nano (local dispo aussi),
+    puis deepseek / ultra / v3.
     """
-    models = [
-        {
-            "id": cfg("chat_model", "nemotron-nano:9b"),
-            "label": "Nemotron Nano 9B (local, privé)",
-            "scope": "local",
-            "online_only": False,
-        },
-    ]
-    if online:
-        # 1) Hermes = Online principal (toujours liste : placeholder si pas d'endpoint,
-        #    pour garder l'acces a l'ordi et permettre les modifications).
-        hb = hermes_base()
+    nano = {
+        "id": cfg("chat_model", "nemotron-nano:9b"),
+        "label": "Nemotron Nano 9B (local, privé)",
+        "scope": "local",
+        "online_only": False,
+    }
+    if not online:
+        return [nano]
+
+    hb = hermes_base()
+    hermes = {
+        "id": HERMES_MODEL,
+        "label": "Hermes (Online principal)" + ("" if hb else " — à connecter"),
+        "scope": "cloud",
+        "online_only": True,
+    }
+    models = [hermes, nano]
+    # deepseek v4 flash free (OpenRouter)
+    if cfg("deepseek_base", DEEPSEEK_DEFAULT_BASE):
         models.append({
-            "id": HERMES_MODEL,
-            "label": "Hermes (Online principal)" + ("" if hb else " — à connecter"),
+            "id": DEEPSEEK_MODEL,
+            "label": "DeepSeek V4 Flash (free, OpenRouter)",
             "scope": "cloud",
             "online_only": True,
         })
-        # 2) deepseek v4 flash free (OpenRouter) — online par defaut si reachable
-        if cfg("deepseek_base", DEEPSEEK_DEFAULT_BASE):
-            models.append({
-                "id": DEEPSEEK_MODEL,
-                "label": "DeepSeek V4 Flash (free, OpenRouter)",
-                "scope": "cloud",
-                "online_only": True,
-            })
-        # 3) nemotron-3-ultra:cloud (si reviewer_base configure)
-        if cfg("reviewer_base", ""):
-            models.append({
-                "id": "nemotron-3-ultra:cloud",
-                "label": "Nemotron 3 Ultra (cloud, correction code)",
-                "scope": "cloud",
-                "online_only": True,
-            })
-        # 4) nemotron v3 portail (si configure)
-        if cfg("nemotron_v3_base", ""):
-            models.append({
-                "id": "nemotron-v3-portal",
-                "label": "Nemotron v3 (portail Hermes)",
-                "scope": "cloud",
-                "online_only": True,
-            })
+    # nemotron-3-ultra:cloud (si reviewer_base configure)
+    if cfg("reviewer_base", ""):
+        models.append({
+            "id": "nemotron-3-ultra:cloud",
+            "label": "Nemotron 3 Ultra (cloud, correction code)",
+            "scope": "cloud",
+            "online_only": True,
+        })
+    # nemotron v3 portail (si configure) — lu par nemotron v3
+    if cfg("nemotron_v3_base", ""):
+        models.append({
+            "id": "nemotron-v3-portal",
+            "label": "Nemotron v3 (portail Hermes)",
+            "scope": "cloud",
+            "online_only": True,
+        })
     return models
 
 
