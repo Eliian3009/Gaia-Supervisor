@@ -1,0 +1,32 @@
+73 INFO: PyInstaller: 6.21.0, contrib hooks: 2026.6
+73 INFO: Python: 3.11.0
+83 INFO: Platform: Windows-10-10.0.26200-SP0
+83 INFO: Python environment: D:\Gaia\.venv
+84 INFO: Removing temporary files and cleaning cache in C:\Users\sangoku\AppData\Local\pyinstaller
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "D:\Gaia\.venv\Lib\site-packages\PyInstaller\__main__.py", line 321, in <module>
+    run()
+  File "D:\Gaia\.venv\Lib\site-packages\PyInstaller\__main__.py", line 215, in run
+    run_build(pyi_config, spec_file, **vars(args))
+  File "D:\Gaia\.venv\Lib\site-packages\PyInstaller\__main__.py", line 70, in run_build
+    PyInstaller.building.build_main.main(pyi_config, spec_file, **kwargs)
+  File "D:\Gaia\.venv\Lib\site-packages\PyInstaller\building\build_main.py", line 1275, in main
+    build(specfile, distpath, workpath, clean_build)
+  File "D:\Gaia\.venv\Lib\site-packages\PyInstaller\building\build_main.py", line 1168, in build
+    shutil.rmtree(f)
+  File "C:\Program Files\Python311\Lib\shutil.py", line 758, in rmtree
+    return _rmtree_unsafe(path, onerror)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\shutil.py", line 616, in _rmtree_unsafe
+    _rmtree_unsafe(fullname, onerror)
+  File "C:\Program Files\Python311\Lib\shutil.py", line 616, in _rmtree_unsafe
+    _rmtree_unsafe(fullname, onerror)
+  File "C:\Program Files\Python311\Lib\shutil.py", line 621, in _rmtree_unsafe
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "C:\Program Files\Python311\Lib\shutil.py", line 619, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] Le processus ne peut pas accéder au fichier car ce fichier est utilisé par un autre processus: 'C:\\Users\\sangoku\\AppData\\Local\\pyinstaller\\bincache10py31164bit\\torch\\lib\\cudnn_heuristic64_9.dll'
+BUILD_EXIT=1
+ls: cannot access 'dist/Gaia-Opal.exe': No such file or directory

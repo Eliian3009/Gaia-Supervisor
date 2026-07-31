@@ -291,6 +291,22 @@ def count() -> int:
     return len(APPS)
 
 
+def pipelines() -> list[dict]:
+    """Liste des pipelines (pipes) disponibles, pour l'UI / Ga-ia."""
+    try:
+        from core.pipes import PIPELINES
+        out = []
+        for name, factory in PIPELINES.items():
+            try:
+                pl = factory()
+                out.append({"id": name, "pipes": pl.describe()})
+            except Exception:
+                out.append({"id": name, "pipes": []})
+        return out
+    except ImportError:
+        return []
+
+
 def outils_par_app(app_id: str) -> list[str]:
     """Retourne les outils réellement présents dans le ToolRegistry pour cette app."""
     app = get_app(app_id)
