@@ -13,6 +13,22 @@ Norme :
 
 Signe : co-architecte (assistant) + utilisateur. Projet Gaia-Supervisor.
 """
+
+# Version unifiee du programme (source unique). v0.1 = tout le programme
+# unifie, verifie et relu (corrections P0 Nemotron Ultra appliquees).
+# Lue depuis VERSION (racine) si present, sinon fallback.
+def _read_version() -> str:
+    try:
+        vp = HERE.parent / "VERSION"
+        if vp.exists():
+            return vp.read_text(encoding="utf-8").strip()
+    except Exception:
+        pass
+    return "0.1.0"
+
+__version__ = _read_version()
+GAIA_VERSION = __version__
+
 import sys, json, os, time
 from pathlib import Path
 

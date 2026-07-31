@@ -1,5 +1,25 @@
 # CHANGELOG — Gaia-Supervisor
 
+## [0.1.0] — 2026-07-31 (VERSION DE REFERENCE UNIFIEE)
+
+> **Règle de versionnage** : tout le programme unifié, vérifié et relu = v0.1.
+> Source unique de version : `VERSION` (racine) + `core.gaia_common.__version__`.
+> EXE tagués `-v0.1` (`dist/Gaia-Opal-v0.1.exe`, `dist/Gaia-Opal-Debug-v0.1.exe`).
+
+### Unification & nettoyage
+- **Fusion de toutes les branches** dans `main` (1.3.0) + flush des résidus de fusion :
+  10 `.bak` P0 supprimés (corrections validées), logs de fusion supprimés,
+  vieux EXE 168 Mo supprimé, dossier `recovered/` archivé (`docs-archive/recovered-20260731/`).
+- **Correcteur Nemotron Ultra (P0)** : 10 fichiers "en dur" corrigés (apps/registry, kernel/gaia,
+  core/*, boot/*, deploy_exe, kernel/audit) + timeouts réactifs (2/45/90 s) dans `kernel/gaia.py`.
+- **Journal d'avancement obligatoire** pour tout appel correcteur (skill `gaia-code-review`).
+
+### Fonctionnalités stabilisées (depuis 1.0→1.3)
+- Supervisor FastAPI + UI web, ToolRegistry (105+ outils), caméra/vision/voix/présence.
+- Function-calling (`core/function_calling.py`), 23 apps registry.
+- Mini-PC (VPS Hermes) : scripts déploiement PS5.1 natif + accès SSH (`deploy/mini-pc-setup.txt`).
+- Mode Offline/Online (bouton + voyant + dropdown cfg-driven, `core/models_config.py`).
+
 ## [1.3.0] — 2026-07-31
 
 ### Fusion & structure
