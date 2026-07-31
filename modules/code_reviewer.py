@@ -75,8 +75,14 @@ def _extract_fixed(raw: str):
     return None
 
 
-def review_file(path: str, model: str = None, max_lines: int = 2000) -> dict:
+def review_file(path: str, model: str = None, max_lines: int = 2000, extra_prompt: str = None) -> dict:
     """Relit et corrige un fichier source via le modele configure (mode reflexion haut).
+
+    Args:
+        path: chemin du fichier
+        model: modele optionnel (defaut REVIEWER_MODEL)
+        max_lines: limite de lignes (securite)
+        extra_prompt: instruction complementaire ciblee (ex: "optimise pour ping optimal")
 
     Retourne {"ok": bool, "summary", "fixed_code", "model", "attempt", "error"}.
     """
@@ -93,9 +99,12 @@ def review_file(path: str, model: str = None, max_lines: int = 2000) -> dict:
         return {"ok": False, "error": f"fichier trop grand (> {max_lines} lignes), tronque avant."}
 
     rel = os.path.relpath(path, ROOT)
+    user_content = f"Fichier: {rel}\n\n```python\n{src}\n```"
+    if extra_prompt:
+        user_content += f"\n\nINSTRUCTION COMPLEMENTAIRE (prioritaire) :\n{extra_prompt}"
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": f"Fichier: {rel}\n\n```python\n{src}\n```"},
+        {"role": "user", "content": user_content},
     ]
     num_ctx = max(4096, min(32768, len(src) // 2 + 2048))
     # retry (Ultra repond parfois sans <<FIXED>> a cause de la coupure de tokens)
