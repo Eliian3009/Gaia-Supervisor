@@ -10,44 +10,82 @@ Inspiré de Projet-JARVIS (MIT), 100% offline, SANS LLM. Attribue un score
 Déterministe, sans réseau, sans modèle. Sert de garde-fou avant indexation.
 """
 import re
+from typing import List, Set
+
+try:
+    from gaia_common.cfg import config as _cfg
+except Exception:  # pragma: no cover - fallback si config absente
+    _cfg = None
 
 
-def _tokens(text: str):
-    """Découpe le texte en tokens alphanumériques minuscules."""
-    return re.findall(r"\w+", text.lower(), flags=re.UNICODE)
+def _get(key: str, default):
+    """Lit une valeur dans gaia_common.cfg avec fallback."""
+    if _cfg is not None and hasattr(_cfg, "get"):
+        return _cfg.get(key, default)
+    return default
+
+
+# --- Configuration centralisée (surchargeable via gaia_common.cfg) ---
+_MIN_TOKENS: int = _get("rag_judge.min_tokens", 20)
+_OPT_MAX_TOKENS: int = _get("rag_judge.opt_max_tokens", 300)
+_MIN_LENGTH_SCORE: float = _get("rag_judge.min_length_score", 0.3)
+_KEYWORD_MIN_LEN: int = _get("rag_judge.keyword_min_len", 4)
+_KEYWORD_TARGET_RATIO: float = _get("rag_judge.keyword_target_ratio", 0.6)
+_W_LENGTH: float = _get("rag_judge.w_length", 0.4)
+_W_KEYWORD: float = _get("rag_judge.w_keyword", 0.3)
+_W_DIVERSITY: float = _get("rag_judge.w_diversity", 0.3)
+_SCORE_PRECISION: int = _get("rag_judge.score_precision", 4)
+
+# Regex : tokens alphanumériques (lettres/chiffres), exclut underscore, Unicode-aware
+_TOKEN_RE = re.compile(r"[^\W_]+", flags=re.UNICODE)
+# Détection nombre (entier, décimal, signé, notation scientifique basique)
+_NUMBER_RE = re.compile(r"^[-+]?\d+(\.\d+)?([eE][-+]?\d+)?$")
+
+
+def _tokens(text: str) -> List[str]:
+    """Découpe le texte en tokens alphanumériques minuscules (sans underscore)."""
+    return _TOKEN_RE.findall(text.lower())
+
+
+def _is_number(token: str) -> bool:
+    """Vérifie si le token est une représentation numérique."""
+    return bool(_NUMBER_RE.match(token))
 
 
 def _length_score(n_tokens: int) -> float:
-    """Score de longueur : optimal entre ~20 et ~300 tokens."""
+    """Score de longueur : optimal entre MIN_TOKENS et OPT_MAX_TOKENS."""
     if n_tokens <= 0:
         return 0.0
-    if n_tokens < 20:
-        return n_tokens / 20.0
-    if n_tokens <= 300:
+    if n_tokens < _MIN_TOKENS:
+        return n_tokens / float(_MIN_TOKENS)
+    if n_tokens <= _OPT_MAX_TOKENS:
         return 1.0
-    # décroissance douce au-delà de 300
-    return max(0.3, 300.0 / n_tokens)
+    # décroissance douce au-delà de OPT_MAX_TOKENS, plancher à MIN_LENGTH_SCORE
+    return max(_MIN_LENGTH_SCORE, float(_OPT_MAX_TOKENS) / n_tokens)
 
 
-def _keyword_score(tokens) -> float:
-    """Densité de tokens 'informatifs' (>=4 caractères, non purement numériques)."""
+def _keyword_score(tokens: List[str]) -> float:
+    """Densité de tokens 'informatifs' (longueur >= seuil, non numériques)."""
     if not tokens:
         return 0.0
-    informative = [t for t in tokens if len(t) >= 4 and not t.isdigit()]
-    return min(1.0, len(informative) / len(tokens) / 0.6)
+    informative = [t for t in tokens if len(t) >= _KEYWORD_MIN_LEN and not _is_number(t)]
+    ratio = len(informative) / len(tokens)
+    # Normalisation : 1.0 quand ratio atteint KEYWORD_TARGET_RATIO
+    return min(1.0, ratio / _KEYWORD_TARGET_RATIO)
 
 
-def _diversity_score(tokens) -> float:
+def _diversity_score(tokens: List[str]) -> float:
     """Ratio de diversité lexicale (mots uniques / total)."""
     if not tokens:
         return 0.0
-    return len(set(tokens)) / len(tokens)
+    unique: Set[str] = set(tokens)
+    return len(unique) / len(tokens)
 
 
 def judge(chunk: str) -> float:
     """Retourne un score de qualité 0.0-1.0 pour `chunk` (sans LLM).
 
-    Combinaison pondérée : longueur 0.4, mots-clés 0.3, diversité 0.3.
+    Combinaison pondérée : longueur, mots-clés, diversité (poids configurables).
     """
     if not chunk or not chunk.strip():
         return 0.0
@@ -55,5 +93,7 @@ def judge(chunk: str) -> float:
     length = _length_score(len(toks))
     keyword = _keyword_score(toks)
     diversity = _diversity_score(toks)
-    score = 0.4 * length + 0.3 * keyword + 0.3 * diversity
-    return round(max(0.0, min(1.0, score)), 4)
+    score = _W_LENGTH * length + _W_KEYWORD * keyword + _W_DIVERSITY * diversity
+    # Clamp + arrondi (précision configurable)
+    clamped = max(0.0, min(1.0, score))
+    return round(clamped, _SCORE_PRECISION)

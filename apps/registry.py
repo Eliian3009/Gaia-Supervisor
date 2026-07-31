@@ -1,28 +1,35 @@
 """apps/registry.py — Registre d'applications Gaia-OS.
 
-Mappe les 133 outils du ToolRegistry vers des APPLICATIONS logiques
+Mappe les outils du ToolRegistry vers des APPLICATIONS logiques
 (fonctionnalités métier), groupées par famille. Chaque app expose :
   - id, nom, icône, description, famille
   - outils: liste des noms d'outils du ToolRegistry qu'elle utilise
   - entry: point d'entrée (commande Ga-ia ou panneau)
 
-Généré depuis le ToolRegistry live (133 outils, 14 catégories).
-Norme : source unique = kernel.tool.get_tool_registry()
+Source unique de vérité pour la définition des apps.
+Le ToolRegistry live (kernel.tool.get_tool_registry()) valide l'existence des outils.
 """
 
+from __future__ import annotations
+
+import logging
+from functools import lru_cache
 from typing import Optional
+
+logger = logging.getLogger(__name__)
 
 
 # ── Définition des 20 applications (regroupement outils -> apps) ──────────
 # Chaque app référence des outils existants dans le ToolRegistry.
-APPS = [
+# Descriptions sans IP/chemin en dur (config centralisée via gaia_common.cfg).
+APPS: list[dict] = [
     {
         "id": "scanner_intrus",
         "nom": "Scanner Intrus",
         "icone": "🛡️",
         "famille": "Sécurité & Réseau",
-        "description": "Détecte les appareils inconnus sur le LAN (RJ45 10.0.0.x) "
-                       "et alerte en cas d'intrusion. Identifie, marque les connus, notifie.",
+        "description": "Détecte les appareils inconnus sur le LAN et alerte en cas d'intrusion. "
+                       "Identifie, marque les connus, notifie.",
         "outils": ["intrusions", "identify_device", "mark_known", "connected_devices", "notify", "intrusion_event"],
         "entry": "!<intrusions>",
     },
@@ -31,7 +38,7 @@ APPS = [
         "nom": "Gardien Wi-Fi",
         "icone": "📶",
         "famille": "Sécurité & Réseau",
-        "description": "Connexion/déconnexion auto et monitoring du lien RJ45/Wi-Fi "
+        "description": "Connexion/déconnexion auto et monitoring du lien filaire/Wi-Fi "
                        "entre les nœuds du cluster.",
         "outils": ["wifi_connect", "connected_devices", "load_nodes"],
         "entry": "réseau",
@@ -41,8 +48,7 @@ APPS = [
         "nom": "Maillage Cluster",
         "icone": "🕸️",
         "famille": "Sécurité & Réseau",
-        "description": "Supervise les 3 nœuds (VM 10.0.0.10, Mini-PC 10.0.0.2, PC 10.0.0.1) "
-                       "et répartit les tâches selon leurs capacités.",
+        "description": "Supervise les nœuds du cluster et répartit les tâches selon leurs capacités.",
         "outils": ["Mesh", "load_nodes", "router_dispatch"],
         "entry": "cluster",
     },
@@ -225,20 +231,42 @@ APPS = [
         "nom": "Gaia CAD (3D)",
         "icone": "🧊",
         "famille": "Création 3D",
-        "description": "Prompt texte -> code CadQuery (sandbox) -> STL imprimable (D:\\Gaia\\models).",
+        "description": "Prompt texte -> code CadQuery (sandbox) -> STL imprimable (dossier modèles configuré).",
         "outils": ["generate", "Path", "CircadianConfig"],
         "entry": "3d",
     },
 ]
 
 
-# ── Index par famille ────────────────────────────────────────────────────
-FAMILLES = {}
-for _app in APPS:
-    FAMILLES.setdefault(_app["famille"], []).append(_app["id"])
+# ── Helpers internes ──────────────────────────────────────────────────────
+
+@lru_cache(maxsize=1)
+def _get_tool_names() -> set[str]:
+    """Récupère l'ensemble des noms d'outils enregistrés (mis en cache)."""
+    try:
+        from kernel.tool import get_tool_registry
+        registry = get_tool_registry()
+        tools = registry.find()
+        return {t.get("name") for t in tools if t.get("name")}
+    except ImportError:
+        logger.debug("kernel.tool non disponible (hors contexte Gaia)")
+        return set()
+    except Exception as e:  # pragma: no cover - défensif
+        logger.warning("Échec lecture ToolRegistry: %s", e)
+        return set()
 
 
-def get_apps(famille: Optional[str] = None) -> list:
+def _build_familles() -> dict[str, list[str]]:
+    """Construit l'index famille -> [app_id] à la demande."""
+    fam: dict[str, list[str]] = {}
+    for app in APPS:
+        fam.setdefault(app["famille"], []).append(app["id"])
+    return fam
+
+
+# ── API publique ──────────────────────────────────────────────────────────
+
+def get_apps(famille: Optional[str] = None) -> list[dict]:
     """Retourne les apps (toutes ou filtrées par famille)."""
     if famille:
         return [a for a in APPS if a["famille"] == famille]
@@ -246,46 +274,49 @@ def get_apps(famille: Optional[str] = None) -> list:
 
 
 def get_app(app_id: str) -> Optional[dict]:
+    """Retourne l'app par son id, ou None si introuvable."""
     for a in APPS:
         if a["id"] == app_id:
             return a
     return None
 
 
-def familles() -> dict:
-    return dict(FAMILLES)
+def familles() -> dict[str, list[str]]:
+    """Retourne l'index {famille: [app_id, ...]}."""
+    return _build_familles()
 
 
 def count() -> int:
+    """Nombre total d'applications déclarées."""
     return len(APPS)
 
 
-def outils_par_app(app_id: str) -> list:
+def outils_par_app(app_id: str) -> list[str]:
     """Retourne les outils réellement présents dans le ToolRegistry pour cette app."""
     app = get_app(app_id)
     if not app:
         return []
-    try:
-        from kernel.tool import get_tool_registry
-        r = get_tool_registry()
-        noms = {t.get("name") for t in r.find()}
-        return [o for o in app["outils"] if o in noms]
-    except Exception:
-        return app["outils"]
+    registered = _get_tool_names()
+    if not registered:
+        # Registre inaccessible : on retourne la liste déclarative (fallback)
+        return list(app["outils"])
+    return [o for o in app["outils"] if o in registered]
 
 
-def apps_disponibles() -> list:
-    """Apps dont au moins 1 outil est réellement enregistré."""
-    try:
-        from kernel.tool import get_tool_registry
-        r = get_tool_registry()
-        noms = {t.get("name") for t in r.find()}
-        return [a for a in APPS if any(o in noms for o in a["outils"])]
-    except Exception:
-        return APPS
+def apps_disponibles() -> list[dict]:
+    """Apps dont au moins 1 outil est réellement enregistré dans le ToolRegistry."""
+    registered = _get_tool_names()
+    if not registered:
+        return list(APPS)
+    return [a for a in APPS if any(o in registered for o in a["outils"])]
+
+
+def clear_cache() -> None:
+    """Vide le cache des noms d'outils (utile après rechargement du ToolRegistry)."""
+    _get_tool_names.cache_clear()
 
 
 if __name__ == "__main__":
-    print(f"{count()} applications / {len(FAMILLES)} familles")
-    for fam, ids in FAMILLES.items():
+    print(f"{count()} applications / {len(familles())} familles")
+    for fam, ids in familles().items():
         print(f"  [{fam}] {len(ids)} apps")

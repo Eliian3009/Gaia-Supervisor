@@ -17,25 +17,59 @@ import os
 import sys
 import json
 from pathlib import Path
+from typing import Optional
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent
 
 KEBAB_RE = re.compile(r'^[a-z0-9]+(-[a-z0-9]+)*$')
+WIKILINK_RE = re.compile(r'\[\[([^\]]+)\]\]')
+MDLINK_RE = re.compile(r'\[([^\]]+)\]\(([^)]+)\)')
 
-# Modules purgés — une ref résiduelle = FAIL
-TOMBSTONES = [
+
+def _load_config() -> dict:
+    """Charge la config unique depuis gaia_common.cfg (YAML/JSON/INI simple)."""
+    cfg_path = PROJECT / "gaia_common.cfg"
+    if not cfg_path.exists():
+        return {}
+    try:
+        import yaml
+        with open(cfg_path, encoding="utf-8") as f:
+            return yaml.safe_load(f) or {}
+    except Exception:
+        # Fallback minimal si pas de yaml
+        data = {}
+        for line in cfg_path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, _, v = line.partition("=")
+                data[k.strip()] = v.strip().strip('"').strip("'")
+        return data
+
+
+CONFIG = _load_config()
+TOMBSTONES = CONFIG.get("audit", {}).get("tombstones", [
     "old_vision_module", "deprecated_face_module",
-]
+])
+REQUIRED_FILES = CONFIG.get("audit", {}).get("required_files", [
+    "kernel/router.py",
+    "kernel/vocab.yaml",
+    "kernel/audit.py",
+    "kernel/__init__.py",
+    "bootstrap.py",
+])
+VAULT_WIKI = CONFIG.get("paths", {}).get("vault_wiki", "vault/wiki")
 
 
 class Gaialyzer:
     """Auditeur structurel Gaia-OS."""
 
-    def __init__(self, root: str = None):
+    def __init__(self, root: Optional[str] = None):
         self.root = Path(root or PROJECT)
         self.failures = []
         self.warnings = []
+        self._md_files: list[Path] = []
+        self._py_files: list[Path] = []
 
     # ── Helpers ──────────────────────────────────────────────
 
@@ -45,7 +79,7 @@ class Gaialyzer:
     def _warn(self, tag: str, path: str, reason: str):
         self.warnings.append((tag, path, reason))
 
-    def _read_frontmatter(self, path: Path) -> dict | None:
+    def _read_frontmatter(self, path: Path) -> Optional[dict]:
         """Extract YAML-like frontmatter between '---' markers."""
         if not path.exists():
             return None
@@ -63,9 +97,28 @@ class Gaialyzer:
                 fm[key.strip()] = val.strip().strip('"').strip("'")
         return fm
 
-    def _find_os_dirs(self, subdir: str) -> list[Path]:
-        d = self.root / subdir
-        return sorted(d.iterdir()) if d.exists() else []
+    def _scan_files(self):
+        """Scan unique des fichiers .md et .py pour éviter les rglob répétés."""
+        if not self._md_files:
+            self._md_files = list(self.root.rglob("*.md"))
+        if not self._py_files:
+            self._py_files = list(self.root.rglob("*.py"))
+
+    def _resolve_md_target(self, from_file: Path, ref: str) -> Optional[Path]:
+        """Résout une référence markdown/wikilink vers un fichier .md existant."""
+        # 1. Relatif au fichier source
+        target = (from_file.parent / ref).with_suffix(".md")
+        if target.exists():
+            return target
+        # 2. Relatif à la racine du projet
+        target = (self.root / ref).with_suffix(".md")
+        if target.exists():
+            return target
+        # 3. Dans vault/wiki/
+        target = self.root / VAULT_WIKI / f"{ref}.md"
+        if target.exists():
+            return target
+        return None
 
     # ── Checks ───────────────────────────────────────────────
 
@@ -96,18 +149,25 @@ class Gaialyzer:
 
     def check_dangling_refs(self):
         """Vérifie les liens [[wikilink]] et [label](file.md)."""
-        for f in self.root.rglob("*.md"):
+        self._scan_files()
+        for f in self._md_files:
             text = f.read_text(encoding="utf-8")
             # [[wikilinks]]
-            for match in re.finditer(r'\[\[([^\]]+)\]\]', text):
-                ref = match.group(1)
-                # Vérifie si le fichier existe
-                target = f.parent / f"{ref}.md"
-                if not target.exists():
-                    # Cherche dans vault/wiki/
-                    alt = self.root / "vault" / "wiki" / f"{ref}.md"
-                    if not alt.exists():
-                        self._warn("dangling-ref", str(f), f"wikilink [[{ref}]] ne résout pas")
+            for match in WIKILINK_RE.finditer(text):
+                ref = match.group(1).strip()
+                if not self._resolve_md_target(f, ref):
+                    self._warn("dangling-ref", str(f), f"wikilink [[{ref}]] ne résout pas")
+            # [label](file.md) — liens markdown standards
+            for match in MDLINK_RE.finditer(text):
+                label, target = match.groups()
+                target = target.strip()
+                # Ignore les URLs externes
+                if target.startswith(("http://", "https://", "mailto:", "#")):
+                    continue
+                # Résout le chemin cible
+                resolved = self._resolve_md_target(f, target)
+                if not resolved:
+                    self._warn("dangling-ref", str(f), f"lien markdown [{label}]({target}) ne résout pas")
 
     def check_vocab_duplicates(self):
         """Vérifie pas de doublon dans la table d'intentions."""
@@ -126,8 +186,10 @@ class Gaialyzer:
                 if phrase in seen:
                     self._fail("vocab-dup", str(vocab_path), f"phrase en double: '{phrase}'")
                 seen.add(phrase)
-        except Exception:
-            self._warn("vocab-dup", str(vocab_path), "impossible de parser vocab.yaml")
+        except ImportError:
+            self._warn("vocab-dup", str(vocab_path), "PyYAML non installé, check ignoré")
+        except Exception as e:
+            self._warn("vocab-dup", str(vocab_path), f"impossible de parser vocab.yaml: {e}")
 
     def check_vocab_uncovered(self):
         """Vérifie que chaque module boot/ a une entrée vocab."""
@@ -144,37 +206,38 @@ class Gaialyzer:
                 route = entry.get("route", "")
                 if route.startswith("boot:"):
                     covered.add(route[5:])
-            for d in boot_dir.iterdir():
-                if d.is_dir() and d.name[0].isalpha():
-                    if d.name not in covered:
-                        self._warn("vocab-uncovered", str(d),
-                                   f"module boot/{d.name} sans entrée vocab")
-                elif d.is_file() and d.name.endswith(".py") and d.name != "__init__.py":
-                    mod_name = d.stem
-                    if mod_name not in covered:
-                        self._warn("vocab-uncovered", str(d),
-                                   f"module boot/{mod_name}.py sans entrée vocab")
-        except Exception:
-            pass
+            # Parcourt boot/ : dossiers (modules) + fichiers .py (scripts)
+            for entry in boot_dir.iterdir():
+                if entry.name.startswith(".") or entry.name == "__pycache__":
+                    continue
+                if entry.is_dir():
+                    mod_name = entry.name
+                elif entry.is_file() and entry.suffix == ".py" and entry.name != "__init__.py":
+                    mod_name = entry.stem
+                else:
+                    continue
+                if mod_name not in covered:
+                    self._warn("vocab-uncovered", str(entry),
+                               f"module boot/{mod_name} sans entrée vocab (route='boot:{mod_name}')")
+        except ImportError:
+            self._warn("vocab-uncovered", str(vocab_path), "PyYAML non installé, check ignoré")
+        except Exception as e:
+            self._warn("vocab-uncovered", str(vocab_path), f"erreur lecture vocab: {e}")
 
     def check_ship_manifest(self):
         """Vérifie que les fichiers attendus sont présents (structure minimale)."""
-        required = [
-            "kernel/router.py",
-            "kernel/vocab.yaml",
-            "kernel/audit.py",
-            "kernel/__init__.py",
-            "bootstrap.py",
-        ]
-        for path in required:
+        for path in REQUIRED_FILES:
             if not (self.root / path).exists():
                 self._fail("ship-manifest", path, "fichier requis manquant")
 
     def check_tombstones(self):
         """Vérifie aucune référence aux modules purgés."""
         audit_path = str(self.root / "kernel" / "audit.py")
+        if not TOMBSTONES:
+            return
         tombstone_pattern = '|'.join(re.escape(t) for t in TOMBSTONES)
-        for f in self.root.rglob("*.py"):
+        self._scan_files()
+        for f in self._py_files:
             if str(f.resolve()) == audit_path:
                 continue  # skip self
             text = f.read_text(encoding="utf-8")
@@ -183,19 +246,19 @@ class Gaialyzer:
 
     # ── Runner ───────────────────────────────────────────────
 
-    def run(self, section: str = None) -> bool:
+    def run(self, section: Optional[str] = None) -> bool:
         """
         Run l'audit. Retourne True si clean, False si erreur.
 
-        ``section`` peut être 'frontmatter', 'names', 'dangling', 'vocab',
-        'manifest', 'tombstones', ou None (tout).
+        ``section`` peut être 'frontmatter', 'names', 'dangling', 'vocab-dup',
+        'vocab-uncovered', 'manifest', 'tombstones', ou None (tout).
         """
         checks = [
             ("frontmatter", self.check_frontmatter),
             ("names", self.check_names),
             ("dangling", self.check_dangling_refs),
-            ("vocab", self.check_vocab_duplicates),
-            ("vocab", self.check_vocab_uncovered),
+            ("vocab-dup", self.check_vocab_duplicates),
+            ("vocab-uncovered", self.check_vocab_uncovered),
             ("manifest", self.check_ship_manifest),
             ("tombstones", self.check_tombstones),
         ]
@@ -206,7 +269,7 @@ class Gaialyzer:
             try:
                 fn()
             except Exception as e:
-                self._fail("error", name, str(e))
+                self._fail("error", name, f"exception dans check {name}: {e}")
 
         return len(self.failures) == 0
 

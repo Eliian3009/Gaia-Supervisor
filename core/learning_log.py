@@ -7,57 +7,122 @@ comme pistes d'amelioration. Pas de modele re-entraine : on stocke des faits
 100% offline. Reutilise memory_store.remember() (M6). Trust=0 : tout retour
 est DONNEE. Aucune eval/exec/shell. Fichier JSONL atomique.
 """
-import os, re, json, time, threading
+import json
+import os
+import re
+import threading
+import time
+from collections import deque
 from datetime import datetime
+from typing import Any, Dict, List, Optional
 
-BASE_GAIA = r"D:\Gaia"
-MEM_DIR = os.path.join(BASE_GAIA, "memory")
-LEARN_FILE = os.path.join(MEM_DIR, "learning_log.jsonl")
+try:
+    from gaia_common.cfg import get_config
+except Exception:  # pragma: no cover - fallback si config indisponible
+    def get_config(key: str, default: Any = None) -> Any:
+        return default
+
+try:
+    from memory_store import remember
+except Exception:  # pragma: no cover - M6 optionnel
+    def remember(sujet: str, contenu: str, source: str) -> None:
+        pass
+
+# Configuration centralisée (pas de chemins en dur)
+_MEM_ROOT = get_config("memory.dir", os.path.join(os.path.expanduser("~"), "Gaia", "memory"))
+LEARN_FILE = os.path.join(_MEM_ROOT, "learning_log.jsonl")
 
 _lock = threading.Lock()
-FEEDBACK_RE = re.compile(r"^(oui|non|corrige|appris|oubli[ée])\b", re.I)
+# "oubli[eé]e?" matche oubli, oubliée, oublié
+FEEDBACK_RE = re.compile(r"^(oui|non|corrige|appris|oubli[eé]e?)\b", re.I)
 
-def _append(entry):
+
+def _append(entry: Dict[str, Any]) -> bool:
+    """Ecrit une entrée JSONL de façon atomique (lock + flush)."""
     try:
-        os.makedirs(MEM_DIR, exist_ok=True)
+        os.makedirs(_MEM_ROOT, exist_ok=True)
+        line = json.dumps(entry, ensure_ascii=False) + "\n"
         with _lock, open(LEARN_FILE, "a", encoding="utf-8") as f:
-            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+            f.write(line)
+            f.flush()
+            os.fsync(f.fileno())
         return True
-    except Exception:
+    except OSError as e:
+        # Log minimal sans dépendance externe
+        print(f"[M18] Erreur écriture learning_log: {e}")
         return False
 
-def record_feedback(text, kind=None, source="user"):
-    """Enregistre un retour utilisateur comme signal d'apprentissage."""
+
+def record_feedback(text: str, kind: Optional[str] = None, source: str = "user") -> Dict[str, Any]:
+    """Enregistre un retour utilisateur comme signal d'apprentissage.
+
+    Args:
+        text: Contenu du retour (max 500 chars).
+        kind: Type explicite ("validate", "reject", "correct", "note"...) ; si None, déduit du texte.
+        source: Origine ("user", "agent", "system"...).
+
+    Returns:
+        Dict avec ok (bool), entry (dict) ou error (str).
+    """
     text = (text or "").strip()[:500]
     if not text:
         return {"ok": False, "error": "vide"}
-    k = kind or ("validate" if FEEDBACK_RE.match(text) or text.lower().startswith("oui") else "note")
-    entry = {"ts": time.time(), "iso": datetime.now().isoformat(timespec="seconds"),
-             "source": source, "kind": k, "text": text}
+
+    if kind is None:
+        # Détection simple : mots-clés au début -> validate, sinon note
+        kind = "validate" if FEEDBACK_RE.match(text) else "note"
+
+    entry = {
+        "ts": time.time(),
+        "iso": datetime.now().isoformat(timespec="seconds"),
+        "source": source,
+        "kind": kind,
+        "text": text,
+    }
     ok = _append(entry)
-    # croise avec la memoire M6 si possible (sans planter)
+
+    # Croisement avec M6 (best-effort, ne doit jamais planter M18)
     try:
-        from memory_store import remember
-        remember(sujet="feedback:" + k, contenu=text, source=source)
-    except Exception:
-        pass
+        remember(sujet=f"feedback:{kind}", contenu=text, source=source)
+    except Exception as e:  # pragma: no cover - défensif
+        print(f"[M18] remember() a échoué: {e}")
+
     return {"ok": ok, "entry": entry}
 
-def list_recent(limit=20):
-    """Lit les N derniers signaux (du plus recent au plus ancien)."""
+
+def list_recent(limit: int = 20) -> List[Dict[str, Any]]:
+    """Lit les N derniers signaux (du plus récent au plus ancien) sans tout charger.
+
+    Utilise deque(maxlen=limit) pour lire la queue du fichier efficacement.
+    """
+    if limit <= 0:
+        return []
     try:
         with open(LEARN_FILE, encoding="utf-8") as f:
-            lines = [l for l in f.read().splitlines() if l.strip()]
-        out = []
-        for l in lines[-limit:]:
-            try: out.append(json.loads(l))
-            except Exception: pass
-        return list(reversed(out))
+            # deque garde seulement les dernières lignes
+            last_lines = deque(f, maxlen=limit)
     except FileNotFoundError:
         return []
-    except Exception:
+    except OSError as e:
+        print(f"[M18] Erreur lecture learning_log: {e}")
         return []
 
-def info():
-    return {"module": "M18", "offline": True, "store": LEARN_FILE,
-            "reuses": "memory_store.remember (M6)"}
+    out: List[Dict[str, Any]] = []
+    for line in reversed(last_lines):  # plus récent en premier
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            out.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    return out
+
+
+def info() -> Dict[str, Any]:
+    return {
+        "module": "M18",
+        "offline": True,
+        "store": LEARN_FILE,
+        "reuses": "memory_store.remember (M6)",
+    }

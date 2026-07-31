@@ -10,11 +10,9 @@ l'UI et le supervisor puissent les lister sans crasher. Aucune donnee externe.
 
 Trust=0 : aucune eval/exec/shell, aucun appel reseau.
 """
-import os, json, time
+from typing import Any, Dict, Optional
 
-BASE_GAIA = r"D:\Gaia"
-
-STUBS = {
+STUBS: Dict[str, Dict[str, Any]] = {
     "M23": {
         "nom": "Sync multi-postes",
         "etat": "stub",
@@ -40,10 +38,12 @@ STUBS = {
     },
 }
 
-def info():
+def info() -> Dict[str, Any]:
+    """Retourne les metadonnees du module de stubs."""
     return {"module": "M23-25", "offline": True, "stubs": STUBS}
 
-def status(key=None):
-    if key:
+def status(key: Optional[str] = None) -> Dict[str, Any]:
+    """Retourne le statut d'un stub specifique ou de tous les stubs."""
+    if key is not None:
         return STUBS.get(key, {"error": "inconnu"})
     return STUBS
