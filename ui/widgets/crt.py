@@ -120,6 +120,9 @@ class _NodeDot(QWidget):
 class MonitorStack(QFrame):
     """Overlay permanent bas-droite : ÉTAT (haut) + CAMÉRAS/MICROS (bas)."""
 
+    PHOS = "#c8762e"  # ambre phosphore fane
+    PLAS = "#5a3a1e"  # brun rouille
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("monitorstack")
@@ -127,8 +130,8 @@ class MonitorStack(QFrame):
                            "border:2px inset #4a2e16; border-radius:6px; }")
         t = get_t()
         self._t = t
-        PHOS = "#c8762e"  # ambre phosphore fané
-        PLAS = "#5a3a1e"  # brun rouille
+        PHOS = self.PHOS
+        PLAS = self.PLAS
         layout = QVBoxLayout(self)
         layout.setSpacing(6)
         layout.setContentsMargins(8, 8, 8, 8)
@@ -229,16 +232,16 @@ class MonitorStack(QFrame):
             for m in range(len(mics)):
                 vbox = QVBoxLayout()
                 lbl = QLabel(f"MIC {m+1}")
-                lbl.setStyleSheet(f"color:{PHOS}; font-family:'Consolas',monospace; font-size:9px;")
+                lbl.setStyleSheet(f"color:{self.PHOS}; font-family:'Consolas',monospace; font-size:9px;")
                 lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
                 vbox.addWidget(lbl)
                 bar = QProgressBar()
                 bar.setRange(0, 100); bar.setValue(0); bar.setTextVisible(False)
                 bar.setFixedHeight(50); bar.setOrientation(Qt.Orientation.Vertical)
                 bar.setStyleSheet(f"""
-                    QProgressBar {{ border:2px inset {PLAS}; border-radius:2px; background:#0d0f08; }}
+                    QProgressBar {{ border:2px inset {self.PLAS}; border-radius:2px; background:#0d0f08; }}
                     QProgressBar::chunk {{ background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
-                        stop:0 {PHOS}, stop:1 {t['accent']}); border-radius:1px; }}
+                        stop:0 {self.PHOS}, stop:1 {t['accent']}); border-radius:1px; }}
                 """)
                 self.mic_bars.append(bar)
                 vbox.addWidget(bar, 1, alignment=Qt.AlignmentFlag.AlignCenter)
@@ -252,7 +255,7 @@ class MonitorStack(QFrame):
             bar = QProgressBar()
             bar.setRange(0, 100); bar.setValue(0); bar.setTextVisible(False)
             bar.setFixedHeight(50); bar.setOrientation(Qt.Orientation.Vertical)
-            bar.setStyleSheet(f"border:2px inset {PLAS}; border-radius:2px; background:#0d0f08;")
+            bar.setStyleSheet(f"border:2px inset {self.PLAS}; border-radius:2px; background:#0d0f08;")
             self.mic_bars.append(bar)
             vbox.addWidget(bar, 1, alignment=Qt.AlignmentFlag.AlignCenter)
             self.mic_row.addLayout(vbox)
