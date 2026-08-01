@@ -56,7 +56,14 @@ def ensure_gaia_runtime(exit_on_bad_cv2=True):
     - Si deja cv2 4.9 -> OK, rien ne bouge.
     - Sinon (cv2 5.0 etc. deja charge) -> message + exit() sauf si
       exit_on_bad_cv2=False (mode tolerant pour les imports de test).
+
+    Contexte PyInstaller (sys.frozen) : l'EXE bundle deja cv2 4.9 correct et
+    n'a ni venv ni PYTHONPATH externe -> on skip la garde (no-op) pour eviter
+    un faux positif (sys.executable n'est pas le venv Gaia dans l'EXE).
     """
+    if getattr(sys, "frozen", False):
+        return True  # EXE PyInstaller : runtime deja fige et coherent
+
     cur = _cv2_version()
     if cur.startswith(EXPECTED_CV2):
         return True  # deja bon
