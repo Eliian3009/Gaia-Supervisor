@@ -74,6 +74,72 @@ def _similarity(q_tokens, c_tokens):
     return inter / denom if denom else 0.0
 
 
+# --- Embeddings LOCAUX via Ollama (100% prive, aucune donnee externe) ---
+_EMBED_MODEL = None
+
+
+def _embed_model_name():
+    """Modele d'embedding depuis la config (defaut nomic-embed-text)."""
+    global _EMBED_MODEL
+    if _EMBED_MODEL is None:
+        try:
+            import gaia_common as gc
+            _EMBED_MODEL = gc.cfg("embedding_model", "nomic-embed-text:latest")
+        except Exception:
+            _EMBED_MODEL = "nomic-embed-text:latest"
+    return _EMBED_MODEL
+
+
+def _embed_available() -> bool:
+    """Vrai si Ollama local repond (endpoint /api/embed)."""
+    try:
+        import requests
+        host = "127.0.0.1:11434"
+        try:
+            import gaia_common as gc
+            host = gc.cfg("ollama_host", "127.0.0.1:11434")
+        except Exception:
+            pass
+        r = requests.get(f"http://{host}/api/tags", timeout=1.5)
+        return r.status_code == 200
+    except Exception:
+        return False
+
+
+def _embed_texts(texts):
+    """Vecteurs locaux via Ollama /api/embed. None si down."""
+    try:
+        import requests
+        host = "127.0.0.1:11434"
+        try:
+            import gaia_common as gc
+            host = gc.cfg("ollama_host", "127.0.0.1:11434")
+        except Exception:
+            pass
+        r = requests.post(
+            f"http://{host}/api/embed",
+            json={"model": _embed_model_name(), "input": texts},
+            timeout=30,
+        )
+        if r.status_code != 200:
+            return None
+        data = r.json()
+        emb = data.get("embeddings") or []
+        return [e for e in emb if e]
+    except Exception:
+        return None
+
+
+def _cosine(a, b):
+    """Similarite cosinus entre deux vecteurs."""
+    if not a or not b or len(a) != len(b):
+        return 0.0
+    dot = sum(x * y for x, y in zip(a, b))
+    na = sum(x * x for x in a) ** 0.5
+    nb = sum(y * y for y in b) ** 0.5
+    return dot / (na * nb) if na and nb else 0.0
+
+
 def index_docs(docs_dir=DOCS_DIR):
     """Indexe tous les documents de 'docs_dir'. Retourne le nb de chunks indexes."""
     try:
@@ -104,8 +170,20 @@ def index_docs(docs_dir=DOCS_DIR):
     index = {
         "updated": datetime.now().isoformat(timespec="seconds"),
         "count": len(entries),
+        "mode": "lexical",
         "chunks": entries,
     }
+    # Mode embeddings LOCAUX si Ollama up : ajoute les vecteurs (semantique)
+    try:
+        texts = [c["text"] for c in entries]
+        if texts and _embed_available():
+            vecs = _embed_texts(texts[:200])  # garde-fou taille
+            if vecs and len(vecs) == len(texts):
+                for c, v in zip(entries, vecs):
+                    c["vec"] = v
+                index["mode"] = "embed"
+    except Exception:
+        pass
     os.makedirs(os.path.dirname(INDEX_FILE), exist_ok=True)
     tmp = INDEX_FILE + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
@@ -126,19 +204,31 @@ def _load_index():
 
 def query(q, top_k=5):
     """Retourne les 'top_k' chunks les plus pertinents pour 'q'.
-    Score = similarity(q, chunk) * quality. Tri decroissant."""
+
+    Mode 'embed' : similarite COSINUS sur embeddings locaux (semantique).
+    Mode 'lexical' (fallback, Ollama down) : Jaccard mots-cles.
+    Score = similarity * quality. Tri decroissant.
+    """
     idx = _load_index()
     chunks = idx.get("chunks", [])
+    mode = idx.get("mode", "lexical")
+    q_vec = None
+    if mode == "embed" and chunks:
+        q_vec = _embed_texts([q])
+        q_vec = q_vec[0] if q_vec else None
     q_tokens = _tokenize(q)
     scored = []
     for c in chunks:
-        sim = _similarity(q_tokens, _tokenize(c["text"]))
+        if mode == "embed" and q_vec and c.get("vec"):
+            sim = _cosine(q_vec, c["vec"])
+        else:
+            sim = _similarity(q_tokens, _tokenize(c["text"]))
         score = sim * c.get("quality", 0.5)
         if score > 0:
             scored.append((score, c))
     scored.sort(key=lambda x: x[0], reverse=True)
     return [{"src": c["src"], "chunk": c["chunk"], "text": c["text"],
-             "quality": c.get("quality"), "score": round(s, 4)}
+             "quality": c.get("quality"), "score": round(s, 4), "mode": mode}
             for s, c in scored[:max(1, min(20, int(top_k)))]]
 
 
