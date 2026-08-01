@@ -98,8 +98,8 @@ class STLViewer(QWidget):
         else:
             p.fillRect(rect, QColor(45, 28, 14))
         # vignette
-        from PyQt6.QtGui import QRadialGradient
-        grad = QRadialGradient(rect.center(), rect.width() * 0.7)
+        from PyQt6.QtGui import QRadialGradient, QPointF
+        grad = QRadialGradient(QPointF(rect.center()), rect.width() * 0.7)
         grad.setColorAt(0, QColor(0, 0, 0, 0))
         grad.setColorAt(1, QColor(15, 8, 3, 160))
         p.setBrush(QBrush(grad)); p.setPen(Qt.PenStyle.NoPen)
@@ -139,5 +139,6 @@ class STLViewer(QWidget):
         p.setFont(QFont("Consolas", 9))
         nm = Path(self._stl).stem if self._stl else ""
         p.drawText(6, rect.height() - 8, "🧊 " + nm)
+        p.end()  # termine le painter AVANT super().paintEvent (evite endPaint warning)
         super().paintEvent(ev)
 
