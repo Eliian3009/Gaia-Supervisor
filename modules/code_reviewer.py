@@ -133,9 +133,11 @@ def review_file(path: str, model: str = None, max_lines: int = 2000, extra_promp
 
 @tool(category="code")
 def review_code(path: str, model: str = None) -> dict:
-    """Relit et corrige un fichier source du projet via Nemotron Ultra / v3 (correcteur).
-    Utilise le modele 'reviewer_model' (defaut nemotron-3-ultra:cloud) pour relire,
-    corriger les bugs et optimiser. Retourne {summary, fixed_code}.
+    """Relit et corrige un fichier source du projet via le correcteur configure.
+
+    Utilise le modele 'reviewer_model' (defaut deepseek/deepseek-v4-flash:free via
+    OpenRouter, configure dans gaia.json) pour relire, corriger les bugs et optimiser.
+    Retourne {summary, fixed_code}.
 
     Args:
         path: Chemin relatif ou absolu vers un fichier .py du projet (securise au projet).

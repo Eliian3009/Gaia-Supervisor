@@ -5,5 +5,9 @@
   "node_pc_ip": "10.0.0.1",
   "node_minipc_ip": "10.0.0.2",
   "chat_model": "nemotron-nano:9b",
-  "ollama_host": "127.0.0.1:11434"
+  "ollama_host": "127.0.0.1:11434",
+  "deepseek_base": "https://openrouter.ai/api/v1",
+  "reviewer_base": "https://openrouter.ai/api/v1",
+  "reviewer_model": "deepseek/deepseek-v4-flash:free",
+  "openrouter_key": "REMPLIR_PAR_LA_CLE_OPENROUTER"
 }

@@ -3,7 +3,7 @@
 Extraits de gaia_opal.py. ActivityBar émet `activated(index)` au clic.
 """
 import subprocess
-from PyQt6.QtWidgets import QFrame, QVBoxLayout, QPushButton, QWidget
+from PyQt6.QtWidgets import QFrame, QVBoxLayout, QPushButton, QWidget, QLabel
 from PyQt6.QtCore import Qt, pyqtSignal, QTimer
 from PyQt6.QtGui import QColor, QFont, QPen, QPainter
 
