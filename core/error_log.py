@@ -77,11 +77,13 @@ def _thread_excepthook(args):
 def _qt_message_handler(msg_type, context, message):
     """Handler messages Qt (warnings/erreurs/critiques)."""
     # msg_type: 0 QtDebugMsg, 1 QtWarningMsg, 2 QtCriticalMsg, 3 QtFatalMsg, 4 QtInfoMsg
-    kind = {1: "QT_WARN", 2: "QT_CRIT", 3: "QT_FATAL", 4: "QT_INFO", 0: "QT_DEBUG"}.get(int(msg_type), "QT_?")
+    # PyQt6 passe un enum QtMsgType -> utiliser .value (pas int() qui echoue sur l'enum)
+    mt = msg_type.value if hasattr(msg_type, "value") else msg_type
+    kind = {1: "QT_WARN", 2: "QT_CRIT", 3: "QT_FATAL", 4: "QT_INFO", 0: "QT_DEBUG"}.get(mt, "QT_?")
     where = f" ({context.file}:{context.line})" if context and context.file else ""
     _write(kind, f"{message}{where}")
     # les fatals Qt peuvent segfault l'EXE -> on les log avant
-    if int(msg_type) == 3:  # QtFatalMsg
+    if mt == 3:  # QtFatalMsg
         _write("QT_FATAL", "Message fatal Qt -> l'EXE peut se fermer.")
 
 

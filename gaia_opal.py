@@ -62,9 +62,17 @@ def ensure_server():
     if not py:
         print("[ensure_server] aucun python de serveur trouve -> peripheriques morts")
         return
-    srv = HERE / "supervisor.py"
-    if not srv.exists():
-        print(f"[ensure_server] {srv} introuvable")
+    # supervisor.py vit dans le REPO SOURCE (configurable via gaia.json 'repo_path').
+    # En EXE bundle, HERE = _internal/ -> le .py n'y est pas (bundlé dans le PYZ).
+    srv = None
+    for base in (Path(gc.cfg("repo_path", "")), HERE, Path.cwd()):
+        cand = base / "supervisor.py"
+        if cand.exists():
+            srv = cand
+            break
+    if srv is None:
+        print("[ensure_server] supervisor.py introuvable "
+              "(repo_path vide ou chemin invalide dans gaia.json)")
         return
     try:
         # detached -> survive a la fermeture de l'EXE
