@@ -10,7 +10,6 @@ On le met en cache pour ne pas relancer FFmpeg a chaque appel.
 import bootstrap  # reorg: assure sys.path core/ + modules/
 import os
 import re
-import cv2
 import sounddevice as sd
 
 # BASE = racine du repo (parent de modules/), PAS __file__ (qui serait modules/).
@@ -54,6 +53,11 @@ def subprocess_run_capture(cmd):
 
 def list_cameras(max_index: int = 8):
     """Retourne la liste des cameras detectees (index + nom dshow reel)."""
+    try:
+        import cv2
+    except Exception:
+        # cv2 absent (ex: EXE sans OpenCV) -> on ne peut pas lister les cameras
+        return []
     dshow = list_dshow_names()
     cams = []
     for i in range(max_index):

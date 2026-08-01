@@ -7,6 +7,11 @@ PyQt6 / offline / Trust=0.
 import sys, os, json, subprocess, socket, threading
 from pathlib import Path
 
+# Diagnostics : capture la pile C en cas de crash natif (SIGILL/SIGSEGV)
+import faulthandler
+faulthandler.enable()
+faulthandler.dump_traceback_later(30, exit=True)  # si bloque 30s -> dump
+
 # En EXE (sys.frozen), on cache la console Windows pour un rendu "windowed"
 # propre — le mode windowed natif de PyInstaller 6.x crash (SIGILL/segfault)
 # sur certaines configs PyQt6 ; le mode console + hide fenêtre est stable.

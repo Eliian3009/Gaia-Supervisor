@@ -1,0 +1,179 @@
+72 INFO: PyInstaller: 6.21.0, contrib hooks: 2026.6
+72 INFO: Python: 3.11.0
+81 INFO: Platform: Windows-10-10.0.26200-SP0
+81 INFO: Python environment: D:\Gaia\.venv
+85 INFO: Module search paths (PYTHONPATH):
+['C:\\Users\\sangoku\\Documents\\Gaia-Vault\\03-Projects\\Gaia-Supervisor',
+ 'C:\\Users\\sangoku\\Documents\\Gaia-Vault\\03-Projects\\Gaia-Supervisor',
+ 'C:\\Users\\sangoku\\Documents\\Gaia-Vault\\03-Projects\\Gaia-Supervisor\\core',
+ 'C:\\Users\\sangoku\\Documents\\Gaia-Vault\\03-Projects\\Gaia-Supervisor\\modules',
+ 'C:\\Users\\sangoku\\Documents\\Gaia-Vault\\03-Projects\\Gaia-Supervisor\\kernel',
+ 'C:\\Program Files\\Python311\\python311.zip',
+ 'C:\\Program Files\\Python311\\DLLs',
+ 'C:\\Program Files\\Python311\\Lib',
+ 'C:\\Program Files\\Python311',
+ 'D:\\Gaia\\.venv',
+ 'D:\\Gaia\\.venv\\Lib\\site-packages',
+ 'D:\\Gaia\\.venv\\Lib\\site-packages\\win32',
+ 'D:\\Gaia\\.venv\\Lib\\site-packages\\win32\\lib',
+ 'D:\\Gaia\\.venv\\Lib\\site-packages\\pythonwin',
+ 'C:\\Users\\sangoku\\Documents\\Gaia-Vault\\03-Projects\\Gaia-Supervisor']
+308 INFO: Appending 'datas' from .spec
+313 INFO: checking Analysis
+313 INFO: Building Analysis because Analysis-00.toc is non existent
+313 INFO: Looking for Python shared library...
+313 INFO: Using Python shared library: C:\Program Files\Python311\python311.dll
+313 INFO: Running Analysis Analysis-00.toc
+313 INFO: Target bytecode optimization level: 0
+313 INFO: Initializing module dependency graph...
+314 INFO: Initializing module graph hook caches...
+321 INFO: Analyzing modules for base_library.zip ...
+860 INFO: Processing standard module hook 'hook-heapq.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+897 INFO: Processing standard module hook 'hook-encodings.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+1562 INFO: Processing standard module hook 'hook-math.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+1648 INFO: Processing standard module hook 'hook-pickle.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2188 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2275 INFO: Processing standard module hook 'hook-xml.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2409 INFO: Processing standard module hook 'hook-_ctypes.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2678 INFO: Processing standard module hook 'hook-urllib3.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+2719 INFO: Processing pre-safe-import-module hook 'hook-backports.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+2719 INFO: SetuptoolsInfo: initializing cached setuptools info...
+2988 INFO: Setuptools: 'backports' appears to be a full setuptools-vendored copy - creating alias to 'setuptools._vendor.backports'!
+2991 INFO: Processing standard module hook 'hook-setuptools.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+3028 INFO: Processing standard module hook 'hook-platform.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+3030 INFO: Processing pre-safe-import-module hook 'hook-distutils.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+3030 INFO: Processing pre-find-module-path hook 'hook-distutils.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_find_module_path'
+3211 INFO: Processing standard module hook 'hook-distutils.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+3220 INFO: Processing standard module hook 'hook-distutils.util.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+3237 INFO: Processing standard module hook 'hook-sysconfig.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+3252 INFO: Processing standard module hook 'hook-_osx_support.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+3263 INFO: Processing pre-safe-import-module hook 'hook-packaging.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+3318 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+3411 INFO: Processing pre-safe-import-module hook 'hook-jaraco.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+3411 INFO: Setuptools: 'jaraco' appears to be a full setuptools-vendored copy - creating alias to 'setuptools._vendor.jaraco'!
+3415 INFO: Processing standard module hook 'hook-setuptools._vendor.jaraco.text.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+3416 INFO: Processing pre-safe-import-module hook 'hook-importlib_resources.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+3573 INFO: Processing pre-safe-import-module hook 'hook-more_itertools.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+3850 INFO: Processing pre-safe-import-module hook 'hook-tomli.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+3850 INFO: Setuptools: 'tomli' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.tomli'!
+4114 INFO: Processing pre-safe-import-module hook 'hook-wheel.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+4114 INFO: Setuptools: 'wheel' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.wheel'!
+4337 INFO: Processing standard module hook 'hook-certifi.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+4356 INFO: Processing standard module hook 'hook-charset_normalizer.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+4412 INFO: Processing standard module hook 'hook-cryptography.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+5072 INFO: hook-cryptography: cryptography does not seem to be using dynamically linked OpenSSL.
+5226 INFO: Processing standard module hook 'hook-numpy.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+5509 INFO: Processing standard module hook 'hook-difflib.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+5929 INFO: Processing standard module hook 'hook-webbrowser.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+6423 INFO: Processing standard module hook 'hook-sqlite3.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+6794 INFO: Caching module dependency graph...
+6861 INFO: Analyzing C:\Users\sangoku\Documents\Gaia-Vault\03-Projects\Gaia-Supervisor\gaia_opal.py
+6875 INFO: Processing standard module hook 'hook-PyQt6.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+7253 INFO: Processing standard module hook 'hook-PyQt6.QtWidgets.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+8915 INFO: Processing standard module hook 'hook-PyQt6.QtCore.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+10940 INFO: Processing standard module hook 'hook-PyQt6.QtGui.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+19155 INFO: Processing standard module hook 'hook-sounddevice.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+19201 INFO: Processing standard module hook 'hook-uvicorn.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+20519 INFO: Processing standard module hook 'hook-anyio.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+20938 INFO: Processing standard module hook 'hook-pydantic.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+21334 INFO: Processing standard module hook 'hook-zoneinfo.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+23074 INFO: Processing standard module hook 'hook-jinja2.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+23380 INFO: Processing standard module hook 'hook-fsspec.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+23890 INFO: Processing standard module hook 'hook-opentelemetry.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+24730 INFO: Processing standard module hook 'hook-pywintypes.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+24824 INFO: Processing standard module hook 'hook-jsonschema.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+24987 INFO: Processing standard module hook 'hook-jsonschema_specifications.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+25085 INFO: Processing standard module hook 'hook-soundfile.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+27190 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+28390 INFO: Processing pre-safe-import-module hook 'hook-importlib_metadata.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+28441 INFO: Processing standard module hook 'hook-importlib_metadata.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+28453 INFO: Processing pre-safe-import-module hook 'hook-zipp.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+32062 INFO: Processing standard module hook 'hook-regex.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+37825 INFO: Analyzing hidden import 'kernel.scaffolder'
+37827 INFO: Analyzing hidden import 'kernel.vault'
+37830 INFO: Processing module hooks (post-graph stage)...
+38159 WARNING: Hidden import "tzdata" not found!
+38495 INFO: Performing binary vs. data reclassification (336 entries)
+38517 INFO: Looking for ctypes DLLs
+38601 INFO: Analyzing run-time hooks ...
+38609 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+38611 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+38612 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+38613 INFO: Including run-time hook 'pyi_rth_setuptools.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+38614 INFO: Including run-time hook 'pyi_rth_cryptography_openssl.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks'
+38614 INFO: Including run-time hook 'pyi_rth_pywintypes.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks'
+38615 INFO: Including run-time hook 'pyi_rth_pyqt6.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+38616 INFO: Processing pre-find-module-path hook 'hook-_pyi_rth_utils.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_find_module_path'
+38616 INFO: Processing standard module hook 'hook-_pyi_rth_utils.py' from 'D:\\Gaia\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+38646 INFO: Creating base_library.zip...
+38660 INFO: Looking for dynamic libraries
+Modular Diffusers is currently an experimental feature under active development. The API is subject to breaking changes in future releases.
+D:\Gaia\.venv\Lib\site-packages\PyInstaller\building\build_main.py:227: UserWarning: The numpy.array_api submodule is still experimental. See NEP 47.
+  __import__(package)
+43708 INFO: Extra DLL search directories (AddDllDirectory): ['D:\\Gaia\\.venv\\Lib\\site-packages\\PyQt6\\Qt6\\bin', 'D:\\Gaia\\.venv\\Lib\\site-packages\\torch\\lib', 'D:\\Gaia\\.venv\\Lib\\site-packages\\numpy.libs', 'D:\\Gaia\\.venv\\Lib\\site-packages\\scipy.libs', 'D:\\Gaia\\.venv\\Lib\\site-packages\\av.libs', 'D:\\Gaia\\.venv\\Lib\\site-packages\\ctranslate2', 'D:\\Gaia\\.venv\\Lib\\site-packages\\ctranslate2/../_rocm_sdk_core/bin']
+43708 INFO: Extra DLL search directories (PATH): ['D:\\Gaia\\.venv\\Lib\\site-packages\\PyQt6\\Qt6\\bin']
+44419 INFO: Warnings written to C:\Users\sangoku\Documents\Gaia-Vault\03-Projects\Gaia-Supervisor\build_opal_tmp\build_opal\warn-build_opal.txt
+44650 INFO: Graph cross-reference written to C:\Users\sangoku\Documents\Gaia-Vault\03-Projects\Gaia-Supervisor\build_opal_tmp\build_opal\xref-build_opal.html
+44690 INFO: checking PYZ
+44690 INFO: Building PYZ because PYZ-00.toc is non existent
+44690 INFO: Building PYZ (ZlibArchive) C:\Users\sangoku\Documents\Gaia-Vault\03-Projects\Gaia-Supervisor\build_opal_tmp\build_opal\PYZ-00.pyz
+46224 INFO: Building PYZ (ZlibArchive) C:\Users\sangoku\Documents\Gaia-Vault\03-Projects\Gaia-Supervisor\build_opal_tmp\build_opal\PYZ-00.pyz completed successfully.
+46247 INFO: checking PKG
+46247 INFO: Building PKG because PKG-00.toc is non existent
+46247 INFO: Building PKG (CArchive) Gaia-Opal.pkg
+46276 INFO: Building PKG (CArchive) Gaia-Opal.pkg completed successfully.
+46277 INFO: Bootloader D:\Gaia\.venv\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\run.exe
+46277 INFO: checking EXE
+46277 INFO: Building EXE because EXE-00.toc is non existent
+46277 INFO: Building EXE from EXE-00.toc
+46277 INFO: Copying bootloader EXE to C:\Users\sangoku\Documents\Gaia-Vault\03-Projects\Gaia-Supervisor\build_opal_tmp\build_opal\Gaia-Opal.exe
+46282 INFO: Copying icon to EXE
+46284 INFO: Copying 0 resources to EXE
+46284 INFO: Embedding manifest in EXE
+46286 INFO: Appending PKG archive to EXE
+46298 INFO: Fixing EXE headers
+46394 INFO: Building EXE from EXE-00.toc completed successfully.
+46397 INFO: checking COLLECT
+46397 INFO: Building COLLECT because COLLECT-00.toc is non existent
+46397 INFO: Removing dir C:\Users\sangoku\Documents\Gaia-Vault\03-Projects\Gaia-Supervisor\dist_opal\Gaia-Opal
+Traceback (most recent call last):
+  File "D:\Gaia\.venv\Lib\site-packages\PyInstaller\building\utils.py", line 394, in _make_clean_directory
+    os.remove(path)
+PermissionError: [WinError 5] Accès refusé: 'C:\\Users\\sangoku\\Documents\\Gaia-Vault\\03-Projects\\Gaia-Supervisor\\dist_opal\\Gaia-Opal'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "D:\Gaia\.venv\Lib\site-packages\PyInstaller\__main__.py", line 321, in <module>
+    run()
+  File "D:\Gaia\.venv\Lib\site-packages\PyInstaller\__main__.py", line 215, in run
+    run_build(pyi_config, spec_file, **vars(args))
+  File "D:\Gaia\.venv\Lib\site-packages\PyInstaller\__main__.py", line 70, in run_build
+    PyInstaller.building.build_main.main(pyi_config, spec_file, **kwargs)
+  File "D:\Gaia\.venv\Lib\site-packages\PyInstaller\building\build_main.py", line 1275, in main
+    build(specfile, distpath, workpath, clean_build)
+  File "D:\Gaia\.venv\Lib\site-packages\PyInstaller\building\build_main.py", line 1213, in build
+    exec(code, spec_namespace)
+  File "build_opal.spec", line 78, in <module>
+    coll = COLLECT(
+           ^^^^^^^^
+  File "D:\Gaia\.venv\Lib\site-packages\PyInstaller\building\api.py", line 1150, in __init__
+    self.__postinit__()
+  File "D:\Gaia\.venv\Lib\site-packages\PyInstaller\building\datastruct.py", line 184, in __postinit__
+    self.assemble()
+  File "D:\Gaia\.venv\Lib\site-packages\PyInstaller\building\api.py", line 1162, in assemble
+    _make_clean_directory(self.name)
+  File "D:\Gaia\.venv\Lib\site-packages\PyInstaller\building\utils.py", line 396, in _make_clean_directory
+    _rmtree(path)
+  File "D:\Gaia\.venv\Lib\site-packages\PyInstaller\building\utils.py", line 421, in _rmtree
+    shutil.rmtree(path)
+  File "C:\Program Files\Python311\Lib\shutil.py", line 758, in rmtree
+    return _rmtree_unsafe(path, onerror)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\shutil.py", line 625, in _rmtree_unsafe
+    onerror(os.rmdir, path, sys.exc_info())
+  File "C:\Program Files\Python311\Lib\shutil.py", line 623, in _rmtree_unsafe
+    os.rmdir(path)
+PermissionError: [WinError 32] Le processus ne peut pas accéder au fichier car ce fichier est utilisé par un autre processus: 'C:\\Users\\sangoku\\Documents\\Gaia-Vault\\03-Projects\\Gaia-Supervisor\\dist_opal\\Gaia-Opal'

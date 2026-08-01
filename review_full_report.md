@@ -1,0 +1,166 @@
+# REVIEW FULL REPORT — 2026-07-31T20:24:53.528860
+
+**Modele**: nemotron-3-ultra:cloud  |  **Fichiers**: 114  |  **Corrections proposees**: 36
+
+## Fichiers relus
+
+- `apply_optimize.py` — FIXED
+  - Le script présente plusieurs problèmes critiques : import `subprocess` manquant au niveau module (NameError à l'exécution), injection potentielle via `f"import {mod}"`, chemins en dur dans PYTHONPATH 
+- `apply_review.py` — FIXED
+  - Le script a une **vulnérabilité critique de path traversal** (argument `--file` non validé), un affichage de diff très basique, pas de confirmation avant `--apply`, et une gestion perfectible des nouv
+- `apps\__init__.py` — FIXED
+  - Le fichier est déjà correct : simple docstring de package sans code exécutable, sans dépendances, sans configuration durcie. Rien à corriger ni optimiser.
+- `apps\registry.py` — FIXED
+  - Le fichier est globalement bien structuré mais présente plusieurs points perfectibles : mutabilité des structures de données exposées, absence de validation à l'initialisation, cache incomplet pour `f
+- `boot\__init__.py` — FIXED
+  - Le fichier modifie `sys.path` au chargement pour exposer `core/` et `modules/`. Il fonctionne mais présente quelques points perfectibles : (1) les sous-dossiers sont en dur dans la boucle, (2) pas de 
+- `boot\agent_loop.py` — FIXED
+  - Le fichier présente plusieurs problèmes : modification de `sys.path` au niveau module (fragile), import inutilisé (`AgentLoop`), cycle de vie mal géré (`_loop` pointe vers `_manager` mais `stop()` n'e
+- `boot\auto_eval.py` — FIXED
+  - Le code présente plusieurs problèmes : modification de `sys.path` au niveau module (anti-pattern), imports paresseux masquant les erreurs, absence de gestion d'erreurs, fallback silencieux masquant le
+- `boot\gaia.py` — FIXED
+  - Le code est globalement bien structuré mais présente plusieurs problèmes : (1) la dépendance "config" déclarée n'est pas utilisée, (2) les messages de log mélangent français/anglais, (3) la gestion d'
+- `bootstrap.py` — FIXED
+  - Le bootstrap est globalement solide mais présente 3 problèmes critiques :
+1. **Bug PyInstaller** : `getattr(sys, "_MEIPASS", None)` retourne la valeur (pas un booléen) ; si `_MEIPASS` existe mais est 
+- `core\__init__.py` — FIXED
+  - Le fichier est déjà correct et minimal. Il expose proprement `cfg` et `GAIA_BASE` depuis `gaia_common` sans rien casser, respectant la source unique de configuration et l'absence de valeurs en dur.
+- `core\env_guard.py` — FIXED
+  - Ce fichier a plusieurs problèmes critiques : chemins en dur (violent la norme "source unique via gaia_common.cfg"), détection de venv fragile, logique de redémarrage incomplète, et pas de gestion de c
+- `core\function_calling.py` — FIXED
+  - Le code est globalement solide mais présente quelques points perfectibles : regex durcie sans utiliser les constantes, format de retour d'`execute_calls` incohérent (succès = valeur brute, erreur = di
+- `core\future_stubs.py` — FIXED
+  - Le code est globalement propre et respecte les contraintes (offline, pas de config dure, trust=0). Deux corrections mineures mais importantes : les fonctions `info()` et `status()` retournent des réfé
+- `core\gaia_common.py` — FIXED
+  - Le fichier présente plusieurs problèmes critiques : ordre d'initialisation incorrect (HERE utilisé avant définition, _runtime_override utilisé avant définition), chemins/IP en dur violant la norme "au
+- `core\learning_log.py` — FIXED
+  - Le code est globalement solide mais présente deux bugs majeurs : (1) le regex `FEEDBACK_RE` ne matche pas "oubli" seul (le `[eé]` est obligatoire), (2) la déduction du `kind` regroupe "non", "corrige"
+- `core\memory_store.py` — FIXED
+  - Le code est fonctionnel mais présente plusieurs problèmes critiques : timeout Ollama trop long (60s), pas de verrouillage fichiers (risque corruption), IDs mémoire collision-prone, tokenization frança
+- `core\models_config.py` — FIXED
+  - Le fichier présente plusieurs bugs critiques et incohérences :
+1. **Bug majeur** : `deepseek_base()` a un défaut non-vide (`DEEPSEEK_DEFAULT_BASE`), ce qui fait que DeepSeek apparaît **toujours** en m
+- `core\prompt_proxy.py` — FIXED
+  - Le code viole plusieurs règles critiques : IP/chemin en dur (10.0.0.2, D:\Gaia), pas de config centralisée (gaia_common.cfg), HTTP bloquant sans retry/logging, gestion d'erreurs silencieuse, timeouts 
+- `core\rag_judge.py` — FIXED
+  - Le code est globalement solide, bien documenté et respecte les contraintes du projet (offline, config centralisée, pas de durcissement). Quelques améliorations ciblées :
+
+1. **Normalisation des poids*
+- `core\routers\__init__.py` — FIXED
+  - Le fichier est déjà correct, minimal et suit les conventions Python standards pour un `__init__.py` de package. Il exporte proprement les deux routers sans effet de bord, sans configuration hardcodée,
+- `core\routers\faces.py` — FIXED
+  - Le code présente plusieurs problèmes critiques : `_frame_for_reco` est appelée avant sa définition (NameError à l'exécution), imports morts (`bootstrap`, `gc`, `devices`), duplication de décodage JPEG
+- `core\routers\voice.py` — FIXED
+  - Le code présente plusieurs problèmes : imports lazy redondants et inefficaces, imports inutilisés (`bootstrap`, `gc`), absence de validation Pydantic, gestion d'erreurs incohérente (pas de codes HTTP)
+- `core\security_utils.py` — FIXED
+  - Le code présente trois problèmes majeurs :
+1. **Bug symlink sur `base`** : `base_abs` utilise `abspath` (ne résout pas les liens) alors que `candidate` utilise `realpath` (les résout). Si `base` est u
+- `core\skills.py` — FIXED
+  - Le code fonctionne mais présente plusieurs problèmes critiques : (1) chemin par défaut "skills" en dur violant la contrainte "source unique de config via gaia_common.cfg", (2) vulnérabilité path trave
+- `core\ui_model_switcher.py` — FIXED
+  - Le code viole plusieurs normes du projet : IP/port en dur (ligne 31), appel réseau bloquant dans le thread UI (lignes 87-93), pas de gestion d'erreurs HTTP, pas de config centralisée via `gaia_common.
+- `deploy\restart_guard.py` — FIXED
+  - Le code présente plusieurs problèmes : reboot Windows-only sans détection d'OS, lecture du lock sans gestion d'erreurs, répertoire de log non créé, constante RETRY_HOUR inutilisée, walrus operator inu
+- `deploy\update_check.py` — FIXED
+  - Le code présente plusieurs problèmes critiques : (1) `ollama pull` sans `--dry-run` télécharge réellement les modèles au lieu de juste vérifier ; (2) pas de détection de lock existant (risque de MAJ c
+- `deploy_exe.py` — FIXED
+  - Le script fonctionne mais viole la règle "aucun chemin en dur" (plusieurs defaults `r"D:\Gaia\..."` dans les appels `get_config`), ne valide pas la config requise, ne vérifie pas l'existence de l'icôn
+- `gaia_app.py` — PENDING
+- `gaia_chat.py` — PENDING
+- `gaia_opal.py` — PENDING
+- `gaia_opal_panels.py` — PENDING
+- `kernel\__init__.py` — FIXED
+  - Ce fichier `__init__.py` exporte l'API publique du noyau. J'ai identifié trois problèmes :
+1. **Oubli d'exports** : `Tool`, `ToolRegistry`, `get_tool_registry` sont importés mais absents de `__all__`.
+- `kernel\audit.py` — FIXED
+  - Le code est globalement bien structuré mais présente plusieurs bugs critiques (résolution de liens, frontmatter parsing, tombstones regex), des duplications (vocab.yaml lu 2 fois), et des manques de r
+- `kernel\boot.py` — FIXED
+  - Ce fichier présente plusieurs problèmes : chemins en dur dans `ensure_syspath`, absence de gestion d'erreurs, imports paresseux masquant les dépendances, hypothèses fragiles sur l'API du kernel/regist
+- `kernel\config.py` — FIXED
+  - Le code présente plusieurs problèmes critiques : absence de thread-safety sur le cache global, gestion d'erreurs silencieuse qui masque les bugs, overrides runtime perdus après `reload()`, `all()` qui
+- `kernel\eventbus.py` — FIXED
+  - Le code présente plusieurs bugs critiques (gestion async silencieuse, thread-safety, wildcard matching défaillant), des imports locaux, et des fuites mémoire potentielles. Voici la version corrigée et
+- `kernel\gaia.py` — PENDING
+- `kernel\ipc.py` — FIXED
+  - Le code est fonctionnel mais présente plusieurs problèmes : absence de thread-safety (accès concurrent au dictionnaire `_apis`), import `inspect` inutilisé, pas de gestion d'erreurs contextuelle dans 
+- `kernel\kernel.py` — FIXED
+  - Le code présente plusieurs problèmes critiques : gestion d'état incomplète (pas de protection contre double boot), absence de gestion d'erreurs robuste à l'arrêt, insertion répétée dans `sys.path`, im
+- `kernel\node.py` — FIXED
+  - Le code présente plusieurs problèmes critiques : **import manquant** (`gaia_common.config`), **IPs/port en dur** (violent la règle "source unique de config"), **bug dans `reset_node_registry`** (varia
+- `kernel\router.py` — PENDING
+- `kernel\scaffolder.py` — PENDING
+- `kernel\scheduler.py` — PENDING
+- `kernel\service.py` — PENDING
+- `kernel\sysapi.py` — PENDING
+- `kernel\tool.py` — PENDING
+- `kernel\vault.py` — PENDING
+- `make_gaia_icon.py` — PENDING
+- `make_presentation_pdf.py` — PENDING
+- `modules\agent_loop.py` — PENDING
+- `modules\alerts.py` — PENDING
+- `modules\api_security.py` — PENDING
+- `modules\archive_manager.py` — PENDING
+- `modules\auto_eval.py` — PENDING
+- `modules\backup.py` — PENDING
+- `modules\backup_integrity.py` — PENDING
+- `modules\cam_ext.py` — PENDING
+- `modules\chat_history.py` — PENDING
+- `modules\code_review_supervisor.py` — PENDING
+- `modules\code_reviewer.py` — PENDING
+- `modules\contextual_voice.py` — PENDING
+- `modules\creative.py` — PENDING
+- `modules\daily_agent.py` — PENDING
+- `modules\devices.py` — PENDING
+- `modules\domotic.py` — PENDING
+- `modules\email_client.py` — PENDING
+- `modules\energy_autonomy.py` — PENDING
+- `modules\face_config.py` — PENDING
+- `modules\face_consolidate.py` — PENDING
+- `modules\face_engine.py` — PENDING
+- `modules\gaia_3d.py` — PENDING
+- `modules\gaia_agents.py` — PENDING
+- `modules\gaia_coder.py` — PENDING
+- `modules\gaia_dreams.py` — PENDING
+- `modules\gaia_dreams_image.py` — PENDING
+- `modules\gaia_mesh.py` — PENDING
+- `modules\gaia_notify.py` — PENDING
+- `modules\gaia_offload.py` — PENDING
+- `modules\gaia_sim.py` — PENDING
+- `modules\gaia_standardizer.py` — PENDING
+- `modules\github_search.py` — PENDING
+- `modules\hardware_diag.py` — PENDING
+- `modules\health_dash.py` — PENDING
+- `modules\image_rag.py` — PENDING
+- `modules\mcp_client.py` — PENDING
+- `modules\mcp_server.py` — PENDING
+- `modules\network_devices.py` — PENDING
+- `modules\oauth_qr.py` — PENDING
+- `modules\pdf_tools.py` — PENDING
+- `modules\presence.py` — PENDING
+- `modules\profiles.py` — PENDING
+- `modules\prompt_contract.py` — PENDING
+- `modules\rag_docs.py` — PENDING
+- `modules\smart_agenda.py` — PENDING
+- `modules\telemetry.py` — PENDING
+- `modules\usb_watch.py` — PENDING
+- `modules\vision_engine.py` — PENDING
+- `modules\voice_engine.py` — PENDING
+- `optimize_ping_run.py` — PENDING
+- `os.py` — PENDING
+- `recovered\bootstrap_main.py` — PENDING
+- `recovered\core\env_guard.py` — PENDING
+- `recovered\core\gaia_common_main.py` — PENDING
+- `recovered\core\prompt_proxy.py` — PENDING
+- `recovered\gaia_app_Ia-principal.py` — PENDING
+- `recovered\gaia_app_main.py` — PENDING
+- `recovered\ui_cube_main.py` — PENDING
+- `review_full_run.py` — PENDING
+- `smoke_test.py` — PENDING
+- `supervisor.py` — PENDING
+- `tests\benchmark.py` — PENDING
+- `tests\unit_tests.py` — PENDING
+- `ui_cube.py` — PENDING
+
+## Recommandations (Ultra)
+
+(Ultra n'a pas repondu pour les recommandations)
