@@ -28,7 +28,11 @@ class STLViewer(QWidget):
         self._timer.start(40)
 
     def _make_leather(self):
-        """Genere une texture vieux cuir procedural (QImage grain + craquelures)."""
+        """Genere une texture vieux cuir procedural (QImage grain + craquelures).
+
+        Utilise setPixel (pas de QPainter) -> fonctionne meme sans QApplication
+        (headless/instanciation precoce). Retourne toujours un QImage valide.
+        """
         img = QImage(128, 128, QImage.Format.Format_RGB32)
         import random
         random.seed(7)
@@ -40,13 +44,17 @@ class STLViewer(QWidget):
                 g = max(25, min(110, base))
                 b = max(10, min(70, base - 30))
                 img.setPixel(x, y, (r << 16) | (g << 8) | b)
-        # craquelures (lignes sombres)
-        p = QPainter(img)
-        p.setPen(QPen(QColor(35, 18, 8), 1))
+        # craquelures (lignes sombres tracees en setPixel)
         for _ in range(40):
             x1 = random.randint(0, 127); y1 = random.randint(0, 127)
-            p.drawLine(x1, y1, x1 + random.randint(-20, 20), y1 + random.randint(-20, 20))
-        p.end()
+            dx = random.randint(-20, 20); dy = random.randint(-20, 20)
+            steps = max(abs(dx), abs(dy), 1)
+            for k in range(steps + 1):
+                xx = x1 + dx * k // steps
+                yy = y1 + dy * k // steps
+                if 0 <= xx < 128 and 0 <= yy < 128:
+                    img.setPixel(xx, yy, (35 << 16) | (18 << 8) | 8)
+        return img
     def set_stl(self, path):
         """Charge un STL et extrait verts/faces (trimesh si dispo, sinon vide)."""
         self._stl = str(path)
@@ -79,6 +87,7 @@ class STLViewer(QWidget):
         # isométrique simple
         sx = (xr - zr) * 0.7
         sy = (xr + zr) * 0.35 - y
+        return sx, sy
     def paintEvent(self, ev):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
