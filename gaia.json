@@ -1,0 +1,9 @@
+{
+  "base": "D:\\Gaia",
+  "server_host": "127.0.0.1",
+  "server_port": 8001,
+  "node_pc_ip": "10.0.0.1",
+  "node_minipc_ip": "10.0.0.2",
+  "chat_model": "nemotron-nano:9b",
+  "ollama_host": "127.0.0.1:11434"
+}

@@ -44,42 +44,51 @@ class GaiaOpalWindow(QMainWindow):
         self.setMinimumSize(900, 600)
         self.resize(1200, 760)
 
-        # Modules list
-        self.modules = [
-            ("🧊", "Cube",       "Dashboard et visualisation"),
-            ("💬", "Chat",       "Conversation avec Ga-ia"),
-            ("📊", "Dashboard",  "Supervision Live — 4 CRT + 2 Mic + Ressources"),
-            ("📁", "Fichiers",   "Explorateur de fichiers"),
-            ("📋", "Agenda",     "Planification quotidienne"),
-            ("🌐", "Réseau",     "Scan et diagnostic réseau"),
-            ("📷", "Caméra",     "Flux MJPEG live + vision"),
-            ("🎤", "Voix",       "STT + TTS local (M3)"),
-            ("👁",  "Présence",   "Détection présence proactive (M7)"),
-            ("⚙",  "Terminal",   "Shell intégré"),
-            ("🧊", "3D",         "Conception STL / CadQuery"),
-            ("🐙", "GitHub",     "Pull requests et issues"),
-            ("💚", "Santé",      "Diagnostic système"),
-            ("💭", "Rêves",      "Génération onirique"),
+        # Modules groupés par fonctionnalité (ActivityBar affiche les groupes)
+        self.module_groups = [
+            ("ACCUEIL", [
+                ("🧊", "Générateur 3D", "Création et modélisation 3D (Cube)"),
+                ("💬", "Chat",       "Conversation avec Ga-ia"),
+            ]),
+            ("VIE", [
+                ("📷", "Caméra",     "Flux MJPEG live + vision"),
+                ("🎤", "Voix",       "STT + TTS local (M3)"),
+                ("👁",  "Présence",   "Détection présence proactive (M7)"),
+                ("📊", "Dashboard",  "Supervision Live — CRT + Mic + Ressources"),
+            ]),
+            ("OUTILS", [
+                ("📁", "Fichiers",   "Explorateur de fichiers"),
+                ("🌐", "Réseau",     "Scan et diagnostic réseau"),
+                ("📋", "Agenda",     "Planification quotidienne"),
+                ("⚙",  "Terminal",   "Shell intégré"),
+            ]),
+            ("DEV", [
+                ("🧊", "3D",         "Conception STL / CadQuery"),
+                ("🐙", "GitHub",     "Pull requests et issues"),
+                ("💚", "Santé",      "Diagnostic système"),
+                ("💭", "Rêves",      "Génération onirique"),
+            ]),
         ]
+        # Liste aplatie (ordre = index ActivityBar)
+        self.modules = [(ic, nm, ds) for _, items in self.module_groups for ic, nm, ds in items]
 
         # Contenu panel par défaut pour chaque module
         self._side_content = {
-            "Cube":     ["🧊 Dashboard", "Visualisation 3D", "Statut cluster", "Thèmes"],
-            "Chat":     ["💬 Conversations", "Discussion en cours...", "Historique",
+            "Générateur 3D": ["🧊 Modèles STL", "Designs récents", "Bibliothèque", "Statut cluster"],
+            "Chat":     [f"💬 Conversations", "Discussion en cours...", "Historique",
                          "Favoris", "Archives"],
             "Dashboard":["📊 4×CRT Live", "🎤 Mic 1·2 VU", "💻 CPU/RAM/GPU/NET", "⚡ Alertes"],
-            "Fichiers": ["📁 Projets", "Gaia-Vault/", "Récemment ouverts",
+            "Fichiers": [f"📁 Projets", "Gaia-Vault/", "Récemment ouverts",
                          "Recherche..."],
-            "Agenda":   ["📋 Aujourd'hui", "Cette semaine", "Échéances"],
-            "Réseau":   ["🌐 Scan réseau", "Interfaces", "Nœuds", "Logs connexions"],
-            "Caméra":   ["📷 Flux live", "Contrôles", "Snapshots", "Vision IA"],
-            "Voix":     ["🎤 Écoute", "Transcript", "Réponse Gaia", "TTS direct"],
-            "Présence": ["👁 Statut", "Journal", "Alertes ntfy", "Config"],
-            "Terminal": ["⚙ Sessions", "Historique", "Scripts"],
-            "3D":       ["🧊 Modèles STL", "Designs récents", "Bibliothèque"],
-            "GitHub":   ["🐙 Pull requests", "Issues", "Dépôts"],
-            "Santé":    ["💚 Diagnostic", "Processus", "Ressources", "Serveurs"],
-            "Rêves":    ["💭 Générés", "Favoris", "Prompt Gallery"],
+            "Agenda":   [f"📋 Aujourd'hui", "Cette semaine", "Échéances"],
+            "Réseau":   [f"🌐 Scan réseau", "Interfaces", "Nœuds", "Logs connexions"],
+            "Caméra":   [f"📷 Flux live", "Contrôles", "Snapshots", "Vision IA"],
+            "Voix":     [f"🎤 Écoute", "Transcript", "Réponse Gaia", "TTS direct"],
+            "Présence": [f"👁 Statut", "Journal", "Alertes ntfy", "Config"],
+            "Terminal": [f"⚙ Sessions", "Historique", "Scripts"],
+            "GitHub":   [f"🐙 Pull requests", "Issues", "Dépôts"],
+            "Santé":    [f"💚 Diagnostic", "Processus", "Ressources", "Serveurs"],
+            "Rêves":    [f"💭 Générés", "Favoris", "Prompt Gallery"],
         }
 
         # Layout : ActivityBar | SidePanel | Splitter(Main | Preview)
@@ -89,9 +98,8 @@ class GaiaOpalWindow(QMainWindow):
         main_row.setContentsMargins(0, 0, 0, 0)
         main_row.setSpacing(0)
 
-        # Activity Bar
-        bar_items = [(icon, name) for icon, name, _ in self.modules]
-        self.activity_bar = ActivityBar(bar_items)
+        # Activity Bar (groupes de fonctionnalités)
+        self.activity_bar = ActivityBar(self.module_groups)
         self.activity_bar.activated.connect(self._switch_module)
         self.activity_bar.theme_btn.clicked.connect(self._cycle_theme)
 
@@ -151,10 +159,10 @@ class GaiaOpalWindow(QMainWindow):
     def _create_panels(self):
         # Panneaux principaux (toujours présents)
         try:
-            from ui_cube import CubeHome
-            cube_panel = CubeHome()
+            from ui.panels.creator3d import Creator3DPanel
+            cube_panel = Creator3DPanel()
         except Exception as e:
-            cube_panel = PlaceholderPanel("Cube", "🧊", f"{e}")
+            cube_panel = PlaceholderPanel("Générateur 3D", "🧊", f"{e}")
 
         try:
             from gaia_chat import GaiaChatPanel

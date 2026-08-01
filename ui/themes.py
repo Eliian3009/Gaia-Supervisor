@@ -64,11 +64,32 @@ THEMES = {
         "gold":     "#fbbf24",
         "purple":   "#c084fc",
         "bar":      "#0a0610",
-    }
+    },
+    "Gaia Retro 70": {
+        "name": "Gaia Retro 70",
+        "desc": "Orange fané, brun rouille, phosphore ambré 70/80",
+        "bg":       "#1f140c",
+        "panel":    "#2a1a10",
+        "panel2":   "#36220f",
+        "line":     "#4a2e16",
+        "accent":   "#e8893a",
+        "accent2":  "#f4a85c",
+        "ink":      "#e8d4b8",
+        "muted":    "#b8916a",
+        "dim":      "#8a6646",
+        "sel":      "#3d2614",
+        "green":    "#9a7b3a",
+        "red":      "#c85a32",
+        "gold":     "#d99a4e",
+        "purple":   "#a87a5a",
+        "bar":      "#140c06",
+        "mono":     True,
+        "leather":  True,
+    },
 }
 
 THEME_NAMES = list(THEMES.keys())
-THEME_DEFAULT = THEME_NAMES[0]
+THEME_DEFAULT = "Gaia Retro 70"
 
 _current_theme_name = THEME_DEFAULT
 
@@ -95,40 +116,57 @@ def apply_theme_opal(app_or_widget, theme_name=None):
         _current_theme_name = theme_name
     t = get_t()
 
+    mono = t.get("mono", False)
+    font_fam = "'Consolas','Courier New',monospace" if mono else "'Segoe UI',sans-serif"
+    border_style = "border:2px inset #1a1c14; border-radius:2px;" if mono else "border:1px solid {line}; border-radius:6px;"
+
+    # Texture vieux cuir (option thème)
+    leather_bg = ""
+    if t.get("leather"):
+        try:
+            from ui.widgets.leather import leather_path
+            lp = leather_path()
+            if lp:
+                leather_bg = f"background-image: url({lp}); background-repeat: repeat; background-attachment: fixed;"
+        except Exception:
+            pass
+
     qss = f"""
-    QMainWindow {{ background:{t['bg']}; }}
-    QWidget {{ background:{t['bg']}; color:{t['ink']}; font-family:'Segoe UI',sans-serif; }}
+    QMainWindow {{ background:{t['bg']}; {leather_bg} }}
+    QWidget {{ background:{t['bg']}; color:{t['ink']}; font-family:{font_fam}; }}
     QFrame, QSplitter::handle {{ background:transparent; }}
-    QFrame#sidepane {{ background:{t['panel']}; border-right:1px solid {t['line']}; }}
-    QFrame#activitybar {{ background:{t['bar']}; }}
-    QFrame#preview {{ background:{t['panel']}; border-left:1px solid {t['line']}; }}
+    QFrame#sidepane {{ background:{t['panel']}; {leather_bg} border-right:2px inset {t['line']}; }}
+    QFrame#activitybar {{ background:{t['bar']}; border-right:1px solid {t['line']}; }}
+    QFrame#preview {{ background:{t['panel']}; border-left:2px inset {t['line']}; }}
     QLabel {{ color:{t['ink']}; background:transparent; }}
     QLabel#title {{ font-size:15px; font-weight:600; color:{t['ink']}; }}
     QLabel#muted {{ color:{t['muted']}; font-size:11px; }}
     QLabel#dim {{ color:{t['dim']}; font-size:10px; }}
-    QPushButton {{ background:transparent; color:{t['ink']}; border:none;
-                  border-radius:4px; padding:6px 10px; font-size:12px; text-align:left; }}
-    QPushButton:hover {{ background:{t['sel']}; }}
+    QPushButton {{ background:{t['panel2']}; color:{t['ink']}; {border_style}
+                  padding:6px 10px; font-size:12px; text-align:left; }}
+    QPushButton:hover {{ background:{t['sel']}; border-color:{t['accent']}; }}
     QPushButton:checked {{ background:{t['sel']}; color:{t['accent']}; }}
-    QPushButton#bar_btn {{ background:transparent; border:none; border-radius:6px;
+    QPushButton#bar_btn {{ background:transparent; {border_style}
                            padding:8px; font-size:18px; min-width:36px; min-height:36px; }}
     QPushButton#bar_btn:hover {{ background:{t['sel']}; }}
     QPushButton#bar_btn:checked {{ background:{t['sel']}; color:{t['accent']}; }}
-    QPushButton#primary {{ background:{t['accent']}; color:{t['bg']}; font-weight:600; }}
+    QPushButton#primary {{ background:{t['accent']}; color:{t['bg']}; font-weight:600; border:none; }}
     QPushButton#primary:hover {{ background:{t['accent2']}; }}
-    QListWidget {{ background:transparent; border:none; outline:none; font-family:'Consolas','Courier New',monospace; font-size:12px; }}
-    QListWidget::item {{ background:transparent; color:{t['muted']}; padding:4px 8px; border-radius:3px; }}
+    QListWidget {{ background:{t['panel2']}; {border_style}
+                  outline:none; font-family:'Consolas','Courier New',monospace; font-size:12px; }}
+    QListWidget::item {{ background:transparent; color:{t['muted']}; padding:4px 8px; }}
     QListWidget::item:hover {{ background:{t['sel']}; color:{t['ink']}; }}
     QListWidget::item:selected {{ background:{t['sel']}; color:{t['accent']}; }}
-    QLineEdit {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['line']};
-                border-radius:6px; padding:6px 10px; font-size:12px; }}
-    QTextEdit {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['line']};
-                border-radius:6px; padding:6px; }}
+    QLineEdit {{ background:{t['panel2']}; color:{t['ink']}; {border_style}
+                padding:6px 10px; font-size:12px; font-family:{font_fam}; }}
+    QTextEdit {{ background:{t['panel2']}; color:{t['ink']}; {border_style} padding:6px;
+                font-family:'Consolas','Courier New',monospace; }}
     QScrollArea {{ border:none; background:transparent; }}
-    QScrollBar:vertical {{ width:4px; background:transparent; }}
+    QScrollBar:vertical {{ width:8px; background:{t['bar']}; }}
     QScrollBar::handle:vertical {{ background:{t['line']}; border-radius:2px; min-height:20px; }}
     QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height:0; }}
-    QStatusBar {{ background:{t['panel']}; color:{t['dim']}; font-size:10px; border-top:1px solid {t['line']}; }}
+    QStatusBar {{ background:{t['panel']}; color:{t['dim']}; font-size:10px;
+                 border-top:2px inset {t['line']}; font-family:'Consolas',monospace; }}
     QToolTip {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['line']}; }}
     """
 

@@ -59,26 +59,47 @@ class ClusterDots(QWidget):
 
 
 class ActivityBar(QFrame):
-    """Barre d'activité verticale (VS Code style)."""
+    """Barre d'activité verticale (VS Code style), avec groupes de fonctionnalités.
+
+    `groups` = [(label_groupe, [(icon, name, desc), ...]), ...]
+    Les items sont aplatis en interne ; `activated(index)` émet l'index linéaire
+    (0..N-1 sur tous les items, groupes exclus).
+    """
     activated = pyqtSignal(int)
 
-    def __init__(self, items, parent=None):
+    def __init__(self, groups, parent=None):
         super().__init__(parent)
         self.setObjectName("activitybar")
-        self.setFixedWidth(48)
+        self.setFixedWidth(56)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(4, 8, 4, 8)
-        layout.setSpacing(4)
+        layout.setSpacing(2)
 
         self._btns = []
-        for i, (icon, name) in enumerate(items):
-            btn = QPushButton(icon)
-            btn.setObjectName("bar_btn")
-            btn.setToolTip(name)
-            btn.setCheckable(True)
-            btn.clicked.connect(lambda checked, idx=i: self._activate(idx))
-            layout.addWidget(btn)
-            self._btns.append(btn)
+        self._flat = []  # (icon, name, desc) aplati
+        for label, items in groups:
+            # Label de groupe (texte court, centré)
+            glabel = QLabel(label)
+            glabel.setObjectName("group_label")
+            glabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            glabel.setStyleSheet("font-size:7px; color:#888; padding:2px 0;")
+            layout.addWidget(glabel)
+            for icon, name, desc in items:
+                idx = len(self._flat)
+                self._flat.append((icon, name, desc))
+                btn = QPushButton(icon)
+                btn.setObjectName("bar_btn")
+                btn.setToolTip(name)
+                btn.setCheckable(True)
+                btn.clicked.connect(lambda checked, i=idx: self._activate(i))
+                layout.addWidget(btn)
+                self._btns.append(btn)
+            # Séparateur visuel léger entre groupes
+            sep = QFrame()
+            sep.setObjectName("group_sep")
+            sep.setFrameShape(QFrame.Shape.HLine)
+            sep.setStyleSheet("color:#333; margin:2px 6px;")
+            layout.addWidget(sep)
 
         layout.addStretch()
 
@@ -95,3 +116,7 @@ class ActivityBar(QFrame):
     def set_active(self, index):
         for i, btn in enumerate(self._btns):
             btn.setChecked(i == index)
+
+    def flat_items(self):
+        """Retourne la liste aplatie (icon, name, desc) dans l'ordre des index."""
+        return self._flat

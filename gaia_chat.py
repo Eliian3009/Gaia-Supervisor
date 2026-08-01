@@ -184,6 +184,11 @@ class GaiaAgent:
         if low in ("thèmes", "themes", "theme"):
             return self._cmd_themes()
 
+        # === Actions naturelles (hors-LLM, deterministes + offline) ===
+        action = self._action_from_intent(text)
+        if action:
+            return action
+
         # === LLM avec function-calling ===
         reply = self._llm_reply_with_tools(text)
         if reply:
@@ -279,9 +284,122 @@ class GaiaAgent:
         if len(self._history) > 20:
             self._history = self._history[-20:]
 
+    def _action_from_intent(self, text: str):
+        """Mappe une demande en langage naturel vers une action reelle (offline).
+
+        Retourne la reponse texte si une intention d'action est detectee,
+        sinon None (on laisse le LLM / heuristic reprendre).
+        """
+        low = text.lower()
+
+        # --- WiFi / recherche reseau ---
+        if any(k in low for k in ("recherche wifi", "scan wifi", "wifi", "reseaux wifi",
+                                   "reseau sans fil", "recherche reseau")):
+            try:
+                from modules.network_devices import wifi_networks
+                nets = wifi_networks()
+                if not nets:
+                    return "📡 Aucun réseau WiFi détecté (ou interface indisponible)."
+                lines = [f"📡 **{len(nets)} réseaux WiFi :**\n"]
+                for n in nets[:15]:
+                    ssid = n.get("ssid") or "(caché)"
+                    sig = n.get("signal", n.get("quality", "?"))
+                    sec = n.get("security", "")
+                    lines.append(f"• `{ssid}` — {sig}%" + (f" · {sec}" if sec else ""))
+                return "\n".join(lines)
+            except Exception as e:
+                return f"⚠ WiFi : {e}"
+
+        # --- Scan reseau complet ---
+        if any(k in low for k in ("scan reseau", "scanner le reseau", "scan le reseau",
+                                   "scan complet", "scan le réseau")):
+            try:
+                from modules.network_devices import scan
+                d = scan()
+                if d.get("ok"):
+                    hosts = d.get("hosts", [])
+                    lines = [f"🌐 **Scan réseau : {len(hosts)} hôtes**\n"]
+                    for h in hosts[:15]:
+                        lines.append(f"• {h.get('ip')} — {h.get('name', h.get('mac', '?'))}")
+                    return "\n".join(lines)
+                return f"⚠ Scan : {d.get('error')}"
+            except Exception as e:
+                return f"⚠ Scan réseau : {e}"
+
+        # --- Creation 3D ---
+        if any(k in low for k in ("genere", "genère", "cree", "crée", "fais une piece",
+                                   "fais un modele", "creation 3d", "modele 3d", "piece 3d",
+                                   "un support", "un boitier", "une piece")):
+            prompt = text
+            for pre in ("genere", "genère", "cree", "crée", "fais"):
+                if pre in low:
+                    idx = low.find(pre)
+                    prompt = text[idx + len(pre):].strip(" :,-")
+                    break
+            if len(prompt) < 5:
+                return ("🧊 Donne une description de la pièce à créer, "
+                        "ex: « génère un support de téléphone inclinable 60mm »")
+            try:
+                import gaia_3d
+                d = gaia_3d.generate(prompt)
+                if d.get("ok"):
+                    return (f"✅ **{d['name']}** généré.\n"
+                            f"📄 `{d['stl']}`\n"
+                            f"💾 {d.get('size_kb')} KB | vol={d.get('volume')} | verts={d.get('verts')}\n"
+                            f"👉 Ouvre l'onglet **Générateur 3D** pour le visualiser.")
+                return f"⚠ 3D : {d.get('error')}"
+            except Exception as e:
+                return f"⚠ 3D : {e}"
+
+        # --- Snapshot camera ---
+        if any(k in low for k in ("snapshot", "photo", "capture", "prends une photo")):
+            try:
+                import requests, gaia_common as gc
+                host = gc.cfg("server_host", "127.0.0.1")
+                port = gc.cfg("server_port", 8001)
+                r = requests.get(f"http://{host}:{port}/api/snapshot", timeout=5)
+                if r.status_code == 200:
+                    d = r.json()
+                    return f"📸 Snapshot capturé : `{d.get('path', '?')}`"
+                return f"⚠ Snapshot : {r.status_code}"
+            except Exception as e:
+                return f"⚠ Caméra (snapshot) : {e} — le serveur doit tourner."
+
+        # --- RAG : recherche dans les docs indexees ---
+        if any(k in low for k in ("rag", "recherche dans", "cherche dans", "base de connaissances",
+                                   "mes docs", "mes documents", "index")):
+            # extrait la question (apres les mots declencheurs)
+            q = text
+            for pre in ("cherche dans", "recherche dans", "rag"):
+                if pre in low:
+                    idx = low.find(pre)
+                    q = text[idx + len(pre):].strip(" :,-")
+                    break
+            if len(q) < 3:
+                q = text
+            try:
+                from modules.rag_docs import query as rag_query, index_info
+                info = index_info()
+                if not info.get("indexed", 0):
+                    return ("📚 RAG : aucun document indexé. Lance l'indexation "
+                            "(`index_docs()`) ou ajoute des fichiers dans D:\\Gaia\\docs.")
+                res = rag_query(q, top_k=3)
+                if not res:
+                    return f"📚 Aucun résultat pour « {q} »."
+                lines = [f"📚 **RAG — {len(res)} résultats pour « {q} » :**\n"]
+                for i, r in enumerate(res, 1):
+                    src = r.get("source", "?")
+                    txt = r.get("text", "")[:200].replace("\n", " ")
+                    lines.append(f"{i}. `[{src}]` {txt}…")
+                return "\n".join(lines)
+            except Exception as e:
+                return f"⚠ RAG : {e}"
+
+        return None
+
     def _heuristic(self, text: str) -> str:
         """Fallback sans LLM (Ollama down)."""
-        low = text.lower()
+
         for keyword, intent in [
             ("cluster", "status"), ("santé", "health"), ("réseau", "network"),
             ("scan", "network"), ("outil", "tools"), ("contenu", "tools"),
@@ -400,7 +518,8 @@ class GaiaAgent:
             "**🎨 Thèmes disponibles :**\n"
             "• **Claude Sepia** — Brun chaud, bleu doux\n"
             "• **Gaia Crystal** — Bleu profond, vert crystalin\n"
-            "• **Ga-ia Violet** — Violet profond, mauve\n\n"
+            "• **Ga-ia Violet** — Violet profond, mauve\n"
+            "• **Gaia Retro 70** — Orange fané, brun rouille, 70/80 (défaut)\n\n"
             "💡 Clique sur le bouton **Thème** dans la sidebar pour changer"
         )
 
