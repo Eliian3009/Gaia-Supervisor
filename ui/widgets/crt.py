@@ -61,8 +61,9 @@ class CRTWidget(QFrame):
         rect = self.rect()
         # fond phosphore éteint (usé)
         p.fillRect(rect, QColor(self.OFF_BG) if not self._signal else QColor("#2a1606"))
-        from PyQt6.QtGui import QRadialGradient, QPointF
-        grad = QRadialGradient(QPointF(rect.center()), rect.width() * 0.75)
+        from PyQt6.QtGui import QRadialGradient
+        # signature (cx, cy, radius) : pas de QPointF (indisponible dans l'EXE bundle)
+        grad = QRadialGradient(rect.center().x(), rect.center().y(), rect.width() * 0.75)
         c = QColor(self.PHOSPHOR_HI) if self._signal else QColor("#3a2410")
         grad.setColorAt(0, c)
         grad.setColorAt(1, QColor("transparent"))

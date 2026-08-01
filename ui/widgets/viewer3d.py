@@ -98,8 +98,9 @@ class STLViewer(QWidget):
         else:
             p.fillRect(rect, QColor(45, 28, 14))
         # vignette
-        from PyQt6.QtGui import QRadialGradient, QPointF
-        grad = QRadialGradient(QPointF(rect.center()), rect.width() * 0.7)
+        from PyQt6.QtGui import QRadialGradient
+        # signature (cx, cy, radius) : pas de QPointF (indisponible dans l'EXE bundle)
+        grad = QRadialGradient(rect.center().x(), rect.center().y(), rect.width() * 0.7)
         grad.setColorAt(0, QColor(0, 0, 0, 0))
         grad.setColorAt(1, QColor(15, 8, 3, 160))
         p.setBrush(QBrush(grad)); p.setPen(Qt.PenStyle.NoPen)
