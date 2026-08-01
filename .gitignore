@@ -21,3 +21,7 @@ ffmpeg/
 mediamtx/
 *.zip
 *.exe
+
+# Build logs (artifacts de debug EXE)
+build_*.log
+build_final*.log
