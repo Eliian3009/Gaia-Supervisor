@@ -103,3 +103,8 @@
 [20:04:35] [102/114 | 89%] recovered\bootstrap_main.py -> PENDING
 [20:07:07] [103/114 | 90%] recovered\core\env_guard.py -> PENDING
 [20:09:38] [104/114 | 91%] recovered\core\gaia_common_main.py -> PENDING
+[20:12:10] [105/114 | 92%] recovered\core\prompt_proxy.py -> PENDING
+[20:12:11] [106/114 | 92%] recovered\gaia_app_Ia-principal.py -> PENDING
+[20:12:12] [107/114 | 93%] recovered\gaia_app_main.py -> PENDING
+[20:14:43] [108/114 | 94%] recovered\ui_cube_main.py -> PENDING
+[20:17:15] [109/114 | 95%] review_full_run.py -> PENDING
