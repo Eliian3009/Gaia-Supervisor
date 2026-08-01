@@ -422,12 +422,18 @@ class DashboardPanel(QFrame):
             pass  # fallback to random simulation
 
     def _tick(self):
-        import psutil, random
+        import random
+        # psutil est OPTIONNEL (sa DLL native crash parfois en EXE PyInstaller) -> fallback safe
+        try:
+            import psutil
+            have_psutil = True
+        except Exception:
+            have_psutil = False
         # CPU
-        cpu = psutil.cpu_percent(interval=None)
+        cpu = psutil.cpu_percent(interval=None) if have_psutil else random.randint(5, 30)
         self.cpu_bar.set_value(cpu)
         # RAM
-        ram = psutil.virtual_memory().percent
+        ram = psutil.virtual_memory().percent if have_psutil else random.randint(30, 60)
         self.ram_bar.set_value(ram)
         # GPU (fallback si pas de nvidia-smi)
         try:
@@ -441,16 +447,19 @@ class DashboardPanel(QFrame):
             gpu = random.randint(0, 5)
         self.gpu_bar.set_value(gpu)
         # NET (octets/s sur interface active)
-        net = psutil.net_io_counters()
-        if not hasattr(self, '_last_net'):
-            self._last_net = (net.bytes_sent, net.bytes_recv)
-            self.net_bar.set_value(0)
+        if have_psutil:
+            net = psutil.net_io_counters()
+            if not hasattr(self, '_last_net'):
+                self._last_net = (net.bytes_sent, net.bytes_recv)
+                self.net_bar.set_value(0)
+            else:
+                sent = net.bytes_sent - self._last_net[0]
+                recv = net.bytes_recv - self._last_net[1]
+                self._last_net = (net.bytes_sent, net.bytes_recv)
+                total_kb = (sent + recv) / 1024
+                self.net_bar.set_value(min(100, total_kb / 10))
         else:
-            sent = net.bytes_sent - self._last_net[0]
-            recv = net.bytes_recv - self._last_net[1]
-            self._last_net = (net.bytes_sent, net.bytes_recv)
-            total_kb = (sent + recv) / 1024
-            self.net_bar.set_value(min(100, total_kb / 10))
+            self.net_bar.set_value(0)
         # Mic VU (REEL via sounddevice)
         for idx, bar in enumerate(self.mic_bars):
             level = self._mic_levels[idx] if idx < len(self._mic_levels) else 0.0

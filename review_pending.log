@@ -1,0 +1,24 @@
+[21:37:10] relecture CIBLEE PENDING — 78 fichiers — modele nemotron-3-ultra:cloud
+[21:37:10] [1/78 | 1%] gaia_app.py -> PENDING
+[21:37:11] [2/78 | 2%] gaia_chat.py -> PENDING
+[21:37:12] [3/78 | 3%] gaia_opal.py -> PENDING
+[21:37:13] [4/78 | 5%] gaia_opal_panels.py -> PENDING
+[21:37:14] [5/78 | 6%] kernel\gaia.py -> PENDING
+[21:38:33] [6/78 | 7%] kernel\router.py -> FIXED
+[21:39:58] [7/78 | 8%] kernel\scaffolder.py -> FIXED
+[21:40:56] [8/78 | 10%] kernel\scheduler.py -> FIXED
+[21:42:04] [9/78 | 11%] kernel\service.py -> FIXED
+[21:43:26] [10/78 | 12%] kernel\sysapi.py -> FIXED
+[21:45:10] [11/78 | 14%] kernel\tool.py -> FIXED
+[21:46:25] [12/78 | 15%] kernel\vault.py -> FIXED
+[21:47:15] [13/78 | 16%] make_gaia_icon.py -> FIXED
+[21:50:14] [14/78 | 17%] make_presentation_pdf.py -> FIXED
+[21:53:08] [15/78 | 19%] modules\agent_loop.py -> FIXED
+[21:54:50] [16/78 | 20%] modules\alerts.py -> FIXED
+[21:55:25] [17/78 | 21%] modules\api_security.py -> FIXED
+[21:58:16] [18/78 | 23%] modules\archive_manager.py -> PENDING
+[22:04:10] [19/78 | 24%] modules\auto_eval.py -> FIXED
+[22:08:33] [20/78 | 25%] modules\backup.py -> FIXED
+[22:09:51] [21/78 | 26%] modules\backup_integrity.py -> FIXED
+[22:18:06] [22/78 | 28%] modules\cam_ext.py -> PENDING
+[22:20:37] [23/78 | 29%] modules\chat_history.py -> PENDING
