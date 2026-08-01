@@ -158,7 +158,12 @@ def index_docs(docs_dir=DOCS_DIR):
             text = _read_file(full)
             if not text or not text.strip():
                 continue
-            rel = os.path.relpath(full, BASE_GAIA)
+            try:
+                rel = os.path.relpath(full, BASE_GAIA)
+            except ValueError:
+                rel = os.path.basename(full)  # docs hors base (autre lecteur) -> nom seul
+            if rel.startswith(".."):
+                rel = os.path.basename(full)  # docs hors base -> nom seul
             for idx, chunk in enumerate(_chunk_text(text)):
                 base = judge(chunk) if judge else 0.5
                 entries.append({
