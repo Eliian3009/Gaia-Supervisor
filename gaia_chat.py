@@ -395,6 +395,25 @@ class GaiaAgent:
             except Exception as e:
                 return f"⚠ RAG : {e}"
 
+        # --- Volume d'apprentissage (roadmap 1-5) ---
+        import re as _re
+        m_vol = _re.search(r"volume\s*([1-5])", low)
+        if m_vol:
+            try:
+                from modules.learning_resources import get_volume
+                r = get_volume(m_vol.group(1))
+                if not r.get("ok"):
+                    return f"⚠ Volume : {r.get('error')}"
+                lines = [f"📚 **Volume {r['volume']} — {r['titre']}** ({r['duree']})\n",
+                         f"🎯 But : {r['but']}",
+                         f"✅ Fin de volume : {r['fin']}\n",
+                         f"**Cours ({len(r['courses'])}) — source: Developer-Y/cs-video-courses :**"]
+                for i, c in enumerate(r["courses"], 1):
+                    lines.append(f"{i}. **{c['title']}** ({c['domain']})\n   {c['url']}")
+                return "\n".join(lines)
+            except Exception as e:
+                return f"⚠ Volume : {e}"
+
         # --- Cours CS video (catalogue Developer-Y) ---
         if any(k in low for k in ("cours", "course", "formation", "apprendre", "tutoriel", "video lecture")):
             try:

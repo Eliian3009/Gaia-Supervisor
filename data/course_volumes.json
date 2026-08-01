@@ -1,0 +1,242 @@
+{
+ "1": [
+  {
+   "title": "cs50.tv",
+   "url": "http://cs50.tv/2017/fall/",
+   "domain": "Introduction to Computer Science"
+  },
+  {
+   "title": "CS50R - Introduction to Programming with R",
+   "url": "https://cs50.harvard.edu/r/2024/",
+   "domain": "Introduction to Computer Science"
+  },
+  {
+   "title": "CS50P - CS50's Introduction to Programming with Python - Harvard (David J. Malan)",
+   "url": "https://cs50.harvard.edu/python/",
+   "domain": "Introduction to Computer Science"
+  },
+  {
+   "title": "ECS 36C - Data Structures and Algorithms (C++) - Spring 2020 - Joël Porquet-Lupine - UC Davis",
+   "url": "https://lupteach.gitlab.io/courses/ucd-ecs36c/online/",
+   "domain": "Data Structures and Algorithms"
+  },
+  {
+   "title": "Programming and Data Structures with Python, 2021-2022, Sem I - by Prof. Madhavan Mukund, CMI",
+   "url": "https://www.cmi.ac.in/~madhavan/courses/python2021sep/",
+   "domain": "Data Structures and Algorithms"
+  },
+  {
+   "title": "COP 3530 Data Structures and Algorithms, Prof Sahni, UFL",
+   "url": "http://www.cise.ufl.edu/~sahni/cop3530/",
+   "domain": "Data Structures and Algorithms"
+  },
+  {
+   "title": "6.0001 - Introduction to Computer Science and Programming in Python - MIT OCW",
+   "url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/video\\_galleries/lecture-videos/",
+   "domain": "Introduction to Computer Science"
+  },
+  {
+   "title": "Python Boot Camp Fall 2016 - Berkeley Institute for Data Science (BIDS)",
+   "url": "https://www.youtube.com/playlist?list=PLKW2Azk23ZtSeBcvJi0JnL7PapedOvwz9",
+   "domain": "Introduction to Computer Science"
+  }
+ ],
+ "2": [
+  {
+   "title": "ECS 150 - Operating Systems and Systems Programming - Fall 2020 - Joël Porquet-Lupine - UC Davis",
+   "url": "https://lupteach.gitlab.io/courses/ucd-ecs150/online/",
+   "domain": "Systems Programming"
+  },
+  {
+   "title": "ECE 344 - Operating Systems - Fall 2024 - Jon Eyolfson - University of Toronto",
+   "url": "https://www.youtube.com/playlist?list=PLunILarQwxnntWWNJ64E7wC4KhsEwHWxB",
+   "domain": "Systems Programming"
+  },
+  {
+   "title": "CS124 Operating Systems - California Institute of Technology, Fall 2018 - Youtube",
+   "url": "https://www.youtube.com/playlist?list=PL3swII2vlVoVbav6FV98pidq6BsTN4u56",
+   "domain": "Systems Programming"
+  },
+  {
+   "title": "CS/ECE 3810 Computer Organization, Fall 2015, , University of Utah",
+   "url": "http://www.cs.utah.edu/~rajeev/cs3810/",
+   "domain": "Computer Organization and Architecture"
+  },
+  {
+   "title": "Digital Computer Organization - IIT Kharagpur",
+   "url": "https://nptel.ac.in/courses/117105078/",
+   "domain": "Computer Organization and Architecture"
+  },
+  {
+   "title": "Computer Organization - IIT Madras",
+   "url": "https://nptel.ac.in/courses/106106092/",
+   "domain": "Computer Organization and Architecture"
+  },
+  {
+   "title": "EE319K Embedded Systems - UT Austin",
+   "url": "http://users.ece.utexas.edu/~valvano/Volume1/E-Book/VideoLinks.htm",
+   "domain": "Embedded Systems"
+  },
+  {
+   "title": "EE445L Embedded Systems Design Lab, Fall 2015, UTexas",
+   "url": "https://www.youtube.com/playlist?list=PLyg2vmIzGxXGBxFu8nvX3KBadSdsNAvbA",
+   "domain": "Embedded Systems"
+  },
+  {
+   "title": "CS149 Introduction to Embedded Systems - Spring 2011 - UCBerkeley",
+   "url": "https://youtube.com/playlist?list=PLu0nzW8Es1x0RIvuWdw1Diez2Clk8xAX5",
+   "domain": "Embedded Systems"
+  },
+  {
+   "title": "CS 677 - Distributed Operating Systems, Spring 24 - Umass OS",
+   "url": "https://www.youtube.com/playlist?list=PLacuG5pysFbBpWHfKUU9Dfdk8RmQ7B9EH",
+   "domain": "Systems Programming"
+  }
+ ],
+ "3": [
+  {
+   "title": "Stanford CS229: Machine Learning Course \\| Summer 2019 (Anand Avati)",
+   "url": "https://www.youtube.com/playlist?list=PLoROMvodv4rNH7qL6-efu\\_q2\\_bPuy0adh",
+   "domain": "Machine Learning"
+  },
+  {
+   "title": "Stanford CS229M: Machine Learning Theory - Fall 2021",
+   "url": "https://www.youtube.com/playlist?list=PLoROMvodv4rP8nAmISxFINlGKSK4rbLKh",
+   "domain": "Machine Learning"
+  },
+  {
+   "title": "Full Stack Deep Learning - Course 2022",
+   "url": "https://www.youtube.com/watch?v=-Iob-FW5jVM&list=PL1T8fO7ArWleMMI8KPJ\\_5D5XSlovTW\\_Ur",
+   "domain": "Machine Learning"
+  },
+  {
+   "title": "Full Stack Deep Learning - Course 2021",
+   "url": "https://www.youtube.com/watch?v=fGxWfEuUu0w&list=PL1T8fO7ArWlcWg04OgNiJy91PywMKT2lv",
+   "domain": "Machine Learning"
+  },
+  {
+   "title": "NYU Deep Learning Spring 2020",
+   "url": "https://www.youtube.com/playlist?list=PLLHTzKZzVU9eaEyErdV26ikyolxOsz6mq",
+   "domain": "Machine Learning"
+  },
+  {
+   "title": "CS 224N -Natural Language Processing with Deep Learning - Stanford University",
+   "url": "http://web.stanford.edu/class/cs224n/",
+   "domain": "Machine Learning"
+  },
+  {
+   "title": "CS 224N - Natural Language Processing, Stanford University",
+   "url": "https://web.stanford.edu/~jurafsky/NLPCourseraSlides.html",
+   "domain": "Machine Learning"
+  },
+  {
+   "title": "Stanford XCS224U: Natural Language Understanding I Spring 2023",
+   "url": "https://www.youtube.com/playlist?list=PLoROMvodv4rOwvldxftJTmoR3kRcWkJBp",
+   "domain": "Machine Learning"
+  }
+ ],
+ "4": [
+  {
+   "title": "Internet Security (WT 2018/19) - HPI University of Potsdam",
+   "url": "https://www.tele-task.de/series/1227/",
+   "domain": "Security"
+  },
+  {
+   "title": "6.1600 Foundations of Computer Security - MIT Fall 2023",
+   "url": "https://61600.csail.mit.edu/2023/",
+   "domain": "Security"
+  },
+  {
+   "title": "6.858 Computer Systems Security - MIT OCW",
+   "url": "https://ocw.mit.edu/courses/electrical-engineering-and-computer-science/6-858-computer-systems-security-fall-2014/video\\_galleries/video-lectures/",
+   "domain": "Security"
+  },
+  {
+   "title": "CS 144 Introduction to Computer Networking - Stanford University, Fall 2013",
+   "url": "http://www.scs.stanford.edu/10au-cs144/",
+   "domain": "Computer Networks"
+  },
+  {
+   "title": "Computer Networking: A Top-Down Approach",
+   "url": "https://www.youtube.com/playlist?list=PLm556dMNleHc1MWN5BX9B2XkwkNE2Djiu",
+   "domain": "Computer Networks"
+  },
+  {
+   "title": "Computer Networks, Tanenbaum, Wetherall Computer Networks 5e - Video Lectures",
+   "url": "http://media.pearsoncmg.com/ph/streaming/esm/tanenbaum5e\\_videonotes/tanenbaum\\_videoNotes.html",
+   "domain": "Computer Networks"
+  },
+  {
+   "title": "6.824 - Distributed Systems, Spring 2015 - MIT",
+   "url": "https://www.youtube.com/playlist?list=PLkcQbKbegkMqiWf7nF8apfMRL4P4sw8UL",
+   "domain": "Systems Programming"
+  },
+  {
+   "title": "6.824 Distributed Systems - Spring 2020 - MIT",
+   "url": "https://pdos.csail.mit.edu/6.824/schedule.html",
+   "domain": "Systems Programming"
+  },
+  {
+   "title": "Distributed Systems Lecture Series",
+   "url": "https://www.youtube.com/playlist?list=PLeKd45zvjcDFUEv\\_ohr\\_HdUFe97RItdiB",
+   "domain": "Systems Programming"
+  },
+  {
+   "title": "6.875 - Cryptography - Fall 2021 - MIT",
+   "url": "https://mit6875.github.io/fall2021.html",
+   "domain": "Security"
+  }
+ ],
+ "5": [
+  {
+   "title": "Object-oriented Program Design and Software Engineering - Aduni",
+   "url": "http://aduni.org/courses/java/index.php?view=cw",
+   "domain": "Software Engineering"
+  },
+  {
+   "title": "OOSE - Object-Oriented Software Engineering, Dr. Tim Lethbridge",
+   "url": "https://www.youtube.com/playlist?list=PL6iDJCG2nkhfNlig8NY5ePPfGvtQX6yLa",
+   "domain": "Software Engineering"
+  },
+  {
+   "title": "Software Engineering with Objects and Components 2015/16- University of Edinburgh",
+   "url": "http://groups.inf.ed.ac.uk/vision/VIDEO/2015/seoc.htm",
+   "domain": "Software Engineering"
+  },
+  {
+   "title": "CS 411 - Software Architecture Design - Bilkent University",
+   "url": "http://video.bilkent.edu.tr/course\\_videos.php?courseid=10",
+   "domain": "Software Engineering"
+  },
+  {
+   "title": "MOOC - Software Architecture & Design - Udacity",
+   "url": "https://www.youtube.com/playlist?list=PLAwxTw4SYaPkMTetlG7xKWaI5ZAZFX8fL",
+   "domain": "Software Engineering"
+  },
+  {
+   "title": "CS-310 Scalable Software Architectures",
+   "url": "https://www.youtube.com/playlist?list=PLWl7jvxH18r0u5VRZsOjhghNXc\\_Ec4dZz",
+   "domain": "Software Engineering"
+  },
+  {
+   "title": "CSE P 506 – Concurrency, Spring 2011 - University of Washington",
+   "url": "https://courses.cs.washington.edu/courses/csep506/11sp/Home.html",
+   "domain": "Software Engineering"
+  },
+  {
+   "title": "CS 173 Programming Languages, Brown University",
+   "url": "http://cs.brown.edu/courses/cs173/2012/Videos/",
+   "domain": "Theoretical CS and Programming Languages"
+  },
+  {
+   "title": "CS 421 - Programming Languages and Compilers, UIUC",
+   "url": "https://courses.engr.illinois.edu/cs421/fa2014/",
+   "domain": "Theoretical CS and Programming Languages"
+  },
+  {
+   "title": "CSE341 - Programming Languages, Dan Grossman, Spring 2013 - University of Washington",
+   "url": "https://courses.cs.washington.edu/courses/cse341/13sp/",
+   "domain": "Theoretical CS and Programming Languages"
+  }
+ ]
+}

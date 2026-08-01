@@ -94,3 +94,62 @@ def list_course_domains() -> dict:
     idx = _load_index()
     return {"ok": True, "domains": idx.get("domains", []),
             "total_courses": sum(len(v) for v in idx.get("index", {}).values())}
+
+
+VOLUMES_PATH = os.path.join(ROOT, "data", "course_volumes.json")
+_VOLUME_META = {
+    "1": {"titre": "Fondations CS", "duree": "2-3 sem",
+          "but": "Penser en algorithme, manipuler les structures de base",
+          "fin": "Re-implementer 5 structures (liste, pile, file, arbre, hash) en Python from scratch"},
+    "2": {"titre": "Systems & Architecture", "duree": "3-4 sem",
+          "but": "Comprendre ce qui tourne sous le capot (memoire, process, ISA)",
+          "fin": "Lire un dump memoire / expliquer le boot d'un noyau"},
+    "3": {"titre": "ML / AI / DL", "duree": "4-6 sem",
+          "but": "Maitriser les modeles que Gaia utilise (DeepSeek, Nemotron, Ollama)",
+          "fin": "Fine-tuner un petit modele local + expliquer un transformer"},
+    "4": {"titre": "Securite & Reseau", "duree": "2-3 sem",
+          "but": "Securiser le lien Puissance<->Mini-PC, comprendre ports/IP (norme Gaia)",
+          "fin": "Audit du lien RJ45 + durcir Ollama (Trust=0)"},
+    "5": {"titre": "Ingenierie & Outils", "duree": "continu",
+          "but": "Structurer Gaia proprement (norme: aucun chemin en dur, gaia_common source unique)",
+          "fin": "Chaque PR Gaia respecte la norme sans rappel"},
+}
+
+
+@tool(category="learning")
+def get_volume(volume: str = "3") -> dict:
+    """Retourne une feuille de route d'apprentissage (volume 1-5) avec cours reel.
+
+    Les volumes structurent le catalogue 1814 cours en paliers acheables :
+    1=Fondations CS, 2=Systems&Architecture, 3=ML/AI/DL, 4=Securite&Reseau,
+    5=Ingenierie&Outils. Chaque volume liste des cours video gratuits reels
+    (MIT/Harvard/Stanford/CMU...) extraits du catalogue.
+
+    Args:
+        volume: Numero du volume ("1" a "5"). Defaut "3" (ML/AI/DL, coeur Gaia).
+
+    Returns:
+        dict: {"ok": bool, "volume": str, "titre", "duree", "but", "fin", "courses": [...]}
+    """
+    v = str(volume).strip()
+    if v not in _VOLUME_META:
+        return {"ok": False, "error": f"volume {v} inconnu (1-5)",
+                "volumes_dispo": list(_VOLUME_META.keys())}
+    meta = _VOLUME_META[v]
+    courses = []
+    try:
+        with open(VOLUMES_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        courses = data.get(v, [])
+    except Exception:
+        courses = []
+    return {
+        "ok": True,
+        "volume": v,
+        "titre": meta["titre"],
+        "duree": meta["duree"],
+        "but": meta["but"],
+        "fin": meta["fin"],
+        "source": "Developer-Y/cs-video-courses",
+        "courses": courses,
+    }
