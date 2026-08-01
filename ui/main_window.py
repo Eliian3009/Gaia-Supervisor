@@ -15,7 +15,7 @@ from PyQt6.QtCore import Qt, QTimer
 
 import gaia_common as gc
 from ui.themes import (
-    get_t, set_theme, apply_theme_opal, THEME_NAMES, THEME_DEFAULT, _current_theme_name
+    get_t, set_theme, apply_theme_opal, THEME_NAMES, THEME_DEFAULT
 )
 from ui.activity_bar import ActivityBar, ClusterDots
 from ui.sidebar import SidePanel
@@ -235,7 +235,10 @@ class GaiaOpalWindow(QMainWindow):
 
     def _cycle_theme(self):
         names = THEME_NAMES
-        idx = (names.index(_current_theme_name) + 1) % len(names) if _current_theme_name in names else 0
+        # Lire le theme COURANT depuis get_t() (etat reel), pas _current_theme_name
+        # (importe par valeur -> fige au boot, cycle inoperant)
+        cur = get_t().get("name", THEME_DEFAULT)
+        idx = (names.index(cur) + 1) % len(names) if cur in names else 0
         set_theme(names[idx])
         apply_theme_opal(self._app, names[idx])
         self.side_panel.apply_theme()

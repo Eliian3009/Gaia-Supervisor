@@ -113,7 +113,8 @@ class NetworkPanel(PanelBase):
                     out.append(f"{name} ({ip}): {status}")
                 except Exception as e:
                     out.append(f"{name} ({ip}): ERREUR {e}")
-            self.results.setPlainText("\n".join(out))
+            txt = "\n".join(out)
+            QTimer.singleShot(0, lambda t=txt: self.results.setPlainText(t))
         threading.Thread(target=_do, daemon=True).start()
 
     def _update_node(self, name, color, status):
@@ -127,9 +128,10 @@ class NetworkPanel(PanelBase):
         def _do():
             try:
                 r = subprocess.run(["arp", "-a"], capture_output=True, text=True, timeout=5)
-                self.results.setPlainText(r.stdout or "Aucun résultat")
+                txt = r.stdout or "Aucun résultat"
             except Exception as e:
-                self.results.setPlainText(f"Erreur: {e}")
+                txt = f"Erreur: {e}"
+            QTimer.singleShot(0, lambda t=txt: self.results.setPlainText(t))
         threading.Thread(target=_do, daemon=True).start()
 
     def test_ollama(self):
@@ -140,11 +142,12 @@ class NetworkPanel(PanelBase):
                 r = requests.get(_ollama_url(), timeout=5)
                 if r.status_code == 200:
                     models = [m['name'] for m in r.json().get('models', [])]
-                    self.results.setPlainText(f"✅ Ollama OK ({len(models)} modèles)\n" + "\n".join(models[:10]))
+                    txt = f"✅ Ollama OK ({len(models)} modèles)\n" + "\n".join(models[:10])
                 else:
-                    self.results.setPlainText(f"❌ HTTP {r.status_code}")
+                    txt = f"❌ HTTP {r.status_code}"
             except Exception as e:
-                self.results.setPlainText(f"❌ Erreur: {e}")
+                txt = f"❌ Erreur: {e}"
+            QTimer.singleShot(0, lambda t=txt: self.results.setPlainText(t))
         threading.Thread(target=_do, daemon=True).start()
 
     def closeEvent(self, ev):

@@ -109,7 +109,8 @@ class VoicePanel(PanelBase):
         def _do():
             data = self._call_api("GET", "/api/voice/transcript")
             if data:
-                self.transcript.setPlainText(f"🎤 You: {data.get('transcript','')}\n🤖 Gaia: {data.get('reply','')}")
+                txt = f"🎤 You: {data.get('transcript','')}\n🤖 Gaia: {data.get('reply','')}"
+                QTimer.singleShot(0, lambda t=txt: self.transcript.setPlainText(t))
             if self.btn_stop.isEnabled():  # still listening
                 QTimer.singleShot(1000, self._poll_transcript)
         threading.Thread(target=_do, daemon=True).start()

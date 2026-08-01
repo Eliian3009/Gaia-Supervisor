@@ -340,8 +340,8 @@ class GaiaAgent:
                 return ("🧊 Donne une description de la pièce à créer, "
                         "ex: « génère un support de téléphone inclinable 60mm »")
             try:
-                import gaia_3d
-                d = gaia_3d.generate(prompt)
+                from modules.gaia_3d import generate
+                d = generate(prompt)
                 if d.get("ok"):
                     return (f"✅ **{d['name']}** généré.\n"
                             f"📄 `{d['stl']}`\n"
@@ -354,9 +354,10 @@ class GaiaAgent:
         # --- Snapshot camera ---
         if any(k in low for k in ("snapshot", "photo", "capture", "prends une photo")):
             try:
-                import requests, gaia_common as gc
-                host = gc.cfg("server_host", "127.0.0.1")
-                port = gc.cfg("server_port", 8001)
+                import requests
+                from core.gaia_common import cfg
+                host = cfg("server_host", "127.0.0.1")
+                port = cfg("server_port", 8001)
                 r = requests.get(f"http://{host}:{port}/api/snapshot", timeout=5)
                 if r.status_code == 200:
                     d = r.json()
@@ -441,7 +442,7 @@ class GaiaAgent:
 
     def _heuristic(self, text: str) -> str:
         """Fallback sans LLM (Ollama down)."""
-
+        low = text.lower()
         for keyword, intent in [
             ("cluster", "status"), ("santé", "health"), ("réseau", "network"),
             ("scan", "network"), ("outil", "tools"), ("contenu", "tools"),
