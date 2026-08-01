@@ -1,0 +1,99 @@
+# -*- mode: python ; coding: utf-8 -*-
+# Gaia-Opal RELEASE — one-folder CONSOLE (fenetre cachee au boot)
+# - excludes modules cv2/torch (devices/face_engine/faces/cam_ext/usb_watch)
+# - NE bundlise PAS les DLLs VC++ runtime (VCRUNTIME/MSVCP/api-ms-win) :
+#   fournies par le système Windows -> évite conflit de version -> EXIT=127
+import sys, os
+from pathlib import Path
+
+ROOT = Path(r"C:\Users\sangoku\Documents\Gaia-Vault\03-Projects\Gaia-Supervisor")
+
+EXCLUDE_MODS = [
+    'tkinter', 'matplotlib', 'PIL', 'cv2', 'scipy', 'pandas',
+    'torch', 'ctranslate2', 'onnxruntime', 'onnx', 'transformers',
+    'av', 'tokenizers', 'tensorboard', 'protobuf',
+    'piper', 'espeak', 'espeakng', 'safetensors', 'hf_xet',
+    'face_engine', 'devices', 'modules.devices', 'modules.face_engine',
+    'core.routers.faces',
+    'PyQt6.QtSensors', 'PyQt6.QtSerialPort', 'PyQt6.QtXml',
+    'PyQt6.QtWebKit', 'PyQt6.QtWebEngine', 'PyQt6.QtMultimedia',
+    'PyQt6.QtBluetooth', 'PyQt6.QtNetwork', 'PyQt6.QtSql',
+    'PyQt6.QtTest', 'PyQt6.QtDBus', 'PyQt6.QtQml', 'PyQt6.QtQuick',
+    'PyQt6.QtSvg', 'PyQt6.QtUiTools',
+]
+
+BAD_PY = ('devices.py', 'face_engine.py', 'cam_ext.py', 'usb_watch.py', 'faces.py')
+# DLLs runtime a NE PAS bundliser (fournies par Windows) -> évite EXIT=127
+BAD_DLL = ('vcruntime', 'msvcp', 'api-ms-win', 'concrt', 'ucrtbase', 'vcruntime140_1')
+
+a = Analysis(
+    [str(ROOT / 'gaia_opal.py')],
+    pathex=[str(ROOT)],
+    binaries=[],
+    datas=[
+        (str(ROOT / 'kernel'), 'kernel'),
+        (str(ROOT / 'core'), 'core'),
+        (str(ROOT / 'modules'), 'modules'),
+        (str(ROOT / 'ui'), 'ui'),
+        (str(ROOT / 'bootstrap.py'), '.'),
+        (str(ROOT / 'gaia_chat.py'), '.'),
+        (str(ROOT / 'ui_cube.py'), '.'),
+    ],
+    hiddenimports=[
+        'PyQt6.QtWidgets', 'PyQt6.QtCore', 'PyQt6.QtGui',
+        'bootstrap', 'gaia_chat', 'ui_cube',
+        'ui', 'ui.main_window', 'ui.themes', 'ui.activity_bar', 'ui.sidebar',
+        'ui.preview', 'ui.widgets.crt',
+        'ui.panels', 'ui.panels.base', 'ui.panels.dashboard', 'ui.panels.agenda',
+        'ui.panels.camera', 'ui.panels.voice', 'ui.panels.presence',
+        'ui.panels.network', 'ui.panels.terminal', 'ui.panels.files',
+        'ui.panels.placeholder',
+        'kernel', 'kernel.tool', 'kernel.config', 'kernel.kernel',
+        'kernel.service', 'kernel.eventbus', 'kernel.ipc',
+        'kernel.scheduler', 'kernel.sysapi', 'kernel.node',
+        'kernel.gaia', 'kernel.boot', 'kernel.router',
+        'kernel.audit', 'kernel.scaffolder', 'kernel.vault',
+        'numpy',
+    ],
+    hookspath=[],
+    hooksconfig={},
+    excludes=EXCLUDE_MODS,
+    noarchive=False,
+)
+
+a.datas = [d for d in a.datas if not any(part in d[0].lower() for part in BAD_PY)]
+a.binaries = [b for b in a.binaries if not any(part in b[0].lower() for part in BAD_DLL)]
+
+pyz = PYZ(a.pure)
+
+exe = EXE(
+    pyz,
+    a.scripts,
+    [],
+    exclude_binaries=True,
+    name='Gaia-Opal',
+    debug=False,
+    bootloader_ignore_signals=False,
+    strip=False,
+    upx=False,
+    upx_exclude=[],
+    runtime_tmpdir=None,
+    console=True,
+    disable_windowed_traceback=False,
+    argv_emulation=False,
+    target_arch=None,
+    codesign_identity=None,
+    entitlements_file=None,
+    icon=None,
+)
+
+coll = COLLECT(
+    exe,
+    a.binaries,
+    a.zipfiles,
+    a.datas,
+    strip=False,
+    upx=False,
+    upx_exclude=[],
+    name='Gaia-Opal',
+)

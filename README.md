@@ -29,11 +29,9 @@ donnée ne sort.
 | M10 | Companion unifié type JARVIS (Tailscale) | ✅ Livré (`gaia_agents.py`) |
 | M11 | Mémoire & apprentissage (RAG vault, par individu) | ✅ Livré (`memory_store`, `rag_docs`, `rag_judge`) |
 
-> Dernière synchro : 2026-07-31 — **toutes les branches fusionnées dans `main`**
-> (`feat/scripts-modules-mistral`, `Ia-principal-camera-voix-reco`, `feat/scripts-modules`,
-> `creation-3d`). Backup posés via tags `backup/pre-merge-*`. Voir `REGISTRE.md`.
-> Nouveaux modules : `cam_ext.py`, `apps/registry.py` (23 apps), `core/function_calling.py`
-> (function-calling par dispatch prompt).
+> Dernière synchro : 2026-08-01 — restructuration UI (`ui/`), 34 corrections Nemotron appliquées,
+> build EXE mis à jour (`build_opal.spec` bundlise `ui/`). Voir commit `5b6cbf0`.
+> Nouveaux modules : `ui/` (package UI propre), `ui/widgets/crt.py` (MonitorStack).
 
 ## 🛠️ ToolRegistry & Applications
 
@@ -55,7 +53,7 @@ le modèle émet `<<TOOL:{"name":...,"args":...}>>`, le backend exécute via le 
 | Module | Rôle |
 |---|---|
 | `supervisor.py` | Serveur FastAPI + UI rétro sombre. Endpoints `/api/*` (devices, run, describe, faces, recognize, voice/*, agenda, agent/test). |
-| `gaia_opal.py` | **App desktop principale (Gaia-Opal)** — PyQt6, 3 thèmes (Claude Sepia / Gaia Crystal / Ga-ia Violet), 11 panneaux, chat Ga-ia intégré. Build one-file `.exe`. |
+| `gaia_opal.py` | **Entry point mince** de l'app desktop Gaia-Opal — importe `ui.main_window.GaiaOpalWindow`. Toute l'UI vit dans le package `ui/` (voir ci-dessous). Build one-folder `.exe` via `build_opal.spec`. |
 | `gaia_app.py` | App PyQt6 desktop autonome (legacy) — embarque le serveur en thread local, UI native (onglets + Cube home). |
 | `gaia_chat.py` | Panneau Chat Ga-ia — LLM naturel (Ollama) + ToolRegistry, function-calling. |
 | `apps/registry.py` | Mapping outils → 23 applications logiques (9 familles). |
@@ -165,10 +163,36 @@ rem Le script fixe 10.0.0.2, ouvre les ports, mappe G: et ping 10.0.0.1.
 ## 🔒 Sécurité défensive
 
 - Aucun endpoint ne sert un fichier utilisateur → pas de vulnérabilité path-traversal exposée.
-- `security_utils.safe_join()` prêt à l'emploi si un endpoint sert des fichiers depuis `D:\Gaia`.
+- `security_utils.safe_join()` prêt à l'emploi si un endpoint sert des fichiers depuis `D:\\Gaia`.
 - Inspiration `THREAT_MODEL.md` (Odysseus) pour la M9 (audit, verrouillage caméra).
 
-## 💡 Inspirations (recherche)
+## 🖥️ Build EXE (Gaia-Opal)
+
+L'app desktop est buildée en one-folder via PyInstaller :
+
+```bat
+rem Depuis le venv D:\Gaia\.venv (Python 3.11)
+pyinstaller build_opal.spec --noconfirm --clean
+rem -> dist\Gaia-Opal\Gaia-Opal.exe
+```
+
+- `build_opal.spec` est **versionné** (source de build) : il bundlise `ui/` (package UI),
+  exclut `cv2/torch/piper` (lourds, chargés lazy au runtime) et les DLLs VC++ (fournies par
+  Windows → évite `EXIT=127`).
+- L'EXE démarre sans fenêtre console visible (boot cache) ; GUI PyQt6 en séparé.
+- Test terrain : double-clic `dist\Gaia-Opal\Gaia-Opal.exe` (besoin d'une session graphique
+  réelle — le rendu headless segfault silencieusement par manque de DISPLAY).
+
+## 🤖 Revue code (Nemotron Ultra)
+
+Revue complète du projet par Nemotron Ultra (cloud OpenRouter), pilotée par
+`review_full_run.py` (lot filtré : retire `ui/` déjà propre, dédoublonne, tri P0
+stabilité/structure, prompt stabilité-first). 34 corrections appliquées (bootstrap PyInstaller,
+`kernel/node.py` import manquant + IPs en dur, `core/security_utils.py` symlink realpath/abspath,
+`core/models_config.py` deepseek_base, chemins/IP → `gaia_common.cfg`). `learning_log.py` et
+`gaia_common.py` déjà corrigés à la main (versions supérieures au fix Nemotron → gardées).
+
+
 
 - **Projet-JARVIS** (MIT, même ADN offline) : RAG auto-apprenant + `rag_judge` isolé,
   architecture hexagonale, skills injectables, backup intégrité → M4/M6/M7/M9.
@@ -179,16 +203,26 @@ rem Le script fixe 10.0.0.2, ouvre les ports, mappe G: et ping 10.0.0.1.
 ```text
 Gaia-Supervisor/
 ├── supervisor.py          # serveur FastAPI + UI web (entry point)
-├── gaia_opal.py           # app desktop principale (Gaia-Opal) — .exe one-file
+├── gaia_opal.py           # entry point mince Gaia-Opal -> ui.main_window
 ├── gaia_app.py            # app PyQt6 desktop autonome (legacy)
 ├── gaia_chat.py           # panneau Chat Ga-ia (LLM + ToolRegistry)
 ├── ui_cube.py             # UI cinematique Cube
 ├── bootstrap.py           # injecte core/ + modules/ + kernel/ dans sys.path
+├── build_opal.spec        # spec PyInstaller (source de build EXE, versionne)
 ├── apps/                  # registry.py (23 apps / 9 familles)
 ├── core/                  # coeur (gaia_common, security_utils, face_config, env_guard, ...)
 ├── kernel/                # noyau (tool.py ToolRegistry, service, eventbus, node, gaia, ...)
 ├── modules/               # devices, face_engine, voice_engine, daily_agent, network_devices,
 │                         #   cam_ext, gaia_agents, memory_store, gaia_* ...
+├── ui/                    # UI package (restructuration propre, 1 fichier = 1 panneau)
+│   ├── themes.py          # THEMES source unique + get_t/set_theme/apply_theme_opal
+│   ├── main_window.py     # GaiaOpalWindow (layout ActivityBar|Side|Splitter[Main|Preview])
+│   ├── activity_bar.py    # barre gauche (modules) + ClusterDots
+│   ├── sidebar.py         # panneau lateral (titre + liste + cluster)
+│   ├── preview.py         # PreviewPane repliable
+│   ├── widgets/crt.py     # MonitorStack (ressources + 4 CRT cathodiques + 2 MIC, bas-droite)
+│   └── panels/            # dashboard, agenda (calendrier), camera, voice, presence,
+│                         #   network, terminal, files, placeholder, base (PanelBase)
 ├── tests/
 │   ├── Dockerfile         # env test isolé (cv2 4.9)
 │   ├── run.sh             # 1 cmd : build+run+rapport
