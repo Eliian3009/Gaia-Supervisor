@@ -100,19 +100,19 @@ VOLUMES_PATH = os.path.join(ROOT, "data", "course_volumes.json")
 _VOLUME_META = {
     "1": {"titre": "Fondations CS", "duree": "2-3 sem",
           "but": "Penser en algorithme, manipuler les structures de base",
-          "fin": "Re-implementer 5 structures (liste, pile, file, arbre, hash) en Python from scratch"},
+          "exercice": "re-implementer 5 structures de donnees (liste, pile, file, arbre, hash) en Python from scratch, sans aide"},
     "2": {"titre": "Systems & Architecture", "duree": "3-4 sem",
           "but": "Comprendre ce qui tourne sous le capot (memoire, process, ISA)",
-          "fin": "Lire un dump memoire / expliquer le boot d'un noyau"},
+          "exercice": "lire un dump memoire / expliquer le boot d'un noyau (interrupts, MMU, scheduling) de tete"},
     "3": {"titre": "ML / AI / DL", "duree": "4-6 sem",
           "but": "Maitriser les modeles que Gaia utilise (DeepSeek, Nemotron, Ollama)",
-          "fin": "Fine-tuner un petit modele local + expliquer un transformer"},
+          "exercice": "fine-tuner un petit modele local (Ollama) + expliquer un transformer (self-attention, positional encoding) de tete"},
     "4": {"titre": "Securite & Reseau", "duree": "2-3 sem",
           "but": "Securiser le lien Puissance<->Mini-PC, comprendre ports/IP (norme Gaia)",
-          "fin": "Audit du lien RJ45 + durcir Ollama (Trust=0)"},
+          "exercice": "auditer le lien RJ45 Puissance<->Mini-PC (ports ouverts, flux) + durcir Ollama (Trust=0, bind 10.0.0.x) et l'expliquer"},
     "5": {"titre": "Ingenierie & Outils", "duree": "continu",
           "but": "Structurer Gaia proprement (norme: aucun chemin en dur, gaia_common source unique)",
-          "fin": "Chaque PR Gaia respecte la norme sans rappel"},
+          "exercice": "produire une PR Gaia qui respecte la norme (aucun chemin/IP/port en dur) SANS rappel"},
 }
 
 
@@ -149,7 +149,7 @@ def get_volume(volume: str = "3") -> dict:
         "titre": meta["titre"],
         "duree": meta["duree"],
         "but": meta["but"],
-        "fin": meta["fin"],
+        "exercice": meta.get("exercice", meta.get("fin", "")),
         "source": "Developer-Y/cs-video-courses",
         "courses": courses,
     }

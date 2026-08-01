@@ -406,7 +406,7 @@ class GaiaAgent:
                     return f"⚠ Volume : {r.get('error')}"
                 lines = [f"📚 **Volume {r['volume']} — {r['titre']}** ({r['duree']})\n",
                          f"🎯 But : {r['but']}",
-                         f"✅ Fin de volume : {r['fin']}\n",
+                         f"✅ À la fin de ce volume tu dois pouvoir : {r['exercice']}\n",
                          f"**Cours ({len(r['courses'])}) — source: Developer-Y/cs-video-courses :**"]
                 for i, c in enumerate(r["courses"], 1):
                     lines.append(f"{i}. **{c['title']}** ({c['domain']})\n   {c['url']}")
