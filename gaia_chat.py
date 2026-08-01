@@ -395,6 +395,29 @@ class GaiaAgent:
             except Exception as e:
                 return f"⚠ RAG : {e}"
 
+        # --- Cours CS video (catalogue Developer-Y) ---
+        if any(k in low for k in ("cours", "course", "formation", "apprendre", "tutoriel", "video lecture")):
+            try:
+                from modules.learning_resources import find_course
+                topic = text
+                for pre in ("donne", "cours sur", "cours de", "course on", "formation sur",
+                            "apprendre", "tutoriel", "video"):
+                    if pre in low:
+                        idx = low.find(pre)
+                        topic = text[idx + len(pre):].strip(" :,-")
+                        break
+                if len(topic) < 2:
+                    topic = text
+                r = find_course(topic, 6)
+                if not r.get("ok") or not r.get("courses"):
+                    return f"📚 Aucun cours trouvé pour « {topic} »."
+                lines = [f"📚 **Cours vidéo gratuits sur « {topic} »** (source: Developer-Y/cs-video-courses) :\n"]
+                for i, c in enumerate(r["courses"], 1):
+                    lines.append(f"{i}. **{c['title']}** ({c['domain']})\n   {c['url']}")
+                return "\n".join(lines)
+            except Exception as e:
+                return f"⚠ Cours : {e}"
+
         return None
 
     def _heuristic(self, text: str) -> str:
