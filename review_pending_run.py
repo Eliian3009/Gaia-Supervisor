@@ -14,6 +14,13 @@ import os, sys, json, time
 from pathlib import Path
 from datetime import datetime
 
+# Forcer stdout/stderr en UTF-8 (evite crash sur output Nemotron non-ASCII sous Windows cp1252)
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+except Exception:
+    pass
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 for d in (".", "core", "modules", "kernel"):
@@ -35,9 +42,26 @@ def load_pending():
             out.append(HERE / line)
     return sorted(out)
 
+def already_done():
+    """Fichiers deja traites (lignes PROG/ERR dans review_pending.log)."""
+    logp = HERE / "review_pending.log"
+    done = set()
+    if logp.exists():
+        import re
+        for ln in logp.read_text(encoding="utf-8", errors="ignore").splitlines():
+            m = re.match(r"\[.*?\] \[.*?\] (.+?) -> (PROG|ERR|FIN|OK|FIXED|PENDING)", ln)
+            if m:
+                done.add(m.group(1).replace("\\", "/"))
+    return done
+
 def main():
     files = load_pending()
+    done = already_done()
+    files = [f for f in files if f.relative_to(HERE).as_posix() not in done]
     total = len(files)
+    if total == 0:
+        print("Tous les fichiers PENDING sont deja traites.")
+        return
     log_path = HERE / "review_pending.log"
     report = HERE / "review_pending_report.md"
     ok = 0
@@ -46,8 +70,12 @@ def main():
 
     def log(level, line):
         ts = datetime.now().strftime("%H:%M:%S")
-        with open(log_path, "a", encoding="utf-8") as f:
-            f.write(f"[{ts}] {line}\n")
+        try:
+            with open(log_path, "a", encoding="utf-8") as f:
+                f.write(f"[{ts}] {line}\n")
+                f.flush()
+        except Exception:
+            pass
 
     log("DEBUT", f"relecture CIBLEE PENDING — {total} fichiers — modele {ULTRA}")
     for i, fp in enumerate(files, 1):

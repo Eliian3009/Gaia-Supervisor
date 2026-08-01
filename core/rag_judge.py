@@ -27,7 +27,7 @@ def _get(key: str, default):
 
 # --- Configuration centralisée (surchargeable via gaia_common.cfg) ---
 _MIN_TOKENS: int = _get("rag_judge.min_tokens", 20)
-_OPT_MAX_TOKENS: int = _get("rag_judge.opt_max_tokens", 300)
+_MAX_TOKENS_OPT: int = _get("rag_judge.opt_max_tokens", 300)
 _MIN_LENGTH_SCORE: float = _get("rag_judge.min_length_score", 0.3)
 _KEYWORD_MIN_LEN: int = _get("rag_judge.keyword_min_len", 4)
 _KEYWORD_TARGET_RATIO: float = _get("rag_judge.keyword_target_ratio", 0.6)
@@ -35,6 +35,15 @@ _W_LENGTH: float = _get("rag_judge.w_length", 0.4)
 _W_KEYWORD: float = _get("rag_judge.w_keyword", 0.3)
 _W_DIVERSITY: float = _get("rag_judge.w_diversity", 0.3)
 _SCORE_PRECISION: int = _get("rag_judge.score_precision", 4)
+
+# Normalisation des poids (somme = 1.0) pour préserver la sémantique relative
+_W_SUM = _W_LENGTH + _W_KEYWORD + _W_DIVERSITY
+if _W_SUM <= 0.0:  # configuration invalide → poids égaux
+    _W_LENGTH = _W_KEYWORD = _W_DIVERSITY = 1.0 / 3.0
+else:
+    _W_LENGTH /= _W_SUM
+    _W_KEYWORD /= _W_SUM
+    _W_DIVERSITY /= _W_SUM
 
 # Regex : tokens alphanumériques (lettres/chiffres), exclut underscore, Unicode-aware
 _TOKEN_RE = re.compile(r"[^\W_]+", flags=re.UNICODE)
@@ -53,15 +62,16 @@ def _is_number(token: str) -> bool:
 
 
 def _length_score(n_tokens: int) -> float:
-    """Score de longueur : optimal entre MIN_TOKENS et OPT_MAX_TOKENS."""
+    """Score de longueur : optimal entre MIN_TOKENS et MAX_TOKENS_OPT."""
     if n_tokens <= 0:
         return 0.0
     if n_tokens < _MIN_TOKENS:
-        return n_tokens / float(_MIN_TOKENS)
-    if n_tokens <= _OPT_MAX_TOKENS:
+        # protection division par zéro (config invalide)
+        return n_tokens / float(_MIN_TOKENS) if _MIN_TOKENS > 0 else 0.0
+    if n_tokens <= _MAX_TOKENS_OPT:
         return 1.0
-    # décroissance douce au-delà de OPT_MAX_TOKENS, plancher à MIN_LENGTH_SCORE
-    return max(_MIN_LENGTH_SCORE, float(_OPT_MAX_TOKENS) / n_tokens)
+    # décroissance douce au-delà de MAX_TOKENS_OPT, plancher à MIN_LENGTH_SCORE
+    return max(_MIN_LENGTH_SCORE, float(_MAX_TOKENS_OPT) / n_tokens)
 
 
 def _keyword_score(tokens: List[str]) -> float:
@@ -71,6 +81,8 @@ def _keyword_score(tokens: List[str]) -> float:
     informative = [t for t in tokens if len(t) >= _KEYWORD_MIN_LEN and not _is_number(t)]
     ratio = len(informative) / len(tokens)
     # Normalisation : 1.0 quand ratio atteint KEYWORD_TARGET_RATIO
+    if _KEYWORD_TARGET_RATIO <= 0.0:
+        return 1.0 if ratio > 0.0 else 0.0
     return min(1.0, ratio / _KEYWORD_TARGET_RATIO)
 
 
@@ -85,7 +97,7 @@ def _diversity_score(tokens: List[str]) -> float:
 def judge(chunk: str) -> float:
     """Retourne un score de qualité 0.0-1.0 pour `chunk` (sans LLM).
 
-    Combinaison pondérée : longueur, mots-clés, diversité (poids configurables).
+    Combinaison pondérée : longueur, mots-clés, diversité (poids configurables, normalisés).
     """
     if not chunk or not chunk.strip():
         return 0.0

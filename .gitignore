@@ -25,3 +25,19 @@ mediamtx/
 # Build logs (artifacts de debug EXE)
 build_*.log
 build_final*.log
+
+# Review / apply artifacts (junk, non versionne)
+*.bak
+review_*.log
+review_*.json
+review_*.md
+review_*.out
+triage_*.json
+triage_*.md
+apply_fixes.py
+apply_optimize.py
+apply_review.py
+review_full_run.py
+review_pending_run.py
+REVIEW_BRIEF_NEMOTRON.txt
+review_full_old*.log

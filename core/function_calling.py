@@ -16,8 +16,11 @@ Plusieurs blocs <<TOOL:...>> possibles (un par ligne typiquement).
 from __future__ import annotations
 
 import json
+import logging
 import re
-from typing import Optional
+from typing import Any, Optional
+
+from kernel.tool import ToolRegistry  # pour typage seulement (importé paresseusement à l'exécution)
 
 # Delimiteurs d'appel outil (non ambigus, peu presents dans le texte naturel)
 TOOL_OPEN = "<<TOOL:"
@@ -33,60 +36,91 @@ FC_SYSTEM = (
     "<<TOOL:...>>. N'invente jamais un nom d'outil absent du registre."
 )
 
-_CALL_RE = re.compile(r"<<TOOL:\s*(\{.*?\})\s*>>", re.DOTALL)
+# Regex construite depuis les constantes pour cohérence et maintenabilité.
+# On capture le JSON entre accolades ; re.DOTALL permet les sauts de ligne dans les strings JSON.
+# Le quantifieur *? (non-greedy) stoppe au premier >> rencontré.
+_CALL_RE = re.compile(
+    rf"{re.escape(TOOL_OPEN)}\s*(\{{.*?\}})\s*{re.escape(TOOL_CLOSE)}",
+    re.DOTALL,
+)
+
+_log = logging.getLogger(__name__)
 
 
-def parse_tool_calls(text: str) -> list[dict]:
+def parse_tool_calls(text: str) -> list[dict[str, Any]]:
     """Extrait les appels outils d'une reponse modele.
 
-    Retourne une liste de dicts {name, args} (args defaut = {}).
-    Les blocs invalides sont ignores silencieusement.
+    Retourne une liste de dicts {name: str, args: dict} (args defaut = {}).
+    Les blocs invalides (JSON malforme, champs manquants) sont ignores silencieusement.
     """
-    calls = []
-    for m in _CALL_RE.finditer(text or ""):
+    calls: list[dict[str, Any]] = []
+    if not text:
+        return calls
+
+    for m in _CALL_RE.finditer(text):
         raw = m.group(1)
         try:
             obj = json.loads(raw)
-        except Exception:
+        except json.JSONDecodeError:
+            _log.debug("Function-calling: JSON invalide ignore -> %s", raw[:120])
             continue
+
         if not isinstance(obj, dict):
             continue
+
         name = obj.get("name")
         if not isinstance(name, str) or not name:
             continue
-        args = obj.get("args") or {}
+
+        args = obj.get("args")
         if not isinstance(args, dict):
             args = {}
+
         calls.append({"name": name, "args": args})
+
     return calls
 
 
-def execute_calls(calls: list[dict], registry=None) -> list[dict]:
+def execute_calls(
+    calls: list[dict[str, Any]],
+    registry: Optional[ToolRegistry] = None,
+) -> list[dict[str, Any]]:
     """Execute les appels outils via le ToolRegistry.
 
-    Retourne une liste de {name, ok, result/error}.
+    Retourne une liste de {name: str, result: Any}.
+    - En cas de succes, `result` est la valeur de retour brute de l'outil.
+    - En cas d'echec, `result` est un dict {"ok": False, "error": str}.
     """
     if registry is None:
+        # Import paresseux pour eviter les cycles d'import au chargement du module.
         from kernel.tool import get_tool_registry
+
         registry = get_tool_registry()
-    out = []
+
+    out: list[dict[str, Any]] = []
     for c in calls:
         name = c["name"]
         args = c.get("args", {})
         try:
             res = registry.call(name, **args)
         except Exception as e:  # noqa: BLE001 - on ne veut pas planter le chat
+            _log.exception("Function-calling: erreur execution outil '%s'", name)
             res = {"ok": False, "error": str(e)}
         out.append({"name": name, "result": res})
+
     return out
 
 
 def strip_tool_markers(text: str) -> str:
     """Retire les blocs <<TOOL:...>> de la reponse pour l'affichage naturel."""
-    return _CALL_RE.sub("", text or "").strip()
+    if not text:
+        return ""
+    return _CALL_RE.sub("", text).strip()
 
 
-def run_function_calling(reply: str, registry=None) -> tuple[str, list[dict]]:
+def run_function_calling(
+    reply: str, registry: Optional[ToolRegistry] = None
+) -> tuple[str, list[dict[str, Any]]]:
     """Pipeline complet : parse + execute + nettoie le texte.
 
     Retourne (texte_naturel, resultats_appels).

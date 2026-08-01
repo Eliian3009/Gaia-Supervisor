@@ -16,7 +16,9 @@ try:
     from gaia_common.cfg import get_config
 except Exception as e:  # pragma: no cover - fallback si config indisponible
     def get_config(key: str, default: Optional[str] = None) -> Optional[str]:
-        return os.environ.get(key.upper().replace(".", "_"), default)
+        # Fallback: lecture via variables d'environnement (ex: PATHS_PROJECT_ROOT)
+        env_key = key.upper().replace(".", "_")
+        return os.environ.get(env_key, default)
 
 log = logging.getLogger(__name__)
 
@@ -51,10 +53,14 @@ def _run_powershell(script: str, args: List[str]) -> int:
     ] + args
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
-        if result.stdout:
-            log.debug("PS stdout: %s", result.stdout.strip())
-        if result.stderr:
-            log.warning("PS stderr: %s", result.stderr.strip())
+        if result.returncode != 0:
+            if result.stdout:
+                log.debug("PS stdout: %s", result.stdout.strip())
+            if result.stderr:
+                log.error("PS stderr: %s", result.stderr.strip())
+        else:
+            if result.stdout:
+                log.debug("PS stdout: %s", result.stdout.strip())
         return result.returncode
     except subprocess.TimeoutExpired:
         log.error("PowerShell timeout")
@@ -65,14 +71,33 @@ def _run_powershell(script: str, args: List[str]) -> int:
 
 def deploy() -> bool:
     """Deploie l'executable, les libs exclues et le raccourci demarrage."""
-    # 1) Chargement config (source unique: gaia_common.cfg)
-    project_root = _resolve_path(get_config("paths.project_root", "."))
-    dst_dir = _resolve_path(get_config("paths.deploy_bin", r"D:\Gaia\bin"))
-    venv_site = _resolve_path(get_config("paths.venv_site_packages", r"D:\Gaia\.venv\Lib\site-packages"))
-    icon_path = _resolve_path(get_config("paths.icon", r"D:\Gaia\assets\gaia.ico"))
-    excluded_mods = get_config("deploy.excluded_modules", "cv2").split(",")
+    # 1) Chargement config (source unique: gaia_common.cfg) - AUCUN default durci
+    required_keys = [
+        "paths.project_root",
+        "paths.deploy_bin",
+        "paths.venv_site_packages",
+        "paths.icon",
+        "paths.build_output",   # ex: "dist"
+    ]
+    cfg = {}
+    for key in required_keys:
+        val = get_config(key)
+        if not val:
+            log.error("Config manquante: %s", key)
+            return False
+        cfg[key] = val
 
-    src_exe = project_root / "dist" / "Gaia-Supervisor.exe"
+    # Config optionnelle (modules exclus) - default acceptable (nom de module, pas chemin)
+    excluded_mods_str = get_config("deploy.excluded_modules", "cv2")
+    excluded_mods = [m.strip() for m in excluded_mods_str.split(",") if m.strip()]
+
+    project_root = _resolve_path(cfg["paths.project_root"])
+    dst_dir = _resolve_path(cfg["paths.deploy_bin"])
+    venv_site = _resolve_path(cfg["paths.venv_site_packages"])
+    icon_path = _resolve_path(cfg["paths.icon"])
+    build_output = cfg["paths.build_output"]  # relatif a project_root
+
+    src_exe = project_root / build_output / "Gaia-Supervisor.exe"
     dst_exe = dst_dir / "Gaia-Supervisor.exe"
     binlib = dst_dir / "lib"
     startup_lnk = Path(os.environ["APPDATA"]) / r"Microsoft\Windows\Start Menu\Programs\Startup\Gaia-Supervisor.lnk"
@@ -83,6 +108,9 @@ def deploy() -> bool:
         return False
     if not venv_site.is_dir():
         log.error("Venv site-packages introuvable: %s", venv_site)
+        return False
+    if not icon_path.is_file():
+        log.error("Icône introuvable: %s", icon_path)
         return False
 
     # 3) Copie .exe
@@ -98,9 +126,6 @@ def deploy() -> bool:
     binlib.mkdir(parents=True, exist_ok=True)
     all_ok = True
     for mod in excluded_mods:
-        mod = mod.strip()
-        if not mod:
-            continue
         src_mod = venv_site / mod
         dst_mod = binlib / mod
         if not _copy_dir(src_mod, dst_mod):

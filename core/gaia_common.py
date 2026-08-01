@@ -92,12 +92,15 @@ DEFAULTS = {
 
 
 def load_cfg():
-    """Charge gaia.json fusionne avec DEFAULTS. UNE seule source de config."""
+    """Charge gaia.json fusionne avec DEFAULTS. UNE seule source de config.
+    Toutes les cles de gaia.json sont prises en compte (pas seulement DEFAULTS),
+    DEFAULTS sert de fallback pour les cles absentes du fichier."""
     d = dict(DEFAULTS)
     if CONFIG_PATH.exists():
         try:
             raw = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-            d.update({k: v for k, v in raw.items() if k in DEFAULTS})
+            # fusionne TOUTES les cles du fichier (source unique de config)
+            d.update(raw)
         except Exception:
             pass
     return d
@@ -180,10 +183,15 @@ def ollama_chat(messages, model=None, timeout=90, ollama_base=None,
         payload["format"] = format
     if num_predict is not None:
         payload["options"]["num_predict"] = int(num_predict)
+    # OpenRouter (et endpoints OpenAI-compatible externes) exigent un header Bearer
+    headers = {"Content-Type": "application/json"}
+    or_key = cfg("openrouter_key", "")
+    if or_key and ("openrouter.ai" in base or "openai.com" in base):
+        headers["Authorization"] = f"Bearer {or_key}"
     last_err = ""
     for attempt in range(1, max_retries + 1):
         try:
-            r = requests.post(url, json=payload, timeout=timeout)
+            r = requests.post(url, json=payload, headers=headers, timeout=timeout)
             if r.status_code != 200:
                 last_err = f"HTTP {r.status_code}"
                 # 503/502 = Ollama pas pret -> retry utile ; sinon on arrete vite

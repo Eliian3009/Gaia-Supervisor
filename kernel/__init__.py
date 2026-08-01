@@ -29,6 +29,8 @@ __all__ = [
     "Router", "Gaialyzer",
     "Node", "NodeRole", "NodeState", "NodeCapabilities", "NodeRegistry", "get_node_registry",
     "GaiaAgent", "get_gaia_agent",
+    "Tool", "ToolRegistry", "get_tool_registry",
+    "VERSION",
 ]
 
 # Version du noyau

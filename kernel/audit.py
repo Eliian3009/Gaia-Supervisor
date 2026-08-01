@@ -17,17 +17,22 @@ import os
 import sys
 import json
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Dict, List, Set, Tuple, Any
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent
 
-KEBAB_RE = re.compile(r'^[a-z0-9]+(-[a-z0-9]+)*$')
+# Kebab-case: lettres minuscules, chiffres, tirets (pas de tiret en début/fin, pas de double tiret)
+KEBAB_RE = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
+# Wikilinks [[target]] — capture le contenu sans les crochets
 WIKILINK_RE = re.compile(r'\[\[([^\]]+)\]\]')
+# Markdown links [label](target) — capture label et target
 MDLINK_RE = re.compile(r'\[([^\]]+)\]\(([^)]+)\)')
+# Word boundary pattern pour tombstones (évite les faux positifs partiels)
+TOMBSTONE_WORD_RE = re.compile(r'\b({})\b')
 
 
-def _load_config() -> dict:
+def _load_config() -> Dict[str, Any]:
     """Charge la config unique depuis gaia_common.cfg (YAML/JSON/INI simple)."""
     cfg_path = PROJECT / "gaia_common.cfg"
     if not cfg_path.exists():
@@ -37,8 +42,8 @@ def _load_config() -> dict:
         with open(cfg_path, encoding="utf-8") as f:
             return yaml.safe_load(f) or {}
     except Exception:
-        # Fallback minimal si pas de yaml
-        data = {}
+        # Fallback minimal si pas de yaml : key=value simple, pas de nesting
+        data: Dict[str, Any] = {}
         for line in cfg_path.read_text(encoding="utf-8").splitlines():
             line = line.strip()
             if line and not line.startswith("#") and "=" in line:
@@ -48,48 +53,49 @@ def _load_config() -> dict:
 
 
 CONFIG = _load_config()
-TOMBSTONES = CONFIG.get("audit", {}).get("tombstones", [
+TOMBSTONES: List[str] = CONFIG.get("audit", {}).get("tombstones", [
     "old_vision_module", "deprecated_face_module",
 ])
-REQUIRED_FILES = CONFIG.get("audit", {}).get("required_files", [
+REQUIRED_FILES: List[str] = CONFIG.get("audit", {}).get("required_files", [
     "kernel/router.py",
     "kernel/vocab.yaml",
     "kernel/audit.py",
     "kernel/__init__.py",
     "bootstrap.py",
 ])
-VAULT_WIKI = CONFIG.get("paths", {}).get("vault_wiki", "vault/wiki")
+VAULT_WIKI: str = CONFIG.get("paths", {}).get("vault_wiki", "vault/wiki")
 
 
 class Gaialyzer:
     """Auditeur structurel Gaia-OS."""
 
     def __init__(self, root: Optional[str] = None):
-        self.root = Path(root or PROJECT)
-        self.failures = []
-        self.warnings = []
-        self._md_files: list[Path] = []
-        self._py_files: list[Path] = []
+        self.root = Path(root or PROJECT).resolve()
+        self.failures: List[Tuple[str, str, str]] = []
+        self.warnings: List[Tuple[str, str, str]] = []
+        self._md_files: Optional[List[Path]] = None
+        self._py_files: Optional[List[Path]] = None
+        self._vocab_data: Optional[Dict[str, Any]] = None
 
     # ── Helpers ──────────────────────────────────────────────
 
-    def _fail(self, tag: str, path: str, reason: str):
+    def _fail(self, tag: str, path: str, reason: str) -> None:
         self.failures.append((tag, path, reason))
 
-    def _warn(self, tag: str, path: str, reason: str):
+    def _warn(self, tag: str, path: str, reason: str) -> None:
         self.warnings.append((tag, path, reason))
 
-    def _read_frontmatter(self, path: Path) -> Optional[dict]:
-        """Extract YAML-like frontmatter between '---' markers."""
+    def _read_frontmatter(self, path: Path) -> Optional[Dict[str, str]]:
+        """Extract YAML-like frontmatter between first '---' markers."""
         if not path.exists():
             return None
         text = path.read_text(encoding="utf-8")
         if not text.startswith("---"):
             return None
-        parts = text.split("---")
+        parts = text.split("---", 2)  # max 3 parties: avant, fm, après
         if len(parts) < 3:
             return None
-        fm = {}
+        fm: Dict[str, str] = {}
         for line in parts[1].strip().split("\n"):
             line = line.strip()
             if ":" in line:
@@ -97,44 +103,72 @@ class Gaialyzer:
                 fm[key.strip()] = val.strip().strip('"').strip("'")
         return fm
 
-    def _scan_files(self):
+    def _scan_files(self) -> None:
         """Scan unique des fichiers .md et .py pour éviter les rglob répétés."""
-        if not self._md_files:
+        if self._md_files is None:
             self._md_files = list(self.root.rglob("*.md"))
-        if not self._py_files:
+        if self._py_files is None:
             self._py_files = list(self.root.rglob("*.py"))
 
     def _resolve_md_target(self, from_file: Path, ref: str) -> Optional[Path]:
-        """Résout une référence markdown/wikilink vers un fichier .md existant."""
+        """
+        Résout une référence markdown/wikilink vers un fichier .md existant.
+        Gère les refs avec ou sans extension .md, relatifs ou absolus.
+        """
+        # Normalise: retire .md final s'il y en a un (on le remettra)
+        ref_clean = ref[:-3] if ref.lower().endswith(".md") else ref
+
         # 1. Relatif au fichier source
-        target = (from_file.parent / ref).with_suffix(".md")
+        target = (from_file.parent / ref_clean).with_suffix(".md")
         if target.exists():
             return target
+
         # 2. Relatif à la racine du projet
-        target = (self.root / ref).with_suffix(".md")
+        target = (self.root / ref_clean).with_suffix(".md")
         if target.exists():
             return target
+
         # 3. Dans vault/wiki/
-        target = self.root / VAULT_WIKI / f"{ref}.md"
+        target = self.root / VAULT_WIKI / f"{ref_clean}.md"
         if target.exists():
             return target
+
         return None
+
+    def _load_vocab(self) -> Optional[Dict[str, Any]]:
+        """Charge et cache vocab.yaml une seule fois."""
+        if self._vocab_data is not None:
+            return self._vocab_data
+        vocab_path = self.root / "kernel" / "vocab.yaml"
+        if not vocab_path.exists():
+            return None
+        try:
+            import yaml
+            with open(vocab_path, encoding="utf-8") as fp:
+                self._vocab_data = yaml.safe_load(fp) or {}
+        except ImportError:
+            self._warn("vocab-load", str(vocab_path), "PyYAML non installé")
+            return None
+        except Exception as e:
+            self._warn("vocab-load", str(vocab_path), f"impossible de parser vocab.yaml: {e}")
+            return None
+        return self._vocab_data
 
     # ── Checks ───────────────────────────────────────────────
 
-    def check_frontmatter(self):
+    def check_frontmatter(self) -> None:
         """Vérifie les champs requis dans les SKILL.md / modules."""
         required_keys = {"name", "description"}
         for f in self.root.rglob("SKILL.md"):
             fm = self._read_frontmatter(f)
             if fm is None:
-                self._fail("frontmatter", str(f), "pas de frontmatter valide")
+                self._fail("frontmatter", str(f.relative_to(self.root)), "pas de frontmatter valide")
                 continue
             for key in required_keys:
                 if not fm.get(key):
-                    self._fail("frontmatter", str(f), f"clé manquante ou vide: {key}")
+                    self._fail("frontmatter", str(f.relative_to(self.root)), f"clé manquante ou vide: {key}")
 
-    def check_names(self):
+    def check_names(self) -> None:
         """Vérifie name == dossier parent, kebab-case."""
         for f in self.root.rglob("SKILL.md"):
             fm = self._read_frontmatter(f)
@@ -142,107 +176,128 @@ class Gaialyzer:
                 continue
             name = fm.get("name", "")
             parent_dir = f.parent.name
-            if not KEBAB_RE.match(name):
-                self._fail("names", str(f), f"name '{name}' n'est pas en kebab-case")
+            if name and not KEBAB_RE.match(name):
+                self._fail("names", str(f.relative_to(self.root)), f"name '{name}' n'est pas en kebab-case")
             if name and name != parent_dir:
-                self._fail("names", str(f), f"name '{name}' != dossier parent '{parent_dir}'")
+                self._fail("names", str(f.relative_to(self.root)), f"name '{name}' != dossier parent '{parent_dir}'")
 
-    def check_dangling_refs(self):
+    def check_dangling_refs(self) -> None:
         """Vérifie les liens [[wikilink]] et [label](file.md)."""
         self._scan_files()
         for f in self._md_files:
-            text = f.read_text(encoding="utf-8")
+            try:
+                text = f.read_text(encoding="utf-8")
+            except Exception as e:
+                self._warn("dangling-ref", str(f.relative_to(self.root)), f"lecture impossible: {e}")
+                continue
+
+            rel_path = str(f.relative_to(self.root))
+
             # [[wikilinks]]
             for match in WIKILINK_RE.finditer(text):
                 ref = match.group(1).strip()
                 if not self._resolve_md_target(f, ref):
-                    self._warn("dangling-ref", str(f), f"wikilink [[{ref}]] ne résout pas")
+                    self._warn("dangling-ref", rel_path, f"wikilink [[{ref}]] ne résout pas")
+
             # [label](file.md) — liens markdown standards
             for match in MDLINK_RE.finditer(text):
                 label, target = match.groups()
                 target = target.strip()
-                # Ignore les URLs externes
+                # Ignore les URLs externes et ancres
                 if target.startswith(("http://", "https://", "mailto:", "#")):
                     continue
                 # Résout le chemin cible
                 resolved = self._resolve_md_target(f, target)
                 if not resolved:
-                    self._warn("dangling-ref", str(f), f"lien markdown [{label}]({target}) ne résout pas")
+                    self._warn("dangling-ref", rel_path, f"lien markdown [{label}]({target}) ne résout pas")
 
-    def check_vocab_duplicates(self):
-        """Vérifie pas de doublon dans la table d'intentions."""
-        vocab_path = self.root / "kernel" / "vocab.yaml"
-        if not vocab_path.exists():
+    def check_vocab_duplicates(self) -> None:
+        """Vérifie pas de doublon dans la table d'intentions (global + par entrée)."""
+        data = self._load_vocab()
+        if not data:
             return
-        try:
-            import yaml
-            with open(vocab_path, encoding="utf-8") as fp:
-                data = yaml.safe_load(fp)
-            all_phrases = []
-            for entry in data.get("vocabulary", []):
-                all_phrases.extend(entry.get("intents", []))
-            seen = set()
-            for phrase in all_phrases:
-                if phrase in seen:
-                    self._fail("vocab-dup", str(vocab_path), f"phrase en double: '{phrase}'")
-                seen.add(phrase)
-        except ImportError:
-            self._warn("vocab-dup", str(vocab_path), "PyYAML non installé, check ignoré")
-        except Exception as e:
-            self._warn("vocab-dup", str(vocab_path), f"impossible de parser vocab.yaml: {e}")
 
-    def check_vocab_uncovered(self):
-        """Vérifie que chaque module boot/ a une entrée vocab."""
-        vocab_path = self.root / "kernel" / "vocab.yaml"
+        vocab_path = str((self.root / "kernel" / "vocab.yaml").relative_to(self.root))
+        all_phrases: List[str] = []
+        seen_global: Set[str] = set()
+
+        for idx, entry in enumerate(data.get("vocabulary", [])):
+            intents = entry.get("intents", [])
+            seen_local: Set[str] = set()
+            for phrase in intents:
+                # Doublon dans la même entrée
+                if phrase in seen_local:
+                    self._fail("vocab-dup", vocab_path, f"entrée #{idx}: phrase en double dans intents: '{phrase}'")
+                seen_local.add(phrase)
+
+                # Doublon global
+                if phrase in seen_global:
+                    self._fail("vocab-dup", vocab_path, f"phrase en double globalement: '{phrase}'")
+                seen_global.add(phrase)
+                all_phrases.append(phrase)
+
+    def check_vocab_uncovered(self) -> None:
+        """Vérifie que chaque module boot/ a une entrée vocab (route='boot:<name>')."""
+        data = self._load_vocab()
         boot_dir = self.root / "boot"
-        if not vocab_path.exists() or not boot_dir.exists():
+        if not data or not boot_dir.exists():
             return
-        try:
-            import yaml
-            with open(vocab_path, encoding="utf-8") as fp:
-                data = yaml.safe_load(fp)
-            covered = set()
-            for entry in data.get("vocabulary", []):
-                route = entry.get("route", "")
-                if route.startswith("boot:"):
-                    covered.add(route[5:])
-            # Parcourt boot/ : dossiers (modules) + fichiers .py (scripts)
-            for entry in boot_dir.iterdir():
-                if entry.name.startswith(".") or entry.name == "__pycache__":
-                    continue
-                if entry.is_dir():
-                    mod_name = entry.name
-                elif entry.is_file() and entry.suffix == ".py" and entry.name != "__init__.py":
-                    mod_name = entry.stem
-                else:
-                    continue
-                if mod_name not in covered:
-                    self._warn("vocab-uncovered", str(entry),
-                               f"module boot/{mod_name} sans entrée vocab (route='boot:{mod_name}')")
-        except ImportError:
-            self._warn("vocab-uncovered", str(vocab_path), "PyYAML non installé, check ignoré")
-        except Exception as e:
-            self._warn("vocab-uncovered", str(vocab_path), f"erreur lecture vocab: {e}")
 
-    def check_ship_manifest(self):
+        vocab_path = str((self.root / "kernel" / "vocab.yaml").relative_to(self.root))
+
+        # Collecte les routes boot:* du vocab
+        covered: Set[str] = set()
+        for entry in data.get("vocabulary", []):
+            route = entry.get("route", "")
+            if route.startswith("boot:"):
+                covered.add(route[5:])  # retire "boot:"
+
+        # Parcourt boot/ : dossiers (modules) + fichiers .py (scripts) hors __init__.py
+        for entry in boot_dir.iterdir():
+            if entry.name.startswith(".") or entry.name == "__pycache__":
+                continue
+            if entry.is_dir():
+                mod_name = entry.name
+            elif entry.is_file() and entry.suffix == ".py" and entry.name != "__init__.py":
+                mod_name = entry.stem
+            else:
+                continue
+
+            if mod_name not in covered:
+                self._warn("vocab-uncovered", str(entry.relative_to(self.root)),
+                           f"module boot/{mod_name} sans entrée vocab (route='boot:{mod_name}')")
+
+    def check_ship_manifest(self) -> None:
         """Vérifie que les fichiers attendus sont présents (structure minimale)."""
         for path in REQUIRED_FILES:
-            if not (self.root / path).exists():
+            full = self.root / path
+            if not full.exists():
                 self._fail("ship-manifest", path, "fichier requis manquant")
 
-    def check_tombstones(self):
-        """Vérifie aucune référence aux modules purgés."""
-        audit_path = str(self.root / "kernel" / "audit.py")
+    def check_tombstones(self) -> None:
+        """Vérifie aucune référence aux modules purgés (word boundaries)."""
         if not TOMBSTONES:
             return
-        tombstone_pattern = '|'.join(re.escape(t) for t in TOMBSTONES)
+
+        # Pattern avec word boundaries pour éviter les faux positifs partiels
+        pattern = TOMBSTONE_WORD_RE.format('|'.join(re.escape(t) for t in TOMBSTONES))
+        tombstone_re = re.compile(pattern)
+
         self._scan_files()
+        audit_path = (self.root / "kernel" / "audit.py").resolve()
+
         for f in self._py_files:
-            if str(f.resolve()) == audit_path:
+            if f.resolve() == audit_path:
                 continue  # skip self
-            text = f.read_text(encoding="utf-8")
-            for match in re.finditer(tombstone_pattern, text):
-                self._fail("tombstone", str(f), f"référence au module purgé '{match.group(0)}'")
+            try:
+                text = f.read_text(encoding="utf-8")
+            except Exception as e:
+                self._warn("tombstone", str(f.relative_to(self.root)), f"lecture impossible: {e}")
+                continue
+
+            for match in tombstone_re.finditer(text):
+                self._fail("tombstone", str(f.relative_to(self.root)),
+                           f"référence au module purgé '{match.group(0)}'")
 
     # ── Runner ───────────────────────────────────────────────
 
@@ -274,7 +329,7 @@ class Gaialyzer:
         return len(self.failures) == 0
 
 
-def main():
+def main() -> None:
     """CLI entry point."""
     import argparse
     parser = argparse.ArgumentParser(description="Gaia-OS Gaialyzer")

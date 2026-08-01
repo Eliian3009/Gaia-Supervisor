@@ -8,9 +8,19 @@ import json
 import socket
 import subprocess
 import threading
+import platform
 from typing import Optional
 from dataclasses import dataclass, field
 from enum import Enum
+
+# Configuration centralisée (source unique)
+try:
+    import gaia_common.config as gc
+except Exception:  # pragma: no cover - fallback si config absente (tests)
+    class _DummyGC:
+        def cfg(self, key: str, default=None):
+            return default
+    gc = _DummyGC()  # type: ignore
 
 
 class NodeRole(Enum):
@@ -41,7 +51,8 @@ class NodeCapabilities:
     extra: dict = field(default_factory=dict)
 
     def to_dict(self) -> dict:
-        return {
+        # Les champs explicites priment sur extra pour éviter les collisions
+        base = {
             "ollama": self.ollama,
             "camera": self.camera,
             "face_reco": self.face_reco,
@@ -50,8 +61,12 @@ class NodeCapabilities:
             "gpu": self.gpu,
             "cpu_cores": self.cpu_cores,
             "ram_gb": self.ram_gb,
-            **self.extra,
         }
+        # N'ajoute extra que pour les clés non déjà présentes
+        for k, v in self.extra.items():
+            if k not in base:
+                base[k] = v
+        return base
 
 
 @dataclass
@@ -84,77 +99,109 @@ class NodeRegistry:
 
     def __init__(self):
         self._nodes: dict[str, Node] = {}
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()  # RLock pour réentrance (healthcheck appelle _check_single)
         self._running = False
         self._thread: Optional[threading.Thread] = None
 
     # ── Configuration statique (les nœuds qu'on connaît) ──────────
 
     def configure_defaults(self):
-        """Configure les nœuds par défaut du cluster Gaia."""
+        """Configure les nœuds par défaut du cluster Gaia depuis la config centrale."""
         with self._lock:
-            # PC Puissance (Ollama + compute)
-            self._nodes["pc-puissance"] = Node(
-                name="pc-puissance",
-                ip="10.0.0.1",
-                role=NodeRole.POWER,
-                capabilities=NodeCapabilities(
-                    ollama=True,
-                    gpu="RTX 4070 Ti 12Go",
-                    cpu_cores=16,
-                ),
-            )
-            # Mini-PC (tête : capture, sensors, présence) — nœud physique RJ45 direct
-            self._nodes["mini-pc"] = Node(
-                name="mini-pc",
-                ip="10.0.0.2",
-                role=NodeRole.HEAD,
-                capabilities=NodeCapabilities(
-                    camera=True,
-                    face_reco=True,
-                    gpu="Radeon 780M",
-                    cpu_cores=16,
-                ),
-            )
-            # Topologie 2 nœuds physiques (RJ45 direct, SANS VM) :
-            # pc-puissance (10.0.0.1, POWER) + mini-pc (10.0.0.2, HEAD).
-            # vm-gaia supprimé (décision 2026-07-31 : pas de VM).
+            # Lecture depuis gaia_common.config (clés: nodes.<name>.ip, .role, .caps.*)
+            # Exemple attendu dans config.yaml :
+            # nodes:
+            #   pc-puissance:
+            #     ip: "10.0.0.1"
+            #     role: "power"
+            #     caps: { ollama: true, gpu: "RTX 4070 Ti 12Go", cpu_cores: 16 }
+            #   mini-pc:
+            #     ip: "10.0.0.2"
+            #     role: "head"
+            #     caps: { camera: true, face_reco: true, gpu: "Radeon 780M", cpu_cores: 16 }
+            nodes_cfg = gc.cfg("nodes", {}) if hasattr(gc, "cfg") else {}
+            for name, nc in nodes_cfg.items():
+                ip = nc.get("ip")
+                if not ip:
+                    continue
+                role_val = nc.get("role", "unknown")
+                try:
+                    role = NodeRole(role_val)
+                except ValueError:
+                    role = NodeRole.UNKNOWN
+                caps_dict = nc.get("caps", {})
+                caps = NodeCapabilities(
+                    ollama=caps_dict.get("ollama", False),
+                    camera=caps_dict.get("camera", False),
+                    face_reco=caps_dict.get("face_reco", False),
+                    tts=caps_dict.get("tts", False),
+                    stt=caps_dict.get("stt", False),
+                    gpu=caps_dict.get("gpu", ""),
+                    cpu_cores=int(caps_dict.get("cpu_cores", 0)),
+                    ram_gb=float(caps_dict.get("ram_gb", 0.0)),
+                    extra={k: v for k, v in caps_dict.items() if k not in {
+                        "ollama", "camera", "face_reco", "tts", "stt", "gpu", "cpu_cores", "ram_gb"
+                    }},
+                )
+                self._nodes[name] = Node(
+                    name=name,
+                    ip=ip,
+                    role=role,
+                    capabilities=caps,
+                )
+
+            # Fallback minimal si config vide (pour compat/démo) — IPs via config seulement
+            if not self._nodes:
+                # On ne met PAS d'IP en dur ici. Le déploiement DOIT fournir la config.
+                pass
 
     def get(self, name: str) -> Optional[Node]:
-        return self._nodes.get(name)
+        with self._lock:
+            return self._nodes.get(name)
 
     def all(self) -> dict[str, Node]:
-        return dict(self._nodes)
+        with self._lock:
+            return dict(self._nodes)
 
     def by_role(self, role: NodeRole) -> list[Node]:
-        return [n for n in self._nodes.values() if n.role == role]
+        with self._lock:
+            return [n for n in self._nodes.values() if n.role == role]
 
     def online(self) -> list[Node]:
-        return [n for n in self._nodes.values() if n.is_online()]
+        with self._lock:
+            return [n for n in self._nodes.values() if n.is_online()]
 
     # ── Healthcheck ──────────────────────────────────────────────
 
     def _ping(self, ip: str, timeout: float = None) -> bool:
-        """Ping un hôte (Windows : -n 1). Timeout via config (ping_timeout, def 2s)."""
+        """Ping cross-platform. Timeout via config (ping_timeout, def 2s)."""
         if timeout is None:
             timeout = float(gc.cfg("ping_timeout", 2.0))
+        # Construction commande selon OS
+        system = platform.system().lower()
+        if system == "windows":
+            cmd = ["ping", "-n", "1", "-w", str(int(timeout * 1000)), ip]
+        else:
+            # Linux/macOS: -c count, -W timeout en secondes (entier)
+            cmd = ["ping", "-c", "1", "-W", str(int(timeout)), ip]
         try:
             result = subprocess.run(
-                ["ping", "-n", "1", "-w", str(int(timeout * 1000)), ip],
+                cmd,
                 capture_output=True, text=True, timeout=timeout + 1,
             )
             return result.returncode == 0
-        except (subprocess.TimeoutExpired, FileNotFoundError):
+        except (subprocess.TimeoutExpired, FileNotFoundError, OSError):
             return False
 
     def _check_ollama(self, ip: str, timeout: float = None) -> bool:
-        """Vérifie si Ollama répond sur un nœud. Timeout via config (ping_timeout, def 2s)."""
+        """Vérifie si Ollama répond sur un nœud. Port via config (ollama_port, def 11434)."""
         if timeout is None:
             timeout = float(gc.cfg("ping_timeout", 2.0))
+        port = int(gc.cfg("ollama_port", 11434))
         try:
             import urllib.request
             resp = urllib.request.urlopen(
-                f"http://{ip}:11434/api/tags", timeout=timeout
+                f"http://{ip}:{port}/api/tags", timeout=timeout
             )
             return resp.status == 200
         except Exception:
@@ -163,33 +210,44 @@ class NodeRegistry:
     def healthcheck(self, name: str = None) -> dict:
         """Healthcheck d'un nœud ou de tous."""
         if name:
-            node = self._nodes.get(name)
+            node = self.get(name)
             if not node:
                 return {"error": f"nœud '{name}' inconnu"}
             return self._check_single(node)
 
+        # Copie sous verrou pour éviter RuntimeError si modification concurrente
+        with self._lock:
+            nodes_snapshot = dict(self._nodes)
+
         results = {}
-        for node_name, node in self._nodes.items():
+        for node_name, node in nodes_snapshot.items():
             results[node_name] = self._check_single(node)
         return results
 
     def _check_single(self, node: Node) -> dict:
         """Vérifie un nœud : ping + services."""
-        result = {
-            "name": node.name,
-            "ip": node.ip,
-            "role": node.role.value,
-            "reachable": self._ping(node.ip),
-        }
+        reachable = self._ping(node.ip)
 
         with self._lock:
-            if result["reachable"]:
+            # Re-fetch au cas où le nœud aurait été supprimé entre-temps
+            current = self._nodes.get(node.name)
+            if current is not node:
+                # Le nœud a changé/été remplacé — on met à jour celui qu'on a checké
+                pass
+            if reachable:
                 node.state = NodeState.ONLINE
                 node.last_seen = time.time()
             else:
                 node.state = NodeState.OFFLINE
 
-        # Vérifier les services spécifiques
+        result = {
+            "name": node.name,
+            "ip": node.ip,
+            "role": node.role.value,
+            "reachable": reachable,
+        }
+
+        # Vérifier les services spécifiques (hors verrou pour ne pas bloquer)
         if node.capabilities.ollama:
             result["ollama"] = self._check_ollama(node.ip)
 
@@ -199,38 +257,49 @@ class NodeRegistry:
 
     def start_auto_discovery(self, interval: float = None):
         """Démarre le thread de healthcheck périodique. Interval via config (discovery_interval, def 15s)."""
-        if interval is None:
-            interval = float(gc.cfg("discovery_interval", 15.0))
-        if self._running:
-            return
-        self._running = True
-        self._thread = threading.Thread(
-            target=self._discovery_loop,
-            args=(interval,),
-            daemon=True,
-        )
-        self._thread.start()
+        with self._lock:
+            if self._running:
+                return
+            if interval is None:
+                interval = float(gc.cfg("discovery_interval", 15.0))
+            self._running = True
+            self._thread = threading.Thread(
+                target=self._discovery_loop,
+                args=(interval,),
+                daemon=True,
+                name="NodeRegistry-Discovery",
+            )
+            self._thread.start()
 
     def stop_auto_discovery(self):
-        self._running = False
+        with self._lock:
+            self._running = False
+            thread = self._thread
+        if thread and thread.is_alive():
+            thread.join(timeout=5.0)
 
     def _discovery_loop(self, interval: float):
-        while self._running:
+        while True:
+            with self._lock:
+                if not self._running:
+                    break
             self.healthcheck()
             time.sleep(interval)
 
     # ── Status ───────────────────────────────────────────────────
 
     def status(self) -> dict:
+        with self._lock:
+            nodes_snapshot = dict(self._nodes)
         return {
-            "nodes": len(self._nodes),
-            "online": len(self.online()),
+            "nodes": len(nodes_snapshot),
+            "online": len([n for n in nodes_snapshot.values() if n.is_online()]),
             "by_role": {
-                role.value: len(self.by_role(role))
+                role.value: len([n for n in nodes_snapshot.values() if n.role == role])
                 for role in NodeRole
                 if role != NodeRole.UNKNOWN
             },
-            "list": [n.to_dict() for n in self._nodes.values()],
+            "list": [n.to_dict() for n in nodes_snapshot.values()],
         }
 
 
@@ -248,5 +317,6 @@ def get_node_registry() -> NodeRegistry:
 
 def reset_node_registry():
     global _registry
-    registry and registry.stop_auto_discovery()
+    if _registry is not None:
+        _registry.stop_auto_discovery()
     _registry = None

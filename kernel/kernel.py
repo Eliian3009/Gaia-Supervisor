@@ -7,10 +7,10 @@ import os
 import sys
 import time
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Dict, Any
 
 from .service import KernelService, get_registry
-from .eventbus import get_bus, EventBus
+from .eventbus import get_bus
 
 
 class Kernel:
@@ -18,9 +18,9 @@ class Kernel:
     
     Propriétés :
         - registry : ServiceRegistry (tous les services enregistrés)
-        - bus      : EventBus (pub/sup système)
+        - bus      : EventBus (pub/sub système)
         - root     : Path (racine du projet)
-        - state    : str (boot/running/stopping)
+        - state    : str (created/booting/running/stopping/stopped/failed)
     
     Usage :
         kernel = Kernel()
@@ -32,28 +32,54 @@ class Kernel:
     STATE_RUNNING = "running"
     STATE_STOPPING = "stopping"
     STATE_STOPPED = "stopped"
+    STATE_FAILED = "failed"
 
     _instance: Optional['Kernel'] = None
+    _sys_path_injected: bool = False
 
     def __new__(cls, *args, **kwargs):
         if cls._instance is None:
             cls._instance = super().__new__(cls)
         return cls._instance
 
-    def __init__(self, root: str = None):
+    def __init__(self, root: Optional[str] = None):
         if hasattr(self, '_initialized'):
             return
         self._initialized = True
 
-        self.root = Path(root or os.getcwd()).resolve()
+        # Résolution racine : priorité paramètre > variable d'env > gaia_common.cfg > cwd
+        self.root = self._resolve_root(root)
         self.state = self.STATE_CREATED
         self.boot_time: Optional[float] = None
-        self.errors: list[dict] = []
+        self.errors: list[Dict[str, Any]] = []
 
         # Composants noyau
         self.bus = get_bus()
         self.registry = get_registry()
         self._services_path = self.root / "boot"
+
+    @staticmethod
+    def _resolve_root(explicit_root: Optional[str]) -> Path:
+        """Résout la racine projet selon la hiérarchie de config Gaia."""
+        if explicit_root:
+            return Path(explicit_root).resolve()
+        
+        # 1. Variable d'environnement (pour tests/containers)
+        env_root = os.getenv("GAIA_ROOT")
+        if env_root:
+            return Path(env_root).resolve()
+        
+        # 2. Config centralisée gaia_common.cfg (source unique de vérité)
+        try:
+            from gaia_common.cfg import get_config  # type: ignore
+            cfg_root = get_config().get("kernel", {}).get("root")
+            if cfg_root:
+                return Path(cfg_root).resolve()
+        except Exception:
+            pass  # fallback silencieux
+        
+        # 3. Répertoire de travail (dernier recours)
+        return Path.cwd().resolve()
 
     # ── Boot ────────────────────────────────────────────────────
 
@@ -65,8 +91,13 @@ class Kernel:
         3. start()  → services actifs
         4. ready()  → signal system.ready
         """
-        self.state = self.STATE_BOOTING
+        if self.state not in (self.STATE_CREATED, self.STATE_STOPPED):
+            raise RuntimeError(f"Boot impossible depuis l'état '{self.state}'")
+
+        # Reset pour reboot propre
+        self.errors.clear()
         self.boot_time = time.time()
+        self.state = self.STATE_BOOTING
         self.bus.emit("system.booting", {"root": str(self.root)})
 
         try:
@@ -93,45 +124,62 @@ class Kernel:
             return True
 
         except Exception as e:
+            self.state = self.STATE_FAILED
             self.errors.append({
                 "phase": self.state,
                 "error": str(e),
                 "time": time.time(),
             })
-            self.bus.emit("system.error", {"error": str(e)})
+            self.bus.emit("system.error", {"error": str(e), "phase": "boot"})
             raise
 
     def shutdown(self):
-        """Arrêt complet du système."""
+        """Arrêt complet du système (idempotent, tolérant aux pannes)."""
+        if self.state in (self.STATE_STOPPING, self.STATE_STOPPED):
+            return
+
         self.state = self.STATE_STOPPING
         self.bus.emit("system.shutdown", {"reason": "user_request"})
-        self.registry.stop_all()
+
+        # Arrêt best-effort : on continue même si un service plante
+        try:
+            self.registry.stop_all()
+        except Exception as e:
+            self.errors.append({
+                "phase": "shutdown",
+                "error": str(e),
+                "time": time.time(),
+            })
+            self.bus.emit("system.error", {"error": str(e), "phase": "shutdown"})
+
         self.state = self.STATE_STOPPED
-        self.bus.emit("system.stopped", {"uptime": round(self.uptime, 1)})
+        uptime = round(self.uptime, 1) if self.boot_time else 0.0
+        self.bus.emit("system.stopped", {"uptime": uptime})
 
     def _discover_services(self):
         """Découvre et enregistre automatiquement les services dans boot/."""
         import importlib
-        from .service import KernelService, ServiceRegistry
+        from .service import KernelService
 
         boot_dir = self._services_path
         if not boot_dir.exists():
             return
 
-        sys.path.insert(0, str(self.root))
+        # Injection unique du root dans sys.path
+        if not Kernel._sys_path_injected:
+            sys.path.insert(0, str(self.root))
+            Kernel._sys_path_injected = True
 
-        # Scanner les fichiers .py dans boot/
         discovered = {}
         for f in sorted(boot_dir.iterdir()):
             if f.is_file() and f.name.endswith(".py") and f.name != "__init__.py":
                 mod_name = f"boot.{f.stem}"
                 try:
                     mod = importlib.import_module(mod_name)
-                    # Cherche une classe KernelService dans le module
                     for attr_name in dir(mod):
                         attr = getattr(mod, attr_name)
-                        if isinstance(attr, type) and issubclass(attr, KernelService) \
-                                and attr != KernelService and not getattr(attr, '_abstract', False):
+                        if (isinstance(attr, type) and issubclass(attr, KernelService)
+                                and attr != KernelService and not getattr(attr, '_abstract', False)):
                             instance = attr()
                             discovered[instance.name] = instance
                 except Exception as e:
@@ -141,7 +189,7 @@ class Kernel:
                         "error": str(e),
                     })
 
-        # Enregistrer dans l'ordre de dépendance
+        # Enregistrement dans l'ordre alphabétique (le registry gère les dépendances)
         for name in sorted(discovered.keys()):
             self.registry.register(discovered[name])
 

@@ -83,7 +83,7 @@ def record_feedback(text: str, kind: Optional[str] = None, source: str = "user")
 
     # Croisement avec M6 (best-effort, ne doit jamais planter M18)
     try:
-        remember(sujet=f"feedback:{kind}", contenu=text, source=source)
+        remember(text=text, category=kind, weight=1.0, sujet=f"feedback:{kind}")
     except Exception as e:  # pragma: no cover - défensif
         print(f"[M18] remember() a échoué: {e}")
 

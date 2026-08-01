@@ -11,6 +11,7 @@ l'UI et le supervisor puissent les lister sans crasher. Aucune donnee externe.
 Trust=0 : aucune eval/exec/shell, aucun appel reseau.
 """
 from typing import Any, Dict, Optional
+import copy
 
 STUBS: Dict[str, Dict[str, Any]] = {
     "M23": {
@@ -40,10 +41,13 @@ STUBS: Dict[str, Dict[str, Any]] = {
 
 def info() -> Dict[str, Any]:
     """Retourne les metadonnees du module de stubs."""
-    return {"module": "M23-25", "offline": True, "stubs": STUBS}
+    return {"module": "M23-25", "offline": True, "stubs": copy.deepcopy(STUBS)}
 
 def status(key: Optional[str] = None) -> Dict[str, Any]:
     """Retourne le statut d'un stub specifique ou de tous les stubs."""
     if key is not None:
-        return STUBS.get(key, {"error": "inconnu"})
-    return STUBS
+        stub = STUBS.get(key)
+        if stub is None:
+            return {"error": "inconnu"}
+        return copy.deepcopy(stub)
+    return copy.deepcopy(STUBS)

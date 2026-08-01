@@ -2,15 +2,16 @@
 boot/auto_eval — Auto-évaluation Gaia-OS (M14) en tant que KernelService.
 """
 
-import sys
+from __future__ import annotations
+
+import logging
 from pathlib import Path
+from typing import Any, Callable, Dict, Optional
 
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
-if str(ROOT / "modules") not in sys.path:
-    sys.path.insert(0, str(ROOT / "modules"))
-
+# Imports locaux via structure de paquet (pas de sys.path hack)
 from kernel import KernelService, get_ipc
+
+log = logging.getLogger(__name__)
 
 
 class AutoEvalService(KernelService):
@@ -19,22 +20,57 @@ class AutoEvalService(KernelService):
     name = "auto_eval"
     depends = ["config", "agent_loop"]
 
-    def on_init(self):
-        self._eval = None
+    def __init__(self) -> None:
+        super().__init__()
+        self._evaluator: Optional[Any] = None
+        self._score_fn: Optional[Callable[[Any], float]] = None
+        self._evaluator_cls: Optional[type] = None
 
-    def on_mount(self):
-        from auto_eval import AutoEvaluator
-        self._cls = AutoEvaluator
+    def on_mount(self) -> None:
+        """Charge la classe AutoEvaluator (échec rapide si import invalide)."""
+        try:
+            from auto_eval import AutoEvaluator
+            self._evaluator_cls = AutoEvaluator
+        except ImportError as e:
+            log.error("Impossible d'importer AutoEvaluator: %s", e)
+            raise RuntimeError("AutoEvaluator non disponible") from e
 
-    def on_start(self):
-        from auto_eval import eval_score as score_fn
-        self._eval = self._cls() if self._cls else None
-        self.bus.emit("auto_eval.ready", {"status": "active"})
-        get_ipc().register_api(self.name, {
-            "evaluate": self._eval.evaluate if self._eval and hasattr(self._eval, 'evaluate') else lambda x: {"score": 0},
-            "score": score_fn,
+    def on_start(self) -> None:
+        """Instancie l'évaluateur et enregistre l'API IPC."""
+        # Récupération de la config si nécessaire (source unique via gaia_common.cfg)
+        cfg = self.bus.call("config.get", {"section": "auto_eval"}) or {}
+
+        try:
+            from auto_eval import eval_score as score_fn
+            self._score_fn = score_fn
+        except ImportError as e:
+            log.error("Impossible d'importer eval_score: %s", e)
+            raise RuntimeError("eval_score non disponible") from e
+
+        if self._evaluator_cls is None:
+            raise RuntimeError("AutoEvaluator non chargé (on_mount non appelé?)")
+
+        try:
+            self._evaluator = self._evaluator_cls(config=cfg)
+        except Exception as e:
+            log.exception("Échec instanciation AutoEvaluator")
+            raise RuntimeError("Impossible de créer AutoEvaluator") from e
+
+        ipc = get_ipc()
+        ipc.register_api(self.name, {
+            "evaluate": self._evaluator.evaluate,
+            "score": self._score_fn,
         })
+        self.bus.emit("auto_eval.ready", {"status": "active"})
+        log.info("AutoEvalService prêt")
 
-    def on_stop(self):
-        self._eval = None
-        get_ipc().unregister_api(self.name)
+    def on_stop(self) -> None:
+        """Nettoyage propre."""
+        try:
+            get_ipc().unregister_api(self.name)
+        except Exception:
+            log.exception("Erreur lors du unregister IPC")
+        finally:
+            self._evaluator = None
+            self._score_fn = None
+            self._evaluator_cls = None

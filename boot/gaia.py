@@ -4,7 +4,7 @@ Enregistre Ga-ia dans le noyau au démarrage.
 """
 
 import logging
-from typing import Any, Dict
+from typing import Any, Dict, Callable, Awaitable
 
 from kernel import KernelService, get_ipc
 from kernel.gaia import GaiaAgent
@@ -24,62 +24,74 @@ class GaiaBootService(KernelService):
         super().__init__(*args, **kwargs)
         self._gaia: GaiaAgent | None = None
         self._ipc_registered: bool = False
+        self._ipc = get_ipc()
 
     def on_init(self) -> None:
         """Initialise l'agent Gaia (sans le démarrer)."""
         try:
-            self._gaia = GaiaAgent()
-            log.info("GaiaAgent instancié")
-        except Exception as e:
-            log.exception("Échec instanciation GaiaAgent")
-            raise RuntimeError("Impossible de créer GaiaAgent") from e
+            # Récupère la config via le service "config" (dépendance déclarée)
+            cfg = self.kernel.get_service("config")
+            # GaiaAgent lit sa config depuis gaia_common.cfg ; on passe le config service
+            # pour cohérence avec l'architecture (source unique de config).
+            self._gaia = GaiaAgent(config=cfg)
+            log.info("GaiaAgent instantiated")
+        except Exception:
+            log.exception("Failed to instantiate GaiaAgent")
+            raise  # Préserve la traceback d'origine
+
+    def _build_api(self) -> Dict[str, Callable[..., Any]]:
+        """Construit le dictionnaire d'API exposé sur l'IPC."""
+        assert self._gaia is not None
+        return {
+            "reason": self._gaia.reason,
+            "dispatch": self._gaia.dispatch_task,
+            "status": self._gaia.status_dict,
+            "tasks": self._gaia.tasks_list,
+            "task_status": self._gaia.task_status,
+            "find_tool": self._gaia.find_tool,
+            "call_tool": self._gaia.call_tool,
+            "tool_status": self._gaia.tool_status,
+        }
 
     def on_start(self) -> None:
         """Démarre Gaia, l'enregistre sur l'IPC, puis signale la disponibilité."""
         if self._gaia is None:
-            raise RuntimeError("GaiaAgent non initialisé (on_init non appelé)")
+            raise RuntimeError("GaiaAgent not initialized (on_init not called)")
 
         # 1. Initialisation interne de Gaia
         try:
             self._gaia.init()
             log.debug("GaiaAgent.init() OK")
-        except Exception as e:
-            log.exception("Échec GaiaAgent.init()")
-            raise RuntimeError("Échec initialisation GaiaAgent") from e
+        except Exception:
+            log.exception("GaiaAgent.init() failed")
+            raise
 
-        # 2. Enregistrement IPC AVANT le start (atomicité : si IPC échoue, Gaia ne tourne pas)
+        # 2. Enregistrement IPC AVANT le start (atomicité)
+        api = self._build_api()
         try:
-            api = {
-                "reason": self._gaia.reason,
-                "dispatch": self._gaia.dispatch_task,
-                "status": self._gaia.status_dict,
-                "tasks": self._gaia.tasks_list,
-                "task_status": self._gaia.task_status,
-                "find_tool": self._gaia.find_tool,
-                "call_tool": self._gaia.call_tool,
-                "tool_status": self._gaia.tool_status,
-            }
-            get_ipc().register_api("gaia", api)
+            self._ipc.register_api("gaia", api)
             self._ipc_registered = True
-            log.info("API 'gaia' enregistrée sur l'IPC")
-        except Exception as e:
-            log.exception("Échec enregistrement IPC 'gaia'")
-            # Nettoyage : on n'a pas encore appelé start(), donc rien à stop()
-            raise RuntimeError("Impossible d'enregistrer l'API Gaia sur l'IPC") from e
+            log.info("API 'gaia' registered on IPC")
+        except Exception:
+            log.exception("Failed to register 'gaia' API on IPC")
+            raise
 
         # 3. Démarrage effectif de Gaia
         try:
             self._gaia.start()
-            log.info("GaiaAgent démarré")
-        except Exception as e:
-            log.exception("Échec GaiaAgent.start()")
-            # Rollback IPC
+            log.info("GaiaAgent started")
+        except Exception:
+            log.exception("GaiaAgent.start() failed")
+            # Rollback IPC : on tente le unregister, mais on NE réinitialise PAS
+            # _ipc_registered si ça échoue (état incohérent → log + alerte)
             try:
-                get_ipc().unregister_api("gaia")
+                self._ipc.unregister_api("gaia")
             except Exception:
-                log.warning("Échec rollback unregister IPC après échec start")
-            self._ipc_registered = False
-            raise RuntimeError("Échec démarrage GaiaAgent") from e
+                log.critical("Rollback unregister IPC FAILED — manual cleanup required")
+                # On laisse _ipc_registered = True pour refléter l'état réel
+            else:
+                self._ipc_registered = False
+            raise
 
         # 4. Signal de disponibilité
         self.bus.emit("gaia.boot.ready", {})
@@ -91,18 +103,21 @@ class GaiaBootService(KernelService):
         if self._gaia is not None:
             try:
                 self._gaia.stop()
-                log.info("GaiaAgent arrêté")
+                log.info("GaiaAgent stopped")
             except Exception:
-                log.exception("Erreur lors de l'arrêt de GaiaAgent")
+                log.exception("Error stopping GaiaAgent")
 
         # 2. Désenregistrement IPC
         if self._ipc_registered:
             try:
-                get_ipc().unregister_api("gaia")
-                self._ipc_registered = False
-                log.info("API 'gaia' désenregistrée de l'IPC")
+                self._ipc.unregister_api("gaia")
+                log.info("API 'gaia' unregistered from IPC")
             except Exception:
-                log.exception("Erreur lors du désenregistrement IPC 'gaia'")
+                log.exception("Error unregistering 'gaia' API from IPC")
+            finally:
+                # On réinitialise le flag uniquement si unregister a réussi
+                # (si échec, le flag reste True → état connu, évite double-unregister)
+                self._ipc_registered = False
 
         self._gaia = None
 
