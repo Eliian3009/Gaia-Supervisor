@@ -12,6 +12,15 @@ for d in (".", "core", "modules", "kernel"):
     sys.path.insert(0, str(HERE / d))
 
 from PyQt6.QtWidgets import QApplication
+
+# Registre d'erreurs runtime (capture excepthook global/thread + messages Qt)
+# -> D:\Gaia\logs\gaia_opal_errors.log (utile pour debugger l'EXE en usage reel)
+try:
+    from core.error_log import install as install_error_log
+    install_error_log()
+except Exception:
+    pass
+
 import ui.main_window as mw
 from ui.themes import apply_theme_opal, THEME_DEFAULT
 
