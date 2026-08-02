@@ -1,0 +1,158 @@
+====================================================================
+ TUTO — CRÉER DES CLÉS API NEUVES + CONFIG OPENCODE CORRIGÉE
+====================================================================
+Contexte : des clés API ont été collées en clair dans un chat. Elles
+sont à considérer comme PUBLIQUES. Procédure : 1) révoquer les
+anciennes, 2) créer des neuves, 3) mettre à jour la config opencode
+SANS clé en dur (variables d'environnement).
+
+--------------------------------------------------------------------
+ÉTAPE 0 — URGENT : RÉVOQUER LES ANCIENNES CLÉS
+--------------------------------------------------------------------
+Révoquer = tuer la clé exposée immédiatement. Ça ne casse rien
+d'autre que la clé. Fais-le AVANT ou PENDANT la création des neuves.
+
+  Provider    | Où révoquer
+  ------------|----------------------------------------------------
+  DeepSeek    | https://platform.deepseek.com -> API Keys -> Delete
+  Groq        | https://console.groq.com/keys -> Delete / Revoke
+  Cerebras    | https://cloud.cerebras.ai -> API Keys -> Delete
+  SambaNova   | https://cloud.sambanova.ai -> API Keys -> Delete
+  Mistral     | https://console.mistral.ai -> API Keys -> Delete
+  GitHub      | https://github.com/settings/tokens -> Delete
+              |   (de toute façon GitHub Models est RETIRÉ, voir étape 3)
+
+--------------------------------------------------------------------
+ÉTAPE 1 — DEEPSEEK  (https://platform.deepseek.com)
+--------------------------------------------------------------------
+1. Connecte-toi (email ou Google).
+2. Menu gauche -> "API Keys".
+3. Clique "Create new API key" (nomme-la, ex: opencode).
+4. COPIE la clé IMMÉDIATEMENT : elle ne s'affiche qu'UNE seule fois.
+   Format : sk-xxxxxxxx
+5. Note : au premier compte, DeepSeek demande une vérif SMS (gratuit,
+   mais il faut un numéro de téléphone).
+
+--------------------------------------------------------------------
+ÉTAPE 2 — GROQ  (https://console.groq.com)  — GRATUIT
+--------------------------------------------------------------------
+1. Connecte-toi (Google ou GitHub).
+2. Menu gauche -> "API Keys" (https://console.groq.com/keys).
+3. "Create API Key" -> nom -> Create.
+4. Copie la clé (affichée une fois) et colle-la.
+5. Gratuit avec quotas (ex: ~1000 requêtes/jour sur llama-3.3-70b).
+
+--------------------------------------------------------------------
+ÉTAPE 3 — GITHUB MODELS : SUPPRIMER LE BLOC DE LA CONFIG  ⚠️
+--------------------------------------------------------------------
+MAUVAISE NOUVELLE : GitHub Models a été RETIRÉ le 30 juillet 2026.
+  - L'endpoint models.inference.ai.azure.com est mort (déprécié
+    depuis juillet 2025, coupé en octobre 2025).
+  - Le service GitHub Models entier est fermé (annoncé le 16 juin
+    2026, fermé le 30 juillet 2026).
+  - Le token github_pat_... ne sert plus à rien pour les modèles.
+    Révoque-le sur https://github.com/settings/tokens.
+  - SUPPRIME le bloc "github" de la config opencode.
+
+--------------------------------------------------------------------
+ÉTAPE 4 — CEREBRAS  (https://cloud.cerebras.ai)  — GRATUIT
+--------------------------------------------------------------------
+1. Crée un compte / connecte-toi.
+2. Menu gauche -> "API Keys".
+3. "Create API key" -> copie la clé (affichée une fois).
+4. Format : csk-xxxxxxxx. Colle-la.
+
+--------------------------------------------------------------------
+ÉTAPE 5 — SAMBANOVA  (https://cloud.sambanova.ai)  — GRATUIT
+--------------------------------------------------------------------
+1. Crée un compte / connecte-toi.
+2. Menu gauche -> "API Keys" (ou https://cloud.sambanova.ai/apis).
+3. "Create API key" -> copie la clé (format uuid).
+4. Crédits gratuits offerts au départ.
+
+--------------------------------------------------------------------
+ÉTAPE 6 — MISTRAL  (https://console.mistral.ai)  — GRATUIT
+--------------------------------------------------------------------
+1. Crée un compte / connecte-toi.
+2. Menu gauche -> "API Keys".
+3. "Create new key" -> nom -> copie la clé (affichée une fois).
+
+--------------------------------------------------------------------
+ÉTAPE 7 — CONFIG OPENCODE : LES 4 BUGS DU CONFIG COLLÉ
+--------------------------------------------------------------------
+Ton config avait 4 problèmes (vérifiés sur la doc officielle
+opencode.ai/docs/providers et /config) :
+
+  BUG 1 : "npm": "openai-compatible" est INVALIDE.
+          Le bon nom de paquet : "@ai-sdk/openai-compatible"
+          (pour /v1/chat/completions) ou "@ai-sdk/openai"
+          (pour /v1/responses). Pour Cerebras, opencode recommande
+          carrément "@ai-sdk/cerebras".
+
+  BUG 2 : baseURL sans schéma ni port.
+          - "api.deepseek.com/v1"        -> "https://api.deepseek.com/v1"
+          - "localhost/v1" (ollama)      -> "http://localhost:11434/v1"
+            (sans le port 11434, ollama ne répond JAMAIS — port 80)
+          Toujours un URL COMPLET : https://...
+
+  BUG 3 : le bloc "github" = service RETIRÉ (voir étape 3).
+
+  BUG 4 : clés API en dur dans le fichier. À la place, utilise des
+          variables d'environnement : "apiKey": "{env:NOM_VAR}".
+
+--------------------------------------------------------------------
+ÉTAPE 8 — CONFIG CORRIGÉ (déjà créé sur ce PC)
+--------------------------------------------------------------------
+Le fichier corrigé a été créé ici :
+  C:\Users\sangoku\.config\opencode\opencode.json
+
+  - Emplacement GLOBAL d'opencode : ~/.config/opencode/opencode.json
+  - Config par projet : opencode.json à la racine du projet
+  - Les clés passées par /connect sont stockées dans
+    ~/.local/share/opencode/auth.json (pas besoin d'y toucher)
+
+Le config utilise des variables d'env — AUCUNE clé en dur :
+
+  "deepseek": {
+    "npm": "@ai-sdk/openai-compatible",
+    "options": {
+      "baseURL": "https://api.deepseek.com/v1",
+      "apiKey": "{env:DEEPSEEK_API_KEY}"
+    }
+  }
+
+Variables à définir (une par provider) :
+
+  setx DEEPSEEK_API_KEY   "sk-..."
+  setx GROQ_API_KEY       "gsk-..."
+  setx CEREBRAS_API_KEY   "csk-..."
+  setx SAMBANOVA_API_KEY  "uuid-..."
+  setx MISTRAL_API_KEY    "..."
+
+  ATTENTION : setx n'affecte que les NOUVELLES fenêtres de terminal.
+  Ouvrir un nouveau terminal après avoir lancé setx.
+
+  Alternative sans variable d'env : "apiKey": "{file:C:\chemin\fichier}"
+  (le fichier contient la clé brute, ex: C:\Users\sangoku\.secrets\deepseek.txt)
+
+--------------------------------------------------------------------
+ÉTAPE 9 — INSTALLER OPENCODE (si absent)
+--------------------------------------------------------------------
+Sur cette machine opencode n'est PAS installé (vérifié). Installation :
+
+  npm install -g opencode-ai
+
+(paquet vérifié : opencode-ai@1.18.11 sur le registry npm)
+
+VÉRIFICATION FINALE :
+  1. Lance : opencode
+  2. Tape un prompt simple, vérifie que le provider répond.
+  3. Erreur 401 = clé mal copiée ou pas encore active (attendre
+     quelques minutes).
+  4. Erreur "provider introuvable" = npm du provider incorrect.
+
+RÈGLES D'OR :
+  - JAMAIS de clé API en dur dans un fichier commité sur git.
+  - Une clé affichée = une clé morte (révoque + recrée).
+  - Le bloc "ollama" (local) n'a pas besoin de clé — seulement un
+    baseURL complet avec le port 11434.

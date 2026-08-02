@@ -1,45 +1,37 @@
-# Fichiers volumineux / non versionnés
-.hermes/desktop-attachments/*.iso
-recovered/
-dist_*/
-build_*/
+# Rapports & artefacts d'audit temporaires (work-in-progress)
+REVUE_OPENCODE.md
+REVUE_BOUCLE2.md
+REVUE_BOUCLE*.md
+_oc_prompt.txt
+deepseek_review_results.json
+JOURNAL.md
+JOURNAL_OUTILS.md
+config.txt
+REVIEW_BRIEF_NEMOTRON.txt
+apply_fixes.py
+
+# Espaces de travail d'agents (équipes parallèles)
+team-assistant/
+team-perception/
+
+# Builds & artefacts PyInstaller
+build/
+build_*.log
+build_*.spec
+build_opal_tmp/
+dist/
+
+# Pythcaches
 __pycache__/
 *.pyc
-*.spec
-build_exe*.spec
-build_debug.spec
-# build_opal.spec = source de build EXE (versionne, pas ignore)
-!build_opal.spec
+apps/__pycache__/
+automation/__pycache__/
 
-# Build artifacts PyInstaller
-dist/
-build/
-
-# Temp
-/hermes-verify-*.py
-
-# Binaires volumineux (ne pas versionner)
+# ISO / gros fichiers / binaires (jamais dans le repo)
+*.iso
+.hermes/desktop-attachments/
 ffmpeg/
-mediamtx/
-*.zip
-*.exe
 
-# Build logs (artifacts de debug EXE)
-build_*.log
-build_final*.log
-
-# Review / apply artifacts (junk, non versionne)
-*.bak
-review_*.log
-review_*.json
-review_*.md
-review_*.out
-triage_*.json
-triage_*.md
-apply_fixes.py
-apply_optimize.py
-apply_review.py
-review_full_run.py
-review_pending_run.py
-REVIEW_BRIEF_NEMOTRON.txt
-review_full_old*.log
+# Divers temporaires
+*.log
+.vscode/

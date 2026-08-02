@@ -64,8 +64,10 @@ def ensure_server():
         return
     # supervisor.py vit dans le REPO SOURCE (configurable via gaia.json 'repo_path').
     # En EXE bundle, HERE = _internal/ -> le .py n'y est pas (bundlé dans le PYZ).
+    # En dev, HERE = repo root.
+    repo_path = gc.cfg("repo_path", "")
     srv = None
-    for base in (Path(gc.cfg("repo_path", "")), HERE, Path.cwd()):
+    for base in (Path(repo_path) if repo_path else Path(), HERE.parent, HERE, Path.cwd()):
         cand = base / "supervisor.py"
         if cand.exists():
             srv = cand
@@ -78,14 +80,13 @@ def ensure_server():
         # detached -> survive a la fermeture de l'EXE
         subprocess.Popen(
             [str(py), str(srv)],
-            cwd=str(HERE),
+            cwd=str(srv.parent),
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             creationflags=subprocess.CREATE_NEW_CONSOLE,
         )
         print(f"[ensure_server] serveur lance via {py.name}")
     except Exception as e:
         print(f"[ensure_server] echec lancement: {e}")
-
 
 def main():
     ensure_server()

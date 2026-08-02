@@ -5,14 +5,15 @@ construction CADVAUQE par Gaia (build_from_spec) -> execution SANDBOXEE
 
 Trust=0 : le LLM produit un JSON structure (facile a valider), JAMAIS du code
 CAD brut. Gaia traduit le JSON en CadQuery avec une API minimale et sure.
-Sortie : gc.cfg("base", r"D:\Gaia")\\<nom>.stl (imprimable).
+Sortie : gc.cfg("base_models")\\<nom>.stl (imprimable).
 """
-import sys, os, json, subprocess, tempfile, time, threading
+import sys, os, json, subprocess, tempfile, time, threading, atexit, queue
 from pathlib import Path
 import gaia_common as gc
 
 
-MODELS_DIR = Path(r"D:\Gaia\models")
+# G3D-1: Use config path instead of hardcoded D:\Gaia
+MODELS_DIR = Path(gc.cfg("base_models", r"D:\Gaia\models"))
 MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
 # prompt strict : nemotron decrit la piece en JSON structure (PAS du code CAD)
@@ -24,13 +25,13 @@ _SYSTEM = (
     '  "radius": R, "height": H    # pour cylinder/sphere\n'
     '  "holes": [{"pos": [x,y,z], "diameter": D}]   # percages traversants\n'
     '  "fillet": 0,                # arrondi des aretes (0 = aucun)\n'
-    '  "notes": "..."\n'
+    '  "notes": "...\n'
     "}\n"
     "Contraintes: dimensions en mm, holes pos sont les centres (sur la face haute). "
     "Pas de code, PAS de texte hors JSON."
 )
 
-# daemon CAD : execute build_from_spec(json) et ecrit STL + diag
+# G3D-2: Remove duplicate build_from_spec - only ONE definition in daemon
 _DAEMON = r'''
 import sys, json
 import cadquery as cq
@@ -81,61 +82,122 @@ for line in sys.stdin:
         sys.stdout.write(json.dumps(diag) + "\n"); sys.stdout.flush()
     except Exception as e:
         sys.stdout.write(json.dumps({"ok": False, "error": str(e)[:160]}) + "\n"); sys.stdout.flush()
-
-def build_from_spec(spec):
-    """Construit un objet CadQuery a partir d'un spec JSON valide (API minimale)."""
-    shape = spec.get("shape", "box")
-    if shape == "box":
-        x, y, z = spec.get("size", [40, 20, 10])
-        r = cq.Workplane("XY").box(float(x), float(y), float(z))
-    elif shape == "cylinder":
-        r = cq.Workplane("XY").cylinder(float(spec.get("radius", 10)), float(spec.get("height", 20)))
-    elif shape == "sphere":
-        r = cq.Workplane("XY").sphere(float(spec.get("radius", 10)))
-    else:
-        raise ValueError("shape inconnu: %s" % shape)
-    fl = float(spec.get("fillet", 0) or 0)
-    if fl > 0:
-        try: r = r.edges("|Z").fillet(fl)
-        except Exception: pass
-    for h in spec.get("holes", []) or []:
-        d = float(h.get("diameter", 5))
-        pos = h.get("pos", [0, 0, 0])
-        z = float(pos[2]) if len(pos) > 2 else 0.0
-        try:
-            r = r.faces(">Z").workplane(offset=z).hole(d)
-        except Exception:
-            r = r.faces(">Z").hole(d)
-    return r
 '''
 
 _LOCK = threading.Lock()
 _DAEMON_PROC = None
+_DAEMON_TEMP_FILE = None  # Track temp file for cleanup
+
+
+def _kill_daemon():
+    """Cleanup daemon process on exit (G3D-7)."""
+    global _DAEMON_PROC, _DAEMON_TEMP_FILE
+    with _LOCK:
+        if _DAEMON_PROC is not None:
+            try:
+                if _DAEMON_PROC.poll() is None:
+                    _DAEMON_PROC.terminate()
+                    _DAEMON_PROC.wait(timeout=2)
+            except Exception:
+                try:
+                    _DAEMON_PROC.kill()
+                except Exception:
+                    pass
+            _DAEMON_PROC = None
+        if _DAEMON_TEMP_FILE:
+            try:
+                os.unlink(_DAEMON_TEMP_FILE)
+            except Exception:
+                pass
+            _DAEMON_TEMP_FILE = None
+
+
+# Register cleanup at exit
+atexit.register(_kill_daemon)
 
 
 def _get_daemon():
     """Demarre (ou reutilise) le daemon CAD chaud. OCC charge une seule fois."""
-    global _DAEMON_PROC
+    global _DAEMON_PROC, _DAEMON_TEMP_FILE
     with _LOCK:
         if _DAEMON_PROC is not None and _DAEMON_PROC.poll() is None:
             return _DAEMON_PROC
         with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as f:
             f.write(_DAEMON)
-            wp = f.name
+            _DAEMON_TEMP_FILE = f.name
         p = subprocess.Popen(
-            [sys.executable, wp],
+            [sys.executable, _DAEMON_TEMP_FILE],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, text=True, cwd=str(MODELS_DIR),
             bufsize=1,
         )
-        ready = p.stdout.readline().strip()
+        # G3D-3: Add timeout for READY handshake (augmenté pour Windows + imports lourds)
+        ready = _read_with_timeout(p.stdout, 60.0)
         if ready != "READY":
-            err = p.stderr.read(2000)
+            err = p.stderr.read(2000) if p.stderr else ""
+            _kill_daemon()
             raise RuntimeError("daemon CAD: " + (ready or err)[:160])
         _DAEMON_PROC = p
-        try: os.unlink(wp)
-        except Exception: pass
         return p
+
+
+def _read_with_timeout(stream, timeout):
+    """Read a line from stream with timeout (G3D-3). Windows-compatible."""
+    import threading
+    q = queue.Queue()
+    def _reader():
+        try:
+            line = stream.readline()
+            q.put(line.strip())
+        except Exception:
+            q.put("")
+    t = threading.Thread(target=_reader, daemon=True)
+    t.start()
+    try:
+        return q.get(timeout=timeout)
+    except queue.Empty:
+        return ""
+
+
+def _validate_spec(spec: dict) -> tuple[bool, str]:
+    """G3D-6: Validate spec JSON schema manually (no external deps)."""
+    # Required: shape
+    shape = spec.get("shape")
+    if shape not in ("box", "cylinder", "sphere"):
+        return False, f"shape invalide: {shape} (attendu: box|cylinder|sphere)"
+
+    if shape == "box":
+        size = spec.get("size")
+        if not (isinstance(size, (list, tuple)) and len(size) == 3 and all(isinstance(v, (int, float)) for v in size)):
+            return False, "box requiert size: [x, y, z] (3 nombres)"
+    elif shape in ("cylinder", "sphere"):
+        radius = spec.get("radius")
+        height = spec.get("height") if shape == "cylinder" else None
+        if not isinstance(radius, (int, float)) or radius <= 0:
+            return False, f"{shape} requiert radius > 0"
+        if shape == "cylinder" and (not isinstance(height, (int, float)) or height <= 0):
+            return False, "cylinder requiert height > 0"
+
+    # Optional: fillet (float >= 0)
+    fillet = spec.get("fillet", 0)
+    if not isinstance(fillet, (int, float)) or fillet < 0:
+        return False, "fillet doit être nombre >= 0"
+
+    # Optional: holes (list of dicts with pos[3], diameter>0)
+    holes = spec.get("holes", []) or []
+    if not isinstance(holes, list):
+        return False, "holes doit être une liste"
+    for i, h in enumerate(holes):
+        if not isinstance(h, dict):
+            return False, f"hole[{i}] doit être un objet"
+        pos = h.get("pos")
+        diam = h.get("diameter")
+        if not (isinstance(pos, (list, tuple)) and len(pos) >= 2 and all(isinstance(v, (int, float)) for v in pos)):
+            return False, f"hole[{i}].pos doit être [x, y] ou [x, y, z]"
+        if not isinstance(diam, (int, float)) or diam <= 0:
+            return False, f"hole[{i}].diameter doit être > 0"
+
+    return True, ""
 
 
 def _extract_json(text: str) -> dict:
@@ -163,6 +225,12 @@ def generate(prompt: str, name: str = None, model: str = None):
             spec = _extract_json(raw)
         except Exception as e:
             return gc.err("spec JSON invalide: " + str(e)[:120])
+
+        # G3D-6: Validate spec before sending to CAD
+        ok, err = _validate_spec(spec)
+        if not ok:
+            return gc.err("spec invalide: " + err)
+
         name = name or ("piece_%d" % (int(time.time()) % 100000))
         stl = MODELS_DIR / f"{name}.stl"
         d = _run_cad(spec, stl)
@@ -183,9 +251,14 @@ def _run_cad(spec: dict, stl: Path) -> dict:
         p = _get_daemon()
         job = json.dumps({"spec": json.dumps(spec), "out": str(stl)})
         p.stdin.write(job + "\n"); p.stdin.flush()
-        diag_line = p.stdout.readline().strip()
+
+        # G3D-3: Timeout on daemon response
+        diag_line = _read_with_timeout(p.stdout, 60.0)
         if not diag_line:
-            return {"ok": False, "error": "daemon CAD ferme"}
+            # Daemon may be stuck, kill and restart next time
+            _kill_daemon()
+            return {"ok": False, "error": "daemon CAD timeout"}
+
         diag = json.loads(diag_line)
         if not diag.get("ok") or not stl.exists() or stl.stat().st_size < 100:
             return {"ok": False, "error": diag.get("error", "STL non genere")}

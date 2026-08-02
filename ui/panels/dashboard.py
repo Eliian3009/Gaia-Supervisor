@@ -19,37 +19,8 @@ from ui.themes import get_t
 from ui.panels.base import PanelBase
 import gaia_common as gc
 
-
-class CRTWidget(QFrame):
-    """Écran style CRT (scanlines, vignette, texte). Couleurs via thème."""
-    def __init__(self, index, parent=None):
-        super().__init__(parent)
-        self.index = index
-        self.setMinimumSize(180, 120)
-        self.setFrameShape(QFrame.Shape.Box)
-        self._signal = False
-        self._label = QLabel(f"CAM {index+1}\n[No Signal]", self)
-        self._label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(0, 0, 0, 0)
-        lay.addWidget(self._label, 1)
-        self._apply_style()
-
-    def _apply_style(self):
-        t = get_t()
-        self._label.setStyleSheet(
-            f"color:{t['green']}; font-family:'Consolas',monospace; font-size:11px;")
-
-    def refresh_theme(self):
-        self._apply_style()
-
-    def set_signal(self, active: bool, name: str = ""):
-        self._signal = active
-        nm = f" · {name}" if name else ""
-        if active:
-            self._label.setText(f"CAM {self.index+1}{nm}\n● LIVE")
-        else:
-            self._label.setText(f"CAM {self.index+1}\n[No Signal]")
+# Import du VRAI CRTWidget unifié (ui/widgets/crt.py)
+from ui.widgets.crt import CRTWidget, MonitorStack
 
 
 class ResourceBar(QFrame):

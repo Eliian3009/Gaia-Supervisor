@@ -86,10 +86,10 @@ class ActivityBar(QFrame):
     def __init__(self, groups, parent=None):
         super().__init__(parent)
         self.setObjectName("activitybar")
-        self.setFixedWidth(56)
+        self.setFixedWidth(80)  # Plus large pour labels complets
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(4, 8, 4, 8)
-        layout.setSpacing(2)
+        layout.setContentsMargins(6, 10, 6, 10)
+        layout.setSpacing(8)
 
         self._btns = []
         self._flat = []  # (icon, name, desc) aplati
@@ -98,7 +98,9 @@ class ActivityBar(QFrame):
             glabel = QLabel(label)
             glabel.setObjectName("group_label")
             glabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            glabel.setWordWrap(True)
             layout.addWidget(glabel)
+            
             for icon, name, desc in items:
                 idx = len(self._flat)
                 self._flat.append((icon, name, desc))
@@ -106,13 +108,16 @@ class ActivityBar(QFrame):
                 btn.setObjectName("bar_btn")
                 btn.setToolTip(f"{name}\n{desc}")
                 btn.setCheckable(True)
+                btn.setFixedSize(48, 48)
                 btn.clicked.connect(lambda checked, i=idx: self._activate(i))
-                layout.addWidget(btn)
+                layout.addWidget(btn, alignment=Qt.AlignmentFlag.AlignHCenter)
                 self._btns.append(btn)
-            # Séparateur visuel léger entre groupes (couleur thème)
+            
+            # Séparateur visuel entre groupes (plus marqué)
             sep = QFrame()
             sep.setObjectName("group_sep")
             sep.setFrameShape(QFrame.Shape.HLine)
+            sep.setFixedHeight(2)
             layout.addWidget(sep)
 
         layout.addStretch()
@@ -122,7 +127,8 @@ class ActivityBar(QFrame):
         self.theme_btn.setObjectName("bar_btn")
         self.theme_btn.setToolTip("Changer le thème")
         self.theme_btn.setCheckable(False)
-        layout.addWidget(self.theme_btn)
+        self.theme_btn.setFixedSize(48, 48)
+        layout.addWidget(self.theme_btn, alignment=Qt.AlignmentFlag.AlignHCenter)
 
     def _activate(self, index):
         self.activated.emit(index)

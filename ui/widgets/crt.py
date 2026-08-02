@@ -245,7 +245,7 @@ class MonitorStack(QFrame):
             self.crt_screens.append(crt)
             self._grid.addWidget(crt, 0, 0)
 
-        # Micros -> barres VU
+        # Micros -> barres VU (MAX 2)
         for w in self.mic_bars:
             self.mic_row.removeWidget(w)
             w.deleteLater()
@@ -253,7 +253,8 @@ class MonitorStack(QFrame):
         self._mic_labels = []
         t = self._t
         if mics:
-            for m in range(len(mics)):
+            # Limiter à 2 micros max (les 2 premiers)
+            for m in range(min(2, len(mics))):
                 vbox = QVBoxLayout()
                 lbl = QLabel(f"MIC {m+1}")
                 lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)

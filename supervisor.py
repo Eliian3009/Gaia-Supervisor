@@ -1354,9 +1354,9 @@ def api_status():
         })
 
 
-@app.get("/api/presence")
-def api_presence():
-    """M7 : etat de presence (qui est present, dernier vu). Cote Mini-PC."""
+@app.get("/api/presence/status")
+def api_presence_status():
+    """M7 : état de présence (qui est présent, dernier vu). Côté Mini-PC (presence.py)."""
     try:
         import presence as pres_mod
         return JSONResponse(gc.ok(**pres_mod.get_status()))

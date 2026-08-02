@@ -66,6 +66,10 @@ class SidePanel(QFrame):
         self._layout.addSpacing(4)
         self._layout.addWidget(w)
 
+    def set_items(self, items, selected_index=0):
+        """Délégation à la liste interne."""
+        self.list.set_items(items, selected_index)
+
     def apply_theme(self):
         t = get_t()
         self.setStyleSheet(f"""

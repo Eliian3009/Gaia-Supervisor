@@ -3,7 +3,7 @@
 Migré depuis gaia_opal_panels.py. URLs serveur via gaia_common.cfg (pas de port en dur).
 Snapshot = frame unique récupérée depuis /video_feed (seul endpoint réel du serveur ;
 /api/snapshot n'existe pas) puis sauvegardée dans <GAIA_BASE>/snapshots/.
-"""
+La liste des caméras provient de GET /api/devices (source unique de vérité serveur)."""
 import threading
 from datetime import datetime
 from pathlib import Path
@@ -47,9 +47,7 @@ class CameraPanel(PanelBase):
         ctrl = QHBoxLayout()
         self.cam_sel = QComboBox()
         self.cam_sel.setToolTip("Source caméra")
-        self.cam_sel.addItem("Caméra 0", 0)
-        self.cam_sel.addItem("Caméra 1", 1)
-        self.cam_sel.addItem("Caméra 2", 2)
+        # Rempli via _poll_devices() au démarrage (depuis /api/devices)
         self.btn_start = QPushButton("▶ DÉMARRER")
         self.btn_start.setObjectName("primary")
         self.btn_start.setToolTip("Démarre le flux vidéo live")
@@ -100,8 +98,42 @@ class CameraPanel(PanelBase):
         self.btn_desc.clicked.connect(self.describe)
 
         self._apply_styles()
-        # Charger liste caméras
-        self.refresh_cameras()
+        # Charger liste caméras depuis le serveur (/api/devices)
+        self._poll_devices()
+
+    def _poll_devices(self):
+        """Récupère la liste RÉELLE des caméras via /api/devices (thread non-bloquant)."""
+        def _do():
+            try:
+                import requests
+                host = gc.cfg("server_host", "127.0.0.1")
+                port = gc.cfg("server_port", 8001)
+                r = requests.get(f"http://{host}:{port}/api/devices", timeout=3)
+                if r.status_code == 200:
+                    cams = r.json().get("cameras", []) or []
+                else:
+                    cams = []
+            except Exception:
+                cams = []
+            QTimer.singleShot(0, lambda: self._set_cameras(cams))
+        threading.Thread(target=_do, daemon=True).start()
+
+    def _set_cameras(self, cams):
+        """Remplit le combo avec les caméras détectées par le serveur."""
+        self.cam_sel.clear()
+        if cams:
+            for c in cams:
+                idx = c.get("index", 0)
+                name = c.get("name", f"Camera {idx}")
+                self.cam_sel.addItem(f"{name} (#{idx})", idx)
+            self.status_lbl.setText(f"{len(cams)} caméra(s) détectée(s)")
+            # Sélectionner la première caméra détectée
+            self.cam_sel.setCurrentIndex(0)
+            # Auto-démarrage de la première caméra détectée
+            QTimer.singleShot(500, self.start_camera)
+        else:
+            self.cam_sel.addItem("Aucune caméra détectée", -1)
+            self.status_lbl.setText("Aucune caméra détectée")
 
     def _apply_styles(self):
         t = get_t()
@@ -115,25 +147,11 @@ class CameraPanel(PanelBase):
     def refresh_theme(self):
         self._apply_styles()
 
-    def refresh_cameras(self):
-        try:
-            import devices
-            cams = devices.list_cameras()
-            self.cam_sel.clear()
-            for c in cams:
-                self.cam_sel.addItem(f"{c['name']} (#{c['index']})", c['index'])
-            if not cams:
-                self.cam_sel.addItem("Aucune caméra", -1)
-                self.status_lbl.setText("Aucune caméra détectée")
-        except Exception as e:
-            self.cam_sel.clear()
-            self.cam_sel.addItem(f"Erreur: {e}", -1)
-
     def start_camera(self):
         if self._running:
             return
         cam_idx = self.cam_sel.currentData()
-        if cam_idx < 0:
+        if cam_idx is None or cam_idx < 0:
             self.status_lbl.setText("Aucune caméra sélectionnée")
             return
         self._running = True
