@@ -2,6 +2,7 @@
 
 Migré depuis gaia_opal_panels.py. IPs/ports via gaia_common.cfg (norme Gaia :
 aucune IP/port en dur). Topologie RJ45 direct : PC Puissance + Mini-PC.
+Les mises à jour UI depuis les threads passent par QTimer.singleShot.
 """
 import subprocess
 import threading
@@ -36,10 +37,8 @@ class NetworkPanel(PanelBase):
         layout.setContentsMargins(8, 8, 8, 8)
         layout.setSpacing(8)
 
-        t = get_t()
-        title = QLabel("🌐  Réseau & Cluster Gaia")
-        title.setStyleSheet(f"font-size:14px; font-weight:600; color:{t['accent']};")
-        layout.addWidget(title)
+        self.title = QLabel("🌐  Réseau & Cluster Gaia")
+        layout.addWidget(self.title)
 
         # Nœuds cluster
         nodes_row = QHBoxLayout()
@@ -47,19 +46,19 @@ class NetworkPanel(PanelBase):
         for name, ip in _node_ips():
             card = QFrame()
             card.setFixedSize(180, 90)
-            card.setStyleSheet(f"QFrame {{ background:{t['panel']}; border:1px solid {t['line']}; border-radius:8px; }}")
             cl = QVBoxLayout(card)
             lbl_name = QLabel(name)
-            lbl_name.setStyleSheet(f"font-weight:600; color:{t['accent']};")
             lbl_ip = QLabel(ip)
             lbl_ip.setObjectName("dim")
             lbl_status = QLabel("●")
-            lbl_status.setStyleSheet(f"font-size:18px; color:{t['dim']};")
             cl.addWidget(lbl_name, alignment=Qt.AlignmentFlag.AlignCenter)
             cl.addWidget(lbl_ip, alignment=Qt.AlignmentFlag.AlignCenter)
             cl.addWidget(lbl_status, alignment=Qt.AlignmentFlag.AlignCenter)
             nodes_row.addWidget(card)
-            self.node_cards[name] = {"ip": ip, "status_lbl": lbl_status}
+            self.node_cards[name] = {
+                "ip": ip, "status_lbl": lbl_status, "frame": card,
+                "name_lbl": lbl_name, "ip_lbl": lbl_ip,
+            }
         nodes_row.addStretch()
         layout.addLayout(nodes_row)
 
@@ -67,8 +66,11 @@ class NetworkPanel(PanelBase):
         act_row = QHBoxLayout()
         self.btn_scan = QPushButton("🔍 SCAN LAN")
         self.btn_scan.setObjectName("primary")
+        self.btn_scan.setToolTip("Scanne le réseau local (arp -a)")
         self.btn_ping_all = QPushButton("📡 PING ALL")
+        self.btn_ping_all.setToolTip("Ping les nœuds du cluster")
         self.btn_ollama = QPushButton("🤖 TEST OLLAMA")
+        self.btn_ollama.setToolTip("Vérifie le serveur Ollama local (modèles)")
         act_row.addWidget(self.btn_scan)
         act_row.addWidget(self.btn_ping_all)
         act_row.addWidget(self.btn_ollama)
@@ -78,11 +80,6 @@ class NetworkPanel(PanelBase):
         # Résultats
         self.results = QTextEdit()
         self.results.setReadOnly(True)
-        self.results.setStyleSheet(f"""
-            QTextEdit {{ background:{t['panel2']}; color:{t['ink']};
-                border:1px solid {t['line']}; border-radius:6px; padding:8px;
-                font-family:'Consolas',monospace; font-size:11px; }}
-        """)
         layout.addWidget(QLabel("📋 Résultats :"))
         layout.addWidget(self.results, 1)
 
@@ -91,11 +88,30 @@ class NetworkPanel(PanelBase):
         self.btn_ping_all.clicked.connect(self.ping_all)
         self.btn_ollama.clicked.connect(self.test_ollama)
 
+        self._apply_styles()
+
         # Timer auto-ping
         self._timer = QTimer(self)
         self._timer.timeout.connect(self.ping_all)
         self._timer.start(30000)
         self.ping_all()
+
+    def _apply_styles(self):
+        t = get_t()
+        self.title.setStyleSheet(f"font-size:14px; font-weight:600; color:{t['accent']};")
+        for info in self.node_cards.values():
+            info["frame"].setStyleSheet(
+                f"QFrame {{ background:{t['panel']}; border:1px solid {t['line']}; "
+                f"border-radius:8px; }}")
+            info["name_lbl"].setStyleSheet(f"font-weight:600; color:{t['accent']};")
+        self.results.setStyleSheet(f"""
+            QTextEdit {{ background:{t['panel2']}; color:{t['ink']};
+                border:1px solid {t['line']}; border-radius:6px; padding:8px;
+                font-family:'Consolas',monospace; font-size:11px; }}
+        """)
+
+    def refresh_theme(self):
+        self._apply_styles()
 
     def ping_all(self):
         def _do():
@@ -121,7 +137,8 @@ class NetworkPanel(PanelBase):
         info = self.node_cards.get(name)
         if info:
             info["status_lbl"].setStyleSheet(f"font-size:18px; color:{color};")
-            info["status_lbl"].setToolTip(status)
+            info["status_lbl"].setToolTip(f"{name}: {status}")
+            info["frame"].setToolTip(f"{name} ({info['ip']}) — {status}")
 
     def scan_lan(self):
         self.results.setPlainText("Scan LAN en cours...")

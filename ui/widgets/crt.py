@@ -3,10 +3,11 @@
 Overlay permanent bas-droite.
 - HAUT : état des nœuds (PC / Mini-PC) + serveur local (poll IPs via config).
 - BAS  : caméras détectées (CRT style) + micros détectés (barres VU),
-         remplis depuis devices.list_cameras() / devices.list_microphones()
-         (fallback : 1 CRT/mic marqué [NON DÉTECTÉ] si modules absents).
+         remplis depuis /api/devices (fallback : 1 CRT/mic marqué [NON DÉTECTÉ]).
+Les caméras détectées passent en ● LIVE (signal réel, plus de demo factice).
 
-100% offline. PyQt importe lazy pour ne pas casser le bundle EXE.
+Toutes les couleurs viennent du thème (clés crt_phos / crt_plastic /
+monitor_bg / monitor_border) — aucun hex hardcodé. 100% offline.
 """
 import subprocess
 from PyQt6.QtWidgets import (
@@ -21,11 +22,6 @@ import gaia_common as gc
 
 class CRTWidget(QFrame):
     """Écran style CRT usé 70/80 (phosphore ambré, brun rouille, scanlines)."""
-    PHOSPHOR = "#8a5a28"   # ambre phosphore fané
-    PHOSPHOR_HI = "#c8762e"
-    PLASTIC = "#5a3a1e"    # brun rouille
-    OFF_BG = "#1a0f06"
-
     def __init__(self, index, parent=None):
         super().__init__(parent)
         self.index = index
@@ -35,14 +31,22 @@ class CRTWidget(QFrame):
         self._flicker = 0.80
         self._label = QLabel(f"CAM {index+1}\n[NO SIGNAL]", self)
         self._label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._label.setStyleSheet(
-            "color:#c8762e; font-family:'Consolas',monospace; font-size:10px;")
         lay = QVBoxLayout(self)
         lay.setContentsMargins(3, 3, 3, 3)
         lay.addWidget(self._label, 1)
         self._ft = QTimer(self)
         self._ft.timeout.connect(self._tick_flicker)
         self._ft.start(140)
+        self._apply_style()
+
+    def _apply_style(self):
+        t = get_t()
+        self._label.setStyleSheet(
+            f"color:{t['crt_phos_hi']}; font-family:'Consolas',monospace; font-size:10px;")
+
+    def refresh_theme(self):
+        self._apply_style()
+        self.update()
 
     def _tick_flicker(self):
         import random
@@ -56,15 +60,15 @@ class CRTWidget(QFrame):
         self._label.setText(txt)
 
     def paintEvent(self, ev):
+        t = get_t()
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         rect = self.rect()
         # fond phosphore éteint (usé)
-        p.fillRect(rect, QColor(self.OFF_BG) if not self._signal else QColor("#2a1606"))
-        from PyQt6.QtGui import QRadialGradient
+        p.fillRect(rect, QColor(t['crt_off']) if not self._signal else QColor(t['crt_on']))
         # signature (cx, cy, radius) : pas de QPointF (indisponible dans l'EXE bundle)
         grad = QRadialGradient(rect.center().x(), rect.center().y(), rect.width() * 0.75)
-        c = QColor(self.PHOSPHOR_HI) if self._signal else QColor("#3a2410")
+        c = QColor(t['crt_phos_hi']) if self._signal else QColor(t['crt_phos'])
         grad.setColorAt(0, c)
         grad.setColorAt(1, QColor("transparent"))
         p.setBrush(QBrush(grad))
@@ -73,17 +77,17 @@ class CRTWidget(QFrame):
         p.drawRect(rect)
         p.setOpacity(1.0)
         # scanlines marquées (usé)
-        p.setPen(QPen(QColor(0, 0, 0, 95), 1))
+        p.setPen(QPen(QColor(t['crt_scan']), 1))
         y = 0
         while y < rect.height():
             p.drawLine(0, y, rect.width(), y)
             y += 3
         # tache de brûlure (coin bas-droite, style CRT vieux)
         p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor(0, 0, 0, 40))
+        p.setBrush(QColor(t['crt_burn']))
         p.drawEllipse(rect.width() - 22, rect.height() - 18, 20, 16)
         # bordure plastique jauni
-        p.setPen(QPen(QColor(self.PLASTIC), 2))
+        p.setPen(QPen(QColor(t['crt_plastic']), 2))
         p.drawRect(rect.adjusted(1, 1, -1, -1))
         p.end()
         super().paintEvent(ev)
@@ -121,27 +125,18 @@ class _NodeDot(QWidget):
 class MonitorStack(QFrame):
     """Overlay permanent bas-droite : ÉTAT (haut) + CAMÉRAS/MICROS (bas)."""
 
-    PHOS = "#c8762e"  # ambre phosphore fane
-    PLAS = "#5a3a1e"  # brun rouille
-
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("monitorstack")
-        self.setStyleSheet("QFrame#monitorstack { background:rgba(26,15,6,0.92); "
-                           "border:2px inset #4a2e16; border-radius:6px; }")
         t = get_t()
         self._t = t
-        PHOS = self.PHOS
-        PLAS = self.PLAS
         layout = QVBoxLayout(self)
         layout.setSpacing(6)
         layout.setContentsMargins(8, 8, 8, 8)
 
         # ===== HAUT : ÉTAT =====
-        state_title = QLabel("ÉTAT")
-        state_title.setStyleSheet(f"color:{PHOS}; font-family:'Consolas',monospace; "
-                                  f"font-size:9px; font-weight:bold; letter-spacing:1px;")
-        layout.addWidget(state_title)
+        self.state_title = QLabel("ÉTAT")
+        layout.addWidget(self.state_title)
 
         # Nœuds (PC / Mini-PC) + Serveur local
         self._nodes = {
@@ -161,15 +156,11 @@ class MonitorStack(QFrame):
 
         # Texte statut serveur
         self._state_lbl = QLabel("Serveur: ...")
-        self._state_lbl.setStyleSheet(f"color:{self._t['muted']}; font-size:8px; "
-                                      f"font-family:'Consolas',monospace;")
         layout.addWidget(self._state_lbl)
 
         # ===== BAS : CAMÉRAS + MICROS =====
-        peri_title = QLabel("PÉRIPHÉRIQUES")
-        peri_title.setStyleSheet(f"color:{PHOS}; font-family:'Consolas',monospace; "
-                                 f"font-size:9px; font-weight:bold; letter-spacing:1px;")
-        layout.addWidget(peri_title)
+        self.peri_title = QLabel("PÉRIPHÉRIQUES")
+        layout.addWidget(self.peri_title)
 
         self._grid = QGridLayout()
         self._grid.setSpacing(4)
@@ -183,12 +174,42 @@ class MonitorStack(QFrame):
         self.crt_screens = []
         self.mic_bars = []
 
+        self._apply_styles()
+
         # Timer : poll état nœuds + détection périphériques
         self._det_timer = QTimer(self)
         self._det_timer.timeout.connect(self._poll_nodes)
         self._det_timer.start(6000)
         self._poll_nodes()
         self._detect_devices()
+
+    def _apply_styles(self):
+        """Styles depuis le thème courant (rejoué par refresh_theme)."""
+        t = get_t()
+        self.setStyleSheet(
+            f"QFrame#monitorstack {{ background:{t['monitor_bg']}; "
+            f"border:2px inset {t['monitor_border']}; border-radius:6px; }}")
+        phos = t['crt_phos_hi']
+        for lbl in (self.state_title, self.peri_title):
+            lbl.setStyleSheet(
+                f"color:{phos}; font-family:'Consolas',monospace; "
+                f"font-size:9px; font-weight:bold; letter-spacing:1px;")
+        self._state_lbl.setStyleSheet(
+            f"color:{t['muted']}; font-size:9px; font-family:'Consolas',monospace;")
+        for bar, lbl in getattr(self, "_mic_labels", []):
+            lbl.setStyleSheet(
+                f"color:{phos}; font-family:'Consolas',monospace; font-size:9px;")
+            bar.setStyleSheet(f"""
+                QProgressBar {{ border:2px inset {t['crt_plastic']}; border-radius:2px;
+                                background:{t['crt_off']}; }}
+                QProgressBar::chunk {{ background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+                    stop:0 {phos}, stop:1 {t['accent']}); border-radius:1px; }}
+            """)
+        for crt in self.crt_screens:
+            crt.refresh_theme()
+
+    def refresh_theme(self):
+        self._apply_styles()
 
     # ---- détection périphériques réels (via serveur /api/devices) ----
     def _detect_devices(self):
@@ -206,7 +227,7 @@ class MonitorStack(QFrame):
         except Exception:
             cams, mics = [], []
 
-        # Caméras -> CRT
+        # Caméras -> CRT (signal LIVE si détectée)
         for w in self.crt_screens:
             self._grid.removeWidget(w)
             w.deleteLater()
@@ -214,6 +235,7 @@ class MonitorStack(QFrame):
         if cams:
             for i, c in enumerate(cams):
                 crt = CRTWidget(index=i)
+                crt.set_signal(True, name=c.get("name", f"#{c.get('index', i)}"))
                 self.crt_screens.append(crt)
                 r, col = divmod(i, 2)
                 self._grid.addWidget(crt, r, col)
@@ -228,38 +250,35 @@ class MonitorStack(QFrame):
             self.mic_row.removeWidget(w)
             w.deleteLater()
         self.mic_bars = []
+        self._mic_labels = []
         t = self._t
         if mics:
             for m in range(len(mics)):
                 vbox = QVBoxLayout()
                 lbl = QLabel(f"MIC {m+1}")
-                lbl.setStyleSheet(f"color:{self.PHOS}; font-family:'Consolas',monospace; font-size:9px;")
                 lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
                 vbox.addWidget(lbl)
                 bar = QProgressBar()
                 bar.setRange(0, 100); bar.setValue(0); bar.setTextVisible(False)
                 bar.setFixedHeight(50); bar.setOrientation(Qt.Orientation.Vertical)
-                bar.setStyleSheet(f"""
-                    QProgressBar {{ border:2px inset {self.PLAS}; border-radius:2px; background:#0d0f08; }}
-                    QProgressBar::chunk {{ background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
-                        stop:0 {self.PHOS}, stop:1 {t['accent']}); border-radius:1px; }}
-                """)
+                bar.setToolTip(f"Micro détecté : {mics[m].get('name', '')}")
                 self.mic_bars.append(bar)
+                self._mic_labels.append((bar, lbl))
                 vbox.addWidget(bar, 1, alignment=Qt.AlignmentFlag.AlignCenter)
                 self.mic_row.addLayout(vbox)
         else:
             vbox = QVBoxLayout()
             lbl = QLabel("MIC\n[NON]")
-            lbl.setStyleSheet(f"color:{self._t['dim']}; font-family:'Consolas',monospace; font-size:9px;")
             lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
             vbox.addWidget(lbl)
             bar = QProgressBar()
             bar.setRange(0, 100); bar.setValue(0); bar.setTextVisible(False)
             bar.setFixedHeight(50); bar.setOrientation(Qt.Orientation.Vertical)
-            bar.setStyleSheet(f"border:2px inset {self.PLAS}; border-radius:2px; background:#0d0f08;")
             self.mic_bars.append(bar)
+            self._mic_labels.append((bar, lbl))
             vbox.addWidget(bar, 1, alignment=Qt.AlignmentFlag.AlignCenter)
             self.mic_row.addLayout(vbox)
+        self._apply_styles()
 
     # ---- poll état nœuds ----
     def _poll_nodes(self):
@@ -283,10 +302,11 @@ class MonitorStack(QFrame):
         except Exception:
             pass
         s.close()
+        t = get_t()
         self._state_lbl.setText(f"Serveur {host}:{port} : {'● UP' if up else '○ DOWN'}")
         self._state_lbl.setStyleSheet(
-            f"color:{(self._t['green'] if up else self._t['red'])}; "
-            f"font-size:8px; font-family:'Consolas',monospace;")
+            f"color:{(t['green'] if up else t['red'])}; "
+            f"font-size:9px; font-family:'Consolas',monospace;")
 
     # ---- API publique (compat main_window) ----
     def set_signals(self, states):
@@ -298,7 +318,7 @@ class MonitorStack(QFrame):
             bar.setValue(int(lvl))
 
     def set_res_levels(self, levels):
-        # conservé pour compat ; non affiché par défaut (état prend la place)
+        # conservé pour compat ; non affiché (état + périphériques prennent la place)
         pass
 
     def refresh_devices(self):

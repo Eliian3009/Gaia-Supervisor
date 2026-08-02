@@ -1,6 +1,7 @@
 """ui/panels/terminal.py — TerminalPanel : shell intégré (PowerShell / bash / cmd).
 
 Migré depuis gaia_opal_panels.py. Hérite PanelBase (norme ui/).
+La sortie utilise l'objectName `term_out` stylé dans ui/themes.py (aucun hex ici).
 """
 import subprocess
 import threading
@@ -19,43 +20,52 @@ class TerminalPanel(PanelBase):
         super().__init__(parent)
         self.setObjectName("terminal")
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(4, 4, 4, 4)
-        layout.setSpacing(4)
+        layout.setContentsMargins(6, 6, 6, 6)
+        layout.setSpacing(6)
 
-        t = get_t()
         # Toolbar
         bar = QHBoxLayout()
         self.shell_sel = QComboBox()
+        self.shell_sel.setToolTip("Choisir le shell à exécuter")
         self.shell_sel.addItems(["PowerShell 5.1", "bash (Git)", "cmd.exe"])
         self.btn_clear = QPushButton("🗑 CLEAR")
+        self.btn_clear.setToolTip("Efface la sortie")
         self.btn_send = QPushButton("▶ ENVOYER")
         self.btn_send.setObjectName("primary")
+        self.btn_send.setToolTip("Exécute la commande (Entrée = raccourci)")
         self.input = QLineEdit()
         self.input.setPlaceholderText("Commande... (Entrée pour exécuter)")
-        bar.addWidget(QLabel("Shell:"))
+        bar.addWidget(QLabel("Shell :"))
         bar.addWidget(self.shell_sel)
         bar.addWidget(self.input, 1)
         bar.addWidget(self.btn_send)
         bar.addWidget(self.btn_clear)
         layout.addLayout(bar)
 
-        # Output
+        # Output (objectName term_out -> style global thème)
         self.output = QTextEdit()
+        self.output.setObjectName("term_out")
         self.output.setReadOnly(True)
-        self.output.setStyleSheet(f"""
-            QTextEdit {{ background:#050505; color:#5fd38a;
-                border:1px solid {t['line']}; border-radius:6px; padding:8px;
-                font-family:'Consolas','Courier New',monospace; font-size:12px; }}
-        """)
         layout.addWidget(self.output, 1)
 
+        self.status_lbl = QLabel()
+        self.status_lbl.setObjectName("muted")
+        layout.addWidget(self.status_lbl)
+
         self.proc = None
+        self._apply_styles()
         self._start_shell()
 
         self.btn_send.clicked.connect(self.send_cmd)
         self.btn_clear.clicked.connect(lambda: self.output.clear())
         self.input.returnPressed.connect(self.send_cmd)
         self.shell_sel.currentIndexChanged.connect(self._start_shell)
+
+    def _apply_styles(self):
+        pass  # la sortie est stylée globalement (QTextEdit#term_out)
+
+    def refresh_theme(self):
+        pass
 
     def _start_shell(self):
         if self.proc:
@@ -64,19 +74,26 @@ class TerminalPanel(PanelBase):
             except Exception:
                 pass
         shell = self.shell_sel.currentText()
-        if "PowerShell" in shell:
-            self.proc = subprocess.Popen(["powershell.exe", "-NoLogo", "-NoExit", "-Command", "-"],
-                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                         stderr=subprocess.STDOUT)
-        elif "bash" in shell:
-            self.proc = subprocess.Popen(["bash.exe", "-i"],
-                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                         stderr=subprocess.STDOUT)
-        else:
-            self.proc = subprocess.Popen(["cmd.exe"],
-                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                         stderr=subprocess.STDOUT)
-        self._read_loop()
+        try:
+            if "PowerShell" in shell:
+                self.proc = subprocess.Popen(["powershell.exe", "-NoLogo", "-NoExit", "-Command", "-"],
+                                             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                             stderr=subprocess.STDOUT)
+            elif "bash" in shell:
+                self.proc = subprocess.Popen(["bash.exe", "-i"],
+                                             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                             stderr=subprocess.STDOUT)
+            else:
+                self.proc = subprocess.Popen(["cmd.exe"],
+                                             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                             stderr=subprocess.STDOUT)
+            self.status_lbl.setText(f"⚙ Shell actif : {shell}")
+            self.btn_send.setEnabled(True)
+            self._read_loop()
+        except Exception as e:
+            self.proc = None
+            self.status_lbl.setText(f"❌ Shell indisponible : {e}")
+            self.btn_send.setEnabled(False)
 
     def _read_loop(self):
         def _do():
@@ -92,10 +109,15 @@ class TerminalPanel(PanelBase):
     def send_cmd(self):
         cmd = self.input.text().strip()
         if cmd and self.proc:
-            self.proc.stdin.write(cmd + "\n")
-            self.proc.stdin.flush()
-            self.output.append(f"> {cmd}")
-            self.input.clear()
+            try:
+                self.proc.stdin.write(cmd + "\n")
+                self.proc.stdin.flush()
+                self.output.append(f"> {cmd}")
+                self.input.clear()
+            except Exception as e:
+                self.status_lbl.setText(f"❌ Envoi impossible : {e}")
+        elif not self.proc:
+            self.status_lbl.setText("Aucun shell actif")
 
     def closeEvent(self, ev):
         if self.proc:

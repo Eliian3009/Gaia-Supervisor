@@ -1,90 +1,178 @@
 """ui/themes.py — Source UNIQUE des thèmes Gaia-Opal.
 
-3 thèmes commutable à chaud : Claude Sepia, Gaia Crystal, Ga-ia Violet.
+5 thèmes commutable à chaud : Claude Sepia, Gaia Crystal, Ga-ia Violet,
+Gaia Retro 70 (défaut) et Gaia Friendly (clair, contraste élevé).
 Norme : aucun autre fichier ne redéfinit THEMES ; tout importe depuis ici.
+Norme couleur : TOUTE couleur de l'UI vit dans ce fichier (les panels ne
+hardcodent jamais de hex — ils passent par get_t() ou par objectName + QSS).
+
+Chaque thème expose aussi :
+  on_accent       -> texte sur bouton primary (contraste WCAG)
+  crt_phos/hi/plastic/off/on -> couleurs écrans CRT (widgets/crt.py)
+  monitor_bg/border          -> fond/bordure overlay MonitorStack
+  cat (travail/perso/urgent) -> couleurs catégories Agenda
 """
-from PyQt6.QtWidgets import QApplication, QStyle
+from PyQt6.QtWidgets import QApplication
 from PyQt6.QtGui import QPalette, QColor
 
 
 THEMES = {
     "Claude Sepia": {
         "name": "Claude Sepia",
-        "desc": "Brun chaud, bleu doux",
-        "bg":       "#1c1917",
+        "desc": "Brun chaud, bleu doux — contrastes renforcés",
+        "bg":       "#1e1b18",
         "panel":    "#171412",
-        "panel2":   "#221c18",
-        "line":     "#292524",
-        "accent":   "#3b82f6",
-        "accent2":  "#60a5fa",
-        "ink":      "#e7e5e4",
-        "muted":    "#a8a29e",
-        "dim":      "#78716c",
-        "sel":      "#44403c",
-        "green":    "#5fd38a",
-        "red":      "#cf6b5a",
-        "gold":     "#d4a853",
-        "purple":   "#9b6bff",
-        "bar":      "#120e0c",
+        "panel2":   "#262019",
+        "line":     "#38322b",
+        "accent":   "#5b9bff",
+        "accent2":  "#7fb2ff",
+        "ink":      "#f5f2ec",
+        "muted":    "#b8b2a8",
+        "dim":      "#948d82",
+        "sel":      "#2e2821",
+        "green":    "#6ee7a0",
+        "red":      "#f07a63",
+        "gold":     "#e5b95c",
+        "purple":   "#b48cff",
+        "bar":      "#12100d",
+        "on_accent": "#0d1420",
+        "crt_phos":    "#8a5a28",
+        "crt_phos_hi": "#e8a04a",
+        "crt_plastic": "#5a3a1e",
+        "crt_off":     "#1a0f06",
+        "crt_on":      "#2a1606",
+        "crt_scan":    "#5F000000",
+        "crt_burn":    "#28000000",
+        "vignette":    "#78000000",
+        "monitor_bg":    "rgba(23,20,18,0.92)",
+        "monitor_border": "#38322b",
+        "cat": {"travail": "#5b9bff", "perso": "#6ee7a0", "urgent": "#f07a63"},
     },
     "Gaia Crystal": {
         "name": "Gaia Crystal",
-        "desc": "Bleu profond, vert crystalin",
-        "bg":       "#0a0e12",
-        "panel":    "#141a20",
-        "panel2":   "#1c2430",
-        "line":     "#2a3548",
-        "accent":   "#a8ffd0",
-        "accent2":  "#6eaa8a",
-        "ink":      "#e0e4e8",
-        "muted":    "#8896a8",
-        "dim":      "#5a6a7e",
-        "sel":      "#1e2a3a",
-        "green":    "#5fd38a",
-        "red":      "#cf6b5a",
-        "gold":     "#d4a853",
-        "purple":   "#9b6bff",
-        "bar":      "#06080c",
+        "desc": "Bleu profond, vert crystalin — contrastes renforcés",
+        "bg":       "#0b1016",
+        "panel":    "#111a22",
+        "panel2":   "#1a2634",
+        "line":     "#2c3a4d",
+        "accent":   "#7dffc9",
+        "accent2":  "#58c08d",
+        "ink":      "#e8eef5",
+        "muted":    "#9fb0c2",
+        "dim":      "#7c8fa5",
+        "sel":      "#1d2c3d",
+        "green":    "#6ee7a0",
+        "red":      "#f07a63",
+        "gold":     "#e5b95c",
+        "purple":   "#b48cff",
+        "bar":      "#070b10",
+        "on_accent": "#052018",
+        "crt_phos":    "#2f7d5c",
+        "crt_phos_hi": "#7dffc9",
+        "crt_plastic": "#1f3d33",
+        "crt_off":     "#081210",
+        "crt_on":      "#0d2219",
+        "crt_scan":    "#5F000000",
+        "crt_burn":    "#28000000",
+        "vignette":    "#78000000",
+        "monitor_bg":    "rgba(11,16,22,0.92)",
+        "monitor_border": "#2c3a4d",
+        "cat": {"travail": "#7dffc9", "perso": "#6ee7a0", "urgent": "#f07a63"},
     },
     "Ga-ia Violet": {
         "name": "Ga-ia Violet",
-        "desc": "Violet profond, mauve",
-        "bg":       "#120c1a",
-        "panel":    "#1a1225",
-        "panel2":   "#261a36",
-        "line":     "#332547",
-        "accent":   "#c084fc",
-        "accent2":  "#a855f7",
-        "ink":      "#ece3f5",
-        "muted":    "#a392b8",
-        "dim":      "#7a6a92",
-        "sel":      "#2e1f42",
-        "green":    "#5fd38a",
-        "red":      "#cf6b5a",
+        "desc": "Violet profond, mauve — contrastes renforcés",
+        "bg":       "#150e20",
+        "panel":    "#1d1330",
+        "panel2":   "#2a1c42",
+        "line":     "#3a2a58",
+        "accent":   "#d8a9ff",
+        "accent2":  "#c084fc",
+        "ink":      "#f2e9fb",
+        "muted":    "#b9a8d0",
+        "dim":      "#9683b0",
+        "sel":      "#332250",
+        "green":    "#6ee7a0",
+        "red":      "#f07a63",
         "gold":     "#fbbf24",
-        "purple":   "#c084fc",
-        "bar":      "#0a0610",
+        "purple":   "#d8a9ff",
+        "bar":      "#0e0818",
+        "on_accent": "#1c0f2e",
+        "crt_phos":    "#6b3fa0",
+        "crt_phos_hi": "#d8a9ff",
+        "crt_plastic": "#3a2560",
+        "crt_off":     "#150d20",
+        "crt_on":      "#241436",
+        "crt_scan":    "#5F000000",
+        "crt_burn":    "#28000000",
+        "vignette":    "#78000000",
+        "monitor_bg":    "rgba(21,14,32,0.92)",
+        "monitor_border": "#3a2a58",
+        "cat": {"travail": "#d8a9ff", "perso": "#6ee7a0", "urgent": "#f07a63"},
     },
     "Gaia Retro 70": {
         "name": "Gaia Retro 70",
         "desc": "Orange fané, brun rouille, phosphore ambré 70/80",
-        "bg":       "#1f140c",
-        "panel":    "#2a1a10",
-        "panel2":   "#36220f",
-        "line":     "#4a2e16",
-        "accent":   "#e8893a",
-        "accent2":  "#f4a85c",
-        "ink":      "#e8d4b8",
-        "muted":    "#b8916a",
-        "dim":      "#8a6646",
-        "sel":      "#3d2614",
-        "green":    "#9a7b3a",
-        "red":      "#c85a32",
-        "gold":     "#d99a4e",
-        "purple":   "#a87a5a",
-        "bar":      "#140c06",
+        "bg":       "#20150c",
+        "panel":    "#2b1a10",
+        "panel2":   "#3a2414",
+        "line":     "#53331a",
+        "accent":   "#ff9d45",
+        "accent2":  "#ffb36b",
+        "ink":      "#f0ddc0",
+        "muted":    "#c4a380",
+        "dim":      "#a3825f",
+        "sel":      "#462a15",
+        "green":    "#c9b458",
+        "red":      "#ef6a3f",
+        "gold":     "#f0a94f",
+        "purple":   "#c8967a",
+        "bar":      "#160d06",
+        "on_accent": "#241203",
+        "crt_phos":    "#8a5a28",
+        "crt_phos_hi": "#e8893a",
+        "crt_plastic": "#5a3a1e",
+        "crt_off":     "#1a0f06",
+        "crt_on":      "#2a1606",
+        "crt_scan":    "#5F000000",
+        "crt_burn":    "#28000000",
+        "vignette":    "#78000000",
+        "monitor_bg":    "rgba(26,15,6,0.92)",
+        "monitor_border": "#4a2e16",
+        "cat": {"travail": "#e8b45a", "perso": "#c9b458", "urgent": "#ef6a3f"},
         "mono":     True,
         "leather":  True,
+    },
+    "Gaia Friendly": {
+        "name": "Gaia Friendly",
+        "desc": "Clair, contraste élevé (WCAG AA) — confort maximal",
+        "bg":       "#f5f2ea",
+        "panel":    "#ffffff",
+        "panel2":   "#ece7db",
+        "line":     "#c9c2b4",
+        "accent":   "#1f6feb",
+        "accent2":  "#3b82f6",
+        "ink":      "#1f2933",
+        "muted":    "#4b5563",
+        "dim":      "#6b7280",
+        "sel":      "#dbe7ff",
+        "green":    "#15803d",
+        "red":      "#b91c1c",
+        "gold":     "#a16207",
+        "purple":   "#6d28d9",
+        "bar":      "#e9e4d8",
+        "on_accent": "#ffffff",
+        "crt_phos":    "#8a6d3b",
+        "crt_phos_hi": "#b45309",
+        "crt_plastic": "#8a6d3b",
+        "crt_off":     "#efe9dd",
+        "crt_on":      "#fdf6e3",
+        "crt_scan":    "#28000000",
+        "crt_burn": "#3C786446",
+        "vignette": "#5A3C3228",
+        "monitor_bg":    "rgba(255,255,255,0.94)",
+        "monitor_border": "#c9c2b4",
+        "cat": {"travail": "#1f6feb", "perso": "#15803d", "urgent": "#b91c1c"},
     },
 }
 
@@ -118,7 +206,14 @@ def apply_theme_opal(app_or_widget, theme_name=None):
 
     mono = t.get("mono", False)
     font_fam = "'Consolas','Courier New',monospace" if mono else "'Segoe UI',sans-serif"
-    border_style = "border:2px inset #1a1c14; border-radius:2px;" if mono else "border:1px solid {line}; border-radius:6px;"
+    if mono:
+        border_style = "border:2px inset {line}; border-radius:2px;"
+        soft_border = "border:2px inset {line}; border-radius:2px;"
+    else:
+        border_style = "border:1px solid {line}; border-radius:6px;"
+        soft_border = "border:1px solid {line}; border-radius:6px;"
+    bs = border_style.format(line=t['line'])
+    sb = soft_border.format(line=t['line'])
 
     # Texture vieux cuir (option thème)
     leather_bg = ""
@@ -133,45 +228,138 @@ def apply_theme_opal(app_or_widget, theme_name=None):
 
     qss = f"""
     QMainWindow {{ background:{t['bg']}; {leather_bg} }}
-    QWidget {{ background:{t['bg']}; color:{t['ink']}; font-family:{font_fam}; }}
+    QDialog, QMessageBox {{ background:{t['bg']}; }}
+    QWidget {{ background:{t['bg']}; color:{t['ink']}; font-family:{font_fam}; font-size:12px; }}
     QFrame, QSplitter::handle {{ background:transparent; }}
     QFrame#sidepane {{ background:{t['panel']}; {leather_bg} border-right:2px inset {t['line']}; }}
     QFrame#activitybar {{ background:{t['bar']}; border-right:1px solid {t['line']}; }}
     QFrame#preview {{ background:{t['panel']}; border-left:2px inset {t['line']}; }}
+    QFrame#monitorstack {{ background:{t['monitor_bg']}; border:2px inset {t['monitor_border']}; border-radius:6px; }}
     QLabel {{ color:{t['ink']}; background:transparent; }}
     QLabel#title {{ font-size:15px; font-weight:600; color:{t['ink']}; }}
-    QLabel#muted {{ color:{t['muted']}; font-size:11px; }}
-    QLabel#dim {{ color:{t['dim']}; font-size:10px; }}
-    QPushButton {{ background:{t['panel2']}; color:{t['ink']}; {border_style}
-                  padding:6px 10px; font-size:12px; text-align:left; }}
+    QLabel#muted {{ color:{t['muted']}; font-size:12px; }}
+    QLabel#dim {{ color:{t['dim']}; font-size:11px; }}
+    QLabel#group_label {{ color:{t['muted']}; font-size:9px; font-weight:600; letter-spacing:1px; padding:2px 0; }}
+    QLabel#video_label {{ background:{t['bg']}; {sb} color:{t['muted']};
+                         font-family:'Consolas','Courier New',monospace; font-size:13px; }}
+    QLabel#live_ok {{ color:{t['green']}; font-weight:600; }}
+    QFrame#group_sep {{ color:{t['line']}; max-height:2px; }}
+    QPushButton {{ background:{t['panel2']}; color:{t['ink']}; {bs}
+                  padding:6px 12px; font-size:12px; text-align:left; }}
     QPushButton:hover {{ background:{t['sel']}; border-color:{t['accent']}; }}
+    QPushButton:pressed {{ background:{t['sel']}; }}
     QPushButton:checked {{ background:{t['sel']}; color:{t['accent']}; }}
-    QPushButton#bar_btn {{ background:transparent; {border_style}
-                           padding:8px; font-size:18px; min-width:36px; min-height:36px; }}
+    QPushButton:disabled {{ color:{t['dim']}; background:{t['panel']}; border-color:{t['line']}; }}
+    QPushButton#bar_btn {{ background:transparent; {bs}
+                          padding:8px; font-size:16px; min-width:38px; min-height:38px; }}
     QPushButton#bar_btn:hover {{ background:{t['sel']}; }}
     QPushButton#bar_btn:checked {{ background:{t['sel']}; color:{t['accent']}; }}
-    QPushButton#primary {{ background:{t['accent']}; color:{t['bg']}; font-weight:600; border:none; }}
+    QPushButton#primary {{ background:{t['accent']}; color:{t['on_accent']}; font-weight:600; border:none; }}
     QPushButton#primary:hover {{ background:{t['accent2']}; }}
-    QListWidget {{ background:{t['panel2']}; {border_style}
+    QPushButton#primary:disabled {{ background:{t['panel2']}; color:{t['dim']}; border:none; }}
+    QComboBox {{ background:{t['panel2']}; color:{t['ink']}; {bs} padding:5px 8px; font-size:12px; }}
+    QComboBox::drop-down {{ border:none; width:24px; }}
+    QComboBox QAbstractItemView {{ background:{t['panel2']}; color:{t['ink']};
+        {sb} selection-background-color:{t['sel']}; selection-color:{t['accent']}; }}
+    QCheckBox {{ color:{t['ink']}; spacing:6px; font-size:12px; background:transparent; }}
+    QCheckBox::indicator {{ width:16px; height:16px; {sb} background:{t['panel2']}; }}
+    QCheckBox::indicator:checked {{ background:{t['accent']}; border-color:{t['accent']}; }}
+    QListWidget {{ background:{t['panel2']}; {bs}
                   outline:none; font-family:'Consolas','Courier New',monospace; font-size:12px; }}
     QListWidget::item {{ background:transparent; color:{t['muted']}; padding:4px 8px; }}
     QListWidget::item:hover {{ background:{t['sel']}; color:{t['ink']}; }}
     QListWidget::item:selected {{ background:{t['sel']}; color:{t['accent']}; }}
-    QLineEdit {{ background:{t['panel2']}; color:{t['ink']}; {border_style}
+    QLineEdit {{ background:{t['panel2']}; color:{t['ink']}; {bs}
                 padding:6px 10px; font-size:12px; font-family:{font_fam}; }}
-    QTextEdit {{ background:{t['panel2']}; color:{t['ink']}; {border_style} padding:6px;
+    QTextEdit {{ background:{t['panel2']}; color:{t['ink']}; {bs} padding:6px;
                 font-family:'Consolas','Courier New',monospace; }}
+    QTextEdit#term_out {{ background:{t['bg']}; color:{t['green']}; {sb} padding:8px;
+                         font-family:'Consolas','Courier New',monospace; font-size:12px; }}
+    QProgressBar {{ border:1px solid {t['line']}; border-radius:6px;
+                    background:{t['panel2']}; color:{t['ink']}; font-size:10px; }}
+    QProgressBar::chunk {{ background:{t['accent']}; border-radius:5px; }}
     QScrollArea {{ border:none; background:transparent; }}
-    QScrollBar:vertical {{ width:8px; background:{t['bar']}; }}
-    QScrollBar::handle:vertical {{ background:{t['line']}; border-radius:2px; min-height:20px; }}
-    QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height:0; }}
-    QStatusBar {{ background:{t['panel']}; color:{t['dim']}; font-size:10px;
-                 border-top:2px inset {t['line']}; font-family:'Consolas',monospace; }}
-    QToolTip {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['line']}; }}
+    QScrollBar:vertical {{ width:10px; background:{t['bar']}; }}
+    QScrollBar::handle:vertical {{ background:{t['line']}; border-radius:5px; min-height:24px; }}
+    QScrollBar:horizontal {{ height:10px; background:{t['bar']}; }}
+    QScrollBar::handle:horizontal {{ background:{t['line']}; border-radius:5px; min-width:24px; }}
+    QScrollBar::add-line, QScrollBar::sub-line {{ height:0; width:0; }}
+    QScrollBar::add-page, QScrollBar::sub-page {{ background:none; }}
+    QStatusBar {{ background:{t['panel']}; color:{t['dim']}; font-size:11px;
+                 border-top:2px inset {t['line']}; font-family:'Consolas',
+    "Opal Pro": {
+        "name": "Opal Pro",
+        "desc": "Graphite moderne, accent teal",
+        "bg":       "#0f1115",
+        "panel":    "#171a20",
+        "panel2":   "#20242c",
+        "line":     "#2e333d",
+        "accent":   "#4fd1c5",
+        "accent2":  "#7de3da",
+        "ink":      "#e8ecf1",
+        "muted":    "#9aa4b2",
+        "dim":      "#6b7686",
+        "sel":      "#262b34",
+        "bar":      "#0a0c0f",
+        "danger":   "#d94f4f",
+        "green":    "#5fd38a",
+        "red":      "#e06c6c",
+        "gold":     "#e5c07b",
+        "purple":   "#b48ead",
+        "cat_work":    "#61a5e8",
+        "cat_perso":   "#5fd38a",
+        "cat_urgent":  "#e06c6c",
+        "crt_phos":    "#3fbfb4",
+        "crt_phos_hi": "#7de3da",
+        "crt_plastic": "#12302d",
+        "crt_off":     "#060d0c",
+        "term_bg":  "#0b0d10",
+        "term_ink": "#7de3da",
+        "video_bg": "#0a0c10",
+        "mono":     False,
+        "leather":  False,
+    },
+    "Opal Light": {
+        "name": "Opal Light",
+        "desc": "Clair pro, teal profond",
+        "bg":       "#f2f4f7",
+        "panel":    "#ffffff",
+        "panel2":   "#e9edf2",
+        "line":     "#cfd6de",
+        "accent":   "#0f766e",
+        "accent2":  "#0d9488",
+        "ink":      "#1c2129",
+        "muted":    "#5a6472",
+        "dim":      "#78828f",
+        "sel":      "#dde5ec",
+        "bar":      "#e4e8ee",
+        "danger":   "#b91c1c",
+        "green":    "#15803d",
+        "red":      "#c2392f",
+        "gold":     "#a16207",
+        "purple":   "#6d28d9",
+        "cat_work":    "#1d4ed8",
+        "cat_perso":   "#15803d",
+        "cat_urgent":  "#c2392f",
+        "crt_phos":    "#0f766e",
+        "crt_phos_hi": "#0d9488",
+        "crt_plastic": "#94a3b8",
+        "crt_off":     "#e2e8f0",
+        "term_bg":  "#0f172a",
+        "term_ink": "#4ade80",
+        "video_bg": "#e2e8f0",
+        "mono":     False,
+        "leather":  False,
+    },monospace; }}
+    QToolTip {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['accent']};
+               padding:4px 6px; font-size:11px; }}
+    QMenu {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['line']}; }}
+    QMenu::item:selected {{ background:{t['sel']}; color:{t['accent']}; }}
+    QSplitter::handle:horizontal {{ background:{t['line']}; width:2px; }}
     """
 
     if isinstance(app_or_widget, QApplication):
-        app_or_widget.setStyle(QStyle.StyleHint(0) if False else "Fusion")
+        app_or_widget.setStyle("Fusion")
         p = QPalette()
         p.setColor(QPalette.ColorRole.Window, QColor(t['bg']))
         p.setColor(QPalette.ColorRole.WindowText, QColor(t['ink']))
@@ -181,11 +369,10 @@ def apply_theme_opal(app_or_widget, theme_name=None):
         p.setColor(QPalette.ColorRole.Button, QColor(t['panel2']))
         p.setColor(QPalette.ColorRole.ButtonText, QColor(t['ink']))
         p.setColor(QPalette.ColorRole.Highlight, QColor(t['accent']))
-        p.setColor(QPalette.ColorRole.HighlightedText, QColor(t['bg']))
+        p.setColor(QPalette.ColorRole.HighlightedText, QColor(t['on_accent']))
         p.setColor(QPalette.ColorRole.Link, QColor(t['accent']))
         p.setColor(QPalette.ColorRole.ToolTipBase, QColor(t['panel2']))
         p.setColor(QPalette.ColorRole.ToolTipText, QColor(t['ink']))
-        p.setColor(QPalette.ColorRole.Window, QColor(t['bar']))
         app_or_widget.setPalette(p)
     app_or_widget.setStyleSheet(qss)
     return t

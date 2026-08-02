@@ -2,14 +2,15 @@
 
 Prompt texte -> Gaia génère un STL (LLM -> JSON -> CadQuery daemon -> STL).
 Visualisation en direct (STLViewer) + texture vieux cuir (thème).
-Style usé 70/80 (orange/brun rouille). 100% offline.
+100% offline. Toutes les mises à jour UI passent par QTimer.singleShot
+(le générateur tourne dans un thread worker — jamais de touches UI directes).
 """
 import threading
 from pathlib import Path
 
 from PyQt6.QtWidgets import (
     QFrame, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTextEdit,
-    QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QSplitter
+    QLineEdit, QListWidget, QListWidgetItem, QMessageBox
 )
 from PyQt6.QtCore import Qt, QTimer
 
@@ -25,7 +26,6 @@ class Creator3DPanel(PanelBase):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("creator3d")
-        t = get_t()
         main = QHBoxLayout(self)
         main.setContentsMargins(10, 10, 10, 10)
         main.setSpacing(10)
@@ -33,20 +33,14 @@ class Creator3DPanel(PanelBase):
         # ===== Colonne gauche (contrôle) =====
         left = QVBoxLayout()
         left.setSpacing(8)
-        title = QLabel("🧊  Générateur de Création 3D")
-        title.setStyleSheet(f"font-size:15px; font-weight:600; color:{t['accent']};")
-        left.addWidget(title)
+        self.title_lbl = QLabel("🧊  Générateur de Création 3D")
+        left.addWidget(self.title_lbl)
 
         left.addWidget(QLabel("📝 Description de la pièce :"))
         self.prompt = QTextEdit()
         self.prompt.setMaximumHeight(70)
         self.prompt.setPlaceholderText(
             "ex: un support de téléphone inclinable, 60mm de large, trou pour vis M3")
-        self.prompt.setStyleSheet(f"""
-            QTextEdit {{ background:{t['panel2']}; color:{t['ink']};
-                border:2px inset {t['line']}; border-radius:2px; padding:6px;
-                font-family:'Consolas','Courier New',monospace; font-size:12px; }}
-        """)
         left.addWidget(self.prompt)
 
         row = QHBoxLayout()
@@ -54,6 +48,7 @@ class Creator3DPanel(PanelBase):
         self.name_edit.setPlaceholderText("nom du modèle (optionnel)")
         self.btn_gen = QPushButton("⚙ GÉNÉRER")
         self.btn_gen.setObjectName("primary")
+        self.btn_gen.setToolTip("Génère un modèle 3D (STL) depuis la description")
         self.btn_gen.clicked.connect(self.generate)
         row.addWidget(self.name_edit)
         row.addWidget(self.btn_gen)
@@ -67,15 +62,11 @@ class Creator3DPanel(PanelBase):
         self.result = QTextEdit()
         self.result.setReadOnly(True)
         self.result.setMaximumHeight(110)
-        self.result.setStyleSheet(f"""
-            QTextEdit {{ background:{t['panel2']}; color:{t['accent']};
-                border:2px inset {t['line']}; border-radius:2px; padding:6px;
-                font-family:'Consolas','Courier New',monospace; font-size:11px; }}
-        """)
         left.addWidget(self.result)
 
         left.addWidget(QLabel("📚 Modèles existants :"))
         self.models = QListWidget()
+        self.models.setToolTip("Double-clic : ouvrir le modèle dans le viewer")
         self.models.itemDoubleClicked.connect(self._open_model)
         left.addWidget(self.models, 1)
 
@@ -88,6 +79,7 @@ class Creator3DPanel(PanelBase):
         # boutons viewer
         vrow = QHBoxLayout()
         self.btn_open = QPushButton("📂 Ouvrir STL")
+        self.btn_open.setToolTip("Ouvre le dernier modèle généré dans l'application par défaut")
         self.btn_open.clicked.connect(self._open_current)
         vrow.addWidget(self.btn_open)
         right.addLayout(vrow)
@@ -96,10 +88,31 @@ class Creator3DPanel(PanelBase):
         main.addLayout(right, 2)
 
         self._current_stl = None
+        self._apply_styles()
         self._refresh_models()
         self._timer = QTimer(self)
         self._timer.timeout.connect(self._refresh_models)
         self._timer.start(8000)
+
+    def _apply_styles(self):
+        """Styles locaux depuis le thème courant (rejoués par refresh_theme)."""
+        t = get_t()
+        self.title_lbl.setStyleSheet(
+            f"font-size:15px; font-weight:600; color:{t['accent']};")
+        self.prompt.setStyleSheet(f"""
+            QTextEdit {{ background:{t['panel2']}; color:{t['ink']};
+                border:2px inset {t['line']}; border-radius:2px; padding:6px;
+                font-family:'Consolas','Courier New',monospace; font-size:12px; }}
+        """)
+        self.result.setStyleSheet(f"""
+            QTextEdit {{ background:{t['panel2']}; color:{t['accent']};
+                border:2px inset {t['line']}; border-radius:2px; padding:6px;
+                font-family:'Consolas','Courier New',monospace; font-size:11px; }}
+        """)
+        self.viewer.refresh_theme()
+
+    def refresh_theme(self):
+        self._apply_styles()
 
     def generate(self):
         prompt = self.prompt.toPlainText().strip()
@@ -124,21 +137,26 @@ class Creator3DPanel(PanelBase):
                        f"💾 {d.get('size_kb')} KB | vol={d.get('volume')} | "
                        f"verts={d.get('verts')}\n"
                        f"📐 spec: {d.get('spec')}")
-                self.result.setPlainText(txt)
-                self.status.setText("✅ STL généré.")
-                self._current_stl = d['stl']
-                self.viewer.set_stl(d['stl'])
-                self._refresh_models()
+                QTimer.singleShot(0, lambda: self._on_generated(d.get('stl'), txt))
             else:
-                self.result.setPlainText(f"❌ {d.get('error')}")
-                self.status.setText("❌ Échec.")
-                self.viewer.set_busy(False)
+                err = f"❌ {d.get('error')}"
+                QTimer.singleShot(0, lambda: self._on_failed(err))
         except Exception as e:
-            self.result.setPlainText(f"❌ {e}")
-            self.status.setText("❌ Erreur.")
-            self.viewer.set_busy(False)
-        finally:
-            self.btn_gen.setEnabled(True)
+            QTimer.singleShot(0, lambda: self._on_failed(f"❌ {e}"))
+
+    def _on_generated(self, stl, txt):
+        self.result.setPlainText(txt)
+        self.status.setText("✅ STL généré.")
+        self._current_stl = stl
+        self.viewer.set_stl(stl)
+        self._refresh_models()
+        self.btn_gen.setEnabled(True)
+
+    def _on_failed(self, err):
+        self.result.setPlainText(err)
+        self.status.setText("❌ Échec.")
+        self.viewer.set_busy(False)
+        self.btn_gen.setEnabled(True)
 
     def _refresh_models(self):
         try:
@@ -171,3 +189,5 @@ class Creator3DPanel(PanelBase):
                 subprocess.Popen([self._current_stl], shell=True)
             except Exception:
                 pass
+        else:
+            self.status.setText("ℹ️ Aucun modèle à ouvrir — générez-en un d'abord.")

@@ -1,20 +1,28 @@
 """ui/activity_bar.py — ActivityBar (barre verticale gauche) + ClusterDots.
 
 Extraits de gaia_opal.py. ActivityBar émet `activated(index)` au clic.
+Les couleurs des labels de groupe / séparateurs vivent dans ui/themes.py
+(objectName group_label / group_sep) — aucun hex hardcodé ici.
 """
 import subprocess
+import threading
 from PyQt6.QtWidgets import QFrame, QVBoxLayout, QPushButton, QWidget, QLabel
 from PyQt6.QtCore import Qt, pyqtSignal, QTimer
-from PyQt6.QtGui import QColor, QFont, QPen, QPainter
+from PyQt6.QtGui import QColor, QFont, QPainter
 
 from ui.themes import get_t
 
 
 class ClusterDots(QWidget):
-    """3 points de statut des nœuds, compact."""
+    """3 points de statut des nœuds, compact.
+
+    Les pings sont lancés dans un thread (ne bloque jamais l'UI) ;
+    le dessin lit les couleurs du thème courant à chaque paintEvent.
+    """
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setFixedHeight(24)
+        self.setFixedHeight(26)
+        self.setToolTip("État des nœuds du cluster (PC / Mini-PC)")
         # Nœuds via config (norme Gaia : pas d'IP en dur)
         import gaia_common as gc
         pc = gc.cfg("node_pc_ip", "10.0.0.1")
@@ -29,14 +37,22 @@ class ClusterDots(QWidget):
         self._poll()
 
     def _poll(self):
-        for name, info in self._nodes.items():
-            ip = info["ip"]
-            try:
-                r = subprocess.run(["ping", "-n", "1", "-w", "500", ip],
-                                   capture_output=True, timeout=1, text=False)
-                self._nodes[name]["status"] = "online" if r.returncode == 0 else "offline"
-            except Exception:
-                self._nodes[name]["status"] = "unknown"
+        def _do():
+            for name, info in self._nodes.items():
+                ip = info["ip"]
+                try:
+                    r = subprocess.run(["ping", "-n", "1", "-w", "500", ip],
+                                       capture_output=True, timeout=1, text=False)
+                    status = "online" if r.returncode == 0 else "offline"
+                except Exception:
+                    status = "unknown"
+                QTimer.singleShot(0, lambda n=name, s=status: self._set(n, s))
+        threading.Thread(target=_do, daemon=True).start()
+
+    def _set(self, name, status):
+        if name in self._nodes:
+            self._nodes[name]["status"] = status
+            self.update()
 
     def paintEvent(self, ev):
         p = QPainter(self)
@@ -50,10 +66,10 @@ class ClusterDots(QWidget):
                      else QColor(t["dim"]))
             p.setBrush(color)
             p.setPen(Qt.PenStyle.NoPen)
-            p.drawEllipse(x, 7, 8, 8)
+            p.drawEllipse(x, 8, 9, 9)
             p.setPen(QColor(t["dim"]))
-            p.setFont(QFont("Segoe UI", 6))
-            p.drawText(x - 1, 18, 10, 8, Qt.AlignmentFlag.AlignCenter, name[:3])
+            p.setFont(QFont("Segoe UI", 7))
+            p.drawText(x - 2, 19, 12, 8, Qt.AlignmentFlag.AlignCenter, name[:3])
             x += 42
         p.end()
 
@@ -78,27 +94,25 @@ class ActivityBar(QFrame):
         self._btns = []
         self._flat = []  # (icon, name, desc) aplati
         for label, items in groups:
-            # Label de groupe (texte court, centré)
+            # Label de groupe (stylé par le thème via objectName group_label)
             glabel = QLabel(label)
             glabel.setObjectName("group_label")
             glabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            glabel.setStyleSheet("font-size:7px; color:#888; padding:2px 0;")
             layout.addWidget(glabel)
             for icon, name, desc in items:
                 idx = len(self._flat)
                 self._flat.append((icon, name, desc))
                 btn = QPushButton(icon)
                 btn.setObjectName("bar_btn")
-                btn.setToolTip(name)
+                btn.setToolTip(f"{name}\n{desc}")
                 btn.setCheckable(True)
                 btn.clicked.connect(lambda checked, i=idx: self._activate(i))
                 layout.addWidget(btn)
                 self._btns.append(btn)
-            # Séparateur visuel léger entre groupes
+            # Séparateur visuel léger entre groupes (couleur thème)
             sep = QFrame()
             sep.setObjectName("group_sep")
             sep.setFrameShape(QFrame.Shape.HLine)
-            sep.setStyleSheet("color:#333; margin:2px 6px;")
             layout.addWidget(sep)
 
         layout.addStretch()

@@ -2,6 +2,13 @@
 
 Extraite de gaia_opal.py, refactorisée pour importer les panneaux depuis ui.panels
 (plus d'import circulaire vers gaia_opal_panels). IPs/ports via config (norme Gaia).
+
+Branchements vérifiés (norme : chaque élément -> SA fonction primaire) :
+  - activity_bar.activated(index) -> _switch_module(index)  (panels alignés sur modules)
+  - theme_btn.clicked            -> _cycle_theme            (thème courant réel)
+  - sidebar itemClicked          -> _on_side_click          (aperçu + status bar)
+  - MonitorStack                 -> poll /api/devices        (caméras/micros réels)
+  - _update_status               -> ping nœuds cluster       (état réel)
 """
 import sys
 import socket
@@ -45,12 +52,14 @@ class GaiaOpalWindow(QMainWindow):
         self.resize(1200, 760)
 
         # Modules groupés par fonctionnalité (ActivityBar affiche les groupes)
+        # Redisposition logique 2026-08-01 : CRÉATION / PERCEPTION / OUTILS /
+        # ASSISTANT / DEV — chaque groupe = une vraie famille de fonctions.
         self.module_groups = [
-            ("ACCUEIL", [
+            ("CRÉATION", [
                 ("🧊", "Générateur 3D", "Création et modélisation 3D (Cube)"),
-                ("💬", "Chat",       "Conversation avec Ga-ia"),
+                ("🎨", "Générateur d'image", "Génération d'images (Stable Diffusion)"),
             ]),
-            ("VIE", [
+            ("PERCEPTION", [
                 ("📷", "Caméra",     "Flux MJPEG live + vision"),
                 ("🎤", "Voix",       "STT + TTS local (M3)"),
                 ("👁",  "Présence",   "Détection présence proactive (M7)"),
@@ -62,10 +71,12 @@ class GaiaOpalWindow(QMainWindow):
                 ("📋", "Agenda",     "Planification quotidienne"),
                 ("⚙",  "Terminal",   "Shell intégré"),
             ]),
-            ("DEV", [
-                ("🧊", "3D",         "Conception STL / CadQuery"),
-                ("🐙", "GitHub",     "Pull requests et issues"),
+            ("ASSISTANT", [
+                ("💬", "Chat",       "Conversation avec Ga-ia"),
                 ("💚", "Santé",      "Diagnostic système"),
+            ]),
+            ("DEV", [
+                ("🐙", "GitHub",     "Pull requests et issues"),
                 ("💭", "Rêves",      "Génération onirique"),
             ]),
         ]
@@ -75,20 +86,20 @@ class GaiaOpalWindow(QMainWindow):
         # Contenu panel par défaut pour chaque module
         self._side_content = {
             "Générateur 3D": ["🧊 Modèles STL", "Designs récents", "Bibliothèque", "Statut cluster"],
-            "Chat":     [f"💬 Conversations", "Discussion en cours...", "Historique",
+            "Chat":     ["💬 Conversations", "Discussion en cours...", "Historique",
                          "Favoris", "Archives"],
             "Dashboard":["📊 4×CRT Live", "🎤 Mic 1·2 VU", "💻 CPU/RAM/GPU/NET", "⚡ Alertes"],
-            "Fichiers": [f"📁 Projets", "Gaia-Vault/", "Récemment ouverts",
+            "Fichiers": ["📁 Projets", "Gaia-Vault/", "Récemment ouverts",
                          "Recherche..."],
-            "Agenda":   [f"📋 Aujourd'hui", "Cette semaine", "Échéances"],
-            "Réseau":   [f"🌐 Scan réseau", "Interfaces", "Nœuds", "Logs connexions"],
-            "Caméra":   [f"📷 Flux live", "Contrôles", "Snapshots", "Vision IA"],
-            "Voix":     [f"🎤 Écoute", "Transcript", "Réponse Gaia", "TTS direct"],
-            "Présence": [f"👁 Statut", "Journal", "Alertes ntfy", "Config"],
-            "Terminal": [f"⚙ Sessions", "Historique", "Scripts"],
-            "GitHub":   [f"🐙 Pull requests", "Issues", "Dépôts"],
-            "Santé":    [f"💚 Diagnostic", "Processus", "Ressources", "Serveurs"],
-            "Rêves":    [f"💭 Générés", "Favoris", "Prompt Gallery"],
+            "Agenda":   ["📋 Aujourd'hui", "Cette semaine", "Échéances"],
+            "Réseau":   ["🌐 Scan réseau", "Interfaces", "Nœuds", "Logs connexions"],
+            "Caméra":   ["📷 Flux live", "Contrôles", "Snapshots", "Vision IA"],
+            "Voix":     ["🎤 Écoute", "Transcript", "Réponse Gaia", "TTS direct"],
+            "Présence": ["👁 Statut", "Journal", "Alertes ntfy", "Config"],
+            "Terminal": ["⚙ Sessions", "Historique", "Scripts"],
+            "GitHub":   ["🐙 Pull requests", "Issues", "Dépôts"],
+            "Santé":    ["💚 Diagnostic", "Processus", "Ressources", "Serveurs"],
+            "Rêves":    ["💭 Générés", "Favoris", "Prompt Gallery"],
         }
 
         # Layout : ActivityBar | SidePanel | Splitter(Main | Preview)
@@ -108,6 +119,8 @@ class GaiaOpalWindow(QMainWindow):
         self.side_list = self.side_panel.list
         self.side_title = self.side_panel.title
         self.side_panel.set_bottom_widget(ClusterDots())
+        # Branchement sidebar -> aperçu + status bar (plus de branche morte)
+        self.side_list.item_activated.connect(self._on_side_click)
 
         # Main area
         self.splitter = QSplitter(Qt.Orientation.Horizontal)
@@ -117,7 +130,7 @@ class GaiaOpalWindow(QMainWindow):
         self.splitter.addWidget(self.preview)
         self.splitter.setStretchFactor(0, 3)
         self.splitter.setStretchFactor(1, 1)
-        self.splitter.setSizes([900, 220])
+        self.splitter.setSizes([900, 240])
         self._preview_visible = True
 
         # Assemble
@@ -138,10 +151,8 @@ class GaiaOpalWindow(QMainWindow):
         self._crt_overlay.setFixedSize(360, 440)
         self._crt_overlay.raise_()
         self._position_crt_overlay()
-        # simulation signal (sera branche sur le flux reel plus tard)
-        self._crt_overlay.set_signals([True, True, False, True])
-        self._crt_overlay.set_mic_levels([45, 20])
-        self._crt_overlay.set_res_levels({"CPU": 42, "RAM": 61, "GPU": 18, "NET": 30})
+        # Le MonitorStack poll /api/devices lui-même (signal/mics réels) :
+        # plus aucune donnée de démo factice injectée ici.
 
         # Thème initial
         apply_theme_opal(self._app, THEME_DEFAULT)
@@ -170,12 +181,10 @@ class GaiaOpalWindow(QMainWindow):
         except Exception as e:
             chat_panel = PlaceholderPanel("Chat", "💬", f"{e}")
 
-        try:
-            dashboard_panel = DashboardPanel()
-        except Exception as e:
-            dashboard_panel = PlaceholderPanel("Dashboard", "📊", f"{e}")
-
-        # Nouveaux panneaux M1-M5 (depuis ui.panels)
+        # ATTENTION : l'ordre de ce tableau DOIT correspondre à l'ordre des
+        # modules aplatis (modules[0..9] = Générateur 3D, Chat, Caméra, Voix,
+        # Présence, Dashboard, Fichiers, Réseau, Agenda, Terminal).
+        # Un décalage ici afficherait le mauvais panneau au clic (bug corrigé).
         try:
             camera_panel = CameraPanel()
         except Exception as e:
@@ -187,19 +196,14 @@ class GaiaOpalWindow(QMainWindow):
             voice_panel = PlaceholderPanel("Voix", "🎤", f"{e}")
 
         try:
-            agenda_panel = AgendaPanel()
-        except Exception as e:
-            agenda_panel = PlaceholderPanel("Agenda", "📋", f"{e}")
-
-        try:
             presence_panel = PresencePanel()
         except Exception as e:
             presence_panel = PlaceholderPanel("Présence", "👁", f"{e}")
 
         try:
-            network_panel = NetworkPanel()
+            dashboard_panel = DashboardPanel()
         except Exception as e:
-            network_panel = PlaceholderPanel("Réseau", "🌐", f"{e}")
+            dashboard_panel = PlaceholderPanel("Dashboard", "📊", f"{e}")
 
         try:
             files_panel = FilesPanel()
@@ -207,15 +211,36 @@ class GaiaOpalWindow(QMainWindow):
             files_panel = PlaceholderPanel("Fichiers", "📁", f"{e}")
 
         try:
+            network_panel = NetworkPanel()
+        except Exception as e:
+            network_panel = PlaceholderPanel("Réseau", "🌐", f"{e}")
+
+        try:
+            agenda_panel = AgendaPanel()
+        except Exception as e:
+            agenda_panel = PlaceholderPanel("Agenda", "📋", f"{e}")
+
+        try:
             terminal_panel = TerminalPanel()
         except Exception as e:
             terminal_panel = PlaceholderPanel("Terminal", "⚙", f"{e}")
 
-        panels = [cube_panel, chat_panel, dashboard_panel,
-                  files_panel, agenda_panel, network_panel,
-                  camera_panel, voice_panel, presence_panel,
-                  terminal_panel]
-        # Le reste (3D, GitHub, Santé, Rêves) = placeholders
+        # Ordre aligné sur self.modules (index 0..13, redisposition logique) :
+        # 0 Générateur 3D, 1 Générateur d'image, 2 Caméra, 3 Voix, 4 Présence,
+        # 5 Dashboard, 6 Fichiers, 7 Réseau, 8 Agenda, 9 Terminal, 10 Chat,
+        # 11 Santé, 12 GitHub, 13 Rêves.
+        # ATTENTION : tout décalage affiche le mauvais panneau au clic (bug
+        # historique « Caméra → Dashboard »). Vérifier modules[] == panels[].
+        # Générateur d'image (SD local) — index 1
+        try:
+            from ui.panels.image_gen import ImageGenPanel
+            image_panel = ImageGenPanel()
+        except Exception as e:
+            image_panel = PlaceholderPanel("Générateur d'image", "🎨", f"{e}")
+        panels = [cube_panel, image_panel, camera_panel, voice_panel,
+                  presence_panel, dashboard_panel, files_panel,
+                  network_panel, agenda_panel, terminal_panel, chat_panel]
+        # Le reste (Santé, GitHub, Rêves) = placeholders (index 11..13)
         for icon, name, desc in self.modules[len(panels):]:
             panels.append(PlaceholderPanel(name, icon, desc))
 
@@ -232,6 +257,12 @@ class GaiaOpalWindow(QMainWindow):
         content = self._side_content.get(name, [desc])
         self.side_list.set_items(content)
         self.statusBar().showMessage(f"📂 {name} — {desc}")
+        self.preview.show_content(name, kind="module")
+
+    def _on_side_click(self, text):
+        """Clic sur une entrée de la sidebar -> aperçu + status bar."""
+        self.preview.show_content(text)
+        self.statusBar().showMessage(f"🔎 {text}")
 
     def _cycle_theme(self):
         names = THEME_NAMES
@@ -243,6 +274,16 @@ class GaiaOpalWindow(QMainWindow):
         apply_theme_opal(self._app, names[idx])
         self.side_panel.apply_theme()
         self.activity_bar.theme_btn.setToolTip(f"🎨 {names[idx]}")
+        # Rafraîchir les panels qui figent des couleurs locales
+        for i in range(self.panels.count()):
+            p = self.panels.widget(i)
+            if hasattr(p, "refresh_theme"):
+                try:
+                    p.refresh_theme()
+                except Exception:
+                    pass
+        if hasattr(self, "_crt_overlay"):
+            self._crt_overlay.refresh_theme()
         self.statusBar().showMessage(f"🎨 Thème: {names[idx]}")
         # Rafraîchir la side list
         self._switch_module(self._current_module)

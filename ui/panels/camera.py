@@ -1,8 +1,11 @@
 """ui/panels/camera.py — CameraPanel : flux MJPEG live + contrôles + vision (M1).
 
 Migré depuis gaia_opal_panels.py. URLs serveur via gaia_common.cfg (pas de port en dur).
+Snapshot = frame unique récupérée depuis /video_feed (seul endpoint réel du serveur ;
+/api/snapshot n'existe pas) puis sauvegardée dans <GAIA_BASE>/snapshots/.
 """
 import threading
+from datetime import datetime
 from pathlib import Path
 
 from PyQt6.QtWidgets import (
@@ -23,6 +26,11 @@ def _server_base():
     return f"http://{host}:{port}"
 
 
+def _snapshots_dir():
+    base = Path(gc.cfg("base", r"D:\Gaia"))
+    return base / "snapshots"
+
+
 class CameraPanel(PanelBase):
     """Panneau caméra : flux MJPEG live + contrôles + détection visage"""
     def __init__(self, parent=None):
@@ -32,24 +40,27 @@ class CameraPanel(PanelBase):
         layout.setContentsMargins(8, 8, 8, 8)
         layout.setSpacing(8)
 
-        t = get_t()
-        title = QLabel("📷  Caméra Live (M1 - MJPEG)")
-        title.setStyleSheet(f"font-size:14px; font-weight:600; color:{t['accent']};")
-        layout.addWidget(title)
+        self.title = QLabel("📷  Caméra Live (M1 - MJPEG)")
+        layout.addWidget(self.title)
 
         # Contrôles
         ctrl = QHBoxLayout()
         self.cam_sel = QComboBox()
+        self.cam_sel.setToolTip("Source caméra")
         self.cam_sel.addItem("Caméra 0", 0)
         self.cam_sel.addItem("Caméra 1", 1)
         self.cam_sel.addItem("Caméra 2", 2)
         self.btn_start = QPushButton("▶ DÉMARRER")
         self.btn_start.setObjectName("primary")
+        self.btn_start.setToolTip("Démarre le flux vidéo live")
         self.btn_stop = QPushButton("■ ARRÊTER")
         self.btn_stop.setObjectName("primary")
+        self.btn_stop.setToolTip("Arrête le flux vidéo")
         self.btn_snap = QPushButton("📸 SNAPSHOT")
+        self.btn_snap.setToolTip("Capture une frame dans D:/Gaia/snapshots/")
         self.btn_desc = QPushButton("👁 DÉCRIRE (Vision)")
-        ctrl.addWidget(QLabel("Source:"))
+        self.btn_desc.setToolTip("Vision IA : décrit la scène (gemma4)")
+        ctrl.addWidget(QLabel("Source :"))
         ctrl.addWidget(self.cam_sel)
         ctrl.addWidget(self.btn_start)
         ctrl.addWidget(self.btn_stop)
@@ -60,15 +71,9 @@ class CameraPanel(PanelBase):
 
         # Flux vidéo (QLabel + QTimer polling MJPEG)
         self.video_label = QLabel("CAMÉRA ARRÊTÉE")
+        self.video_label.setObjectName("video_label")
         self.video_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.video_label.setMinimumSize(640, 360)
-        self.video_label.setStyleSheet(f"""
-            QLabel {{
-                background:#050505; border:1px solid {t['line']};
-                border-radius:8px; color:{t['muted']};
-                font-family:'Consolas',monospace; font-size:14px;
-            }}
-        """)
         layout.addWidget(self.video_label, 1)
 
         # Status
@@ -81,11 +86,6 @@ class CameraPanel(PanelBase):
         self.vision_out = QTextEdit()
         self.vision_out.setReadOnly(True)
         self.vision_out.setMaximumHeight(100)
-        self.vision_out.setStyleSheet(f"""
-            QTextEdit {{ background:{t['panel2']}; color:{t['ink']};
-                border:1px solid {t['line']}; border-radius:6px; padding:6px;
-                font-family:'Consolas',monospace; font-size:11px; }}
-        """)
         layout.addWidget(self.vision_out)
 
         # MJPEG polling thread
@@ -99,8 +99,21 @@ class CameraPanel(PanelBase):
         self.btn_snap.clicked.connect(self.snapshot)
         self.btn_desc.clicked.connect(self.describe)
 
+        self._apply_styles()
         # Charger liste caméras
         self.refresh_cameras()
+
+    def _apply_styles(self):
+        t = get_t()
+        self.title.setStyleSheet(f"font-size:14px; font-weight:600; color:{t['accent']};")
+        self.vision_out.setStyleSheet(f"""
+            QTextEdit {{ background:{t['panel2']}; color:{t['ink']};
+                border:1px solid {t['line']}; border-radius:6px; padding:6px;
+                font-family:'Consolas',monospace; font-size:11px; }}
+        """)
+
+    def refresh_theme(self):
+        self._apply_styles()
 
     def refresh_cameras(self):
         try:
@@ -111,6 +124,7 @@ class CameraPanel(PanelBase):
                 self.cam_sel.addItem(f"{c['name']} (#{c['index']})", c['index'])
             if not cams:
                 self.cam_sel.addItem("Aucune caméra", -1)
+                self.status_lbl.setText("Aucune caméra détectée")
         except Exception as e:
             self.cam_sel.clear()
             self.cam_sel.addItem(f"Erreur: {e}", -1)
@@ -140,7 +154,6 @@ class CameraPanel(PanelBase):
     def _mjpeg_loop(self, cam_idx):
         import requests, time
         base = _server_base()
-        url = f"{base}/video_feed?cam={cam_idx}&quality=60"
         while self._running:
             try:
                 img_resp = requests.get(f"{base}/video_feed?cam={cam_idx}&single=1", timeout=3)
@@ -158,35 +171,58 @@ class CameraPanel(PanelBase):
     def _update_frame(self, pixmap):
         self.video_label.setPixmap(pixmap)
         self.status_lbl.setText("[ LIVE ]")
-        self.status_lbl.setStyleSheet(f"color:{get_t()['green']}; font-weight:600;")
+        self.status_lbl.setObjectName("live_ok")
+        self.status_lbl.setStyleSheet(
+            f"color:{get_t()['green']}; font-weight:600; font-size:12px;")
 
     def snapshot(self):
         if not self._running:
+            self.status_lbl.setText("Démarrez la caméra avant de capturer")
             return
-        try:
-            import requests
-            cam_idx = self.cam_sel.currentData()
-            base = _server_base()
-            r = requests.get(f"{base}/api/snapshot?cam={cam_idx}", timeout=5)
-            if r.status_code == 200:
-                self.status_lbl.setText("📸 Snapshot OK")
-        except Exception as e:
-            self.status_lbl.setText(f"Snapshot err: {e}")
+        def _do():
+            try:
+                import requests
+                cam_idx = self.cam_sel.currentData()
+                base = _server_base()
+                r = requests.get(f"{base}/video_feed?cam={cam_idx}&single=1", timeout=5)
+                if r.status_code == 200 and r.content:
+                    img = QImage.fromData(r.content)
+                    if not img.isNull():
+                        snap_dir = _snapshots_dir()
+                        snap_dir.mkdir(parents=True, exist_ok=True)
+                        path = snap_dir / f"cam{cam_idx}_{datetime.now():%Y%m%d_%H%M%S}.jpg"
+                        ok = img.save(str(path))
+                        QTimer.singleShot(0, lambda o=ok, p=str(path): self._snap_done(o, p))
+                        return
+                QTimer.singleShot(0, lambda: self.status_lbl.setText("Snapshot : aucune frame"))
+            except Exception as e:
+                QTimer.singleShot(0, lambda e=e: self.status_lbl.setText(f"Snapshot err: {e}"))
+        threading.Thread(target=_do, daemon=True).start()
+
+    def _snap_done(self, ok, path):
+        if ok:
+            self.status_lbl.setText(f"📸 Snapshot : {path}")
+        else:
+            self.status_lbl.setText("Snapshot : échec de sauvegarde")
 
     def describe(self):
         """Appelle /api/describe (vision gemma4) sur la frame courante"""
-        try:
-            import requests
-            cam_idx = self.cam_sel.currentData()
-            base = _server_base()
-            r = requests.post(f"{base}/api/describe", json={"cam": cam_idx}, timeout=15)
-            if r.status_code == 200:
-                data = r.json()
-                self.vision_out.setPlainText(data.get("description", "pas de réponse"))
-            else:
-                self.vision_out.setPlainText(f"Erreur {r.status_code}: {r.text}")
-        except Exception as e:
-            self.vision_out.setPlainText(f"Erreur: {e}")
+        self.vision_out.setPlainText("⏳ Analyse de la scène...")
+        def _do():
+            try:
+                import requests
+                cam_idx = self.cam_sel.currentData()
+                base = _server_base()
+                r = requests.post(f"{base}/api/describe", json={"cam": cam_idx}, timeout=15)
+                if r.status_code == 200:
+                    data = r.json()
+                    txt = data.get("description", "pas de réponse")
+                else:
+                    txt = f"Erreur {r.status_code}: {r.text}"
+            except Exception as e:
+                txt = f"Erreur: {e}"
+            QTimer.singleShot(0, lambda t=txt: self.vision_out.setPlainText(t))
+        threading.Thread(target=_do, daemon=True).start()
 
     def closeEvent(self, ev):
         self.stop_camera()

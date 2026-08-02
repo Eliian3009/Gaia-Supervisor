@@ -1,24 +1,28 @@
 """ui/sidebar.py — SidePanel (liste de contenu du module) + SidebarList.
 
 Extraits de gaia_opal.py. SidebarList : entrées monospace style Cursor.
+Le clic sur une entrée émet `item_activated(text)` (branché par main_window
+vers la PreviewPane + la status bar) — plus de branche morte.
 """
 from PyQt6.QtWidgets import (
     QFrame, QVBoxLayout, QLabel, QListWidget, QListWidgetItem
 )
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, pyqtSignal
 
 from ui.themes import get_t
 
 
 class SidebarList(QListWidget):
     """Liste style Cursor : entrées monospace tronquées."""
+    item_activated = pyqtSignal(str)
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setVerticalScrollMode(self.ScrollMode.ScrollPerPixel)
         self.itemClicked.connect(self._on_click)
 
     def _on_click(self, item):
-        pass  # override par module
+        self.item_activated.emit(item.text())
 
     def set_items(self, items, selected_index=0):
         self.clear()

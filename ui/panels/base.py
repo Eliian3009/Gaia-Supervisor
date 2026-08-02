@@ -2,6 +2,9 @@
 
 Réduit la répétition : expose get_t(), apply_theme_opal(), et des helpers
 de style (label/button) pour un code de panneau concis et cohérent.
+`refresh_theme()` : hook appelé par main_window après un changement de thème ;
+les panels qui figent des couleurs en QSS locale le surchargent pour
+re-styler leurs widgets depuis le thème courant.
 """
 from PyQt6.QtWidgets import QFrame, QLabel, QPushButton
 from PyQt6.QtCore import Qt
@@ -24,6 +27,11 @@ class PanelBase(QFrame):
     def apply_theme(self, widget=None):
         """Ré-applique le thème sur un widget (utile après changement de thème)."""
         apply_theme_opal(widget or self)
+
+    def refresh_theme(self):
+        """Re-style les widgets locaux après changement de thème (surchargé
+        par les panels qui figent des couleurs en QSS locale)."""
+        pass
 
     # --- helpers de style ---
     def label(self, text, *, obj=None, size=12, bold=False, color_key="ink"):

@@ -4,6 +4,7 @@ Chaque case = une journée. Double-clic sur une case -> éditeur d'événements
 (ajout / modification / suppression directe). Navigation mois préc/suiv.
 Persistance locale dans <GAIA_BASE>/agenda/calendar.json (isolé de daily_agent,
 rétro-compatible). Norme Gaia : aucun chemin en dur (GAIA_BASE env-overridable).
+Couleurs des catégories : dans le thème (clé 'cat') — aucun hex hardcodé.
 """
 import os
 import json
@@ -26,12 +27,13 @@ GAIA_BASE = Path(os.environ.get("GAIA_BASE", r"D:\Gaia")).resolve()
 AGENDA_DIR = GAIA_BASE / "agenda"
 CALENDAR_FILE = AGENDA_DIR / "calendar.json"
 
-CAT_COLORS = {
-    "travail": "#3b82f6",
-    "perso":   "#5fd38a",
-    "urgent":  "#cf6b5a",
-}
 WEEKDAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"]
+
+
+def _cat_color(cat, t=None):
+    """Couleur d'une catégorie d'événement, depuis le thème courant."""
+    t = t or get_t()
+    return t.get("cat", {}).get(cat, t.get("muted"))
 
 
 class DayCell(QFrame):
@@ -43,6 +45,7 @@ class DayCell(QFrame):
         self.on_open = on_open
         self.setObjectName("daycell")
         self.setMinimumSize(110, 90)
+        self.setToolTip(f"{day.strftime('%A %d %B %Y')} — double-clic pour éditer")
         self._build()
 
     def _build(self):
@@ -62,15 +65,15 @@ class DayCell(QFrame):
         lay.addWidget(head)
         # Événements
         for it in self.items[:3]:
-            dot = QLabel(f"• {it.get('heure', '')} {it.get('texte', '')}"[:22])
+            dot = QLabel(f"• {it.get('heure', '')} {it.get('texte', '')}"[:24])
             cat = it.get("categorie", "perso")
-            color = CAT_COLORS.get(cat, t["muted"])
-            dot.setStyleSheet(f"font-size:9px; color:{color};")
+            color = _cat_color(cat, t)
+            dot.setStyleSheet(f"font-size:10px; color:{color};")
             dot.setToolTip(it.get("texte", ""))
             lay.addWidget(dot)
         if len(self.items) > 3:
             more = QLabel(f"+{len(self.items) - 3}…")
-            more.setStyleSheet(f"font-size:9px; color:{t['dim']};")
+            more.setStyleSheet(f"font-size:10px; color:{t['dim']};")
             lay.addWidget(more)
         lay.addStretch()
         self.setStyleSheet(
@@ -89,14 +92,14 @@ class EventDialog(QDialog):
         self.day = day
         self.items = list(items)
         self.setWindowTitle(f"📋 {day.strftime('%A %d %B %Y')}")
-        self.setMinimumSize(360, 420)
+        self.setMinimumSize(380, 440)
         self._build()
 
     def _build(self):
-        t = get_t()
         lay = QVBoxLayout(self)
         # Liste existante
         self.list = QListWidget()
+        self.list.setToolTip("Sélectionnez un événement puis 🗑 Supprimer")
         self._refresh_list()
         lay.addWidget(self.list, 1)
 
@@ -113,9 +116,9 @@ class EventDialog(QDialog):
         self.inp_prio.setCurrentText("2")
         self.inp_rappel = QCheckBox("Rappel")
         row = QHBoxLayout()
-        row.addWidget(QLabel("Cat:"))
+        row.addWidget(QLabel("Cat :"))
         row.addWidget(self.inp_cat)
-        row.addWidget(QLabel("Prio:"))
+        row.addWidget(QLabel("Prio :"))
         row.addWidget(self.inp_prio)
         row.addWidget(self.inp_rappel)
         frm.addWidget(self.inp_texte)
@@ -129,6 +132,8 @@ class EventDialog(QDialog):
         self.btn_del = QPushButton("🗑 Supprimer")
         self.btn_close = QPushButton("✓ Fermer")
         self.btn_add.setObjectName("primary")
+        self.btn_add.setToolTip("Ajoute l'événement (Entrée = raccourci)")
+        self.btn_del.setToolTip("Supprime l'événement sélectionné")
         btns.addWidget(self.btn_add)
         btns.addWidget(self.btn_del)
         btns.addWidget(self.btn_close)
@@ -141,11 +146,12 @@ class EventDialog(QDialog):
 
     def _refresh_list(self):
         self.list.clear()
+        t = get_t()
         for i, it in enumerate(self.items):
             txt = f"{it.get('heure', '  ') or '  '} {it.get('texte', '')}"
             item = QListWidgetItem(txt)
             item.setData(Qt.ItemDataRole.UserRole, i)
-            item.setForeground(QColor(CAT_COLORS.get(it.get("categorie", "perso"), "#a8a29e")))
+            item.setForeground(QColor(_cat_color(it.get("categorie", "perso"), t)))
             self.list.addItem(item)
 
     def _add(self):
@@ -184,17 +190,18 @@ class AgendaPanel(PanelBase):
         layout.setContentsMargins(8, 8, 8, 8)
         layout.setSpacing(8)
 
-        t = get_t()
         # Titre + navigation
         top = QHBoxLayout()
         self.title = QLabel()
-        self.title.setStyleSheet(f"font-size:15px; font-weight:600; color:{t['accent']};")
         self.btn_prev = QPushButton("◀")
         self.btn_prev.setObjectName("primary")
+        self.btn_prev.setToolTip("Mois précédent")
         self.btn_next = QPushButton("▶")
         self.btn_next.setObjectName("primary")
+        self.btn_next.setToolTip("Mois suivant")
         self.btn_today = QPushButton("Aujourd'hui")
         self.btn_today.setObjectName("primary")
+        self.btn_today.setToolTip("Revenir au mois courant")
         top.addWidget(self.btn_prev)
         top.addWidget(self.title)
         top.addWidget(self.btn_next)
@@ -204,10 +211,11 @@ class AgendaPanel(PanelBase):
 
         # Jours de la semaine
         wd = QHBoxLayout()
+        self._wd_labels = []
         for d in WEEKDAYS:
             lbl = QLabel(d)
             lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            lbl.setStyleSheet(f"font-size:11px; color:{t['muted']}; font-weight:600;")
+            self._wd_labels.append(lbl)
             wd.addWidget(lbl)
         layout.addLayout(wd)
 
@@ -220,6 +228,17 @@ class AgendaPanel(PanelBase):
         self.btn_next.clicked.connect(lambda: self._nav(1))
         self.btn_today.clicked.connect(self._goto_today)
 
+        self._apply_styles()
+        self._render()
+
+    def _apply_styles(self):
+        t = get_t()
+        self.title.setStyleSheet(f"font-size:15px; font-weight:600; color:{t['accent']};")
+        for lbl in self._wd_labels:
+            lbl.setStyleSheet(f"font-size:11px; color:{t['muted']}; font-weight:600;")
+
+    def refresh_theme(self):
+        self._apply_styles()
         self._render()
 
     # --- persistance ---
@@ -254,7 +273,6 @@ class AgendaPanel(PanelBase):
         self._render()
 
     def _goto_today(self):
-        self._year = self._month = None
         self._year = date.today().year
         self._month = date.today().month
         self._render()
