@@ -1,9 +1,12 @@
 """gaia_dreams_image.py - Illustre les reves de Gaia par une image generee (NORME gaia_common).
 Prend le texte d'un reve -> modele diffusion local (diffusers, SD-Turbo) ->
-image PNG dans gc.cfg("base", r"D:\Gaia")\\. 100% offline (Trust=0).
+image PNG dans gc.cfg("base", r"D:\Gaia")\. 100% offline (Trust=0).
 
-Dependance optionnelle: diffusers + torch (CPU). Si absents -> degrade en silence
-(retourne None, l'UI affiche le texte seul). Pas de crash.
+3 modeles dispo (tous executes sur CUDA cores quand dispo):
+  - SD-Turbo (rapide, 1 step)
+  - SD 1.5 (qualite, 20 steps)
+  - SD 2.1 (detail, 25 steps)
+Fournit aussi un pipe IMG2IMG (modifier une image existante).
 """
 import os, time, contextlib
 from pathlib import Path
@@ -13,19 +16,45 @@ import gaia_common as gc
 DREAMS_IMG_DIR = Path(r"D:\Gaia\memory\dreams")
 DREAMS_IMG_DIR.mkdir(parents=True, exist_ok=True)
 
+# ---- 3 modeles dispo (tous sur CUDA cores) ----
+MODELS = [
+    {"id": "stabilityai/sd-turbo",            "label": "SD-Turbo (rapide, 1 step)",
+     "steps": 1,  "guidance": 0.0},
+    {"id": "runwayml/stable-diffusion-v1-5",  "label": "SD 1.5 (qualite, 20 steps)",
+     "steps": 20, "guidance": 7.5},
+    {"id": "stabilityai/stable-diffusion-2-1","label": "SD 2.1 (detail, 25 steps)",
+     "steps": 25, "guidance": 7.5},
+]
+DEFAULT_MODEL_ID = MODELS[0]["id"]
 DEFAULT_MODEL = "runwayml/stable-diffusion-v1-5"
 TURBO_MODEL = "stabilityai/sd-turbo"
+
+
+def _device():
+    """cuda si dispo (RTX 4070 Ti), sinon cpu. Cached."""
+    global _DEV
+    if _DEV is not None:
+        return _DEV
+    import torch
+    _DEV = "cuda" if torch.cuda.is_available() else "cpu"
+    return _DEV
+_DEV = None
 
 
 def _load_pipe(model: str):
     from diffusers import StableDiffusionPipeline
     import torch
+    dtype = torch.float16 if _device() == "cuda" else torch.float32
     pipe = StableDiffusionPipeline.from_pretrained(
-        model, torch_dtype=torch.float32, safety_checker=None,
+        model, torch_dtype=dtype, safety_checker=None,
         requires_safety_checking=False,
     )
-    pipe = pipe.to("cpu")
-    pipe.enable_attention_slicing()
+    pipe = pipe.to(_device())
+    # Attention/vae slicing pour economiser la memoire GPU (txt2img OK)
+    try:
+        pipe.enable_attention_slicing()
+    except Exception:
+        pass
     return pipe
 
 
@@ -34,6 +63,8 @@ _PIPE_MODEL = None
 
 
 def _get_pipe(model: str):
+    """Retourne (ou charge) le pipe txt2img pour un modele. Source unique."""
+
     global _PIPE, _PIPE_MODEL
     if _PIPE is not None and _PIPE_MODEL == model:
         return _PIPE
@@ -42,10 +73,25 @@ def _get_pipe(model: str):
     return _PIPE
 
 
+def _get_img2img_pipe(model: str):
+    """Reutilise le pipe txt2img charge et le converti en StableDiffusionImg2ImgPipeline
+    (meme vae/unet/text_encoder -> pas de double chargement memoire)."""
+    from diffusers import StableDiffusionImg2ImgPipeline
+    base = _get_pipe(model)
+    dev = _device()
+    # from_pipe : convertit le StableDiffusionPipeline en Img2Img sans recharger.
+    pipe = StableDiffusionImg2ImgPipeline.from_pipe(base)
+    pipe = pipe.to(dev)
+    # PAS d'attention_slicing ici : combine avec turbo/img2img peut casser le reshape tensor
+    return pipe
+
+
 def _autocast():
     try:
         import torch
-        return torch.autocast("cpu") if hasattr(torch, "autocast") else contextlib.nullcontext()
+        if _device() == "cuda":
+            return torch.autocast("cuda")
+        return contextlib.nullcontext()
     except Exception:
         return contextlib.nullcontext()
 
@@ -91,5 +137,5 @@ def list_images():
 
 
 if __name__ == "__main__":
-    d = illustrate("Gaia flotte dans un ocean de donnees, des souvenirs scintillants comme des etoiles")
+    d = illustrate("Gaia flotte dans un ocean de donnees, des souvenirs scintillants comme des eales")
     gc.log_event("auto", d, "info")

@@ -19,8 +19,18 @@ import gaia_common as gc
 GEN_DIR = Path(gc.cfg("base_memory", r"D:\Gaia\memory")) / "generations"
 GEN_DIR.mkdir(parents=True, exist_ok=True)
 
-# Modele rapide (GPU) ; fallback géré par gaia_dreams_image._get_pipe
-DEFAULT_MODEL = "stabilityai/sd-turbo"
+# ---- 3 modeles dispo (tous utilisees sur CUDA cores quand dispo) ----
+# Chaque: {id, label, steps, guidance} . steps/guidance = valeurs par defaut auto.
+MODELS = [
+    {"id":   "stabilityai/sd-turbo",               "label": "SD-Turbo (rapide, 1 step)",
+     "steps": 1,  "guidance": 0.0,  "desc": "Ultra-rapide, style vibrant"},
+    {"id":   "runwayml/stable-diffusion-v1-5",     "label": "SD 1.5 (qualite, 20 steps)",
+     "steps": 20, "guidance": 7.5, "desc": "Bon equilibre vitesse/qualite"},
+    {"id":   "stabilityai/stable-diffusion-2-1",   "label": "SD 2.1 (detail, 25 steps)",
+     "steps": 25, "guidance": 7.5, "desc": "Rendu plus precis/detaille"},
+]
+
+DEFAULT_MODEL = MODELS[0]["id"]
 
 # Cache device detection (MIG-3)
 _DEVICE_CACHE = None
@@ -101,94 +111,136 @@ def generate(
     guidance_scale: float = None,
     seed: int = -1,
     negative_prompt: str = None,
-    output_dir: str = None
+    output_dir: str = None,
+    init_image: str = None,      # img2img : chemin de l'image source a modifier
+    strength: float = 0.6,       # img2img : 0.0=reproduit la source, 1.0=regenere
 ):
-    """Genere une image depuis un prompt libre. Retourne dict NORME.
-    
+    """Genere une image depuis un prompt libre. Supporte txt2img ET img2img.
+
     Args:
         text: Prompt principal
         name: Nom du fichier (sans extension)
-        model: Modèle HF (ex: "stabilityai/sd-turbo", "runwayml/stable-diffusion-v1-5")
-        width: Largeur (multiples de 64 recommandés)
-        height: Hauteur (multiples de 64 recommandés)
-        steps: Nombre d'étapes (None = auto: 1 pour turbo, 20 pour SD 1.5)
-        guidance_scale: Guidance scale (None = auto: 0 pour turbo, 7.5 pour SD 1.5)
-        seed: Seed (-1 = aléatoire)
-        negative_prompt: Prompt négatif
-        output_dir: Dossier de sortie personnalisé
+        model: Modele HF parmi MODELS (ex: "stabilityai/sd-turbo")
+        width,height: Resolution (multiples de 64 recommandes)
+        steps: Nombre d'etapes (None = auto selon le modele)
+        guidance_scale: Guidance (None = auto selon le modele)
+        seed: Seed (-1 = aleatoire)
+        negative_prompt: Prompt negatif
+        output_dir: Dossier de sortie personnalise
+        init_image: [img2img] chemin d'une image a modifier (ou base64 data:)
+        strength: [img2img] intensite de la modification (0.0-1.0)
     """
     if not text or not text.strip():
         return gc.err("prompt vide")
     try:
-        from diffusers import StableDiffusionPipeline  # verifie dispo
+        from diffusers import StableDiffusionPipeline, StableDiffusionImg2ImgPipeline
     except Exception as e:
         return gc.err("diffusers indisponible: " + str(e)[:120])
-    
-    model = model or gc.cfg("image_model", DEFAULT_MODEL)
+
+    # Resoudre le modele demandé (id ou label) -> recuperer ses defaults
+    model = (model or DEFAULT_MODEL)
+    mdef = next((m for m in MODELS if m["id"] == model
+                 or m["label"] == model), None)
+    if mdef is None:
+        # autoriser un nom de modele libre
+        mdef = {"id": model, "steps": 20, "guidance": 7.5}
+    model = mdef["id"]
+
     try:
-        # MIG-2: Single delegation to gaia_dreams_image._get_pipe (handles fallback internally)
         import gaia_dreams_image as gdi
-        pipe = gdi._get_pipe(model)
+        # img2img => pipe img2img ; sinon pipe txt2img (tous sur CUDA)
+        pipe = gdi._get_img2img_pipe(model) if init_image else gdi._get_pipe(model)
     except Exception as e:
         return gc.err("modele image: " + str(e)[:120])
-    
+
     prompt = (text or "").strip()[:300]
     neg_prompt = (negative_prompt or "").strip()[:300] if negative_prompt else None
-    
+
     # Determine output directory
-    if output_dir:
-        out_dir = Path(output_dir)
-        out_dir.mkdir(parents=True, exist_ok=True)
-    else:
-        out_dir = _get_output_dir()
-    
+    out_dir = Path(output_dir) if output_dir else _get_output_dir()
+    out_dir.mkdir(parents=True, exist_ok=True)
+
     # Handle seed
     if seed is None or seed < 0:
         import random
         seed = random.randint(0, 2147483647)
-    
-    # Set generator for reproducibility
+
+    # Generator reproducible
     import torch
     generator = torch.Generator(device=_device()).manual_seed(seed)
-    
+
+    actual_steps = steps if steps is not None else mdef["steps"]
+    actual_guidance = guidance_scale if guidance_scale is not None else mdef["guidance"]
+    is_turbo = "turbo" in model.lower()
+    if is_turbo:
+        actual_steps = actual_steps or 1
+        actual_guidance = actual_guidance if guidance_scale is not None else 0.0
+    # IMG2IMG : diffusers avance de `round(steps*strength)` timesteps. Il ne faut
+    # jamais tomber a 0 (sinon "reshape tensor of 0 elements"). Force un plancher.
+    if init_image:
+        min_for_strength = max(4, int(1.0 / max(strength, 0.1)))
+        if actual_steps < min_for_strength:
+            actual_steps = min_for_strength  # steps releves silencieusement
+
     try:
         t0 = time.time()
         with _autocast():
-            # Auto-determine steps and guidance if not provided
-            is_turbo = "turbo" in model.lower()
-            actual_steps = steps if steps is not None else (1 if "turbo" in model.lower() else 20)
-            actual_guidance = guidance_scale if guidance_scale is not None else (0.0 if "turbo" in model.lower() else 7.5)
-            
-            # Build kwargs for pipe
-            pipe_kwargs = {
-                "prompt": prompt,
-                "num_inference_steps": actual_steps,
-                "guidance_scale": actual_guidance,
-                "generator": generator,
-                "width": width,
-                "height": height,
-            }
-            if neg_prompt:
-                pipe_kwargs["negative_prompt"] = neg_prompt
-            
-            img = pipe(**pipe_kwargs).images[0]
-        
+            if init_image:
+                # ---------- IMG2IMG ----------
+                from PIL import Image
+                from io import BytesIO
+                import base64
+                if init_image.startswith("data:"):
+                    b64 = init_image.split(",")[1]
+                    pil = Image.open(BytesIO(base64.b64decode(b64))).convert("RGB")
+                else:
+                    pil = Image.open(init_image).convert("RGB")
+                # redimensionner a la resolution demandee (mult de 64)
+                pil = _fit_image(pil, width, height)
+                kwargs = {
+                    "prompt": prompt, "image": pil, "strength": strength,
+                    "num_inference_steps": actual_steps, "guidance_scale": actual_guidance,
+                    "generator": generator,
+                }
+                if neg_prompt:
+                    kwargs["negative_prompt"] = neg_prompt
+                img = pipe(**kwargs).images[0]
+            else:
+                # ---------- TXT2IMG ----------
+                kwargs = {
+                    "prompt": prompt, "num_inference_steps": actual_steps,
+                    "guidance_scale": actual_guidance, "generator": generator,
+                    "width": width, "height": height,
+                }
+                if neg_prompt:
+                    kwargs["negative_prompt"] = neg_prompt
+                img = pipe(**kwargs).images[0]
+
         name = name or (f"gen_{int(time.time())}")
         out = out_dir / f"{name}.png"
         img.save(str(out))
         return gc.ok(
-            img=str(out), 
+            img=str(out),
             size_kb=round(out.stat().st_size / 1024, 1),
-            model=model, 
-            seconds=round(time.time() - t0, 1),
-            seed=seed,
-            width=width,
-            height=height,
-            steps=actual_steps,
-            guidance_scale=actual_guidance
+            model=model, seconds=round(time.time() - t0, 1),
+            seed=seed, width=width, height=height,
+            steps=actual_steps, guidance_scale=actual_guidance,
+            img2img=bool(init_image), strength=strength if init_image else None,
         )
     except Exception as e:
         return gc.err("generation image: " + str(e)[:160])
+
+
+def _fit_image(pil_img, width, height):
+    """Redimensionne l'image source en conservant le ratio, au plus pres de width x height."""
+    from PIL import Image
+    w, h = pil_img.size
+    ratio = min(width / w, height / h)
+    nw = int(round(w * ratio / 8) * 8)
+    nh = int(round(h * ratio / 8) * 8)
+    nw = max(64, min(1024, nw))
+    nh = max(64, min(1024, nh))
+    return pil_img.resize((nw, nh), Image.LANCZOS)
 
 
 def list_images():

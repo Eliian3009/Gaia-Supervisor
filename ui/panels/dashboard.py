@@ -263,11 +263,18 @@ class DashboardPanel(PanelBase):
             bar.setValue(int(level * 100))
 
     def closeEvent(self, ev):
-        self._dev_timer.stop()
+        self.shutdown()
+        super().closeEvent(ev)
+
+    def shutdown(self):
+        """Arret complet (appele par closeEvent ET par main_window.closeEvent)."""
+        try:
+            self._dev_timer.stop()
+        except Exception:
+            pass
         for s in self._mic_streams:
             try:
                 s.stop()
                 s.close()
             except Exception:
                 pass
-        super().closeEvent(ev)

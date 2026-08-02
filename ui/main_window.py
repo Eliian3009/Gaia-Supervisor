@@ -199,5 +199,24 @@ class GaiaOpalWindow(QMainWindow):
             self._status_label.setText("Status: erreur")
 
     def closeEvent(self, ev):
-        self._st_timer.stop()
+        # Stop timers et threads UI pour ne rien laisser tourner
+        try:
+            self._st_timer.stop()
+        except Exception:
+            pass
+        # Arreter tout panel offrant un cleanup (camera, dashboard, etc.)
+        for i in range(self.panels.count()):
+            w = self.panels.widget(i)
+            closer = getattr(w, "shutdown", None)
+            if closer is not None:
+                try:
+                    closer()
+                except Exception:
+                    pass
+        # Ne JAMAIS laisser le serveur local / un log ouvert a la fermeture
+        try:
+            from core.server_life import stop_server
+            stop_server()
+        except Exception:
+            pass
         super().closeEvent(ev)

@@ -147,6 +147,26 @@ class CameraPanel(PanelBase):
     def refresh_theme(self):
         self._apply_styles()
 
+    def _start_cam_stream(self):
+        """Demarre le flux cote serveur via /api/run {running:true} puis poll une frame."""
+        try:
+            import requests
+            cam_idx = self.cam_sel.currentData()
+            base = _server_base()
+            # POST /api/run : c'est LUI qui demarre FFmpeg + remplit latest_jpg.
+            # Sans cet appel, /video_feed ne sert aucune frame (boucle sans fin).
+            r = requests.post(f"{base}/api/run",
+                              json={"running": True, "cam_index": cam_idx, "quality": 60},
+                              timeout=12)
+            if r.status_code != 200:
+                return f"Erreur /api/run HTTP {r.status_code}"
+            data = r.json()
+            if not data.get("running"):
+                return f"Démarrage cam échoué: {data.get('error', 'inconnue')}"
+            return None
+        except Exception as e:
+            return str(e)[:120]
+
     def start_camera(self):
         if self._running:
             return
@@ -159,8 +179,35 @@ class CameraPanel(PanelBase):
         self.btn_start.setEnabled(False)
         self.btn_stop.setEnabled(True)
 
+        # Demarrer le flux serveur (/api/run) en thread non-bloquant
+        def _boot():
+            err = self._start_cam_stream()
+            QTimer.singleShot(0, lambda: self._boot_done(err, cam_idx))
+        threading.Thread(target=_boot, daemon=True).start()
+
+    def _boot_done(self, err, cam_idx):
+        if err:
+            self.status_lbl.setText(f"[ ERREUR ] {err}")
+            self._running = False
+            self.btn_start.setEnabled(True)
+            self.btn_stop.setEnabled(False)
+            return
+        self.status_lbl.setText("[ LIVE ]")
+        # Demarrer le polling des frames (mode single)
         self._thread = threading.Thread(target=self._mjpeg_loop, args=(cam_idx,), daemon=True)
         self._thread.start()
+
+    def _stop_cam_stream(self):
+        """Arrete le flux serveur (/api/run {running:false}) pour libérer FFmpeg."""
+        try:
+            import requests
+            cam_idx = self.cam_sel.currentData()
+            base = _server_base()
+            requests.post(f"{base}/api/run",
+                          json={"running": False, "cam_index": cam_idx or 0, "quality": 60},
+                          timeout=5)
+        except Exception:
+            pass
 
     def stop_camera(self):
         self._running = False
@@ -168,6 +215,10 @@ class CameraPanel(PanelBase):
         self.btn_stop.setEnabled(False)
         self.status_lbl.setText("[ OFF ]")
         self.video_label.setText("CAMÉRA ARRÊTÉE")
+        # Arreter le flux serveur (FFmpeg) pour ne pas laisser de capture ouverte
+        def _stop():
+            self._stop_cam_stream()
+        threading.Thread(target=_stop, daemon=True).start()
 
     def _mjpeg_loop(self, cam_idx):
         import requests, time
@@ -243,5 +294,9 @@ class CameraPanel(PanelBase):
         threading.Thread(target=_do, daemon=True).start()
 
     def closeEvent(self, ev):
-        self.stop_camera()
+        self.shutdown()
         super().closeEvent(ev)
+
+    def shutdown(self):
+        """Arret complet du flux (appele par closeEvent ET par main_window.closeEvent)."""
+        self.stop_camera()

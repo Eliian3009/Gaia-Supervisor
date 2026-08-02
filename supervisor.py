@@ -1214,8 +1214,13 @@ def video_feed(request: Request):
 
 async def gen_mjpeg(request: Request):
     """Generateur MJPEG : sert la derniere frame en multipart/x-mixed-replace.
-    S'arrete proprement si le client se deconnecte (evite la fuite de generateurs)."""
+    S'arrete proprement si le client se deconnecte (evite la fuite de generateurs).
+
+    `?single=1` : renvoie UNIQUEMENT une frame puis ferme - utilise par l'UI native
+    (panel camera / snapshot) qui veut une image JPEG isolee, PAS le flux multipart.
+    """
     boundary = b"frame"
+    single = request.query_params.get("single") == "1"
     while True:
         if await request.is_disconnected():
             return
@@ -1223,8 +1228,14 @@ async def gen_mjpeg(request: Request):
             jpg = STATE["latest_jpg"]
             running = STATE["running"]
         if not running or jpg is None:
+            if single:
+                await asyncio.sleep(0.2)
+                return
             time.sleep(0.1)
             continue
+        if single:
+            yield jpg  # une seule frame brute JPEG, puis fermeture
+            return
         yield (b"--" + boundary + b"\r\n"
                b"Content-Type: image/jpeg\r\n"
                b"Content-Length: " + str(len(jpg)).encode() + b"\r\n\r\n" + jpg + b"\r\n")
