@@ -388,12 +388,28 @@ class ImageGenPanel(PanelBase):
             params["strength"] = strength
         py = self._venv_python
         cli = self._cli_path()
+        py = Path(py)
+        # Environnement ISOLE : on deconnecte le venv Hermes (fuite sys.path ->
+        # tokenizers 0.23.1 parasite) en passant un PATH minimal + PYTHONPATH vide.
+        # On garde les vars home (huggingface_hub a besoin de HOME/USERPROFILE).
+        import os as _os
+        clean_env = {
+            "PATH": str(py.parent) + os.pathsep + r"C:\Windows\System32" + os.pathsep + r"C:\Windows",
+            "PYTHONPATH": "",
+            "SYSTEMROOT": _os.environ.get("SYSTEMROOT", r"C:\Windows"),
+            "GAIA_BASE": _os.environ.get("GAIA_BASE", ""),
+            "TEMP": _os.environ.get("TEMP", r"C:\Windows\Temp"),
+            "TMP": _os.environ.get("TMP", r"C:\Windows\Temp"),
+            "HOME": _os.environ.get("HOME", _os.environ.get("USERPROFILE", r"C:\Users\sangoku")),
+            "USERPROFILE": _os.environ.get("USERPROFILE", r"C:\Users\sangoku"),
+            "HOMEDRIVE": _os.environ.get("HOMEDRIVE", r"C:"),
+            "HOMEPATH": _os.environ.get("HOMEPATH", r"\Users\sangoku"),
+        }
         try:
             proc = subprocess.run(
-                [py, str(cli), json.dumps(params)],
+                [str(py), str(cli), json.dumps(params)],
                 capture_output=True, text=True, timeout=300,
-                env=dict(__import__("os").environ,
-                         PYTHONPATH="", GAIA_BASE=__import__("os").environ.get("GAIA_BASE", "")))
+                env=clean_env, cwd=str(py.parent.parent.parent))
             out = proc.stdout.strip()
             if out:
                 res = json.loads(out.splitlines()[-1])
