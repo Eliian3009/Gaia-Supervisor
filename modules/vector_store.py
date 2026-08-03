@@ -54,6 +54,13 @@ class QdrantStore:
     def _req(self, method: str, path: str, payload: Optional[dict] = None, timeout: int = 20):
         url = f"{self.url}{path}"
         data = json.dumps(payload).encode() if payload is not None else None
+        # proxy auto-sélectionné (cluster local = direct, externe = proxy)
+        try:
+            from proxy_manager import apply_to_env
+            env = dict(os.environ)
+            env.update(apply_to_env(url))
+        except Exception:
+            env = None
         req = urllib.request.Request(url, data=data, method=method,
                                      headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=timeout) as r:

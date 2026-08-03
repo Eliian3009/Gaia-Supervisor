@@ -48,9 +48,14 @@ def _api_base() -> str:
 
 def chat(messages: list, model: Optional[str] = None, temperature: float = 0.2,
          max_tokens: int = 1024, json_mode: bool = False, **kwargs) -> str:
-    """Chat unifié via LiteLLM (Ollama local). Fallback ollama_chat."""
+    """Chat unifié via LiteLLM (Ollama local). Fallback ollama_chat.
+
+    Le proxy est auto-sélectionné via proxy_manager (local cluster = direct).
+    """
     try:
         import litellm
+        from proxy_manager import proxy_for
+        proxy = proxy_for(_api_base())
         resp = litellm.completion(
             model=_resolve_model(model),
             messages=messages,
@@ -58,6 +63,7 @@ def chat(messages: list, model: Optional[str] = None, temperature: float = 0.2,
             temperature=temperature,
             max_tokens=max_tokens,
             **({"response_format": {"type": "json_object"}} if json_mode else {}),
+            **({"proxy": proxy} if proxy else {}),
             **kwargs,
         )
         return resp.choices[0].message.content
@@ -66,7 +72,6 @@ def chat(messages: list, model: Optional[str] = None, temperature: float = 0.2,
     except ImportError:
         return ollama_chat(messages, model=model or cfg("chat_model"))
     except Exception as e:
-        # LiteLLM present mais erreur runtime -> fallback pour ne pas casser le flux
         try:
             return ollama_chat(messages, model=model or cfg("chat_model"))
         except Exception:
