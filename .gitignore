@@ -1,37 +1,47 @@
-# Rapports & artefacts d'audit temporaires (work-in-progress)
-REVUE_OPENCODE.md
-REVUE_BOUCLE2.md
-REVUE_BOUCLE*.md
-_oc_prompt.txt
-deepseek_review_results.json
-JOURNAL.md
-JOURNAL_OUTILS.md
-config.txt
-REVIEW_BRIEF_NEMOTRON.txt
-apply_fixes.py
-
-# Espaces de travail d'agents (équipes parallèles)
-team-assistant/
-team-perception/
-
-# Builds & artefacts PyInstaller
+# === Artefacts de build PyInstaller ===
 build/
-build_*.log
-build_*.spec
-build_opal_tmp/
 dist/
+*.spec.bak
+gaia_opal_simple.spec
 
-# Pythcaches
+# === Verification ad-hoc Hermes (scripts temp, jamais en prod) ===
+hermes-verify-*.py
+hermes-verify-*.py
+
+# === Dossiers de sortils de session ===
+mediamtx/
+recovered/
 __pycache__/
 *.pyc
-apps/__pycache__/
-automation/__pycache__/
 
-# ISO / gros fichiers / binaires (jamais dans le repo)
-*.iso
-.hermes/desktop-attachments/
-ffmpeg/
+# === Rapports de revue pendants (hors source) ===
+review_pending_fixes.json
+review_pending_report.md
 
-# Divers temporaires
+# === Logs locaux ===
 *.log
-.vscode/
+
+# === Rapports / journaux de revue de session (hors source) ===
+JOURNAL*.md
+REVUE_*.md
+REVIEW_BRIEF_*.txt
+REVIEW_*.txt
+_oc_prompt.txt
+apply_fixes.py
+review_full_fixes.json
+
+# === Dossier Hermes (attachments, jamais en prod) ===
+.hermes/
+
+# === Artefacts de revue/build de session (bruit) ===
+build_debug.spec
+config.txt
+deepseek_review_results.json
+docs-archive/
+
+# === FFmpeg embarque (binaire necessaire, zip inutile) ===
+ffmpeg/ffmpeg.zip
+
+# === Arborescences de travail d'equipes (a trier manuellement, hors source principale) ===
+team-assistant/
+team-perception/
