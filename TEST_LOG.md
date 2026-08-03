@@ -2,6 +2,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 19:10 — bench-opal-micro-rerun-3
+- **Résultat** : PASS
+- **Commande / action** : `scripts/bench_opal_micro.py` (GAIA_SIM=1, offscreen)
+- **Attendu** : BUDGET OK
+- **Observé** : imports 41.5 ms ; ToolRegistry 8.9 ms ; panels 7.5 ms ; Autopilot 0.2 ms ; omniroute/tick ~1002 ms ; Window 1092 ms ; BUDGET OK
+- **Erreurs** : (aucune)
+- **Notes** : Cloud sans Ollama local → lag ~1s attendu. Sur le PC: Ensure-Ollama.ps1 -Warm.
+
 ## 2026-08-03 19:05 — ensure-ollama-pc-local-only
 - **Résultat** : PASS
 - **Commande / action** : simplification `Ensure-Ollama.ps1` + bats — PC local 127.0.0.1 uniquement (plus de Mini-PC/mesh)
