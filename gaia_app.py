@@ -1,18 +1,9 @@
-"""Gaia-Supervisor — Application de bureau AUTONOME (.exe via PyInstaller).
+"""Gaia-Supervisor — ANCIEN HUD PyQt6 dépendant de supervisor:8001.
 
-UI native PyQt6 (zéro navigateur), thème brun sombre, offline.
-Reutilise 100% de la logique existante :
-  - demarre supervisor.py (serveur FastAPI) en thread local
-  - consomme ses endpoints REST (/api/*, /video_feed MJPEG)
-  - modules : health_dash, domotic, memory_store, network_devices, etc.
+DÉSACTIVÉ en usage normal. Préférer Gaia-Opal :
+  Lancer-GaiaOpal-Avec-Ollama.bat  /  python os.py native
 
-Architecture :
-  GaiaApp(QMainWindow)
-    └─ GaiaServerThread  -> uvicorn supervisor:app sur 127.0.0.1:8001
-    └─ tabs : Supervision | Domotique | Memoire | Reseau | Sante
-    └─ VideoWidget : lit /video_feed (MJPEG) via QNetworkAccessManager
-
-Trust=0 : aucune donnée externe exec/eval ; inputs valides par regex.
+Escape dev: GAIA_ALLOW_WEB=1 python gaia_app.py
 """
 import bootstrap  # reorg: injecte core/ + modules/ dans sys.path (doit etre 1er)
 import os, sys, json, time, threading, urllib.request, urllib.error
@@ -1006,6 +997,13 @@ class GaiaApp(QMainWindow):
 
 
 def main():
+    if os.environ.get("GAIA_ALLOW_WEB") != "1":
+        print(
+            "gaia_app.py dependait du serveur :8001 — chemin retire.\n"
+            "  → Lancer-GaiaOpal-Avec-Ollama.bat  ou  python os.py native\n"
+            "  → Escape (dev): GAIA_ALLOW_WEB=1 python gaia_app.py"
+        )
+        sys.exit(2)
     app = QApplication(sys.argv)
     apply_theme(app)
     if ICON.exists():

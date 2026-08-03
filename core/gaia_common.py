@@ -50,8 +50,13 @@ DEFAULTS = {
     "embedding_model": "nomic-embed-text:latest",
     "rag_top_k": 4,
     "health_threshold": 50,
+    # server_port/host : LEGACY web UI (:8001) — désactivée ; ne plus utiliser
     "server_port": 8001,
     "server_host": "127.0.0.1",
+    "web_ui_enabled": False,
+    # MCP SSE (séparé du vieux supervisor web)
+    "mcp_port": 8765,
+    "mcp_server_url": "http://127.0.0.1:8765/mcp",
     "mobile_allowed": True,
     "ollama_base": OLLAMA_BASE_DEFAULT,   # permet au mini-PC de pointer sur le noeud puissance
     "mesh_nodes": [],                      # liste de noeuds connus pour gaia_mesh

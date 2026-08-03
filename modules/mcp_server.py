@@ -112,5 +112,6 @@ Critères: pertinence, complétude, cohérence, factualité.
 Sortie JSON: {{"score": 0.0-1.0, "justification": "...", "criteria_scores": {{"relevance": 0.8, "completeness": 0.7, "coherence": 0.9, "factuality": 0.8}}}}"""
 
 if __name__ == "__main__":
-    # Lancement: python -m modules.mcp_server  (sur Puissancegc.cfg("server_port"))
-    mcp.run(transport="sse", host="0.0.0.0", port=8001)
+    # Lancement: python -m modules.mcp_server  (port MCP dédié, PAS :8001)
+    port = int(gc.cfg("mcp_port", 8765))
+    mcp.run(transport="sse", host="127.0.0.1", port=port)

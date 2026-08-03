@@ -11,7 +11,7 @@ UI native **Gaia-Opal** (hub d’apps) + kernel **Gaia-OS** — caméra, vision,
 - **Offline-first** — Ollama en local (`127.0.0.1:11434`) ; pas de dépendance cloud pour le cœur.
 - **Trust=0** — actions sensibles (mail send, wifi force…) exigent confirmation humaine + jeton HMAC single-use.
 - **Robustesse** — backends SIM pour tests headless ; Windows réel pour Wi‑Fi/BT sur PC.
-- **Un boot** — `os.py native` → `gaia_opal.py` (ne pas doubler avec `supervisor.py` sans besoin).
+- **Un boot** — `os.py native` → `gaia_opal.py` (plus de serveur web `:8001`).
 
 ## Démarrage (Windows)
 
@@ -36,7 +36,8 @@ python os.py native
 # → gaia_opal.py
 ```
 
-UI web historique (optionnel) : `Lancer-Supervisor.bat` / `supervisor.py` → `http://127.0.0.1:8001`.
+> **Plus de `http://127.0.0.1:8001`** — `supervisor.py` / UI web sont désactivés.
+> Escape dev only : `GAIA_ALLOW_WEB=1` (non supporté en usage normal).
 
 ## Architecture
 
@@ -105,7 +106,7 @@ Gaia-Supervisor/
 ├── Ensure-Ollama.ps1
 ├── docs/ENTRYPOINTS.md
 ├── TEST_LOG.md
-└── supervisor.py            # UI web (legacy / optionnel)
+└── supervisor.py            # LEGACY web :8001 — désactivé (GAIA_ALLOW_WEB=1 only)
 ```
 
 ## Branches utiles
@@ -115,6 +116,7 @@ Gaia-Supervisor/
 | `Maj1` | Intégration hub + kit LLM |
 | `cursor/maj1-trust0-fixes-4a04` | Trust=0 + bench (PR vers Maj1) |
 | `cursor/fusion-totale-fonctionnel-4a04` | Fusion Maj1 × apps/bridges fonctionnels |
+| `cursor/drop-web-8001-4a04` | Retrait UI web `:8001` |
 
 ---
-*Gaia · local · Trust=0 · aucune donnée externe requise pour le cœur*
+*Gaia · local · Trust=0 · Opal native · pas de :8001*

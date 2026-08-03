@@ -1,20 +1,23 @@
 """
-supervisor.py - Gaia-Supervisor (Milestone 1)
-Serveur web LOCAL (FastAPI) : flux camera live en MJPEG (FFmpeg pipe, leger),
-pilotage ON/OFF, gestionnaire de peripheriques (cameras/micros/enceintes),
-et lien Ollama (@vision gemma4:12b) pour decrire l'image.
-100% offline, aucune donnee externe. Theme sombre style Hermes (mix retro/moderne).
+supervisor.py - Gaia-Supervisor (Milestone 1) — LEGACY WEB :8001
 
-Flux video : FFmpeg capture la camera (dshow) et genere du MJPEG sur son stdout
-(pipe). Un thread lit le pipe et stocke la derniere frame ; le serveur la sert
-en multipart/x-mixed-replace (/video_feed). L'UI l'affiche dans un <img>
-(rendu MJPEG fiable dans tous les navigateurs, contrairement a <video>).
-MediaMTX est installe a cote (./mediamtx) en standby pour un routage WebRTC
-multi-cam ulterieur (le flux HLS RTSP etait capricieux sous Windows).
+Serveur FastAPI local (MJPEG, etc.). DÉSACTIVÉ en usage normal.
+Préférer Gaia-Opal : Lancer-GaiaOpal-Avec-Ollama.bat / python os.py native
+Escape: GAIA_ALLOW_WEB=1 python supervisor.py
 """
 import bootstrap  # reorg: injecte core/ + modules/ dans sys.path (doit etre 1er)
 import os
 import sys
+
+# Garde AVANT imports lourds (cv2) — refus immédiat sans :8001
+if __name__ == "__main__" and os.environ.get("GAIA_ALLOW_WEB") != "1":
+    print(
+        "supervisor.py (:8001) est désactivé.\n"
+        "  → Lancer-GaiaOpal-Avec-Ollama.bat  ou  python os.py native\n"
+        "  → Escape (dev): GAIA_ALLOW_WEB=1 python supervisor.py"
+    )
+    sys.exit(2)
+
 import cv2
 import time
 import json
@@ -2353,28 +2356,35 @@ def api_oauth_callback(payload: dict):
 
 if __name__ == "__main__":
     import uvicorn
-    import socket
     import signal
     import sys
-    
+    import os
+
+    # UI web :8001 retirée du chemin normal — Opal native uniquement.
+    if os.environ.get("GAIA_ALLOW_WEB") != "1":
+        print(
+            "supervisor.py (:8001) est désactivé.\n"
+            "  → Lancer-GaiaOpal-Avec-Ollama.bat  ou  python os.py native\n"
+            "  → Escape (dev): GAIA_ALLOW_WEB=1 python supervisor.py"
+        )
+        sys.exit(2)
+
     _free_port(8001)
-    
-    # SO_REUSEADDR pour éviter "Address already in use" après redémarrage
+
     def shutdown_handler(signum, frame):
         print(f"[SHUTDOWN] Signal {signum} reçu, arrêt propre...")
         sys.exit(0)
-    
+
     signal.signal(signal.SIGTERM, shutdown_handler)
     signal.signal(signal.SIGINT, shutdown_handler)
-    
-    # Windows: SIGBREAK pour Ctrl+Break
-    if hasattr(signal, 'SIGBREAK'):
+
+    if hasattr(signal, "SIGBREAK"):
         signal.signal(signal.SIGBREAK, shutdown_handler)
-    
+
     uvicorn.run(
-            app, 
-            host="127.0.0.1", 
-            port=8001, 
-            log_config=None, 
-            access_log=False
-        )
+        app,
+        host="127.0.0.1",
+        port=8001,
+        log_config=None,
+        access_log=False,
+    )

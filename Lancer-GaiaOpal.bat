@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-REM Gaia-OS / Gaia-Opal — lanceur native sur CE PC (sans serveur :8001)
+REM Gaia-OS / Gaia-Opal — lanceur native (pas de serveur web)
 set "HERE=%~dp0"
 set "GAIA_BASE=%HERE%"
 if "%GAIA_BASE:~-1%"=="\" set "GAIA_BASE=%GAIA_BASE:~0,-1%"

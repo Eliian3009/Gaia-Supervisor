@@ -412,18 +412,20 @@ class GaiaOpalWindow(QMainWindow):
         self.cluster_indicator.update()
 
     def _update_status(self):
-        """Met à jour la barre de statut."""
-        t = THEMES.get(current_theme(), THEMES[THEME_DEFAULT])
-        # Vérifie si le serveur tourne
+        """Met à jour la barre de statut (Opal native — plus de probe :8001)."""
         import socket
-        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        server_ok = s.connect_ex(('127.0.0.1', 8001)) == 0
-        s.close()
-        status = "🟢" if server_ok else "🔴"
+        ollama_ok = False
+        try:
+            s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            s.settimeout(0.3)
+            ollama_ok = s.connect_ex(("127.0.0.1", 11434)) == 0
+            s.close()
+        except Exception:
+            ollama_ok = False
+        oll = "🟢 Ollama" if ollama_ok else "🟡 Ollama down"
         self.statusBar().showMessage(
-            f"{status} Serveur {':8001' if server_ok else 'hors-ligne'}  |  "
-            f"🔗 10.0.0.1 PC  |  10.0.0.10 VM  |  10.0.0.2 Mini-PC  |  "
-            f"🎨 {current_theme()}"
+            f"🟣 Opal native  |  {oll}  |  "
+            f"thème {current_theme()}"
         )
 
     def closeEvent(self, ev):

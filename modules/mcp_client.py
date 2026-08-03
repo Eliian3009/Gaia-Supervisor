@@ -1,6 +1,6 @@
 """
 mcp_client.py - MCP Client Gaia M10 (Mini-PC / Écran)
-Appelle les outils distants sur Puissancegc.cfg("server_port")/mcp via JSON-RPC SSE.
+Appelle les outils distants MCP via JSON-RPC SSE (port mcp_port, défaut 8765).
 """
 import sys
 from pathlib import Path
@@ -16,13 +16,16 @@ import threading
 
 
 class GaiaMCPClient:
-    """Client MCP léger pour appeler les outils distants (Puissancegc.cfg("server_port")/mcp)."""
-    
+    """Client MCP léger (mcp_port / mcp_server_url, défaut :8765)."""
+
     def __init__(self, server_url: str = None):
-        self.server_url = server_url or gc.cfg("mcp_server_url", f"http://10.0.0.1:{gc.cfg('server_port')}/mcp")
+        self.server_url = server_url or gc.cfg(
+            "mcp_server_url",
+            f"http://127.0.0.1:{gc.cfg('mcp_port', 8765)}/mcp",
+        )
         self._lock = threading.Lock()
         self._initialized = False
-    
+
     def _rpc(self, method: str, params: dict) -> dict:
         """Appel JSON-RPC 2.0 synchrone via HTTP POST."""
         payload = {

@@ -4,9 +4,9 @@ Gaia-OS — Vrai point d'entrée système.
 Boot du kernel, puis démarrage des services.
 
 Usage:
-    python os.py              # Boot complet + serveur web + app native
-    python os.py web          # Boot + serveur web seulement
+    python os.py              # Boot + app native (Gaia-Opal) — défaut
     python os.py native       # Boot + app native seulement
+    python os.py web          # DÉPRÉCIÉ — refusé (plus de :8001)
     python os.py audit        # Audit seulement (pas de boot)
     python os.py status       # État du système
     python os.py stop         # Arrêt du système
@@ -32,6 +32,12 @@ from kernel import (
 )
 
 PROCESSES = []
+
+_WEB_REFUSED = (
+    "Serveur web :8001 désactivé.\n"
+    "  → Utilise: python os.py native   (ou Lancer-GaiaOpal-Avec-Ollama.bat)\n"
+    "  → Escape (dev only): GAIA_ALLOW_WEB=1 python os.py web"
+)
 
 
 def main():
@@ -68,11 +74,12 @@ def main():
         _do_boot(args)
         return
 
-    print(f"Usage: python os.py [start|web|native|audit|status|stop]")
+    print(f"Usage: python os.py [start|native|audit|status|stop]")
+    print("  (web/serveur refusés — plus de http://127.0.0.1:8001)")
 
 
 def _do_boot(args):
-    """Boot complet du système."""
+    """Boot complet du système — native par défaut, web refusé."""
     print("═══ Gaia-OS Booting... ═══")
 
     try:
@@ -84,32 +91,35 @@ def _do_boot(args):
     kernel = result["kernel"]
     print(format_boot_report(result))
 
-    # Déterminer les services à lancer
-    cmd = args[0] if len(args) > 0 else "start"
     cmd = args[0] if args else "start"
-
-    launch_web = cmd in ("start", "default", "web", "serveur", "server")
+    want_web = cmd in ("web", "serveur", "server")
+    # start/default → native only (plus de combo web+native)
     launch_native = cmd in ("start", "default", "native", "app", "desktop")
+    launch_web = want_web and os.environ.get("GAIA_ALLOW_WEB") == "1"
 
-    # Démarrer web ?
+    if want_web and not launch_web:
+        print(_WEB_REFUSED)
+        # bascule native pour ne pas laisser l'utilisateur sans UI
+        launch_native = True
+
     if launch_web:
+        print("  [WARN] GAIA_ALLOW_WEB=1 — démarrage supervisor legacy :8001")
         _start_web()
     if launch_native:
         _start_native()
 
-    # Système prêt
     print(f"\n═══ Gaia-OS Ready ({kernel.status()['uptime']}s) ═══")
     if launch_web:
-        print(f"  http://127.0.0.1:{cfg('server_port', 8001)}/")
+        print(f"  [legacy] http://127.0.0.1:{cfg('server_port', 8001)}/")
     if launch_native:
-        print("  App native (PyQt6)")
+        print("  App native Gaia-Opal (PyQt6) — pas de :8001")
     print("  Entrez 'q' pour arrêter")
     _wait_loop()
     _stop_services()
 
 
 def _start_web():
-    """Démarre uvicorn avec integration SysAPI."""
+    """Legacy uvicorn — uniquement si GAIA_ALLOW_WEB=1."""
     port = cfg("server_port", 8001)
     host = cfg("server_host", "127.0.0.1")
     proc = subprocess.Popen(
@@ -118,6 +128,7 @@ def _start_web():
         cwd=HERE,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
+        env={**os.environ, "GAIA_ALLOW_WEB": "1"},
     )
     PROCESSES.append(("web", proc))
 
@@ -182,22 +193,18 @@ def _wait_loop():
 
 
 def _show_status():
-    """Affiche l'état du système."""
+    """Affiche l'état du système (sans dépendre de :8001)."""
     from kernel import get_kernel
     k = get_kernel()
     if not k.is_running:
-        # Vérifie si un processus tourne
-        port = cfg("server_port", 8001)
+        # Ollama local = signal santé utile (pas le vieux serveur web)
         try:
             import urllib.request
-            resp = urllib.request.urlopen(f"http://127.0.0.1:{port}/api/autonomy/status", timeout=3)
-            if resp.status == 200:
-                print("Serveur web actif (kernel non booté directement)")
-                print("  API répond sur :8001")
-                return
+            ollama = cfg("ollama_base", "http://127.0.0.1:11434").rstrip("/")
+            resp = urllib.request.urlopen(f"{ollama}/api/tags", timeout=2)
+            print("Gaia-OS: kernel arrêté — Ollama local OK" if resp.status == 200 else "Gaia-OS: arrêté")
         except Exception:
-            pass
-        print("Gaia-OS: arrêté")
+            print("Gaia-OS: arrêté (lance: python os.py native)")
         return
 
     s = k.status()
@@ -212,15 +219,7 @@ def _show_status():
     if s['services']['failed']:
         print(f"  Failed: {s['services']['failed']}")
     print(f"  Events: {s['events']} handlers")
-
-    # API check
-    port = cfg("server_port", 8001)
-    try:
-        import urllib.request
-        resp = urllib.request.urlopen(f"http://127.0.0.1:{port}/api/autonomy/status", timeout=2)
-        print(f"  API: répond sur :{port}")
-    except Exception:
-        print(f"  API: —")
+    print("  UI: Gaia-Opal native (pas de serveur :8001)")
 
 
 if __name__ == "__main__":
