@@ -19,10 +19,12 @@ Référence courte du plan exécuté sur `cursor/gaia-os-apps-fonctionnel-4a04`.
 | 3b | Chat Ollama + intents tools ; `dispatch_task` réel (tools locaux) |
 | 4 | Jetons HMAC `force`/`confirm_send` ; ToolRegistry auto-path ; `GAIA_BASE` portable |
 | 5 | Tests `tests/test_opal_plan.py` + smoke ; journal `TEST_LOG.md` |
+| Maj1 | Kit LLM/RAG/Proxy : `Maj1/` + 7 modules ; `inject_maj1.py` **7/7 OK** |
 
 ## Commandes
 
 ```bash
 python os.py native
+python Maj1/inject_maj1.py
 GAIA_NET_BACKEND=sim python -m pytest tests/test_opal_plan.py tests/test_network_bt_sim.py tests/test_apps_smoke.py tests/test_review_fixes.py -q
 ```

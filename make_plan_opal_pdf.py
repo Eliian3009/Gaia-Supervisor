@@ -97,7 +97,7 @@ doc = BaseDocTemplate(
     str(OUT), pagesize=A4,
     leftMargin=16 * mm, rightMargin=16 * mm,
     topMargin=14 * mm, bottomMargin=16 * mm,
-    title="Gaia-Opal — Plan interface + OS agentique",
+    title="Gaia-Opal — Plan interface + OS agentique + Maj1",
 )
 frame = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="main")
 doc.addPageTemplates([PageTemplate(id="p", frames=[frame], onPage=paint_bg)])
@@ -106,7 +106,7 @@ W = doc.width
 story = []
 story += [
     Paragraph("GAIA·OPAL", title),
-    Paragraph("Plan — Interface fonctionnelle + OS agentique", sub),
+    Paragraph("Plan — Interface + OS agentique + kit Maj1", sub),
     Paragraph(f"Branche cursor/gaia-os-apps-fonctionnel-4a04 · {now}", dim),
     rule(),
 ]
@@ -117,6 +117,7 @@ story += [card([
     "<b>Entrée</b> : python os.py native — ou os.py start si Vision/caméra (:8001)",
     "<b>Cluster</b> : 2 PC RJ45 — PC Puissance 10.0.0.1 ↔ Mini-PC 10.0.0.2 (pas de VM)",
     "<b>Norme</b> : Trust=0, offline-first, gaia_common.ok/err, jetons HMAC force/confirm_send",
+    "<b>Maj1</b> : kit injection LLM/RAG/Proxy (Ollama local uniquement)",
 ])]
 
 story += [Paragraph("2. Architecture", h1)]
@@ -126,8 +127,9 @@ story += [table(
         ["Gaia-OS", "Boot kernel + 4 services", "os.py / kernel/boot.py"],
         ["Gaia-Opal", "Hub UI native 14 apps", "gaia_opal.py"],
         ["apps/", "User-space panels", "apps/registry.py"],
-        ["ToolRegistry", "~136 outils", "kernel/tool.py"],
+        ["ToolRegistry", "~136+ outils Maj1", "kernel/tool.py"],
         ["Cluster", "Topo RJ45 2 nœuds", "kernel/node.py"],
+        ["Maj1", "LLM/RAG/Proxy offline", "Maj1/ + modules/*"],
     ],
     [32 * mm, 70 * mm, 68 * mm],
 )]
@@ -143,6 +145,7 @@ story += [table(
         ["3b Chat", "Intents + Ollama ; dispatch_task via ToolRegistry", "FAIT"],
         ["4 Trust", "HMAC force/confirm_send ; GAIA_BASE portable ; registry path", "FAIT"],
         ["5 Valid.", "pytest 12 passed ; TEST_LOG ; PLAN-DEV-OPAL.md ; tuto", "FAIT"],
+        ["Maj1", "7 modules LLM/RAG/Proxy + inject_maj1.py 7/7 OK", "FAIT"],
     ],
     [28 * mm, 110 * mm, 32 * mm],
 )]
@@ -157,34 +160,60 @@ story += [Paragraph(
     body,
 )]
 
-story += [Paragraph("5. Preuves (cloud SIM)", h1)]
+story += [Paragraph("5. Maj1 — kit LLM / RAG / Proxy", h1)]
+story += [card([
+    "<b>Norme</b> : offline Trust=0 — Ollama local / PC Puissance, pas de provider cloud",
+    "<b>Docs</b> : Maj1/INJECT.md · Maj1/requirements-maj1.txt (deps optionnelles)",
+    "<b>Vérif</b> : python Maj1/inject_maj1.py → <b>7/7 OK</b>",
+])]
+story += [table(
+    ["Module", "Rôle", "Dep"],
+    [
+        ["vector_store", "Store vecteurs local (cosinus)", "stdlib"],
+        ["litellm_pipeline", "Chat → Ollama (LiteLLM si présent)", "litellm"],
+        ["proxy_manager", "Routage direct/mesh ollama_base", "stdlib"],
+        ["instructor_pipeline", "Sorties structurées JSON", "instructor"],
+        ["outlines_pipeline", "Contraintes / choix (regex fallback)", "outlines"],
+        ["dspy_pipeline", "Mini-programmes Q→A", "dspy"],
+        ["crawl4ai_store", "Ingest texte/URL → docs locaux", "crawl4ai"],
+    ],
+    [42 * mm, 88 * mm, 40 * mm],
+)]
+
+story += [Paragraph("6. Preuves (cloud SIM)", h1)]
 story += [Paragraph(
-    "Commande : QT_QPA_PLATFORM=offscreen GAIA_NET_BACKEND=sim "
+    "Opal : QT_QPA_PLATFORM=offscreen GAIA_NET_BACKEND=sim "
     "python3 -m pytest tests/test_review_fixes.py tests/test_network_bt_sim.py "
     "tests/test_apps_smoke.py tests/test_opal_plan.py -q",
     dim,
 )]
-story += [Paragraph("Résultat : <b>12 passed</b> · ToolRegistry 136 · boot 4 services", ok)]
+story += [Paragraph("Opal : <b>12 passed</b> · ToolRegistry 136 · boot 4 services", ok)]
+story += [Paragraph("Maj1 : python Maj1/inject_maj1.py → <b>7/7 OK</b>", ok)]
 
-story += [Paragraph("6. Suite (hors cloud)", h1)]
+story += [Paragraph("7. Suite (hors cloud)", h1)]
 story += [card([
     "Validation Mini-PC Windows réelle (netsh / RJ45 up / Ollama sur Puissance)",
     "OAuth Microsoft (bloqueur externe)",
     "MCP / autonomie poussée dans apps Opal dédiées",
+    "pip install -r Maj1/requirements-maj1.txt (optionnel, sur Mini-PC/Puissance)",
 ])]
 
-story += [Paragraph("7. Fichiers clés", h1)]
+story += [Paragraph("8. Fichiers clés", h1)]
 story += [Paragraph(
     "PLAN-DEV-OPAL.md · ETAT-PROJET.md · ANALYSE-FONCTIONNALITES.md · TEST_LOG.md<br/>"
+    "Maj1/INJECT.md · Maj1/inject_maj1.py · modules/*_pipeline.py · vector_store · crawl4ai_store<br/>"
     "gaia_opal.py · gaia_chat.py · ui_cube.py · apps/* · boot/* · kernel/node.py<br/>"
-    "core/confirm_tokens.py · core/gaia_common.py · docs/tuto/TUTO-GAIA-OS-OPAL.md<br/>"
+    "core/confirm_tokens.py · docs/tuto/TUTO-GAIA-OS-OPAL.md<br/>"
     "PR : https://github.com/Eliian3009/Gaia-Supervisor/pull/4",
     body,
 )]
 
 story += [Spacer(1, 8)]
 story += [rule(ACCENT2, 0.5)]
-story += [Paragraph("Lancement : python os.py native   |   python gaia_opal.py", dim)]
+story += [Paragraph(
+    "Lancement : python os.py native  |  python gaia_opal.py  |  python Maj1/inject_maj1.py",
+    dim,
+)]
 
 doc.build(story)
 
