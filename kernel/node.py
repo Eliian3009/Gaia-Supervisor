@@ -1,22 +1,22 @@
 """
 kernel/node.py — Registre de nœuds du cluster Gaia-OS.
-Découvre, enregistre et surveille les machines du réseau.
+Topo réelle : 2 PC liés par RJ45 uniquement (pc-puissance ↔ mini-pc).
 """
 
-import time
-import json
-import socket
+from __future__ import annotations
+
+import platform
 import subprocess
 import threading
-from typing import Optional
+import time
 from dataclasses import dataclass, field
 from enum import Enum
+from typing import Optional
 
 
 class NodeRole(Enum):
     HEAD = "head"      # Mini-PC : capture, sensors, présence
     POWER = "power"    # PC Puissance : Ollama, compute lourd
-    VM = "vm"          # VM : kernel, Ga-ia, orchestration
     UNKNOWN = "unknown"
 
 
@@ -30,12 +30,12 @@ class NodeState(Enum):
 @dataclass
 class NodeCapabilities:
     """Capacités d'un nœud."""
-    ollama: bool = False        # Peut héberger Ollama
-    camera: bool = False        # A une caméra
-    face_reco: bool = False     # Peut faire de la reconnaissance faciale
-    tts: bool = False           # Synthèse vocale
-    stt: bool = False           # Reconnaissance vocale
-    gpu: str = ""              # Type de GPU (ex: "RTX 4070 Ti", "Radeon 780M")
+    ollama: bool = False
+    camera: bool = False
+    face_reco: bool = False
+    tts: bool = False
+    stt: bool = False
+    gpu: str = ""
     cpu_cores: int = 0
     ram_gb: float = 0.0
     extra: dict = field(default_factory=dict)
@@ -56,14 +56,16 @@ class NodeCapabilities:
 
 @dataclass
 class Node:
-    """Un nœud du cluster Gaia."""
-    name: str                 # ex: "mini-pc", "pc-puissance", "vm-gaia"
-    ip: str                   # adresse IP sur le lien direct
+    """Un nœud du cluster Gaia (lien RJ45 10.0.0.0/24)."""
+    name: str
+    ip: str
     role: NodeRole = NodeRole.UNKNOWN
     state: NodeState = NodeState.UNKNOWN
     capabilities: NodeCapabilities = field(default_factory=NodeCapabilities)
     last_seen: float = 0.0
     metadata: dict = field(default_factory=dict)
+    gateway: str = "10.0.0.1"
+    link: str = "rj45_only"
 
     def is_online(self) -> bool:
         return self.state == NodeState.ONLINE
@@ -76,11 +78,34 @@ class Node:
             "state": self.state.value,
             "capabilities": self.capabilities.to_dict(),
             "last_seen": round(self.last_seen, 1),
+            "gateway": self.gateway,
+            "link": self.link,
         }
 
 
+def portable_ping(ip: str, timeout: float = 2.0) -> bool:
+    """Ping portable Windows (`-n`) / Linux-macOS (`-c`)."""
+    system = platform.system().lower()
+    try:
+        if system == "windows":
+            cmd = ["ping", "-n", "1", "-w", str(int(timeout * 1000)), ip]
+        else:
+            # -W is seconds on Linux; macOS uses -W in ms — keep short count.
+            cmd = ["ping", "-c", "1", "-W", str(max(1, int(timeout))), ip]
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=timeout + 1,
+        )
+        return result.returncode == 0
+    except (subprocess.TimeoutExpired, FileNotFoundError, OSError):
+        return False
+
+
 class NodeRegistry:
-    """Registre des nœuds avec auto-découverte et healthcheck."""
+    """Registre des nœuds avec auto-découverte et healthcheck RJ45."""
+
+    CLUSTER_SUBNET = "10.0.0."
+    GATEWAY = "10.0.0.1"
+    LINK_POLICY = "rj45_only"
 
     def __init__(self):
         self._nodes: dict[str, Node] = {}
@@ -88,42 +113,36 @@ class NodeRegistry:
         self._running = False
         self._thread: Optional[threading.Thread] = None
 
-    # ── Configuration statique (les nœuds qu'on connaît) ──────────
-
     def configure_defaults(self):
-        """Configure les nœuds par défaut du cluster Gaia."""
+        """Topo réelle : 2 PC, câble RJ45 direct, pas de VM."""
         with self._lock:
-            # PC Puissance (Ollama + compute)
+            self._nodes.clear()
             self._nodes["pc-puissance"] = Node(
                 name="pc-puissance",
                 ip="10.0.0.1",
                 role=NodeRole.POWER,
+                gateway=self.GATEWAY,
+                link=self.LINK_POLICY,
                 capabilities=NodeCapabilities(
                     ollama=True,
                     gpu="RTX 4070 Ti 12Go",
                     cpu_cores=16,
                 ),
+                metadata={"adapter": "RJ45 lien direct"},
             )
-            # Mini-PC (tête : capture, sensors)
             self._nodes["mini-pc"] = Node(
                 name="mini-pc",
                 ip="10.0.0.2",
                 role=NodeRole.HEAD,
+                gateway=self.GATEWAY,
+                link=self.LINK_POLICY,
                 capabilities=NodeCapabilities(
                     camera=True,
                     face_reco=True,
                     gpu="Radeon 780M",
                     cpu_cores=16,
                 ),
-            )
-            # Cette VM (Ga-ia)
-            self._nodes["vm-gaia"] = Node(
-                name="vm-gaia",
-                ip="10.0.0.10",  # IP réservée pour la VM
-                role=NodeRole.VM,
-                capabilities=NodeCapabilities(
-                    cpu_cores=4,
-                ),
+                metadata={"adapter": "Realtek 2.5GbE lien direct"},
             )
 
     def get(self, name: str) -> Optional[Node]:
@@ -138,21 +157,20 @@ class NodeRegistry:
     def online(self) -> list[Node]:
         return [n for n in self._nodes.values() if n.is_online()]
 
-    # ── Healthcheck ──────────────────────────────────────────────
-
     def _ping(self, ip: str, timeout: float = 2.0) -> bool:
-        """Ping un hôte (Windows : -n 1)."""
-        try:
-            result = subprocess.run(
-                ["ping", "-n", "1", "-w", str(int(timeout * 1000)), ip],
-                capture_output=True, text=True, timeout=timeout + 1,
-            )
-            return result.returncode == 0
-        except (subprocess.TimeoutExpired, FileNotFoundError):
-            return False
+        return portable_ping(ip, timeout=timeout)
+
+    def _check_link_policy(self, node: Node) -> dict:
+        """Garde RJ45 : IP doit être sur le subnet lien direct."""
+        ok = node.ip.startswith(self.CLUSTER_SUBNET) and node.link == self.LINK_POLICY
+        return {
+            "rj45_only": ok,
+            "gateway": node.gateway,
+            "link": node.link,
+            "subnet_ok": node.ip.startswith(self.CLUSTER_SUBNET),
+        }
 
     def _check_ollama(self, ip: str, timeout: float = 2.0) -> bool:
-        """Vérifie si Ollama répond sur un nœud."""
         try:
             import urllib.request
             resp = urllib.request.urlopen(
@@ -163,7 +181,6 @@ class NodeRegistry:
             return False
 
     def healthcheck(self, name: str = None) -> dict:
-        """Healthcheck d'un nœud ou de tous."""
         if name:
             node = self._nodes.get(name)
             if not node:
@@ -176,31 +193,29 @@ class NodeRegistry:
         return results
 
     def _check_single(self, node: Node) -> dict:
-        """Vérifie un nœud : ping + services."""
+        link = self._check_link_policy(node)
+        reachable = self._ping(node.ip) if link["rj45_only"] else False
         result = {
             "name": node.name,
             "ip": node.ip,
             "role": node.role.value,
-            "reachable": self._ping(node.ip),
+            "reachable": reachable,
+            **link,
         }
 
         with self._lock:
-            if result["reachable"]:
+            if reachable:
                 node.state = NodeState.ONLINE
                 node.last_seen = time.time()
             else:
                 node.state = NodeState.OFFLINE
 
-        # Vérifier les services spécifiques
         if node.capabilities.ollama:
-            result["ollama"] = self._check_ollama(node.ip)
+            result["ollama"] = self._check_ollama(node.ip) if reachable else False
 
         return result
 
-    # ── Auto-discovery en continu ────────────────────────────────
-
     def start_auto_discovery(self, interval: float = 15.0):
-        """Démarre le thread de healthcheck périodique."""
         if self._running:
             return
         self._running = True
@@ -219,12 +234,13 @@ class NodeRegistry:
             self.healthcheck()
             time.sleep(interval)
 
-    # ── Status ───────────────────────────────────────────────────
-
     def status(self) -> dict:
         return {
             "nodes": len(self._nodes),
             "online": len(self.online()),
+            "topology": "rj45_2nodes",
+            "gateway": self.GATEWAY,
+            "link_policy": self.LINK_POLICY,
             "by_role": {
                 role.value: len(self.by_role(role))
                 for role in NodeRole
@@ -234,7 +250,6 @@ class NodeRegistry:
         }
 
 
-# Singleton
 _registry: Optional[NodeRegistry] = None
 
 
@@ -248,5 +263,6 @@ def get_node_registry() -> NodeRegistry:
 
 def reset_node_registry():
     global _registry
-    registry and registry.stop_auto_discovery()
+    if _registry is not None:
+        _registry.stop_auto_discovery()
     _registry = None

@@ -277,7 +277,21 @@ _registry: Optional[ToolRegistry] = None
 
 
 def get_tool_registry() -> ToolRegistry:
+    """Retourne le registre, avec auto-bootstrap sys.path (modules + core + root)."""
     global _registry
+    root = PROJECT
+    for path in (root, root / "core", root / "modules"):
+        sp = str(path)
+        if path.is_dir() and sp not in sys.path:
+            sys.path.insert(0, sp)
+    # Évite l'ombre package kernel/ si un script a mis kernel/ en tête.
+    kernel_dir = str(root / "kernel")
+    while kernel_dir in sys.path:
+        sys.path.remove(kernel_dir)
+    if str(root) in sys.path:
+        sys.path.remove(str(root))
+    sys.path.insert(0, str(root))
+
     if _registry is None:
         _registry = ToolRegistry()
         _registry.scan_all()

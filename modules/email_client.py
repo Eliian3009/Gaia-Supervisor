@@ -1,7 +1,7 @@
 """
 email_client.py - Gestionnaire de messagerie LOCAL (Gmail) pour Gaia.
 100% offline-control : tes identifiants (app password) sont chiffres AES-GCM
-dans gc.cfg("base", r"D:\Gaia").json et JAMAIS en clair, JAMAIS dans le repo.
+dans gc.cfg("base") / GAIA_BASE et JAMAIS en clair, JAMAIS dans le repo.
 
 CONTRAT DE CONFIANCE (Trust=0) :
 - Aucun envoi/suppression n'est execute sans validation humaine explicite.
@@ -10,9 +10,9 @@ CONTRAT DE CONFIANCE (Trust=0) :
   locale, on teste la connexion IMAP AVANT stockage, on chiffre, on oublie.
 - App password Gmail (16 chars) obligatoire (pas le mot de passe principal).
 
-Stockage : gc.cfg("base", r"D:\Gaia").json
+Stockage : sous GAIA_BASE/config (credentials chiffres)
   { "email": "...", "salt": "<b64>", "nonce": "<b64>", "cipher": "<b64>" }
-La clef AES est derivee (scrypt) d'un secret local gc.cfg("base", r"D:\Gaia")\\.email_key
+La clef AES est derivee (scrypt) d'un secret local sous GAIA_BASE.
 (genere une fois, 0600, hors repo). Sans ce fichier -> impossible de lire.
 """
 import os
@@ -27,7 +27,11 @@ from pathlib import Path
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
-BASE_GAIA = r"D:\Gaia"
+try:
+    import gaia_common as gc
+    BASE_GAIA = str(gc.GAIA_BASE)
+except Exception:
+    BASE_GAIA = str(Path(__file__).resolve().parents[1])
 CONFIG_DIR = os.path.join(BASE_GAIA, "config")
 EMAIL_JSON = os.path.join(CONFIG_DIR, "email.json")
 KEY_FILE = os.path.join(CONFIG_DIR, ".email_key")  # secret local, 0600
@@ -165,12 +169,36 @@ def draft(to: str, subject: str, body: str) -> dict:
     import time
     draft_id = f"draft_{int(time.time()*1000)}"
     _DRAFTS[draft_id] = {"to": to, "subject": subject, "body": body}
-    return {"ok": True, "draft_id": draft_id,
-            "preview": f"-> {to} | {subject}\n{body[:120]}"}
+    token = None
+    try:
+        from core.confirm_tokens import issue_token
+        token = issue_token("confirm_send", draft_id)
+    except Exception:
+        try:
+            from confirm_tokens import issue_token
+            token = issue_token("confirm_send", draft_id)
+        except Exception:
+            token = None
+    out = {"ok": True, "draft_id": draft_id,
+           "preview": f"-> {to} | {subject}\n{body[:120]}"}
+    if token:
+        out["confirm_token"] = token
+    return out
 
 
-def confirm_send(draft_id: str) -> dict:
+def confirm_send(draft_id: str, confirm_token: str = None) -> dict:
     """EXECUTE l'envoi (apres validation humaine uniquement)."""
+    try:
+        from core.confirm_tokens import require_token
+    except Exception:
+        try:
+            from confirm_tokens import require_token
+        except Exception:
+            require_token = None
+    if require_token is not None:
+        denied = require_token(confirm_token, "confirm_send", draft_id or "")
+        if denied:
+            return denied
     d = _DRAFTS.pop(draft_id, None)
     if not d:
         return {"ok": False, "error": "draft inconnu/expiré"}

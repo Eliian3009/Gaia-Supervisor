@@ -483,11 +483,28 @@ def _sim_wifi_connect(ssid, password, force, warning=None):
     return gc.ok(**data)
 
 
-def wifi_connect(ssid, password=None, force=False):
+def wifi_connect(ssid, password=None, force=False, confirm_token=None):
     """Connecte au SSID. En SIM, persiste l'etat; sous Windows utilise netsh."""
     safe = _validate_ssid(ssid)
     if not safe:
         return gc.err("SSID invalide", code="invalid_ssid")
+
+    if force:
+        try:
+            from core.confirm_tokens import require_token, issue_token
+        except Exception:
+            try:
+                from confirm_tokens import require_token, issue_token
+            except Exception:
+                require_token = None
+                issue_token = None
+        if require_token is not None:
+            denied = require_token(confirm_token, "wifi_force", safe)
+            if denied:
+                # Aide l'UI : proposer un jeton à émettre après dialogue.
+                if issue_token is not None:
+                    denied["hint_token"] = issue_token("wifi_force", safe)
+                return denied
 
     scan = wifi_scan()
     networks = scan.get("networks", [])

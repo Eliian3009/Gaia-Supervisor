@@ -1,35 +1,34 @@
 # 📌 ETAT-PROJET — Ga-ia OS / Gaia-Opal (source de vérité)
 
-*Dernière MAJ : 2026-07-30 — hub apps validé en SIM (cloud) + docs/tuto.*
+*Dernière MAJ : 2026-08-03 — plan Opal interface + OS agentique livré (SIM cloud).*
 
 ## Architecture
 
 | Couche | Rôle | Entry |
 |--------|------|-------|
-| **Gaia-OS** | Boot kernel + services | `os.py` |
+| **Gaia-OS** | Boot kernel + services (config, gaia, agent_loop, auto_eval) | `os.py` |
 | **Gaia-Opal** | Hub UI native (14 apps) | `gaia_opal.py` (via `os.py native`) |
 | **apps/** | Apps user-space | `apps/registry.py` |
-| **ToolRegistry** | 136 outils scannés | `kernel/tool.py` |
-| **modules/** | Backends métier | wifi/bt, agenda, vision… |
+| **ToolRegistry** | ~136 outils | `kernel/tool.py` |
+| **Cluster** | 2 nœuds RJ45 (`10.0.0.1` ↔ `10.0.0.2`) | `kernel/node.py` |
 
-## ✅ Livré et validé (2026-07-30)
+## ✅ Livré
 
-- [x] Hub Opal 14 apps (Cube, Chat, Fichiers, Terminal, Agenda, Réseau, Courriel, 3D, Rêves, Santé, GitHub, Vision, Voix, Maison)
-- [x] Wi‑Fi : scan / connect / disconnect + **force avec avertissement**
-- [x] Bluetooth : scan / pair / sync / connect / disconnect + **force avec avertissement**
-- [x] Backend auto `windows` | `sim` (`GAIA_NET_BACKEND`)
-- [x] Norme `gaia_common.ok/err`, Trust=0
-- [x] Tests : `tests/test_network_bt_sim.py` + `tests/test_apps_smoke.py` (4/4)
-- [x] Tuto screens : `docs/tuto/TUTO-GAIA-OS-OPAL.md`
-- [x] Journal : `TEST_LOG.md`
+- [x] Hub Opal 14 apps + Cube→nav Opal (plus de modales gaia_app)
+- [x] Preview pane + chat `open_app_requested`
+- [x] Wi‑Fi / BT SIM + force avec jeton HMAC (`core/confirm_tokens.py`)
+- [x] Mail draft_id + confirm_token ; Terminal Trust=0
+- [x] Boot kernel : **4 services** running
+- [x] Chat intents + Ollama (fallback mots-clés)
+- [x] `GAIA_BASE` = racine repo si env absente
+- [x] Docs : `PLAN-DEV-OPAL.md`, `ANALYSE-FONCTIONNALITES.md`
 
-## ⏳ Suite
+## ⏳ Suite (hors cloud)
 
-- [ ] Validation matérielle Mini-PC (backend `windows` réel) — cloud ne joint pas 10.0.0.2
-- [ ] OAuth Microsoft (bloqueur externe)
-- [ ] Brancher MCP / autonomie (M10/M14) dans des apps Opal dédiées
-- [ ] Preview pane dynamique (sélection liste → détail)
+- [ ] Validation Mini-PC Windows réelle (netsh / RJ45 up)
+- [ ] OAuth Microsoft
+- [ ] MCP autonomie poussée dans apps dédiées
 
 ## Preuves
 
-Voir `TEST_LOG.md` entrée `validation-finale-os-opal-sim` et captures `/opt/cursor/artifacts/screenshots/`.
+Voir `TEST_LOG.md` (2026-08-03 plan-opal) — pytest **12 passed**.

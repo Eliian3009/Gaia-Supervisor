@@ -16,6 +16,26 @@ from PyQt6.QtGui import QIcon, QFont, QPalette, QColor, QPainter, QPixmap, QActi
 import bootstrap
 from apps.registry import build_panel, list_apps, nav_items as registry_nav_items
 
+try:
+    from kernel.node import portable_ping
+except ImportError:
+    import platform
+    import subprocess
+
+    def portable_ping(ip: str, timeout: float = 2.0) -> bool:
+        system = platform.system().lower()
+        try:
+            if system == "windows":
+                cmd = ["ping", "-n", "1", "-w", str(int(timeout * 1000)), ip]
+            else:
+                cmd = ["ping", "-c", "1", "-W", str(max(1, int(timeout))), ip]
+            result = subprocess.run(
+                cmd, capture_output=True, text=True, timeout=timeout + 1,
+            )
+            return result.returncode == 0
+        except (subprocess.TimeoutExpired, FileNotFoundError, OSError):
+            return False
+
 HERE = Path(__file__).resolve().parent
 
 # ====================================================================
@@ -159,39 +179,26 @@ class SidebarButton(QPushButton):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
 
 class ClusterIndicator(QWidget):
-    """Indicateur de statut des 3 nœuds du cluster."""
+    """Indicateur de statut des 2 nœuds RJ45 du cluster."""
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setFixedHeight(24)
         self._nodes = {
-            "VM":      {"ip": "10.0.0.10", "status": "unknown"},
-            "PC":      {"ip": "10.0.0.1",  "status": "unknown"},
-            "Mini-PC": {"ip": "10.0.0.2",  "status": "unknown"},
+            "PC":      {"ip": "10.0.0.1", "status": "unknown"},
+            "Mini-PC": {"ip": "10.0.0.2", "status": "unknown"},
         }
         self._timer = QTimer(self)
         self._timer.timeout.connect(self._poll)
         self._timer.start(5000)
 
     def _poll(self):
-        """Vérifie la connectivité des nœuds (ping local basique)."""
-        # VM = test local + bridge
-        # PC = localhost
-        # Mini-PC = ping 10.0.0.2
-        import subprocess
+        """Vérifie la connectivité RJ45 PC ↔ Mini-PC."""
         for name, info in self._nodes.items():
             ip = info["ip"]
             if ip == "10.0.0.1":
-                # PC toujours OK (nous sommes dessus)
                 self._nodes[name]["status"] = "online"
             else:
-                try:
-                    r = subprocess.run(
-                        ["ping", "-n", "1", "-w", "500", ip],
-                        capture_output=True, timeout=1, text=True
-                    )
-                    self._nodes[name]["status"] = "online" if r.returncode == 0 else "offline"
-                except Exception:
-                    self._nodes[name]["status"] = "unknown"
+                self._nodes[name]["status"] = "online" if portable_ping(ip, timeout=0.5) else "offline"
         self.update()
 
     def paintEvent(self, ev):
@@ -232,7 +239,10 @@ class PreviewPane(QFrame):
         self.setVisible(True)
 
     def show_content(self, text, kind="text"):
+        if kind and kind != "text":
+            self._header.setText(f"🔍 {kind}")
         self._content.setText(text)
+        self.setVisible(True)
 
 # ====================================================================
 # 3) PANNEAUX MODULES
@@ -365,9 +375,11 @@ class GaiaOpalWindow(QMainWindow):
             self._switch_panel(0)
 
         # Timer statut
+        self._server_ok = False
         self._st_timer = QTimer(self)
         self._st_timer.timeout.connect(self._update_status)
         self._st_timer.start(8000)
+        self._update_status()
 
     def _create_panels(self):
         """Crée les panneaux enregistrés dans apps.registry."""
@@ -376,7 +388,22 @@ class GaiaOpalWindow(QMainWindow):
                 panel = build_panel(spec.app_id)
             except Exception as e:
                 panel = PlaceholderPanel(spec.title, spec.icon, f"{spec.description}\n\nErreur factory: {e}")
+            if hasattr(panel, "open_app_requested"):
+                panel.open_app_requested.connect(self.switch_app_by_id)
+            if hasattr(panel, "preview_requested"):
+                panel.preview_requested.connect(self.set_preview)
             self.panels.addWidget(panel)
+
+    def switch_app_by_id(self, app_id: str) -> None:
+        """Bascule vers le panneau correspondant à app_id."""
+        for i, spec in enumerate(self.app_specs):
+            if spec.app_id == app_id:
+                self._switch_panel(i)
+                return
+
+    def set_preview(self, text: str) -> None:
+        """Affiche du contenu dans le panneau preview."""
+        self.preview.show_content(text)
 
     def _switch_panel(self, index):
         """Change le panneau actif."""
@@ -413,17 +440,16 @@ class GaiaOpalWindow(QMainWindow):
 
     def _update_status(self):
         """Met à jour la barre de statut."""
-        t = THEMES.get(current_theme(), THEMES[THEME_DEFAULT])
-        # Vérifie si le serveur tourne
         import socket
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        server_ok = s.connect_ex(('127.0.0.1', 8001)) == 0
+        self._server_ok = s.connect_ex(("127.0.0.1", 8001)) == 0
         s.close()
-        status = "🟢" if server_ok else "🔴"
+        pc_ok = True
+        mini_ok = portable_ping("10.0.0.2", timeout=0.5)
+        rj45 = "OK" if pc_ok and mini_ok else "partiel" if pc_ok or mini_ok else "hors-ligne"
+        srv = "Serveur :8001 OK" if self._server_ok else "Serveur :8001 hors-ligne (apps locales OK)"
         self.statusBar().showMessage(
-            f"{status} Serveur {':8001' if server_ok else 'hors-ligne'}  |  "
-            f"🔗 10.0.0.1 PC  |  10.0.0.10 VM  |  10.0.0.2 Mini-PC  |  "
-            f"🎨 {current_theme()}"
+            f"{srv}  |  RJ45 10.0.0.1↔10.0.0.2 {rj45}  |  🎨 {current_theme()}"
         )
 
     def closeEvent(self, ev):

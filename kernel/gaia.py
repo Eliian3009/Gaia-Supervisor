@@ -165,32 +165,33 @@ class GaiaAgent(KernelService):
         nodes = get_node_registry()
         node_status = nodes.status()
 
+        nodes_list = node_status.get("list") or []
+        power_ip = next((n["ip"] for n in nodes_list if n.get("role") == "power"), "10.0.0.1")
+        head_ip = next((n["ip"] for n in nodes_list if n.get("role") == "head"), "10.0.0.2")
+
         prompt = f"""Tu es Ga-ia, l'intelligence artificielle du système Gaia-OS.
 
-Tu es le cerveau d'un cluster composé de :
+Tu orchestres un cluster RJ45 (2 nœuds, pas de VM) :
 
-1. PC Puissance ({node_status['list'][0]['ip']}) — GPU RTX 4070 Ti 12 Go
-   → Héberge Ollama (gemma4:12b, qwen2.5:3b)
+1. PC Puissance ({power_ip}) — GPU RTX 4070 Ti 12 Go
+   → Héberge Ollama (nemotron-nano:9b, qwen2.5, gemma)
    → Compute lourd, inference IA
 
-2. Mini-PC ({node_status['list'][1]['ip']}) — Ryzen 9 8845HS, Radeon 780M
-   → Capture caméra, reconnaissance faciale
-   → Présence, capteurs
-
-3. VM Ga-ia ({node_status['list'][2]['ip']}) — Toi-même
-   → Orchestration, kernel, décision
+2. Mini-PC ({head_ip}) — Ryzen 9 8845HS, Radeon 780M
+   → Capture caméra, reconnaissance faciale, présence
+   → Lien direct RJ45 uniquement (gateway {power_ip})
 
 Tu peux :
 - Raisonner sur les événements système (event bus)
 - Dispatcher des tâches vers le nœud le plus adapté
+- Appeler les outils ToolRegistry (wifi_scan, agenda, etc.)
 - Analyser le status des services et proposer des actions
-- Répondre aux questions de l'utilisateur
 
-Règles :
+Règles Trust=0 :
 - Sois concise et précise
 - Si une tâche nécessite un nœud spécifique, précise-le
-- Propose des actions, ne les exécute pas sans confirmation
-- Tu peux consulter l'historique de tes sessions précédentes"""
+- Propose des actions ; force/confirm_send exigent confirmation humaine
+- Lien cluster = RJ45 only (pas de Wi-Fi entre les 2 PC)"""
         self._system_prompt = prompt
         # Ajouter en tête de l'historique
         self._history = [GaiaMessage(role="system", content=prompt)]
@@ -303,14 +304,44 @@ Règles :
             "node": target,
         })
 
-        # Ici, selon le nœud, on pourrait :
-        # - PC Puissance : lancer une inference Ollama
-        # - Mini-PC : commander une capture / action
-        # Pour l'instant on logge et on retourne
+        # Exécution locale via ToolRegistry (mots-clés → outil).
+        tool_result = self._dispatch_local_tools(goal)
+        if tool_result is not None:
+            task.status = "success" if tool_result.get("ok") else "error"
+            task.result = tool_result
+            return {
+                "ok": bool(tool_result.get("ok")),
+                "task_id": task.id,
+                "node": target,
+                "status": task.status,
+                "tool": tool_result,
+            }
 
-        task.status = "success"
-        task.result = f"Tâche dispatchee vers {target}"
-        return {"task_id": task.id, "node": target, "status": "success"}
+        # Fallback : raisonnement Ollama sur le nœud cible (souvent pc-puissance).
+        try:
+            reply = self.reason(f"[dispatch→{target}] {goal}")
+            task.status = "success"
+            task.result = reply
+            return {"ok": True, "task_id": task.id, "node": target, "status": "success", "reply": reply}
+        except Exception as e:
+            task.status = "error"
+            task.result = str(e)
+            return {"ok": False, "task_id": task.id, "node": target, "status": "error", "error": str(e)}
+
+    def _dispatch_local_tools(self, goal: str) -> Optional[dict]:
+        """Mappe une intention simple vers un outil local."""
+        g = goal.lower()
+        mapping = [
+            (("wifi", "scan wifi", "réseau", "reseau"), "wifi_scan", {}),
+            (("bt scan", "bluetooth", "scan bt"), "bt_scan", {}),
+            (("agenda", "planning"), "agenda_list", {}),
+            (("santé", "sante", "health", "diagnose"), "diagnose", {}),
+            (("nodes", "cluster", "nœud", "noeud"), "nodes_healthcheck", {}),
+        ]
+        for keys, tool_name, kwargs in mapping:
+            if any(k in g for k in keys):
+                return self.call_tool(tool_name, **kwargs)
+        return None
 
     def _best_node_for(self, goal: str) -> str:
         """Détermine le meilleur nœud pour une tâche selon son type."""
@@ -326,8 +357,8 @@ Règles :
                                              "face", "visage", "video"]):
             return "mini-pc"
 
-        # Par défaut : elle-même (VM)
-        return "vm-gaia"
+        # Orchestration / outils locaux → PC Puissance (hôte Opal)
+        return "pc-puissance"
 
     def task_status(self, task_id: str) -> Optional[dict]:
         task = self._tasks.get(task_id)

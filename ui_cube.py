@@ -9,7 +9,7 @@ NORME: import gaia_common, api_get/api_post depuis le meme module que gaia_app.
 import math, random
 from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QLabel, QLineEdit, QPushButton,
                              QHBoxLayout, QMessageBox)
-from PyQt6.QtCore import Qt, QTimer, QPointF, QSizeF, QRectF
+from PyQt6.QtCore import Qt, QTimer, QPointF, QSizeF, QRectF, pyqtSignal
 from PyQt6.QtGui import (QPainter, QColor, QPen, QBrush, QRadialGradient,
                          QLinearGradient, QFont, QPainterPath, QTransform)
 
@@ -261,29 +261,27 @@ class PanelGithub(QWidget):
 
 class CubeHome(QWidget):
     """Home principal: le Cube est l'interface. CubeScene plein ecran +
-    dock lateral discret de raccourcis vers les panneaux (faces 6 + modules).
-    Clique une face/raccourci -> ouvre le panneau dans une fenetre modale.
-    Import local de gaia_app (evite circular import: gaia_app importe ui_cube)."""
+    dock lateral discret de raccourcis vers les panneaux Opal (faces 6 + modules)."""
+    open_app_requested = pyqtSignal(str)
+
     FACES_OPEN = [
-        ("1. Preparation", "PanelAgenda"),
-        ("2. Arborescence", "PanelReseau"),
-        ("3. Code & 3D", "Panel3D"),
-        ("4. Documents", "PanelMemoire"),
-        ("5. Tests & Verif", "PanelSante"),
-        ("6. Statut & Notifs", "PanelCourriel"),
+        ("1. Preparation", "agenda"),
+        ("2. Arborescence", "network"),
+        ("3. Code & 3D", "studio3d"),
+        ("4. Documents", "files"),
+        ("5. Tests & Verif", "health"),
+        ("6. Statut & Notifs", "mail"),
     ]
     MODULES = [
-        ("👁 Supervision", "PanelSupervision"),
-        ("🏠 Domotique", "PanelDomotic"),
-        ("💭 Rêves", "PanelReves"),
-        ("🔎 GitHub", "PanelGithub"),
+        ("👁 Vision", "vision"),
+        ("🏠 Maison", "home"),
+        ("💭 Rêves", "dreams"),
+        ("🔎 GitHub", "github"),
+        ("💬 Chat", "chat"),
     ]
 
     def __init__(self):
         super().__init__()
-        import gaia_app as _ga
-        self._panels = {n: getattr(_ga, n) for n in
-                        [p[1] for p in self.FACES_OPEN] + [p[1] for p in self.MODULES]}
         lay = QHBoxLayout(self)
         self.scene = CubeScene()
         lay.addWidget(self.scene, 3)
@@ -291,14 +289,14 @@ class CubeHome(QWidget):
         title = QLabel("🧊 Ga-ia — Cube")
         title.setObjectName("title")
         dock.addWidget(title)
-        for label, pname in self.FACES_OPEN:
+        for label, app_id in self.FACES_OPEN:
             b = QPushButton(label)
-            b.clicked.connect(lambda _=None, pname=pname: self._open(pname))
+            b.clicked.connect(lambda _=None, aid=app_id: self.open_app_requested.emit(aid))
             dock.addWidget(b)
         dock.addWidget(QLabel("———"))
-        for label, pname in self.MODULES:
+        for label, app_id in self.MODULES:
             b = QPushButton(label)
-            b.clicked.connect(lambda _=None, pname=pname: self._open(pname))
+            b.clicked.connect(lambda _=None, aid=app_id: self.open_app_requested.emit(aid))
             dock.addWidget(b)
         dock.addStretch()
         lay.addLayout(dock, 1)
@@ -312,19 +310,6 @@ class CubeHome(QWidget):
     def _load_face_data(self):
         if self.isVisible():
             self.scene.load_face_data()
-
-    def _open(self, pname):
-        P = self._panels.get(pname)
-        if not P:
-            return
-        try:
-            w = P()
-            w.setWindowFlags(Qt.WindowType.Window)
-            w.show()
-            w.raise_()
-        except Exception as e:
-            from PyQt6.QtWidgets import QMessageBox
-            QMessageBox.warning(self, "Gaia", "Ouverture: " + str(e)[:120])
 
     def stop(self):
         try:

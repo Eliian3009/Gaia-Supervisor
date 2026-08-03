@@ -1,120 +1,117 @@
-"""GaiaChat — Panneau de conversation avec Ga-ia (agent ToolRegistry).
+"""GaiaChat — Panneau de conversation avec Ga-ia (agent ToolRegistry + Ollama).
 Widget PyQt6 intégrable dans Gaia-Opal.
-Permet de dialoguer en langage naturel avec les 133 outils du cluster.
 """
-import sys, os, json, re, threading
-from pathlib import Path
-from datetime import datetime
+from __future__ import annotations
 
+import json
+import re
+from datetime import datetime
+from pathlib import Path
+
+from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QTextEdit, QLineEdit,
-    QPushButton, QLabel, QScrollArea, QFrame, QSizePolicy,
-    QComboBox
+    QComboBox,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QScrollArea,
+    QVBoxLayout,
+    QWidget,
 )
-from PyQt6.QtCore import Qt, QTimer, QSize, pyqtSignal
-from PyQt6.QtGui import QFont, QColor, QTextCursor, QTextCharFormat
 
 HERE = Path(__file__).resolve().parent
 
-# Couleurs par défaut (surchargées par le thème)
 USER_COLOR = "#3b82f6"
 AGENT_COLOR = "#a8ffd0"
 TOOL_COLOR = "#d4a853"
 ERROR_COLOR = "#cf6b5a"
 
-# ====================================================================
-# Modèle de message
-# ====================================================================
+# Intent → Opal app_id
+_APP_HINTS = [
+    (("wifi", "réseau", "reseau", "scan", "bluetooth", "bt "), "network"),
+    (("agenda", "rappel", "rendez-vous"), "agenda"),
+    (("mail", "email", "courriel"), "mail"),
+    (("santé", "sante", "health", "diagnose", "cluster"), "health"),
+    (("3d", "stl"), "studio3d"),
+    (("rêve", "reve", "dream"), "dreams"),
+    (("fichier", "rag", "document"), "files"),
+    (("vision", "caméra", "camera", "face"), "vision"),
+    (("voix", "tts", "speak"), "voice"),
+    (("github", "repo"), "github"),
+    (("maison", "domotique"), "home"),
+]
+
+
 class ChatMessage:
     def __init__(self, role, content, timestamp=None):
-        self.role = role  # "user", "agent", "tool", "error"
+        self.role = role
         self.content = content
         self.timestamp = timestamp or datetime.now().strftime("%H:%M:%S")
 
-# ====================================================================
-# Widget d'affichage d'un message
-# ====================================================================
+
 class MessageBubble(QFrame):
-    """Bulle de message unique (formatée joliment)."""
     def __init__(self, msg: ChatMessage, parent=None):
         super().__init__(parent)
         self.msg = msg
         layout = QVBoxLayout(self)
         layout.setContentsMargins(12, 6, 12, 6)
         layout.setSpacing(2)
-
-        # En-tête : rôle + heure
         header = QHBoxLayout()
-        header.setSpacing(6)
         role_label = QLabel({
-            "user": "👤 Toi",
-            "agent": "🧊 Ga-ia",
-            "tool": "🔧 Outil",
-            "error": "⚠ Erreur"
+            "user": "Toi",
+            "agent": "Ga-ia",
+            "tool": "Outil",
+            "error": "Erreur",
         }.get(msg.role, msg.role))
-        role_label.setObjectName("muted")
         role_label.setStyleSheet(f"font-size:10px; font-weight:600; color:{self._color()};")
         header.addWidget(role_label)
-
         time_label = QLabel(msg.timestamp)
         time_label.setObjectName("muted")
         time_label.setStyleSheet("font-size:8px;")
         header.addWidget(time_label)
         header.addStretch()
         layout.addLayout(header)
-
-        # Contenu
         content = QLabel(msg.content)
         content.setWordWrap(True)
-        content.setTextInteractionFlags(
-            Qt.TextInteractionFlag.TextSelectableByMouse
-        )
-        content.setStyleSheet(f"font-size:11px; line-height:1.4; color:{self._text_color()};")
-        content.setMaximumWidth(500)
+        content.setMaximumWidth(520)
+        content.setStyleSheet(f"font-size:11px; color:{self._text_color()};")
         layout.addWidget(content)
-
-        self.setStyleSheet(f"""
-            MessageBubble {{
-                background: {self._bg_color()};
-                border-radius: 10px;
-                margin: 2px 8px;
-            }}
-        """)
+        self.setStyleSheet(
+            f"MessageBubble {{ background:{self._bg_color()}; border-radius:10px; margin:2px 8px; }}"
+        )
 
     def _color(self):
-        return {
-            "user": USER_COLOR,
-            "agent": AGENT_COLOR,
-            "tool": TOOL_COLOR,
-            "error": ERROR_COLOR,
-        }.get(self.msg.role, "#e7e5e4")
+        return {"user": USER_COLOR, "agent": AGENT_COLOR, "tool": TOOL_COLOR, "error": ERROR_COLOR}.get(
+            self.msg.role, "#e7e5e4"
+        )
 
     def _bg_color(self):
-        return {
-            "user": "#292524",
-            "agent": "#171412",
-            "tool": "#1a1a20",
-            "error": "#2a1820",
-        }.get(self.msg.role, "#141a20")
+        return {"user": "#292524", "agent": "#171412", "tool": "#1a1a20", "error": "#2a1820"}.get(
+            self.msg.role, "#141a20"
+        )
 
     def _text_color(self):
-        return self._color() if self.msg.role in ("agent",) else "#e7e5e4"
+        return self._color() if self.msg.role == "agent" else "#e7e5e4"
 
-# ====================================================================
-# Agent Ga-ia (logique conversationnelle + ToolRegistry)
-# ====================================================================
+
 class GaiaAgent:
-    """Agent conversationnel Ga-ia — connecté au ToolRegistry.
-    Fonctionne sans LLM backend : parsing par mots-clés pour démo.
-    (remplaçable par Ollama plus tard)
-    """
-    def __init__(self):
+    """Agent conversationnel : ToolRegistry + Ollama (fallback mots-clés)."""
+
+    def __init__(self, model: str = "nemotron-nano:9b"):
         self._registry = None
+        self.model = model
+        self.last_app_id = None
         self._load_tools()
+
+    def set_model(self, model: str) -> None:
+        self.model = model
 
     def _load_tools(self):
         try:
             from kernel.tool import get_tool_registry
+
             self._registry = get_tool_registry()
         except Exception:
             self._registry = None
@@ -126,333 +123,272 @@ class GaiaAgent:
         return self._registry
 
     def process(self, user_input: str) -> str:
-        """Traite l'entrée utilisateur et retourne une réponse."""
+        self.last_app_id = None
         if not user_input.strip():
-            return "Dis-moi ce que tu veux faire !"
+            return "Dis-moi ce que tu veux faire."
+        text = user_input.strip()
+        low = text.lower()
 
-        text = user_input.strip().lower()
-
-        # === Commandes explicites ===
-        if text in ("help", "aide", "?"):
+        if low in ("help", "aide", "?"):
             return self._cmd_help()
-
-        if text == "tools" or text.startswith("tool ") or text == "outils":
-            return self._cmd_list_tools(text)
-
-        if text.startswith("!") or "exécute " in text or "lance " in text:
-            return self._cmd_call_tool(user_input)
-
-        if text in ("status", "état", "cluster"):
+        if low in ("tools", "outils") or low.startswith("tool "):
+            return self._cmd_list_tools(low)
+        if text.startswith("!") or "exécute " in low or "lance " in low:
+            return self._cmd_call_tool(text)
+        if low in ("status", "état", "etat", "cluster"):
+            self.last_app_id = "health"
             return self._cmd_status()
 
-        if text in ("thèmes", "themes", "theme"):
-            return self._cmd_themes()
+        # Intent → tool + open app
+        for keys, app_id in _APP_HINTS:
+            if any(k in low for k in keys):
+                self.last_app_id = app_id
+                break
 
-        # === Tentative de compréhension naturelle ===
-        for keyword, intent in [
-            ("cluster", "status"),
-            ("santé", "health"),
-            ("réseau", "network"),
-            ("scan", "network"),
-            ("outil", "tools"),
-            ("contenu", "tools"),
-            ("disponible", "tools"),
-            ("aide", "help"),
-            ("création 3d", "3d"),
-            ("imprimante", "3d"),
-            ("email", "email"),
-            ("courriel", "email"),
-            ("agenda", "agenda"),
-            ("rappel", "agenda"),
-            ("rendez-vous", "agenda"),
-        ]:
-            if keyword in text:
-                intent_fn = getattr(self, f"_intent_{intent}", None)
-                if intent_fn:
-                    return intent_fn()
+        if any(k in low for k in ("scan wifi", "wifi", "réseau", "reseau")) and self.registry:
+            res = self.registry.call("wifi_scan") if self.registry.get("wifi_scan") else self.registry.call("wifi_networks")
+            self.last_app_id = "network"
+            if res.get("ok"):
+                nets = res.get("networks") or res.get("result") or []
+                if isinstance(nets, dict):
+                    nets = nets.get("networks", [])
+                count = len(nets) if isinstance(nets, list) else res.get("count", "?")
+                return f"Scan Wi-Fi OK — {count} reseaux. J'ouvre l'app Reseau."
+            return f"Scan Wi-Fi: {res.get('error', 'echec')}"
 
-        # Réponse générique
+        if "agenda" in low and self.registry:
+            self.last_app_id = "agenda"
+            res = self.registry.call("agenda_list")
+            if res.get("ok"):
+                items = res.get("result") or res.get("agenda") or []
+                if isinstance(items, dict):
+                    items = items.get("agenda", [])
+                return f"Agenda: {len(items) if isinstance(items, list) else '?'} entrees. Ouverture app Agenda."
+
+        # Ollama NL (si dispo)
+        ollama_reply = self._ollama_chat(text)
+        if ollama_reply:
+            return ollama_reply
+
         return self._cmd_help()
 
+    def _ollama_chat(self, text: str) -> str | None:
+        try:
+            import gaia_common as gc
+        except Exception:
+            try:
+                from core import gaia_common as gc
+            except Exception:
+                return None
+        try:
+            tools_hint = ""
+            if self.registry:
+                tools_hint = f"Tu as acces a ~{self.registry.count()} outils locaux (wifi_scan, agenda_list, …)."
+            messages = [
+                {
+                    "role": "system",
+                    "content": (
+                        "Tu es Ga-ia, agent local Trust=0 du cluster RJ45 "
+                        "(PC Puissance 10.0.0.1 + Mini-PC 10.0.0.2). "
+                        f"{tools_hint} Reponds en francais, concis."
+                    ),
+                },
+                {"role": "user", "content": text},
+            ]
+            out = gc.ollama_chat(messages, model=self.model, timeout=25)
+            if isinstance(out, dict):
+                if out.get("error"):
+                    return None
+                # OpenAI-style
+                choices = out.get("choices") or []
+                if choices:
+                    msg = choices[0].get("message") or {}
+                    content = msg.get("content")
+                    if content:
+                        return str(content)
+                if out.get("message"):
+                    return str(out["message"])
+                if out.get("response"):
+                    return str(out["response"])
+            if isinstance(out, str) and out.strip():
+                return out
+        except Exception:
+            return None
+        return None
+
     def _cmd_help(self) -> str:
-        lines = [
-            "**🧊 Ga-ia — Commandes disponibles**\n",
-            "• `tools` — Lister tous les outils disponibles",
-            "• `tool <nom>` — Détail d'un outil",
-            "• `cluster` / `status` — État du cluster",
-            "• `réseau` / `scan` — Scanner le réseau",
-            "• `aide` / `help` — Cette aide",
-            "• `agenda` — Voir l'agenda",
-            "• `email` / `courriel` — Gérer les emails",
-            "• `thèmes` / `themes` — Changer le thème",
-            "• `!<outil> <args>` — Exécuter un outil directement",
-            "\n💡 Ex: `!save_credentials email=julien@test.com`",
-            f"\n📦 **{self._count_tools()} outils** dans le registre ({self._count_categories()} catégories)",
-        ]
-        return "\n".join(lines)
+        n = self._count_tools()
+        return (
+            "Ga-ia — commandes\n"
+            "• tools — lister les outils\n"
+            "• !wifi_scan — executer un outil\n"
+            "• cluster / status — topo RJ45 2 noeuds\n"
+            "• scan wifi / agenda / mail — intent + ouverture app\n"
+            f"• modele Ollama: {self.model}\n"
+            f"• registre: {n} outils"
+        )
 
     def _cmd_list_tools(self, text: str) -> str:
         if self.registry is None:
-            return "⚠ ToolRegistry non disponible"
-
-        # Filtrer par mot-clé
+            return "ToolRegistry indisponible"
         parts = text.split()
         if len(parts) > 1:
-            query = parts[-1]
-            results = self.registry.find(query)
-            if not results:
-                return f"🔍 Aucun outil trouvé pour '{query}'"
-            lines = [f"**🔍 {len(results)} outils pour «{query}» :**\n"]
-            for t in results:
-                if hasattr(t, 'to_dict'):
-                    d = t.to_dict()
-                else:
-                    d = t if isinstance(t, dict) else {"name": str(t)}
-                name = d.get("name", "?")
-                desc = d.get("description", "")[:80]
-                cat = d.get("category", "")
-                lines.append(f"• `{name}` [{cat}] — {desc}")
+            results = self.registry.find(parts[-1])
+            lines = [f"{len(results)} outils pour «{parts[-1]}» :"]
+            for t in results[:20]:
+                d = t.to_dict() if hasattr(t, "to_dict") else t
+                lines.append(f"• {d.get('name')} — {d.get('description', '')[:60]}")
             return "\n".join(lines)
-
-        # Liste par catégories
         cats = self.registry.list_by_category()
-        lines = [f"**📦 ToolRegistry — {self._count_tools()} outils, {len(cats)} catégories :**\n"]
-        for cat, tools_list in sorted(cats.items()):
-            names = ", ".join(t.get("name", "?") for t in tools_list[:5])
-            if len(tools_list) > 5:
-                names += f" … +{len(tools_list)-5}"
-            lines.append(f"**[{cat}]** ({len(tools_list)}) → {names}")
+        lines = [f"ToolRegistry — {self._count_tools()} outils, {len(cats)} categories :"]
+        for cat, tools_list in sorted(cats.items())[:12]:
+            names = ", ".join(t.get("name", "?") for t in tools_list[:4])
+            lines.append(f"[{cat}] ({len(tools_list)}) → {names}")
         return "\n".join(lines)
 
     def _cmd_call_tool(self, text: str) -> str:
-        """Exécute un outil du registre."""
         if self.registry is None:
-            return "⚠ ToolRegistry non disponible"
-
-        # Format: !tool_name arg1=val1 arg2=val2
+            return "ToolRegistry indisponible"
         clean = text.lstrip("!").strip()
+        # strip prefixes
+        for prefix in ("exécute ", "execute ", "lance "):
+            if clean.lower().startswith(prefix):
+                clean = clean[len(prefix):]
+                break
         parts = clean.split()
         if not parts:
-            return "Utilisation: `!nom_outil arg1=val1`"
-        tool_name = parts[0].lower()
+            return "Usage: !nom_outil arg=val"
+        tool_name = parts[0]
         kwargs = {}
         for p in parts[1:]:
             if "=" in p:
                 k, v = p.split("=", 1)
                 kwargs[k.strip()] = v.strip()
-
+        # Trust=0: refuse force / confirm_send depuis le chat brut
+        if tool_name in ("confirm_send",) or kwargs.get("force") in ("true", "True", True):
+            return "Refuse: force/confirm_send uniquement via UI dediee (Trust=0)."
         result = self.registry.call(tool_name, **kwargs)
         if result.get("ok"):
             data = {k: v for k, v in result.items() if k != "ok"}
-            if data:
-                return f"**✅ {tool_name} OK :**\n```json\n{json.dumps(data, indent=2, ensure_ascii=False)[:500]}\n```"
-            return f"**✅ {tool_name} exécuté avec succès**"
-        else:
-            error = result.get("error", "erreur inconnue")
-            # Chercher des outils similaires
-            similar = self.registry.find(tool_name)
-            tip = ""
-            if similar:
-                names = [s.get("name", "?") if isinstance(s, dict) else (s.name if hasattr(s, 'name') else "?") for s in similar[:3]]
-                tip = f"\n💡 Outils similaires : `{'`, `'.join(names)}`"
-            return f"⚠ **{error}**{tip}"
+            return f"{tool_name} OK\n{json.dumps(data, ensure_ascii=False, default=str)[:500]}"
+        return f"Erreur: {result.get('error', '?')}"
 
     def _cmd_status(self) -> str:
-        if self.registry is None:
-            return "⚠ ToolRegistry non disponible"
-        s = self.registry.status()
-        cats_str = ", ".join(f"{c}:{n}" for c, n in sorted(s.get("categories", {}).items()))
-        return (
-            f"**🌐 Cluster Gaia-OS**\n\n"
-            f"• **Nœuds :** 3 (VM 10.0.0.10 · PC 10.0.0.1 · Mini-PC 10.0.0.2)\n"
-            f"• **ToolRegistry :** {s.get('total', 0)} outils\n"
-            f"• **Catégories :** {cats_str}\n"
-            f"• **État :** 🟢 Opérationnel"
-        )
+        try:
+            from kernel.node import get_node_registry
 
-    def _cmd_themes(self) -> str:
-        return (
-            "**🎨 Thèmes disponibles :**\n"
-            "• **Claude Sepia** — Brun chaud, bleu doux\n"
-            "• **Gaia Crystal** — Bleu profond, vert crystalin\n"
-            "• **Ga-ia Violet** — Violet profond, mauve\n\n"
-            "💡 Clique sur le bouton **Thème** dans la sidebar pour changer"
-        )
-
-    def _intent_status(self):
-        return self._cmd_status()
-
-    def _intent_health(self):
-        if self.registry is None:
-            return "⚠ ToolRegistry non disponible"
-        s = self.registry.status()
-        return (
-            f"**💚 Santé du système :**\n"
-            f"• {s.get('total', 0)} outils enregistrés\n"
-            f"• {len(s.get('categories', {}))} catégories actives\n"
-            f"• Nœud local : 🟢 opérationnel"
-        )
-
-    def _intent_network(self):
-        return (
-            "**🌐 Réseau :**\n"
-            "• PC Puissance : 10.0.0.1/24\n"
-            "• VM Gaia-OS : 10.0.0.10/24\n"
-            "• Mini-PC : 10.0.0.2/24\n"
-            "• Lien : RJ45 direct (Realtek 2.5GbE)"
-        )
-
-    def _intent_3d(self):
-        return (
-            "**🧊 Création 3D :**\n"
-            "• Outil : `gaia_3d` dans la catégorie [3d]\n"
-            "• Format : STL via CadQuery\n"
-            "• Commande : `!cadquery prompt=...`\n"
-            "• Preview : panneau cube ou preview droite"
-        )
-
-    def _intent_email(self):
-        return (
-            "**✉ Courriel :**\n"
-            "• Gmail : julien.dlh@gmail.com (OAuth QR)\n"
-            "• Live : julien.dlh@live.fr (app-password)\n"
-            "• Commande : `!send_email ...` ou voir le module Courriel"
-        )
-
-    def _intent_agenda(self):
-        return (
-            "**📋 Agenda :**\n"
-            "• Module : daily_agent\n"
-            "• Fichier : D:\\Gaia\\agenda\\\n"
-            "• Commande : `!daily_agent` pour voir les entrées\n"
-            "• Planning : rendez-vous, rappels, tâches"
-        )
+            st = get_node_registry().status()
+            lines = [
+                "Cluster Gaia-OS (RJ45, 2 noeuds)",
+                f"• Online: {st.get('online')}/{st.get('nodes')}",
+                f"• Gateway: {st.get('gateway')}  link={st.get('link_policy')}",
+            ]
+            for n in st.get("list") or []:
+                lines.append(f"• {n.get('name')} {n.get('ip')} [{n.get('role')}] state={n.get('state')}")
+            if self.registry:
+                lines.append(f"• Tools: {self.registry.count()}")
+            return "\n".join(lines)
+        except Exception as e:
+            return f"Status indisponible: {e}"
 
     def _count_tools(self) -> int:
-        if self.registry is None:
-            return 0
-        return self.registry.count()
+        return self.registry.count() if self.registry else 0
 
     def _count_categories(self) -> int:
-        if self.registry is None:
-            return 0
-        return len(self.registry.list_by_category())
+        return len(self.registry.list_by_category()) if self.registry else 0
 
-# ====================================================================
-# Chat Widget complet
-# ====================================================================
+
 class GaiaChatPanel(QWidget):
     """Panneau de chat complet avec Ga-ia."""
-    
-    send_requested = pyqtSignal(str)  # Quand l'utilisateur envoie un message
+
+    send_requested = pyqtSignal(str)
+    open_app_requested = pyqtSignal(str)
+    preview_requested = pyqtSignal(str)
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self._agent = GaiaAgent()
         self._messages = []
         self._init_ui()
-
-        # Message de bienvenue
-        self._add_message(ChatMessage("agent",
-            "Bonjour ! Je suis **Ga-ia**, ton agent Gaia-OS.\n\n"
-            f"J'accède à **{self._agent._count_tools()} outils** dans {self._agent._count_categories()} catégories.\n\n"
-            "**Que veux-tu faire ?**\n"
-            "• `tools` → Voir les outils disponibles\n"
-            "• `cluster` → Statut du cluster\n"
-            "• `aide` → Toutes les commandes\n"
-            "• Ou pose-moi une question en langage naturel !"))
+        self._add_message(
+            ChatMessage(
+                "agent",
+                "Bonjour — Ga-ia pret.\n"
+                f"{self._agent._count_tools()} outils · topo RJ45 10.0.0.1↔10.0.0.2\n"
+                "Essaie: `scan wifi`, `cluster`, `tools`, ou une question NL (Ollama).",
+            )
+        )
 
     def _init_ui(self):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
 
-        # En-tête
         header = QFrame()
         header.setFixedHeight(40)
         header_layout = QHBoxLayout(header)
         header_layout.setContentsMargins(16, 8, 16, 8)
-        header_title = QLabel("💬 Chat avec Ga-ia")
+        header_title = QLabel("Chat avec Ga-ia")
         header_title.setObjectName("title")
         header_layout.addWidget(header_title)
-
         self._model_selector = QComboBox()
         self._model_selector.addItems(["nemotron-nano:9b", "qwen2.5:3b", "gemma4:12b"])
-        self._model_selector.setStyleSheet("font-size:10px; padding:2px 6px; max-width:150px;")
+        self._model_selector.currentTextChanged.connect(self._agent.set_model)
         header_layout.addWidget(self._model_selector)
         header_layout.addStretch()
         layout.addWidget(header)
 
-        # Zone de messages (scrollable)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        scroll.setStyleSheet("QScrollArea { border:none; background:transparent; }")
-
         self._message_container = QWidget()
         self._message_layout = QVBoxLayout(self._message_container)
         self._message_layout.setContentsMargins(8, 8, 8, 8)
-        self._message_layout.setSpacing(4)
         self._message_layout.addStretch()
-
         scroll.setWidget(self._message_container)
         layout.addWidget(scroll, 1)
 
-        # Barre de saisie
         input_bar = QFrame()
         input_bar.setFixedHeight(50)
-        input_bar.setStyleSheet("background:rgba(41,37,36,0.8); border-top:1px solid #292524;")
         input_layout = QHBoxLayout(input_bar)
         input_layout.setContentsMargins(12, 6, 12, 6)
-
         self._input = QLineEdit()
-        self._input.setPlaceholderText("✏ Tape ta demande ici... (Entrée → envoi)")
-        self._input.setStyleSheet("font-size:12px; padding:8px 12px; border-radius:8px;")
+        self._input.setPlaceholderText("Demande a Ga-ia…")
         self._input.returnPressed.connect(self._send_message)
         input_layout.addWidget(self._input, 1)
-
-        self._send_btn = QPushButton("⏎ Envoyer")
+        self._send_btn = QPushButton("Envoyer")
         self._send_btn.setObjectName("primary")
         self._send_btn.clicked.connect(self._send_message)
         input_layout.addWidget(self._send_btn)
-
         layout.addWidget(input_bar)
 
     def _add_message(self, msg: ChatMessage):
-        """Ajoute un message à l'affichage."""
         self._messages.append(msg)
-        bubble = MessageBubble(msg)
-        # Insérer avant le stretch
-        self._message_layout.insertWidget(
-            self._message_layout.count() - 1, bubble
-        )
-        # Auto-scroll
+        self._message_layout.insertWidget(self._message_layout.count() - 1, MessageBubble(msg))
         QTimer.singleShot(50, self._scroll_to_bottom)
 
     def _scroll_to_bottom(self):
         scroll_area = self.findChild(QScrollArea)
         if scroll_area:
-            scroll_area.verticalScrollBar().setValue(
-                scroll_area.verticalScrollBar().maximum()
-            )
+            bar = scroll_area.verticalScrollBar()
+            bar.setValue(bar.maximum())
 
     def _send_message(self):
-        """Envoie le message de l'utilisateur à Ga-ia."""
         text = self._input.text().strip()
         if not text:
             return
-
         self._input.clear()
         self._add_message(ChatMessage("user", text))
         self.send_requested.emit(text)
-
-        # Traitement dans un thread pour ne pas bloquer l'UI
-        QTimer.singleShot(100, lambda: self._process(text))
+        QTimer.singleShot(80, lambda: self._process(text))
 
     def _process(self, text: str):
-        """Traite le message via l'agent Ga-ia."""
         try:
+            self._agent.set_model(self._model_selector.currentText())
             response = self._agent.process(text)
             self._add_message(ChatMessage("agent", response))
+            self.preview_requested.emit(response[:400])
+            if self._agent.last_app_id:
+                self.open_app_requested.emit(self._agent.last_app_id)
         except Exception as e:
             self._add_message(ChatMessage("error", f"Erreur : {e}"))

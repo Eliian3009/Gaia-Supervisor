@@ -1,9 +1,11 @@
 # Tutoriel — Ga-ia OS / Gaia-Opal
 
-*Validé le 2026-07-30 (backend SIM cloud). Fonctionnalités ci-dessous = **approuvées** par batterie de tests.*
+*Validé le 2026-07-30 (SIM) ; mis à jour 2026-08-03 (plan Opal interface + OS agentique).*
 
 Ga-ia OS est le **hub central**. Gaia-Opal est l’interface native qui héberge les apps.
-Chaque app combine des outils du ToolRegistry (136 outils scannés).
+Chaque app combine des outils du ToolRegistry (~136 outils).
+
+**Cluster** : 2 PC en RJ45 uniquement — PC Puissance `10.0.0.1` ↔ Mini-PC `10.0.0.2` (pas de VM).
 
 Lancement :
 ```bash
@@ -17,6 +19,10 @@ python os.py native
 ```
 
 Backend réseau : auto `windows` (Mini-PC) ou `sim` (VM/cloud). Forcer : `GAIA_NET_BACKEND=sim`.
+Force Wi‑Fi / envoi mail : confirmation UI + jeton HMAC Trust=0.
+
+Cube : clic face/raccourci → ouvre l’app Opal (plus de fenêtre modale séparée).
+Chat : `scan wifi`, `cluster`, `tools`, ou NL via Ollama si disponible.
 
 ---
 

@@ -23,6 +23,7 @@ class AgendaPanel(BaseAppPanel):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._items = []
+        self._last_result = None
         self._build_ui()
 
     def _build_ui(self) -> None:
@@ -56,13 +57,60 @@ class AgendaPanel(BaseAppPanel):
         self.body_layout.addLayout(buttons)
 
         self.agenda_list = QListWidget()
+        self.agenda_list.currentItemChanged.connect(self._on_selection)
         self.body_layout.addWidget(self.agenda_list, 2)
+
+        bottom = QHBoxLayout()
+        self.brut_btn = QPushButton("Brut")
+        self.brut_btn.setCheckable(True)
+        self.brut_btn.toggled.connect(self._toggle_brut)
+        bottom.addWidget(self.brut_btn)
+        bottom.addStretch()
+        self.body_layout.addLayout(bottom)
+
         self.output = QPlainTextEdit()
         self.output.setReadOnly(True)
-        self.body_layout.addWidget(self.output, 1)
+        self.output.setVisible(False)
+        self.output.setMaximumHeight(100)
+        self.body_layout.addWidget(self.output)
+
+    def _toggle_brut(self, visible: bool) -> None:
+        self.output.setVisible(visible)
+        if visible and self._last_result is not None:
+            self.output.setPlainText(json_dumps(self._last_result))
+
+    def _store_result(self, res: dict) -> None:
+        self._last_result = res
+        if self.brut_btn.isChecked():
+            self.output.setPlainText(json_dumps(res))
+
+    def _item_preview(self, item: dict) -> str:
+        text = item.get("texte", str(item))
+        when = item.get("heure") or "--:--"
+        category = item.get("categorie") or "—"
+        done = "fait" if item.get("fait") else "a faire"
+        rappel = "oui" if item.get("rappel") else "non"
+        return "\n".join(
+            [
+                f"Tache: {text}",
+                f"Heure: {when}",
+                f"Categorie: {category}",
+                f"Etat: {done}",
+                f"Rappel: {rappel}",
+            ]
+        )
+
+    def _on_selection(self) -> None:
+        row = self.agenda_list.currentRow()
+        if row < 0 or row >= len(self._items):
+            return
+        item = self._items[row]
+        if isinstance(item, dict):
+            self.emit_preview(self._item_preview(item))
 
     def refresh(self) -> None:
         res = self.call_tool("agenda_list")
+        self._store_result(res)
         self.agenda_list.clear()
         self._items = res.get("result") if res.get("ok") else []
         if isinstance(self._items, dict):
@@ -72,7 +120,6 @@ class AgendaPanel(BaseAppPanel):
             when = item.get("heure") if isinstance(item, dict) else ""
             done = "x" if isinstance(item, dict) and item.get("fait") else " "
             self.agenda_list.addItem(f"[{done}] {when or '--:--'}  {text}")
-        self.output.setPlainText(json_dumps(res))
         self.set_status(f"{self.agenda_list.count()} entrees agenda.", bool(res.get("ok")))
 
     def _selected_id(self):
@@ -90,8 +137,8 @@ class AgendaPanel(BaseAppPanel):
             "rappel": self.reminder.isChecked(),
         }
         res = self.call_tool("agenda_add", **kwargs)
-        self.output.setPlainText(json_dumps(res))
-        self.set_status("Ajout agenda", bool(res.get("ok")))
+        self._store_result(res)
+        self.set_status("Entree ajoutee." if res.get("ok") else self.format_user_result(res), bool(res.get("ok")))
         self.refresh()
 
     def _toggle(self) -> None:
@@ -100,7 +147,8 @@ class AgendaPanel(BaseAppPanel):
             self.set_status("Selectionne une entree.", False)
             return
         res = self.call_tool("agenda_toggle", item_id=item_id)
-        self.output.setPlainText(json_dumps(res))
+        self._store_result(res)
+        self.set_status("Etat bascule." if res.get("ok") else self.format_user_result(res), bool(res.get("ok")))
         self.refresh()
 
     def _delete(self) -> None:
@@ -109,11 +157,19 @@ class AgendaPanel(BaseAppPanel):
             self.set_status("Selectionne une entree.", False)
             return
         res = self.call_tool("agenda_del", item_id=item_id)
-        self.output.setPlainText(json_dumps(res))
+        self._store_result(res)
+        self.set_status("Entree supprimee." if res.get("ok") else self.format_user_result(res), bool(res.get("ok")))
         self.refresh()
 
     def _overview(self) -> None:
         res = self.call_tool("overview")
-        self.output.setPlainText(json_dumps(res))
-        self.set_status("Overview agenda", bool(res.get("ok")))
-
+        self._store_result(res)
+        summary = self.format_user_result(res)
+        nested = res.get("result")
+        if isinstance(nested, str):
+            summary = nested[:200]
+        elif isinstance(nested, dict):
+            summary = nested.get("summary") or nested.get("text") or summary
+        self.set_status(f"Overview: {summary}" if res.get("ok") else summary, bool(res.get("ok")))
+        if summary:
+            self.emit_preview(summary)
