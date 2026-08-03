@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from PyQt6.QtWidgets import QHBoxLayout, QLineEdit, QListWidget, QPlainTextEdit, QPushButton
 
-from apps.base import BaseAppPanel, json_dumps
+from apps.base import BaseAppPanel
 
 
 class VoicePanel(BaseAppPanel):
@@ -41,14 +41,17 @@ class VoicePanel(BaseAppPanel):
         res = self.call_tool("list_audio_devices")
         self.device_list.clear()
         data = res.get("result") if res.get("ok") else {}
+        if not isinstance(data, dict):
+            data = res if res.get("ok") else {}
         for group in ("mics", "speakers"):
-            for dev in (data or {}).get(group, []):
-                self.device_list.addItem(f"{group}: #{dev.get('index')} {dev.get('name')}")
-        self.output.setPlainText(json_dumps(res))
-        self.set_status("Audio devices", bool(res.get("ok")))
+            for dev in (data or {}).get(group, []) or []:
+                if isinstance(dev, dict):
+                    self.device_list.addItem(f"{group}: #{dev.get('index')} {dev.get('name')}")
+                else:
+                    self.device_list.addItem(f"{group}: {dev}")
+        self.show_tool_result(res, title="Peripheriques audio", output=self.output)
 
     def _speak(self) -> None:
-        res = self.call_tool("speak", text=self.text.text())
-        self.output.setPlainText(json_dumps(res))
-        self.set_status("Synthèse vocale", bool(res.get("ok")))
-
+        text = self.text.text().strip()
+        res = self.call_tool("speak", text=text)
+        self.show_tool_result(res, title=f"Synthese: {text[:40] or '(vide)'}", output=self.output)

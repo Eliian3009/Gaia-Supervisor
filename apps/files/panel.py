@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from PyQt6.QtWidgets import QHBoxLayout, QLineEdit, QPlainTextEdit, QPushButton
 
-from apps.base import BaseAppPanel, json_dumps
+from apps.base import BaseAppPanel
 
 
 class FilesPanel(BaseAppPanel):
@@ -39,8 +39,7 @@ class FilesPanel(BaseAppPanel):
         self._snapshots()
 
     def _show(self, title: str, res: dict) -> None:
-        self.output.setPlainText(json_dumps(res))
-        self.set_status(title, bool(res.get("ok")))
+        self.show_tool_result(res, title=title, output=self.output)
 
     def _query(self) -> None:
         self._show("Query RAG", self.call_tool("query", q=self.query_edit.text().strip(), top_k=5))
@@ -50,4 +49,3 @@ class FilesPanel(BaseAppPanel):
 
     def _snapshots(self) -> None:
         self._show("Snapshots", self.call_tool("list_snapshots"))
-

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from PyQt6.QtWidgets import QHBoxLayout, QPlainTextEdit, QPushButton
 
-from apps.base import BaseAppPanel, json_dumps
+from apps.base import BaseAppPanel
 
 
 class HealthPanel(BaseAppPanel):
@@ -36,8 +36,7 @@ class HealthPanel(BaseAppPanel):
         self._diagnose()
 
     def _show(self, title: str, res: dict) -> None:
-        self.output.setPlainText(json_dumps(res))
-        self.set_status(title, bool(res.get("ok")))
+        self.show_tool_result(res, title=title, output=self.output)
 
     def _diagnose(self) -> None:
         self._show("Diagnostic matériel", self.call_tool("diagnose"))
@@ -52,8 +51,8 @@ class HealthPanel(BaseAppPanel):
         try:
             import telemetry
 
-            res = {"ok": True, "summary": telemetry.get_telemetry().get_summary()}
+            summary = telemetry.get_telemetry().get_summary()
+            res = {"ok": True, "result": summary if summary is not None else {"summary": "(vide)"}}
         except Exception as exc:
             res = {"ok": False, "error": str(exc)}
         self._show("Telemetry", res)
-

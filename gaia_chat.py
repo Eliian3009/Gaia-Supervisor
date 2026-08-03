@@ -242,20 +242,30 @@ class GaiaAgent:
                 kwargs[k.strip()] = v.strip()
 
         result = self.registry.call(tool_name, **kwargs)
-        if result.get("ok"):
-            data = {k: v for k, v in result.items() if k != "ok"}
-            if data:
-                return f"**✅ {tool_name} OK :**\n```json\n{json.dumps(data, indent=2, ensure_ascii=False)[:500]}\n```"
-            return f"**✅ {tool_name} exécuté avec succès**"
-        else:
-            error = result.get("error", "erreur inconnue")
-            # Chercher des outils similaires
+        try:
+            from apps.base import format_user_detail, format_user_result
+
+            if result.get("ok"):
+                detail = format_user_detail(result)
+                return f"**✅ {tool_name}**\n{detail}"
+            summary = format_user_result(result)
             similar = self.registry.find(tool_name)
             tip = ""
             if similar:
-                names = [s.get("name", "?") if isinstance(s, dict) else (s.name if hasattr(s, 'name') else "?") for s in similar[:3]]
+                names = [
+                    s.get("name", "?") if isinstance(s, dict) else (s.name if hasattr(s, "name") else "?")
+                    for s in similar[:3]
+                ]
                 tip = f"\n💡 Outils similaires : `{'`, `'.join(names)}`"
-            return f"⚠ **{error}**{tip}"
+            return f"⚠ **{summary}**{tip}"
+        except Exception:
+            if result.get("ok"):
+                data = {k: v for k, v in result.items() if k != "ok"}
+                if data:
+                    return f"**✅ {tool_name} OK :**\n```json\n{json.dumps(data, indent=2, ensure_ascii=False)[:500]}\n```"
+                return f"**✅ {tool_name} exécuté avec succès**"
+            error = result.get("error", "erreur inconnue")
+            return f"⚠ **{error}**"
 
     def _cmd_status(self) -> str:
         if self.registry is None:

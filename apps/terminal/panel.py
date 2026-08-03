@@ -26,6 +26,9 @@ class TerminalPanel(BaseAppPanel):
         run = QPushButton("Exécuter")
         run.clicked.connect(self._run)
         row.addWidget(run)
+        self.brut_btn = QPushButton("Brut JSON")
+        self.brut_btn.setCheckable(True)
+        row.addWidget(self.brut_btn)
         self.body_layout.addLayout(row)
         self.args = QPlainTextEdit()
         self.args.setPlaceholderText('{"arg": "valeur"}')
@@ -34,6 +37,7 @@ class TerminalPanel(BaseAppPanel):
         self.output = QPlainTextEdit()
         self.output.setReadOnly(True)
         self.body_layout.addWidget(self.output, 1)
+        self._last_res = None
 
     # Sortie Trust=0 : pas d'envoi mail ni forçage réseau depuis le terminal brut.
     _BLOCKED_TOOLS = frozenset({
@@ -77,12 +81,16 @@ class TerminalPanel(BaseAppPanel):
             return
         if "force" in kwargs or "confirm_token" in kwargs:
             self.output.setPlainText(
-                "Paramètres force/confirm_token interdits depuis le Terminal (Trust=0). "
+                "Parametres force/confirm_token interdits depuis le Terminal (Trust=0). "
                 "Utilisez l'app Network / Mail (dialogue)."
             )
             self.set_status("force bloque", False)
             return
         res = self.call_tool(name, **kwargs)
-        self.output.setPlainText(json_dumps(res))
-        self.set_status("Tool call", bool(res.get("ok")))
-
+        self._last_res = res
+        if self.brut_btn.isChecked():
+            self.output.setPlainText(json_dumps(res))
+            self.set_status(self.format_user_result(res), bool(res.get("ok")))
+            self.emit_preview(self.format_user_result(res))
+        else:
+            self.show_tool_result(res, title=f"Outil {name}", output=self.output)

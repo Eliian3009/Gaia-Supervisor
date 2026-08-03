@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from PyQt6.QtWidgets import QHBoxLayout, QListWidget, QPlainTextEdit, QPushButton
 
-from apps.base import BaseAppPanel, json_dumps
+from apps.base import BaseAppPanel
 
 
 class VisionPanel(BaseAppPanel):
@@ -37,23 +37,23 @@ class VisionPanel(BaseAppPanel):
         self._cameras()
 
     def _show(self, title: str, res: dict) -> None:
-        self.output.setPlainText(json_dumps(res))
-        self.set_status(title, bool(res.get("ok")))
+        self.show_tool_result(res, title=title, output=self.output)
 
     def _cameras(self) -> None:
         res = self.call_tool("list_cameras")
         self.camera_list.clear()
         cams = res.get("result") if res.get("ok") else []
+        if isinstance(cams, dict):
+            cams = cams.get("cameras") or cams.get("devices") or []
         for cam in cams or []:
             if isinstance(cam, dict):
                 self.camera_list.addItem(f"#{cam.get('index')}  {cam.get('name')}")
             else:
                 self.camera_list.addItem(str(cam))
-        self._show("Caméras", res)
+        self._show("Cameras", res)
 
     def _status(self) -> None:
-        self._show("Statut présence", self.call_tool("get_status"))
+        self._show("Statut presence", self.call_tool("get_status"))
 
     def _threshold(self) -> None:
         self._show("Seuil facial", self.call_tool("recommended_threshold"))
-

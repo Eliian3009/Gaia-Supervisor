@@ -279,11 +279,15 @@ class ToolRegistry:
             for cat, names in sorted(self._categories.items())
         }
 
-    def call(self, name: str, **kwargs) -> dict:
-        """Appelle un outil par son nom. Retour norme CONVENTIONS.md."""
-        tool = self._tools.get(name)
+    def call(self, tool_name: str, /, **kwargs) -> dict:
+        """Appelle un outil par son nom (retour norme CONVENTIONS.md).
+
+        `tool_name` est positional-only pour permettre kwargs `name=`
+        (ex. gaia_3d.generate) sans collision.
+        """
+        tool = self._tools.get(tool_name)
         if not tool:
-            return {"ok": False, "error": f"outil '{name}' inconnu"}
+            return {"ok": False, "error": f"outil '{tool_name}' inconnu"}
         return tool.call(**kwargs)
 
     def count(self) -> int:

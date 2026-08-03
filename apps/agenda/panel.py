@@ -11,7 +11,7 @@ from PyQt6.QtWidgets import (
     QPlainTextEdit,
 )
 
-from apps.base import BaseAppPanel, json_dumps
+from apps.base import BaseAppPanel
 
 
 class AgendaPanel(BaseAppPanel):
@@ -56,10 +56,20 @@ class AgendaPanel(BaseAppPanel):
         self.body_layout.addLayout(buttons)
 
         self.agenda_list = QListWidget()
+        self.agenda_list.currentItemChanged.connect(self._on_selected)
         self.body_layout.addWidget(self.agenda_list, 2)
         self.output = QPlainTextEdit()
         self.output.setReadOnly(True)
         self.body_layout.addWidget(self.output, 1)
+
+    @staticmethod
+    def _item_label(item: dict) -> str:
+        text = item.get("texte", str(item))
+        when = item.get("heure") or "--:--"
+        cat = item.get("categorie") or ""
+        done = "✓" if item.get("fait") else "·"
+        cat_s = f"  ({cat})" if cat else ""
+        return f"[{done}] {when}  {text}{cat_s}"
 
     def refresh(self) -> None:
         res = self.call_tool("agenda_list")
@@ -68,12 +78,18 @@ class AgendaPanel(BaseAppPanel):
         if isinstance(self._items, dict):
             self._items = self._items.get("agenda", [])
         for item in self._items or []:
-            text = item.get("texte", str(item)) if isinstance(item, dict) else str(item)
-            when = item.get("heure") if isinstance(item, dict) else ""
-            done = "x" if isinstance(item, dict) and item.get("fait") else " "
-            self.agenda_list.addItem(f"[{done}] {when or '--:--'}  {text}")
-        self.output.setPlainText(json_dumps(res))
-        self.set_status(f"{self.agenda_list.count()} entrees agenda.", bool(res.get("ok")))
+            if isinstance(item, dict):
+                self.agenda_list.addItem(self._item_label(item))
+            else:
+                self.agenda_list.addItem(str(item))
+        self.show_tool_result(res, title="Agenda", output=self.output)
+
+    def _on_selected(self, current, _previous=None) -> None:
+        if not current:
+            return
+        row = self.agenda_list.currentRow()
+        if 0 <= row < len(self._items) and isinstance(self._items[row], dict):
+            self.emit_preview(self._item_label(self._items[row]))
 
     def _selected_id(self):
         row = self.agenda_list.currentRow()
@@ -90,9 +106,10 @@ class AgendaPanel(BaseAppPanel):
             "rappel": self.reminder.isChecked(),
         }
         res = self.call_tool("agenda_add", **kwargs)
-        self.output.setPlainText(json_dumps(res))
-        self.set_status("Ajout agenda", bool(res.get("ok")))
-        self.refresh()
+        self.show_tool_result(res, title="Ajout agenda", output=self.output)
+        if res.get("ok"):
+            self.text_edit.clear()
+            self.refresh()
 
     def _toggle(self) -> None:
         item_id = self._selected_id()
@@ -100,7 +117,7 @@ class AgendaPanel(BaseAppPanel):
             self.set_status("Selectionne une entree.", False)
             return
         res = self.call_tool("agenda_toggle", item_id=item_id)
-        self.output.setPlainText(json_dumps(res))
+        self.show_tool_result(res, title="Basculer fait", output=self.output)
         self.refresh()
 
     def _delete(self) -> None:
@@ -109,11 +126,9 @@ class AgendaPanel(BaseAppPanel):
             self.set_status("Selectionne une entree.", False)
             return
         res = self.call_tool("agenda_del", item_id=item_id)
-        self.output.setPlainText(json_dumps(res))
+        self.show_tool_result(res, title="Suppression", output=self.output)
         self.refresh()
 
     def _overview(self) -> None:
         res = self.call_tool("overview")
-        self.output.setPlainText(json_dumps(res))
-        self.set_status("Overview agenda", bool(res.get("ok")))
-
+        self.show_tool_result(res, title="Overview agenda", output=self.output)

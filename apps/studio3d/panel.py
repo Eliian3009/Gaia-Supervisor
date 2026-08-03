@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from PyQt6.QtWidgets import QHBoxLayout, QLineEdit, QPlainTextEdit, QPushButton
 
-from apps.base import BaseAppPanel, json_dumps
+from apps.base import BaseAppPanel
 
 
 class Studio3DPanel(BaseAppPanel):
@@ -34,7 +34,6 @@ class Studio3DPanel(BaseAppPanel):
         self.body_layout.addWidget(self.output, 1)
 
     def _generate(self) -> None:
-        res = self.call_tool("generate", prompt=self.prompt.text().strip(), name=self.name.text().strip() or None)
-        self.output.setPlainText(json_dumps(res))
-        self.set_status("Generation STL", bool(res.get("ok")))
-
+        piece_name = self.name.text().strip() or None
+        res = self.call_tool("generate", prompt=self.prompt.text().strip(), name=piece_name)
+        self.show_tool_result(res, title="Generation STL", output=self.output)

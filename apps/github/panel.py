@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from PyQt6.QtWidgets import QFormLayout, QHBoxLayout, QLineEdit, QPlainTextEdit, QPushButton
 
-from apps.base import BaseAppPanel, json_dumps
+from apps.base import BaseAppPanel
 
 
 class GithubPanel(BaseAppPanel):
@@ -27,10 +27,10 @@ class GithubPanel(BaseAppPanel):
         form.addRow("Repo:", self.repo)
         self.body_layout.addLayout(form)
         row = QHBoxLayout()
-        search = QPushButton("search_repos")
+        search = QPushButton("Rechercher")
         search.clicked.connect(self._search)
         row.addWidget(search)
-        info = QPushButton("repo_info")
+        info = QPushButton("Info repo")
         info.clicked.connect(self._info)
         row.addWidget(info)
         self.body_layout.addLayout(row)
@@ -39,12 +39,20 @@ class GithubPanel(BaseAppPanel):
         self.body_layout.addWidget(self.output, 1)
 
     def _show(self, title: str, res: dict) -> None:
-        self.output.setPlainText(json_dumps(res))
-        self.set_status(title, bool(res.get("ok")))
+        self.show_tool_result(res, title=title, output=self.output)
 
     def _search(self) -> None:
-        self._show("Recherche GitHub", self.call_tool("search_repos", query=self.query.text().strip(), limit=10))
+        self._show(
+            "Recherche GitHub",
+            self.call_tool("search_repos", query=self.query.text().strip(), limit=10),
+        )
 
     def _info(self) -> None:
-        self._show("Repo info", self.call_tool("repo_info", owner=self.owner.text().strip(), repo=self.repo.text().strip()))
-
+        self._show(
+            "Repo info",
+            self.call_tool(
+                "repo_info",
+                owner=self.owner.text().strip(),
+                repo=self.repo.text().strip(),
+            ),
+        )
