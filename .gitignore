@@ -39,8 +39,8 @@ config.txt
 deepseek_review_results.json
 docs-archive/
 
-# === FFmpeg embarque (binaire necessaire, zip inutile) ===
-ffmpeg/ffmpeg.zip
+# === FFmpeg embarque (binaire necessaire au serveur camera, hors git) ===
+ffmpeg/
 
 # === Arborescences de travail d'equipes (a trier manuellement, hors source principale) ===
 team-assistant/
