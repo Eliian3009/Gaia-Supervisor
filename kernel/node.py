@@ -261,7 +261,8 @@ class NodeRegistry:
         return {
             "nodes": len(self._nodes),
             "online": len(self.online()),
-            "topology": "rj45_2nodes",
+            "topology": "rj45_cluster",
+            "core_nodes": ["pc-puissance", "mini-pc"],
             "gateway": self.GATEWAY,
             "link_policy": self.LINK_POLICY,
             "by_role": {

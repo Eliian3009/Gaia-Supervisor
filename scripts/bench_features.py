@@ -24,6 +24,11 @@ os.environ.setdefault("GAIA_BASE", str(ROOT))
 os.environ.setdefault("GAIA_SIM", "1")
 os.environ.setdefault("GAIA_AUTOPILOT", "1")
 os.environ.setdefault("GAIA_NET_BACKEND", "sim")
+os.environ.setdefault("GAIA_CRG_BACKEND", "sim")
+os.environ.setdefault("GAIA_OPENSHIP_BACKEND", "sim")
+os.environ.setdefault("GAIA_RUVIEW_BACKEND", "sim")
+os.environ.setdefault("GAIA_WORLDMONITOR_BACKEND", "sim")
+os.environ.setdefault("GAIA_ORCA_BACKEND", "sim")
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 ROWS: list[dict] = []
@@ -77,8 +82,9 @@ def main() -> int:
 
         apps = list_apps()
         ids = {a.app_id for a in apps}
-        ok = len(apps) >= 12 and "mail" in ids and "network" in ids and "terminal" in ids
-        return ok, f"n={len(apps)} mail/network/terminal OK"
+        need = {"mail", "network", "terminal", "autopilot", "deploy", "world"}
+        ok = len(apps) >= 18 and need.issubset(ids)
+        return ok, f"n={len(apps)} extra={sorted(need & ids)}"
 
     bench("apps.registry", _apps)
 
@@ -266,6 +272,65 @@ def main() -> int:
 
     bench("agent_loop.GaiaAgentLoop", _agent_loop)
 
+    # --- Bridges + autopilot (fusion fonctionnel) ---
+    def _openship():
+        from modules.openship_deploy import openship_list, openship_deploy
+
+        lst = openship_list()
+        blocked = openship_deploy("gaia-opal")
+        ok = bool(lst.get("ok")) and blocked.get("ok") is False
+        return ok, f"list_ok={lst.get('ok')} deploy_code={blocked.get('code')}"
+
+    bench("openship list + deploy bloqué", _openship)
+
+    def _crg():
+        from modules.code_review_graph_bridge import build_or_update
+
+        r = build_or_update()
+        return bool(r.get("ok")), f"nodes={r.get('nodes')}"
+
+    bench("crg.build_or_update", _crg)
+
+    def _world():
+        from modules.worldmonitor_feed import brief
+
+        r = brief("tech")
+        bad = brief("../../etc/passwd")
+        ok = bool(r.get("ok")) and bad.get("ok") is False
+        return ok, f"brief_ok={r.get('ok')} trav={bad.get('code')}"
+
+    bench("worldmonitor brief + anti-traversal", _world)
+
+    def _omni():
+        from modules.omniroute_local import route, list_routes
+
+        lr = list_routes()
+        r = route("bench hello")
+        ok = bool(lr.get("ok") or lr.get("routes")) and bool(r.get("ok")) and bool((r.get("response") or "").strip())
+        return ok, f"route={r.get('route')} len={len(r.get('response') or '')}"
+
+    bench("omniroute.route", _omni)
+
+    def _autopilot():
+        from core import autopilot as ap
+
+        ap.kill_switch(False)
+        ap.disable()
+        assert ap.allow_mutation("openship_deploy") is False
+        ap.enable(5)
+        tok = ap.enter_agent_loop_context() if hasattr(ap, "enter_agent_loop_context") else None
+        if tok is not None:
+            allowed = ap.allow_mutation("openship_deploy")
+            ap.reset_caller_context(tok)
+        else:
+            ap.set_caller_context("agent_loop")
+            allowed = ap.allow_mutation("openship_deploy")
+            ap.set_caller_context("manual")
+        ap.disable()
+        return bool(allowed), f"allow_in_loop={allowed}"
+
+    bench("autopilot trust loop", _autopilot)
+
     # --- UI panels ---
     def _ui_panels():
         from PyQt6.QtWidgets import QApplication
@@ -281,7 +346,7 @@ def main() -> int:
                 p.deleteLater()
             except Exception:
                 pass
-        return built >= 10, f"built={built}/{len(specs)}"
+        return built >= 18, f"built={built}/{len(specs)}"
 
     bench("build_all AppSpec panels", _ui_panels)
 
@@ -293,7 +358,7 @@ def main() -> int:
         w = GaiaOpalWindow(app)
         n = w.panels.count()
         w.close()
-        return n >= 10, f"panels={n}"
+        return n >= 18, f"panels={n}"
 
     bench("GaiaOpalWindow", _ui_window)
 

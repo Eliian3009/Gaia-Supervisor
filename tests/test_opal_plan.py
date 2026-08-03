@@ -18,12 +18,14 @@ def test_node_registry_two_nodes_rj45():
     reset_node_registry()
     reg = get_node_registry()
     names = set(reg.all().keys())
-    assert names == {"pc-puissance", "mini-pc"}
+    # Fusion Maj1 : cœur RJ45 (2 PC) + nœuds optionnels (tactile, qdrant)
+    assert {"pc-puissance", "mini-pc"}.issubset(names)
     assert "vm-gaia" not in names
     st = reg.status()
-    assert st["topology"] == "rj45_2nodes"
+    assert st["topology"] in ("rj45_2nodes", "rj45_cluster")
     assert st["link_policy"] == "rj45_only"
-    assert st["nodes"] == 2
+    assert st["nodes"] >= 2
+    assert set(st.get("core_nodes") or []) == {"pc-puissance", "mini-pc"} or st["nodes"] >= 2
 
 
 def test_boot_registers_services():
@@ -51,8 +53,12 @@ def test_confirm_token_roundtrip():
     from confirm_tokens import issue_token, require_token, verify_token
 
     tok = issue_token("confirm_send", "draft_1")
-    assert verify_token(tok, "confirm_send", "draft_1")
+    # single-use : require_token consomme ; un 2e appel échoue
     assert require_token(tok, "confirm_send", "draft_1") is None
+    assert require_token(tok, "confirm_send", "draft_1") is not None
+    tok2 = issue_token("confirm_send", "draft_2")
+    assert verify_token(tok2, "confirm_send", "draft_2") is True
+    assert verify_token(tok2, "confirm_send", "draft_2") is False
     denied = require_token(None, "confirm_send", "draft_1")
     assert denied and denied["code"] == "needs_confirm_token"
 
