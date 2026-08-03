@@ -25,8 +25,34 @@ donnée ne sort.
 | M6 | Mémoire & apprentissage (RAG vault, par individu) | 📋 Planifié |
 | M7 | Présence proactive & alertes (moteur de règles) | 📋 Planifié |
 | M8 | Multi-modalité & documents (RAG PDF/photos) | 📋 Planifié |
-| M9 | Sécurité défensive locale (audit, verrouillage) | 📋 Planifié |
+| M9 | Sécurité défensive locale (audit, verrouillage) | 🔄 **En cours — Trust=0 fixes** |
 | M10| Companion unifié type JARVIS (Tailscale) | 📋 Planifié |
+
+## 🔒 Trust=0 Hardening (2026-08-03, commit 93cc8ad)
+
+Correctifs sécurité **obligatoires** avant toute nouvelle fonctionnalité (règle REVUE-LOOP) :
+
+| Item | Fichier | État |
+|---|---|---|
+| 1 | `apps/mail/panel.py` — `draft_id` extractible + `confirm_token` post-UI | ✅ Livré |
+| 2 | `apps/base.py` — `_resolve_fallback` interdit `os.*` / `module.function` | ✅ Livré |
+| 3a | `modules/network_devices.py` — Windows n'emprunte plus SIM | ✅ Livré |
+| 3b | `apps/terminal/panel.py` — blocage outils mutatifs + `confirm_token` | 🔄 TeamA/TeamB en parallèle |
+| 4a | `modules/email_client.py` — `confirm_send` exige HMAC token | 🔄 TeamA/TeamB en parallèle |
+| 4b | `modules/oauth_qr.py` — stockage fail-closed (keyring→DPAPI→AES) | 🔄 TeamA/TeamB en parallèle |
+| 5a | `core/confirm_tokens.py` — HMAC single-use centralisé | 🔄 TeamA/TeamB en parallèle |
+| 5b | `os.py` — entrypoint unique `boot_os()` native_wait | 🔄 TeamA/TeamB en parallèle |
+| 6a | `docs/ENTRYPOINTS.md` — doc points d'entrée | 🔄 TeamA/TeamB en parallèle |
+| 6b | `Lancer-GaiaOpal-Avec-Ollama.bat` — lanceur PC + vérif Ollama | 🔄 TeamA/TeamB en parallèle |
+| 6c | `Ensure-Ollama.ps1` — vérif service/process Ollama | 🔄 TeamA/TeamB en parallèle |
+| 7 | `TEST_LOG.md` — entrée validation | 🔄 TeamA/TeamB en parallèle |
+| 8 | `tests/test_review_fixes.py` — 17 tests régression | 🔄 TeamA/TeamB en parallèle |
+| 9 | `scripts/bench_features.py` — benchmark SIM | 🔄 TeamA/TeamB en parallèle |
+
+**Workflow** : 2 équipes parallèles (workspaces isolés `D:/Gaia/versions/teamA|teamB`)
+- **TeamA** : copie conforme branche `cursor/maj1-trust0-fixes-4a04`
+- **TeamB** : refactor propre norme Gaia (`gaia_common/gc.cfg`, imports lazy, pas chemins en dur)
+- Départage → merge sur `Maj1`
 
 ## 🧱 Architecture
 
@@ -43,7 +69,7 @@ donnée ne sort.
 ## 🧪 Tests & qualité
 
 Harnais Docker isolé (`tests/Dockerfile` : `python:3.11-slim` + `opencv-contrib-python==4.9.0.80`
-== venv `D:\\Gaia\\.venv`) pour ne pas fuiter cv2 5.0 du venv Hermes.
+== venv `D:\Gaia\.venv`) pour ne pas fuiter cv2 5.0 du venv Hermes.
 
 - **Run élargi** : 24/24 PASS (sécu, M3 voix, vrai visage Eliian, calibrage seuil).
 - **Run intégration** (inspiré Projet-JARVIS) : 42/42 PASS (backup intégrité, diag matériel,
@@ -55,11 +81,10 @@ Harnais Docker isolé (`tests/Dockerfile` : `python:3.11-slim` + `opencv-contrib
 > Les scripts de vérif temporaires (`%TEMP%/hermes-verify-*`) sont supprimés après preuve.
 > Caméra / flux HLS live = marqués **MANUEL** (non automatisables en headless).
 
-### Vérifications ad-hoc récentes (2026-07-28, commit 0572e1f)
-- **Phase 1** : `/api/recognize` → webcam luminance 106, 2 visages détectés (Eliian enregistré).
-- **M3 TTS** : Piper FR lit un texte → 4.1 s audio généré et joué.
-- **M3 STT** : faster-whisper transcrit le wav TTS → « Bonjour, je m'appelle Elian... ».
-- **M4** : PresenceTracker (enter après 3 s, leave après 45 s), agenda 13 entrées, `agenda_due_now` OK.
+### Vérifications ad-hoc récentes (2026-08-03)
+
+- **GaiaCurds** : raccourci bureau `GaiaCurds.lnk` → `GaiaCurds.bat` → `supervisor.py` (:8001) + UI → HTTP 200 (58KB).
+- **Trust=0 items 1-3a** : mail draft_id, base fallback, wifi Windows — commit 93cc8ad, proofs ad-hoc passed.
 
 ## 🗺️ Phase 1 (reconnaissance intégrée)
 
@@ -70,7 +95,7 @@ frames sombres < 25 lux), et identifie les visages via `face_engine`. Routes :
 
 ## 🚀 Démarrage (Windows)
 
-Prérequis : Python 3.11 venv `D:\Gaia\.venv`, Ollama (gemma4 vision + LLM), FFmpeg, MediaMTX.
+Prérequis : Python 3.13 venv `D:\Gaia\.venv`, Ollama (gemma4 vision + LLM), FFmpeg, MediaMTX.
 
 ```bash
 # 1. (optionnel) Ollama prêt
@@ -84,6 +109,10 @@ D:\Gaia\.venv\Scripts\python.exe supervisor.py
 # 3. (automatique au login Windows) raccourci dans
 #    %APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\
 ```
+
+**Raccourcis bureau** :
+- `GaiaCurds.lnk` → `GaiaCurds.bat` (lanceur propre :8001 + UI)
+- `Gaia-Opal.lnk` → `Lancer-GaiaOpal.bat` (legacy, maintient)
 
 Le serveur refuse de démarrer si le port `8001` est déjà pris (pas d'auto-kill) :
 `tuez le PID affiché manuellement, puis relancez.`
@@ -99,11 +128,13 @@ par câble RJ45 direct** (adaptateur « Lien direct mini pc », Realtek 2.5GbE).
 | Tête | Mini-PC | `10.0.0.2` |
 
 ### Partage de fichiers (GaiaShare)
+
 - Partage SMB `GaiaShare` → `D:\Gaia\share` (lecture « Tout le monde »).
 - Créé via `Make-Share.ps1` (admin) ; ouverture firewall via `Configure-Puissance.ps1` (admin).
 - Le Mini-PC mappe `\\10.0.0.1\GaiaShare` en lecteur `G:` (script USB ci-dessous).
 
 ### Clé USB auto-lien (pour le Mini-PC)
+
 Les fichiers suivants se copient à la racine d'une clé USB :
 - `Link-MiniPC.ps1` — configure l'IP RJ45 du Mini-PC (`10.0.0.2`), ouvre le firewall
   (partage SMB + ports Steam Remote Play `27036`/`27015`), mappe `GaiaShare`, teste le lien.
@@ -123,6 +154,7 @@ rem Le script fixe 10.0.0.2, ouvre les ports, mappe G: et ping 10.0.0.1.
 - Aucun endpoint ne sert un fichier utilisateur → pas de vulnérabilité path-traversal exposée.
 - `security_utils.safe_join()` prêt à l'emploi si un endpoint sert des fichiers depuis `D:\Gaia`.
 - Inspiration `THREAT_MODEL.md` (Odysseus) pour la M9 (audit, verrouillage caméra).
+- **Trust=0** : confirmations HMAC single-use pour toute action mutative (wifi force, send mail, terminal tools).
 
 ## 💡 Inspirations (recherche)
 
@@ -141,12 +173,21 @@ Gaia-Supervisor/
 ├── daily_agent.py         # agenda + agent LLM (M4)
 ├── security_utils.py      # garde-fou path-traversal
 ├── face_config.py         # config seuil facial
+├── GaiaCurds.bat          # lanceur propre :8001 + UI (NOUVEAU)
+├── Lancer-GaiaOpal.bat    # legacy launcher
 ├── tests/
 │   ├── Dockerfile         # env test isolé (cv2 4.9)
 │   ├── run.sh             # 1 cmd : build+run+rapport
 │   └── unit_tests.py      # T1..T16 (42/42)
+├── docs/
+│   └── ENTRYPOINTS.md     # points d'entrée (en cours TeamA/TeamB)
+├── core/
+│   └── confirm_tokens.py  # HMAC single-use (en cours TeamA/TeamB)
+├── scripts/
+│   └── bench_features.py  # benchmark SIM (en cours TeamA/TeamB)
 └── GAIA-Supervisor-Presentation.pdf
 ```
 
 ---
-*Gaia-Supervisor v1.1 · 100% local · aucune donnée externe*
+
+*Gaia-Supervisor v1.2-dev · Trust=0 hardening en cours · 100% local · aucune donnée externe*
