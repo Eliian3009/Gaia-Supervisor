@@ -1,25 +1,20 @@
 @echo off
 chcp 65001 >nul
-REM Gaia-OS / Gaia-Opal — lanceur native SANS serveur :8001
+REM Gaia-OS / Gaia-Opal — lanceur native sur CE PC (sans serveur :8001)
 set "HERE=%~dp0"
 set "GAIA_BASE=%HERE%"
 if "%GAIA_BASE:~-1%"=="\" set "GAIA_BASE=%GAIA_BASE:~0,-1%"
 set "GAIA_NATIVE=gaia_opal.py"
-REM Ne force pas le SIM si on est sur Mini-PC Windows réel
-if defined GAIA_NET_BACKEND goto :have_net
-set "GAIA_NET_BACKEND="
-:have_net
+set "GAIA_OLLAMA_BASE=http://127.0.0.1:11434"
 
 cd /d "%HERE%"
 
-REM Optionnel: GAIA_SKIP_OLLAMA=1 pour ignorer le check rapide
+REM Optionnel: GAIA_SKIP_OLLAMA=1 pour ignorer le check
 if "%GAIA_SKIP_OLLAMA%"=="1" goto :skip_ollama
-REM Check silencieux 2s — si down, hint (pas de blocage du lancement)
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "try { $r=Invoke-WebRequest -Uri 'http://127.0.0.1:11434/api/tags' -UseBasicParsing -TimeoutSec 2; exit 0 } catch { exit 1 }" >nul 2>&1
 if errorlevel 1 (
-  echo [Gaia] Ollama down sur :11434 — omniroute/tick ~1s de lag.
-  echo        Lance Ensure-Ollama.ps1 -Warm   ou   Lancer-GaiaOpal-Avec-Ollama.bat
+  echo [Gaia] Ollama local down — lance Lancer-GaiaOpal-Avec-Ollama.bat
 )
 :skip_ollama
 

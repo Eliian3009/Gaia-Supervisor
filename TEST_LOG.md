@@ -2,6 +2,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 19:05 — ensure-ollama-pc-local-only
+- **Résultat** : PASS
+- **Commande / action** : simplification `Ensure-Ollama.ps1` + bats — PC local 127.0.0.1 uniquement (plus de Mini-PC/mesh)
+- **Attendu** : script local-only ; lanceurs sans refs 10.0.0.1
+- **Observé** : BaseUrl figé localhost ; docs/exemples mesh retirés
+- **Erreurs** : (aucune)
+- **Notes** : Usage: `Lancer-GaiaOpal-Avec-Ollama.bat` sur ce PC
+
 ## 2026-08-03 19:00 — ensure-ollama-ps1
 - **Résultat** : PASS (livré, non exécuté sur Windows ici)
 - **Commande / action** : ajout `Ensure-Ollama.ps1`, `Lancer-GaiaOpal-Avec-Ollama.bat` ; hint dans `Lancer-GaiaOpal.bat` ; `GAIA_OLLAMA_BASE` lu par gaia_common

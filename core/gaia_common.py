@@ -94,6 +94,10 @@ def load_cfg():
             d.update({k: v for k, v in raw.items() if k in DEFAULTS})
         except Exception:
             pass
+    # Ensure-Ollama.ps1 pose GAIA_OLLAMA_BASE=http://127.0.0.1:11434 sur ce PC
+    env_base = (os.environ.get("GAIA_OLLAMA_BASE") or "").strip()
+    if env_base:
+        d["ollama_base"] = env_base.rstrip("/")
     return d
 
 
