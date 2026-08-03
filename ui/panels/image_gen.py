@@ -43,6 +43,8 @@ class ImageGenPanel(PanelBase):
         self._watchdog_timer = QTimer(self)
         self._watchdog_timer.setSingleShot(True)
         self._watchdog_timer.timeout.connect(self._on_generation_timeout)
+        # Connexion thread-safe : le worker emet generation_done -> _on_done (UI thread)
+        self.generation_done.connect(self._on_done)
 
     def _check_deps(self) -> bool:
         try:
@@ -369,7 +371,8 @@ class ImageGenPanel(PanelBase):
             res = self._generate_subprocess(
                 text, model, width, height, steps, guidance, seed, negative,
                 init_image, strength)
-        QTimer.singleShot(0, lambda: self._on_done(res))
+        # Signal thread-safe (QTimer.singleShot depuis un thread worker est non fiable)
+        self.generation_done.emit(res)
 
     def _generate_subprocess(self, text, model, width, height, steps, guidance, seed, negative, init_image, strength):
         """EXE sans torch : delègue la génération au python du venv (CLI JSON)."""
@@ -394,7 +397,7 @@ class ImageGenPanel(PanelBase):
         # On garde les vars home (huggingface_hub a besoin de HOME/USERPROFILE).
         import os as _os
         clean_env = {
-            "PATH": str(py.parent) + os.pathsep + r"C:\Windows\System32" + os.pathsep + r"C:\Windows",
+            "PATH": str(py.parent) + _os.pathsep + r"C:\Windows\System32" + _os.pathsep + r"C:\Windows",
             "PYTHONPATH": "",
             "SYSTEMROOT": _os.environ.get("SYSTEMROOT", r"C:\Windows"),
             "GAIA_BASE": _os.environ.get("GAIA_BASE", ""),
