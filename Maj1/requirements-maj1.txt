@@ -1,0 +1,9 @@
+# Maj1 — deps optionnelles LLM/RAG/Proxy (offline-capable)
+# Install: pip install -r Maj1/requirements-maj1.txt
+# Sans ces paquets, les modules restent injectables (available=False).
+
+litellm>=1.40.0
+instructor>=1.3.0
+outlines>=0.1.0
+dspy-ai>=2.4.0
+crawl4ai>=0.4.0
