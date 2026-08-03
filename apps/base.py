@@ -265,6 +265,15 @@ class BaseAppPanel(QWidget):
     def emit_preview(self, text: str, kind: str = "text") -> None:
         """Push human-readable text to the main window preview pane."""
         self.preview_requested.emit(str(text))
+        # Prefer signal wiring from GaiaOpalWindow; direct call only as fallback
+        # when the panel is not yet parented under the main window.
+        receivers = 0
+        try:
+            receivers = self.receivers(self.preview_requested)
+        except Exception:
+            receivers = 0
+        if receivers:
+            return
         win = self.window()
         preview = getattr(win, "preview", None)
         if preview is not None and hasattr(preview, "show_content"):

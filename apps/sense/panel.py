@@ -56,7 +56,7 @@ class SensePanel(BaseAppPanel):
         occ = res.get("occupied")
         preview = f"occupied={occ}" if occ is not None else res.get("next") or str(res.get("issues"))
         self.emit_preview(str(preview)[:200])
-        self.set_status("OK" if res.get("ok") else "err", error=not res.get("ok"))
+        self.set_status("OK" if res.get("ok") else "err", res.get("ok"))
 
     def refresh(self) -> None:
         self._presence()

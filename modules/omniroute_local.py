@@ -43,16 +43,23 @@ def route(prompt: str = "", model: str | None = None, strategy: str = "direct") 
         from modules import proxy_manager
 
         if hasattr(proxy_manager, "route_chat"):
-            return proxy_manager.route_chat(prompt, model=model, strategy=strategy)
+            res = proxy_manager.route_chat(prompt, model=model, strategy=strategy)
+            if isinstance(res, dict) and res.get("ok") and (res.get("response") or "").strip():
+                return res
+            if isinstance(res, dict) and res.get("ok") and res.get("route") == "sim":
+                return res
         if hasattr(proxy_manager, "chat"):
-            return proxy_manager.chat(prompt, model=model)
+            res = proxy_manager.chat(prompt, model=model)
+            if isinstance(res, dict) and res.get("ok") and (res.get("response") or "").strip():
+                return res
     except Exception:
         pass
     # Fallback direct Ollama
     if gc and hasattr(gc, "ollama_chat"):
         try:
-            text = gc.ollama_chat(prompt, model=model)
-            return _ok(response=text, route="ollama-direct", model=model, strategy=strategy)
+            text = gc.ollama_chat([{"role": "user", "content": prompt}], model=model)
+            if (text or "").strip():
+                return _ok(response=text, route="ollama-direct", model=model, strategy=strategy)
         except Exception as e:
             return _err(str(e), code="ollama_fail")
     return _ok(

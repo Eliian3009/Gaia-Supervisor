@@ -2,6 +2,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 17:50 — merge-feat-scripts-modules-mistral
+- **Résultat** : PASS
+- **Commande / action** : `git merge origin/feat/scripts-modules-mistral` puis résolution ; smoke `test_integrations_smoke.py` + `test_autopilot_autonomous.py` ; import `apps.registry` + `apps.tool_catalog`
+- **Attendu** : conflits simples résolus ; AppSpec 21 apps + catalogue outils ; Autopilot OK ; pas de `.env` versionné
+- **Observé** : PASS integrations (10/19/21) ; PASS autopilot (audit_lines 10) ; appspec 21 Autopilot ; toolcat 23 scanner_intrus
+- **Erreurs** : (aucune)
+- **Notes** : Conflits d’intention documentés — Opal shell / Agent chat / registry API : on garde HEAD AppSpec + Autopilot ; catalogue base déplacé en `apps/tool_catalog.py` ; `gaia_opal_panels.py` importé mais shell Opal reste AppSpec
+
 ## 2026-08-03 16:58 — fix-faces-none-mcp-optional
 - **Résultat** : PASS
 - **Commande / action** : stub supervisor + `api_faces()` ; `import mcp_server` sans package mcp

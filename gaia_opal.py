@@ -98,6 +98,7 @@ THEMES = {
 THEME_NAMES = list(THEMES.keys())
 THEME_DEFAULT = "Gaia Crystal"
 
+
 def apply_theme_opal(app_or_widget, theme_name=None):
     """Applique un thème à l'application ou un widget.
     Si theme_name=None, conserve le thème actuel.
@@ -164,9 +165,25 @@ def apply_theme_opal(app_or_widget, theme_name=None):
     app_or_widget.setStyleSheet(qss)
     return t
 
+
 def current_theme():
     """Retourne le nom du thème actif."""
     return getattr(apply_theme_opal, "_current", THEME_DEFAULT)
+
+
+def get_t():
+    """Dict du thème actif (compat panels legacy / gaia_opal_panels)."""
+    name = current_theme()
+    t = dict(THEMES.get(name, THEMES[THEME_DEFAULT]))
+    t.setdefault("dim", t.get("muted", "#5a6a7e"))
+    return t
+
+
+def set_theme(name: str):
+    """Change le thème courant (sans appliquer le QSS)."""
+    if name in THEMES:
+        apply_theme_opal._current = name
+
 
 # ====================================================================
 # 2) WIDGETS DE BASE
@@ -378,8 +395,8 @@ class GaiaOpalWindow(QMainWindow):
         # Toggle preview
         self._preview_visible = True
 
-        # Thème initial
-        self._theme_index = 0
+        # Thème initial (index aligné sur THEME_DEFAULT pour éviter 1er clic no-op)
+        self._theme_index = THEME_NAMES.index(THEME_DEFAULT) if THEME_DEFAULT in THEME_NAMES else 0
         apply_theme_opal(self._app, THEME_DEFAULT)
         self._apply_widget_theme()
 

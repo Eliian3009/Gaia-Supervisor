@@ -20,8 +20,9 @@ def test_apps_registry_lists_expected_apps():
     apps = registry.list_apps()
     app_ids = [app.app_id for app in apps]
     assert len(apps) >= 12
-    assert app_ids[:6] == ["cube", "chat", "files", "terminal", "agenda", "network"]
+    assert app_ids[:6] == ["cube", "chat", "autopilot", "skills", "codegraph", "deploy"]
     assert "home" in app_ids
+    assert "fleet" in app_ids
 
 
 def test_build_reconstructed_panels_under_qapplication():
@@ -29,6 +30,13 @@ def test_build_reconstructed_panels_under_qapplication():
     from apps.registry import build_panel
 
     panel_ids = [
+        "autopilot",
+        "skills",
+        "codegraph",
+        "deploy",
+        "sense",
+        "world",
+        "fleet",
         "files",
         "terminal",
         "agenda",

@@ -7,7 +7,7 @@ Mappe les 133 outils du ToolRegistry vers des APPLICATIONS logiques
   - entry: point d'entrée (commande Ga-ia ou panneau)
 
 Généré depuis le ToolRegistry live (133 outils, 14 catégories).
-Norme : source unique = kernel.tool.get_tool_registry()
+Note : catalogue métier outils→apps (non branché UI). UI = apps.registry AppSpec.
 """
 
 from typing import Optional

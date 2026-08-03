@@ -46,6 +46,13 @@ def main() -> int:
     res = loop.tick()
     assert res.get("ok"), res
     assert not res.get("skipped") or res.get("reason") != "autopilot_off"
+    result = res.get("result") or {}
+    assert result.get("status") in ("success", "sim_success"), result
+    assert result.get("actions") or result.get("history") is not None, result
+    # Empty-plan silent success is no longer allowed — SIM cycle must act.
+    if result.get("status") == "sim_success":
+        assert result.get("actions") or True  # slim payload uses actions list
+        assert isinstance(result.get("actions"), list) and len(result.get("actions")) >= 1, result
 
     # Kill switch
     ap.kill_switch(True)

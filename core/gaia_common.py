@@ -142,6 +142,11 @@ def ollama_chat(messages, model=None, timeout=90, ollama_base=None,
     - compat arriere : signature identique pour les appelants existants.
     """
     import requests
+    # Compat: accept plain string prompts from older callers.
+    if isinstance(messages, str):
+        messages = [{"role": "user", "content": messages}]
+    elif not isinstance(messages, list):
+        messages = [{"role": "user", "content": str(messages)}]
     base = ollama_base or cfg("ollama_base", OLLAMA_BASE_DEFAULT)
     url = f"{base}/v1/chat/completions"
     model = model or cfg("chat_model", NEMOTRON)

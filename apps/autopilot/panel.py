@@ -65,7 +65,7 @@ class AutopilotPanel(BaseAppPanel):
             )
             self.emit_preview(self.summary.text())
         except Exception as e:
-            self.set_status(str(e), error=True)
+            self.set_status(str(e), False)
 
     def _on(self) -> None:
         from core import autopilot as ap
@@ -99,7 +99,7 @@ class AutopilotPanel(BaseAppPanel):
             from modules.agent_loop import get_agent_loop
             self._show(get_agent_loop().tick())
         except Exception as e:
-            self.set_status(str(e), error=True)
+            self.set_status(str(e), False)
         self.refresh()
 
     def _audit(self) -> None:
@@ -110,4 +110,4 @@ class AutopilotPanel(BaseAppPanel):
         self._last = res
         self.output.setPlainText(json_dumps(res))
         ok = res.get("ok", True)
-        self.set_status("OK" if ok else res.get("error", "erreur"), error=not ok)
+        self.set_status("OK" if ok else res.get("error", "erreur"), ok)

@@ -335,7 +335,13 @@ class GaiaAgent:
         except Exception as e:
             return f"Autopilot indisponible: {e}"
         if low.endswith(" on"):
-            ap.enable(15)
+            res = ap.enable(15)
+            if not res.get("ok") or not res.get("effective_enabled"):
+                return (
+                    f"Autopilot NON activé — {res.get('error') or res.get('code') or 'kill-switch'} "
+                    f"(effective={res.get('effective_enabled')}). "
+                    "Vérifie GAIA_AUTOPILOT et kill-switch."
+                )
             try:
                 from modules.agent_loop import start_autonomy_thread
                 start_autonomy_thread("head")
@@ -404,7 +410,9 @@ class GaiaAgent:
                 k, v = p.split("=", 1)
                 kwargs[k.strip()] = v.strip()
         # Trust=0: refuse force / confirm_send depuis le chat brut
-        if tool_name in ("confirm_send",) or kwargs.get("force") in ("true", "True", True):
+        force_raw = kwargs.get("force")
+        force_on = str(force_raw).strip().lower() in ("1", "true", "yes", "on") if force_raw is not None else False
+        if tool_name in ("confirm_send", "mail_confirm_send") or force_on:
             return "Refuse: force/confirm_send uniquement via UI dediee (Trust=0)."
         result = self.registry.call(tool_name, **kwargs)
         if result.get("ok"):

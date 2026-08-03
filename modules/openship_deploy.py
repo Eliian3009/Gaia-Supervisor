@@ -90,10 +90,12 @@ def openship_deploy(project_id: str = "gaia-opal", note: str = "") -> dict:
                 "deploy bloqué: Autopilot OFF (trust manual). Active Autopilot ou confirme manuellement.",
                 code="trust_blocked",
             )
-    except Exception:
-        # If autopilot module missing mid-boot, stay conservative
-        if os.environ.get("GAIA_AUTOPILOT", "1") == "0":
-            return _err("deploy bloqué: GAIA_AUTOPILOT=0", code="kill_switch")
+    except Exception as e:
+        # Fail closed: never mutate if Autopilot policy cannot be verified.
+        return _err(
+            f"deploy bloqué: Autopilot indisponible ({e})",
+            code="trust_blocked",
+        )
 
     data = _load()
     found = None

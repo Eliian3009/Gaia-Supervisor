@@ -66,16 +66,20 @@ def _route_one(goal: str) -> dict:
 
 
 def spawn_fleet(goals: list | None = None, max_workers: int = 3) -> dict:
-    """Spawn parallel goals (SIM worktrees — no real git worktree by default)."""
+    """Spawn parallel goals (SIM worktrees — Autopilot loop only)."""
     goals = goals or []
     if not goals:
         return _err("goals vide", code="bad_args")
     try:
         from core.autopilot import allow_mutation
 
-        mutating = allow_mutation("orca_spawn")
-    except Exception:
-        mutating = os.environ.get("GAIA_AUTOPILOT", "1") != "0"
+        if not allow_mutation("orca_spawn"):
+            return _err(
+                "fleet bloqué: Autopilot OFF (trust manual). Active Autopilot loop.",
+                code="trust_blocked",
+            )
+    except Exception as e:
+        return _err(f"fleet bloqué: Autopilot indisponible ({e})", code="trust_blocked")
 
     run_id = str(uuid.uuid4())[:8]
     results = []
@@ -100,7 +104,7 @@ def spawn_fleet(goals: list | None = None, max_workers: int = 3) -> dict:
         "goals": goals,
         "results": results,
         "backend": _BACKEND,
-        "autopilot_mutating": mutating,
+        "autopilot_mutating": True,
     }
     data = _load_fleet()
     data.setdefault("runs", []).append(entry)

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Gaia-Opal extra panels: Camera, Voice, Agenda, Presence, Network"""
+"""Gaia-Opal LEGACY panels (Camera, Voice, Agenda, …) — non branchés dans apps.registry.
+
+Le shell actif utilise apps/*/panel.py via AppSpec. Ce fichier reste pour référence /
+réutilisation ponctuelle. Importe get_t / apply_theme_opal depuis gaia_opal.
+"""
 import sys, os, json, subprocess, threading, time, socket
 from pathlib import Path
 from PyQt6.QtWidgets import (
@@ -14,7 +18,7 @@ import bootstrap
 import gaia_common as gc
 
 # Theme access
-from gaia_opal import get_t, apply_theme_opal, THEMES, THEME_NAMES, _current_theme_name
+from gaia_opal import get_t, apply_theme_opal, THEMES, THEME_NAMES, current_theme
 
 # ====================================================================
 # PANEL: AGENDA (M4 - daily_agent + smart_agenda)

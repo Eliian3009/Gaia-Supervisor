@@ -9,6 +9,7 @@ Env kill-switch: GAIA_AUTOPILOT=0 forces OFF.
 """
 from __future__ import annotations
 
+import contextvars
 import json
 import os
 import threading
@@ -25,12 +26,15 @@ except Exception:  # pragma: no cover
         gc = None
 
 _LOCK = threading.RLock()
+# Thread/task-scoped: never leak agent_loop trust into other threads/UI.
+_CALLER_CTX: contextvars.ContextVar[str] = contextvars.ContextVar(
+    "gaia_autopilot_caller", default="manual"
+)
 _STATE: dict[str, Any] = {
     "enabled": False,
     "policy": "autonomous",
     "kill_switch": False,
     "interval_sec": 15.0,
-    "caller_context": "manual",  # manual | agent_loop
     "allowed_tools": [
         "openship_deploy",
         "orca_spawn",
@@ -85,13 +89,11 @@ def is_enabled() -> bool:
 
 
 def set_caller_context(ctx: str) -> None:
-    with _LOCK:
-        _STATE["caller_context"] = ctx if ctx in ("manual", "agent_loop") else "manual"
+    _CALLER_CTX.set(ctx if ctx in ("manual", "agent_loop") else "manual")
 
 
 def get_caller_context() -> str:
-    with _LOCK:
-        return str(_STATE["caller_context"])
+    return _CALLER_CTX.get() or "manual"
 
 
 def allow_mutation(tool: str) -> bool:
@@ -103,14 +105,11 @@ def allow_mutation(tool: str) -> bool:
             return False
         if _STATE["policy"] != "autonomous":
             return False
-        if _STATE["caller_context"] != "agent_loop":
-            return False
-        allowed = _STATE["allowed_tools"]
-        if allowed and tool not in allowed and not tool.startswith("autopilot_"):
-            # Still allow generic loop actions listed loosely
-            if tool not in allowed:
-                return tool in allowed or tool.startswith("openship") or tool.startswith("orca")
-        return True
+        allowed = list(_STATE["allowed_tools"])
+    if get_caller_context() != "agent_loop":
+        return False
+    # Exact allowlist only — no prefix grants (openship_*, orca_*).
+    return tool in allowed
 
 
 def enable(interval_sec: float = 15.0) -> dict:
@@ -148,6 +147,7 @@ def status() -> dict:
     """Autopilot status."""
     with _LOCK:
         st = dict(_STATE)
+    st["caller_context"] = get_caller_context()
     st["env_kill"] = _env_kill()
     st["effective_enabled"] = is_enabled()
     st["queue_len"] = len(list_goals().get("goals", []))

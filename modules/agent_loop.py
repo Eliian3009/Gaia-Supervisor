@@ -10,7 +10,10 @@ from dataclasses import dataclass, field
 from typing import List, Dict, Any, Optional
 from enum import Enum
 
-import gaia_common as gc
+try:
+    import gaia_common as gc
+except ImportError:  # pragma: no cover
+    from core import gaia_common as gc
 
 
 class ActionStatus(Enum):
@@ -147,13 +150,24 @@ Génère un PLAN JSON STRICT:
   "estimated_cost": 0.0
 }}"""
         
-        response = gc.ollama_chat(prompt, model=self.llm_model, format="json")
-        plan_data = gc.parse_json(response)
+        messages = [{"role": "user", "content": prompt}]
+        response = gc.ollama_chat(messages, model=self.llm_model, format="json")
+        plan_data = gc.parse_json(response) if response else {}
+        if not isinstance(plan_data, dict):
+            plan_data = {}
+        raw_actions = plan_data.get("actions") or []
+        actions = []
+        for a in raw_actions:
+            if isinstance(a, dict) and a.get("name"):
+                try:
+                    actions.append(Action(**{k: v for k, v in a.items() if k in ("name", "args", "expected_outcome", "status", "result", "error", "duration_ms")}))
+                except Exception:
+                    actions.append(Action(name=str(a.get("name")), args=a.get("args") or {}, expected_outcome=str(a.get("expected_outcome") or "")))
         
         plan = Plan(
-            actions=[Action(**a) for a in plan_data.get("actions", [])],
+            actions=actions,
             reasoning=plan_data.get("reasoning", ""),
-            estimated_cost=plan_data.get("estimated_cost", 0.0)
+            estimated_cost=float(plan_data.get("estimated_cost") or 0.0),
         )
         
         with self._lock:
@@ -217,6 +231,10 @@ Génère un PLAN JSON STRICT:
             self.state.iteration += 1
             
             plan = self.reason(goal)
+
+            # Empty / invalid LLM plan is not a silent success.
+            if not plan.actions:
+                return self._sim_cycle(goal, error="empty_plan")
             
             for action in plan.actions:
                 self.act(action)
@@ -359,23 +377,32 @@ Génère un PLAN JSON STRICT:
         finally:
             ap.set_caller_context("manual")
 
+    def _sim_cycle(self, goal: str, error: str | None = None) -> dict:
+        """Offline-friendly SIM cycle when Ollama/plan is unavailable."""
+        action = Action(
+            name="integrations_status",
+            args={},
+            expected_outcome="status ok",
+        )
+        try:
+            self.act(action)
+        except Exception as e:
+            action.error = str(e)
+            action.status = ActionStatus.FAILED
+        out = {
+            "status": "sim_success",
+            "history": [action],
+            "goal": goal,
+        }
+        if error:
+            out["error"] = error[:160]
+        return out
+
     def _run_cycle_resilient(self, goal: str) -> dict:
         try:
             return self.run_cycle(goal)
         except Exception as e:
-            # Offline-friendly SIM cycle for cloud / no-Ollama
-            action = Action(
-                name="integrations_status",
-                args={},
-                expected_outcome="status ok",
-            )
-            self.act(action)
-            return {
-                "status": "sim_success",
-                "error": str(e)[:160],
-                "history": [action],
-                "goal": goal,
-            }
+            return self._sim_cycle(goal, error=str(e))
 
     def stop(self) -> None:
         """No-op stop for boot service."""

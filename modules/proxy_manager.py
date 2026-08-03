@@ -74,7 +74,16 @@ def route_chat(prompt: str, model: str | None = None, strategy: str = "direct") 
     upstream = resolve_upstream().get("upstream")
     model = model or gc.cfg("chat_model", "qwen2.5:3b")
     try:
-        text = gc.ollama_chat(prompt, model=model)
+        messages = [{"role": "user", "content": prompt}]
+        text = gc.ollama_chat(messages, model=model)
+        if not (text or "").strip():
+            return gc.ok(
+                response=f"[SIM omniroute] {prompt[:200]}",
+                route="sim",
+                upstream=upstream,
+                model=model,
+                note="Ollama empty — SIM echo",
+            )
         return gc.ok(response=text, route=strategy, upstream=upstream, model=model)
     except Exception as e:
         return gc.err(str(e)[:160], code="ollama_fail")

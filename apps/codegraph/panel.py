@@ -57,7 +57,7 @@ class CodeGraphPanel(BaseAppPanel):
         self.output.setPlainText(json_dumps(res))
         self.summary.setText(f"backend={res.get('backend')} nodes/impact ok={res.get('ok')}")
         self.emit_preview(self.summary.text())
-        self.set_status("OK" if res.get("ok") else res.get("error", "err"), error=not res.get("ok"))
+        self.set_status("OK" if res.get("ok") else res.get("error", "err"), res.get("ok"))
 
     def refresh(self) -> None:
         self._build()

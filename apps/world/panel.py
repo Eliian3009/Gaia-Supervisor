@@ -52,7 +52,7 @@ class WorldPanel(BaseAppPanel):
     def _show(self, res: dict) -> None:
         self.output.setPlainText(json_dumps(res))
         self.emit_preview((res.get("brief") or self.summary.text())[:220])
-        self.set_status("OK" if res.get("ok") else "err", error=not res.get("ok"))
+        self.set_status("OK" if res.get("ok") else "err", res.get("ok"))
 
     def refresh(self) -> None:
         self._brief()

@@ -50,4 +50,4 @@ class FleetPanel(BaseAppPanel):
         self.output.setPlainText(json_dumps(res))
         run = res.get("run") or {}
         self.emit_preview(f"run={run.get('id', '?')} goals={len(run.get('goals') or res.get('latest') or [])}")
-        self.set_status("OK" if res.get("ok") else res.get("error", "err"), error=not res.get("ok"))
+        self.set_status("OK" if res.get("ok") else res.get("error", "err"), res.get("ok"))

@@ -48,7 +48,7 @@ class DeployPanel(BaseAppPanel):
     def _show(self, res: dict) -> None:
         self.output.setPlainText(json_dumps(res))
         self.emit_preview(str(res.get("project") or res.get("error") or "deploy")[:200])
-        self.set_status("OK" if res.get("ok") else res.get("error", "err"), error=not res.get("ok"))
+        self.set_status("OK" if res.get("ok") else res.get("error", "err"), res.get("ok"))
 
     def refresh(self) -> None:
         self._list()

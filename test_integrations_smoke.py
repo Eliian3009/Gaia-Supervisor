@@ -52,7 +52,21 @@ def main() -> int:
     assert code_review_graph_bridge.get_impact_radius(["modules/agent_loop.py"]).get("ok")
     assert worldmonitor_feed.brief("tech").get("ok")
     assert omniroute_local.list_routes().get("cloud_providers") == 0
-    assert orca_orchestrator.spawn_fleet(["ping status"]).get("ok")
+    routed = omniroute_local.route("hello gaia")
+    assert routed.get("ok") and (routed.get("response") or "").strip(), routed
+
+    # Orca is autopilot_only — manual must be blocked
+    orca_blocked = orca_orchestrator.spawn_fleet(["ping status"])
+    assert orca_blocked.get("ok") is False and orca_blocked.get("code") == "trust_blocked", orca_blocked
+
+    from core import autopilot as ap
+    ap.kill_switch(False)
+    ap.enable(5)
+    ap.set_caller_context("agent_loop")
+    orca_ok = orca_orchestrator.spawn_fleet(["ping status"])
+    assert orca_ok.get("ok"), orca_ok
+    ap.set_caller_context("manual")
+    ap.disable()
 
     from apps.registry import list_apps
     ids = {a.app_id for a in list_apps()}
