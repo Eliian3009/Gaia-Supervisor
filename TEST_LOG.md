@@ -2,6 +2,20 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 18:50 — bench-opal-micro
+- **Résultat** : PASS
+- **Commande / action** : `PYTHONPATH=… GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python3 scripts/bench_opal_micro.py`
+- **Attendu** : mesures offline registry/bridges/autopilot/UI ; budgets soft OK
+- **Observé** :
+  - cold imports ~55 ms ; integrations/apps/skills ~0–1 ms
+  - ToolRegistry scan med ~9 ms (209 tools) ; 21 panels build med ~9 ms
+  - Autopilot enable+allow+reset med ~0.2 ms
+  - **omniroute.route / agent_loop.tick ~1003 ms** (attente Ollama indispo → SIM)
+  - GaiaOpalWindow ctor ~1092 ms (21 panels)
+  - BUDGET OK
+- **Erreurs** : (aucune)
+- **Notes** : Bottleneck net = timeout Ollama local (~1 s) avant fallback SIM. Script `scripts/bench_opal_micro.py`.
+
 ## 2026-08-03 18:30 — improvement-loop-2
 - **Résultat** : PASS
 - **Commande / action** : dual review ; fixes agent_loop/Trust/UI Deploy-Fleet ; `test_integrations_smoke` ; `test_autopilot_autonomous` ; `tests/test_loop2_regressions.py` ; pytest apps+loop2 ; UI 21 panels
