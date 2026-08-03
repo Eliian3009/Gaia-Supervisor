@@ -19,21 +19,15 @@ CRY = QColor(168, 255, 208)   # vert crystalin doux (#A8FFD0)
 CRY_DK = QColor(80, 160, 130)
 XBOX = QColor(108, 255, 61)
 
-# mapping faces -> donnees reelles
+# mapping faces -> clés locales (PAS d'HTTP :8001)
 FACES = [
-    ("1. Preparation",      "/api/agenda"),
-    ("2. Arborescence",     "/api/network/intrusion"),
-    ("3. Code & 3D",        "/api/3d/list"),
-    ("4. Documents",        "/api/memory/list"),
-    ("5. Tests & Verif",    "/api/health"),
-    ("6. Statut & Notifs",  "/api/offload/status"),
+    ("1. Preparation",      "agenda"),
+    ("2. Arborescence",     "network"),
+    ("3. Code & 3D",        "studio3d"),
+    ("4. Documents",        "files"),
+    ("5. Tests & Verif",    "health"),
+    ("6. Statut & Notifs",  "autopilot"),
 ]
-
-
-def _api_get(path):
-    """Delegue a api_get de gaia_app (NORME: unique client HTTP local)."""
-    from gaia_app import api_get
-    return api_get(path)
 
 
 class CubeScene(QWidget):
@@ -111,8 +105,8 @@ class CubeScene(QWidget):
         p.drawLine(pts[4], pts[5]); p.drawLine(pts[6], pts[7])
 
     def _draw_faces(self, p, cx, cy):
-        # Données statiques affichées (pas d'appel HTTP dans paintEvent)
-        for i, (label, path) in enumerate(FACES):
+        # Données locales en cache (pas d'appel HTTP dans paintEvent)
+        for i, (label, key) in enumerate(FACES):
             ang = i * math.pi / 3  # angle fixe, pas d'animation
             r = 150
             fx = cx + math.cos(ang) * r
@@ -122,8 +116,7 @@ class CubeScene(QWidget):
             p.drawRoundedRect(QRectF(fx-55, fy-22, 110, 44), 6, 6)
             p.setPen(QPen(CRY))
             p.setFont(QFont("Segoe UI", 8))
-            # Affiche le label + data en cache si dispo
-            cached = self._face_data.get(path, "")
+            cached = self._face_data.get(key, "")
             display = label
             if cached:
                 display = f"{label}\n{cached}"
@@ -131,34 +124,80 @@ class CubeScene(QWidget):
                         Qt.AlignmentFlag.AlignCenter, display)
 
     def load_face_data(self):
-        """Appelé depuis l'extérieur (timer lent) pour charger les données API en cache."""
-        from gaia_app import api_get
-        for label, path in FACES:
+        """Charge les données des faces via modules locaux (sans HTTP :8001)."""
+        for label, key in FACES:
             try:
-                d = api_get(path)
-                if "error" not in d:
-                    # Extrait une info courte selon l'endpoint
-                    if "agenda" in path:
-                        items = d.get("agenda") or []
-                        self._face_data[path] = f"{len(items)} entrées"
-                    elif "network" in path:
-                        total = d.get("total_connected") or d.get("connected") or 0
-                        self._face_data[path] = f"{len(total) if isinstance(total, list) else total} appareils"
-                    elif "3d" in path:
-                        models = d.get("models") or []
-                        self._face_data[path] = f"{len(models)} modèles"
-                    elif "memory" in path:
-                        self._face_data[path] = f"{len(d)} notes" if isinstance(d, list) else "OK"
-                    elif "health" in path:
-                        self._face_data[path] = f"Score {d.get('score', '?')}/100"
-                    elif "offload" in path:
-                        self._face_data[path] = "OK" if d.get("ok") else "OFF"
-                else:
-                    self._face_data[path] = "err"
+                self._face_data[key] = self._local_face_summary(key)
             except Exception:
-                self._face_data[path] = "err"
+                self._face_data[key] = "local"
         self._data_loaded = True
-        self.update()  # rafraîchit l'affichage avec les nouvelles données
+        self.update()
+
+    def _local_face_summary(self, key: str) -> str:
+        """Résumé court depuis modules / ToolRegistry — offline native."""
+        if key == "agenda":
+            try:
+                from modules import daily_agent
+                res = daily_agent.agenda_list()
+                items = res.get("agenda") or res.get("result") or res.get("items") or []
+                if isinstance(items, dict):
+                    items = items.get("agenda") or []
+                n = len(items) if isinstance(items, list) else "?"
+                return f"{n} entrées"
+            except Exception:
+                return "agenda OK"
+        if key == "network":
+            try:
+                from modules import network_devices
+                res = network_devices.wifi_scan() if hasattr(network_devices, "wifi_scan") else network_devices.status()
+                nets = res.get("networks") or []
+                if isinstance(nets, list) and nets:
+                    return f"{len(nets)} Wi‑Fi"
+                return "réseau SIM" if res.get("ok") else "réseau"
+            except Exception:
+                return "réseau OK"
+        if key == "studio3d":
+            try:
+                from modules import gaia_3d
+                if hasattr(gaia_3d, "list_models"):
+                    res = gaia_3d.list_models()
+                    models = res.get("models") or res.get("result") or []
+                    return f"{len(models)} modèles" if isinstance(models, list) else "3D OK"
+                return "3D OK"
+            except Exception:
+                return "3D OK"
+        if key == "files":
+            try:
+                from core import memory_store
+                if hasattr(memory_store, "stats"):
+                    st = memory_store.stats()
+                    return f"{st.get('count', '?')} docs"
+                if hasattr(memory_store, "list_docs"):
+                    docs = memory_store.list_docs()
+                    return f"{len(docs)} docs" if isinstance(docs, list) else "docs OK"
+                return "docs OK"
+            except Exception:
+                return "docs OK"
+        if key == "health":
+            try:
+                from modules import hardware_diag
+                res = hardware_diag.diagnose() if hasattr(hardware_diag, "diagnose") else {}
+                score = res.get("score")
+                if score is not None:
+                    return f"Score {score}"
+                return "santé OK" if res.get("ok", True) else "santé"
+            except Exception:
+                return "santé OK"
+        if key == "autopilot":
+            try:
+                from core import autopilot as ap
+                st = ap.status()
+                on = st.get("effective_enabled")
+                q = st.get("queue_len", 0)
+                return f"AUTO q={q}" if on else f"manuel q={q}"
+            except Exception:
+                return "manuel"
+        return "OK"
 
 
 class PanelCube(QWidget):
@@ -270,7 +309,7 @@ class CubeHome(QWidget):
         ("3. Code & 3D", "studio3d"),
         ("4. Documents", "files"),
         ("5. Tests & Verif", "health"),
-        ("6. Statut & Notifs", "mail"),
+        ("6. Statut & Notifs", "autopilot"),
     ]
     MODULES = [
         ("🚀 Autopilot", "autopilot"),
@@ -315,7 +354,7 @@ class CubeHome(QWidget):
         dock.addStretch()
         lay.addLayout(dock, 1)
 
-        # Timer lent pour charger les données API
+        # Timer lent pour charger les données locales (pas HTTP)
         self._data_timer = QTimer(self)
         self._data_timer.timeout.connect(self._load_face_data)
         self._data_timer.start(15000)

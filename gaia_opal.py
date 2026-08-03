@@ -388,8 +388,7 @@ class GaiaOpalWindow(QMainWindow):
             self.nav_buttons[0].setChecked(True)
             self._switch_panel(0)
 
-        # Timer statut
-        self._server_ok = False
+        # Timer statut (native — pas de sondage :8001)
         self._st_timer = QTimer(self)
         self._st_timer.timeout.connect(self._update_status)
         self._st_timer.start(8000)
@@ -474,22 +473,17 @@ class GaiaOpalWindow(QMainWindow):
             self.auto_badge.setStyleSheet("")
 
     def _update_status(self):
-        """Met à jour la barre de statut."""
-        import socket
-        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        self._server_ok = s.connect_ex(("127.0.0.1", 8001)) == 0
-        s.close()
+        """Met à jour la barre de statut (native — pas de :8001)."""
         pc_ok = True
         mini_ok = portable_ping("10.0.0.2", timeout=0.5)
         rj45 = "OK" if pc_ok and mini_ok else "partiel" if pc_ok or mini_ok else "hors-ligne"
-        srv = "Serveur :8001 OK" if self._server_ok else "Sans web — apps locales OK"
         try:
             from core import autopilot as ap
-            auto = "AUTO" if ap.is_enabled() else "manual"
+            auto = "AUTO" if ap.is_enabled() else "manuel"
         except Exception:
-            auto = "manual"
+            auto = "manuel"
         self.statusBar().showMessage(
-            f"{srv}  |  RJ45 {rj45}  |  {auto}  |  🎨 {current_theme()}"
+            f"Native · apps locales  |  RJ45 {rj45}  |  {auto}  |  {current_theme()}"
         )
 
     def closeEvent(self, ev):
