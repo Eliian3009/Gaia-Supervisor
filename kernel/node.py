@@ -16,7 +16,9 @@ from enum import Enum
 class NodeRole(Enum):
     HEAD = "head"      # Mini-PC : capture, sensors, présence
     POWER = "power"    # PC Puissance : Ollama, compute lourd
-    VM = "vm"          # VM : kernel, Ga-ia, orchestration
+    TOUCH = "touch"    # Interface Tactile : écran tactile, kiosk [Linux Nobara, i7 gen8, 16Go DDR4]
+    VECTOR = "vector"  # Qdrant : base vectorielle (embeddings / RAG)
+    VM = "vm"          # VM : kernel, Ga-ia, orchestration (legacy, non utilisé)
     UNKNOWN = "unknown"
 
 
@@ -116,11 +118,22 @@ class NodeRegistry:
                     cpu_cores=16,
                 ),
             )
-            # Cette VM (Ga-ia)
-            self._nodes["vm-gaia"] = Node(
-                name="vm-gaia",
-                ip="10.0.0.10",  # IP réservée pour la VM
-                role=NodeRole.VM,
+            # Interface Tactile (kiosk) [Linux Nobara, i7 gen8, 16Go DDR4]
+            self._nodes["interface-tactile"] = Node(
+                name="interface-tactile",
+                ip="10.0.0.3",  # IP réservée pour l'interface tactile
+                role=NodeRole.TOUCH,
+                capabilities=NodeCapabilities(
+                    cpu_cores=8,
+                    ram_gb=16.0,
+                    gpu="Intel UHD (i7 gen8)",
+                ),
+            )
+            # Qdrant : base vectorielle (embeddings / RAG)
+            self._nodes["qdrant"] = Node(
+                name="qdrant",
+                ip="10.0.0.4",  # IP réservée pour Qdrant
+                role=NodeRole.VECTOR,
                 capabilities=NodeCapabilities(
                     cpu_cores=4,
                 ),
