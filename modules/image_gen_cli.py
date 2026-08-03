@@ -65,6 +65,24 @@ def _main():
         init_image=init_image,
         strength=float(params["strength"]) if params.get("strength") is not None else 0.6,
     )
+    # Retry 1x sur echec (venv froid / race au 1er lancement exe)
+    if not res.get("ok") and not text and not init_image:
+        # pas de retry si args vides, mais on garde le guard
+        pass
+    elif not res.get("ok"):
+        try:
+            res = M.generate(
+                text=text, name=name, model=model,
+                width=width, height=height,
+                steps=int(steps) if steps else None,
+                guidance_scale=float(guidance) if guidance is not None else None,
+                seed=int(seed) if seed is not None else -1,
+                negative_prompt=negative,
+                init_image=init_image,
+                strength=float(params["strength"]) if params.get("strength") is not None else 0.6,
+            )
+        except Exception:
+            pass
     print(json.dumps(res, ensure_ascii=False))
     return 0 if res.get("ok") else 1
 
