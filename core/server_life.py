@@ -53,8 +53,12 @@ def ensure_server():
         _PID = None  # serveur externe (start_gaia.bat) -> on ne le gere pas
         return
     here = Path(__file__).resolve().parent.parent  # repo root
+    # Venv serveur RESOLU via config/GAIA_BASE (norme Gaia : aucun chemin en dur).
+    # Priorite : env GAIA_BASE -> gc.cfg("base") -> gc.cfg("gaia_base") -> fallback D:\Gaia
+    base = (os.environ.get("GAIA_BASE")
+            or gc.cfg("base") or gc.cfg("gaia_base") or r"D:\Gaia")
     py = next((c for c in [
-        Path(r"D:\Gaia\.venv\Scripts\python.exe"),
+        Path(base) / ".venv" / "Scripts" / "python.exe",
         here / ".venv" / "Scripts" / "python.exe",
         Path(os.sys.executable),
     ] if c.exists()), None)

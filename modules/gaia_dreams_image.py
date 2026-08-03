@@ -1,6 +1,6 @@
 """gaia_dreams_image.py - Illustre les reves de Gaia par une image generee (NORME gaia_common).
 Prend le texte d'un reve -> modele diffusion local (diffusers, SD-Turbo) ->
-image PNG dans gc.cfg("base", r"D:\Gaia")\. 100% offline (Trust=0).
+image PNG dans gc.cfg("base")/memory/dreams. 100% offline (Trust=0).
 
 3 modeles dispo (tous executes sur CUDA cores quand dispo):
   - SD-Turbo (rapide, 1 step)
@@ -13,8 +13,13 @@ from pathlib import Path
 import gaia_common as gc
 
 
-DREAMS_IMG_DIR = Path(r"D:\Gaia\memory\dreams")
-DREAMS_IMG_DIR.mkdir(parents=True, exist_ok=True)
+# Chemin des reves RESOLU via gaia_common (aucun chemin en dur, norme Gaia).
+# Fallback D:\Gaia si gc.cfg("base") est indefini.
+def _dreams_dir() -> Path:
+    base = gc.cfg("base") or gc.cfg("base_memory") or r"D:\Gaia"
+    d = Path(base) / "memory" / "dreams"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
 
 # ---- 3 modeles dispo (tous sur CUDA cores) ----
 MODELS = [
@@ -119,7 +124,7 @@ def illustrate(text: str, name: str = None, model: str = None, timeout: int = 12
             img = pipe(prompt, num_inference_steps=1 if "turbo" in model else 20,
                        guidance_scale=0.0 if "turbo" in model else 7.5).images[0]
         name = name or ("dream_%d" % int(time.time()))
-        out = DREAMS_IMG_DIR / f"{name}.png"
+        out = _dreams_dir() / f"{name}.png"
         img.save(str(out))
         return gc.ok(img=str(out), size_kb=round(out.stat().st_size/1024, 1),
                     model=model, seconds=round(time.time()-t0, 1))
@@ -129,7 +134,7 @@ def illustrate(text: str, name: str = None, model: str = None, timeout: int = 12
 
 def list_images():
     try:
-        files = sorted(DREAMS_IMG_DIR.glob("*.png"), key=lambda p: p.stat().st_mtime, reverse=True)
+        files = sorted(_dreams_dir().glob("*.png"), key=lambda p: p.stat().st_mtime, reverse=True)
         return gc.ok(images=[{"name": p.stem, "path": str(p),
                                "size_kb": round(p.stat().st_size/1024, 1)} for p in files])
     except Exception as e:
