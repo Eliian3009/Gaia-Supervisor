@@ -2,6 +2,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 03:52 — maj1-inject-llm-rag-proxy
+- **Résultat** : PASS
+- **Commande / action** : `python3 Maj1/inject_maj1.py`
+- **Attendu** : 7/7 modules importables + `info()`/`status()` OK (deps optionnelles absentes OK)
+- **Observé** : **Maj1 injection 7/7 OK** (litellm/instructor/outlines/dspy/crawl4ai = missing mais modules OK)
+- **Erreurs** : (aucune)
+- **Notes** : Kit `Maj1/` + modules vector_store, litellm_pipeline, proxy_manager, instructor_pipeline, outlines_pipeline, dspy_pipeline, crawl4ai_store
+
 ## 2026-08-03 03:05 — plan-opal-interface-agentique
 - **Résultat** : PASS
 - **Commande / action** :

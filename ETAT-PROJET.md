@@ -22,6 +22,7 @@
 - [x] Chat intents + Ollama (fallback mots-clés)
 - [x] `GAIA_BASE` = racine repo si env absente
 - [x] Docs : `PLAN-DEV-OPAL.md`, `ANALYSE-FONCTIONNALITES.md`
+- [x] **Maj1** kit LLM/RAG/Proxy : `Maj1/INJECT.md` + 7 modules (`inject_maj1.py` **7/7 OK**)
 
 ## ⏳ Suite (hors cloud)
 
