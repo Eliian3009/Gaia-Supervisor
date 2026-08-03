@@ -2,8 +2,16 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 19:26 — bench-features-maj1-sim
+- **Résultat** : PASS
+- **Commande / action** : `PYTHONPATH=. GAIA_BASE=. GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python3 scripts/bench_features.py --json /opt/cursor/artifacts/bench_features.json`
+- **Attendu** : Couverture fonctionnelle SIM (registry, tools, wifi/bt Trust, mail tokens, confirm_tokens single-use, terminal trust=0, agent_loop, 14 panels Opal, oauth no-plaintext) → PASS
+- **Observé** : **19/19 PASS** (0 FAIL, 0 SKIP), ~271 ms total ; tools=154 ; panels=14/14 ; wifi `needs_confirm_token` ; bt_scan n=6 ; bt_pair déjà appairé → `needs_confirm` ; mail draft_id + jeton ; Terminal bloque `confirm_send`/`force`
+- **Erreurs** : (aucune)
+- **Notes** : Script `scripts/bench_features.py` (Maj1). BT force sans HMAC encore (confirm interactif via `needs_confirm`). Bridges openship/crg/omniroute absents sur Maj1 → non couverts ici.
+
 ## 2026-08-03 19:35 — maj1-port-trust0-fixes-1-6
-- **Résultat** : PASS (à confirmer run ci-dessous)
+- **Résultat** : PASS
 - **Commande / action** : Port depuis `cursor/gaia-os-apps-fonctionnel-4a04` (`6a24c1e`) vers branche `cursor/maj1-trust0-fixes-4a04` (base `Maj1`) ; `pytest tests/test_review_fixes.py tests/test_apps_smoke.py`
 - **Attendu** :
   1. Mail `_extract_draft_id` top-level + nested ; token après Yes ; `confirm_send` sans jeton → `needs_confirm_token`
@@ -12,8 +20,8 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
   4. OAuth refuse plaintext (`secret_store_fail` / RuntimeError)
   5. Entrypoint unique + `docs/ENTRYPOINTS.md` + bootstrap premier dans `gaia_opal.py` ; `os.py` attend enfant native
   6. Entrée TEST_LOG présente
-- **Observé** : (rempli après pytest)
-- **Erreurs** : …
+- **Observé** : **9 passed** (`test_review_fixes` + `test_apps_smoke`)
+- **Erreurs** : (aucune) — warning SyntaxWarning chat_history hors scope
 - **Notes** : PR vers base `Maj1`
 
 ## 2026-08-03 02:21 — review-bugbot-security + fixes P0
