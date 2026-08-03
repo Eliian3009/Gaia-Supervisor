@@ -1,6 +1,6 @@
 # Rapport bench — Fonctionnalités, perf, CUDA/image, objets, Verret
 
-*Run total : 11 PASS / 0 FAIL / 2 SKIP — 288 ms*
+*Run total : 11 PASS / 0 FAIL / 2 SKIP — 297 ms*
 
 ## Cible Verret / écran
 
@@ -32,7 +32,7 @@
   "cadquery": false,
   "trimesh": false,
   "ollama": false,
-  "models_dir": "models",
+  "models_dir": "/tmp/gaia-bench2-151453/models",
   "error_cadquery": "No module named 'cadquery'",
   "error_trimesh": "No module named 'trimesh'"
 }
@@ -42,19 +42,19 @@
 
 | Section | Check | Status | ms | Détail |
 |---------|-------|--------|----|--------|
-| features | apps.registry | PASS | 7.54 | n=14 |
-| features | ToolRegistry | PASS | 157.93 | tools=127 noise=0 |
-| perf | build_all_panels | PASS | 34.07 | 14/14 |
-| perf | GaiaOpalWindow | PASS | 70.0 | panels=14 |
-| features | mail_draft+token_gate | PASS | 0.58 | draft=draft_1785793443522 block=needs_confirm_token |
-| cuda | image_cuda_status | PASS | 0.15 | torch=False diffusers=False cuda=False device=none gpu=None |
+| features | apps.registry | PASS | 7.06 | n=14 |
+| features | ToolRegistry | PASS | 166.73 | tools=127 noise=0 |
+| perf | build_all_panels | PASS | 34.67 | 14/14 |
+| perf | GaiaOpalWindow | PASS | 70.1 | panels=14 |
+| features | mail_draft+token_gate | PASS | 0.58 | draft=draft_1785793695165 block=needs_confirm_token |
+| cuda | image_cuda_status | PASS | 0.14 | torch=False diffusers=False cuda=False device=none gpu=None |
 | cuda | image_illustrate | SKIP | 0.0 | SKIP deps manquantes — installer torch+diffusers CUDA sur PC (No module named 'torch') |
-| object3d | object_status | PASS | 17.1 | cadquery=False trimesh=False ollama=False |
+| object3d | object_status | PASS | 17.32 | cadquery=False trimesh=False ollama=False |
 | object3d | generate_from_spec STL | SKIP | 0.0 | SKIP cadquery/trimesh absents — pip install cadquery trimesh sur PC |
-| verret | wifi_scan_find_ssid | PASS | 0.03 | backend=sim found=True ssids=['GaiaHome', 'Verret', 'Freebox-4A04', 'Guest-Open', 'Voisin-WPA2'] |
-| verret | wifi_connect_validate | PASS | 0.3 | backend=sim ok=True status_ssid=Verret screen=65-pouces |
+| verret | wifi_scan_find_ssid | PASS | 0.02 | backend=sim found=True ssids=['GaiaHome', 'Verret', 'Freebox-4A04', 'Guest-Open', 'Voisin-WPA2'] |
+| verret | wifi_connect_validate | PASS | 0.31 | backend=sim ok=True status_ssid=Verret screen=65-pouces |
 | verret | bt_scan_find_tv65 | PASS | 0.03 | backend=sim target=Verret-TV-65 addr=65:65:00:AA:BB:CC |
-| verret | bt_pair_connect_validate | PASS | 0.34 | paired_ok=True connected=True screen=65-pouces |
+| verret | bt_pair_connect_validate | PASS | 0.36 | blocked=needs_confirm_token paired_ok=True connected=True screen=65-pouces |
 
 ## Validation PC réelle (Verret + 65")
 

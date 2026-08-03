@@ -142,7 +142,10 @@ class NetworkPanel(BaseAppPanel):
         item = self.bt_list.currentItem()
         if not item:
             return ""
-        return str(item.data(32) or item.text()).strip()
+        data = item.data(32)
+        if isinstance(data, dict):
+            return str(data.get("addr") or data.get("name") or item.text()).strip()
+        return str(data or item.text()).strip()
 
     def refresh(self) -> None:
         self._wifi_status()
@@ -182,14 +185,33 @@ class NetworkPanel(BaseAppPanel):
         needs_confirm = bool(isinstance(data, dict) and data.get("needs_confirm"))
         if (needs_confirm or force) and not self._confirm_force(f"connexion Wi-Fi a {ssid}"):
             return
-        res = self._call("network", "wifi_connect", ssid=ssid, password=password, force=force)
+        kwargs: dict[str, Any] = {"ssid": ssid, "password": password, "force": force}
+        if force:
+            try:
+                from core.confirm_tokens import issue_token
+
+                kwargs["confirm_token"] = issue_token("wifi_force", ssid)
+            except Exception as exc:
+                self.set_status(f"Jeton Trust=0 indisponible: {exc}", False)
+                return
+        res = self._call("network", "wifi_connect", **kwargs)
         self.set_status(json_dumps(res), bool(res.get("ok")))
         self._wifi_status()
 
     def _wifi_disconnect(self) -> None:
-        if self.wifi_force.isChecked() and not self._confirm_force("deconnexion Wi-Fi"):
+        force = self.wifi_force.isChecked()
+        if force and not self._confirm_force("deconnexion Wi-Fi"):
             return
-        res = self._call("network", "wifi_disconnect", force=self.wifi_force.isChecked())
+        kwargs: dict[str, Any] = {"force": force}
+        if force:
+            try:
+                from core.confirm_tokens import issue_token
+
+                kwargs["confirm_token"] = issue_token("wifi_force", "disconnect")
+            except Exception as exc:
+                self.set_status(f"Jeton Trust=0 indisponible: {exc}", False)
+                return
+        res = self._call("network", "wifi_disconnect", **kwargs)
         self.set_status(json_dumps(res), bool(res.get("ok")))
         self._wifi_status()
 
@@ -220,7 +242,28 @@ class NetworkPanel(BaseAppPanel):
         force = self.bt_force.isChecked()
         if force and not self._confirm_force(f"{fn_name} Bluetooth: {device}"):
             return
-        res = self._call("bt", fn_name, device=device, name=device, address=device, force=force)
+        kwargs: dict[str, Any] = {
+            "device": device,
+            "name": device,
+            "address": device,
+            "force": force,
+        }
+        if force:
+            try:
+                from core.confirm_tokens import issue_token
+
+                mod = self._bt_module()
+                subject = device
+                coerce = getattr(mod, "_coerce_addr", None)
+                if callable(coerce):
+                    clean = coerce(device, address=device, device=device, name=device)
+                    if clean:
+                        subject = clean
+                kwargs["confirm_token"] = issue_token("bt_force", subject)
+            except Exception as exc:
+                self.set_status(f"Jeton Trust=0 indisponible: {exc}", False)
+                return
+        res = self._call("bt", fn_name, **kwargs)
         self.set_status(json_dumps(res), bool(res.get("ok")))
         self._bt_status()
 

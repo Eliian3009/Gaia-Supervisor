@@ -68,14 +68,27 @@ def test_wifi_bt_sim_flow():
     syncable = next((d for d in bt_scan["devices"] if d.get("sync_supported")), bt_scan["devices"][0])
     addr = syncable["addr"]
 
-    _assert_ok(bt.bt_pair(addr, force=True), "bt_pair force")
-    _assert_ok(bt.bt_sync(addr, force=True), "bt_sync force")
-    connected = bt.bt_connect(addr, force=True)
-    _assert_ok(connected, "bt_connect force")
+    # Trust=0 : force BT sans jeton → bloqué
+    blocked_bt = bt.bt_pair(addr, force=True)
+    assert blocked_bt.get("ok") is False
+    assert blocked_bt.get("code") == "needs_confirm_token"
+
+    tok_pair = issue_token("bt_force", addr)
+    _assert_ok(bt.bt_pair(addr, force=True, confirm_token=tok_pair), "bt_pair force+token")
+    tok_sync = issue_token("bt_force", addr)
+    _assert_ok(bt.bt_sync(addr, force=True, confirm_token=tok_sync), "bt_sync force+token")
+    tok_conn = issue_token("bt_force", addr)
+    connected = bt.bt_connect(addr, force=True, confirm_token=tok_conn)
+    _assert_ok(connected, "bt_connect force+token")
     assert connected["connected"] is True
-    disconnected_bt = bt.bt_disconnect(addr, force=True)
-    _assert_ok(disconnected_bt, "bt_disconnect force")
+    tok_disc = issue_token("bt_force", addr)
+    disconnected_bt = bt.bt_disconnect(addr, force=True, confirm_token=tok_disc)
+    _assert_ok(disconnected_bt, "bt_disconnect force+token")
     assert disconnected_bt["connected"] is False
+
+    # Resolution par nom friendly (TV Verret 65")
+    by_name = bt._coerce_addr(name="Verret-TV-65")
+    assert by_name and by_name.lower().startswith("65:65")
 
 
 if __name__ == "__main__":

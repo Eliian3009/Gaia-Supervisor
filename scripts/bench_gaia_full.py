@@ -286,16 +286,24 @@ def main() -> int:
     t0 = time.perf_counter()
     if target:
         addr = target.get("addr")
-        pair = bt_pair(addr, force=True)
-        conn = bt_connect(addr, force=True)
+        blocked_bt = bt_pair(addr, force=True)
+        tok_p = issue_token("bt_force", addr)
+        pair = bt_pair(addr, force=True, confirm_token=tok_p)
+        tok_c = issue_token("bt_force", addr)
+        conn = bt_connect(addr, force=True, confirm_token=tok_c)
         bst = bt_status()
-        ok_bt = bool(pair.get("ok") and conn.get("ok") and conn.get("connected"))
+        ok_bt = bool(
+            blocked_bt.get("code") == "needs_confirm_token"
+            and pair.get("ok")
+            and conn.get("ok")
+            and conn.get("connected")
+        )
         row(
             "verret",
             "bt_pair_connect_validate",
             ok_bt,
             (time.perf_counter() - t0) * 1000,
-            f"paired_ok={pair.get('ok')} connected={conn.get('connected')} screen={args.screen}",
+            f"blocked={blocked_bt.get('code')} paired_ok={pair.get('ok')} connected={conn.get('connected')} screen={args.screen}",
         )
     else:
         row(

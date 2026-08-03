@@ -364,16 +364,34 @@ def _ensure_addr(addr):
 
 
 def _coerce_addr(addr=None, address=None, device=None, name=None):
+    """Resout une adresse MAC ; accepte aussi un nom friendly (ex. Verret-TV-65)."""
+    name_candidates = []
     for value in (addr, address, device, name):
         if isinstance(value, dict):
-            value = value.get("addr") or value.get("address") or value.get("device") or value.get("name")
-        text = str(value or "")
+            mac = value.get("addr") or value.get("address")
+            if mac:
+                clean = _ensure_addr(str(mac))
+                if clean:
+                    return clean
+            value = value.get("device") or value.get("name")
+        text = str(value or "").strip()
+        if not text:
+            continue
         match = _BT_ADDR_ANY_RE.search(text)
         if match:
             return _ensure_addr(match.group(0))
         clean = _ensure_addr(text)
         if clean:
             return clean
+        name_candidates.append(text)
+    if name_candidates:
+        state = _load_state()
+        for needle in name_candidates:
+            nlow = needle.lower()
+            for dev in state.get("devices", []):
+                dname = (dev.get("name") or "").lower()
+                if dname == nlow or (nlow and nlow in dname):
+                    return _normalize_addr(dev.get("addr"))
     return None
 
 
@@ -397,11 +415,27 @@ def _maybe_windows_warning():
     return _windows_action_warning() if _select_backend() == "windows" else None
 
 
-def bt_pair(addr=None, force=False, address=None, device=None, name=None):
-    """Appaire un appareil Bluetooth. force=True contourne avec avertissement."""
+def _require_bt_force_token(confirm_token, resource_id: str):
+    """Trust=0: force BT exige un jeton émis après Oui UI."""
+    try:
+        from core.confirm_tokens import require_token
+    except Exception:
+        try:
+            from confirm_tokens import require_token
+        except Exception:
+            return None
+    return require_token(confirm_token, "bt_force", resource_id or "")
+
+
+def bt_pair(addr=None, force=False, address=None, device=None, name=None, confirm_token=None):
+    """Appaire un appareil Bluetooth. force=True exige jeton Trust=0."""
     clean = _coerce_addr(addr, address=address, device=device, name=name)
     if not clean:
         return gc.err("Adresse Bluetooth invalide", code="invalid_bt_addr")
+    if force:
+        denied = _require_bt_force_token(confirm_token, clean)
+        if denied:
+            return denied
     warning = _maybe_windows_warning()
     state = _load_state()
     dev = _find_device(state, clean)
@@ -426,11 +460,15 @@ def bt_pair(addr=None, force=False, address=None, device=None, name=None):
     return gc.ok(**data)
 
 
-def bt_sync(addr=None, force=False, address=None, device=None, name=None):
-    """Synchronise un appareil Bluetooth appaire. force=True avec avertissement."""
+def bt_sync(addr=None, force=False, address=None, device=None, name=None, confirm_token=None):
+    """Synchronise un appareil Bluetooth appaire. force=True exige jeton Trust=0."""
     clean = _coerce_addr(addr, address=address, device=device, name=name)
     if not clean:
         return gc.err("Adresse Bluetooth invalide", code="invalid_bt_addr")
+    if force:
+        denied = _require_bt_force_token(confirm_token, clean)
+        if denied:
+            return denied
     warning = _maybe_windows_warning()
     state = _load_state()
     dev = _find_device(state, clean)
@@ -461,11 +499,15 @@ def bt_sync(addr=None, force=False, address=None, device=None, name=None):
     return gc.ok(**data)
 
 
-def bt_connect(addr=None, force=False, address=None, device=None, name=None):
-    """Connecte un appareil Bluetooth. force=True contourne avec avertissement."""
+def bt_connect(addr=None, force=False, address=None, device=None, name=None, confirm_token=None):
+    """Connecte un appareil Bluetooth. force=True exige jeton Trust=0."""
     clean = _coerce_addr(addr, address=address, device=device, name=name)
     if not clean:
         return gc.err("Adresse Bluetooth invalide", code="invalid_bt_addr")
+    if force:
+        denied = _require_bt_force_token(confirm_token, clean)
+        if denied:
+            return denied
     warning = _maybe_windows_warning()
     state = _load_state()
     dev = _find_device(state, clean)
@@ -491,16 +533,22 @@ def bt_connect(addr=None, force=False, address=None, device=None, name=None):
     return gc.ok(**data)
 
 
-def bt_disconnect(addr=None, force=False, address=None, device=None, name=None):
-    """Deconnecte un (ou tous les) appareil(s) Bluetooth. force=True avec avertissement."""
+def bt_disconnect(addr=None, force=False, address=None, device=None, name=None, confirm_token=None):
+    """Deconnecte un (ou tous les) appareil(s) Bluetooth. force=True exige jeton Trust=0."""
     warning = _maybe_windows_warning()
     state = _load_state()
     targets = []
     has_target = any(v is not None for v in (addr, address, device, name))
+    resource_id = "all"
     if has_target:
         clean = _coerce_addr(addr, address=address, device=device, name=name)
         if not clean:
             return gc.err("Adresse Bluetooth invalide", code="invalid_bt_addr")
+        resource_id = clean
+        if force:
+            denied = _require_bt_force_token(confirm_token, resource_id)
+            if denied:
+                return denied
         dev = _find_device(state, clean)
         if not dev:
             msg = f"Appareil Bluetooth {clean} non decouvert; deconnexion a confirmer."
@@ -511,9 +559,16 @@ def bt_disconnect(addr=None, force=False, address=None, device=None, name=None):
             state.setdefault("devices", []).append(dev)
         targets = [dev]
     else:
+        if force:
+            denied = _require_bt_force_token(confirm_token, "all")
+            if denied:
+                return denied
         targets = [d for d in state.get("devices", []) if d.get("connected")]
         if not targets and not force:
-            return _confirm_required("Aucun appareil Bluetooth connecte; deconnexion forcee a confirmer.", backend=_select_backend())
+            return _confirm_required(
+                "Aucun appareil Bluetooth connecte; deconnexion forcee a confirmer.",
+                backend=_select_backend(),
+            )
 
     for dev in targets:
         dev["connected"] = False

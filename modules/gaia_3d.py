@@ -87,32 +87,6 @@ for line in sys.stdin:
         sys.stdout.write(json.dumps(diag) + "\n"); sys.stdout.flush()
     except Exception as e:
         sys.stdout.write(json.dumps({"ok": False, "error": str(e)[:160]}) + "\n"); sys.stdout.flush()
-
-def build_from_spec(spec):
-    """Construit un objet CadQuery a partir d'un spec JSON valide (API minimale)."""
-    shape = spec.get("shape", "box")
-    if shape == "box":
-        x, y, z = spec.get("size", [40, 20, 10])
-        r = cq.Workplane("XY").box(float(x), float(y), float(z))
-    elif shape == "cylinder":
-        r = cq.Workplane("XY").cylinder(float(spec.get("radius", 10)), float(spec.get("height", 20)))
-    elif shape == "sphere":
-        r = cq.Workplane("XY").sphere(float(spec.get("radius", 10)))
-    else:
-        raise ValueError("shape inconnu: %s" % shape)
-    fl = float(spec.get("fillet", 0) or 0)
-    if fl > 0:
-        try: r = r.edges("|Z").fillet(fl)
-        except Exception: pass
-    for h in spec.get("holes", []) or []:
-        d = float(h.get("diameter", 5))
-        pos = h.get("pos", [0, 0, 0])
-        z = float(pos[2]) if len(pos) > 2 else 0.0
-        try:
-            r = r.faces(">Z").workplane(offset=z).hole(d)
-        except Exception:
-            r = r.faces(">Z").hole(d)
-    return r
 '''
 
 _LOCK = threading.Lock()

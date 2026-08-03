@@ -10,7 +10,7 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
   - CUDA path dans `gaia_dreams_image` (float16 si GPU) ; `generate_from_spec` + `object_status` 3D
   - `pytest tests/` ; `Bench-Verret-Connections.bat` pour PC réel
 - **Attendu** : hub OK ; statut CUDA/3D rapporté ; Wi‑Fi+BT Verret validés (SIM ou Windows)
-- **Observé** : **11 PASS / 0 FAIL / 2 SKIP** (~285 ms) ; Verret Wi‑Fi connecté + BT pair/connect OK (SIM) ; image/STL SKIP (pas de torch/cadquery en cloud)
+- **Observé** : **11 PASS / 0 FAIL / 2 SKIP** (~288 ms) ; Verret Wi‑Fi connecté + BT pair/connect OK (SIM) ; image/STL SKIP (pas de torch/cadquery en cloud)
 - **Erreurs** : (aucune)
 - **Notes** : Sur PC RTX : installer `torch`+`diffusers` CUDA ; `cadquery`+`trimesh` pour STL ; lancer `Bench-Verret-Connections.bat` avec `GAIA_VERRET_WIFI_PASS`.
 
