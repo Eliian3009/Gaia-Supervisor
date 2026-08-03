@@ -2,6 +2,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 16:58 — fix-faces-none-mcp-optional
+- **Résultat** : PASS
+- **Commande / action** : stub supervisor + `api_faces()` ; `import mcp_server` sans package mcp
+- **Attendu** : `/api/faces` ne plante plus (NoneType FACE_ENGINE_OK) ; mcp_server importable avec MCP_AVAILABLE=False
+- **Observé** : status 200 `face_engine_ok=false` ; mcp available False info True
+- **Erreurs** : (aucune)
+- **Notes** : Cause Windows : `supervisor = None` en bas de faces.py écrasait l’import ; FastMCP hard-import plantait MCP
+
 ## 2026-08-03 16:49 — pdf-lisibles-clair
 - **Résultat** : PASS
 - **Commande / action** : `python3 make_readable_pdfs.py`
