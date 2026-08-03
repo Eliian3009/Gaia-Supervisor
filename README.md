@@ -4,7 +4,7 @@ Compagnon IA **local**, **offline-first**, privacy-first.
 UI native **Gaia-Opal** (hub d’apps) + kernel **Gaia-OS** — caméra, vision, voix, agenda, réseau, courriel. Les données restent sur la machine.
 
 > Entrypoint unique recommandé : `Lancer-GaiaOpal-Avec-Ollama.bat`  
-> Détails : [`docs/ENTRYPOINTS.md`](docs/ENTRYPOINTS.md) · état projet : [`ETAT-PROJET.md`](ETAT-PROJET.md)
+> Détails : [`docs/ENTRYPOINTS.md`](docs/ENTRYPOINTS.md) · état projet : [`ETAT-PROJET.md`](ETAT-PROJET.md) · **catalogue** : [`PRESENTATION-FONCTIONNALITES.md`](PRESENTATION-FONCTIONNALITES.md)
 
 ## Principes
 
