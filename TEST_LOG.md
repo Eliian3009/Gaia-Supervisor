@@ -2,6 +2,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 21:19 — drop-web-8001
+- **Résultat** : PASS
+- **Commande / action** : Retrait UI web `:8001` ; `pytest tests/test_no_web_8001.py tests/test_review_fixes.py tests/test_apps_smoke.py` ; `python supervisor.py` / `smoke_test.py`
+- **Attendu** : `supervisor.py` / `gaia_app.py` / smoke refusent (exit 2) sans `GAIA_ALLOW_WEB` ; Opal reste le chemin unique ; MCP sur 8765
+- **Observé** : **12 passed** ; `supervisor.py` exit 2 « désactivé » ; `smoke_test.py` exit 2
+- **Erreurs** : (aucune)
+- **Notes** : Escape dev `GAIA_ALLOW_WEB=1` conservé. `Lancer-Supervisor.bat` redirige vers Opal.
+
 ## 2026-08-03 19:26 — bench-features-maj1-sim
 - **Résultat** : PASS
 - **Commande / action** : `PYTHONPATH=. GAIA_BASE=. GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python3 scripts/bench_features.py --json /opt/cursor/artifacts/bench_features.json`
