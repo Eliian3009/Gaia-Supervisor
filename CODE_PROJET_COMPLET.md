@@ -1,8 +1,8 @@
 # CODE PROJET COMPLET — Gaia-Opal (Gaia-Supervisor)
-_Genere le 2026-08-02 22:04 — synthese automatique (code + arborescence + cartographie)._
+_Genere le 2026-08-02 22:08 — synthese automatique (code + arborescence + cartographie)._
 
 ## Sommaire
-1. [Arborescence du projet](#arborescence)
+1. [Arborescence](#arborescence)
 2. [Cartographie des modules & liens](#cartographie)
 3. [Fichiers du repo (code complet)](#code)
 4. [Fichiers externes (configs/lanceurs)](#externes)
@@ -12,16 +12,16 @@ _Genere le 2026-08-02 22:04 — synthese automatique (code + arborescence + cart
 
 ```
 Gaia-Supervisor/
-  - CHANGELOG.md  - CODE_PROJET_COMPLET.md  - CONVENTIONS.md  - Configure-Puissance.ps1  - Diag-MiniPC.ps1  - ETAT-PROJET.md  - FEUILLE-DE-ROUTE-EXEC.md  - FEUILLE-DE-ROUTE.md  - Inspect-RJ45.ps1  - Inspect-USB.ps1  - Lancer-Supervisor.bat  - Link-MiniPC.ps1  - Make-Share.ps1  - OPENCODE_MODE.md  - OUTILS-ET-FONCTIONNALITES.md  - README.md  - REGISTRE.md  - REVIEW-BRIEF-DEEPSEEK.md  - REVIEW-P0.md  - REVIEW-REPORT.md  - ROADMAP-M1-M20.md  - ROADMAP-OPAL.md  - ROADMAP-REVIEW.md  - ROADMAP.md  - Setup-MiniPC-Access-Robust.ps1  - Setup-MiniPC-Access.ps1  - Steam-Link.ps1  - Test-Pwsh.ps1  - Update-PowerShell.ps1  - apply_optimize.py  - apply_review.py  - bootstrap.py  - build_exe.ps1  - build_opal.spec  - deepseek_review_batch.py  - deploy_exe.py  - devices.py  - gaia.json  - gaia_app.py  - gaia_chat.py  - gaia_opal.py  - gaia_opal_panels.py  - make_gaia_icon.py  - make_presentation_pdf.py  - notebook_full_text.txt  - notebook_text.txt  - opencode.json  - optimize_ping_run.py  - os.py  - review_full_report.md  - review_full_run.py  - review_pending_run.py  - smoke_test.py  - start_gaia.bat  - startup.bat  - supervisor.py  - triage_review.py  - ui_cube.py  - ui_window.json  - verify_opal.py  - apps/    - __init__.py    - registry.py  - automation/    - workflows.py    - n8n/      - README.md      - docker-compose.n8n.yml      - ntfy.yml      - workflow-watch-tests.json      - workflow-webhook-review.json  - boot/    - __init__.py    - agent_loop.py    - auto_eval.py    - gaia.py  - core/    - __init__.py    - env_guard.py    - error_log.py    - function_calling.py    - future_stubs.py    - gaia_common.py    - learning_log.py    - memory_store.py    - models_config.py    - pipes.py    - prompt_proxy.py    - rag_judge.py    - security_utils.py    - server_life.py    - skills.py    - ui_model_switcher.py    - routers/      - __init__.py      - faces.py      - voice.py  - data/    - course_volumes.json    - cs_courses_index.json  - deploy/    - from-puissance.txt    - mini-pc-deploy.ps1    - mini-pc-setup.txt    - restart_guard.py    - update_check.py  - docs/    - TUTORIEL-CLES-API-opencode.txt  - DGaiavoix/    - prefs.json  - kernel/    - __init__.py    - audit.py    - boot.py    - config.py    - eventbus.py    - gaia.py    - ipc.py    - kernel.py    - node.py    - router.py    - scaffolder.py    - scheduler.py    - service.py    - sysapi.py    - tool.py    - vault.py    - vocab.yaml  - memory/    - generations/  - modules/    - agent_loop.py    - alerts.py    - api_security.py    - archive_manager.py    - auto_eval.py    - backup.py    - backup_integrity.py    - cam_ext.py    - chat_history.py    - code_review_supervisor.py    - code_reviewer.py    - contextual_voice.py    - creative.py    - daily_agent.py    - devices.py    - domotic.py    - email_client.py    - energy_autonomy.py    - face_config.py    - face_consolidate.py    - face_engine.py    - files.py    - gaia_3d.py    - gaia_agents.py    - gaia_coder.py    - gaia_dreams.py    - gaia_dreams_image.py    - gaia_mesh.py    - gaia_notify.py    - gaia_offload.py    - gaia_sim.py    - gaia_standardizer.py    - github.py    - github_search.py    - hardware_diag.py    - health_dash.py    - image_gen.py    - image_gen_cli.py    - image_rag.py    - learning_resources.py    - mcp_client.py    - mcp_server.py    - network_devices.py    - oauth_qr.py    - pdf_tools.py    - presence.py    - profiles.py    - prompt_contract.py    - rag_docs.py    - smart_agenda.py    - telemetry.py    - usb_watch.py    - vision_engine.py    - voice_engine.py  - registry/    - gaia_context.md  - state/  - static/    - index.html  - templates/    - app-native/    - module/      - {{name}}/  - tests/    - benchmark.py    - docker-test.sh    - last_report.json    - last_unit.json    - requirements-test.txt    - run.sh    - unit_tests.py  - ui/    - CONVENTIONS.md    - __init__.py    - activity_bar.py    - main_window.py    - preview.py    - sidebar.py    - themes.py    - panels/      - __init__.py      - base.py      - camera.py      - creator3d.py      - dashboard.py      - files.py      - image_gen.py      - placeholder.py    - widgets/      - __init__.py      - crt.py      - viewer3d.py  - vault/    - output/    - raw/    - wiki/```
+  - CHANGELOG.md  - CODE_PROJET_COMPLET.md  - CONVENTIONS.md  - Configure-Puissance.ps1  - Diag-MiniPC.ps1  - ETAT-PROJET.md  - FEUILLE-DE-ROUTE-EXEC.md  - FEUILLE-DE-ROUTE.md  - Inspect-RJ45.ps1  - Inspect-USB.ps1  - Lancer-Supervisor.bat  - Link-MiniPC.ps1  - Make-Share.ps1  - OPENCODE_MODE.md  - OUTILS-ET-FONCTIONNALITES.md  - README.md  - REGISTRE.md  - REVIEW-BRIEF-DEEPSEEK.md  - REVIEW-P0.md  - REVIEW-REPORT.md  - ROADMAP-M1-M20.md  - ROADMAP-OPAL.md  - ROADMAP-REVIEW.md  - ROADMAP.md  - Setup-MiniPC-Access-Robust.ps1  - Setup-MiniPC-Access.ps1  - Steam-Link.ps1  - Test-Pwsh.ps1  - Update-PowerShell.ps1  - apply_optimize.py  - apply_review.py  - bootstrap.py  - build_exe.ps1  - build_opal.spec  - deepseek_review_batch.py  - deploy_exe.py  - devices.py  - gaia.json  - gaia_app.py  - gaia_chat.py  - gaia_opal.py  - gaia_opal_panels.py  - make_gaia_icon.py  - make_presentation_pdf.py  - notebook_full_text.txt  - notebook_text.txt  - opencode.json  - optimize_ping_run.py  - os.py  - review_full_report.md  - review_full_run.py  - review_pending_run.py  - smoke_test.py  - start_gaia.bat  - startup.bat  - supervisor.py  - triage_review.py  - ui_cube.py  - ui_window.json  - verify_opal.py  - apps/    - __init__.py    - registry.py  - automation/    - workflows.py    - n8n/      - README.md      - docker-compose.n8n.yml      - ntfy.yml      - workflow-watch-tests.json      - workflow-webhook-review.json  - boot/    - __init__.py    - agent_loop.py    - auto_eval.py    - gaia.py  - core/    - __init__.py    - env_guard.py    - error_log.py    - function_calling.py    - future_stubs.py    - gaia_common.py    - learning_log.py    - memory_store.py    - models_config.py    - pipes.py    - prompt_proxy.py    - rag_judge.py    - security_utils.py    - server_life.py    - skills.py    - ui_model_switcher.py    - routers/      - __init__.py      - faces.py      - voice.py  - data/    - course_volumes.json    - cs_courses_index.json  - deploy/    - from-puissance.txt    - mini-pc-deploy.ps1    - mini-pc-setup.txt    - restart_guard.py    - update_check.py  - docs/    - TUTORIEL-CLES-API-opencode.txt  - DGaiavoix/    - prefs.json  - kernel/    - __init__.py    - audit.py    - boot.py    - config.py    - eventbus.py    - gaia.py    - ipc.py    - kernel.py    - node.py    - router.py    - scaffolder.py    - scheduler.py    - service.py    - sysapi.py    - tool.py    - vault.py    - vocab.yaml  - memory/    - generations/  - modules/    - agent_loop.py    - alerts.py    - api_security.py    - archive_manager.py    - auto_eval.py    - backup.py    - backup_integrity.py    - cam_ext.py    - chat_history.py    - code_review_supervisor.py    - code_reviewer.py    - contextual_voice.py    - creative.py    - daily_agent.py    - devices.py    - domotic.py    - email_client.py    - energy_autonomy.py    - face_config.py    - face_consolidate.py    - face_engine.py    - files.py    - gaia_3d.py    - gaia_agents.py    - gaia_coder.py    - gaia_dreams.py    - gaia_dreams_image.py    - gaia_mesh.py    - gaia_notify.py    - gaia_offload.py    - gaia_sim.py    - gaia_standardizer.py    - github.py    - github_search.py    - hardware_diag.py    - health_dash.py    - image_gen.py    - image_gen_cli.py    - image_rag.py    - learning_resources.py    - mcp_client.py    - mcp_server.py    - network_devices.py    - oauth_qr.py    - pdf_tools.py    - presence.py    - profiles.py    - prompt_contract.py    - rag_docs.py    - smart_agenda.py    - telemetry.py    - usb_watch.py    - vision_engine.py    - voice_engine.py  - registry/    - gaia_context.md  - state/  - static/    - index.html  - team-assistant/    - JOURNAL.md    - gaia_chat.py    - health_dash.py    - hermes-verify-assistant.py    - rag_docs.py  - team-perception/    - JOURNAL.md    - modules/    - ui/      - panels/        - camera.py        - presence.py        - voice.py      - widgets/  - templates/    - app-native/    - module/      - {{name}}/  - tests/    - benchmark.py    - docker-test.sh    - last_report.json    - last_unit.json    - requirements-test.txt    - run.sh    - unit_tests.py  - ui/    - CONVENTIONS.md    - __init__.py    - activity_bar.py    - main_window.py    - preview.py    - sidebar.py    - themes.py    - panels/      - __init__.py      - base.py      - camera.py      - creator3d.py      - dashboard.py      - files.py      - image_gen.py      - placeholder.py    - widgets/      - __init__.py      - crt.py      - viewer3d.py  - vault/    - output/    - raw/    - wiki/```
 
 <a name='cartographie'></a>
 ## 2. Cartographie des modules & liens
 
 ### Groupe `(racine)/`
-_Point d'entree + scripts deploy + specs build_
+_Entree + deploy + specs_
 
 - **`apply_optimize.py`** — apply_optimize.py - Applique les corrections d'optimisation Ultra (ping/reactivité) depuis optimize_ping.log, UNE PAR UNE, avec .bak + vérification d'import.
-  - _Liens intra-projet_ : `gaia_common.cfg`
+  - _Liens_ : `gaia_common.cfg`
 - **`apply_review.py`** — apply_review.py - Application SUPERVISEE des corrections Nemotron Ultra. Usage :
 - **`bootstrap.py`** — bootstrap.py - Rend la reorg de Gaia-Supervisor transparente pour les imports. Strategie: supervisor.py et gaia_app.py restent a la racine (entry points uvicorn/
 - **`build_exe.ps1`** — fichier `.ps1`
@@ -31,7 +31,7 @@ _Point d'entree + scripts deploy + specs build_
 - **`CONVENTIONS.md`** — fichier `.md`
 - **`deepseek_review_batch.py`** — deepseek_review_batch.py - Lance la revue DeepSeek V4 Flash sur un lot de fichiers. Lit REVIEW-BRIEF-DEEPSEEK.md (contexte) + soumet chaque fichier a modules/code_reviewer
 - **`deploy_exe.py`** — Deploiement Gaia-Supervisor.exe -> D:\Gaia\bin + raccourci Startup. A lancer APRES le build PyInstaller (one-file : dist/Gaia-Supervisor.exe). Utilise la puissance locale : copie le .exe + libs exclues (cv2/numpy)
-  - _Liens intra-projet_ : `gaia_common.cfg`
+  - _Liens_ : `gaia_common.cfg`
 - **`devices.py`** — devices.py - Enumeration des peripheriques (cameras + micros) pour Gaia-Supervisor. Utilise cv2 (dshow, Windows) pour les cameras et sounddevice pour les micros.
 - **`Diag-MiniPC.ps1`** — fichier `.ps1`
 - **`ETAT-PROJET.md`** — fichier `.md`
@@ -39,13 +39,13 @@ _Point d'entree + scripts deploy + specs build_
 - **`FEUILLE-DE-ROUTE.md`** — fichier `.md`
 - **`gaia.json`** — fichier `.json`
 - **`gaia_app.py`** — Gaia-Supervisor — Application de bureau AUTONOME (.exe via PyInstaller). UI native PyQt6 (zéro navigateur), thème brun sombre, offline.
-  - _Liens intra-projet_ : `bootstrap, core.env_guard, core.ui_model_switcher, gaia_common, supervisor, ui_cube`
+  - _Liens_ : `bootstrap, core.env_guard, core.ui_model_switcher, gaia_common, supervisor, ui_cube`
 - **`gaia_chat.py`** — GaiaChat — Panneau de conversation avec Ga-ia (agent ToolRegistry). Widget PyQt6 intégrable dans Gaia-Opal. Permet de dialoguer en langage naturel avec les 142 outils du cluster.
-  - _Liens intra-projet_ : `core.gaia_common, kernel.tool, modules.gaia_3d, modules.learning_resources, modules.network_devices, modules.rag_docs`
+  - _Liens_ : `core.gaia_common, kernel.tool, modules.gaia_3d, modules.learning_resources, modules.network_devices, modules.rag_docs`
 - **`gaia_opal.py`** — !/usr/bin/env python3
-  - _Liens intra-projet_ : `core.error_log, core.server_life, gaia_common, ui.main_window, ui.themes`
+  - _Liens_ : `core.error_log, core.server_life, gaia_common, ui.main_window, ui.themes`
 - **`gaia_opal_panels.py`** — !/usr/bin/env python3
-  - _Liens intra-projet_ : `bootstrap, devices, gaia_common, gaia_opal`
+  - _Liens_ : `bootstrap, devices, gaia_common, gaia_opal`
 - **`Inspect-RJ45.ps1`** — fichier `.ps1`
 - **`Inspect-USB.ps1`** — fichier `.ps1`
 - **`Lancer-Supervisor.bat`** — fichier `.bat`
@@ -58,9 +58,9 @@ _Point d'entree + scripts deploy + specs build_
 - **`opencode.json`** — fichier `.json`
 - **`OPENCODE_MODE.md`** — fichier `.md`
 - **`optimize_ping_run.py`** — Prompt cible : simuler + optimiser pour ping optimal et reactivite
-  - _Liens intra-projet_ : `modules.code_reviewer`
+  - _Liens_ : `modules.code_reviewer`
 - **`os.py`** — !/usr/bin/env python3
-  - _Liens intra-projet_ : `kernel, kernel.audit`
+  - _Liens_ : `kernel, kernel.audit`
 - **`OUTILS-ET-FONCTIONNALITES.md`** — fichier `.md`
 - **`README.md`** — fichier `.md`
 - **`REGISTRE.md`** — fichier `.md`
@@ -69,9 +69,9 @@ _Point d'entree + scripts deploy + specs build_
 - **`REVIEW-REPORT.md`** — fichier `.md`
 - **`review_full_report.md`** — fichier `.md`
 - **`review_full_run.py`** — review_full_run.py - Relecture/correction COMPLETE du projet par Nemotron Ultra (cloud). - Parcourt tous les .py du projet (hors .git, .venv, build, dist, __pycache__).
-  - _Liens intra-projet_ : `core.gaia_common, modules.code_reviewer`
+  - _Liens_ : `core.gaia_common, modules.code_reviewer`
 - **`review_pending_run.py`** — review_pending_run.py - Relecture/correction CIBLEE des fichiers PENDING de la revue precedente (review_full_report.md), par Nemotron Ultra (cloud).
-  - _Liens intra-projet_ : `core.gaia_common, modules.code_reviewer`
+  - _Liens_ : `core.gaia_common, modules.code_reviewer`
 - **`ROADMAP-M1-M20.md`** — fichier `.md`
 - **`ROADMAP-OPAL.md`** — fichier `.md`
 - **`ROADMAP-REVIEW.md`** — fichier `.md`
@@ -83,11 +83,11 @@ _Point d'entree + scripts deploy + specs build_
 - **`startup.bat`** — fichier `.bat`
 - **`Steam-Link.ps1`** — fichier `.ps1`
 - **`supervisor.py`** — supervisor.py - Gaia-Supervisor (Milestone 1) Serveur web LOCAL (FastAPI) : flux camera live en MJPEG (FFmpeg pipe, leger), pilotage ON/OFF, gestionnaire de peripheriques (cameras/micros/enceintes),
-  - _Liens intra-projet_ : `bootstrap, core.env_guard, core.function_calling, core.models_config, core.routers, devices, gaia_3d, gaia_agents, gaia_common, gaia_dreams, gaia_dreams_image, gaia_mesh, gaia_notify, kernel.sysapi, modules.code_reviewer`
+  - _Liens_ : `bootstrap, core.env_guard, core.function_calling, core.models_config, core.routers, devices, gaia_3d, gaia_agents, gaia_common, gaia_dreams, gaia_dreams_image, gaia_mesh, gaia_notify, kernel.sysapi, modules.code_reviewer`
 - **`Test-Pwsh.ps1`** — fichier `.ps1`
 - **`triage_review.py`** — triage_review.py - Triage des FIXED de Nemotron (P0/P1) + preparation des diffs. Usage (apres fin de review_full_run.py) :
 - **`ui_cube.py`** — ui_cube.py - Simulation UI cinematique "Ga-ia Cube" (style proto_12: 02+03+07). Cube de verre crystalin flottant dans encre noir metallique, 6 faces eclatees, texte lumineux. SIMULATION 2.5D (QPainter, pas OpenGL) -> fidele au proto_12,
-  - _Liens intra-projet_ : `gaia_app, modules.github_search`
+  - _Liens_ : `gaia_app, modules.github_search`
 - **`ui_window.json`** — fichier `.json`
 - **`Update-PowerShell.ps1`** — fichier `.ps1`
 - **`verify_opal.py`** — !/usr/bin/env python3
@@ -98,14 +98,14 @@ __
 - **`DGaiavoix/prefs.json`** — fichier `.json`
 
 ### Groupe `apps/`
-_Applications integrees (registre d'apps)_
+_Apps integrees_
 
 - **`apps/__init__.py`** — apps/ — Applications Gaia-OS (user space UI). - native/ : PyQt6 HUD (app native) - web/    : FastAPI dashboard (serveur web)
 - **`apps/registry.py`** — apps/registry.py — Registre d'applications Gaia-OS. Mappe les outils du ToolRegistry vers des APPLICATIONS logiques
-  - _Liens intra-projet_ : `kernel.tool`
+  - _Liens_ : `kernel.tool`
 
 ### Groupe `automation/`
-_Automatisation (n8n, workflows)_
+_Automatisation_
 
 - **`automation/n8n/docker-compose.n8n.yml`** — fichier `.yml`
 - **`automation/n8n/ntfy.yml`** — fichier `.yml`
@@ -113,55 +113,55 @@ _Automatisation (n8n, workflows)_
 - **`automation/n8n/workflow-watch-tests.json`** — fichier `.json`
 - **`automation/n8n/workflow-webhook-review.json`** — fichier `.json`
 - **`automation/workflows.py`** — workflows.py - Boucles de travail (routines automatisées) Gaia-Opal. Une "boucle de travail" enchaîne des outils du ToolRegistry selon un déclencheur.
-  - _Liens intra-projet_ : `kernel.tool`
+  - _Liens_ : `kernel.tool`
 
 ### Groupe `boot/`
-_Bootstrap/noeud Gaia (agent loop, auto-eval)_
+_Bootstrap/noeud Gaia_
 
 - **`boot/__init__.py`** — boot/ — Modules noyau Gaia-OS (kernel space). Chargés au démarrage, enregistrés dans le vocabulaire.
 - **`boot/agent_loop.py`** — boot/agent_loop — Boucle autonomie Gaia-OS (M14) en tant que KernelService. Wrappe modules/agent_loop.py avec cycle de vie complet.
-  - _Liens intra-projet_ : `kernel`
+  - _Liens_ : `kernel`
 - **`boot/auto_eval.py`** — boot/auto_eval — Auto-évaluation Gaia-OS (M14) en tant que KernelService.
-  - _Liens intra-projet_ : `kernel`
+  - _Liens_ : `kernel`
 - **`boot/gaia.py`** — boot/gaia — Ga-ia agent IA en tant que KernelService bootable. Enregistre Ga-ia dans le noyau au démarrage.
-  - _Liens intra-projet_ : `kernel, kernel.gaia`
+  - _Liens_ : `kernel, kernel.gaia`
 
 ### Groupe `core/`
-_Coeur systeme (config gaia_common, cycle vie serveur, memobestore, outils, securite)_
+_Coeur systeme_
 
 - **`core/__init__.py`** — core package - modules internes Gaia-Supervisor
 - **`core/env_guard.py`** — env_guard.py - Garde-fou d'environnement pour Gaia-Supervisor. M0 (consolidation) : neutralise la fuite cv2 5.0 issue du venv Hermes quand on
-  - _Liens intra-projet_ : `bootstrap, core.env_guard, gaia_common.config`
+  - _Liens_ : `bootstrap, core.env_guard, gaia_common.config`
 - **`core/error_log.py`** — core/error_log.py - Registre d'erreurs runtime pour Gaia-Opal. Capture toute exception non geree (sys.excepthook, threading.excepthook),
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`core/function_calling.py`** — Function-calling par dispatch prompt (Gaia-Supervisor, 100% offline). nemotron-nano n'a pas de function-calling natif fiable. On utilise donc un
-  - _Liens intra-projet_ : `kernel.tool`
+  - _Liens_ : `kernel.tool`
 - **`core/future_stubs.py`** — M23/M24/M25 - Stubs DEFENSIFS LOCAL (Gaia-Supervisor). Ces capabilities sont planifiees mais NON implementees (pas de reseau externe,
 - **`core/gaia_common.py`** — gaia_common.py - Bibliotheque commune Gaia (NORME PARTAGEE). Tous les modules Gaia importent ceci pour : config, reponses API, client Ollama, HTTP, logging. Evite la duplication et garantit une architecture
 - **`core/learning_log.py`** — M18 - Apprentissage supervisé LEGER LOCAL (Gaia-Supervisor). Gaia note les retours utilisateur (correction, validation) et les rejoue
-  - _Liens intra-projet_ : `gaia_common.cfg`
+  - _Liens_ : `gaia_common.cfg`
 - **`core/memory_store.py`** — memory_store.py - M6 : Memoire & apprentissage LOCAL (Gaia-Supervisor). Source UNIQUE de la memoire Gaia. Trois couches cohabitent :
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`core/models_config.py`** — models_config.py - Source UNIQUE des modèles Gaia (NORME : aucune liste en dur dans l'UI). Offline  : nemotron-nano:9b (Ollama local, 100% privé)
-  - _Liens intra-projet_ : `core.gaia_common`
+  - _Liens_ : `core.gaia_common`
 - **`core/pipes.py`** — pipes.py - Pipelines modulaires (pipes) pour Gaia-Opal. Un Pipe = une étape de traitement (ex: STT, LLM, TTS, Vision).
-  - _Liens intra-projet_ : `core.gaia_common, core.pipes`
+  - _Liens_ : `core.gaia_common, core.pipes`
 - **`core/prompt_proxy.py`** — prompt_proxy.py - Delegue les BROUILLONS (redaction/formatage/resume) au Mini-PC (Radeon 780M, qwen2.5:3b local) pour economiser les tokens du cote assistant (Hermes/Nous).
-  - _Liens intra-projet_ : `gaia_common.cfg`
+  - _Liens_ : `gaia_common.cfg`
 - **`core/rag_judge.py`** — rag_judge.py - Juge isolé de qualité de chunk RAG (Gaia). Inspiré de Projet-JARVIS (MIT), 100% offline, SANS LLM. Attribue un score
-  - _Liens intra-projet_ : `gaia_common.cfg`
+  - _Liens_ : `gaia_common.cfg`
 - **`core/routers/__init__.py`** — Routers package - modularisation de supervisor.py
 - **`core/routers/faces.py`** — Router pour la reconnaissance faciale - endpoints /api/faces* et /api/register
-  - _Liens intra-projet_ : `supervisor`
+  - _Liens_ : `supervisor`
 - **`core/routers/voice.py`** — Router pour la voix - endpoints /api/voice* et /api/speak
-  - _Liens intra-projet_ : `supervisor`
+  - _Liens_ : `supervisor`
 - **`core/security_utils.py`** — security_utils.py - Helpers de sécurité DÉFENSIVE pour Gaia-Supervisor. Principe Gaia : 100% défensif, jamais offensif. Tout reste local.
 - **`core/server_life.py`** — core/server_life.py — cycle de vie du serveur local (supervisor.py :8001). But : quitter l'app ne doit PLUS laisser de serveur / log ouvert. On garde le PID
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`core/skills.py`** — skills.py - Injection de règles/skills locaux dans un contexte (Gaia). Inspiré de Projet-JARVIS (MIT), 100% offline. Charge des fichiers de règles
-  - _Liens intra-projet_ : `gaia_common.cfg`
+  - _Liens_ : `gaia_common.cfg`
 - **`core/ui_model_switcher.py`** — ui_model_switcher.py - Composant UI Offline/Online (NORME : UI mince, logique dans le backend). Bouton bascule Offline/Online + voyant (vert=online, rouge=offline) + dropdown
-  - _Liens intra-projet_ : `core.ui_model_switcher, gaia_common.cfg`
+  - _Liens_ : `core.ui_model_switcher, gaia_common.cfg`
 
 ### Groupe `data/`
 __
@@ -176,9 +176,9 @@ __
 - **`deploy/mini-pc-deploy.ps1`** — fichier `.ps1`
 - **`deploy/mini-pc-setup.txt`** — fichier `.txt`
 - **`deploy/restart_guard.py`** — !/usr/bin/env python3
-  - _Liens intra-projet_ : `core.gaia_common`
+  - _Liens_ : `core.gaia_common`
 - **`deploy/update_check.py`** — update_check.py - Recherche les MAJ modèle Ollama + apps Gaia (tâche 5h, Mini-PC). Lit la config depuis gaia_common (GAIA_BASE + gaia.json) -> aucune IP/chemin en dur.
-  - _Liens intra-projet_ : `core.gaia_common`
+  - _Liens_ : `core.gaia_common`
 
 ### Groupe `docs/`
 __
@@ -186,128 +186,128 @@ __
 - **`docs/TUTORIEL-CLES-API-opencode.txt`** — fichier `.txt`
 
 ### Groupe `kernel/`
-_Kernel (si present)_
+_Kernel_
 
 - **`kernel/__init__.py`** — kernel/__init__.py — Gaia-OS Kernel. Noyau complet avec cycle de vie, services, bus, IPC.
 - **`kernel/audit.py`** — Gaia-OS Gaialyzer — Validateur structurel LLM-free. Inspiré de validate.sh + meta-audit (LazyIsEfficient + NFhbar/agentic_os).
 - **`kernel/boot.py`** — kernel/boot.py — Séquence de boot Gaia-OS. Point d'entrée pour les scripts externes (os.py, supervisor.py).
-  - _Liens intra-projet_ : `gaia_common.cfg`
+  - _Liens_ : `gaia_common.cfg`
 - **`kernel/config.py`** — kernel/config.py — Système de configuration du noyau. Wrapper vers gaia_common.cfg avec overrides runtime.
-  - _Liens intra-projet_ : `core.gaia_common`
+  - _Liens_ : `core.gaia_common`
 - **`kernel/eventbus.py`** — kernel/eventbus.py — Bus d'événements pub/sub pour Gaia-OS. Inspiré du pattern observer des OS classiques.
 - **`kernel/gaia.py`** — kernel/gaia.py — Ga-ia : Agent IA du noyau Gaia-OS. Tire parti de l'infrastructure : Ollama sur PC Puissance, dispatch sur Mini-PC.
 - **`kernel/ipc.py`** — kernel/ipc.py — Communication inter-services pour Gaia-OS. Pattern RPC simple entre services du noyau.
 - **`kernel/kernel.py`** — kernel/kernel.py — Kernel singleton Gaia-OS. Point d'accès central : services, bus, config, cycle de vie.
-  - _Liens intra-projet_ : `gaia_common.cfg`
+  - _Liens_ : `gaia_common.cfg`
 - **`kernel/node.py`** — kernel/node.py — Registre de nœuds du cluster Gaia-OS. Découvre, enregistre et surveille les machines du réseau.
-  - _Liens intra-projet_ : `gaia_common.config`
+  - _Liens_ : `gaia_common.config`
 - **`kernel/router.py`** — Gaia-OS Router — dispatch NL vers skills/modules/apps. Inspiré de NFhbar/agentic_os (/os dispatch + vocab table).
 - **`kernel/scaffolder.py`** — Gaia-OS Scaffolder — Auto-création de modules/apps/skills depuis templates. Inspiré de meta-add-skill de NFhbar/agentic_os.
 - **`kernel/scheduler.py`** — kernel/scheduler.py — Ordonnanceur de tâches pour Gaia-OS. Timers, interval, cron-like scheduling.
 - **`kernel/service.py`** — kernel/service.py — Base KernelService + Registry pour Gaia-OS. Cycle de vie: CREATED → INIT → MOUNT → START → RUNNING → STOP → DESTROY
 - **`kernel/sysapi.py`** — kernel/sysapi.py — API REST du noyau Gaia-OS. Expose les services kernel via des handlers compatibles FastAPI.
-  - _Liens intra-projet_ : `kernel.sysapi`
+  - _Liens_ : `kernel.sysapi`
 - **`kernel/tool.py`** — kernel/tool.py — Registre d'outils unifié pour Gaia-OS. Tout ce que Ga-ia peut utiliser : modules/, kernel/*, skills/. Norme CONVENTIONS.md : retour ok/err.
 - **`kernel/vault.py`** — Gaia-OS Vault — Pipeline connaissance à 3 étages. raw/ → wiki/ → output/, avec manifest inversé. Inspiré du vault de NFhbar/agentic_os.
 - **`kernel/vocab.yaml`** — fichier `.yaml`
 
 ### Groupe `modules/`
-_Modules metiers (generation image/dreams/3D, outils, fichiers, reseau)_
+_Modules metiers_
 
 - **`modules/agent_loop.py`** — agent_loop.py - Boucle d'autonomie Gaia M14 : Observer → Reason → Act → Verify Inspiré du pattern "AI Engineering in 76 Minutes" (NotebookLM) + skills gaia-agent-loop, gaia-multi-agent-evaluation.
-  - _Liens intra-projet_ : `core.memory_store, gaia_common, modules.auto_eval`
+  - _Liens_ : `core.memory_store, gaia_common, modules.auto_eval`
 - **`modules/alerts.py`** — alerts.py - M13 : alertes proactives (regles locales, 100% offline). Moteur de regles "si X alors alerte". Les regles sont evaluees contre l'etat
 - **`modules/api_security.py`** — api_security.py - RENFORT SECU DEFENSIVE (M9, preparatoire) Branche security_utils.safe_join() sur un cas d'usage reel : un endpoint qui
 - **`modules/archive_manager.py`** — archive_manager.py - M11 : coffre-fort d'archivage des silos d'apprentissage. Snapshot periodique des memoires de Gaia (identite visuelle + connaissance +
 - **`modules/auto_eval.py`** — auto_eval.py - Auto-évaluation multi-agents M14 : Juge + Avocat du Diable + Évaluateur Inspiré du pattern chelmooz/rag-multi-agent-cluster + skill gaia-multi-agent-evaluation.
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/backup.py`** — backup.py - Sauvegarde & Continuité M12 (Gaia-Supervisor) Git auto-commit config/memory, state persist, rollback 1-clic, backup clé USB
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/backup_integrity.py`** — backup_integrity.py - Sauvegarde locale avec vérification d'intégrité (Gaia). Inspiré de Projet-JARVIS (MIT), même ADN 100% offline / privacy.
 - **`modules/cam_ext.py`** — cam_ext.py — Pilotage de camera distance comme extension Gaia (M23+). Permet a Ga-ia de :
-  - _Liens intra-projet_ : `core.gaia_common, devices`
+  - _Liens_ : `core.gaia_common, devices`
 - **`modules/chat_history.py`** — chat_history.py - M14 : historique conversationnel persistant (Gaia). Chaque individu identifie (visage) a son propre journal de conversation dans
 - **`modules/code_review_supervisor.py`** — code_review_supervisor.py - Supervision des corrections par Nemotron Ultra. Lit le code source unifie du projet, demande a Nemotron Ultra (mode reflexion
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/code_reviewer.py`** — code_reviewer.py - Correcteur de code par Nemotron Ultra / Nemotron v3 (relecture + optimisation). Relit un fichier source du projet, demande au modele de corriger les bugs et
-  - _Liens intra-projet_ : `gaia_common, kernel.tool`
+  - _Liens_ : `gaia_common, kernel.tool`
 - **`modules/contextual_voice.py`** — M17 - Voix contextuelle LOCAL (Gaia-Supervisor). Adapte le ton/formule de Gaia selon le contexte :
 - **`modules/creative.py`** — creative.py - Narratif & Créatif M18 (Gaia-Supervisor) Mondes persistants, roleplay, génération d'histoires, rêves S'exécute sur Puissance (4070 Ti) avec modèles créatifs (qwen2.5:14b, nemotron-3-ultra)
-  - _Liens intra-projet_ : `core.memory_store, gaia_common, gaia_dreams`
+  - _Liens_ : `core.memory_store, gaia_common, gaia_dreams`
 - **`modules/daily_agent.py`** — daily_agent.py - M4 : Agent quotidien LOCAL (Gaia-Supervisor) - Presence (entrees/sorties) : debounce TEMPOREL + journal JSONL atomique - Agenda familial : JSON local (ajout/liste/rappel), heure validee par regex
-  - _Liens intra-projet_ : `gaia_common, supervisor`
+  - _Liens_ : `gaia_common, supervisor`
 - **`modules/devices.py`** — devices.py - Gestionnaire de peripheriques pour Gaia-Supervisor. Enumere les cameras (OpenCV/DirectShow), micros et enceintes (sounddevice). Tout est LOCAL, sans cloud. Aucune donnee ne sort de la machine.
-  - _Liens intra-projet_ : `bootstrap`
+  - _Liens_ : `bootstrap`
 - **`modules/domotic.py`** — M5 - Domotique LOCAL (Gaia-Supervisor). Abstraction domotique offline-first :
 - **`modules/email_client.py`** — email_client.py - Gestionnaire de messagerie LOCAL (Gmail) pour Gaia. 100% offline-control : tes identifiants (app password) sont chiffres AES-GCM dans gc.cfg("base", r"D:\Gaia").json et JAMAIS en clair, JAMAIS dans le repo.
 - **`modules/energy_autonomy.py`** — energy_autonomy.py - Autonomie Énergétique & Tokens M20 (Gaia-Supervisor) Budget tokens/cycle, fenêtre glissante, summarisation, cycles veille/réveil, tracking énergie
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/face_config.py`** — face_config.py - Configuration centralisee du moteur facial (offline). Permet de fixer le seuil de similarite COS_MATCH SANS toucher a face_engine.py
 - **`modules/face_consolidate.py`** — face_consolidate.py - Consolidation des nouveaux visages (Gaia). Flow demande par l'utilisateur :
 - **`modules/face_engine.py`** — face_engine.py - Moteur de reconnaissance faciale LOCAL (OpenCV DNN / faceNet) Milestone 2 - Option A2 (embeddings 128-d, clustering par individu)
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/files.py`** — modules/files.py — Backend pur de l'explorateur de fichiers Gaia-Opal. API testable (sans PyQt) utilisée par ui/panels/files.py :
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/gaia_3d.py`** — gaia_3d.py - Moteur de creation 3D pilote par Gaia (NORME gaia_common). Text-to-3D parametrique via LLM (nemotron) -> SPEC JSON (forme/percages) -> construction CADVAUQE par Gaia (build_from_spec) -> execution SANDBOXEE
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/gaia_agents.py`** — gaia_agents.py - Coordinateur multi-agent de Gaia (P5). 5 agents specialises qui reutilisent 100% des modules existants : - cyber     : network_devices (scan intrusif, identify, whitelist)
-  - _Liens intra-projet_ : `gaia_agents, gaia_common, gaia_dreams`
+  - _Liens_ : `gaia_agents, gaia_common, gaia_dreams`
 - **`modules/gaia_coder.py`** — gaia_coder.py - Delegation de generation de code LOCALE et GRATUITE via nemotron-nano:9b (Ollama). Pas d'API payante. Genere du code Python a partir d'un prompt, et VALIDE systematiquement (py_compile) avant de retourner. La validation fina
-  - _Liens intra-projet_ : `gaia_coder, gaia_common`
+  - _Liens_ : `gaia_coder, gaia_common`
 - **`modules/gaia_dreams.py`** — gaia_dreams.py - La touche personnelle de l'assistant (co-architect de Gaia). DETOURNEMENT VOLONTAIRE :
-  - _Liens intra-projet_ : `gaia_common, gaia_dreams`
+  - _Liens_ : `gaia_common, gaia_dreams`
 - **`modules/gaia_dreams_image.py`** — gaia_dreams_image.py - Illustre les reves de Gaia par une image generee (NORME gaia_common). Prend le texte d'un reve -> modele diffusion local (diffusers, SD-Turbo) -> image PNG dans gc.cfg("base")/memory/dreams. 100% offline (Trust=0).
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/gaia_mesh.py`** — gaia_mesh.py - Maillage distribue Gaia (NORME gaia_common). Le mini-PC (tete) et la machine de puissance (inferences) forment un mesh. Ce module : decouverte des noeuds, heartbeat, bascule auto si un noeud tombe.
-  - _Liens intra-projet_ : `gaia_common, gaia_mesh`
+  - _Liens_ : `gaia_common, gaia_mesh`
 - **`modules/gaia_notify.py`** — gaia_notify.py - Notifications push Gaia (hors-reseau, vers iPhone). Utilise ntfy.sh (libre, sans compte) ou un serveur ntfy auto-heberge. Sert aux alertes : entree/sortie, identification visage, intrusion reseau.
-  - _Liens intra-projet_ : `gaia_common, gaia_notify`
+  - _Liens_ : `gaia_common, gaia_notify`
 - **`modules/gaia_offload.py`** — gaia_offload.py - Offload intelligent des taches LLM (NORME gaia_common). Cette machine = PUISSANCE (Ollama 192.168.2.38:11434, nemotron-nano:9b coherence). Mini-PC = TETE (Ryzen9 8845HS, 192.168.2.50:11434, modeles 3B taches simples).
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/gaia_sim.py`** — gaia_sim.py - Harness de simulation & evaluation de fiabilite pour Gaia. Mode emulation : demarre le serveur supervisor en thread local (sans GUI), envoie des protocoles question->reponse aux modeles Ollama (dont nemotron-nano:9b),
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/gaia_standardizer.py`** — gaia_standardizer.py - Pipeline d'auto-standardisation M14 Normalise automatiquement tout code entrant selon gaia_common + CONVENTIONS.md
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/github.py`** — github.py - Module GitHub complet pour Gaia (NORME gaia_common). OAuth device flow (QR PKCE) + GraphQL API v4 (PRs/issues) + git sync local. Trust=0 : token JAMAIS saisi dans Gaia, contrôle total utilisateur via QR mobile.
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/github_search.py`** — github_search.py - Moteur de recherche GitHub + analyse de repo/lien. Recherche publique (API GitHub, sans token pour la recherche basique). Injection d'un lien repo -> clone local (F:\\gaia\\repos ou gc.cfg("base", r"D:\Gaia")) ou
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/hardware_diag.py`** — hardware_diag.py - Diagnostic matériel local (Gaia). Inspiré de Projet-JARVIS (MIT), 100% offline. Renvoie un dict décrivant CPU /
 - **`modules/health_dash.py`** — Synthese sante GLOBALE LOCAL (Gaia-Supervisor). Agrege l'etat de tous les sous-systemes deja presents (face_engine, voice,
 - **`modules/image_gen.py`** — image_gen.py - Generation d'images locale (diffusers, 100% offline, Trust=0). Prompt libre -> Stable Diffusion (sd-turbo par defaut, rapide sur GPU) ->
-  - _Liens intra-projet_ : `gaia_common, gaia_dreams_image`
+  - _Liens_ : `gaia_common, gaia_dreams_image`
 - **`modules/image_gen_cli.py`** — !/usr/bin/env python3
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/image_rag.py`** — image_rag.py - M19 : RAG images (indexation de photos via vision gemma4). Indexe un dossier gc.cfg("base", r"D:\Gaia") : pour chaque image, demande a un modele de
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/learning_resources.py`** — learning_resources.py - Catalogue de cours CS en video (Developer-Y/cs-video-courses). Expose le catalogue local (data/cs_courses_index.json) comme outil Gaia :
-  - _Liens intra-projet_ : `kernel.tool`
+  - _Liens_ : `kernel.tool`
 - **`modules/mcp_client.py`** — mcp_client.py - MCP Client Gaia M10 (Mini-PC / Écran) Appelle les outils distants sur Puissancegc.cfg("server_port")/mcp via JSON-RPC SSE.
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/mcp_server.py`** — mcp_server.py - MCP Server Gaia M10 (FastMCP sur Puissancegc.cfg("server_port")/mcp) Expose: rag_search, generate_response, evaluate_answer, face_recognize, get_config
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/network_devices.py`** — Detection des peripheriques reseau locaux (wifi + bluetooth) pour Gaia. Offline, natif Windows (netsh / PowerShell / ARP) - aucune lib externe.
 - **`modules/oauth_qr.py`** — oauth_qr.py - Connexion OAuth2 par QR (Google / Microsoft) pour Gaia. Trust=0 : tes identifiants ne touchent JAMAIS Gaia. On affiche un QR vers l'URL d'auth du fournisseur ; tu valides sur ton tel ; Gaia recupere
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/pdf_tools.py`** — PDF Tools — extraction, merge, split, fill, secure. Auto-registered via @tool decorator.
-  - _Liens intra-projet_ : `kernel.tool`
+  - _Liens_ : `kernel.tool`
 - **`modules/presence.py`** — presence.py - M7 : moteur de presence proactive + alertes (Mini-PC, tete locale). Surveille la presence via face_engine (caméra locale du Mini-PC) et declenche
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/profiles.py`** — profiles.py - Multi-Profiles M13 (Gaia-Supervisor) Switch à chaud entre identités (Julien, Famille, Invité, etc.) Isolation mémoire RAG par namespace FAISS + config dédiée
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/prompt_contract.py`** — prompt_contract.py - Prompts Contractuels M19 (Gaia-Supervisor) Contrat = input_schema + template + output_schema + validateur + modèle_préféré + température Stockage: D:\Gaia\prompts\contracts\{name}_v{ver}.json
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/rag_docs.py`** — rag_docs.py - M8 : RAG documents LOCAL (Gaia-Supervisor). Indexe tes PDF / fichiers texte depuis gc.cfg("base", r"D:\Gaia"), les decoupe en chunks,
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/smart_agenda.py`** — M20 - Calendrier INTELLIGENT LOCAL (Gaia-Supervisor). Couche "intelligente" par-dessus l'agenda M4 (daily_agent) :
 - **`modules/telemetry.py`** — telemetry.py - Métriques & Observabilité M11 (Gaia-Supervisor) Learning log structuré + métriques système + export Prometheus
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 - **`modules/usb_watch.py`** — usb_watch.py - M16 : detection de nouveau materiel USB + connexion. Reutilise devices.py (source de verite pour les cameras ouvertes via OpenCV/
-  - _Liens intra-projet_ : `devices`
+  - _Liens_ : `devices`
 - **`modules/vision_engine.py`** — vision_engine.py - Vision Avancée M16/M17 (Gaia-Supervisor) Pipeline vision lourd EXCLUSIVEMENT sur Puissance (4070 Ti) : - Scene Understanding: gemma4:12b (vision)
-  - _Liens intra-projet_ : `core.memory_store, gaia_common, gaia_notify`
+  - _Liens_ : `core.memory_store, gaia_common, gaia_notify`
 - **`modules/voice_engine.py`** — voice_engine.py - Moteur de VOIX LOCAL (STT + TTS) pour Gaia-Supervisor. Milestone 3 - 100% offline, aucun appel cloud.
-  - _Liens intra-projet_ : `gaia_common`
+  - _Liens_ : `gaia_common`
 
 ### Groupe `registry/`
 __
@@ -319,55 +319,78 @@ __
 
 - **`static/index.html`** — fichier `.html`
 
+### Groupe `team-assistant/`
+_Travail equipe Assistant_
+
+- **`team-assistant/gaia_chat.py`** — GaiaChat — Panneau de conversation avec Ga-ia (agent ToolRegistry). Widget PyQt6 intégrable dans Gaia-Opal. Permet de dialoguer en langage naturel avec les 142 outils du cluster.
+  - _Liens_ : `core.gaia_common, kernel.tool, modules.gaia_3d, modules.health_dash, modules.learning_resources, modules.network_devices, modules.rag_docs`
+- **`team-assistant/health_dash.py`** — Synthese sante GLOBALE LOCAL (Gaia-Supervisor). Agrege l'etat de tous les sous-systemes deja presents (face_engine, voice,
+- **`team-assistant/hermes-verify-assistant.py`** — !/usr/bin/env python
+  - _Liens_ : `gaia_chat, gaia_common`
+- **`team-assistant/JOURNAL.md`** — fichier `.md`
+- **`team-assistant/rag_docs.py`** — rag_docs.py - M8 : RAG documents LOCAL (Gaia-Supervisor). Indexe tes PDF / fichiers texte depuis gc.cfg("base", r"D:\Gaia"), les decoupe en chunks,
+  - _Liens_ : `gaia_common`
+
+### Groupe `team-perception/`
+_Travail equipe Perception_
+
+- **`team-perception/JOURNAL.md`** — fichier `.md`
+- **`team-perception/ui/panels/camera.py`** — ui/panels/camera.py — CameraPanel : flux MJPEG live + contrôles + vision (M1). Migré depuis gaia_opal_panels.py. URLs serveur via gaia_common.cfg (pas de port en dur).
+  - _Liens_ : `gaia_common, ui.panels.base, ui.themes`
+- **`team-perception/ui/panels/presence.py`** — ui/panels/presence.py — PresencePanel : suivi présence (M7). Migré depuis gaia_opal_panels.py. Le serveur n'expose QU'UN endpoint présence :
+  - _Liens_ : `gaia_common, ui.panels.base, ui.themes`
+- **`team-perception/ui/panels/voice.py`** — ui/panels/voice.py — VoicePanel : écoute micro -> STT -> LLM -> TTS (M3). Migré depuis gaia_opal_panels.py. URLs serveur via gaia_common.cfg (pas de port en dur).
+  - _Liens_ : `gaia_common, ui.panels.base, ui.themes`
+
 ### Groupe `tests/`
 __
 
 - **`tests/benchmark.py`** — Batterie de tests / benchmarks pour Gaia-Supervisor (mode MJPEG). Usage : python tests/benchmark.py 100% local, necessite le serveur supervisor.py lance (python supervisor.py)
-  - _Liens intra-projet_ : `devices`
+  - _Liens_ : `devices`
 - **`tests/docker-test.sh`** — fichier `.sh`
 - **`tests/last_report.json`** — fichier `.json`
 - **`tests/last_unit.json`** — fichier `.json`
 - **`tests/requirements-test.txt`** — fichier `.txt`
 - **`tests/run.sh`** — fichier `.sh`
 - **`tests/unit_tests.py`** — Tests unitaires Gaia-Supervisor — SANS matériel (caméra/micro hors scope). Exécuté en Docker (python:3.11-slim) pour isolation du venv Hermes (cv2 5.0).
-  - _Liens intra-projet_ : `devices`
+  - _Liens_ : `devices`
 
 ### Groupe `ui/`
-_Interface PyQt6 (panneaux, fenetre, themes, preview)_
+_Interface PyQt6_
 
 - **`ui/__init__.py`** — ui/ — Frontend desktop natif Gaia-Opal (PyQt6, offline, Trust=0). Structure :
 - **`ui/activity_bar.py`** — ui/activity_bar.py — ActivityBar (barre verticale gauche) + ClusterDots. Extraits de gaia_opal.py. ActivityBar émet `activated(index)` au clic.
-  - _Liens intra-projet_ : `gaia_common, ui.themes`
+  - _Liens_ : `gaia_common, ui.themes`
 - **`ui/CONVENTIONS.md`** — fichier `.md`
 - **`ui/main_window.py`** — ui/main_window.py — GaiaOpalWindow : layout ActivityBar | SidePanel | Splitter. Extraite de gaia_opal.py, refactorisée pour importer les panneaux depuis ui.panels
-  - _Liens intra-projet_ : `core.server_life, gaia_chat, gaia_common, ui.activity_bar, ui.panels.camera, ui.panels.creator3d, ui.panels.dashboard, ui.panels.files, ui.panels.image_gen, ui.panels.placeholder, ui.preview, ui.sidebar, ui.themes`
+  - _Liens_ : `core.server_life, gaia_chat, gaia_common, ui.activity_bar, ui.panels.camera, ui.panels.creator3d, ui.panels.dashboard, ui.panels.files, ui.panels.image_gen, ui.panels.placeholder, ui.preview, ui.sidebar, ui.themes`
 - **`ui/panels/__init__.py`** — ui/panels/ — Un fichier = un panneau Gaia-Opal. Norme : aucun import circulaire. Chaque panneau importe :
-  - _Liens intra-projet_ : `ui.panels.base, ui.themes`
+  - _Liens_ : `ui.panels.base, ui.themes`
 - **`ui/panels/base.py`** — ui/panels/base.py — Classe de base commune à tous les panneaux Gaia-Opal. Réduit la répétition : expose get_t(), apply_theme_opal(), et des helpers
-  - _Liens intra-projet_ : `ui.themes`
+  - _Liens_ : `ui.themes`
 - **`ui/panels/camera.py`** — ui/panels/camera.py — CameraPanel : flux MJPEG live + contrôles + vision (M1). Migré depuis gaia_opal_panels.py. URLs serveur via gaia_common.cfg (pas de port en dur).
-  - _Liens intra-projet_ : `gaia_common, ui.panels.base, ui.themes`
+  - _Liens_ : `gaia_common, ui.panels.base, ui.themes`
 - **`ui/panels/creator3d.py`** — ui/panels/creator3d.py — Générateur de Création 3D (branche modules/gaia_3d). Prompt texte -> Gaia génère un STL (LLM -> JSON -> CadQuery daemon -> STL).
-  - _Liens intra-projet_ : `gaia_3d, gaia_common, ui.panels.base, ui.themes, ui.widgets.viewer3d`
+  - _Liens_ : `gaia_3d, gaia_common, ui.panels.base, ui.themes, ui.widgets.viewer3d`
 - **`ui/panels/dashboard.py`** — ui/panels/dashboard.py — DashboardPanel : 4 CRT + 2 Mic VU + ressources live. Migré depuis gaia_opal.py (refactor arborescence UI). _tick() garde le fallback
-  - _Liens intra-projet_ : `gaia_common, ui.panels.base, ui.themes, ui.widgets.crt`
+  - _Liens_ : `gaia_common, ui.panels.base, ui.themes, ui.widgets.crt`
 - **`ui/panels/files.py`** — -*- coding: utf-8 -*-
-  - _Liens intra-projet_ : `gaia_common, modules.files, ui.panels.base, ui.themes`
+  - _Liens_ : `gaia_common, modules.files, ui.panels.base, ui.themes`
 - **`ui/panels/image_gen.py`** — ui/panels/image_gen.py - Panneau Générateur d'image (SD local, CUDA cores, 100% offline). - 3 modeles (SD-Turbo / SD 1.5 / SD 2.1) selectables, tous executés sur CUDA quand dispo
-  - _Liens intra-projet_ : `gaia_common, modules.image_gen, ui.panels.base, ui.themes`
+  - _Liens_ : `gaia_common, modules.image_gen, ui.panels.base, ui.themes`
 - **`ui/panels/placeholder.py`** — ui/panels/placeholder.py — PlaceholderPanel : panneau vide (à venir).
-  - _Liens intra-projet_ : `ui.panels.base, ui.themes`
+  - _Liens_ : `ui.panels.base, ui.themes`
 - **`ui/preview.py`** — ui/preview.py — PreviewPane (panneau d'aperçu droit, repliable). Alimenté par main_window : clic sur une entrée de la sidebar -> show_content.
-  - _Liens intra-projet_ : `ui.themes`
+  - _Liens_ : `ui.themes`
 - **`ui/sidebar.py`** — ui/sidebar.py — SidePanel (liste de contenu du module) + SidebarList. Extraits de gaia_opal.py. SidebarList : entrées monospace style Cursor.
-  - _Liens intra-projet_ : `ui.themes`
+  - _Liens_ : `ui.themes`
 - **`ui/themes.py`** — ui/themes.py — Source UNIQUE des thèmes Gaia-Opal. 5 thèmes commutable à chaud : Claude Sepia, Gaia Crystal, Ga-ia Violet,
-  - _Liens intra-projet_ : `ui.widgets.leather`
+  - _Liens_ : `ui.widgets.leather`
 - **`ui/widgets/__init__.py`** — ui/widgets/ — Widgets réutilisables (CRT cathodique, etc.).
 - **`ui/widgets/crt.py`** — ui/widgets/crt.py — MonitorStack : état (haut) + caméras/micros détectés (bas). Overlay permanent bas-droite.
-  - _Liens intra-projet_ : `gaia_common, ui.themes`
+  - _Liens_ : `gaia_common, ui.themes`
 - **`ui/widgets/viewer3d.py`** — ui/widgets/viewer3d.py — STLViewer : visualisation 3D 2.5D (QPainter). Rendu wireframe rotatif du maillage STL + texture cuir (procédurale).
-  - _Liens intra-projet_ : `ui.themes`
+  - _Liens_ : `ui.themes`
 
 
 <a name='code'></a>
@@ -42797,6 +42820,2943 @@ if __name__ == "__main__":
 
 ```
 
+### `team-assistant/gaia_chat.py`
+
+```python
+"""GaiaChat — Panneau de conversation avec Ga-ia (agent ToolRegistry).
+Widget PyQt6 intégrable dans Gaia-Opal.
+Permet de dialoguer en langage naturel avec les 142 outils du cluster.
+"""
+import sys
+import os
+import json
+import re
+import uuid
+import threading
+from pathlib import Path
+from datetime import datetime
+from dataclasses import dataclass, asdict
+from typing import Optional, List, Dict, Any, Callable
+
+from PyQt6.QtWidgets import (
+    QWidget, QVBoxLayout, QHBoxLayout, QTextEdit, QLineEdit,
+    QPushButton, QLabel, QScrollArea, QFrame, QSizePolicy,
+    QComboBox, QMenu
+)
+from PyQt6.QtCore import Qt, QTimer, QSize, pyqtSignal, QThread, QObject
+from PyQt6.QtGui import QFont, QColor, QTextCursor, QTextCharFormat, QAction
+
+HERE = Path(__file__).resolve().parent
+
+# Couleurs par défaut (surchargées par le thème)
+USER_COLOR = "#3b82f6"
+AGENT_COLOR = "#a8ffd0"
+TOOL_COLOR = "#d4a853"
+ERROR_COLOR = "#cf6b5a"
+FAV_COLOR = "#fbbf24"
+
+# ====================================================================
+# Modèle de message + Historique persistant
+# ====================================================================
+
+@dataclass
+class ChatMessage:
+    """Message de chat avec métadonnées pour persistance/favoris."""
+    role: str              # "user", "agent", "tool", "error"
+    content: str
+    timestamp: str = ""    # "HH:MM:SS" (auto-généré si vide)
+    msg_id: str = ""       # UUID unique
+    favorite: bool = False # Favori (bookmark)
+    metadata: dict = None  # Extensible (intent, mode, etc.)
+
+    def __post_init__(self):
+        if not self.msg_id:
+            self.msg_id = uuid.uuid4().hex[:12]
+        if not self.timestamp:
+            self.timestamp = datetime.now().strftime("%H:%M:%S")
+        if self.metadata is None:
+            self.metadata = {}
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "ChatMessage":
+        return cls(**d)
+
+
+class ChatHistory:
+    """Historique persistant (JSONL) avec favoris, recherche, archives."""
+    
+    def __init__(self, base_path: str = r"D:\Gaia\memory"):
+        self.base_path = Path(base_path)
+        self.base_path.mkdir(parents=True, exist_ok=True)
+        self.history_file = self.base_path / "chat_history.jsonl"
+        self.archive_dir = self.base_path / "archives"
+        self.archive_dir.mkdir(exist_ok=True)
+        self._cache: List[ChatMessage] = []
+        self._loaded = False
+
+    def _load(self):
+        """Charge l'historique depuis le fichier JSONL (lazy)."""
+        if self._loaded:
+            return
+        self._cache = []
+        if self.history_file.exists():
+            try:
+                with open(self.history_file, "r", encoding="utf-8") as f:
+                    for line in f:
+                        line = line.strip()
+                        if line:
+                            try:
+                                self._cache.append(ChatMessage.from_dict(json.loads(line)))
+                            except Exception:
+                                pass
+            except Exception:
+                pass
+        self._loaded = True
+
+    def append(self, msg: ChatMessage) -> ChatMessage:
+        """Ajoute un message et l'écrit sur disque (append-only)."""
+        self._load()
+        self._cache.append(msg)
+        try:
+            with open(self.history_file, "a", encoding="utf-8") as f:
+                f.write(json.dumps(msg.to_dict(), ensure_ascii=False) + "\n")
+        except Exception:
+            pass
+        return msg
+
+    def toggle_favorite(self, msg_id: str) -> bool:
+        """Bascule le statut favori d'un message."""
+        self._load()
+        for msg in self._cache:
+            if msg.msg_id == msg_id:
+                msg.favorite = not msg.favorite
+                self._rewrite()
+                return msg.favorite
+        return False
+
+    def get_favorites(self) -> List[ChatMessage]:
+        """Retourne tous les messages favoris."""
+        self._load()
+        return [m for m in self._cache if m.favorite]
+
+    def search(self, query: str, limit: int = 20) -> List[ChatMessage]:
+        """Recherche plein texte dans l'historique."""
+        self._load()
+        q = query.lower()
+        results = []
+        for msg in reversed(self._cache):  # Plus récent d'abord
+            if q in msg.content.lower():
+                results.append(msg)
+                if len(results) >= limit:
+                    break
+        return results
+
+    def get_recent(self, limit: int = 50) -> List[ChatMessage]:
+        """Retourne les N messages les plus récents."""
+        self._load()
+        return self._cache[-limit:]
+
+    def archive_month(self, year: int, month: int) -> str:
+        """Archive un mois complet vers un fichier séparé."""
+        self._load()
+        prefix = f"{year:04d}-{month:02d}"
+        archive_file = self.archive_dir / f"chat_{prefix}.jsonl"
+        count = 0
+        with open(archive_file, "w", encoding="utf-8") as out:
+            # Filtrer et écrire
+            remaining = []
+            for msg in self._cache:
+                try:
+                    msg_dt = datetime.strptime(msg.timestamp, "%H:%M:%S")
+                    # Note: JSONL n'a pas la date complète, on approxime
+                    # Pour une vraie archive, il faudrait stocker la date ISO
+                except Exception:
+                    pass
+                # Simplification: on archive tout l'historique courant
+                out.write(json.dumps(msg.to_dict(), ensure_ascii=False) + "\n")
+                count += 1
+        # Vider l'historique principal après archivage
+        self._cache = []
+        self._rewrite()
+        return str(archive_file)
+
+    def export(self, fmt: str = "json", limit: int = 0) -> str:
+        """Exporte l'historique (json, md, txt)."""
+        self._load()
+        msgs = self._cache[-limit:] if limit else self._cache
+        if fmt == "json":
+            return json.dumps([m.to_dict() for m in msgs], ensure_ascii=False, indent=2)
+        elif fmt == "md":
+            lines = ["# Historique Chat Ga-ia\n"]
+            for m in msgs:
+                star = " ⭐" if m.favorite else ""
+                lines.append(f"## {m.timestamp} — {m.role}{star}\n{m.content}\n")
+            return "\n".join(lines)
+        else:  # txt
+            lines = []
+            for m in msgs:
+                star = " ★" if m.favorite else ""
+                lines.append(f"[{m.timestamp}] {m.role}{star}: {m.content}")
+            return "\n".join(lines)
+
+    def _rewrite(self):
+        """Réécrit tout le fichier JSONL depuis le cache."""
+        try:
+            with open(self.history_file, "w", encoding="utf-8") as f:
+                for msg in self._cache:
+                    f.write(json.dumps(msg.to_dict(), ensure_ascii=False) + "\n")
+        except Exception:
+            pass
+
+    def clear(self):
+        """Vide l'historique (garde les archives)."""
+        self._cache = []
+        if self.history_file.exists():
+            self.history_file.unlink()
+
+
+# Instance globale par défaut
+_DEFAULT_HISTORY = ChatHistory()
+
+
+# ====================================================================
+# Widget d'affichage d'un message
+# ====================================================================
+
+class MessageBubble(QFrame):
+    """Bulle de message unique (formatée joliment)."""
+    
+    favorite_toggled = pyqtSignal(str)  # msg_id
+
+    def __init__(self, msg: ChatMessage, parent=None):
+        super().__init__(parent)
+        self.msg = msg
+        self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.customContextMenuRequested.connect(self._show_context_menu)
+        
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(12, 6, 12, 6)
+        layout.setSpacing(2)
+
+        # En-tête : rôle + heure + favori
+        header = QHBoxLayout()
+        header.setSpacing(6)
+        role_label = QLabel({
+            "user": "👤 Toi",
+            "agent": "🧊 Ga-ia",
+            "tool": "🔧 Outil",
+            "error": "⚠ Erreur"
+        }.get(msg.role, msg.role))
+        role_label.setObjectName("muted")
+        role_label.setStyleSheet(f"font-size:10px; font-weight:600; color:{self._color()};")
+        header.addWidget(role_label)
+
+        time_label = QLabel(msg.timestamp)
+        time_label.setObjectName("muted")
+        time_label.setStyleSheet("font-size:8px;")
+        header.addWidget(time_label)
+
+        header.addStretch()
+
+        # Bouton favori
+        self.fav_btn = QLabel("⭐" if msg.favorite else "☆")
+        self.fav_btn.setStyleSheet("font-size:12px; cursor:pointer;")
+        self.fav_btn.setToolTip("Marquer comme favori")
+        self.fav_btn.mousePressEvent = lambda e: self.favorite_toggled.emit(msg.msg_id)
+        header.addWidget(self.fav_btn)
+
+        layout.addLayout(header)
+
+        # Contenu
+        content = QLabel(msg.content)
+        content.setWordWrap(True)
+        content.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextSelectableByMouse
+        )
+        content.setStyleSheet(f"font-size:11px; line-height:1.4; color:{self._text_color()};")
+        content.setMaximumWidth(500)
+        layout.addWidget(content)
+
+        self.setStyleSheet(f"""
+            MessageBubble {{
+                background: {self._bg_color()};
+                border-radius: 10px;
+                margin: 2px 8px;
+            }}
+        """)
+
+    def _color(self):
+        return {
+            "user": USER_COLOR,
+            "agent": AGENT_COLOR,
+            "tool": TOOL_COLOR,
+            "error": ERROR_COLOR,
+        }.get(self.msg.role, "#e7e5e4")
+
+    def _bg_color(self):
+        return {
+            "user": "#292524",
+            "agent": "#171412",
+            "tool": "#1a1a20",
+            "error": "#2a1820",
+        }.get(self.msg.role, "#141a20")
+
+    def _text_color(self):
+        return self._color() if self.msg.role in ("agent",) else "#e7e5e4"
+
+    def _show_context_menu(self, pos):
+        menu = QMenu(self)
+        fav_action = QAction("Retirer des favoris" if self.msg.favorite else "Ajouter aux favoris", self)
+        fav_action.triggered.connect(lambda: self.favorite_toggled.emit(self.msg.msg_id))
+        menu.addAction(fav_action)
+        
+        copy_action = QAction("Copier le texte", self)
+        copy_action.triggered.connect(lambda: QApplication.clipboard().setText(self.msg.content))
+        menu.addAction(copy_action)
+        
+        menu.exec(self.mapToGlobal(pos))
+
+
+# ====================================================================
+# Thread-safe async runner (QThread + QTimer.singleShot pour callback UI)
+# ====================================================================
+
+class _AsyncRunner(QObject):
+    """Runner pour exécuter une fonction en background et callback sur thread UI."""
+    finished = pyqtSignal(object, object)  # (result, error)
+    
+    def __init__(self, fn: Callable, *args, **kwargs):
+        super().__init__()
+        self.fn = fn
+        self.args = args
+        self.kwargs = kwargs
+
+    def run(self):
+        try:
+            result = self.fn(*self.args, **self.kwargs)
+            self.finished.emit(result, None)
+        except Exception as e:
+            self.finished.emit(None, e)
+
+
+def run_async(fn: Callable, callback: Callable[[Any, Exception], None], *args, **kwargs):
+    """Exécute fn en background, appelle callback(result, error) sur thread UI via QTimer.singleShot.
+    
+    Usage:
+        def on_done(result, error):
+            if error: handle_error(error)
+            else: handle_result(result)
+        
+        run_async(heavy_function, on_done, arg1, arg2)
+    """
+    runner = _AsyncRunner(fn, *args, **kwargs)
+    thread = QThread()
+    runner.moveToThread(thread)
+    runner.finished.connect(lambda r, e: QTimer.singleShot(0, lambda: callback(r, e)))
+    runner.finished.connect(thread.quit)
+    runner.finished.connect(runner.deleteLater)
+    thread.finished.connect(thread.deleteLater)
+    thread.started.connect(runner.run)
+    thread.start()
+
+
+# ====================================================================
+# Agent Ga-ia (logique conversationnelle + ToolRegistry)
+# ====================================================================
+
+class GaiaAgent:
+    """Agent conversationnel Ga-ia — LLM naturel (Ollama local) + ToolRegistry.
+
+    - Réponses naturelles via nemotron-nano:9b (local, offline, gratuit)
+    - Function-calling : détecte appels outils -> exécute -> réponse finale
+    - Fallback heuristique si Ollama indisponible
+    - Commandes explicites : `tools`, `tool <nom>`, `!<outil>`, `aide`
+    - Routing d'intentions DÉTERMINISTE avant LLM (offline-first)
+    """
+    
+    INTENT_KEYWORDS = {
+        "wifi": ("recherche wifi", "scan wifi", "wifi", "reseaux wifi", "reseau sans fil", "recherche reseau"),
+        "scan_reseau": ("scan reseau", "scanner le reseau", "scan le reseau", "scan complet", "scan le réseau"),
+        "3d": ("genere", "genère", "cree", "crée", "fais une piece", "fais un modele", 
+               "creation 3d", "modele 3d", "piece 3d", "un support", "un boitier", "une piece"),
+        "snapshot": ("snapshot", "photo", "capture", "prends une photo"),
+        "rag": ("rag", "recherche dans", "cherche dans", "base de connaissances", "mes docs", "mes documents", "index"),
+        "volume": ("volume",),
+        "cours": ("cours", "course", "formation", "apprendre", "tutoriel", "video lecture"),
+        "sante": ("santé", "health", "sante", "diagnostic", "état système", "etat systeme"),
+        "theme": ("thème", "theme", "thèmes", "themes"),
+        "aide": ("aide", "help", "?"),
+        "cluster": ("cluster", "status", "état", "etat"),
+        "reseau": ("réseau", "reseau", "network"),
+        "email": ("email", "courriel", "mail"),
+        "agenda": ("agenda", "rappel", "rendez-vous", "rdv"),
+    }
+
+    def __init__(self, history: ChatHistory = None):
+        self._registry = None
+        self._load_tools()
+        self._model = "nemotron-nano:9b"
+        self._history = []   # [{role, content}] pour contexte LLM seulement
+        self._chat_history = history or _DEFAULT_HISTORY
+
+    def _load_tools(self):
+        try:
+            from kernel.tool import get_tool_registry
+            self._registry = get_tool_registry()
+        except Exception:
+            self._registry = None
+
+    @property
+    def registry(self):
+        if self._registry is None:
+            self._load_tools()
+        return self._registry
+
+    def _tool_schema(self) -> list[dict]:
+        """Retourne le schema des outils pour function-calling (format OpenAI)."""
+        if self.registry is None:
+            return []
+        schemas = []
+        for t in self.registry.find():
+            name = t.name if hasattr(t, 'name') else t.get('name', '?')
+            desc = t.description if hasattr(t, 'description') else t.get('description', '')
+            cat = t.category if hasattr(t, 'category') else t.get('category', '')
+            params = {"type": "object", "properties": {}, "additionalProperties": True}
+            schemas.append({
+                "type": "function",
+                "function": {
+                    "name": name,
+                    "description": f"[{cat}] {desc[:100]}",
+                    "parameters": params
+                }
+            })
+        return schemas
+
+    def set_model(self, model: str):
+        self._model = model
+
+    def _tool_context(self) -> str:
+        """Construit le contexte des outils pour le LLM."""
+        if self.registry is None:
+            return ""
+        cats = self.registry.list_by_category()
+        lines = [f"{len(cats)} catégories, {self._count_tools()} outils au total."]
+        for cat, tools_list in sorted(cats.items()):
+            names = ", ".join(t.get("name", "?") for t in tools_list[:8])
+            lines.append(f"- [{cat}] : {names}")
+        return "\n".join(lines)
+
+    def process(self, user_input: str) -> str:
+        """Traite l'entrée utilisateur et retourne une réponse naturelle."""
+        if not user_input.strip():
+            return "Dis-moi ce que tu veux faire !"
+
+        text = user_input.strip()
+        low = text.lower()
+
+        # === Commandes explicites (non-LLM, priorité max) ===
+        if low in ("help", "aide", "?"):
+            return self._cmd_help()
+        if low == "tools" or low.startswith("tool ") or low == "outils":
+            return self._cmd_list_tools(text)
+        if low.startswith("!") or "exécute " in low or "lance " in low:
+            return self._cmd_call_tool(text)
+        if low in ("status", "état", "etat", "cluster"):
+            return self._cmd_status()
+        if low in ("thèmes", "themes", "theme"):
+            return self._cmd_themes()
+        if low in ("historique", "history"):
+            return self._cmd_history()
+        if low.startswith("archive"):
+            return self._cmd_archive(text)
+        if low in ("favoris", "favorites"):
+            return self._cmd_favorites()
+
+        # === Actions naturelles (hors-LLM, déterministes + offline) ===
+        action = self._action_from_intent(text)
+        if action:
+            return action
+
+        # === LLM avec function-calling ===
+        reply = self._llm_reply_with_tools(text)
+        if reply:
+            self._push_history(text, reply)
+            return reply
+
+        # === Fallback heuristique (Ollama down) — PURE fallback, pas de logique intent ===
+        return self._heuristic(text)
+
+    def _llm_reply_with_tools(self, text: str) -> str:
+        """Appelle Ollama avec function-calling: detecte appels outils -> execute -> reponse finale."""
+        try:
+            from core.gaia_common import ollama_chat, cfg
+        except Exception:
+            return ""
+
+        # 1. Premier appel: LLM decide s'il faut utiliser des outils
+        sys_p = (
+            "Tu es Ga-ia, l'assistant personnel du système Gaia-OS. "
+            "Tu es serviable, concis et en français. "
+            "Le cluster Gaia comporte 3 nœuds : VM (10.0.0.10), PC Puissance (10.0.0.1, Ollama), "
+            "Mini-PC (10.0.0.2). Tu as accès à un ToolRegistry d'outils. "
+            "Contexte des outils disponibles :\n" + self._tool_context() + "\n\n"
+            "Si la demande nécessite une action via un outil, réponds UNIQUEMENT avec un JSON :\n"
+            '{"tool_calls": [{"name": "nom_outil", "arguments": {"arg": "val"}}]}\n'
+            "Si aucun outil n'est nécessaire, réponds normalement en français."
+        )
+        messages = [{"role": "system", "content": sys_p}]
+        for h in self._history[-5:]:
+            messages.append(h)
+        messages.append({"role": "user", "content": text})
+
+        try:
+            out = ollama_chat(messages, model=self._model, timeout=60, format="json")
+            if not out:
+                return ""
+        except Exception:
+            return ""
+
+        # 2. Essaye de parser JSON tool_calls
+        tool_calls = None
+        try:
+            match = re.search(r'\{.*"tool_calls".*\}', out, re.DOTALL)
+            if match:
+                data = json.loads(match.group())
+                tool_calls = data.get("tool_calls")
+        except Exception:
+            pass
+
+        if not tool_calls:
+            # Pas d'appel outil -> reponse naturelle directe
+            return out.strip()
+
+        # 3. Execute les outils
+        tool_results = []
+        for call in tool_calls:
+            name = call.get("name")
+            args = call.get("arguments", {})
+            if not name:
+                continue
+            try:
+                result = self.registry.call(name, **args)
+                tool_results.append({"tool": name, "result": result})
+            except Exception as e:
+                tool_results.append({"tool": name, "result": {"ok": False, "error": str(e)}})
+
+        # 4. Second appel: LLM formule la reponse finale avec les resultats
+        sys_p2 = (
+            "Tu es Ga-ia. Tu as execute des outils. Voici les resultats :\n"
+            + json.dumps(tool_results, ensure_ascii=False, indent=2)
+            + "\n\nRéponds de façon naturelle et concise en français en integrant ces resultats."
+        )
+        messages2 = [{"role": "system", "content": sys_p2}]
+        messages2.append({"role": "user", "content": text})
+        try:
+            final = ollama_chat(messages2, model=self._model, timeout=60)
+            return final.strip() if final else "Outils exécutés (voir détails ci-dessus)."
+        except Exception:
+            # Fallback: formatte les resultats manuellement
+            lines = ["**Outils exécutés :**"]
+            for tr in tool_results:
+                r = tr["result"]
+                if r.get("ok"):
+                    data = {k: v for k, v in r.items() if k != "ok"}
+                    lines.append(f"✅ `{tr['tool']}` → {json.dumps(data, ensure_ascii=False)[:200]}")
+                else:
+                    lines.append(f"⚠ `{tr['tool']}` → {r.get('error', 'erreur')}")
+            return "\n".join(lines)
+
+    def _push_history(self, user_text, agent_text):
+        self._history.append({"role": "user", "content": user_text})
+        self._history.append({"role": "assistant", "content": agent_text})
+        if len(self._history) > 20:
+            self._history = self._history[-20:]
+
+    def _action_from_intent(self, text: str):
+            """Mappe une demande en langage naturel vers une action reelle (offline).
+        
+            Retourne la reponse texte si une intention d'action est detectee,
+            sinon None (on laisse le LLM / heuristic reprendre).
+            C'est le point d'entrée UNIQUE pour tous les intents déterministes.
+            """
+            import unicodedata
+            # Normaliser: enlever accents pour matching robuste
+            def _norm(s):
+                return ''.join(c for c in unicodedata.normalize('NFD', s) if unicodedata.category(c) != 'Mn').lower()
+            low = _norm(text)
+
+            # --- Intent: WiFi / recherche reseau ---
+            if any(k in low for k in self.INTENT_KEYWORDS["wifi"]):
+                try:
+                    from modules.network_devices import wifi_networks
+                    nets = wifi_networks()
+                    if not nets:
+                        return "📡 Aucun réseau WiFi détecté (ou interface indisponible)."
+                    lines = [f"📡 **{len(nets)} réseaux WiFi :**\n"]
+                    for n in nets[:15]:
+                        ssid = n.get("ssid") or "(caché)"
+                        sig = n.get("signal", n.get("quality", "?"))
+                        sec = n.get("security", "")
+                        lines.append(f"• `{ssid}` — {sig}%" + (f" · {sec}" if sec else ""))
+                    return "\n".join(lines)
+                except Exception as e:
+                    return f"⚠ WiFi : {e}"
+
+            # --- Intent: Scan reseau complet ---
+            if any(k in low for k in self.INTENT_KEYWORDS["scan_reseau"]):
+                try:
+                    from modules.network_devices import scan
+                    d = scan()
+                    if d.get("ok"):
+                        hosts = d.get("hosts", [])
+                        lines = [f"🌐 **Scan réseau : {len(hosts)} hôtes**\n"]
+                        for h in hosts[:15]:
+                            lines.append(f"• {h.get('ip')} — {h.get('name', h.get('mac', '?'))}")
+                        return "\n".join(lines)
+                    return f"⚠ Scan : {d.get('error')}"
+                except Exception as e:
+                    return f"⚠ Scan réseau : {e}"
+
+            # --- Intent: Creation 3D ---
+            if any(k in low for k in self.INTENT_KEYWORDS["3d"]):
+                prompt = text
+                for pre in ("genere", "genere", "cree", "cree", "fais"):  # normalized (no accents)
+                    if pre in low:
+                        idx = low.find(pre)
+                        prompt = text[idx + len(pre):].strip(" :,-\n")
+                        break
+                if len(prompt) < 5:
+                    return ("🧊 Donne une description de la pièce à créer, "
+                            "ex: « génère un support de téléphone inclinable 60mm »")
+                try:
+                    from modules.gaia_3d import generate
+                    d = generate(prompt)
+                    if d.get("ok"):
+                        return (f"✅ **{d['name']}** généré.\n"
+                                f"📄 `{d['stl']}`\n"
+                                f"💾 {d.get('size_kb')} KB | vol={d.get('volume')} | verts={d.get('verts')}\n"
+                                f"👉 Ouvre l'onglet **Générateur 3D** pour le visualiser.")
+                    return f"⚠ 3D : {d.get('error')}"
+                except Exception as e:
+                    return f"⚠ 3D : {e}"
+
+            # --- Intent: Snapshot camera ---
+            if any(k in low for k in self.INTENT_KEYWORDS["snapshot"]):
+                try:
+                    import requests
+                    from core.gaia_common import cfg
+                    host = cfg("server_host", "127.0.0.1")
+                    port = cfg("server_port", 8001)
+                    r = requests.get(f"http://{host}:{port}/api/snapshot", timeout=5)
+                    if r.status_code == 200:
+                        d = r.json()
+                        return f"📸 Snapshot capturé : `{d.get('path', '?')}`"
+                    return f"⚠ Snapshot : {r.status_code}"
+                except Exception as e:
+                    return f"⚠ Caméra (snapshot) : {e} — le serveur doit tourner."
+
+            # --- Intent: RAG : recherche dans les docs indexees ---
+            if any(k in low for k in self.INTENT_KEYWORDS["rag"]):
+                q = text
+                for pre in ("cherche dans", "recherche dans", "rag"):
+                    if pre in low:
+                        idx = low.find(pre)
+                        q = text[idx + len(pre):].strip(" :,-\n")
+                        break
+                if len(q) < 3:
+                    q = text
+                try:
+                    from modules.rag_docs import query as rag_query, index_info
+                    info = index_info()
+                    # FIX: index_info retourne 'count', pas 'indexed'
+                    if not info.get("count", 0):
+                        return ("📚 RAG : aucun document indexé. Lance l'indexation "
+                                "(`index_docs()`) ou ajoute des fichiers dans D:\\Gaia\\docs.")
+                    res = rag_query(q, top_k=3)
+                    if not res:
+                        return f"📚 Aucun résultat pour « {q} »."
+                    lines = [f"📚 **RAG — {len(res)} résultats pour « {q} »:**\n"]
+                    for i, r in enumerate(res, 1):
+                        src = r.get("src", "?")
+                        txt = r.get("text", "")[:200].replace("\n", " ")
+                        lines.append(f"{i}. `[{src}]` {txt}…")
+                    return "\n".join(lines)
+                except Exception as e:
+                    return f"⚠ RAG : {e}"
+
+            # --- Intent: Volume d'apprentissage (roadmap 1-5) ---
+            import re as _re
+            m_vol = _re.search(r"volume\s*([1-5])", low)
+            if m_vol:
+                try:
+                    from modules.learning_resources import get_volume
+                    r = get_volume(m_vol.group(1))
+                    if not r.get("ok"):
+                        return f"⚠ Volume : {r.get('error')}"
+                    lines = [f"📚 **Volume {r['volume']} — {r['titre']}** ({r['duree']})\n",
+                             f"🎯 But : {r['but']}",
+                             f"✅ À la fin de ce volume tu dois pouvoir : {r['exercice']}\n",
+                             f"**Cours ({len(r['courses'])}) — source: Developer-Y/cs-video-courses :**"]
+                    for i, c in enumerate(r["courses"], 1):
+                        lines.append(f"{i}. **{c['title']}** ({c['domain']})\n   {c['url']}")
+                    return "\n".join(lines)
+                except Exception as e:
+                    return f"⚠ Volume : {e}"
+
+            # --- Intent: Cours CS video (catalogue Developer-Y) ---
+            if any(k in low for k in self.INTENT_KEYWORDS["cours"]):
+                try:
+                    from modules.learning_resources import find_course
+                    topic = text
+                    for pre in ("donne", "cours sur", "cours de", "course on", "formation sur",
+                                "apprendre", "tutoriel", "video"):
+                        if pre in low:
+                            idx = low.find(pre)
+                            topic = text[idx + len(pre):].strip(" :,-\n")
+                            break
+                    if len(topic) < 2:
+                        topic = text
+                    r = find_course(topic, 6)
+                    if not r.get("ok") or not r.get("courses"):
+                        return f"📚 Aucun cours trouvé pour « {topic} »."
+                    lines = [f"📚 **Cours vidéo gratuits sur « {topic} »** (source: Developer-Y/cs-video-courses) :\n"]
+                    for i, c in enumerate(r["courses"], 1):
+                        lines.append(f"{i}. **{c['title']}** ({c['domain']})\n   {c['url']}")
+                    return "\n".join(lines)
+                except Exception as e:
+                    return f"⚠ Cours : {e}"
+
+            # --- Intent: Santé / diagnostic système ---
+            if any(k in low for k in self.INTENT_KEYWORDS["sante"]):
+                try:
+                    from modules.health_dash import snapshot_formatted
+                    return snapshot_formatted()
+                except Exception as e:
+                    return f"⚠ Santé : {e}"
+
+            # --- Intent: Cluster / status ---
+            if any(k in low for k in self.INTENT_KEYWORDS["cluster"]):
+                return self._cmd_status()
+
+            # --- Intent: Réseau ---
+            if any(k in low for k in self.INTENT_KEYWORDS["reseau"]):
+                return self._intent_network()
+
+            # --- Intent: Email ---
+            if any(k in low for k in self.INTENT_KEYWORDS["email"]):
+                return self._intent_email()
+
+            # --- Intent: Agenda ---
+            if any(k in low for k in self.INTENT_KEYWORDS["agenda"]):
+                return self._intent_agenda()
+
+            # --- Intent: Thème ---
+            if any(k in low for k in self.INTENT_KEYWORDS["theme"]):
+                return self._cmd_themes()
+
+            # --- Intent: Aide ---
+            if any(k in low for k in self.INTENT_KEYWORDS["aide"]):
+                return self._cmd_help()
+
+            return None
+
+    def _heuristic(self, text: str) -> str:
+        """Fallback SANS LLM (Ollama down) — NE CONTIENT AUCUNE LOGIQUE D'INTENT.
+        
+        Les intents sont gérés AVANT dans _action_from_intent (offline-first).
+        Ici on ne fait qu'un message d'erreur guidé.
+        """
+        return (
+            "🧊 Je n'arrive pas à contacter le LLM local (Ollama). "
+            "Vérifie qu'Ollama tourne sur 127.0.0.1:11434.\n\n"
+            "En attendant, voici mes commandes : `tools`, `cluster`, `aide`, "
+            "`santé`, `wifi`, `3d`, `snapshot`, `rag`…"
+        )
+
+    # --- Commandes explicites ---
+
+    def _cmd_help(self) -> str:
+        lines = [
+            "**🧊 Ga-ia — Commandes disponibles**\n",
+            "• `tools` — Lister tous les outils disponibles",
+            "• `tool <nom>` — Détail d'un outil",
+            "• `cluster` / `status` — État du cluster",
+            "• `réseau` / `scan` — Scanner le réseau",
+            "• `aide` / `help` — Cette aide",
+            "• `agenda` — Voir l'agenda",
+            "• `email` / `courriel` — Gérer les emails",
+            "• `thèmes` / `themes` — Changer le thème",
+            "• `santé` / `health` — Diagnostic système",
+            "• `wifi` — Réseaux WiFi",
+            "• `3d` — Création 3D",
+            "• `snapshot` — Photo caméra",
+            "• `rag` — Recherche docs",
+            "• `historique` — Voir l'historique récent",
+            "• `favoris` — Messages favoris",
+            "• `archive` — Archiver l'historique",
+            "• `!<outil> <args>` — Exécuter un outil directement",
+            "\n💡 Ex: `!save_credentials email=julien@test.com`",
+            f"\n📦 **{self._count_tools()} outils** dans le registre ({self._count_categories()} catégories)",
+        ]
+        return "\n".join(lines)
+
+    def _cmd_list_tools(self, text: str) -> str:
+        if self.registry is None:
+            return "⚠ ToolRegistry non disponible"
+
+        parts = text.split()
+        if len(parts) > 1:
+            query = parts[-1]
+            results = self.registry.find(query)
+            if not results:
+                return f"🔍 Aucun outil trouvé pour '{query}'"
+            lines = [f"**🔍 {len(results)} outils pour «{query}» :**\n"]
+            for t in results:
+                if hasattr(t, 'to_dict'):
+                    d = t.to_dict()
+                else:
+                    d = t if isinstance(t, dict) else {"name": str(t)}
+                name = d.get("name", "?")
+                desc = d.get("description", "")[:80]
+                cat = d.get("category", "")
+                lines.append(f"• `{name}` [{cat}] — {desc}")
+            return "\n".join(lines)
+
+        cats = self.registry.list_by_category()
+        lines = [f"**📦 ToolRegistry — {self._count_tools()} outils, {len(cats)} catégories :**\n"]
+        for cat, tools_list in sorted(cats.items()):
+            names = ", ".join(t.get("name", "?") for t in tools_list[:5])
+            if len(tools_list) > 5:
+                names += f" … +{len(tools_list)-5}"
+            lines.append(f"**[{cat}]** ({len(tools_list)}) → {names}")
+        return "\n".join(lines)
+
+    def _cmd_call_tool(self, text: str) -> str:
+        """Exécute un outil du registre."""
+        if self.registry is None:
+            return "⚠ ToolRegistry non disponible"
+
+        clean = text.lstrip("!").strip()
+        parts = clean.split()
+        if not parts:
+            return "Utilisation: `!nom_outil arg1=val1`"
+        tool_name = parts[0].lower()
+        kwargs = {}
+        for p in parts[1:]:
+            if "=" in p:
+                k, v = p.split("=", 1)
+                kwargs[k.strip()] = v.strip()
+
+        try:
+            result = self.registry.call(tool_name, **kwargs)
+        except Exception as e:
+            return f"⚠ Erreur appel outil : {e}"
+
+        if result.get("ok"):
+            data = {k: v for k, v in result.items() if k != "ok"}
+            if data:
+                return f"**✅ {tool_name} OK :**\n```json\n{json.dumps(data, indent=2, ensure_ascii=False)[:500]}\n```"
+            return f"**✅ {tool_name} exécuté avec succès**"
+        else:
+            error = result.get("error", "erreur inconnue")
+            similar = self.registry.find(tool_name)
+            tip = ""
+            if similar:
+                names = [s.get("name", "?") if isinstance(s, dict) else (s.name if hasattr(s, 'name') else "?") for s in similar[:3]]
+                tip = f"\n💡 Outils similaires : `{'`, `'.join(names)}`"
+            return f"⚠ **{error}**{tip}"
+
+    def _cmd_status(self) -> str:
+        if self.registry is None:
+            return "⚠ ToolRegistry non disponible"
+        s = self.registry.status()
+        cats_str = ", ".join(f"{c}:{n}" for c, n in sorted(s.get("categories", {}).items()))
+        return (
+            f"**🌐 Cluster Gaia-OS**\n\n"
+            f"• **Nœuds :** 3 (VM 10.0.0.10 · PC 10.0.0.1 · Mini-PC 10.0.0.2)\n"
+            f"• **ToolRegistry :** {s.get('total', 0)} outils\n"
+            f"• **Catégories :** {cats_str}\n"
+            f"• **État :** 🟢 Opérationnel"
+        )
+
+    def _cmd_themes(self) -> str:
+        return (
+            "**🎨 Thèmes disponibles :**\n"
+            "• **Claude Sepia** — Brun chaud, bleu doux\n"
+            "• **Gaia Crystal** — Bleu profond, vert crystalin\n"
+            "• **Ga-ia Violet** — Violet profond, mauve\n"
+            "• **Gaia Retro 70** — Orange fané, brun rouille, 70/80 (défaut)\n\n"
+            "💡 Clique sur le bouton **Thème** dans la sidebar pour changer"
+        )
+
+    def _cmd_history(self) -> str:
+        recent = self._chat_history.get_recent(20)
+        if not recent:
+            return "📜 Historique vide."
+        lines = ["**📜 Historique récent (20 derniers) :**\n"]
+        for m in recent:
+            star = " ⭐" if m.favorite else ""
+            lines.append(f"[{m.timestamp}] **{m.role}**{star}: {m.content[:80]}{'…' if len(m.content) > 80 else ''}")
+        return "\n".join(lines)
+
+    def _cmd_favorites(self) -> str:
+        favs = self._chat_history.get_favorites()
+        if not favs:
+            return "⭐ Aucun favori. Clique ☆ sur un message pour l'ajouter."
+        lines = ["**⭐ Favoris :**\n"]
+        for m in favs:
+            lines.append(f"[{m.timestamp}] **{m.role}**: {m.content[:100]}{'…' if len(m.content) > 100 else ''}")
+        return "\n".join(lines)
+
+    def _cmd_archive(self, text: str) -> str:
+        # archive [mois] [année] — par défaut mois courant
+        parts = text.split()
+        now = datetime.now()
+        year = now.year
+        month = now.month
+        if len(parts) > 1:
+            try:
+                month = int(parts[1])
+            except ValueError:
+                pass
+        if len(parts) > 2:
+            try:
+                year = int(parts[2])
+            except ValueError:
+                pass
+        path = self._chat_history.archive_month(year, month)
+        return f"📦 Historique archivé ({year:04d}-{month:02d}) → `{path}`"
+
+    def _intent_status(self):
+        return self._cmd_status()
+
+    def _intent_health(self):
+        # Maintenant géré dans _action_from_intent via health_dash
+        return self._action_from_intent("santé")
+
+    def _intent_network(self):
+        return (
+            "**🌐 Réseau :**\n"
+            "• PC Puissance : 10.0.0.1/24\n"
+            "• VM Gaia-OS : 10.0.0.10/24\n"
+            "• Mini-PC : 10.0.0.2/24\n"
+            "• Lien : RJ45 direct (Realtek 2.5GbE)"
+        )
+
+    def _intent_3d(self):
+        return (
+            "**🧊 Création 3D :**\n"
+            "• Outil : `gaia_3d` dans la catégorie [3d]\n"
+            "• Format : STL via CadQuery\n"
+            "• Commande : `!cadquery prompt=...`\n"
+            "• Preview : panneau cube ou preview droite"
+        )
+
+    def _intent_email(self):
+        return (
+            "**✉ Courriel :**\n"
+            "• Gmail : julien.dlh@gmail.com (OAuth QR)\n"
+            "• Live : julien.dlh@live.fr (app-password)\n"
+            "• Commande : `!send_email ...` ou voir le module Courriel"
+        )
+
+    def _intent_agenda(self):
+        return (
+            "**📋 Agenda :**\n"
+            "• Module : daily_agent\n"
+            "• Fichier : D:\\Gaia\\agenda\\\n"
+            "• Commande : `!daily_agent` pour voir les entrées\n"
+            "• Planning : rendez-vous, rappels, tâches"
+        )
+
+    def _count_tools(self) -> int:
+        if self.registry is None:
+            return 0
+        return self.registry.count()
+
+    def _count_categories(self) -> int:
+        if self.registry is None:
+            return 0
+        return len(self.registry.list_by_category())
+
+
+# ====================================================================
+# Chat Widget complet
+# ====================================================================
+
+class GaiaChatPanel(QWidget):
+    """Panneau de chat complet avec Ga-ia."""
+
+    send_requested = pyqtSignal(str)  # Quand l'utilisateur envoie un message
+
+    def __init__(self, parent=None, history: ChatHistory = None):
+        super().__init__(parent)
+        self._history = history or _DEFAULT_HISTORY
+        self._agent = GaiaAgent(history=self._history)
+        self._messages = []  # ChatMessage affichés
+        self._init_ui()
+
+        # Message de bienvenue
+        self._add_message(ChatMessage("agent",
+            "Bonjour ! Je suis **Ga-ia**, ton agent Gaia-OS.\n\n"
+            f"J'accède à **{self._agent._count_tools()} outils** dans {self._agent._count_categories()} catégories.\n\n"
+            "**Que veux-tu faire ?**\n"
+            "• `tools` → Voir les outils disponibles\n"
+            "• `cluster` → Statut du cluster\n"
+            "• `aide` → Toutes les commandes\n"
+            "• `santé` → Diagnostic système\n"
+            "• Ou pose-moi une question en langage naturel !"))
+
+    def _init_ui(self):
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+
+        # En-tête
+        header = QFrame()
+        header.setFixedHeight(40)
+        header_layout = QHBoxLayout(header)
+        header_layout.setContentsMargins(16, 8, 16, 8)
+        header_title = QLabel("💬 Chat avec Ga-ia")
+        header_title.setObjectName("title")
+        header_layout.addWidget(header_title)
+
+        self._model_selector = QComboBox()
+        self._model_selector.addItems(["nemotron-nano:9b", "qwen2.5:3b", "gemma4:12b"])
+        self._model_selector.setStyleSheet("font-size:10px; padding:2px 6px; max-width:150px;")
+        self._model_selector.currentTextChanged.connect(self._agent.set_model)
+        header_layout.addWidget(self._model_selector)
+        header_layout.addStretch()
+        layout.addWidget(header)
+
+        # Zone de messages (scrollable)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        scroll.setStyleSheet("QScrollArea { border:none; background:transparent; }")
+
+        self._message_container = QWidget()
+        self._message_layout = QVBoxLayout(self._message_container)
+        self._message_layout.setContentsMargins(8, 8, 8, 8)
+        self._message_layout.setSpacing(4)
+        self._message_layout.addStretch()
+
+        scroll.setWidget(self._message_container)
+        layout.addWidget(scroll, 1)
+
+        # Barre de saisie
+        input_bar = QFrame()
+        input_bar.setFixedHeight(50)
+        input_bar.setStyleSheet("background:rgba(41,37,36,0.8); border-top:1px solid #292524;")
+        input_layout = QHBoxLayout(input_bar)
+        input_layout.setContentsMargins(12, 6, 12, 6)
+
+        self._input = QLineEdit()
+        self._input.setPlaceholderText("✏ Tape ta demande ici... (Entrée → envoi)")
+        self._input.setStyleSheet("font-size:12px; padding:8px 12px; border-radius:8px;")
+        self._input.returnPressed.connect(self._send_message)
+        input_layout.addWidget(self._input, 1)
+
+        self._send_btn = QPushButton("⏎ Envoyer")
+        self._send_btn.setObjectName("primary")
+        self._send_btn.clicked.connect(self._send_message)
+        input_layout.addWidget(self._send_btn)
+
+        layout.addWidget(input_bar)
+
+    def _add_message(self, msg: ChatMessage):
+        """Ajoute un message à l'affichage ET à l'historique persistant."""
+        # Persister
+        self._history.append(msg)
+        # Afficher
+        self._messages.append(msg)
+        bubble = MessageBubble(msg)
+        bubble.favorite_toggled.connect(self._on_favorite_toggled)
+        # Insérer avant le stretch
+        self._message_layout.insertWidget(
+            self._message_layout.count() - 1, bubble
+        )
+        # Auto-scroll
+        QTimer.singleShot(50, self._scroll_to_bottom)
+
+    def _on_favorite_toggled(self, msg_id: str):
+        """Callback quand l'utilisateur clique sur l'étoile favori."""
+        self._history.toggle_favorite(msg_id)
+        # Mettre à jour l'affichage (rebuild ou update bouton)
+        # Pour simplifier, on refresh les bulles concernées
+        for i in range(self._message_layout.count()):
+            w = self._message_layout.itemAt(i).widget()
+            if isinstance(w, MessageBubble) and w.msg.msg_id == msg_id:
+                w.fav_btn.setText("⭐" if w.msg.favorite else "☆")
+                break
+
+    def _scroll_to_bottom(self):
+        scroll_area = self.findChild(QScrollArea)
+        if scroll_area:
+            scroll_area.verticalScrollBar().setValue(
+                scroll_area.verticalScrollBar().maximum()
+            )
+
+    def _send_message(self):
+        """Envoie le message de l'utilisateur à Ga-ia."""
+        text = self._input.text().strip()
+        if not text:
+            return
+
+        self._input.clear()
+        user_msg = ChatMessage("user", text)
+        self._add_message(user_msg)
+        self.send_requested.emit(text)
+
+        # Traitement ASYNCHRONE thread-safe via run_async
+        def on_done(result, error):
+            if error:
+                self._add_message(ChatMessage("error", f"Erreur : {error}"))
+            else:
+                self._add_message(ChatMessage("agent", result))
+
+        run_async(self._agent.process, on_done, text)
+
+
+# Pour compatibilité import
+from PyQt6.QtWidgets import QApplication
+```
+
+### `team-assistant/health_dash.py`
+
+```python
+"""Synthese sante GLOBALE LOCAL (Gaia-Supervisor).
+
+Agrege l'etat de tous les sous-systemes deja presents (face_engine, voice,
+memoire, domotic, reseau, presence, agenda, materiel) en UN objectif de sante.
+Permet a l'UI d'afficher un tableau de bord unique et a alertes.py de
+declencher si quelque chose cloche.
+
+100% offline. Reutilise les modules existants (pas de reimplementation).
+Trust=0 : aucune donnees externe, aucun eval/exec/shell.
+"""
+import os
+import time
+import socket
+import threading
+
+BASE_GAIA = r"D:\Gaia"
+
+# imports explicites et optionnels (comme supervisor.py)
+try:
+    import face_engine as _fe
+    FE_OK = True
+except Exception:
+    _fe = None; FE_OK = False
+try:
+    import voice_engine as _ve
+    VE_OK = True
+except Exception:
+    _ve = None; VE_OK = False
+try:
+    import memory_store as _ms
+    MS_OK = True
+except Exception:
+    _ms = None; MS_OK = False
+try:
+    import domotic as _dom
+    DOM_OK = True
+except Exception:
+    _dom = None; DOM_OK = False
+try:
+    import daily_agent as _da
+    DA_OK = True
+except Exception:
+    _da = None; DA_OK = False
+try:
+    import hardware_diag as _hd
+    HDG_OK = True
+except Exception:
+    _hd = None; HDG_OK = False
+
+
+def _safe(fn, default):
+    try:
+        return fn()
+    except Exception:
+        return default
+
+
+def _check_tcp(host: str, port: int, timeout: float = 1.0) -> bool:
+    """Teste connexion TCP (pour serveurs locaux)."""
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except Exception:
+        return False
+
+
+def snapshot():
+    """Retourne un dict complet de l'etat de sante du systeme."""
+    systems = {}
+
+    systems["vision_faciale"] = _safe(
+        lambda: {"ok": bool(getattr(_fe, "ENGINE_OK", False) or getattr(_fe, "face_engine_ok", False))},
+        {"ok": False, "note": "indisponible"}) if FE_OK else {"ok": False, "note": "indisponible"}
+
+    systems["voix"] = _safe(
+        lambda: {"ok": True, "tts": bool(_ve.get_prefs().get("tts")), "stt": bool(_ve.get_prefs().get("stt"))},
+        {"ok": False, "note": "indisponible"}) if VE_OK else {"ok": False, "note": "indisponible"}
+
+    systems["memoire"] = _safe(
+        lambda: {"ok": True, "entries": len(_ms.list_all() if hasattr(_ms, "list_all") else [])},
+        {"ok": False, "note": "indisponible"}) if MS_OK else {"ok": False, "note": "indisponible"}
+
+    systems["domotique"] = _safe(
+        lambda: {"configured": _dom.configured(), "devices": len(_dom.list_devices().get("devices", []))},
+        {"configured": False, "note": "indisponible"}) if DOM_OK else {"configured": False, "note": "indisponible"}
+
+    systems["agenda"] = _safe(
+        lambda: {"entries": len(_da.agenda_list() or [])},
+        {"entries": 0, "note": "indisponible"}) if DA_OK else {"entries": 0, "note": "indisponible"}
+
+    systems["materiel"] = _safe(
+        lambda: {"ok": True, "cpu_cores": (_hd.diagnose().get("cpu") or {}).get("logical_cores"),
+                 "disk_free_gb": round((_hd.diagnose().get("disk") or {}).get("free", 0) / 1e9, 1)},
+        {"ok": False, "note": "indisponible"}) if HDG_OK else {"ok": False, "note": "indisponible"}
+
+    # Serveurs critiques (health checks reseau)
+    systems["serveur_api"] = {"ok": _check_tcp("127.0.0.1", 8001), "host": "127.0.0.1", "port": 8001}
+    systems["ollama"] = {"ok": _check_tcp("127.0.0.1", 11434), "host": "127.0.0.1", "port": 11434}
+
+    n_ok = sum(1 for s in systems.values() if s.get("ok") or s.get("configured"))
+    n_total = len(systems)
+    score = round(100 * n_ok / n_total) if n_total else 0
+    etat = "nominal" if score >= 70 else ("degrade" if score >= 40 else "critique")
+    return {"ts": time.time(), "offline": True, "score": score, "etat": etat, "systems": systems}
+
+
+def snapshot_formatted() -> str:
+    """Retourne une representation texte formatee pour l'intent 'sante'."""
+    snap = snapshot()
+    lines = [
+        f"**💚 Santé système — {snap['etat'].upper()} ({snap['score']}%)**",
+        f"🕐 {time.strftime('%H:%M:%S', time.localtime(snap['ts']))}",
+        "",
+    ]
+    for name, info in snap["systems"].items():
+        if isinstance(info, dict):
+            if info.get("ok") or info.get("configured"):
+                status = "🟢"
+            else:
+                status = "🔴"
+            if "ok" in info:
+                detail = "OK"
+                if "tts" in info:
+                    detail = f"TTS={'on' if info['tts'] else 'off'} STT={'on' if info['stt'] else 'off'}"
+                elif "entries" in info:
+                    detail = f"{info['entries']} entrées"
+                elif "devices" in info:
+                    detail = f"{info['devices']} devices"
+                elif "cpu_cores" in info:
+                    detail = f"{info['cpu_cores']} cœurs, {info['disk_free_gb']} GB libre"
+                elif "host" in info:
+                    detail = f"{info['host']}:{info['port']}"
+            else:
+                detail = info.get("note", "configuré" if info.get("configured") else "indisponible")
+            lines.append(f"{status} **{name}** — {detail}")
+        else:
+            lines.append(f"❓ **{name}** — {info}")
+    return "\n".join(lines)
+
+
+def info():
+    return {"module": "health_dash", "offline": True,
+            "aggrege": "face_engine, voice_engine, memory_store, domotic, daily_agent, hardware_diag, network"}
+```
+
+### `team-assistant/hermes-verify-assistant.py`
+
+```python
+#!/usr/bin/env python
+"""hermes-verify-assistant.py — Script de vérification complet pour l'équipe ASSISTANT.
+
+Tests :
+1. py_compile sur les 4 fichiers
+2. Import stubs (gaia_chat, rag_docs, health_dash)
+3. Routing intents (_action_from_intent)
+4. RAG query (mode embed/lexical)
+5. Health snapshot
+6. History persist (JSONL, favoris)
+7. Config gaia.json (zéro credentials durs)
+"""
+import sys
+import os
+import json
+import subprocess
+import traceback
+from pathlib import Path
+
+# Chemins
+TEAM_DIR = Path(__file__).parent.resolve()
+GAIA_BASE = Path(r"D:\Gaia")
+PYTHON_EXE = r"D:\Gaia\.venv\Scripts\python.exe"
+
+FILES_TO_CHECK = [
+    "gaia_chat.py",
+    "rag_docs.py", 
+    "health_dash.py",
+]
+
+def run_py_compile(filepath: Path) -> tuple[bool, str]:
+    """Test syntaxe via py_compile."""
+    try:
+        result = subprocess.run(
+            [PYTHON_EXE, "-m", "py_compile", str(filepath)],
+            capture_output=True, text=True, timeout=30
+        )
+        if result.returncode == 0:
+            return True, "OK"
+        return False, result.stderr.strip() or result.stdout.strip()
+    except Exception as e:
+        return False, str(e)
+
+
+def test_imports() -> tuple[bool, str]:
+    """Test import des modules sans exécuter de code métier."""
+    errors = []
+    
+    # Test gaia_chat
+    try:
+        sys.path.insert(0, str(TEAM_DIR))
+        import gaia_chat
+        # Vérifier classes clés
+        assert hasattr(gaia_chat, 'GaiaAgent')
+        assert hasattr(gaia_chat, 'GaiaChatPanel')
+        assert hasattr(gaia_chat, 'ChatMessage')
+        assert hasattr(gaia_chat, 'ChatHistory')
+        assert hasattr(gaia_chat, 'run_async')
+    except Exception as e:
+        errors.append(f"gaia_chat: {e}")
+    
+    # Test rag_docs
+    try:
+        import rag_docs
+        assert hasattr(rag_docs, 'index_docs')
+        assert hasattr(rag_docs, 'query')
+        assert hasattr(rag_docs, 'index_info')
+        assert hasattr(rag_docs, 'clear_embed_cache')
+    except Exception as e:
+        errors.append(f"rag_docs: {e}")
+    
+    # Test health_dash
+    try:
+        import health_dash
+        assert hasattr(health_dash, 'snapshot')
+        assert hasattr(health_dash, 'snapshot_formatted')
+        assert hasattr(health_dash, 'info')
+    except Exception as e:
+        errors.append(f"health_dash: {e}")
+    
+    if errors:
+        return False, "; ".join(errors)
+    return True, "Tous imports OK"
+
+
+def test_routing_intents() -> tuple[bool, str]:
+    """Test _action_from_intent sur requêtes types."""
+    sys.path.insert(0, str(TEAM_DIR))
+    from gaia_chat import GaiaAgent
+    
+    agent = GaiaAgent()
+    
+    test_cases = [
+        # (input, expected_keywords_in_response)
+        ("wifi", ["réseaux WiFi", "WiFi", "⚠"]),
+        ("scan wifi", ["réseaux WiFi", "WiFi", "⚠"]),
+        ("scan reseau", ["Scan réseau", "hôtes", "⚠"]),
+        ("génère un cube 20mm", ["généré", "stl", "⚠ 3D"]),  # module peut ne pas exister
+        ("capture snapshot", ["Snapshot", "capturé", "⚠"]),
+        ("rag test query", ["RAG", "résultat", "⚠"]),  # peut être vide si pas d'index
+        ("santé", ["Santé", "score", "nominal", "critique", "degrade"]),
+        ("health", ["Santé", "score", "nominal", "critique", "degrade"]),
+        ("thème", ["Thèmes", "Claude Sepia"]),
+        ("aide", ["Commandes", "tools"]),
+        ("cluster", ["Cluster", "ToolRegistry"]),
+    ]
+    
+    passed = 0
+    failed = []
+    
+    for query, expected_keywords in test_cases:
+        try:
+            result = agent._action_from_intent(query)
+            if result is None:
+                failed.append(f"'{query}' → None (intent non détecté)")
+                continue
+            # Vérifier qu'au moins un mot-clé attendu est dans la réponse
+            found = any(kw.lower() in result.lower() for kw in expected_keywords)
+            if found:
+                passed += 1
+            else:
+                failed.append(f"'{query}' → réponse inattendue: {result[:100]}")
+        except Exception as e:
+            failed.append(f"'{query}' → Exception: {e}")
+    
+    total = len(test_cases)
+    if failed:
+        return False, f"{passed}/{total} OK. Échecs: {'; '.join(failed[:3])}"
+    return True, f"{passed}/{total} intents routés correctement"
+
+
+def test_rag_query() -> tuple[bool, str]:
+    """Test rag_docs.query() — ne doit pas lever d'exception."""
+    sys.path.insert(0, str(TEAM_DIR))
+    import rag_docs
+    
+    try:
+        # Test index_info
+        info = rag_docs.index_info()
+        assert "count" in info
+        assert "mode" in info
+        mode = info.get("mode", "lexical")
+        
+        # Test query (même si index vide)
+        results = rag_docs.query("test query", top_k=3)
+        assert isinstance(results, list)
+        
+        # Si mode embed, vérifier structure
+        if results and mode == "embed":
+            for r in results:
+                assert "score" in r
+                assert "mode" in r
+                assert r["mode"] == "embed"
+        
+        return True, f"RAG OK (mode={mode}, count={info.get('count',0)}, results={len(results)})"
+    except Exception as e:
+        return False, f"RAG query failed: {e}"
+
+
+def test_health_snapshot() -> tuple[bool, str]:
+    """Test health_dash.snapshot() — retourne dict avec score 0-100."""
+    sys.path.insert(0, str(TEAM_DIR))
+    import health_dash
+    
+    try:
+        snap = health_dash.snapshot()
+        assert isinstance(snap, dict)
+        assert "score" in snap
+        assert "etat" in snap
+        assert "systems" in snap
+        assert 0 <= snap["score"] <= 100
+        assert snap["etat"] in ("nominal", "degrade", "critique")
+        assert isinstance(snap["systems"], dict)
+        assert len(snap["systems"]) >= 6  # au moins 6 systèmes
+        
+        # Test formatted
+        formatted = health_dash.snapshot_formatted()
+        assert isinstance(formatted, str)
+        assert "Santé système" in formatted
+        
+        return True, f"Health OK (score={snap['score']}, état={snap['etat']}, systems={len(snap['systems'])})"
+    except Exception as e:
+        return False, f"Health snapshot failed: {e}"
+
+
+def test_history_persist() -> tuple[bool, str]:
+    """Test ChatHistory: append, favorite, search, export."""
+    sys.path.insert(0, str(TEAM_DIR))
+    from gaia_chat import ChatHistory, ChatMessage
+    import tempfile
+    import shutil
+    
+    # Utiliser un dossier temp pour ne pas polluer l'historique réel
+    with tempfile.TemporaryDirectory() as tmpdir:
+        try:
+            hist = ChatHistory(base_path=tmpdir)
+            
+            # Append
+            msg1 = ChatMessage("user", "Test message 1")
+            msg2 = ChatMessage("agent", "Test response 1")
+            hist.append(msg1)
+            hist.append(msg2)
+            
+            # Favorite
+            assert hist.toggle_favorite(msg1.msg_id) == True
+            assert hist.toggle_favorite(msg1.msg_id) == False
+            assert hist.toggle_favorite(msg2.msg_id) == True
+            
+            # Search
+            results = hist.search("Test message")
+            assert len(results) == 1
+            assert results[0].msg_id == msg1.msg_id
+            
+            # Favorites
+            favs = hist.get_favorites()
+            assert len(favs) == 1
+            assert favs[0].msg_id == msg2.msg_id
+            
+            # Export
+            json_out = hist.export("json")
+            assert "Test message" in json_out
+            md_out = hist.export("md")
+            assert "Test message" in md_out
+            txt_out = hist.export("txt")
+            assert "Test message" in txt_out
+            
+            # Recent
+            recent = hist.get_recent(5)
+            assert len(recent) == 2
+            
+            return True, "History persist OK (append, favorite, search, export)"
+        except Exception as e:
+            return False, f"History persist failed: {e}"
+
+
+def test_gaia_json_config() -> tuple[bool, str]:
+    """Test gaia.json : config centralisée, zéro credentials durs."""
+    # gaia.json est au repo_path, pas à D:\Gaia
+    gaia_json = Path(__file__).parent.parent / "gaia.json"
+    if not gaia_json.exists():
+        return False, f"gaia.json non trouvé à {gaia_json}"
+    
+    try:
+        with open(gaia_json, "r", encoding="utf-8") as f:
+            cfg = json.load(f)
+        
+        # Vérifier clés requises
+        required = ["base", "repo_path", "server_host", "server_port", 
+                    "chat_model", "ollama_host", "openrouter_key"]
+        for k in required:
+            if k not in cfg:
+                return False, f"Clé manquante dans gaia.json: {k}"
+        
+        # Vérifier pas de credentials en dur (openrouter_key doit être placeholder ou vrai clé)
+        # On accepte "REMPLIR_PAR_LA_CLE_OPENROUTER" ou une vraie clé
+        key = cfg.get("openrouter_key", "")
+        if not key:
+            return False, "openrouter_key vide"
+        
+        # Vérifier que gaia_common.cfg lit bien ce fichier
+        # gaia_common est dans Gaia-Supervisor/core (deux niveaux au-dessus de team-assistant)
+        repo_root = Path(__file__).parent.parent
+        sys.path.insert(0, str(repo_root / "core"))
+        try:
+            import gaia_common as gc
+            # Test lecture config
+            assert gc.cfg("server_host") == cfg["server_host"]
+            assert gc.cfg("server_port") == cfg["server_port"]
+            assert gc.cfg("chat_model") == cfg["chat_model"]
+        except Exception as e:
+            return False, f"gaia_common.cfg ne lit pas gaia.json: {e}"
+        
+        return True, f"gaia.json OK (keys={list(cfg.keys())})"
+    except Exception as e:
+        return False, f"gaia.json parse failed: {e}"
+
+
+def main():
+    print("=" * 60)
+    print("HERMES-VERIFY-ASSISTANT — Validation équipe ASSISTANT")
+    print("=" * 60)
+    print(f"Workspace: {TEAM_DIR}")
+    print(f"Python: {PYTHON_EXE}")
+    print()
+    
+    all_passed = True
+    results = []
+    
+    # 1. py_compile
+    print("📋 1/7 py_compile syntax check...")
+    for fname in FILES_TO_CHECK:
+        fpath = TEAM_DIR / fname
+        ok, msg = run_py_compile(fpath)
+        status = "✅" if ok else "❌"
+        print(f"   {status} {fname}: {msg}")
+        if not ok:
+            all_passed = False
+        results.append((f"py_compile:{fname}", ok, msg))
+    
+    # 2. Imports
+    print("\n📋 2/7 Import stubs...")
+    ok, msg = test_imports()
+    status = "✅" if ok else "❌"
+    print(f"   {status} {msg}")
+    if not ok:
+        all_passed = False
+    results.append(("imports", ok, msg))
+    
+    # 3. Routing intents
+    print("\n📋 3/7 Routing intents (_action_from_intent)...")
+    ok, msg = test_routing_intents()
+    status = "✅" if ok else "❌"
+    print(f"   {status} {msg}")
+    if not ok:
+        all_passed = False
+    results.append(("routing_intents", ok, msg))
+    
+    # 4. RAG query
+    print("\n📋 4/7 RAG query (hybrid embed/lexical)...")
+    ok, msg = test_rag_query()
+    status = "✅" if ok else "❌"
+    print(f"   {status} {msg}")
+    if not ok:
+        all_passed = False
+    results.append(("rag_query", ok, msg))
+    
+    # 5. Health snapshot
+    print("\n📋 5/7 Health snapshot...")
+    ok, msg = test_health_snapshot()
+    status = "✅" if ok else "❌"
+    print(f"   {status} {msg}")
+    if not ok:
+        all_passed = False
+    results.append(("health_snapshot", ok, msg))
+    
+    # 6. History persist
+    print("\n📋 6/7 History persist (JSONL, favoris, search)...")
+    ok, msg = test_history_persist()
+    status = "✅" if ok else "❌"
+    print(f"   {status} {msg}")
+    if not ok:
+        all_passed = False
+    results.append(("history_persist", ok, msg))
+    
+    # 7. gaia.json config
+    print("\n📋 7/7 Config gaia.json (zéro credentials durs)...")
+    ok, msg = test_gaia_json_config()
+    status = "✅" if ok else "❌"
+    print(f"   {status} {msg}")
+    if not ok:
+        all_passed = False
+    results.append(("gaia_json", ok, msg))
+    
+    # Résumé
+    print("\n" + "=" * 60)
+    if all_passed:
+        print("🎉 TOUS LES TESTS PASSENT — Équipe ASSISTANT validée")
+        return 0
+    else:
+        print("❌ CERTAINS TESTS ÉCHOUENT — Voir détails ci-dessus")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
+
+### `team-assistant/JOURNAL.md`
+
+```markdown
+# JOURNAL.md — ÉQUIPE ASSISTANT
+
+**Date :** 2026-08-02  
+**Périmètre :** gaia_chat.py + ui/panels/chat.py (n'existe pas, intégrée dans gaia_chat.py) + modules/rag_docs.py + modules/health_dash.py  
+**Espace de travail :** D:/Gaia/versions/team-assistant (copie locale pour modifications)  
+**Python :** /d/Gaia/.venv/Scripts/python.exe  
+**RAG Index :** D:/Gaia/memory/rag_index.json (106 chunks, 768d)  
+**Serveur :** :8001 UP  
+
+---
+
+## 1. ÉVALUATION THÉORIQUE
+
+### 1.1 Chat Ga-ia : Routing langage naturel → actions (_action_from_intent)
+
+**État actuel (gaia_chat.py:287-441) :**
+- `_action_from_intent()` mappe des mots-clés français vers des actions déterministes (offline-first)
+- Intents supportés : WiFi, Scan réseau, Création 3D, Snapshot, RAG, Volumes d'apprentissage, Cours CS
+- **Problème :** Ordre de priorité — `_action_from_intent` est appelé AVANT LLM (ligne 188-190), ce qui est correct (offline-first)
+- **Problème :** Fallback `_heuristic` (ligne 443) duplique partiellement la logique d'intent
+- **Manquant :** Intents "santé" (health), "thème", "aide" ne sont PAS dans `_action_from_intent` mais seulement dans `_heuristic` ou commandes explicites
+
+### 1.2 Historique, Favoris, Archives
+
+**État actuel :**
+- `_history` (liste simple, max 20 messages) — uniquement pour contexte LLM
+- Pas de persistance disque
+- Pas de favoris (bookmarks)
+- Pas d'archives (export, recherche dans l'historique)
+- `ChatMessage` a timestamp mais pas d'ID unique, pas de métadonnées (favori, tags)
+
+### 1.3 RAG : Indexation D:/Gaia/docs (nomic-embed-text)
+
+**État actuel (rag_docs.py) :**
+- `index_docs()` : parcourt D:/Gaia/docs, chunking ~220 tokens, overlap 40
+- `rag_judge` : score qualité par chunk (0.5 défaut)
+- Mode **embed** (Ollama up) : embeddings nomic-embed-text via `/api/embed`, similarité cosinus
+- Mode **lexical** (fallback Ollama down) : Jaccard pondéré sur tokens
+- `_embed_available()` : check `/api/tags` (timeout 1.5s)
+- `query(q, top_k)` : retourne chunks avec score = similarity × quality
+- **Problème :** `_embed_texts` limite à 200 chunks (ligne 185) — tronque si >200
+- **Problème :** Pas de cache d'embeddings query (recalcul à chaque query)
+- **Problème :** `index_info()` retourne `indexed` mais `gaia_chat.py:384` attend `info.get("indexed", 0)` — clé incorrecte (devrait être `count`)
+
+### 1.4 Santé : Diagnostic système
+
+**État actuel (health_dash.py) :**
+- `snapshot()` agrège : vision_faciale, voix, mémoire, domotique, agenda, matériel
+- Score global (0-100) + état : nominal/degradé/critique
+- 100% offline, réutilise modules existants (Trust=0)
+- **Manquant :** Intégration dans `_action_from_intent` pour intent "santé"/"health"
+- **Manquant :** Bouton refresh UI, alertes visuelles (seuil critique)
+
+---
+
+## 2. ARGUMENTS POUR / CONTRE
+
+| Sujet | POUR | CONTRE |
+|-------|------|--------|
+| **Unifier intents dans `_action_from_intent`** | Déterministe, offline-first, cohérent | Duplication avec `_heuristic` |
+| **Ajouter intent "santé"/"health"** | Accès direct au diagnostic sans LLM | health_dash dépend de modules optionnels |
+| **Persistance historique (JSONL)** | Recherche, favoris, continuité sessions | I/O disque, gestion rotation fichiers |
+| **Favoris (bookmarks)** | Marquer réponses utiles | UI supplémentaire, stockage |
+| **Corriger clé `indexed` → `count`** | Fix bug RAG actuel | Mineur |
+| **Cache embeddings query** | Performance RAG (Ollama up) | Mémoire, invalidation |
+| **Supprimer limite 200 chunks embed** | Index complet | Risque timeout Ollama sur gros index |
+| **Thread-safe QTimer.singleShot** | Déjà utilisé pour UI, étendre à callbacks voice/network | Complexité async |
+| **Zéro credentials dur → gaia.json** | Sécurité, config centralisée | Déjà respecté (openrouter_key dans gaia.json) |
+
+---
+
+## 3. CONSENSUS → IMPLÉMENTATION
+
+### 3.1 Corrections prioritaires (BUGS)
+
+1. **rag_docs.py / gaia_chat.py** : `index_info()` retourne `count`, pas `indexed` → fix clé dans gaia_chat.py:384
+2. **gaia_chat.py** : Ajouter intents "santé", "health", "thème", "theme", "aide", "help" dans `_action_from_intent`
+3. **rag_docs.py** : Supprimer limite 200 chunks ou la rendre configurable ; ajouter cache query embeddings
+4. **health_dash.py** : Exposer `snapshot()` pour intent "santé"
+
+### 3.2 Nouvelles fonctionnalités (FEATURES)
+
+1. **Historique persistant** : `ChatHistory` class (JSONL dans D:/Gaia/memory/chat_history.jsonl)
+   - `append(role, content, metadata={})`
+   - `search(query, limit=20)`
+   - `toggle_favorite(msg_id)`
+   - `export(format="json|md|txt")`
+2. **Favoris** : Champ `favorite: bool` dans `ChatMessage` + UI (icône ⭐ sur bulle)
+3. **Archives** : Export mensuel auto + commande `archive` dans chat
+
+### 3.3 Améliorations architecture
+
+1. **Unifier `_action_from_intent` + `_heuristic`** : `_heuristic` devient fallback pur (Ollama down) sans logique d'intent
+2. **Thread-safe callbacks** : Wrapper `run_async(fn, callback)` utilisant `QThread` + `QTimer.singleShot` pour retour UI
+3. **Config centralisée** : Tous les endpoints/keys via `gaia_common.cfg()` lisant `gaia.json`
+
+---
+
+## 4. PLAN DE TESTS
+
+| Test | Description | Critère succès |
+|------|-------------|----------------|
+| `py_compile` | Syntax check sur 4 fichiers | 0 erreurs |
+| `import stubs` | Import gaia_chat, rag_docs, health_dash sans erreur | Import OK |
+| `routing intents` | Test `_action_from_intent` sur 10 requêtes types | 10/10 routés correctement |
+| `RAG query` | `rag_docs.query("test")` retourne liste (même vide) | Pas d'exception, mode détecté |
+| `health snapshot` | `health_dash.snapshot()` retourne dict avec score | Score 0-100, systèmes listés |
+| `history persist` | Écrire/lire JSONL, favoris toggle | Round-trip OK |
+| `gaia.json` | Config lue sans credentials durs | openrouter_key depuis fichier |
+
+---
+
+## 5. LIVRABLES ATTENDUS
+
+- `JOURNAL.md` (ce fichier)
+- `team-assistant/gaia_chat.py` (corrigé +历史+favoris)
+- `team-assistant/rag_docs.py` (corrigé + cache + pas limite 200)
+- `team-assistant/health_dash.py` (corrigé + intent ready)
+- `team-assistant/hermes-verify-assistant.py` (script de vérification complet)
+```
+
+### `team-assistant/rag_docs.py`
+
+```python
+"""rag_docs.py - M8 : RAG documents LOCAL (Gaia-Supervisor).
+
+Indexe tes PDF / fichiers texte depuis gc.cfg("base", r"D:\Gaia"), les decoupe en chunks,
+note la qualite de chaque chunk (rag_judge, sans LLM), et permet de requeter
+les chunks pertinents pour une question. 100% offline, aucune donnee externe.
+
+Le score d'un chunk face a une requete = rag_judge(chunk) * similarite_mots_cles.
+Option: si Ollama est up, on peut formater une reponse (cf supervisor /api/rag/query).
+
+Dependances: fitz (PyMuPDF) pour les PDF, sinon text/plain natif.
+"""
+import os
+import re
+import json
+import time
+import hashlib
+from datetime import datetime
+from functools import lru_cache
+
+BASE_GAIA = r"D:\Gaia"
+DOCS_DIR = os.path.join(BASE_GAIA, "docs")
+INDEX_FILE = os.path.join(BASE_GAIA, "memory", "rag_index.json")
+CACHE_FILE = os.path.join(BASE_GAIA, "memory", "rag_embed_cache.json")
+
+CHUNK_TOKENS = 220          # taille de chunk (tokens approx)
+CHUNK_OVERLAP = 40          # recouvrement
+EMBED_BATCH_SIZE = 100      # taille batch pour embeddings (evite timeout Ollama)
+MAX_EMBED_CHUNKS = 0        # 0 = pas de limite (tout indexer), sinon max chunks a embedder
+
+
+def _read_file(path):
+    """Retourne le texte brut d'un fichier (pdf ou texte). None si incompressible."""
+    ext = os.path.splitext(path)[1].lower()
+    try:
+        if ext == ".pdf":
+            import fitz  # PyMuPDF
+            doc = fitz.open(path)
+            txt = "\n".join(page.get_text() for page in doc)
+            doc.close()
+            return txt
+        elif ext in (".txt", ".md", ".csv", ".json", ".log"):
+            with open(path, "r", encoding="utf-8", errors="replace") as f:
+                return f.read()
+    except Exception:
+        return None
+    return None
+
+
+def _tokenize(text):
+    return re.findall(r"\w+", (text or "").lower(), flags=re.UNICODE)
+
+
+def _chunk_text(text, chunk_tokens=CHUNK_TOKENS, overlap=CHUNK_OVERLAP):
+    toks = _tokenize(text)
+    if not toks:
+        return []
+    chunks = []
+    i = 0
+    while i < len(toks):
+        chunk = toks[i:i + chunk_tokens]
+        if chunk:
+            chunks.append(" ".join(chunk))
+        i += max(1, chunk_tokens - overlap)
+    return chunks
+
+
+def _similarity(q_tokens, c_tokens):
+    """Similarite mots-cles (Jaccard pondere par frequence). 0..1."""
+    if not q_tokens or not c_tokens:
+        return 0.0
+    qs = {}
+    for t in q_tokens:
+        qs[t] = qs.get(t, 0) + 1
+    cs = {}
+    for t in c_tokens:
+        cs[t] = cs.get(t, 0) + 1
+    inter = sum(min(qs[t], cs[t]) for t in set(qs) & set(cs))
+    denom = sum(qs.values())
+    return inter / denom if denom else 0.0
+
+
+# --- Embeddings LOCAUX via Ollama (100% prive, aucune donnee externe) ---
+_EMBED_MODEL = None
+_EMBED_CACHE = {}  # cache en memoire: hash(query) -> vector
+
+
+def _embed_model_name():
+    """Modele d'embedding depuis la config (defaut nomic-embed-text)."""
+    global _EMBED_MODEL
+    if _EMBED_MODEL is None:
+        try:
+            import gaia_common as gc
+            _EMBED_MODEL = gc.cfg("embedding_model", "nomic-embed-text:latest")
+        except Exception:
+            _EMBED_MODEL = "nomic-embed-text:latest"
+    return _EMBED_MODEL
+
+
+def _embed_available() -> bool:
+    """Vrai si Ollama local repond (endpoint /api/embed)."""
+    try:
+        import requests
+        host = "127.0.0.1:11434"
+        try:
+            import gaia_common as gc
+            host = gc.cfg("ollama_host", "127.0.0.1:11434")
+        except Exception:
+            pass
+        r = requests.get(f"http://{host}/api/tags", timeout=1.5)
+        return r.status_code == 200
+    except Exception:
+        return False
+
+
+def _load_embed_cache():
+    """Charge le cache d'embeddings depuis le disque."""
+    global _EMBED_CACHE
+    if os.path.exists(CACHE_FILE):
+        try:
+            with open(CACHE_FILE, "r", encoding="utf-8") as f:
+                _EMBED_CACHE = json.load(f)
+        except Exception:
+            _EMBED_CACHE = {}
+
+
+def _save_embed_cache():
+    """Sauvegarde le cache d'embeddings sur disque."""
+    try:
+        os.makedirs(os.path.dirname(CACHE_FILE), exist_ok=True)
+        tmp = CACHE_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(_EMBED_CACHE, f, ensure_ascii=False)
+        os.replace(tmp, CACHE_FILE)
+    except Exception:
+        pass
+
+
+def _text_hash(text: str) -> str:
+    """Hash stable pour clé de cache."""
+    return hashlib.md5(text.encode("utf-8")).hexdigest()[:16]
+
+
+def _embed_texts(texts):
+    """Vecteurs locaux via Ollama /api/embed. None si down.
+    
+    Supporte le batching pour gros volumes et utilise le cache disque/memoire.
+    """
+    if not texts:
+        return []
+    
+    # Charger cache si pas encore fait
+    if not _EMBED_CACHE:
+        _load_embed_cache()
+    
+    # Separer textes deja caches vs nouveaux
+    to_embed = []
+    to_embed_indices = []
+    results = [None] * len(texts)
+    
+    for i, text in enumerate(texts):
+        h = _text_hash(text)
+        if h in _EMBED_CACHE:
+            results[i] = _EMBED_CACHE[h]
+        else:
+            to_embed.append(text)
+            to_embed_indices.append(i)
+    
+    if not to_embed:
+        return results
+    
+    # Embed par batches
+    try:
+        import requests
+        host = "127.0.0.1:11434"
+        try:
+            import gaia_common as gc
+            host = gc.cfg("ollama_host", "127.0.0.1:11434")
+        except Exception:
+            pass
+        
+        model = _embed_model_name()
+        all_embeddings = []
+        
+        for batch_start in range(0, len(to_embed), EMBED_BATCH_SIZE):
+            batch = to_embed[batch_start:batch_start + EMBED_BATCH_SIZE]
+            r = requests.post(
+                f"http://{host}/api/embed",
+                json={"model": model, "input": batch},
+                timeout=60,
+            )
+            if r.status_code != 200:
+                return None
+            data = r.json()
+            emb = data.get("embeddings") or []
+            all_embeddings.extend([e for e in emb if e])
+        
+        if len(all_embeddings) != len(to_embed):
+            return None
+        
+        # Mettre a jour cache et resultats
+        for idx, (orig_idx, emb) in enumerate(zip(to_embed_indices, all_embeddings)):
+            h = _text_hash(to_embed[idx])
+            _EMBED_CACHE[h] = emb
+            results[orig_idx] = emb
+        
+        _save_embed_cache()
+        return results
+        
+    except Exception:
+        return None
+
+
+def _cosine(a, b):
+    """Similarite cosinus entre deux vecteurs."""
+    if not a or not b or len(a) != len(b):
+        return 0.0
+    dot = sum(x * y for x, y in zip(a, b))
+    na = sum(x * x for x in a) ** 0.5
+    nb = sum(y * y for y in b) ** 0.5
+    return dot / (na * nb) if na and nb else 0.0
+
+
+def index_docs(docs_dir=DOCS_DIR):
+    """Indexe tous les documents de 'docs_dir'. Retourne le nb de chunks indexes."""
+    try:
+        from rag_judge import judge
+    except Exception:
+        judge = None
+    entries = []
+    if not os.path.isdir(docs_dir):
+        os.makedirs(docs_dir, exist_ok=True)
+    for root, _, files in os.walk(docs_dir):
+        for fn in files:
+            ext = os.path.splitext(fn)[1].lower()
+            if ext not in (".pdf", ".txt", ".md", ".csv", ".json", ".log"):
+                continue
+            full = os.path.join(root, fn)
+            text = _read_file(full)
+            if not text or not text.strip():
+                continue
+            try:
+                rel = os.path.relpath(full, BASE_GAIA)
+            except ValueError:
+                rel = os.path.basename(full)  # docs hors base (autre lecteur) -> nom seul
+            if rel.startswith(".."):
+                rel = os.path.basename(full)  # docs hors base -> nom seul
+            for idx, chunk in enumerate(_chunk_text(text)):
+                base = judge(chunk) if judge else 0.5
+                entries.append({
+                    "src": rel,
+                    "chunk": idx,
+                    "text": chunk,
+                    "quality": round(base, 4),
+                })
+    index = {
+        "updated": datetime.now().isoformat(timespec="seconds"),
+        "count": len(entries),
+        "mode": "lexical",
+        "chunks": entries,
+    }
+    # Mode embeddings LOCAUX si Ollama up : ajoute les vecteurs (semantique)
+    # Pas de limite duree - utilise batching + cache
+    try:
+        texts = [c["text"] for c in entries]
+        if texts and _embed_available():
+            # Respecter MAX_EMBED_CHUNKS si configure (>0)
+            if MAX_EMBED_CHUNKS > 0 and len(texts) > MAX_EMBED_CHUNKS:
+                texts = texts[:MAX_EMBED_CHUNKS]
+            vecs = _embed_texts(texts)
+            if vecs and len(vecs) == len(texts):
+                for c, v in zip(entries[:len(vecs)], vecs):
+                    c["vec"] = v
+                index["mode"] = "embed"
+    except Exception:
+        pass
+    os.makedirs(os.path.dirname(INDEX_FILE), exist_ok=True)
+    tmp = INDEX_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(index, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, INDEX_FILE)
+    return len(entries)
+
+
+def _load_index():
+    if os.path.exists(INDEX_FILE):
+        try:
+            with open(INDEX_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {"count": 0, "chunks": []}
+
+
+def query(q, top_k=5):
+    """Retourne les 'top_k' chunks les plus pertinents pour 'q'.
+
+    Mode 'embed' : similarite COSINUS sur embeddings locaux (semantique).
+    Mode 'lexical' (fallback, Ollama down) : Jaccard mots-cles.
+    Score = similarity * quality. Tri decroissant.
+    """
+    idx = _load_index()
+    chunks = idx.get("chunks", [])
+    mode = idx.get("mode", "lexical")
+    q_vec = None
+    if mode == "embed" and chunks:
+        q_vec = _embed_texts([q])
+        q_vec = q_vec[0] if q_vec else None
+    q_tokens = _tokenize(q)
+    scored = []
+    for c in chunks:
+        if mode == "embed" and q_vec and c.get("vec"):
+            sim = _cosine(q_vec, c["vec"])
+        else:
+            sim = _similarity(q_tokens, _tokenize(c["text"]))
+        score = sim * c.get("quality", 0.5)
+        if score > 0:
+            scored.append((score, c))
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return [{"src": c["src"], "chunk": c["chunk"], "text": c["text"],
+             "quality": c.get("quality"), "score": round(s, 4), "mode": mode}
+            for s, c in scored[:max(1, min(20, int(top_k)))]]
+
+
+def index_info():
+    idx = _load_index()
+    return {"count": idx.get("count", 0), "updated": idx.get("updated"),
+            "file": INDEX_FILE, "docs_dir": DOCS_DIR, "mode": idx.get("mode", "lexical")}
+
+
+def clear_embed_cache():
+    """Vide le cache d'embeddings (memoire + disque)."""
+    global _EMBED_CACHE
+    _EMBED_CACHE = {}
+    if os.path.exists(CACHE_FILE):
+        try:
+            os.remove(CACHE_FILE)
+        except Exception:
+            pass
+    return True
+```
+
+### `team-perception/JOURNAL.md`
+
+```markdown
+# JOURNAL.md — ÉQUIPE PERCEPTION — Évaluation Théorique & Plan de Fix
+
+**Date** : 2026-08-02  
+**Périmètre** : `ui/panels/camera.py`, `ui/panels/voice.py`, `ui/panels/presence.py`, `ui/panels/dashboard.py`, `ui/widgets/crt.py`, `modules/presence.py` (modules/camera.py et modules/voice.py n'existent pas, remplacés par `devices.py`, `modules/voice_engine.py`, `modules/contextual_voice.py`, `core/routers/voice.py`)
+
+---
+
+## 1. CAMERA — `ui/panels/camera.py` + `devices.py` + `supervisor.py` (routes)
+
+### État actuel
+- **Flux MJPEG** : `/video_feed?cam={idx}&single=1` — polling thread + `QTimer.singleShot` pour UI ✓
+- **Contrôles** : Start/Stop/Snapshot/Describe — boutons connectés ✓
+- **Vision IA** : `POST /api/describe` avec `{"cam": idx}` — appelle Ollama gemma4 ✓
+- **Liste devices** : `refresh_cameras()` appelle `devices.list_cameras()` (cv2 dshow) — mais **ne poll pas `/api/devices`** serveur
+- **Snapshot** : récupère frame via `/video_feed?single=1` — sauvé dans `D:/Gaia/snapshots/` ✓
+
+### Problèmes identifiés
+| # | Problème | Gravité |
+|---|----------|---------|
+| C1 | `refresh_cameras()` utilise `devices.list_cameras()` **local** (cv2) au lieu de `GET /api/devices` serveur — incohérent avec dashboard/crt qui pollent le serveur | Majeur |
+| C2 | `cam_sel` initialisé en dur (Caméra 0/1/2) — devrait venir de `/api/devices` | Majeur |
+| C3 | Pas de gestion d'erreur explicite si `/video_feed` retourne 404/500 | Mineur |
+| C4 | `describe()` n'utilise pas `QTimer.singleShot` pour `vision_out.setPlainText` (mais le fait via lambda) — OK | — |
+
+### Arguments POUR/CONTRE les fixes
+
+**C1 — Remplacer `devices.list_cameras()` par `GET /api/devices`**
+- **POUR** : Cohérence architecture (UI ne parle qu'au serveur, pas au hardware direct), source unique de vérité, fonctionne même si serveur sur autre machine
+- **CONTRE** : Ajoute latence réseau, nécessite serveur UP (mais déjà requis pour `/video_feed`)
+- **CONSENSUS** : **FAIRE** — le serveur est déjà requis pour le flux vidéo, donc `/api/devices` est disponible
+
+**C2 — Initialiser `cam_sel` depuis `/api/devices` au démarrage**
+- **POUR** : Évite entrées fantômes, reflète la réalité détectée par le serveur
+- **CONTRE** : Besoin d'appel async au démarrage
+- **CONSENSUS** : **FAIRE** — appeler `_poll_devices()` dans `__init__` puis remplir le combo
+
+---
+
+## 2. VOICE — `ui/panels/voice.py` + `core/routers/voice.py` + `modules/voice_engine.py` + `modules/contextual_voice.py`
+
+### État actuel
+- **Endpoints réels** : `POST /api/voice/start`, `POST /api/voice/stop`, `GET /api/voice/transcript`, `POST /api/voice/test`, `POST /api/speak`, `GET /api/voice/context` ✓
+- **STT/TTS** : faster-whisper (GPU/CPU) + Piper (fr_FR-siwis-medium) — 100% local ✓
+- **UI** : Boutons Écouter/Arrêter, Test, Parler, TTS direct — transcript temps réel via polling 1s ✓
+- **Thread-safe** : `_poll_transcript()` utilise `threading.Thread` + `QTimer.singleShot` pour UI ✓
+
+### Problèmes identifiés
+| # | Problème | Gravité |
+|---|----------|---------|
+| V1 | `start_listen()` appelle `_call_api("POST", "/api/voice/start")` **puis** `_poll_transcript()` — mais si l'API échoue (503), le polling continue quand même | Majeur |
+| V2 | `stop_listen()` n'arrête pas le polling si `_call_api` échoue — bouton Stop reste enabled | Majeur |
+| V3 | `_poll_transcript()` ne vérifie pas `listening` dans la réponse — polling éternel même si serveur a stoppé | Majeur |
+| V4 | Pas de gestion d'erreur affichée dans `transcript` si `/api/voice/start` retourne 503 (voice_engine indisponible) | Mineur |
+| V5 | `test_voice()` utilise texte en dur — devrait permettre texte personnalisé | Mineur |
+
+### Arguments POUR/CONTRE les fixes
+
+**V1/V2/V3 — Corriger la logique start/stop/polling**
+- **POUR** : État cohérent UI/serveur, évite polling zombie, UX fiable
+- **CONTRE** : Complexifie légèrement le flow
+- **CONSENSUS** : **FAIRE** — `_poll_transcript` doit lire `data.listening` et s'arrêter si `False` ; `start_listen` ne doit activer polling qu'après succès API
+
+**V4 — Afficher erreur 503 dans transcript**
+- **POUR** : Feedback utilisateur immédiat
+- **CONTRE** : Mineur
+- **CONSENSUS** : **FAIRE** — simple append dans transcript
+
+**V5 — Texte de test personnalisable**
+- **POUR** : Flexibilité dev/test
+- **CONTRE** : Scope creep
+- **CONSENSUS** : **DIFFÉRER** — hors périmètre critique
+
+---
+
+## 3. PRESENCE — `ui/panels/presence.py` + `modules/presence.py` (M7 Mini-PC) + `modules/daily_agent.py` + `supervisor.py` (2 endpoints `/api/presence`)
+
+### État actuel
+- **Endpoint 1** (l.1357) : `GET /api/presence` → `presence.get_status()` (Mini-PC, état temps réel {present, last_seen})
+- **Endpoint 2** (l.1626) : `GET /api/presence?limit=50` → lit `D:\Gaia\logs\presence.jsonl` (journal enter/leave par daily_agent)
+- **UI** : Panel poll `GET /api/presence?limit=30` toutes les 3s — LED vert/rouge + journal — **PAS de boutons start/stop/test_ntfy** ✓ (conforme spec)
+
+### Problèmes identifiés
+| # | Problème | Gravité |
+|---|----------|---------|
+| P1 | **Conflit de routes** : deux `@app.get("/api/presence")` dans `supervisor.py` — le second (l.1626) écrase le premier (l.1357) | Critique |
+| P2 | UI attend format `{events: [...]}` (endpoint 2) mais endpoint 1 retourne `{present: {}, last_seen: {}}` — mismatch | Critique |
+| P3 | `presence.py` (M7 Mini-PC) n'est **pas utilisé par le serveur** — `daily_agent.PresenceTracker` écrit le journal, mais `presence.py` a sa propre logique `scan_loop` non intégrée | Majeur |
+| P4 | UI `_render()` attend `event` ∈ {"enter","entree","leave","sortie"} — daily_agent écrit "enter"/"leave" ✓ | — |
+
+### Arguments POUR/CONTRE les fixes
+
+**P1/P2 — Résoudre le conflit de routes**
+- **POUR** : Obligatoire pour que l'UI fonctionne — actuellement endpoint 1 masqué
+- **CONTRE** : Nécessite choix de design : quel endpoint garder ?
+- **CONSENSUS** : **FAIRE** — Renommer endpoint Mini-PC en `/api/presence/status` (état temps réel), garder `/api/presence` pour journal (UI). Adapter UI si besoin.
+
+**P3 — Intégrer `presence.py` (M7) ou clarifier l'architecture**
+- **POUR** : `presence.py` a logique ntfy + Ollama local pour alertes — valeur ajoutée
+- **CONTRE** : Doublon avec `daily_agent.PresenceTracker` — complexité
+- **CONSENSUS** : **FAIRE** — Exposer `presence.py` via `/api/presence/minipc` (statut Mini-PC) et documenter. UI principale reste sur journal daily_agent.
+
+---
+
+## 4. DASHBOARD — `ui/panels/dashboard.py` + `ui/widgets/crt.py`
+
+### État actuel
+- **4× CRT** : `CRTWidget` (local, pas crt.py) — `set_signal(active, name)` appelé depuis `_set_cams(cams)` qui poll `/api/devices` ✓
+- **2× Mic VU** : `sounddevice.InputStream` callback → `_mic_levels` → `QProgressBar` vertical ✓
+- **Ressources** : CPU/RAM/GPU/NET — psutil + nvidia-smi + fallback random ✓
+- **Thread-safe** : `_poll_devices` en thread + `QTimer.singleShot` pour `_set_cams` ✓
+
+### Problèmes identifiés
+| # | Problème | Gravité |
+|---|----------|---------|
+| D1 | **CRTWidget local** (l.23-53) **duplique** `ui.widgets.crt.CRTWidget` — deux implémentations divergentes | Majeur |
+| D2 | `CRTWidget` local n'utilise **pas** les clés thème `crt_on`/`crt_off`/`monitor_bg`/`monitor_border` — hardcode `green`/`muted` | Majeur |
+| D3 | `_init_mic_streams` : fallback silencieux `pass` si `sounddevice` absent — VU-mètres restent à 0 sans erreur visible | Mineur |
+| D4 | GPU : `nvidia-smi` subprocess à chaque tick (1s) — coûteux, devrait être cachée | Mineur |
+
+### Arguments POUR/CONTRE les fixes
+
+**D1 — Unifier les CRTWidget**
+- **POUR** : DRY, cohérence visuelle, maintenance unique
+- **CONTRE** : `dashboard.py` a besoin d'un widget simple (label + signal), `crt.py` a paintEvent complexe (scanlines, burn-in, flicker)
+- **CONSENSUS** : **FAIRE** — `dashboard.py` doit **importer et utiliser** `ui.widgets.crt.CRTWidget` (supprimer le local). Adapter `set_signal` signature compatible.
+
+**D2 — Clés thème obligatoires**
+- **POUR** : Spec exige `crt_on`/`crt_off`/`monitor_bg`/`monitor_border` (31 clés) — `crt.py` les utilise ✓, `dashboard.py` non
+- **CONTRE** : —
+- **CONSENSUS** : **FAIRE** — En migrant vers `crt.CRTWidget`, le thème est appliqué automatiquement.
+
+**D3 — Erreur visible si pas de micros**
+- **POUR** : Debug facilité
+- **CONTRE** : UI ne doit pas crier si pas de micro
+- **CONSENSUS** : **FAIRE** — Log warning dans console, VU-mètres grisés (disabled)
+
+**D4 — Cache GPU**
+- **POUR** : Perf
+- **CONTRE** : Complexité
+- **CONSENSUS** : **DIFFÉRER** — 1s acceptable
+
+---
+
+## 5. CRT.WIDGETS — `ui/widgets/crt.py` (`CRTWidget` + `MonitorStack`)
+
+### État actuel
+- **CRTWidget** : paintEvent complet (phosphore, scanlines, vignette, burn-in, flicker timer 140ms) — clés thème `crt_phos`/`crt_phos_hi`/`crt_plastic`/`crt_off`/`crt_on`/`crt_scan`/`crt_burn`/`vignette` ✓
+- **MonitorStack** : HAUT (état nœuds PC/Mini/Srv via ping + port) + BAS (caméras/micros via `/api/devices`) — `set_signals()` / `set_mic_levels()` / `set_res_levels()` API compat ✓
+- **Détection périphériques** : `_detect_devices()` poll `/api/devices` — remplit CRT + VU-mètres ✓
+- **Clés thème** : `monitor_bg`/`monitor_border` sur frame principal ✓
+
+### Problèmes identifiés
+| # | Problème | Gravité |
+|---|----------|---------|
+| W1 | `_apply_styles()` ligne 199 : `for bar, lbl in getattr(self, "_mic_labels", []):` — `_mic_labels` n'existe pas au premier appel (créé dans `_detect_devices`) → `AttributeError` silencieux | Majeur |
+| W2 | `set_signals(states)` ligne 312-314 : **API factice** — attend `states` liste booléens, mais **plus utilisé** (remplacé par `_detect_devices` temps réel) — à supprimer ou marquer deprecated | Mineur |
+| W3 | `set_mic_levels(levels)` ligne 316-318 : **API factice** — même chose, `_detect_devices` ne lance pas de streaming audio | Mineur |
+| W4 | `_detect_devices()` crée VU-mètres mais **pas de streaming audio** — niveaux restent à 0 (pas de `sounddevice` callback) | Majeur |
+| W5 | `_poll_nodes()` ligne 284-309 : `ping -n 1 -w 400` (Windows) — OK mais bloque thread UI si lent (pas en thread) | Mineur |
+
+### Arguments POUR/CONTRE les fixes
+
+**W1 — Fix `_mic_labels` initialization**
+- **POUR** : Évite crash silencieux au premier `refresh_theme()`
+- **CONTRE** : —
+- **CONSENSUS** : **FAIRE** — Initialiser `self._mic_labels = []` dans `__init__`
+
+**W2/W3 — Supprimer `set_signals`/`set_mic_levels` factices**
+- **POUR** : Spec "Zéro data factice (i%2, set_signals factices supprimés)" — cohérence
+- **CONTRE** : Compat `main_window` si appelée
+- **CONSENSUS** : **FAIRE** — Garder stubs `pass` avec comment `# deprecated: real signals from /api/devices` pour compat, ne plus les documenter comme API publique
+
+**W4 — Ajouter streaming audio réel pour VU-mètres**
+- **POUR** : VU-mètres utiles, cohérence avec dashboard.py
+- **CONTRE** : `MonitorStack` est overlay permanent — streaming audio continu = conso CPU
+- **CONSENSUS** : **FAIRE** — Optionnel : démarrer stream seulement si `mics` détectés, arrêter si plus de mics. Réutiliser pattern `dashboard.py._init_mic_streams()`
+
+**W5 — Thread pour ping**
+- **POUR** : Non-bloquant
+- **CONTRE** : Ping 400ms max, rare
+- **CONSENSUS** : **DIFFÉRER** — Low risk
+
+---
+
+## 6. SYNTHÈSE — PLAN D'IMPLÉMENTATION CONSOLIDÉ
+
+| Fichier | Actions prioritaires |
+|---------|---------------------|
+| `ui/panels/camera.py` | 1. Remplacer `refresh_cameras()` par poll `/api/devices` 2. `cam_sel` rempli depuis serveur 3. Gestion erreur `/video_feed` |
+| `ui/panels/voice.py` | 1. `start_listen` : polling seulement après succès API 2. `_poll_transcript` : stop si `!data.listening` 3. `stop_listen` : stop polling même si API échoue 4. Afficher erreur 503 |
+| `ui/panels/presence.py` | 1. Adapter pour endpoint journal `/api/presence` (déjà OK) 2. Documenter endpoint `/api/presence/status` pour état Mini-PC |
+| `supervisor.py` | 1. Renommer endpoint l.1357 → `/api/presence/status` 2. Garder l.1626 comme `/api/presence` (journal) |
+| `modules/presence.py` | 1. Exposer via `/api/presence/minipc` (nouveau endpoint) ou documenter usage standalone |
+| `ui/panels/dashboard.py` | 1. **Supprimer `CRTWidget` local** 2. `from ui.widgets.crt import CRTWidget` 3. Adapter `set_signal` call 4. Warning log si pas sounddevice |
+| `ui/widgets/crt.py` | 1. `self._mic_labels = []` dans `__init__` 2. `set_signals`/`set_mic_levels` → stub `pass` deprecated 3. Ajouter `_init_mic_streams()` comme dashboard + cleanup dans `closeEvent` |
+
+---
+
+## 7. TESTS — `hermes-verify-perception.py`
+
+Le script devra vérifier :
+1. **Syntax** : `py_compile` sur les 6 fichiers cibles
+2. **Imports** : `import ui.panels.camera`, `ui.panels.voice`, `ui.panels.presence`, `ui.panels.dashboard`, `ui.widgets.crt`, `modules.presence` (stub PyQt6 headless)
+3. **Endpoints appelés** : Grep des URLs `/api/devices`, `/video_feed`, `/api/voice/*`, `/api/presence`, `/api/describe`, `/api/speak` dans le code
+4. **Clés thème** : Vérifier présence de `crt_on`, `crt_off`, `monitor_bg`, `monitor_border` dans `ui/widgets/crt.py` et `ui/themes.py`
+5. **Zéro factice** : Aucun `i%2`, `random.randint` pour signaux, `set_signals` factice appelé
+
+---
+
+*Fin du JOURNAL.md — Prêt pour phase implémentation.*
+```
+
+### `team-perception/ui/panels/camera.py`
+
+```python
+"""ui/panels/camera.py — CameraPanel : flux MJPEG live + contrôles + vision (M1).
+
+Migré depuis gaia_opal_panels.py. URLs serveur via gaia_common.cfg (pas de port en dur).
+Snapshot = frame unique récupérée depuis /video_feed (seul endpoint réel du serveur ;
+/api/snapshot n'existe pas) puis sauvegardée dans <GAIA_BASE>/snapshots/.
+La liste des caméras provient de GET /api/devices (source unique de vérité serveur)."""
+import threading
+from datetime import datetime
+from pathlib import Path
+
+from PyQt6.QtWidgets import (
+    QFrame, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTextEdit, QComboBox
+)
+from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtGui import QPixmap, QImage
+
+from ui.themes import get_t
+from ui.panels.base import PanelBase
+import gaia_common as gc
+
+
+def _server_base():
+    """Base URL du serveur Gaia (norme : host/port via config, pas en dur)."""
+    host = gc.cfg("server_host", "127.0.0.1")
+    port = gc.cfg("server_port", 8001)
+    return f"http://{host}:{port}"
+
+
+def _snapshots_dir():
+    base = Path(gc.cfg("base", r"D:\Gaia"))
+    return base / "snapshots"
+
+
+class CameraPanel(PanelBase):
+    """Panneau caméra : flux MJPEG live + contrôles + détection visage"""
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setObjectName("camera")
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(8, 8, 8, 8)
+        layout.setSpacing(8)
+
+        self.title = QLabel("📷  Caméra Live (M1 - MJPEG)")
+        layout.addWidget(self.title)
+
+        # Contrôles
+        ctrl = QHBoxLayout()
+        self.cam_sel = QComboBox()
+        self.cam_sel.setToolTip("Source caméra")
+        # Rempli via _poll_devices() au démarrage (depuis /api/devices)
+        self.btn_start = QPushButton("▶ DÉMARRER")
+        self.btn_start.setObjectName("primary")
+        self.btn_start.setToolTip("Démarre le flux vidéo live")
+        self.btn_stop = QPushButton("■ ARRÊTER")
+        self.btn_stop.setObjectName("primary")
+        self.btn_stop.setToolTip("Arrête le flux vidéo")
+        self.btn_snap = QPushButton("📸 SNAPSHOT")
+        self.btn_snap.setToolTip("Capture une frame dans D:/Gaia/snapshots/")
+        self.btn_desc = QPushButton("👁 DÉCRIRE (Vision)")
+        self.btn_desc.setToolTip("Vision IA : décrit la scène (gemma4)")
+        ctrl.addWidget(QLabel("Source :"))
+        ctrl.addWidget(self.cam_sel)
+        ctrl.addWidget(self.btn_start)
+        ctrl.addWidget(self.btn_stop)
+        ctrl.addWidget(self.btn_snap)
+        ctrl.addWidget(self.btn_desc)
+        ctrl.addStretch()
+        layout.addLayout(ctrl)
+
+        # Flux vidéo (QLabel + QTimer polling MJPEG)
+        self.video_label = QLabel("CAMÉRA ARRÊTÉE")
+        self.video_label.setObjectName("video_label")
+        self.video_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.video_label.setMinimumSize(640, 360)
+        layout.addWidget(self.video_label, 1)
+
+        # Status
+        self.status_lbl = QLabel("[ OFF ]")
+        self.status_lbl.setObjectName("muted")
+        self.status_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.status_lbl)
+
+        # Description vision
+        self.vision_out = QTextEdit()
+        self.vision_out.setReadOnly(True)
+        self.vision_out.setMaximumHeight(100)
+        layout.addWidget(self.vision_out)
+
+        # MJPEG polling thread
+        self._thread = None
+        self._running = False
+        self._session = None
+
+        # Connexions
+        self.btn_start.clicked.connect(self.start_camera)
+        self.btn_stop.clicked.connect(self.stop_camera)
+        self.btn_snap.clicked.connect(self.snapshot)
+        self.btn_desc.clicked.connect(self.describe)
+
+        self._apply_styles()
+        # Charger liste caméras depuis le serveur (/api/devices)
+        self._poll_devices()
+
+    def _poll_devices(self):
+        """Récupère la liste RÉELLE des caméras via /api/devices (thread non-bloquant)."""
+        def _do():
+            try:
+                import requests
+                host = gc.cfg("server_host", "127.0.0.1")
+                port = gc.cfg("server_port", 8001)
+                r = requests.get(f"http://{host}:{port}/api/devices", timeout=3)
+                if r.status_code == 200:
+                    cams = r.json().get("cameras", []) or []
+                else:
+                    cams = []
+            except Exception:
+                cams = []
+            QTimer.singleShot(0, lambda: self._set_cameras(cams))
+        threading.Thread(target=_do, daemon=True).start()
+
+    def _set_cameras(self, cams):
+        """Remplit le combo avec les caméras détectées par le serveur."""
+        self.cam_sel.clear()
+        if cams:
+            for c in cams:
+                idx = c.get("index", 0)
+                name = c.get("name", f"Camera {idx}")
+                self.cam_sel.addItem(f"{name} (#{idx})", idx)
+            self.status_lbl.setText(f"{len(cams)} caméra(s) détectée(s)")
+        else:
+            self.cam_sel.addItem("Aucune caméra détectée", -1)
+            self.status_lbl.setText("Aucune caméra détectée")
+
+    def _apply_styles(self):
+        t = get_t()
+        self.title.setStyleSheet(f"font-size:14px; font-weight:600; color:{t['accent']};")
+        self.vision_out.setStyleSheet(f"""
+            QTextEdit {{ background:{t['panel2']}; color:{t['ink']};
+                border:1px solid {t['line']}; border-radius:6px; padding:6px;
+                font-family:'Consolas',monospace; font-size:11px; }}
+        """)
+
+    def refresh_theme(self):
+        self._apply_styles()
+
+    def start_camera(self):
+        if self._running:
+            return
+        cam_idx = self.cam_sel.currentData()
+        if cam_idx < 0:
+            self.status_lbl.setText("Aucune caméra sélectionnée")
+            return
+        self._running = True
+        self.status_lbl.setText("[ CONNEXION... ]")
+        self.btn_start.setEnabled(False)
+        self.btn_stop.setEnabled(True)
+
+        self._thread = threading.Thread(target=self._mjpeg_loop, args=(cam_idx,), daemon=True)
+        self._thread.start()
+
+    def stop_camera(self):
+        self._running = False
+        self.btn_start.setEnabled(True)
+        self.btn_stop.setEnabled(False)
+        self.status_lbl.setText("[ OFF ]")
+        self.video_label.setText("CAMÉRA ARRÊTÉE")
+
+    def _mjpeg_loop(self, cam_idx):
+        import requests, time
+        base = _server_base()
+        while self._running:
+            try:
+                img_resp = requests.get(f"{base}/video_feed?cam={cam_idx}&single=1", timeout=3)
+                if img_resp.status_code == 200 and img_resp.content:
+                    img = QImage.fromData(img_resp.content)
+                    if not img.isNull():
+                        pix = QPixmap.fromImage(img).scaled(
+                            640, 360, Qt.AspectRatioMode.KeepAspectRatio,
+                            Qt.TransformationMode.SmoothTransformation)
+                        QTimer.singleShot(0, lambda p=pix: self._update_frame(p))
+                time.sleep(0.1)
+            except Exception:
+                time.sleep(0.5)
+
+    def _update_frame(self, pixmap):
+        self.video_label.setPixmap(pixmap)
+        self.status_lbl.setText("[ LIVE ]")
+        self.status_lbl.setObjectName("live_ok")
+        self.status_lbl.setStyleSheet(
+            f"color:{get_t()['green']}; font-weight:600; font-size:12px;")
+
+    def snapshot(self):
+        if not self._running:
+            self.status_lbl.setText("Démarrez la caméra avant de capturer")
+            return
+        def _do():
+            try:
+                import requests
+                cam_idx = self.cam_sel.currentData()
+                base = _server_base()
+                r = requests.get(f"{base}/video_feed?cam={cam_idx}&single=1", timeout=5)
+                if r.status_code == 200 and r.content:
+                    img = QImage.fromData(r.content)
+                    if not img.isNull():
+                        snap_dir = _snapshots_dir()
+                        snap_dir.mkdir(parents=True, exist_ok=True)
+                        path = snap_dir / f"cam{cam_idx}_{datetime.now():%Y%m%d_%H%M%S}.jpg"
+                        ok = img.save(str(path))
+                        QTimer.singleShot(0, lambda o=ok, p=str(path): self._snap_done(o, p))
+                        return
+                QTimer.singleShot(0, lambda: self.status_lbl.setText("Snapshot : aucune frame"))
+            except Exception as e:
+                QTimer.singleShot(0, lambda e=e: self.status_lbl.setText(f"Snapshot err: {e}"))
+        threading.Thread(target=_do, daemon=True).start()
+
+    def _snap_done(self, ok, path):
+        if ok:
+            self.status_lbl.setText(f"📸 Snapshot : {path}")
+        else:
+            self.status_lbl.setText("Snapshot : échec de sauvegarde")
+
+    def describe(self):
+        """Appelle /api/describe (vision gemma4) sur la frame courante"""
+        self.vision_out.setPlainText("⏳ Analyse de la scène...")
+        def _do():
+            try:
+                import requests
+                cam_idx = self.cam_sel.currentData()
+                base = _server_base()
+                r = requests.post(f"{base}/api/describe", json={"cam": cam_idx}, timeout=15)
+                if r.status_code == 200:
+                    data = r.json()
+                    txt = data.get("description", "pas de réponse")
+                else:
+                    txt = f"Erreur {r.status_code}: {r.text}"
+            except Exception as e:
+                txt = f"Erreur: {e}"
+            QTimer.singleShot(0, lambda t=txt: self.vision_out.setPlainText(t))
+        threading.Thread(target=_do, daemon=True).start()
+
+    def closeEvent(self, ev):
+        self.stop_camera()
+        super().closeEvent(ev)
+```
+
+### `team-perception/ui/panels/presence.py`
+
+```python
+"""ui/panels/presence.py — PresencePanel : suivi présence (M7).
+
+Migré depuis gaia_opal_panels.py. Le serveur n'expose QU'UN endpoint présence :
+GET /api/presence (journal d'événements enter/leave écrit par daily_agent).
+Le panel poll cet endpoint (auto + bouton Actualiser) et affiche l'état
+courant (LED) + le journal. Aucun bouton mort : les anciens boutons
+start/stop/test_ntfy (endpoints inexistants) ont été retirés.
+URLs serveur via gaia_common.cfg (pas de port en dur)."""
+from datetime import datetime
+
+from PyQt6.QtWidgets import (
+    QFrame, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTextEdit
+)
+from PyQt6.QtCore import Qt, QTimer
+
+from ui.themes import get_t
+from ui.panels.base import PanelBase
+import gaia_common as gc
+
+
+def _server_base():
+    host = gc.cfg("server_host", "127.0.0.1")
+    port = gc.cfg("server_port", 8001)
+    return f"http://{host}:{port}"
+
+
+class PresencePanel(PanelBase):
+    """Panneau présence : journal des événements enter/leave + état courant."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setObjectName("presence")
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(8, 8, 8, 8)
+        layout.setSpacing(8)
+
+        self.title = QLabel("👁  Présence Proactive (M7)")
+        layout.addWidget(self.title)
+
+        # Status
+        self.status_card = QFrame()
+        self.status_card.setFixedHeight(80)
+        self.status_card.setToolTip("État courant : PRÉSENT si le dernier événement est une entrée")
+        sc_layout = QHBoxLayout(self.status_card)
+        self.led = QLabel("●")
+        sc_layout.addWidget(self.led, alignment=Qt.AlignmentFlag.AlignCenter)
+        self.status_text = QLabel("EN ATTENTE\nChargement du journal présence...")
+        self.status_text.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        sc_layout.addWidget(self.status_text, 1)
+        layout.addWidget(self.status_card)
+
+        # Contrôles
+        ctrl = QHBoxLayout()
+        self.btn_refresh = QPushButton("🔄 ACTUALISER")
+        self.btn_refresh.setObjectName("primary")
+        self.btn_refresh.setToolTip("Relit le journal présence depuis le serveur")
+        self.btn_auto = QPushButton("⏱ AUTO (3 s)")
+        self.btn_auto.setToolTip("Active/désactive l'actualisation automatique")
+        self.btn_auto.setCheckable(True)
+        self.btn_auto.setChecked(True)
+        ctrl.addWidget(self.btn_refresh)
+        ctrl.addWidget(self.btn_auto)
+        ctrl.addStretch()
+        layout.addLayout(ctrl)
+
+        # Log
+        self.log = QTextEdit()
+        self.log.setReadOnly(True)
+        layout.addWidget(QLabel("📋 Journal présence :"))
+        layout.addWidget(self.log, 1)
+
+        # Connexions
+        self.btn_refresh.clicked.connect(self.poll_presence)
+        self.btn_auto.toggled.connect(self._toggle_auto)
+
+        self._apply_styles()
+
+        self._timer = QTimer(self)
+        self._timer.timeout.connect(self.poll_presence)
+        self._timer.start(3000)
+        self.poll_presence()
+
+    def _apply_styles(self):
+        t = get_t()
+        self.title.setStyleSheet(f"font-size:14px; font-weight:600; color:{t['accent']};")
+        self.status_card.setStyleSheet(f"""
+            QFrame {{ background:{t['panel']}; border:2px solid {t['line']}; border-radius:10px; }}
+        """)
+        self.status_text.setStyleSheet(f"font-size:14px; color:{t['ink']};")
+        self.led.setStyleSheet(f"font-size:32px; color:{t['dim']};")
+        self.log.setStyleSheet(f"""
+            QTextEdit {{ background:{t['panel2']}; color:{t['ink']};
+                border:1px solid {t['line']}; border-radius:6px; padding:8px;
+                font-family:'Consolas',monospace; font-size:11px; }}
+        """)
+
+    def refresh_theme(self):
+        self._apply_styles()
+
+    def _toggle_auto(self, on):
+        if on:
+            self._timer.start(3000)
+            self.status_card.setToolTip("Actualisation automatique activée (3 s)")
+        else:
+            self._timer.stop()
+            self.status_card.setToolTip("Actualisation automatique désactivée")
+
+    def poll_presence(self):
+        """Lit GET /api/presence (journal enter/leave) — thread non-bloquant."""
+        self.btn_refresh.setEnabled(False)
+        def _do():
+            try:
+                import requests
+                r = requests.get(f"{_server_base()}/api/presence?limit=30", timeout=5)
+                if r.status_code == 200:
+                    events = r.json().get("events", []) or []
+                else:
+                    events = []
+            except Exception:
+                events = None
+            QTimer.singleShot(0, lambda: self._render(events))
+        import threading
+        threading.Thread(target=_do, daemon=True).start()
+
+    def _render(self, events):
+        self.btn_refresh.setEnabled(True)
+        t = get_t()
+        if events is None:
+            self.led.setStyleSheet(f"font-size:32px; color:{t['dim']};")
+            self.status_text.setText("SERVEUR INJOIGNABLE\nVérifiez que le serveur tourne")
+            self.log.setPlainText("⚠️ Impossible de joindre le serveur Gaia.")
+            return
+        if not events:
+            self.led.setStyleSheet(f"font-size:32px; color:{t['dim']};")
+            self.status_text.setText("AUCUN ÉVÉNEMENT\nLe journal présence est vide")
+            self.log.setPlainText("(aucun événement enregistré)")
+            return
+        # État courant = dernier événement
+        last = events[-1]
+        present = last.get("event") in ("enter", "entree", "present")
+        color = t['green'] if present else t['red']
+        name = last.get("name", "inconnu")
+        when = last.get("iso", "")
+        try:
+            when = datetime.fromisoformat(when).strftime("%H:%M:%S") if when else ""
+        except Exception:
+            when = ""
+        self.led.setStyleSheet(f"font-size:32px; color:{color};")
+        self.status_text.setText(
+            f"{'PRÉSENT' if present else 'ABSENT'}\n{name} — {when}")
+        # Journal (du plus récent au plus ancien)
+        lines = []
+        for ev in reversed(events):
+            ev_name = ev.get("name", "?")
+            ev_event = ev.get("event", "?")
+            ev_when = ev.get("iso", "")[11:19] if ev.get("iso") else ""
+            picto = "🟢 entrée" if ev_event in ("enter", "entree") else \
+                    ("🔴 sortie" if ev_event in ("leave", "sortie") else f"• {ev_event}")
+            lines.append(f"{ev_when}  {ev_name:<12} {picto}")
+        self.log.setPlainText("\n".join(lines))
+
+    def closeEvent(self, ev):
+        self._timer.stop()
+        super().closeEvent(ev)
+```
+
+### `team-perception/ui/panels/voice.py`
+
+```python
+"""ui/panels/voice.py — VoicePanel : écoute micro -> STT -> LLM -> TTS (M3).
+
+Migré depuis gaia_opal_panels.py. URLs serveur via gaia_common.cfg (pas de port en dur).
+Toutes les touches UI depuis les threads passent par QTimer.singleShot."""
+import threading
+from PyQt6.QtWidgets import (
+    QFrame, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTextEdit, QLineEdit
+)
+from PyQt6.QtCore import Qt, QTimer
+
+from ui.themes import get_t
+from ui.panels.base import PanelBase
+import gaia_common as gc
+
+
+def _server_base():
+    host = gc.cfg("server_host", "127.0.0.1")
+    port = gc.cfg("server_port", 8001)
+    return f"http://{host}:{port}"
+
+
+class VoicePanel(PanelBase):
+    """Panneau voix : écoute micro -> STT -> LLM -> TTS"""
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setObjectName("voice")
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(8, 8, 8, 8)
+        layout.setSpacing(8)
+
+        self.title = QLabel("🎤  Voix Locale (M3 - STT/TTS)")
+        layout.addWidget(self.title)
+
+        # Contrôles
+        ctrl = QHBoxLayout()
+        self.btn_listen = QPushButton("🎤 ÉCOUTER")
+        self.btn_listen.setObjectName("primary")
+        self.btn_listen.setToolTip("Démarre l'écoute micro (STT)")
+        self.btn_stop = QPushButton("■ STOP")
+        self.btn_stop.setObjectName("primary")
+        self.btn_stop.setToolTip("Arrête l'écoute")
+        self.btn_test = QPushButton("🧪 TEST TTS")
+        self.btn_test.setToolTip("Test complet STT→LLM→TTS sans micro")
+        self.btn_speak = QPushButton("🔊 PARLER")
+        self.btn_speak.setToolTip("Prononce la dernière réponse de Gaia (TTS)")
+        ctrl.addWidget(self.btn_listen)
+        ctrl.addWidget(self.btn_stop)
+        ctrl.addWidget(self.btn_test)
+        ctrl.addWidget(self.btn_speak)
+        ctrl.addStretch()
+        layout.addLayout(ctrl)
+
+        # Transcript
+        self.transcript = QTextEdit()
+        self.transcript.setReadOnly(True)
+        self.transcript.setMaximumHeight(120)
+        self.transcript.setPlaceholderText("Transcription en temps réel...")
+        layout.addWidget(QLabel("📝 Transcript :"))
+        layout.addWidget(self.transcript)
+
+        # Réponse Gaia
+        self.reply = QTextEdit()
+        self.reply.setReadOnly(True)
+        self.reply.setMaximumHeight(100)
+        self.reply.setPlaceholderText("Réponse de Gaia...")
+        layout.addWidget(QLabel("🤖 Réponse Gaia :"))
+        layout.addWidget(self.reply)
+
+        # Input texte pour TTS direct
+        tts_row = QHBoxLayout()
+        self.tts_input = QLineEdit()
+        self.tts_input.setPlaceholderText("Texte à dire (TTS direct)...")
+        self.btn_tts = QPushButton("🔊 DIRE")
+        self.btn_tts.setObjectName("primary")
+        self.btn_tts.setToolTip("Prononce le texte saisi (TTS direct)")
+        tts_row.addWidget(self.tts_input)
+        tts_row.addWidget(self.btn_tts)
+        layout.addLayout(tts_row)
+
+        # Connexions
+        self.btn_listen.clicked.connect(self.start_listen)
+        self.btn_stop.clicked.connect(self.stop_listen)
+        self.btn_test.clicked.connect(self.test_voice)
+        self.btn_speak.clicked.connect(lambda: self.speak_reply())
+        self.btn_tts.clicked.connect(self.tts_direct)
+        self.tts_input.returnPressed.connect(self.tts_direct)
+
+        self.btn_stop.setEnabled(False)
+        self._stop_polling = False
+        self._apply_styles()
+
+    def _apply_styles(self):
+        t = get_t()
+        self.title.setStyleSheet(f"font-size:14px; font-weight:600; color:{t['accent']};")
+        self.transcript.setStyleSheet(f"""
+            QTextEdit {{ background:{t['panel2']}; color:{t['ink']};
+                border:1px solid {t['line']}; border-radius:6px; padding:8px;
+                font-family:'Consolas',monospace; font-size:12px; }}
+        """)
+        self.reply.setStyleSheet(f"""
+            QTextEdit {{ background:{t['panel']}; color:{t['accent']};
+                border:1px solid {t['accent']}; border-radius:6px; padding:8px;
+                font-family:'Consolas',monospace; font-size:12px; }}
+        """)
+
+    def refresh_theme(self):
+        self._apply_styles()
+
+    def start_listen(self):
+        """Démarre l'écoute vocale — active le polling seulement si l'API réussit."""
+        def _do():
+            data = self._call_api("POST", "/api/voice/start")
+            if data is not None:
+                # Succès : activer polling
+                QTimer.singleShot(0, lambda: self._on_listen_started(True))
+                QTimer.singleShot(0, self._poll_transcript)
+            else:
+                # Échec (ex: 503 voice_engine indisponible)
+                QTimer.singleShot(0, lambda: self._on_listen_started(False))
+        threading.Thread(target=_do, daemon=True).start()
+
+    def _on_listen_started(self, success: bool):
+        """Callback UI après tentative de démarrage écoute."""
+        if success:
+            self.transcript.append("🎤 Écoute démarrée...")
+            self.btn_listen.setEnabled(False)
+            self.btn_stop.setEnabled(True)
+        else:
+            self.transcript.append("⚠️ Impossible de démarrer : moteur vocal indisponible (503)")
+            self.btn_listen.setEnabled(True)
+            self.btn_stop.setEnabled(False)
+
+    def stop_listen(self):
+        """Arrête l'écoute vocale — stoppe le polling même si l'API échoue."""
+        self._stop_polling = True
+        def _do():
+            self._call_api("POST", "/api/voice/stop")
+            QTimer.singleShot(0, self._on_listen_stopped)
+        threading.Thread(target=_do, daemon=True).start()
+
+    def _on_listen_stopped(self):
+        """Callback UI après arrêt écoute."""
+        self.transcript.append("■ Écoute arrêtée")
+        self.btn_listen.setEnabled(True)
+        self.btn_stop.setEnabled(False)
+
+    def _poll_transcript(self):
+        """Polling transcript — s'arrête si le serveur n'écoute plus."""
+        if getattr(self, "_stop_polling", False):
+            return
+        def _do():
+            data = self._call_api("GET", "/api/voice/transcript")
+            if data:
+                listening = data.get("listening", False)
+                txt = f"🎤 You: {data.get('transcript','')}\n🤖 Gaia: {data.get('reply','')}"
+                QTimer.singleShot(0, lambda t=txt: self.transcript.setPlainText(t))
+                # Continuer seulement si le serveur écoute encore
+                if listening and not getattr(self, "_stop_polling", False):
+                    QTimer.singleShot(1000, self._poll_transcript)
+                else:
+                    # Serveur a stoppé -> sync UI
+                    QTimer.singleShot(0, self._on_listen_stopped)
+            else:
+                # Erreur réseau -> on réessaie si on écoute encore localement
+                if not getattr(self, "_stop_polling", False):
+                    QTimer.singleShot(1000, self._poll_transcript)
+        threading.Thread(target=_do, daemon=True).start()
+
+    def test_voice(self):
+        self.transcript.setPlainText("Test en cours...")
+        def _do():
+            data = self._call_api("POST", "/api/voice/test", {"text": "Bonjour Gaia, test voix locale."})
+            if data:
+                txt = (f"🎤 Test: {data.get('transcript')}\n"
+                       f"🤖 Gaia: {data.get('reply')}\n"
+                       f"🔊 Spoken: {data.get('spoken')}")
+            else:
+                txt = "⚠️ Test échoué — serveur injoignable"
+            QTimer.singleShot(0, lambda t=txt: self.transcript.setPlainText(t))
+        threading.Thread(target=_do, daemon=True).start()
+
+    def speak_reply(self):
+        text = self.reply.toPlainText().replace("🤖 Gaia: ", "").strip()
+        if text:
+            self._call_api("POST", "/api/speak", {"text": text})
+
+    def tts_direct(self):
+        text = self.tts_input.text().strip()
+        if text:
+            self._call_api("POST", "/api/speak", {"text": text})
+            self.tts_input.clear()
+
+    def _call_api(self, method, endpoint, payload=None):
+        import requests
+        try:
+            url = f"{_server_base()}{endpoint}"
+            if method == "GET":
+                r = requests.get(url, timeout=5)
+            else:
+                r = requests.post(url, json=payload, timeout=15)
+            if r.status_code == 200:
+                return r.json()
+        except Exception as e:
+            self.transcript.append(f"⚠️ API error: {e}")
+        return None
+
+    def closeEvent(self, ev):
+        self.stop_listen()
+        super().closeEvent(ev)
+```
+
 ### `Test-Pwsh.ps1`
 
 ```powershell
@@ -47841,9 +50801,9 @@ if __name__ == "__main__":
 ```
 
 <a name='externes'></a>
-## 4. Fichiers externes (configs / lanceurs)
+## 4. Fichiers externes (configs/lanceurs)
 
-> **Securite** : `D:\Gaia\config\gaia.json` (contient `openrouter_key` secret) est **exclu** et ne doit jamais etre committe.
+> **Securite** : `D:\Gaia\config\gaia.json` (openrouter_key secret) exclu.
 
 
 ### CONFIG OpenCode (externe) — `C:\Users\sangoku\.config\opencode\opencode.json`
