@@ -2,6 +2,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 18:55 — bench-opal-micro-rerun
+- **Résultat** : PASS
+- **Commande / action** : re-run `scripts/bench_opal_micro.py` (GAIA_SIM=1, offscreen)
+- **Attendu** : budgets soft OK ; mesures stables vs run précédent
+- **Observé** : cold imports 39 ms ; ToolRegistry med 8.8 ms (209) ; panels build med 5.5 ms ; Autopilot 0.2 ms ; omniroute/tick ~1002–1003 ms ; GaiaOpalWindow 1084 ms ; BUDGET OK
+- **Erreurs** : (aucune)
+- **Notes** : Confirmé goulot Ollama ~1 s avant SIM. Amélioration légère cold import (55→39) et panels (9→5.5).
+
 ## 2026-08-03 18:50 — bench-opal-micro
 - **Résultat** : PASS
 - **Commande / action** : `PYTHONPATH=… GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python3 scripts/bench_opal_micro.py`
