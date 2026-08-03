@@ -16,8 +16,17 @@ import gaia_common as gc
 # Chemin des reves RESOLU via gaia_common (aucun chemin en dur, norme Gaia).
 # Fallback D:\Gaia si gc.cfg("base") est indefini.
 def _dreams_dir() -> Path:
-    base = gc.cfg("base") or gc.cfg("base_memory") or r"D:\Gaia"
-    d = Path(base) / "memory" / "dreams"
+    # Racine Gaia = parent de "memory" (base_memory pointe deja sur D:\Gaia\memory).
+    # On remonte d'un niveau pour eviter le doublon memory/memory.
+    base_mem = gc.cfg("base_memory")          # ex: D:\Gaia\memory
+    base = gc.cfg("base") or os.environ.get("GAIA_BASE") or gc.cfg("gaia_base")
+    if base:
+        root = Path(base)
+    elif base_mem:
+        root = Path(base_mem).parent          # D:\Gaia (pas D:\Gaia\memory)
+    else:
+        root = Path(r"D:\Gaia")
+    d = root / "memory" / "dreams"
     d.mkdir(parents=True, exist_ok=True)
     return d
 
