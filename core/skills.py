@@ -167,8 +167,8 @@ def discover_skills(directory: str | Path | None = None) -> list[Skill]:
     for root in _skills_roots(directory):
         if not root.exists():
             continue
-        # Format Agent Skills : skills/<name>/SKILL.md
-        for skill_md in sorted(root.glob("*/SKILL.md")):
+        # Format Agent Skills : skills/<name>/SKILL.md (+ nested engineering/)
+        for skill_md in sorted(root.rglob("SKILL.md")):
             skill = _read_skill_md(skill_md)
             if skill:
                 found[skill.name] = skill

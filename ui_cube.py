@@ -273,6 +273,13 @@ class CubeHome(QWidget):
         ("6. Statut & Notifs", "mail"),
     ]
     MODULES = [
+        ("🚀 Autopilot", "autopilot"),
+        ("🧩 Skills", "skills"),
+        ("🕸 Code Graph", "codegraph"),
+        ("📦 Deploy", "deploy"),
+        ("📡 Sense", "sense"),
+        ("🌍 World", "world"),
+        ("🐋 Fleet", "fleet"),
         ("👁 Vision", "vision"),
         ("🏠 Maison", "home"),
         ("💭 Rêves", "dreams"),
@@ -286,9 +293,16 @@ class CubeHome(QWidget):
         self.scene = CubeScene()
         lay.addWidget(self.scene, 3)
         dock = QVBoxLayout()
-        title = QLabel("🧊 Ga-ia — Cube")
+        brand = QLabel("Gaia")
+        brand.setObjectName("brand")
+        brand.setStyleSheet("font-size:22px; font-weight:700;")
+        dock.addWidget(brand)
+        title = QLabel("Ga-ia · Cube")
         title.setObjectName("title")
         dock.addWidget(title)
+        sub = QLabel("OS agentique · sans web")
+        sub.setObjectName("muted")
+        dock.addWidget(sub)
         for label, app_id in self.FACES_OPEN:
             b = QPushButton(label)
             b.clicked.connect(lambda _=None, aid=app_id: self.open_app_requested.emit(aid))

@@ -96,7 +96,7 @@ THEMES = {
 }
 
 THEME_NAMES = list(THEMES.keys())
-THEME_DEFAULT = THEME_NAMES[0]  # Claude Sepia par défaut
+THEME_DEFAULT = "Gaia Crystal"
 
 def apply_theme_opal(app_or_widget, theme_name=None):
     """Applique un thème à l'application ou un widget.
@@ -113,8 +113,11 @@ def apply_theme_opal(app_or_widget, theme_name=None):
     QFrame, QSplitter::handle {{ background:{t['panel']}; }}
     QLabel {{ color:{t['ink']}; background:transparent; }}
     QLabel#title {{ font-size:16px; font-weight:600; color:{t['accent']}; }}
+    QLabel#brand {{ font-size:28px; font-weight:700; color:{t['accent']}; background:transparent; }}
     QLabel#muted {{ color:{t['muted']}; font-size:11px; }}
     QLabel#status {{ color:{t['muted']}; font-size:10px; background:transparent; }}
+    QPlainTextEdit {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['line']};
+                     border-radius:6px; padding:6px; }}
     QPushButton {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['line']};
                   border-radius:6px; padding:6px 12px; font-size:12px; }}
     QPushButton:hover {{ background:{t['line']}; border-color:{t['accent']}; }}
@@ -294,10 +297,21 @@ class GaiaOpalWindow(QMainWindow):
         sidebar_layout.setContentsMargins(8, 12, 8, 8)
         sidebar_layout.setSpacing(0)
 
-        # Logo
-        self.logo = QLabel("🧊 Gaia-Opal")
-        self.logo.setObjectName("title")
+        # Logo / identité hero
+        self.logo = QLabel("Gaia")
+        self.logo.setObjectName("brand")
+        self.logo.setStyleSheet("font-size:28px; font-weight:700; letter-spacing:1px;")
         sidebar_layout.addWidget(self.logo)
+        self.logo_sub = QLabel("Ga-ia · Opal")
+        self.logo_sub.setObjectName("title")
+        sidebar_layout.addWidget(self.logo_sub)
+        self.identity = QLabel("Julien · offline companion")
+        self.identity.setObjectName("muted")
+        self.identity.setWordWrap(True)
+        sidebar_layout.addWidget(self.identity)
+        self.auto_badge = QLabel("Autopilot OFF")
+        self.auto_badge.setObjectName("status")
+        sidebar_layout.addWidget(self.auto_badge)
         sidebar_layout.addSpacing(4)
 
         # Thème selector
@@ -379,6 +393,10 @@ class GaiaOpalWindow(QMainWindow):
         self._st_timer = QTimer(self)
         self._st_timer.timeout.connect(self._update_status)
         self._st_timer.start(8000)
+        self._auto_pulse = 0
+        self._pulse_timer = QTimer(self)
+        self._pulse_timer.timeout.connect(self._pulse_autopilot)
+        self._pulse_timer.start(900)
         self._update_status()
 
     def _create_panels(self):
@@ -438,6 +456,23 @@ class GaiaOpalWindow(QMainWindow):
         """)
         self.cluster_indicator.update()
 
+    def _pulse_autopilot(self):
+        """Pulse léger du badge Autopilot."""
+        try:
+            from core import autopilot as ap
+            on = ap.is_enabled()
+        except Exception:
+            on = False
+        self._auto_pulse = (self._auto_pulse + 1) % 2
+        if on:
+            mark = "●" if self._auto_pulse else "○"
+            self.auto_badge.setText(f"{mark} Autopilot ON")
+            t = THEMES.get(current_theme(), THEMES[THEME_DEFAULT])
+            self.auto_badge.setStyleSheet(f"color:{t['green']}; font-size:10px;")
+        else:
+            self.auto_badge.setText("Autopilot OFF")
+            self.auto_badge.setStyleSheet("")
+
     def _update_status(self):
         """Met à jour la barre de statut."""
         import socket
@@ -447,9 +482,14 @@ class GaiaOpalWindow(QMainWindow):
         pc_ok = True
         mini_ok = portable_ping("10.0.0.2", timeout=0.5)
         rj45 = "OK" if pc_ok and mini_ok else "partiel" if pc_ok or mini_ok else "hors-ligne"
-        srv = "Serveur :8001 OK" if self._server_ok else "Serveur :8001 hors-ligne (apps locales OK)"
+        srv = "Serveur :8001 OK" if self._server_ok else "Sans web — apps locales OK"
+        try:
+            from core import autopilot as ap
+            auto = "AUTO" if ap.is_enabled() else "manual"
+        except Exception:
+            auto = "manual"
         self.statusBar().showMessage(
-            f"{srv}  |  RJ45 10.0.0.1↔10.0.0.2 {rj45}  |  🎨 {current_theme()}"
+            f"{srv}  |  RJ45 {rj45}  |  {auto}  |  🎨 {current_theme()}"
         )
 
     def closeEvent(self, ev):
@@ -460,6 +500,10 @@ class GaiaOpalWindow(QMainWindow):
             pass
         try:
             self._st_timer.stop()
+        except Exception:
+            pass
+        try:
+            self._pulse_timer.stop()
         except Exception:
             pass
         ev.accept()

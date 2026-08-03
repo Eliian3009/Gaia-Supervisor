@@ -62,3 +62,19 @@ def resolve_upstream() -> dict:
         url = gc.cfg("ollama_base", "http://127.0.0.1:11434")
         return gc.ok(upstream=url, route="default")
     return gc.ok(upstream=_STATE["upstream"], route=_STATE["route"])
+
+
+def route_chat(prompt: str, model: str | None = None, strategy: str = "direct") -> dict:
+    """Route un prompt chat via Ollama local / mesh (OmniRoute-local)."""
+    if not prompt:
+        return gc.err("prompt vide", code="invalid_args")
+    strategy = (strategy or "direct").strip().lower()
+    if strategy in ("direct", "mesh"):
+        configure(route=strategy, enabled=True)
+    upstream = resolve_upstream().get("upstream")
+    model = model or gc.cfg("chat_model", "qwen2.5:3b")
+    try:
+        text = gc.ollama_chat(prompt, model=model)
+        return gc.ok(response=text, route=strategy, upstream=upstream, model=model)
+    except Exception as e:
+        return gc.err(str(e)[:160], code="ollama_fail")

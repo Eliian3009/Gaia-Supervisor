@@ -1,6 +1,17 @@
 # TEST_LOG — Gaia-OS / Gaia-Opal
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
+
+## 2026-08-03 16:40 — integrations-10 + autopilot-autonomous
+- **Résultat** : PASS
+- **Commande / action** :
+  - `PYTHONPATH=/workspace:/workspace/core:/workspace/modules GAIA_BASE=/workspace python3 test_integrations_smoke.py`
+  - `PYTHONPATH=/workspace:/workspace/core:/workspace/modules GAIA_BASE=/workspace python3 test_autopilot_autonomous.py`
+- **Attendu** : 10 intégrations ; skills vendors ; bridges SIM ; Autopilot allow_mutation loop-only ; kill-switch env ; deploy bloqué hors loop
+- **Observé** : **PASS integrations smoke** (10 intégrations, 19 skills, 21 apps) ; **PASS autopilot autonomous** (audit_lines 10)
+- **Erreurs** : (aucune)
+- **Notes** : Autopilot policy=autonomous (rupture Trust=0 sur chemin agent_loop seulement). Openship = oblien SIM. Sans web = Opal native.
+
 ## 2026-08-03 16:10 — agent-skills-skill-md
 - **Résultat** : PASS
 - **Commande / action** : `pytest tests/test_skills_agent.py -q` ; catalogue `skills/*/SKILL.md`

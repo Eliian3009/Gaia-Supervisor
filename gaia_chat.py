@@ -41,7 +41,26 @@ _APP_HINTS = [
     (("voix", "tts", "speak"), "voice"),
     (("github", "repo"), "github"),
     (("maison", "domotique"), "home"),
+    (("autopilot", "autonomie", "goal "), "autopilot"),
+    (("skill", "adhd"), "skills"),
+    (("code graph", "blast", "impact"), "codegraph"),
+    (("deploy", "openship"), "deploy"),
+    (("ruview", "presence", "csi", "sense"), "sense"),
+    (("worldmonitor", "brief", "géopolit"), "world"),
+    (("fleet", "orca", "worktree"), "fleet"),
 ]
+
+_ADHD_MODE = False
+
+
+def set_adhd_mode(on: bool) -> None:
+    global _ADHD_MODE
+    _ADHD_MODE = bool(on)
+
+
+def get_adhd_mode() -> bool:
+    return _ADHD_MODE
+
 
 
 class ChatMessage:
@@ -135,6 +154,24 @@ class GaiaAgent:
             return self._cmd_list_tools(low)
         if low in ("skills", "skill") or low.startswith("skill "):
             return self._cmd_skills(low)
+        if low in ("adhd on", "adhd", "i-have-adhd"):
+            set_adhd_mode(True)
+            self.last_app_id = "skills"
+            return "ADHD mode ON — action d'abord, étapes numérotées."
+        if low in ("adhd off", "stop adhd mode", "normal mode"):
+            set_adhd_mode(False)
+            return "ADHD mode OFF."
+        if low.startswith("autopilot "):
+            return self._cmd_autopilot(low)
+        if low.startswith("goal "):
+            goal = text[5:].strip()
+            try:
+                from core import autopilot as ap
+                res = ap.enqueue_goal(goal)
+                self.last_app_id = "autopilot"
+                return f"Goal enqueue: {res.get('goal', res)}"
+            except Exception as e:
+                return f"Goal erreur: {e}"
         if text.startswith("!") or "exécute " in low or "lance " in low:
             return self._cmd_call_tool(text)
         if low in ("status", "état", "etat", "cluster"):
@@ -149,6 +186,8 @@ class GaiaAgent:
 
         # Agent Skills match (SKILL.md)
         skill_hint = self._match_skill_hint(text)
+        if get_adhd_mode() and not skill_hint:
+            skill_hint = "i-have-adhd"
 
         if any(k in low for k in ("scan wifi", "wifi", "réseau", "reseau")) and self.registry:
             res = self.registry.call("wifi_scan") if self.registry.get("wifi_scan") else self.registry.call("wifi_networks")
@@ -246,13 +285,24 @@ class GaiaAgent:
                         skill_block = f"\nSkill active «{skill_name}»:\n{body}\n"
                 except Exception:
                     skill_block = f"\nSkill active: {skill_name}\n"
+            adhd_block = ""
+            if get_adhd_mode() and skill_name != "i-have-adhd":
+                try:
+                    from core.skills import load_skill_body
+                    adhd_block = "\n" + (load_skill_body("i-have-adhd") or "")[:500]
+                except Exception:
+                    adhd_block = "\nADHD: action first, numbered steps, no preamble.\n"
+            trust_note = (
+                "Autopilot peut être ON (boucle autonome). "
+                "Le chat interactif reste Trust=0 pour force/confirm_send."
+            )
             messages = [
                 {
                     "role": "system",
                     "content": (
-                        "Tu es Ga-ia, agent local Trust=0 du cluster RJ45 "
-                        "(PC Puissance 10.0.0.1 + Mini-PC 10.0.0.2). "
-                        f"{tools_hint}{skill_block} Reponds en francais, concis."
+                        "Tu es Ga-ia, compagnon offline de Julien sur Gaia-Opal (sans web). "
+                        "Cluster RJ45 PC 10.0.0.1 + Mini-PC 10.0.0.2. "
+                        f"{tools_hint}{skill_block}{adhd_block} {trust_note} Reponds en francais, concis."
                     ),
                 },
                 {"role": "user", "content": text},
@@ -277,17 +327,43 @@ class GaiaAgent:
             return None
         return None
 
+    def _cmd_autopilot(self, low: str) -> str:
+        self.last_app_id = "autopilot"
+        try:
+            from core import autopilot as ap
+        except Exception as e:
+            return f"Autopilot indisponible: {e}"
+        if low.endswith(" on"):
+            ap.enable(15)
+            try:
+                from modules.agent_loop import start_autonomy_thread
+                start_autonomy_thread("head")
+            except Exception:
+                pass
+            return "Autopilot ON (policy=autonomous). Kill-switch: autopilot kill / GAIA_AUTOPILOT=0"
+        if low.endswith(" off"):
+            ap.disable()
+            return "Autopilot OFF — Trust=0 interactif rétabli."
+        if low.endswith(" kill"):
+            ap.kill_switch(True)
+            return "Kill-switch engagé — Autopilot forcé OFF."
+        st = ap.status()
+        return f"Autopilot effective={st.get('effective_enabled')} queue={st.get('queue_len')} policy={st.get('policy')}"
+
     def _cmd_help(self) -> str:
         n = self._count_tools()
         return (
             "Ga-ia — commandes\n"
             "• tools — lister les outils\n"
             "• skills — lister les skills SKILL.md\n"
+            "• adhd on/off — style ADHD\n"
+            "• autopilot on/off/kill — autonomie\n"
+            "• goal <texte> — enqueue Autopilot\n"
             "• !wifi_scan — executer un outil\n"
             "• cluster / status — topo RJ45 2 noeuds\n"
             "• scan wifi / agenda / mail — intent + ouverture app\n"
             f"• modele Ollama: {self.model}\n"
-            f"• registre: {n} outils"
+            f"• registre: {n} outils | ADHD={'ON' if get_adhd_mode() else 'OFF'}"
         )
 
     def _cmd_list_tools(self, text: str) -> str:

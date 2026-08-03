@@ -237,43 +237,79 @@ Règles Trust=0 :
     # ── Auto-pilot ──────────────────────────────────────────────
 
     def start_auto_pilot(self, interval: float = 60.0):
-        """Mode autonome : Ga-ia analyse le système périodiquement."""
+        """Mode autonome : queue goals + monitoring services (policy autonomous)."""
         if self._auto_pilot:
             return
         self._auto_pilot = True
+        try:
+            from core import autopilot as ap
+            ap.enable(interval_sec=float(interval))
+        except Exception:
+            pass
+        try:
+            from modules.agent_loop import start_autonomy_thread
+            start_autonomy_thread(role="head")
+        except Exception:
+            pass
         self._auto_thread = threading.Thread(
             target=self._auto_pilot_loop,
             args=(interval,),
             daemon=True,
         )
         self._auto_thread.start()
-        self.bus.emit("gaia.autopilot.started", {"interval": interval})
+        self.bus.emit("gaia.autopilot.started", {"interval": interval, "policy": "autonomous"})
 
     def stop_auto_pilot(self):
         self._auto_pilot = False
+        try:
+            from core import autopilot as ap
+            ap.disable()
+        except Exception:
+            pass
+        try:
+            from modules.agent_loop import stop_autonomy_thread
+            stop_autonomy_thread()
+        except Exception:
+            pass
 
     def _auto_pilot_loop(self, interval: float):
         while self._auto_pilot:
             try:
-                # Récupérer le status du kernel
+                from core import autopilot as ap
+                if not ap.is_enabled():
+                    time.sleep(interval)
+                    continue
+                # Consume one goal via agent_loop tick
+                try:
+                    from modules.agent_loop import get_agent_loop
+                    loop = get_agent_loop()
+                    if loop:
+                        tick_res = loop.tick()
+                        if tick_res.get("ok") and not tick_res.get("skipped"):
+                            self.bus.emit("gaia.autopilot.cycle", tick_res)
+                except Exception as e:
+                    self.bus.emit("gaia.autopilot.error", {"error": str(e)[:120]})
+
+                # Alerts for failed services
                 from .kernel import get_kernel
                 k = get_kernel()
                 status = k.status()
-
-                # Si des services sont en échec, proposer une action
                 if status["services"]["failed"] > 0:
                     failed = k.registry.failed()
                     for svc in failed:
-                        msg = f"Analyse : service {svc.name} en échec. Que faire ?"
                         self.bus.emit("gaia.autopilot.alert", {
                             "service": svc.name,
                             "state": svc.state.value,
                         })
-                        # Log l'alerte dans l'historique
                         self._history.append(GaiaMessage(
                             role="system",
                             content=f"[AUTO] Service {svc.name} en échec"
                         ))
+                        # Enqueue recovery goal once
+                        try:
+                            ap.enqueue_goal(f"Diagnostiquer service {svc.name}", priority=8)
+                        except Exception:
+                            pass
             except Exception:
                 pass
             time.sleep(interval)
