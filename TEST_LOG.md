@@ -2,6 +2,18 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 22:06 — all-apps-display-humain
+- **Résultat** : PASS
+- **Commande / action** :
+  - Humanisation globale : `format_user_result` / `format_user_detail` / `show_tool_result` dans `apps/base.py`
+  - Panneaux : files, health, home, voice, vision, github, studio3d, dreams, agenda, terminal (+ network/mail déjà OK) ; Chat sans JSON brut
+  - Fix collision `call_tool`/`ToolRegistry.call` avec kwargs `name=` (Studio 3D)
+  - `pytest tests/` dont `test_all_apps_display.py`
+- **Attendu** : aucune app n’affiche de JSON brut par défaut ; statut + détail lisibles
+- **Observé** : **19 passed** ; health/agenda/github formatés ; studio3d accepte `name=` ; terminal option « Brut JSON »
+- **Erreurs** : (aucune)
+- **Notes** : Mail garde le bouton Brut pour le debug ; preview Opal alimentée.
+
 ## 2026-08-03 21:51 — network-panel-display-humain
 - **Résultat** : PASS
 - **Commande / action** :
