@@ -409,11 +409,12 @@ class GaiaAgent:
             if "=" in p:
                 k, v = p.split("=", 1)
                 kwargs[k.strip()] = v.strip()
-        # Trust=0: refuse force / confirm_send depuis le chat brut
-        force_raw = kwargs.get("force")
-        force_on = str(force_raw).strip().lower() in ("1", "true", "yes", "on") if force_raw is not None else False
-        if tool_name in ("confirm_send", "mail_confirm_send") or force_on:
-            return "Refuse: force/confirm_send uniquement via UI dediee (Trust=0)."
+        # Trust=0: refuse ANY force / confirm_send depuis le chat brut
+        # (y compris force=false — string non vide = vérité côté PowerShell/BT)
+        if tool_name in ("confirm_send", "mail_confirm_send", "delete_message"):
+            return "Refuse: confirm/delete uniquement via UI dediee (Trust=0)."
+        if "force" in kwargs:
+            return "Refuse: paramètre force interdit depuis le chat (Trust=0)."
         result = self.registry.call(tool_name, **kwargs)
         if result.get("ok"):
             data = {k: v for k, v in result.items() if k != "ok"}

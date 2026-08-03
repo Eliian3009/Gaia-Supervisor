@@ -88,8 +88,25 @@ def is_enabled() -> bool:
         return bool(_STATE["enabled"])
 
 
-def set_caller_context(ctx: str) -> None:
-    _CALLER_CTX.set(ctx if ctx in ("manual", "agent_loop") else "manual")
+def set_caller_context(ctx: str) -> contextvars.Token:
+    """Set caller context; returns token for reset_caller_context()."""
+    return _CALLER_CTX.set(ctx if ctx in ("manual", "agent_loop") else "manual")
+
+
+def enter_agent_loop_context() -> contextvars.Token:
+    """Enter Autopilot agent_loop trust context; always reset with token."""
+    return _CALLER_CTX.set("agent_loop")
+
+
+def reset_caller_context(token: contextvars.Token | None = None) -> None:
+    """Restore previous caller context (or fall back to manual)."""
+    if token is not None:
+        try:
+            _CALLER_CTX.reset(token)
+            return
+        except Exception:
+            pass
+    _CALLER_CTX.set("manual")
 
 
 def get_caller_context() -> str:
@@ -147,9 +164,13 @@ def status() -> dict:
     """Autopilot status."""
     with _LOCK:
         st = dict(_STATE)
+    configured = bool(st.get("enabled"))
+    st["configured_enabled"] = configured
     st["caller_context"] = get_caller_context()
     st["env_kill"] = _env_kill()
     st["effective_enabled"] = is_enabled()
+    # Prefer effective for consumers that still read `enabled`
+    st["enabled"] = st["effective_enabled"]
     st["queue_len"] = len(list_goals().get("goals", []))
     return _ok(**st)
 

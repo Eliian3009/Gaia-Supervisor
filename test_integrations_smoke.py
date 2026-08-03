@@ -62,10 +62,10 @@ def main() -> int:
     from core import autopilot as ap
     ap.kill_switch(False)
     ap.enable(5)
-    ap.set_caller_context("agent_loop")
+    token = ap.enter_agent_loop_context()
     orca_ok = orca_orchestrator.spawn_fleet(["ping status"])
     assert orca_ok.get("ok"), orca_ok
-    ap.set_caller_context("manual")
+    ap.reset_caller_context(token)
     ap.disable()
 
     from apps.registry import list_apps

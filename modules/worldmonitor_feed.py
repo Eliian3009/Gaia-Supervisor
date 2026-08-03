@@ -47,8 +47,17 @@ def _cache_dir() -> Path:
 
 def brief(category: str = "world", country: str | None = None) -> dict:
     """Return a cached/SIM intelligence brief."""
-    cat = (category or "world").lower()
-    text = _SIM_BRIEFS.get(cat, _SIM_BRIEFS["world"])
+    import re
+    raw = (category or "world").lower().strip()
+    # Prevent path traversal via category filename.
+    if raw not in _SIM_BRIEFS:
+        if not re.fullmatch(r"[a-z0-9_-]{1,32}", raw):
+            return _err("category invalide", code="bad_args")
+        cat = "world"
+        text = _SIM_BRIEFS["world"]
+    else:
+        cat = raw
+        text = _SIM_BRIEFS[cat]
     if country:
         text = f"{text} Focus pays={country.upper()} (SIM)."
     payload = {
@@ -59,7 +68,9 @@ def brief(category: str = "world", country: str | None = None) -> dict:
         "backend": _BACKEND,
         "source": "sim-cache",
     }
-    path = _cache_dir() / f"{cat}.json"
+    path = (_cache_dir() / f"{cat}.json").resolve()
+    if not str(path).startswith(str(_cache_dir().resolve())):
+        return _err("chemin cache invalide", code="path_denied")
     path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     return _ok(**payload)
 

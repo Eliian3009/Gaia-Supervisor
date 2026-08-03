@@ -131,7 +131,7 @@ class GaiaAgentLoop:
         """Phase 2: RAISONNER - Génère un plan via LLM + CoT + contexte RAG."""
         with self._lock:
             self.state.goal = goal
-            self.state.iteration = 0
+            # Do NOT reset iteration here — run_cycle owns the counter.
         
         context = self._build_reasoning_context(goal)
         
@@ -187,7 +187,11 @@ Génère un PLAN JSON STRICT:
                 result = self._call_local(action.name, action.args)
             
             action.result = result
-            action.status = ActionStatus.SUCCESS
+            if isinstance(result, dict) and result.get("ok") is False:
+                action.error = str(result.get("error") or result.get("code") or "tool_failed")
+                action.status = ActionStatus.FAILED
+            else:
+                action.status = ActionStatus.SUCCESS
         except Exception as e:
             action.error = str(e)
             action.status = ActionStatus.FAILED
@@ -201,6 +205,8 @@ Génère un PLAN JSON STRICT:
     def verify(self, action: Action) -> ActionStatus:
         """Phase 4: VÉRIFIER - Auto-évaluation via Juge/Avocat/Évaluateur (M14)."""
         if action.status == ActionStatus.FAILED:
+            return ActionStatus.REVISE
+        if isinstance(action.result, dict) and action.result.get("ok") is False:
             return ActionStatus.REVISE
         
         # Actions critiques → évaluation complète via auto_eval
@@ -224,6 +230,9 @@ Génère un PLAN JSON STRICT:
     
     def run_cycle(self, goal: str, initial_observation: Any = None) -> Dict:
         """Exécute un cycle complet O-R-A-V."""
+        with self._lock:
+            self.state.iteration = 0
+            cycle_start = len(self.state.action_history)
         if initial_observation:
             self.observe(initial_observation, "initial")
         
@@ -248,12 +257,25 @@ Génère un PLAN JSON STRICT:
                     break
                 elif verify_status == ActionStatus.FAILED:
                     if action.duration_ms > 30000:
-                        return {"status": "timeout", "history": self.state.action_history}
+                        return {
+                            "status": "timeout",
+                            "history": self.state.action_history[cycle_start:],
+                            "goal": goal,
+                        }
             else:
                 # Toutes actions réussies
-                return {"status": "success", "plan": plan, "history": self.state.action_history}
+                return {
+                    "status": "success",
+                    "plan": plan,
+                    "history": self.state.action_history[cycle_start:],
+                    "goal": goal,
+                }
         
-        return {"status": "max_iterations", "history": self.state.action_history}
+        return {
+            "status": "max_iterations",
+            "history": self.state.action_history[cycle_start:],
+            "goal": goal,
+        }
     
     def _update_context_window(self, obs: Observation):
         self.state.context_window.append({
@@ -302,8 +324,9 @@ Génère un PLAN JSON STRICT:
             fn = getattr(mod, fn_name)
             try:
                 return fn(**args) if args else fn()
-            except TypeError:
-                return fn()
+            except TypeError as e:
+                # Never retry mutative/known bridges with empty defaults.
+                return {"ok": False, "error": f"bad_args: {e}", "code": "bad_args", "tool": name}
         return self._tool_registry_call(name, args)
 
     def _tool_registry_call(self, name: str, args: dict) -> Any:
@@ -358,24 +381,26 @@ Génère un PLAN JSON STRICT:
             return {"ok": True, "skipped": True, "reason": "empty_queue"}
 
         item = popped["goal"]
-        ap.set_caller_context("agent_loop")
+        token = ap.enter_agent_loop_context()
         try:
             # Lightweight cycle without requiring live Ollama: plan SIM if LLM fails
+            hist_before = len(self.state.action_history)
             result = self._run_cycle_resilient(item["goal"])
+            hist = result.get("history") or self.state.action_history[hist_before:]
             slim = {
                 "status": result.get("status"),
                 "error": result.get("error"),
                 "goal": result.get("goal") or item["goal"],
                 "actions": [
                     {"name": getattr(a, "name", a), "status": getattr(getattr(a, "status", None), "value", str(getattr(a, "status", "")))}
-                    for a in (result.get("history") or [])
+                    for a in hist
                 ][:20],
             }
             ap.complete_goal(item["id"], result=slim, ok=slim.get("status") in ("success", "sim_success"))
             ap.audit("cycle", {"goal_id": item["id"], "goal": item["goal"]}, slim)
             return {"ok": True, "goal": item, "result": slim}
         finally:
-            ap.set_caller_context("manual")
+            ap.reset_caller_context(token)
 
     def _sim_cycle(self, goal: str, error: str | None = None) -> dict:
         """Offline-friendly SIM cycle when Ollama/plan is unavailable."""
@@ -413,39 +438,60 @@ Génère un PLAN JSON STRICT:
 _agent_loop_instance = None
 _autonomy_thread = None
 _autonomy_stop = threading.Event()
+_autonomy_lock = threading.RLock()
 
 
 def start_autonomy_thread(role: str = "head", mcp_url: str = None):
     """Démarre le thread de boucle d'autonomie en arrière-plan."""
     global _agent_loop_instance, _autonomy_thread
-    if _autonomy_thread is not None and _autonomy_thread.is_alive():
-        return
+    with _autonomy_lock:
+        if _autonomy_thread is not None and _autonomy_thread.is_alive():
+            return {"ok": True, "started": False, "reason": "already_running"}
 
-    _autonomy_stop.clear()
-    _agent_loop_instance = GaiaAgentLoop(role=role, mcp_url=mcp_url)
-    _autonomy_thread = threading.Thread(target=_autonomy_loop, daemon=True)
-    _autonomy_thread.start()
-    gc.log_event("auto", f"[M14] Thread autonomie démarré (role={role})", "info")
+        _autonomy_stop.clear()
+        _agent_loop_instance = GaiaAgentLoop(role=role, mcp_url=mcp_url)
+        _autonomy_thread = threading.Thread(target=_autonomy_loop, daemon=True, name="gaia-autonomy")
+        _autonomy_thread.start()
+        try:
+            gc.log_event("auto", f"[M14] Thread autonomie démarré (role={role})", "info")
+        except Exception:
+            pass
+        return {"ok": True, "started": True, "role": role}
 
 
-def stop_autonomy_thread():
+def stop_autonomy_thread(join_timeout: float = 2.0):
     """Arrête le thread d'autonomie."""
-    _autonomy_stop.set()
+    global _autonomy_thread
+    with _autonomy_lock:
+        _autonomy_stop.set()
+        thr = _autonomy_thread
+    if thr is not None and thr.is_alive():
+        thr.join(timeout=join_timeout)
+    with _autonomy_lock:
+        if _autonomy_thread is thr and (thr is None or not thr.is_alive()):
+            _autonomy_thread = None
+    return {"ok": True}
 
 
 def _autonomy_loop():
     """Boucle principale : consomme la queue Autopilot périodiquement."""
-    while not _autonomy_stop.is_set():
-        try:
-            from core import autopilot as ap
-            interval = float(ap.status().get("interval_sec", 15) or 15)
-            if ap.is_enabled():
-                loop = get_agent_loop()
-                if loop:
-                    loop.tick()
-        except Exception:
-            interval = 15.0
-        _autonomy_stop.wait(timeout=max(5.0, interval))
+    global _autonomy_thread
+    try:
+        while not _autonomy_stop.is_set():
+            try:
+                from core import autopilot as ap
+                interval = float(ap.status().get("interval_sec", 15) or 15)
+                if ap.is_enabled():
+                    loop = get_agent_loop()
+                    if loop:
+                        loop.tick()
+            except Exception:
+                interval = 15.0
+            _autonomy_stop.wait(timeout=max(5.0, interval))
+    finally:
+        with _autonomy_lock:
+            if threading.current_thread() is _autonomy_thread:
+                _autonomy_thread = None
 
 
 def get_agent_loop(role: str = "head", mcp_url: str = None) -> Optional[GaiaAgentLoop]:

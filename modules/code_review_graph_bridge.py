@@ -44,12 +44,34 @@ def _try_real_pkg() -> bool:
         return False
 
 
+def _safe_under_root(path: Path, root: Path) -> Path | None:
+    """Resolve path and require it stays under GAIA_BASE."""
+    try:
+        root_r = root.resolve()
+        cand = path if path.is_absolute() else (root_r / path)
+        cand_r = cand.resolve()
+        if str(cand_r).startswith(str(root_r)):
+            return cand_r
+    except Exception:
+        return None
+    return None
+
+
 def build_or_update(path: str | None = None) -> dict:
     """Build or update structural code graph (SIM inventories .py files)."""
-    root = Path(path) if path else _root()
+    root = _root().resolve()
+    if path:
+        target = _safe_under_root(Path(path), root)
+        if target is None:
+            return _err("path hors GAIA_BASE", code="path_denied")
+        root = target if target.is_dir() else target.parent
     if _try_real_pkg():
         return _ok(backend="package", note="code-review-graph installed — use CLI/MCP externally", root=str(root))
-    py_files = sorted(str(p.relative_to(root)) for p in root.rglob("*.py") if "venv" not in p.parts and ".git" not in p.parts)[:400]
+    py_files = sorted(
+        str(p.relative_to(root))
+        for p in root.rglob("*.py")
+        if "venv" not in p.parts and ".git" not in p.parts
+    )[:400]
     return _ok(
         backend="sim",
         root=str(root),
@@ -62,17 +84,31 @@ def build_or_update(path: str | None = None) -> dict:
 def get_impact_radius(files: list | None = None) -> dict:
     """Blast radius of changed files (SIM heuristic by directory)."""
     files = files or []
-    impacted = set(files)
-    root = _root()
+    impacted = set()
+    root = _root().resolve()
     for f in files:
-        parent = (root / f).parent if f else root
+        if not f:
+            continue
+        safe = _safe_under_root(Path(str(f)), root)
+        if safe is None:
+            continue
+        try:
+            rel = str(safe.relative_to(root))
+        except ValueError:
+            continue
+        impacted.add(rel)
+        parent = safe.parent
         if parent.exists():
             for sib in parent.glob("*.py"):
                 try:
                     impacted.add(str(sib.relative_to(root)))
                 except ValueError:
-                    impacted.add(str(sib))
-    return _ok(backend="sim" if not _try_real_pkg() else "package", files=files, impact=sorted(impacted)[:80])
+                    pass
+    return _ok(
+        backend="sim" if not _try_real_pkg() else "package",
+        files=list(files),
+        impact=sorted(impacted)[:80],
+    )
 
 
 def get_review_context(files: list | None = None) -> dict:

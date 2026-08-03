@@ -210,6 +210,8 @@ class ClusterIndicator(QWidget):
         self._timer = QTimer(self)
         self._timer.timeout.connect(self._poll)
         self._timer.start(5000)
+        # Premier poll immédiat (évite 5s de points gris)
+        QTimer.singleShot(0, self._poll)
 
     def _poll(self):
         """Vérifie la connectivité RJ45 PC ↔ Mini-PC."""

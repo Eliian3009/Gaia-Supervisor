@@ -69,12 +69,18 @@ class AutopilotPanel(BaseAppPanel):
 
     def _on(self) -> None:
         from core import autopilot as ap
-        self._show(ap.enable(15))
-        try:
-            from modules.agent_loop import start_autonomy_thread
-            start_autonomy_thread("head")
-        except Exception:
-            pass
+        res = ap.enable(15)
+        self._show(res)
+        if res.get("ok") and res.get("effective_enabled"):
+            try:
+                from modules.agent_loop import start_autonomy_thread
+                start_autonomy_thread("head")
+            except Exception as e:
+                self.set_status(f"thread: {e}", False)
+        else:
+            self.summary.setText(
+                f"Autopilot NON activé — {res.get('error') or res.get('code') or 'kill-switch'}"
+            )
         self.refresh()
 
     def _off(self) -> None:

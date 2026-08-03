@@ -54,11 +54,16 @@ class TerminalPanel(BaseAppPanel):
             )
             self.set_status("Outil bloque", False)
             return
-        if kwargs.get("force") is True:
+        if "force" in kwargs:
             self.output.setPlainText(
-                "force=true refuse depuis le Terminal. Utilisez l'app Network / BT (dialogue d'avertissement)."
+                "Paramètre force interdit depuis le Terminal (Trust=0). "
+                "Utilisez l'app Network / BT (dialogue d'avertissement)."
             )
             self.set_status("force bloque", False)
+            return
+        if name in ("confirm_send", "mail_confirm_send", "delete_message"):
+            self.output.setPlainText("confirm/delete interdit depuis le Terminal (Trust=0).")
+            self.set_status("Outil bloque", False)
             return
         res = self.call_tool(name, **kwargs)
         self.output.setPlainText(json_dumps(res))

@@ -2,6 +2,22 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 18:30 — improvement-loop-2
+- **Résultat** : PASS
+- **Commande / action** : dual review ; fixes agent_loop/Trust/UI Deploy-Fleet ; `test_integrations_smoke` ; `test_autopilot_autonomous` ; `tests/test_loop2_regressions.py` ; pytest apps+loop2 ; UI 21 panels
+- **Attendu** : ok=False → FAILED ; iteration non reset dans reason ; token ContextVar ; force=* bloqué chat/terminal ; WorldMonitor/CRG path safety ; env_guard Linux warn-only ; Deploy/Fleet enqueue Trust=0
+- **Observé** : PASS integrations ; PASS autopilot ; 8/8 loop2 ; 11 passed pytest ; UI PASS
+- **Erreurs** : (aucune)
+- **Notes** : Boucle 2 — plus de spawn/deploy mutatif depuis UI manuelle
+
+## 2026-08-03 17:55 — dual-agent-review-fixes
+- **Résultat** : PASS
+- **Commande / action** : reviews UI+agentic ; fixes ; `test_integrations_smoke` ; `test_autopilot_autonomous` ; `pytest tests/test_apps_smoke.py` ; UI offscreen GaiaOpalWindow 21 panels ; panel actions Autopilot/Deploy/Fleet/Sense/World/CodeGraph ; chat `autopilot on` sous `GAIA_AUTOPILOT=0`
+- **Attendu** : plus de TypeError set_status(error=) ; Trust Autopilot fail-closed ; tick sim_success avec actions ; aliases ToolRegistry ; thème 1er clic change
+- **Observé** : PASS integrations ; PASS autopilot ; 3 passed apps smoke ; UI PASS ; ALL PANEL ACTIONS PASS ; aliases OK ; chat refuse ON si kill env
+- **Erreurs** : (aucune)
+- **Notes** : caller_context → contextvars ; openship/orca fail-closed ; os.py attend enfant native hors TTY ; gaia_opal_panels = legacy + get_t()
+
 ## 2026-08-03 17:50 — merge-feat-scripts-modules-mistral
 - **Résultat** : PASS
 - **Commande / action** : `git merge origin/feat/scripts-modules-mistral` puis résolution ; smoke `test_integrations_smoke.py` + `test_autopilot_autonomous.py` ; import `apps.registry` + `apps.tool_catalog`

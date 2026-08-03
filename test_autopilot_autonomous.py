@@ -29,14 +29,14 @@ def main() -> int:
     # Still blocked without agent_loop caller context
     assert ap.allow_mutation("openship_deploy") is False
 
-    ap.set_caller_context("agent_loop")
+    token = ap.enter_agent_loop_context()
     assert ap.allow_mutation("openship_deploy") is True
 
     from modules.openship_deploy import openship_deploy
     dep = openship_deploy("gaia-opal", note="test")
     assert dep.get("ok") and dep.get("mutated"), dep
 
-    ap.set_caller_context("manual")
+    ap.reset_caller_context(token)
     # Enqueue + tick resilient cycle
     q = ap.enqueue_goal("Status integrations", priority=9)
     assert q.get("ok"), q
