@@ -5,15 +5,21 @@ construction CADVAUQE par Gaia (build_from_spec) -> execution SANDBOXEE
 
 Trust=0 : le LLM produit un JSON structure (facile a valider), JAMAIS du code
 CAD brut. Gaia traduit le JSON en CadQuery avec une API minimale et sure.
-Sortie : gc.cfg("base", r"D:\Gaia")\\<nom>.stl (imprimable).
+Sortie : GAIA_BASE/models/<nom>.stl (imprimable).
 """
 import sys, os, json, subprocess, tempfile, time, threading
 from pathlib import Path
 import gaia_common as gc
 
 
-MODELS_DIR = Path(r"D:\Gaia\models")
-MODELS_DIR.mkdir(parents=True, exist_ok=True)
+def _models_dir() -> Path:
+    base = Path(os.environ.get("GAIA_BASE") or gc.cfg("base") or getattr(gc, "GAIA_BASE", "."))
+    d = base / "models"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+MODELS_DIR = _models_dir()
 
 # prompt strict : nemotron decrit la piece en JSON structure (PAS du code CAD)
 _SYSTEM = (
@@ -125,7 +131,7 @@ def _get_daemon():
         p = subprocess.Popen(
             [sys.executable, wp],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE, text=True, cwd=str(MODELS_DIR),
+            stderr=subprocess.PIPE, text=True, cwd=str(_models_dir()),
             bufsize=1,
         )
         ready = p.stdout.readline().strip()
@@ -151,6 +157,65 @@ def _extract_json(text: str) -> dict:
     return json.loads(text)
 
 
+def object_status() -> dict:
+    """État deps pour génération d'objets STL (sans lancer le daemon)."""
+    info = {
+        "ok": True,
+        "cadquery": False,
+        "trimesh": False,
+        "ollama": False,
+        "models_dir": str(_models_dir()),
+    }
+    try:
+        import cadquery  # noqa: F401
+
+        info["cadquery"] = True
+    except Exception as e:
+        info["ok"] = False
+        info["error_cadquery"] = str(e)[:100]
+    try:
+        import trimesh  # noqa: F401
+
+        info["trimesh"] = True
+    except Exception as e:
+        info["ok"] = False
+        info["error_trimesh"] = str(e)[:100]
+    try:
+        import urllib.request
+
+        base = gc.cfg("ollama_base", "http://127.0.0.1:11434").rstrip("/")
+        urllib.request.urlopen(f"{base}/api/tags", timeout=1.5)
+        info["ollama"] = True
+    except Exception:
+        info["ollama"] = False
+    return info
+
+
+def generate_from_spec(spec: dict, name: str = None):
+    """Génère un STL depuis un spec JSON (sans LLM) — pour benches / Trust=0."""
+    if not isinstance(spec, dict) or "shape" not in spec:
+        return gc.err("spec invalide (shape requis)", code="bad_spec")
+    name = name or ("piece_%d" % (int(time.time()) % 100000))
+    stl = _models_dir() / f"{name}.stl"
+    t0 = time.time()
+    try:
+        d = _run_cad(spec, stl)
+    except Exception as e:
+        return gc.err(("CAD: " + str(e))[:160], code="cad_fail")
+    if d.get("ok"):
+        return gc.ok(
+            name=name,
+            stl=str(stl),
+            size_kb=round(stl.stat().st_size / 1024, 1) if stl.exists() else 0,
+            volume=d.get("volume"),
+            verts=d.get("verts"),
+            spec=spec,
+            seconds=round(time.time() - t0, 2),
+            path="spec",
+        )
+    return gc.err("CAD: " + str(d.get("error", "echec"))[:160], code="cad_fail")
+
+
 def generate(prompt: str, name: str = None, model: str = None):
     """Genere une piece 3D a partir d'un prompt texte. Retourne dict NORME."""
     try:
@@ -164,13 +229,18 @@ def generate(prompt: str, name: str = None, model: str = None):
         except Exception as e:
             return gc.err("spec JSON invalide: " + str(e)[:120])
         name = name or ("piece_%d" % (int(time.time()) % 100000))
-        stl = MODELS_DIR / f"{name}.stl"
+        stl = _models_dir() / f"{name}.stl"
         d = _run_cad(spec, stl)
         if d.get("ok"):
             return gc.ok(
-                name=name, stl=str(stl), size_kb=round(stl.stat().st_size/1024, 1),
-                volume=d.get("volume"), verts=d.get("verts"),
-                prompt=prompt[:200], spec=spec,
+                name=name,
+                stl=str(stl),
+                size_kb=round(stl.stat().st_size / 1024, 1),
+                volume=d.get("volume"),
+                verts=d.get("verts"),
+                prompt=prompt[:200],
+                spec=spec,
+                path="llm",
             )
         return gc.err("CAD: " + str(d.get("error", "echec"))[:160])
     except Exception as e:
@@ -182,7 +252,8 @@ def _run_cad(spec: dict, stl: Path) -> dict:
     try:
         p = _get_daemon()
         job = json.dumps({"spec": json.dumps(spec), "out": str(stl)})
-        p.stdin.write(job + "\n"); p.stdin.flush()
+        p.stdin.write(job + "\n")
+        p.stdin.flush()
         diag_line = p.stdout.readline().strip()
         if not diag_line:
             return {"ok": False, "error": "daemon CAD ferme"}
@@ -196,12 +267,21 @@ def _run_cad(spec: dict, stl: Path) -> dict:
 
 def list_models():
     try:
-        files = sorted(MODELS_DIR.glob("*.stl"), key=lambda p: p.stat().st_mtime, reverse=True)
-        return gc.ok(models=[{"name": p.stem, "stl": str(p), "size_kb": round(p.stat().st_size/1024,1)} for p in files])
+        files = sorted(_models_dir().glob("*.stl"), key=lambda p: p.stat().st_mtime, reverse=True)
+        return gc.ok(
+            models=[
+                {"name": p.stem, "stl": str(p), "size_kb": round(p.stat().st_size / 1024, 1)}
+                for p in files
+            ]
+        )
     except Exception as e:
         return gc.err(str(e)[:120])
 
 
 if __name__ == "__main__":
-    d = generate("un support de telephone inclinable, 60mm de large, avec un trou pour vis M3")
+    print(object_status())
+    d = generate_from_spec(
+        {"shape": "box", "size": [40, 20, 10], "holes": [], "fillet": 0},
+        name="bench_box",
+    )
     gc.log_event("auto", json.dumps(d, indent=2, ensure_ascii=False), "info")

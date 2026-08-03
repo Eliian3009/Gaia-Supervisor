@@ -43,6 +43,15 @@ _SIM_NETWORKS = [
         "channel": 6,
     },
     {
+        "ssid": "Verret",
+        "signal": 88,
+        "security": "WPA2-Personal",
+        "auth": "WPA2-Personal",
+        "bssid": "aa:65:00:65:65:65",
+        "channel": 36,
+        "notes": "SSID foyer / ecran 65 pouces",
+    },
+    {
         "ssid": "Freebox-4A04",
         "signal": 78,
         "security": "WPA3-Personal",

@@ -39,6 +39,16 @@ _DEFAULT_DEVICES = [
         "sync_supported": True,
     },
     {
+        "addr": "65:65:00:aa:bb:cc",
+        "name": "Verret-TV-65",
+        "type": "display",
+        "rssi": -48,
+        "paired": False,
+        "connected": False,
+        "sync_supported": True,
+        "notes": "Ecran 65 pouces Verret",
+    },
+    {
         "addr": "11:22:33:44:55:02",
         "name": "AirPods Pro",
         "type": "audio",
