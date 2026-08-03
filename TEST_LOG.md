@@ -2,6 +2,17 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 21:48 — trust0-bt-panel-3d-corrections
+- **Résultat** : PASS
+- **Commande / action** :
+  - Corrections Trust=0 : `bt_* force` exige jeton HMAC ; panneau Réseau émet `issue_token` après Oui UI (Wi‑Fi + BT)
+  - `_coerce_addr` résout aussi le nom friendly (`Verret-TV-65`) ; daemon CAD sans double `build_from_spec`
+  - `pytest tests/` ; `scripts/bench_gaia_full.py` (SIM Verret + TV 65")
+- **Attendu** : force BT sans jeton → `needs_confirm_token` ; force+token OK ; bench Verret vert
+- **Observé** : **14 passed** ; bench **11 PASS / 0 FAIL / 2 SKIP** (~297 ms) ; `bt_pair_connect_validate` blocked=`needs_confirm_token` puis pair/connect OK
+- **Erreurs** : (aucune)
+- **Notes** : Re-test après correctifs Trust=0 UI/API (régression sécurité). SKIP image/STL inchangé (pas de torch/cadquery cloud).
+
 ## 2026-08-03 21:43 — bench-full-cuda-verret
 - **Résultat** : PASS (cloud SIM) + SKIP deps GPU/CAD
 - **Commande / action** :
