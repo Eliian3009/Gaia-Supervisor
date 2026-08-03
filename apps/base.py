@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 import bootstrap  # noqa: F401 - keep flat Gaia imports working
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -198,6 +198,9 @@ class BaseAppPanel(QWidget):
     DESCRIPTION = ""
     ICON = "□"
 
+    preview_requested = pyqtSignal(str)
+    open_app_requested = pyqtSignal(str)
+
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
         self._build_shell()
@@ -258,6 +261,72 @@ class BaseAppPanel(QWidget):
             return fallback if fallback.get("ok") else result
         except Exception:
             return _call_module_fallback(name, **kwargs)
+
+    def emit_preview(self, text: str, kind: str = "text") -> None:
+        """Push human-readable text to the main window preview pane."""
+        self.preview_requested.emit(str(text))
+        # Prefer signal wiring from GaiaOpalWindow; direct call only as fallback
+        # when the panel is not yet parented under the main window.
+        receivers = 0
+        try:
+            receivers = self.receivers(self.preview_requested)
+        except Exception:
+            receivers = 0
+        if receivers:
+            return
+        win = self.window()
+        preview = getattr(win, "preview", None)
+        if preview is not None and hasattr(preview, "show_content"):
+            preview.show_content(text, kind)
+
+    def format_user_result(self, res: Any) -> str:
+        """Short human summary from a Gaia ok/err tool payload."""
+        if not isinstance(res, dict):
+            return str(res)
+        if not res.get("ok"):
+            err = res.get("error") or res.get("message") or "Erreur"
+            code = res.get("code")
+            return f"Erreur ({code}): {err}" if code else str(err)
+        if res.get("preview"):
+            return str(res["preview"])
+        nested = res.get("result")
+        data: dict[str, Any] = dict(nested) if isinstance(nested, dict) else {}
+        for key, value in res.items():
+            if key not in ("ok", "result") and key not in data:
+                data[key] = value
+        if data.get("connected") is not None and "ssid" in data:
+            if data.get("connected") and data.get("ssid"):
+                parts = [f"Connecte a {data['ssid']}"]
+                if data.get("signal") is not None:
+                    parts.append(f"({data['signal']}%)")
+                if data.get("backend"):
+                    parts.append(f"[{data['backend']}]")
+                return " ".join(parts)
+            backend = data.get("backend")
+            return f"Non connecte{f' [{backend}]' if backend else ''}"
+        if "paired_count" in data or "connected_devices" in data:
+            connected = data.get("connected_devices") or []
+            if connected:
+                names = ", ".join(
+                    d.get("name", str(d)) if isinstance(d, dict) else str(d)
+                    for d in connected[:3]
+                )
+                return f"Bluetooth connecte: {names}"
+            paired = data.get("paired_count", 0)
+            backend = data.get("backend", "")
+            suffix = f" [{backend}]" if backend else ""
+            return f"Bluetooth: {paired} appareil(s) appaire(s){suffix}"
+        if "sent_to" in data:
+            return f"Envoye a {data['sent_to']}"
+        if "nodes" in data and "online" in data:
+            return f"Cluster: {data['online']}/{data['nodes']} noeuds en ligne"
+        if isinstance(nested, list):
+            return f"{len(nested)} element(s)"
+        if isinstance(nested, str):
+            return nested[:200]
+        if data:
+            return ", ".join(f"{k}={v}" for k, v in list(data.items())[:4])
+        return "OK"
 
 
 def json_dumps(data: Any) -> str:

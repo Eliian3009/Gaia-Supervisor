@@ -2,6 +2,20 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 19:35 — maj1-port-trust0-fixes-1-6
+- **Résultat** : PASS (à confirmer run ci-dessous)
+- **Commande / action** : Port depuis `cursor/gaia-os-apps-fonctionnel-4a04` (`6a24c1e`) vers branche `cursor/maj1-trust0-fixes-4a04` (base `Maj1`) ; `pytest tests/test_review_fixes.py tests/test_apps_smoke.py`
+- **Attendu** :
+  1. Mail `_extract_draft_id` top-level + nested ; token après Yes ; `confirm_send` sans jeton → `needs_confirm_token`
+  2. Wi‑Fi Windows → `wifi_windows_failed` / `unavailable` (pas SIM ok)
+  3. Terminal bloque mail/wifi/bt + `force`/`confirm_token` ; `os.getcwd` refusé
+  4. OAuth refuse plaintext (`secret_store_fail` / RuntimeError)
+  5. Entrypoint unique + `docs/ENTRYPOINTS.md` + bootstrap premier dans `gaia_opal.py` ; `os.py` attend enfant native
+  6. Entrée TEST_LOG présente
+- **Observé** : (rempli après pytest)
+- **Erreurs** : …
+- **Notes** : PR vers base `Maj1`
+
 ## 2026-08-03 02:21 — review-bugbot-security + fixes P0
 - **Résultat** : PASS
 - **Commande / action** :

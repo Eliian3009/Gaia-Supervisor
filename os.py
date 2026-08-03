@@ -147,10 +147,28 @@ def _stop_services():
 
 def _wait_loop():
     if not sys.stdin.isatty():
-        # Mode background — boucle silencieuse
+        # Mode background / pythonw — attendre les enfants (surtout native)
+        # plutôt qu'une boucle infinie orpheline.
         try:
-            while True:
-                time.sleep(60)
+            while PROCESSES:
+                alive = False
+                for _name, proc in list(PROCESSES):
+                    code = proc.poll()
+                    if code is None:
+                        alive = True
+                    else:
+                        # Retirer les processus terminés
+                        PROCESSES[:] = [(n, p) for n, p in PROCESSES if p is not proc]
+                if not alive:
+                    break
+                # Si seul le native est lancé, sortir dès qu'il ferme.
+                names = {n for n, _ in PROCESSES}
+                if names == {"native"}:
+                    native = PROCESSES[0][1]
+                    native.wait()
+                    PROCESSES.clear()
+                    break
+                time.sleep(1)
         except (EOFError, KeyboardInterrupt):
             pass
         return

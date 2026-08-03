@@ -3,6 +3,7 @@ Layout 3 Panels : Sidebar + Zone centrale + Preview.
 3 thèmes commutable à chaud : Claude Sepia, Gaia Crystal, Ga-ia Violet.
 PyQt6 / offline / Trust=0.
 """
+import bootstrap  # premier import — sys.path repo/core/modules, kernel/ hors path
 import sys, os, json
 from pathlib import Path
 from PyQt6.QtWidgets import (
@@ -13,7 +14,6 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QSize
 from PyQt6.QtGui import QIcon, QFont, QPalette, QColor, QPainter, QPixmap, QAction
-import bootstrap
 from apps.registry import build_panel, list_apps, nav_items as registry_nav_items
 
 HERE = Path(__file__).resolve().parent

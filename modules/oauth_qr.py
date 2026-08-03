@@ -7,14 +7,14 @@ un token via device-code flow (polling) et le stocke CHIFFRE.
 Flow :
   1. start(provider) -> genere auth URL + QR (PNG base64) + device_code state
   2. poll(state) -> si autorise, echange device_code contre access/refresh token
-  3. token stocke CHIFFRE dans gc.cfg("base", r"D:\Gaia").json
+  3. token stocke CHIFFRE (keyring / DPAPI / AES) — jamais plaintext
 
-client_id : a renseigner dans gc.cfg("base", r"D:\Gaia").json
+client_id : a renseigner dans config/oauth.json
   {"google": "...", "microsoft": "..."}
 
-Requirements : segno (QR), requests. stdlib pour le chiffrement (cryptography).
+Requirements : segno (QR), requests.
 """
-import os, json, time, base64, threading
+import os, json, time, base64, threading, sys
 from pathlib import Path
 
 import gaia_common as gc
@@ -163,7 +163,10 @@ def poll(state: str):
         if d.get("error") in ("authorization_pending", "slow_down"):
             return {"ok": True, "authorized": False}
         if "access_token" in d:
-            _store_token(s["provider"], d)
+            try:
+                _store_token(s["provider"], d)
+            except Exception as e:
+                return {"ok": False, "error": f"store token: {str(e)[:120]}", "code": "secret_store_fail"}
             with _SESS_LOCK:
                 s["done"] = True
             return {"ok": True, "authorized": True}
@@ -189,7 +192,10 @@ def exchange_code(state: str, code: str):
         }, timeout=15)
         d = r.json()
         if "access_token" in d:
-            _store_token("google", d)
+            try:
+                _store_token("google", d)
+            except Exception as e:
+                return {"ok": False, "error": f"store token: {str(e)[:120]}", "code": "secret_store_fail"}
             with _SESS_LOCK:
                 s["done"] = True
             return {"ok": True, "authorized": True}
@@ -199,16 +205,45 @@ def exchange_code(state: str, code: str):
 
 
 def _store_token(provider, tok):
-    """Stocke le token chiffre (reutilise chiffrement email_client si dispo)."""
+    """Stocke le token chiffré. Jamais de plaintext — fail closed Trust=0."""
+    TOKEN_FILE.parent.mkdir(parents=True, exist_ok=True)
+    # 1) Prefer Windows DPAPI via keyring / win32crypt
+    try:
+        import keyring
+
+        keyring.set_password("gaia-oauth", provider, json.dumps(tok))
+        # marker file without secrets
+        marker = {"provider": provider, "backend": "keyring", "ts": time.time()}
+        TOKEN_FILE.write_text(json.dumps({provider: marker}, ensure_ascii=False), encoding="utf-8")
+        return True
+    except Exception:
+        pass
+    try:
+        if sys.platform.startswith("win"):
+            import win32crypt  # type: ignore
+
+            blob = win32crypt.CryptProtectData(json.dumps(tok).encode("utf-8"), None, None, None, None, 0)
+            enc_b64 = base64.b64encode(blob).decode("ascii")
+            TOKEN_FILE.write_text(
+                json.dumps({provider: {"backend": "dpapi", "blob": enc_b64}}, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            return True
+    except Exception:
+        pass
+    # 2) Reuse email_client AES if available
     try:
         import email_client as ec
+
         enc = ec.encrypt(json.dumps(tok))
-        TOKEN_FILE.parent.mkdir(parents=True, exist_ok=True)
-        TOKEN_FILE.write_text(json.dumps({provider: enc}, ensure_ascii=False), encoding="utf-8")
-    except Exception:
-        # fallback : stocke en clair local (moins bien, mais jamais envoye)
-        TOKEN_FILE.parent.mkdir(parents=True, exist_ok=True)
-        TOKEN_FILE.write_text(json.dumps({provider: tok}, ensure_ascii=False), encoding="utf-8")
+        TOKEN_FILE.write_text(
+            json.dumps({provider: {"backend": "email_aes", "blob": enc}}, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        return True
+    except Exception as e:
+        # Fail closed — never write plaintext tokens to disk.
+        raise RuntimeError(f"oauth store refuse plaintext: {e}") from e
 
 
 def has_token(provider: str) -> bool:
