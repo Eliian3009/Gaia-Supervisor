@@ -154,15 +154,18 @@ except Exception as _hd:
     HDASH_OK = False
     print(f"[WARN] health_dash indisponible: {_hd}")
 
-# --- M10 MCP Server/Client ---
+# --- M10 MCP Server/Client (optionnel — pip install mcp) ---
 try:
     import mcp_server
     import mcp_client
-    MCP_OK = True
+    MCP_OK = bool(getattr(mcp_server, "MCP_AVAILABLE", True))
+    if not MCP_OK:
+        detail = getattr(mcp_server, "MCP_IMPORT_ERROR", "mcp package missing")
+        print(f"[WARN] MCP optionnel indisponible ({detail}). pip install mcp — sinon ignore.")
 except Exception as _mcp:
     mcp_server = mcp_client = None
     MCP_OK = False
-    print(f"[WARN] MCP indisponible: {_mcp}")
+    print(f"[WARN] MCP optionnel indisponible: {_mcp} — pip install mcp (sinon ignore)")
 
 # --- M11 Télémétrie ---
 try:

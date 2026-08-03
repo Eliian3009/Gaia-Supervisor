@@ -1,7 +1,11 @@
 """
-mcp_server.py - MCP Server Gaia M10 (FastMCP sur Puissancegc.cfg("server_port")/mcp)
-Expose: rag_search, generate_response, evaluate_answer, face_recognize, get_config
+mcp_server.py - MCP Server Gaia M10 (FastMCP optionnel sur Puissance).
+
+Si le package `mcp` n'est pas installé, le module reste importable (MCP_AVAILABLE=False)
+sans planter supervisor. Install optionnelle : pip install mcp
 """
+from __future__ import annotations
+
 import sys
 from pathlib import Path
 
@@ -33,9 +37,68 @@ except Exception:
     auto_eval = None
     AUTO_EVAL_OK = False
 
-from mcp.server.fastmcp import FastMCP
+# FastMCP est optionnel — ne jamais faire planter l'import du module
+FastMCP = None
+MCP_AVAILABLE = False
+MCP_IMPORT_ERROR = ""
+for _imp in (
+    "mcp.server.fastmcp",
+    "mcp.server.fastmcp.server",
+):
+    try:
+        mod = __import__(_imp, fromlist=["FastMCP"])
+        FastMCP = getattr(mod, "FastMCP", None)
+        if FastMCP is not None:
+            MCP_AVAILABLE = True
+            break
+    except Exception as e:
+        MCP_IMPORT_ERROR = str(e)
+        FastMCP = None
 
-mcp = FastMCP("gaia-orchestrator")
+if not MCP_AVAILABLE:
+    # Stub minimal pour que `import mcp_server` réussisse
+    class _StubMCP:
+        def tool(self, *a, **k):
+            def deco(fn):
+                return fn
+            return deco
+
+        def resource(self, *a, **k):
+            def deco(fn):
+                return fn
+            return deco
+
+        def prompt(self, *a, **k):
+            def deco(fn):
+                return fn
+            return deco
+
+        def run(self, *a, **k):
+            raise RuntimeError(
+                "MCP indisponible — installe: pip install mcp  "
+                f"(détail: {MCP_IMPORT_ERROR})"
+            )
+
+    mcp = _StubMCP()
+else:
+    mcp = FastMCP("gaia-orchestrator")
+
+
+def info() -> dict:
+    """Statut MCP server (contrat gaia_common)."""
+    return gc.ok(
+        module="mcp_server",
+        available=MCP_AVAILABLE,
+        import_error=MCP_IMPORT_ERROR or None,
+        memory_ok=MEMORY_OK,
+        face_ok=FACE_OK,
+        auto_eval_ok=AUTO_EVAL_OK,
+    )
+
+
+def status() -> dict:
+    return info()
+
 
 @mcp.tool()
 def rag_search(query: str, k: int = 5) -> dict:
@@ -48,6 +111,7 @@ def rag_search(query: str, k: int = 5) -> dict:
     except Exception as e:
         return {"error": str(e), "results": []}
 
+
 @mcp.tool()
 def generate_response(prompt: str, model: str = "gemma4:12b") -> dict:
     """Génération LLM lourde sur Puissance (4070 Ti)."""
@@ -56,6 +120,7 @@ def generate_response(prompt: str, model: str = "gemma4:12b") -> dict:
         return {"response": response}
     except Exception as e:
         return {"error": str(e)}
+
 
 @mcp.tool()
 def evaluate_answer(question: str, answer: str) -> dict:
@@ -72,10 +137,11 @@ def evaluate_answer(question: str, answer: str) -> dict:
             "flaws_count": len(result.devil.flaws),
             "flaws": result.devil.flaws[:5],
             "devil_summary": result.devil.summary,
-            "action_plan": result.action_plan
+            "action_plan": result.action_plan,
         }
     except Exception as e:
         return {"error": str(e)}
+
 
 @mcp.tool()
 def face_recognize(image_base64: str, threshold: float = 0.7) -> dict:
@@ -83,7 +149,10 @@ def face_recognize(image_base64: str, threshold: float = 0.7) -> dict:
     if not FACE_OK or fe is None:
         return {"error": "face_engine indisponible"}
     try:
-        import base64, cv2, numpy as np
+        import base64
+        import cv2
+        import numpy as np
+
         img_data = base64.b64decode(image_base64)
         frame = cv2.imdecode(np.frombuffer(img_data, np.uint8), cv2.IMREAD_COLOR)
         eng = fe.get_engine()
@@ -97,10 +166,12 @@ def face_recognize(image_base64: str, threshold: float = 0.7) -> dict:
     except Exception as e:
         return {"error": str(e)}
 
+
 @mcp.resource("gaia://config/{key}")
 def get_config(key: str) -> str:
     """Accès config gaia_common partagée."""
     return str(gc.cfg(key, ""))
+
 
 @mcp.prompt()
 def judge_prompt(question: str, answer: str) -> str:
@@ -111,6 +182,10 @@ Réponse: {answer}
 Critères: pertinence, complétude, cohérence, factualité.
 Sortie JSON: {{"score": 0.0-1.0, "justification": "...", "criteria_scores": {{"relevance": 0.8, "completeness": 0.7, "coherence": 0.9, "factuality": 0.8}}}}"""
 
+
 if __name__ == "__main__":
-    # Lancement: python -m modules.mcp_server  (sur Puissancegc.cfg("server_port"))
-    mcp.run(transport="sse", host="0.0.0.0", port=8001)
+    if not MCP_AVAILABLE:
+        print(f"MCP non installé: {MCP_IMPORT_ERROR}")
+        print("Installe avec: pip install mcp")
+        sys.exit(1)
+    mcp.run(transport="sse", host="0.0.0.0", port=int(gc.cfg("server_port", 8001)))

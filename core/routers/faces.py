@@ -6,30 +6,46 @@ import gaia_common as gc
 
 router = APIRouter(prefix="/api", tags=["faces"])
 
-# Imports lazy (evite cycle bootstrap -> supervisor)
+
+def _get_supervisor():
+    """Import lazy du module supervisor (évite cycle + NoneType)."""
+    import supervisor as sup
+    return sup
+
+
 def _get_state():
-    import supervisor
-    return supervisor.STATE
+    return _get_supervisor().STATE
+
 
 def _get_face_engine():
-    import supervisor
-    return supervisor.fe, supervisor.FACE_ENGINE_OK
+    sup = _get_supervisor()
+    return getattr(sup, "fe", None), bool(getattr(sup, "FACE_ENGINE_OK", False))
+
 
 def _get_devices():
     import devices
     return devices
+
 
 # ---------------------------------------------------------------------------
 # GET /api/faces - etat courant des visages detectes
 # ---------------------------------------------------------------------------
 @router.get("/faces")
 def api_faces():
-    STATE = _get_state()
-    with STATE["lock"]:
-        faces = STATE["last_faces"]
-        motion = STATE["motion"]
-        ok = supervisor.FACE_ENGINE_OK
-    return JSONResponse({"faces": faces, "motion": motion, "face_engine_ok": ok})
+    try:
+        STATE = _get_state()
+        _, ok = _get_face_engine()
+        with STATE["lock"]:
+            faces = STATE.get("last_faces") or []
+            motion = STATE.get("motion")
+        return JSONResponse({"faces": faces, "motion": motion, "face_engine_ok": ok})
+    except Exception as e:
+        return JSONResponse({
+            "faces": [],
+            "motion": False,
+            "face_engine_ok": False,
+            "error": str(e)[:160],
+        })
 
 
 # ---------------------------------------------------------------------------
@@ -77,11 +93,11 @@ def api_faces_register_name(payload: dict):
 # ---------------------------------------------------------------------------
 @router.post("/faces/consolidate")
 def api_faces_consolidate():
-    import supervisor
-    if not supervisor.FACE_CONS_OK or supervisor.fc is None:
+    sup = _get_supervisor()
+    if not getattr(sup, "FACE_CONS_OK", False) or getattr(sup, "fc", None) is None:
         return JSONResponse({"error": "face_consolidate indisponible"})
     try:
-        res = supervisor.fc.consolidate_new_faces()
+        res = sup.fc.consolidate_new_faces()
         return JSONResponse(res)
     except Exception as e:
         return JSONResponse({"error": str(e)})
@@ -92,11 +108,11 @@ def api_faces_consolidate():
 # ---------------------------------------------------------------------------
 @router.get("/faces/archive")
 def api_faces_archive():
-    import supervisor
-    if not supervisor.FACE_CONS_OK or supervisor.fc is None:
+    sup = _get_supervisor()
+    if not getattr(sup, "FACE_CONS_OK", False) or getattr(sup, "fc", None) is None:
         return JSONResponse({"error": "face_consolidate indisponible"})
     try:
-        archive = supervisor.fc.list_archive()
+        archive = sup.fc.list_archive()
         return JSONResponse({"archive": archive})
     except Exception as e:
         return JSONResponse({"error": str(e)})
@@ -112,7 +128,3 @@ def _frame_for_reco():
     if jpg is None:
         return None
     return cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR)
-
-
-# Permet d'injecter supervisor au runtime pour les helpers
-supervisor = None
