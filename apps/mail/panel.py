@@ -24,6 +24,17 @@ class MailPanel(BaseAppPanel):
         self._draft_id = None
         self._build_ui()
 
+    @staticmethod
+    def _extract_draft_id(res: dict) -> str | None:
+        if not isinstance(res, dict) or not res.get("ok"):
+            return None
+        if "draft_id" in res:
+            return res["draft_id"]
+        nested = res.get("result")
+        if isinstance(nested, dict) and "draft_id" in nested:
+            return nested["draft_id"]
+        return None
+
     def _build_ui(self) -> None:
         form = QFormLayout()
         self.to_edit = QLineEdit()
@@ -52,15 +63,13 @@ class MailPanel(BaseAppPanel):
             subject=self.subject_edit.text().strip(),
             body=self.body_edit.toPlainText(),
         )
-        # draft_id is top-level on ok payloads; some wrappers nest under result.
-        self._draft_id = None
-        if isinstance(res, dict) and res.get("ok"):
-            nested = res.get("result")
-            self._draft_id = res.get("draft_id")
-            if not self._draft_id and isinstance(nested, dict):
-                self._draft_id = nested.get("draft_id")
+        self._draft_id = self._extract_draft_id(res)
         self.output.setPlainText(json_dumps(res))
         self.set_status("Brouillon", bool(res.get("ok") and self._draft_id))
+
+    def _issue_confirm_token(self) -> str:
+        import uuid
+        return uuid.uuid4().hex
 
     def _confirm_send(self) -> None:
         if not self._draft_id:
@@ -76,7 +85,8 @@ class MailPanel(BaseAppPanel):
         if answer != QMessageBox.StandardButton.Yes:
             self.set_status("Envoi annule.", None)
             return
-        res = self.call_tool("confirm_send", draft_id=self._draft_id)
+        token = self._issue_confirm_token()
+        res = self.call_tool("confirm_send", draft_id=self._draft_id, confirm_token=token)
         if res.get("ok"):
             self._draft_id = None
         self.output.setPlainText(json_dumps(res))

@@ -527,7 +527,10 @@ def wifi_connect(ssid, password=None, force=False):
                 data["warning"] = _warn(warning)
             return data
 
-    return _sim_wifi_connect(safe, password, force, warning=warning)
+    if backend == "sim" or os.environ.get("GAIA_NET_BACKEND", "").strip().lower() == "sim":
+        return _sim_wifi_connect(safe, password, force, warning=warning)
+
+    return gc.err("Backend Wi-Fi indisponible", code="wifi_windows_unavailable", backend=backend)
 
 
 def _sim_wifi_disconnect(force=False, warning=None):
