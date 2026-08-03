@@ -96,6 +96,8 @@ class CameraPanel(PanelBase):
         self.btn_stop.clicked.connect(self.stop_camera)
         self.btn_snap.clicked.connect(self.snapshot)
         self.btn_desc.clicked.connect(self.describe)
+        # Confort : changer de source pendant le live relance le flux (sans redemarrage app)
+        self.cam_sel.currentIndexChanged.connect(self._on_cam_changed)
 
         self._apply_styles()
         # Charger liste caméras depuis le serveur (/api/devices)
@@ -219,6 +221,13 @@ class CameraPanel(PanelBase):
         def _stop():
             self._stop_cam_stream()
         threading.Thread(target=_stop, daemon=True).start()
+
+    def _on_cam_changed(self, idx):
+        """Si le flux tournait deja, on le relance sur la nouvelle source (sans redemarrage app)."""
+        if self._running:
+            self.stop_camera()
+            # Laisse le serveur couper proprement avant de redemarrer
+            QTimer.singleShot(300, self.start_camera)
 
     def _mjpeg_loop(self, cam_idx):
         import requests, time
