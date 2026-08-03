@@ -137,9 +137,10 @@ def _resolve_fallback(name: str) -> tuple[str, str] | None:
     clean = name.strip()
     if clean in _FALLBACKS:
         return _FALLBACKS[clean]
-    short = clean.split(".")[-1]
-    if short in _FALLBACKS:
-        return _FALLBACKS[short]
+    # Trust=0: refuse explicit arbitrary "module.function" and os.* local escapes.
+    if "." in clean:
+        return None
+    short = clean
     if short.startswith("agenda_"):
         return ("daily_agent", short)
     if short.startswith("dream_"):
@@ -148,7 +149,9 @@ def _resolve_fallback(name: str) -> tuple[str, str] | None:
         return ("network_devices", "wifi_networks" if short == "wifi_scan" else short)
     if short.startswith("bt_"):
         return ("bluetooth_devices", short)
-    # Trust=0: never resolve arbitrary "module.function" (RCE / local escape).
+    if short.startswith("os.") or clean.lower().startswith("os."):
+        return None
+    # Trust=0: never resolve arbitrary module.function (RCE / local escape).
     return None
 
 

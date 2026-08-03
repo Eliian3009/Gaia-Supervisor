@@ -9,9 +9,24 @@ UI native **Gaia-Opal** (hub d’apps) + kernel **Gaia-OS** — caméra, vision,
 ## Principes
 
 - **Offline-first** — Ollama en local (`127.0.0.1:11434`) ; pas de dépendance cloud pour le cœur.
-- **Trust=0** — actions sensibles (mail send, wifi force…) exigent confirmation humaine + jeton HMAC single-use.
+- **Trust=0** — actions sensibles (mail send, wifi/bt force…) exigent confirmation humaine + jeton HMAC single-use.
 - **Robustesse** — backends SIM pour tests headless ; Windows réel pour Wi‑Fi/BT sur PC.
 - **Un boot** — `os.py native` → `gaia_opal.py` (plus de serveur web `:8001`).
+
+## Feuille de route (synthèse Maj1)
+
+| # | Fonctionnalité | État |
+|---|---|---|
+| M1 | Supervision caméra + vision | Livré |
+| M2 | Reconnaissance faciale | Livré |
+| M3 | Voix STT/TTS local | Livré |
+| M4 | Agent quotidien (agenda, présence) | Livré |
+| M5 | Multi-caméra MediaMTX | Reporté (matériel) |
+| M6 | Mémoire & apprentissage RAG | Planifié |
+| M7 | Présence proactive & alertes | Planifié |
+| M8 | Multi-modalité documents | Planifié |
+| M9 | Sécurité défensive locale (Trust=0) | En cours / partiellement livré |
+| M10 | Companion unifié (Tailscale) | Planifié |
 
 ## Démarrage (Windows)
 
@@ -36,7 +51,8 @@ python os.py native
 # → gaia_opal.py
 ```
 
-> **Plus de `http://127.0.0.1:8001`** — `supervisor.py` / UI web sont désactivés.
+> **Plus de `http://127.0.0.1:8001`** — `supervisor.py` / UI web sont désactivés.  
+> `GaiaCurds.bat` / `Lancer-Supervisor.bat` **redirigent vers Opal**.  
 > Escape dev only : `GAIA_ALLOW_WEB=1` (non supporté en usage normal).
 
 ## Architecture
@@ -61,6 +77,7 @@ Cube · Chat · Fichiers · Terminal · Agenda · Réseau · Courriel · Studio 
 |--------|----------------|
 | `confirm_send` (mail) | Bloqué sans jeton ; jeton émis **après** Oui UI |
 | `wifi_connect(..., force=True)` | Exige jeton ; échec Windows ≠ succès SIM |
+| `bt_*(..., force=True)` | Exige jeton HMAC `bt_force` |
 | Terminal | Refuse `force` / `confirm_send` / `module.function` |
 | OAuth tokens | Pas de plaintext (keyring / DPAPI / AES) |
 
@@ -76,13 +93,14 @@ GAIA_SIM=1 GAIA_NET_BACKEND=sim QT_QPA_PLATFORM=offscreen \
 # Benchmark fonctionnel (PASS/FAIL + latences)
 GAIA_SIM=1 QT_QPA_PLATFORM=offscreen \
   python scripts/bench_features.py
-```
 
-Sur cloud sans Ollama, omniroute / tick peuvent coûter ~1 s (timeout TCP puis SIM) — sur le PC, lancer `Ensure-Ollama.ps1 -Warm`.
+# Bench full (CUDA status + 3D + Verret Wi‑Fi/BT)
+python scripts/bench_gaia_full.py
+```
 
 ## Réseau local (optionnel)
 
-Lien RJ45 puissance ↔ Mini-PC (topo documentée) :
+Lien RJ45 puissance ↔ Mini-PC :
 
 | Rôle | IP |
 |------|-----|
@@ -90,6 +108,8 @@ Lien RJ45 puissance ↔ Mini-PC (topo documentée) :
 | Mini-PC (tête) | `10.0.0.2` |
 
 Ollama pour Opal = **cette machine** (`127.0.0.1`), pas le mesh Mini-PC.
+
+Partage SMB optionnel `GaiaShare` → `D:\Gaia\share` (scripts `Make-Share.ps1` / `Link-MiniPC.ps1` côté Maj1).
 
 ## Arborescence (essentiel)
 
@@ -101,8 +121,9 @@ Gaia-Supervisor/
 ├── core/                    # tokens, memory, skills…
 ├── kernel/                  # OS services, ToolRegistry
 ├── Maj1/                    # injection stack LLM/RAG
-├── scripts/bench_features.py
+├── scripts/bench_*.py
 ├── Lancer-GaiaOpal*.bat
+├── GaiaCurds.bat            # redirige vers Opal (plus de :8001)
 ├── Ensure-Ollama.ps1
 ├── docs/ENTRYPOINTS.md
 ├── TEST_LOG.md
@@ -117,6 +138,7 @@ Gaia-Supervisor/
 | `cursor/maj1-trust0-fixes-4a04` | Trust=0 + bench (PR vers Maj1) |
 | `cursor/fusion-totale-fonctionnel-4a04` | Fusion Maj1 × apps/bridges fonctionnels |
 | `cursor/drop-web-8001-4a04` | Retrait UI web `:8001` |
+| `cursor/bench-cuda-verret-4a04` | Bench + affichage apps + Trust=0 BT |
 
 ---
 *Gaia · local · Trust=0 · Opal native · pas de :8001*
