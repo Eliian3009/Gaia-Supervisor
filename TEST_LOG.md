@@ -2,6 +2,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 19:25 — bench-opal-micro-rerun-4
+- **Résultat** : PASS
+- **Commande / action** : `scripts/bench_opal_micro.py` (GAIA_SIM=1, offscreen)
+- **Attendu** : BUDGET OK
+- **Observé** : imports 40 ms ; ToolRegistry 8.8 ms ; panels 5.6 ms ; Autopilot 0.2 ms ; omniroute/tick ~1002 ms ; Window 1073 ms ; BUDGET OK
+- **Erreurs** : (aucune)
+- **Notes** : Cloud sans Ollama → ~1s. Sur PC: Ensure-Ollama.ps1 -Warm.
+
 ## 2026-08-03 19:20 — blockers-solutions-trust0
 - **Résultat** : PASS
 - **Commande / action** : correctifs Mail/Wi-Fi/tokens/OAuth/Terminal/entrypoints ; `pytest tests/test_review_fixes.py tests/test_loop2_regressions.py tests/test_apps_smoke.py`
