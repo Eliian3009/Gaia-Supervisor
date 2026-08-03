@@ -2,6 +2,20 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 03:05 — plan-opal-interface-agentique
+- **Résultat** : PASS
+- **Commande / action** :
+  - `boot_os(discover=True)` → 4 services (config, agent_loop, auto_eval, gaia_boot)
+  - `QT_QPA_PLATFORM=offscreen GAIA_NET_BACKEND=sim python3 -m pytest tests/test_review_fixes.py tests/test_network_bt_sim.py tests/test_apps_smoke.py tests/test_opal_plan.py -q`
+  - Chat smoke : `cluster` → health ; `scan wifi` → network + 5 réseaux SIM
+- **Attendu** :
+  - Topo 2 nœuds RJ45 (pas de vm-gaia)
+  - Force Wi‑Fi exige confirm_token HMAC
+  - Shell Cube/Chat/Preview branchés ; apps Network/Mail/Agenda/Health human UI
+- **Observé** : **12 passed** ; tools=136 ; GAIA_BASE détectable ; dispatch `scan wifi` OK
+- **Erreurs** : (aucune)
+- **Notes** : Mini-PC Windows / Ollama réel non joignables depuis cloud.
+
 ## 2026-08-03 02:21 — review-bugbot-security + fixes P0
 - **Résultat** : PASS
 - **Commande / action** :
@@ -17,7 +31,7 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
   - Après fix : **7 passed**
   - Rapport : `ANALYSE-FONCTIONNALITES.md`
 - **Erreurs** : (aucune)
-- **Notes** : Jetons HMAC `force`/`confirm_send` côté API encore backlog ; Mini-PC Windows non testé depuis cloud.
+- **Notes** : Jetons HMAC livrés ensuite (entrée 03:05) ; Mini-PC Windows non testé depuis cloud.
 
 ## 2026-07-30 21:39 — validation-finale-os-opal-sim
 - **Résultat** : PASS
