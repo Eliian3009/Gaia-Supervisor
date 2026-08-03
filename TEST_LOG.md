@@ -2,6 +2,17 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 21:37 — loops-correction-then-opti
+- **Résultat** : PASS
+- **Commande / action** :
+  - **Boucle 1 (correction)** : `pytest tests/` → FAIL `wifi_connect force` sans jeton ; fix test + jetons Trust=0 ; SyntaxWarning `chat_history` / docstring supervisor
+  - **Boucle 2 (optimisation)** : filtre ToolRegistry snake_case (154→124, noise 0) ; test qualité registry ; MAJ présentation
+  - Re-run : `pytest tests/` ; `scripts/bench_features.py`
+- **Attendu** : suite verte ; force Wi‑Fi exige jeton ; registry sans classes/typing
+- **Observé** : **14 passed** ; bench **19/19 PASS** (~258 ms) ; tools=**124** ; scan ~150 ms
+- **Erreurs** : (aucune)
+- **Notes** : Boucle 1 = alignement tests sur Trust=0 (pas de régression sécurité). Boucle 2 = catalogue outils plus propre/rapide.
+
 ## 2026-08-03 21:19 — drop-web-8001
 - **Résultat** : PASS
 - **Commande / action** : Retrait UI web `:8001` ; `pytest tests/test_no_web_8001.py tests/test_review_fixes.py tests/test_apps_smoke.py` ; `python supervisor.py` / `smoke_test.py`
