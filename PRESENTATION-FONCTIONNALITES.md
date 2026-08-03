@@ -43,7 +43,6 @@ Hub UI : **14 apps** Gaia-Opal.*
 | **Terminal** | ⚙ | Appeler un outil par nom (allowlist Trust=0) | ToolRegistry (sans `force` / `confirm_send`) |
 | **Agenda** | 📋 | Ajouter / basculer / supprimer / overview | `agenda_*`, daily_agent |
 | **Réseau** | 🌐 | Scan / connect Wi‑Fi ; scan / pair / sync BT | `wifi_*`, `bt_*` (+ dialogue force) |
-| **Courriel** | � pair / sync BT | `wifi_*`, `bt_*` (+ dialogue force) |
 | **Courriel** | ✉ | Brouillon puis **Oui** pour envoyer | `draft`, `confirm_send` + jeton HMAC |
 | **3D** | 🧊 | Générer une pièce STL depuis un prompt | `generate` (gaia_3d) |
 | **Rêves** | 💭 | Lancer / lire / illustrer les rêves Gaia | `dream_*`, `illustrate` |
