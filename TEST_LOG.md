@@ -2,6 +2,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 16:45 — tuto-pdf
+- **Résultat** : PASS
+- **Commande / action** : `python3 make_tuto_opal_pdf.py`
+- **Attendu** : PDF tutoriel généré (racine + docs/tuto + artifact)
+- **Observé** : `TUTO-GAIA-OS-OPAL.pdf` 7912 octets — OK aux 3 emplacements
+- **Erreurs** : (aucune)
+- **Notes** : Contenu aligné tuto MD (sans web, Autopilot, 10 intégrations, 21 apps)
+
 ## 2026-08-03 16:40 — integrations-10 + autopilot-autonomous
 - **Résultat** : PASS
 - **Commande / action** :
