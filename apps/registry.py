@@ -29,6 +29,13 @@ def _lazy(path: str, cls: str) -> Callable:
 _APPS: list[AppSpec] = [
     AppSpec("cube", "Cube", "Dashboard central", "🧊", "ui_cube", "CubeHome", []),
     AppSpec("chat", "Chat", "Conversation avec Ga-ia", "💬", "gaia_chat", "GaiaChatPanel"),
+    AppSpec("autopilot", "Autopilot", "File d'objectifs autonome", "🚀", "apps.autopilot.panel", "AutopilotPanel"),
+    AppSpec("skills", "Skills", "Hub Agent Skills", "🧩", "apps.skills_hub.panel", "SkillsPanel"),
+    AppSpec("codegraph", "Code Graph", "Impact radius code", "🕸", "apps.codegraph.panel", "CodeGraphPanel"),
+    AppSpec("deploy", "Deploy", "Openship SIM", "📦", "apps.deploy.panel", "DeployPanel"),
+    AppSpec("sense", "Sense", "RuView présence SIM", "📡", "apps.sense.panel", "SensePanel"),
+    AppSpec("world", "World", "Briefs WorldMonitor SIM", "🌍", "apps.world.panel", "WorldPanel"),
+    AppSpec("fleet", "Fleet", "Orca multi-goals", "🐋", "apps.fleet.panel", "FleetPanel"),
     AppSpec("files", "Fichiers", "RAG documents et snapshots", "📁", "apps.files.panel", "FilesPanel"),
     AppSpec("terminal", "Terminal", "Appel direct du ToolRegistry", "⚙", "apps.terminal.panel", "TerminalPanel"),
     AppSpec("agenda", "Agenda", "Planification quotidienne et overview", "📋", "apps.agenda.panel", "AgendaPanel"),

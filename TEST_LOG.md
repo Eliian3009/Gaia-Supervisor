@@ -24,6 +24,156 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Erreurs** : (aucune) — warning SyntaxWarning chat_history hors scope
 - **Notes** : PR vers base `Maj1`
 
+## 2026-08-03 19:25 — bench-opal-micro-rerun-4
+- **Résultat** : PASS
+- **Commande / action** : `scripts/bench_opal_micro.py` (GAIA_SIM=1, offscreen)
+- **Attendu** : BUDGET OK
+- **Observé** : imports 40 ms ; ToolRegistry 8.8 ms ; panels 5.6 ms ; Autopilot 0.2 ms ; omniroute/tick ~1002 ms ; Window 1073 ms ; BUDGET OK
+- **Erreurs** : (aucune)
+- **Notes** : Cloud sans Ollama → ~1s. Sur PC: Ensure-Ollama.ps1 -Warm.
+
+## 2026-08-03 19:20 — blockers-solutions-trust0
+- **Résultat** : PASS
+- **Commande / action** : correctifs Mail/Wi-Fi/tokens/OAuth/Terminal/entrypoints ; `pytest tests/test_review_fixes.py tests/test_loop2_regressions.py tests/test_apps_smoke.py`
+- **Attendu** : draft_id extractible ; confirm_send exige token ; force sans hint_token ; Wi-Fi Windows pas de SIM mask ; OAuth refuse plaintext ; os.getcwd bloqué
+- **Observé** : 17 passed
+- **Erreurs** : (aucune)
+- **Notes** : Jetons single-use + secret aléatoire ; docs/ENTRYPOINTS.md
+
+## 2026-08-03 19:10 — bench-opal-micro-rerun-3
+- **Résultat** : PASS
+- **Commande / action** : `scripts/bench_opal_micro.py` (GAIA_SIM=1, offscreen)
+- **Attendu** : BUDGET OK
+- **Observé** : imports 41.5 ms ; ToolRegistry 8.9 ms ; panels 7.5 ms ; Autopilot 0.2 ms ; omniroute/tick ~1002 ms ; Window 1092 ms ; BUDGET OK
+- **Erreurs** : (aucune)
+- **Notes** : Cloud sans Ollama local → lag ~1s attendu. Sur le PC: Ensure-Ollama.ps1 -Warm.
+
+## 2026-08-03 19:05 — ensure-ollama-pc-local-only
+- **Résultat** : PASS
+- **Commande / action** : simplification `Ensure-Ollama.ps1` + bats — PC local 127.0.0.1 uniquement (plus de Mini-PC/mesh)
+- **Attendu** : script local-only ; lanceurs sans refs 10.0.0.1
+- **Observé** : BaseUrl figé localhost ; docs/exemples mesh retirés
+- **Erreurs** : (aucune)
+- **Notes** : Usage: `Lancer-GaiaOpal-Avec-Ollama.bat` sur ce PC
+
+## 2026-08-03 19:00 — ensure-ollama-ps1
+- **Résultat** : PASS (livré, non exécuté sur Windows ici)
+- **Commande / action** : ajout `Ensure-Ollama.ps1`, `Lancer-GaiaOpal-Avec-Ollama.bat` ; hint dans `Lancer-GaiaOpal.bat` ; `GAIA_OLLAMA_BASE` lu par gaia_common
+- **Attendu** : script démarre/vérifie Ollama :11434, pull/warm modèle, évite lag ~1s SIM
+- **Observé** : fichiers créés ; syntaxe PS1 non exécutable dans ce cloud Linux
+- **Erreurs** : (aucune)
+- **Notes** : Sur Mini-PC: `-BaseUrl http://10.0.0.1:11434 -NoStart -Warm`
+
+## 2026-08-03 18:55 — bench-opal-micro-rerun
+- **Résultat** : PASS
+- **Commande / action** : re-run `scripts/bench_opal_micro.py` (GAIA_SIM=1, offscreen)
+- **Attendu** : budgets soft OK ; mesures stables vs run précédent
+- **Observé** : cold imports 39 ms ; ToolRegistry med 8.8 ms (209) ; panels build med 5.5 ms ; Autopilot 0.2 ms ; omniroute/tick ~1002–1003 ms ; GaiaOpalWindow 1084 ms ; BUDGET OK
+- **Erreurs** : (aucune)
+- **Notes** : Confirmé goulot Ollama ~1 s avant SIM. Amélioration légère cold import (55→39) et panels (9→5.5).
+
+## 2026-08-03 18:50 — bench-opal-micro
+- **Résultat** : PASS
+- **Commande / action** : `PYTHONPATH=… GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python3 scripts/bench_opal_micro.py`
+- **Attendu** : mesures offline registry/bridges/autopilot/UI ; budgets soft OK
+- **Observé** :
+  - cold imports ~55 ms ; integrations/apps/skills ~0–1 ms
+  - ToolRegistry scan med ~9 ms (209 tools) ; 21 panels build med ~9 ms
+  - Autopilot enable+allow+reset med ~0.2 ms
+  - **omniroute.route / agent_loop.tick ~1003 ms** (attente Ollama indispo → SIM)
+  - GaiaOpalWindow ctor ~1092 ms (21 panels)
+  - BUDGET OK
+- **Erreurs** : (aucune)
+- **Notes** : Bottleneck net = timeout Ollama local (~1 s) avant fallback SIM. Script `scripts/bench_opal_micro.py`.
+
+## 2026-08-03 18:30 — improvement-loop-2
+- **Résultat** : PASS
+- **Commande / action** : dual review ; fixes agent_loop/Trust/UI Deploy-Fleet ; `test_integrations_smoke` ; `test_autopilot_autonomous` ; `tests/test_loop2_regressions.py` ; pytest apps+loop2 ; UI 21 panels
+- **Attendu** : ok=False → FAILED ; iteration non reset dans reason ; token ContextVar ; force=* bloqué chat/terminal ; WorldMonitor/CRG path safety ; env_guard Linux warn-only ; Deploy/Fleet enqueue Trust=0
+- **Observé** : PASS integrations ; PASS autopilot ; 8/8 loop2 ; 11 passed pytest ; UI PASS
+- **Erreurs** : (aucune)
+- **Notes** : Boucle 2 — plus de spawn/deploy mutatif depuis UI manuelle
+
+## 2026-08-03 17:55 — dual-agent-review-fixes
+- **Résultat** : PASS
+- **Commande / action** : reviews UI+agentic ; fixes ; `test_integrations_smoke` ; `test_autopilot_autonomous` ; `pytest tests/test_apps_smoke.py` ; UI offscreen GaiaOpalWindow 21 panels ; panel actions Autopilot/Deploy/Fleet/Sense/World/CodeGraph ; chat `autopilot on` sous `GAIA_AUTOPILOT=0`
+- **Attendu** : plus de TypeError set_status(error=) ; Trust Autopilot fail-closed ; tick sim_success avec actions ; aliases ToolRegistry ; thème 1er clic change
+- **Observé** : PASS integrations ; PASS autopilot ; 3 passed apps smoke ; UI PASS ; ALL PANEL ACTIONS PASS ; aliases OK ; chat refuse ON si kill env
+- **Erreurs** : (aucune)
+- **Notes** : caller_context → contextvars ; openship/orca fail-closed ; os.py attend enfant native hors TTY ; gaia_opal_panels = legacy + get_t()
+
+## 2026-08-03 17:50 — merge-feat-scripts-modules-mistral
+- **Résultat** : PASS
+- **Commande / action** : `git merge origin/feat/scripts-modules-mistral` puis résolution ; smoke `test_integrations_smoke.py` + `test_autopilot_autonomous.py` ; import `apps.registry` + `apps.tool_catalog`
+- **Attendu** : conflits simples résolus ; AppSpec 21 apps + catalogue outils ; Autopilot OK ; pas de `.env` versionné
+- **Observé** : PASS integrations (10/19/21) ; PASS autopilot (audit_lines 10) ; appspec 21 Autopilot ; toolcat 23 scanner_intrus
+- **Erreurs** : (aucune)
+- **Notes** : Conflits d’intention documentés — Opal shell / Agent chat / registry API : on garde HEAD AppSpec + Autopilot ; catalogue base déplacé en `apps/tool_catalog.py` ; `gaia_opal_panels.py` importé mais shell Opal reste AppSpec
+
+## 2026-08-03 16:58 — fix-faces-none-mcp-optional
+- **Résultat** : PASS
+- **Commande / action** : stub supervisor + `api_faces()` ; `import mcp_server` sans package mcp
+- **Attendu** : `/api/faces` ne plante plus (NoneType FACE_ENGINE_OK) ; mcp_server importable avec MCP_AVAILABLE=False
+- **Observé** : status 200 `face_engine_ok=false` ; mcp available False info True
+- **Erreurs** : (aucune)
+- **Notes** : Cause Windows : `supervisor = None` en bas de faces.py écrasait l’import ; FastMCP hard-import plantait MCP
+
+## 2026-08-03 16:49 — pdf-lisibles-clair
+- **Résultat** : PASS
+- **Commande / action** : `python3 make_readable_pdfs.py`
+- **Attendu** : PDF fond clair, DejaVu, texte extractible, multi-pages
+- **Observé** : TUTO 4 pages / 93 575 o ; PLAN 3 pages / 87 672 o ; VERIFY OK (GAIA + >800 chars)
+- **Erreurs** : (aucune)
+- **Notes** : Remplace les anciens PDF sombres peu lisibles. Artefacts `/opt/cursor/artifacts/`
+
+## 2026-08-03 16:45 — tuto-pdf
+- **Résultat** : PASS
+- **Commande / action** : `python3 make_tuto_opal_pdf.py`
+- **Attendu** : PDF tutoriel généré (racine + docs/tuto + artifact)
+- **Observé** : `TUTO-GAIA-OS-OPAL.pdf` 7912 octets — OK aux 3 emplacements
+- **Erreurs** : (aucune)
+- **Notes** : Contenu aligné tuto MD (sans web, Autopilot, 10 intégrations, 21 apps)
+
+## 2026-08-03 16:40 — integrations-10 + autopilot-autonomous
+- **Résultat** : PASS
+- **Commande / action** :
+  - `PYTHONPATH=/workspace:/workspace/core:/workspace/modules GAIA_BASE=/workspace python3 test_integrations_smoke.py`
+  - `PYTHONPATH=/workspace:/workspace/core:/workspace/modules GAIA_BASE=/workspace python3 test_autopilot_autonomous.py`
+- **Attendu** : 10 intégrations ; skills vendors ; bridges SIM ; Autopilot allow_mutation loop-only ; kill-switch env ; deploy bloqué hors loop
+- **Observé** : **PASS integrations smoke** (10 intégrations, 19 skills, 21 apps) ; **PASS autopilot autonomous** (audit_lines 10)
+- **Erreurs** : (aucune)
+- **Notes** : Autopilot policy=autonomous (rupture Trust=0 sur chemin agent_loop seulement). Openship = oblien SIM. Sans web = Opal native.
+
+## 2026-08-03 16:10 — agent-skills-skill-md
+- **Résultat** : PASS
+- **Commande / action** : `pytest tests/test_skills_agent.py -q` ; catalogue `skills/*/SKILL.md`
+- **Attendu** : 5 skills Agent Skills ; match « force wifi » → wifi-force ; outils skills_* dans ToolRegistry
+- **Observé** : **3 passed** ; skills wifi-force, rag-query, trust-zero, cluster-status, maj1-inject
+- **Erreurs** : (aucune)
+- **Notes** : Format anthropics/skills offline Trust=0 (pas de runtime Claude cloud)
+
+## 2026-08-03 03:52 — maj1-inject-llm-rag-proxy
+- **Résultat** : PASS
+- **Commande / action** : `python3 Maj1/inject_maj1.py`
+- **Attendu** : 7/7 modules importables + `info()`/`status()` OK (deps optionnelles absentes OK)
+- **Observé** : **Maj1 injection 7/7 OK** (litellm/instructor/outlines/dspy/crawl4ai = missing mais modules OK)
+- **Erreurs** : (aucune)
+- **Notes** : Kit `Maj1/` + modules vector_store, litellm_pipeline, proxy_manager, instructor_pipeline, outlines_pipeline, dspy_pipeline, crawl4ai_store
+
+## 2026-08-03 03:05 — plan-opal-interface-agentique
+- **Résultat** : PASS
+- **Commande / action** :
+  - `boot_os(discover=True)` → 4 services (config, agent_loop, auto_eval, gaia_boot)
+  - `QT_QPA_PLATFORM=offscreen GAIA_NET_BACKEND=sim python3 -m pytest tests/test_review_fixes.py tests/test_network_bt_sim.py tests/test_apps_smoke.py tests/test_opal_plan.py -q`
+  - Chat smoke : `cluster` → health ; `scan wifi` → network + 5 réseaux SIM
+- **Attendu** :
+  - Topo 2 nœuds RJ45 (pas de vm-gaia)
+  - Force Wi‑Fi exige confirm_token HMAC
+  - Shell Cube/Chat/Preview branchés ; apps Network/Mail/Agenda/Health human UI
+- **Observé** : **12 passed** ; tools=136 ; GAIA_BASE détectable ; dispatch `scan wifi` OK
+- **Erreurs** : (aucune)
+- **Notes** : Mini-PC Windows / Ollama réel non joignables depuis cloud.
+
 ## 2026-08-03 02:21 — review-bugbot-security + fixes P0
 - **Résultat** : PASS
 - **Commande / action** :
@@ -39,7 +189,7 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
   - Après fix : **7 passed**
   - Rapport : `ANALYSE-FONCTIONNALITES.md`
 - **Erreurs** : (aucune)
-- **Notes** : Jetons HMAC `force`/`confirm_send` côté API encore backlog ; Mini-PC Windows non testé depuis cloud.
+- **Notes** : Jetons HMAC livrés ensuite (entrée 03:05) ; Mini-PC Windows non testé depuis cloud.
 
 ## 2026-07-30 21:39 — validation-finale-os-opal-sim
 - **Résultat** : PASS

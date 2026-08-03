@@ -1,35 +1,34 @@
 # 📌 ETAT-PROJET — Ga-ia OS / Gaia-Opal (source de vérité)
 
-*Dernière MAJ : 2026-07-30 — hub apps validé en SIM (cloud) + docs/tuto.*
+*Dernière MAJ : 2026-08-03 — OS agentique + 10 intégrations + Autopilot autonome.*
 
 ## Architecture
 
 | Couche | Rôle | Entry |
 |--------|------|-------|
-| **Gaia-OS** | Boot kernel + services | `os.py` |
-| **Gaia-Opal** | Hub UI native (14 apps) | `gaia_opal.py` (via `os.py native`) |
+| **Gaia-OS** | Boot kernel + services (config, gaia, agent_loop, auto_eval) | `os.py` |
+| **Gaia-Opal** | Hub UI native **sans web** (21 apps) | `gaia_opal.py` (via `os.py native`) |
 | **apps/** | Apps user-space | `apps/registry.py` |
-| **ToolRegistry** | 136 outils scannés | `kernel/tool.py` |
-| **modules/** | Backends métier | wifi/bt, agenda, vision… |
+| **Autopilot** | Queue goals + O‑R‑A‑V (policy autonomous) | `core/autopilot.py` + `modules/agent_loop.py` |
+| **Integrations** | 10 adapters offline | `core/integrations_registry.py` + `docs/INTEGRATIONS.md` |
+| **ToolRegistry** | outils modules | `kernel/tool.py` |
+| **Cluster** | 2 nœuds RJ45 (`10.0.0.1` ↔ `10.0.0.2`) | `kernel/node.py` |
 
-## ✅ Livré et validé (2026-07-30)
+## ✅ Livré
 
-- [x] Hub Opal 14 apps (Cube, Chat, Fichiers, Terminal, Agenda, Réseau, Courriel, 3D, Rêves, Santé, GitHub, Vision, Voix, Maison)
-- [x] Wi‑Fi : scan / connect / disconnect + **force avec avertissement**
-- [x] Bluetooth : scan / pair / sync / connect / disconnect + **force avec avertissement**
-- [x] Backend auto `windows` | `sim` (`GAIA_NET_BACKEND`)
-- [x] Norme `gaia_common.ok/err`, Trust=0
-- [x] Tests : `tests/test_network_bt_sim.py` + `tests/test_apps_smoke.py` (4/4)
-- [x] Tuto screens : `docs/tuto/TUTO-GAIA-OS-OPAL.md`
-- [x] Journal : `TEST_LOG.md`
+- [x] Hub Opal 21 apps (dont Autopilot, Skills, Code Graph, Deploy, Sense, World, Fleet)
+- [x] UI personnalisée : brand Gaia/Ga-ia, thème défaut Gaia Crystal, badge Autopilot, identité Julien
+- [x] 10 intégrations : Pi, RuView, Openship(oblien), CRG, i-have-adhd, Orca, OmniRoute local, mattpocock, WorldMonitor, ai-agent-book
+- [x] Autopilot mode B : bypass Trust=0 **uniquement** sur chemin `agent_loop` ; audit + kill-switch (`GAIA_AUTOPILOT=0`)
+- [x] Chat : `autopilot on/off`, `goal …`, `adhd on/off`
+- [x] Maj1 + Agent Skills existants conservés
 
-## ⏳ Suite
+## ⏳ Suite (hors cloud)
 
-- [ ] Validation matérielle Mini-PC (backend `windows` réel) — cloud ne joint pas 10.0.0.2
-- [ ] OAuth Microsoft (bloqueur externe)
-- [ ] Brancher MCP / autonomie (M10/M14) dans des apps Opal dédiées
-- [ ] Preview pane dynamique (sélection liste → détail)
+- [ ] Validation Mini-PC Windows réelle (netsh / RJ45 up)
+- [ ] Package `code-review-graph` réel si dispo
+- [ ] ESP32 RuView live (au-delà du SIM)
 
 ## Preuves
 
-Voir `TEST_LOG.md` entrée `validation-finale-os-opal-sim` et captures `/opt/cursor/artifacts/screenshots/`.
+Voir `TEST_LOG.md` (2026-08-03 integrations-10 + autopilot) — smoke **PASS**.

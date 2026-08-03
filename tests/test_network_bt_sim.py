@@ -41,6 +41,12 @@ def test_wifi_bt_sim_flow():
     assert "warning" in needs_password
 
     forced = nd.wifi_connect(wpa_ssid, force=True)
+    assert forced.get("ok") is False
+    assert forced.get("code") == "needs_confirm_token"
+    from confirm_tokens import issue_token
+
+    token = issue_token("wifi_force", wpa_ssid)
+    forced = nd.wifi_connect(wpa_ssid, force=True, confirm_token=token)
     _assert_ok(forced, "wifi_connect force")
     assert forced["backend"] == "sim"
     assert "warning" in forced

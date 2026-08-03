@@ -1,12 +1,12 @@
 """Deploiement Gaia-Supervisor.exe -> D:\Gaia\bin + raccourci Startup.
-A lancer APRES le build PyInstaller (dossier dist/Gaia-Supervisor/).
+A lancer APRES le build PyInstaller (one-file : dist/Gaia-Supervisor.exe).
 Utilise la puissance locale : copie le .exe + libs exclues (cv2/numpy)
 + met le raccourci demarrage a jour.
 """
 import os, shutil, sys, subprocess
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-SRC_DIR = os.path.join(HERE, "dist", "Gaia-Supervisor")   # one-folder build
+HERE = r"C:\Users\sangoku\Documents\Gaia-Vault\03-Projects\Gaia-Supervisor"
+SRC_EXE = os.path.join(HERE, "dist", "Gaia-Supervisor.exe")   # one-file build
 DST_DIR = r"D:\Gaia\bin"
 BINLIB = os.path.join(DST_DIR, "lib")
 VENV = r"D:\Gaia\.venv\Lib\site-packages"
@@ -25,29 +25,24 @@ def _copy_dir(src, dst):
             shutil.copy2(s, d)
 
 def deploy():
-    if not os.path.isdir(SRC_DIR):
-        print("ERREUR: dossier build introuvable:", SRC_DIR); return False
+    if not os.path.isfile(SRC_EXE):
+        print("ERREUR: .exe introuvable:", SRC_EXE); return False
     os.makedirs(DST_DIR, exist_ok=True)
-    # 1) copie du dossier build (one-folder) -> D:\Gaia\bin
-    for item in os.listdir(SRC_DIR):
-        s = os.path.join(SRC_DIR, item); d = os.path.join(DST_DIR, item)
-        if os.path.isdir(s):
-            shutil.copytree(s, d, dirs_exist_ok=True)
-        else:
-            shutil.copy2(s, d)
-    print("copie build ->", DST_DIR)
-    # 2) libs exclues du bundle one-folder -> D:\Gaia\bin\lib
+    # 1) copie du .exe one-file -> D:\Gaia\bin
+    dst_exe = os.path.join(DST_DIR, "Gaia-Supervisor.exe")
+    shutil.copy2(SRC_EXE, dst_exe)
+    print("copie .exe ->", dst_exe)
+    # 2) libs exclues du bundle one-file -> D:\Gaia\bin\lib
     #    (uniquement cv2 ; numpy est deja present via le venv/bundle)
     os.makedirs(BINLIB, exist_ok=True)
     for mod in ["cv2"]:
         _copy_dir(os.path.join(VENV, mod), os.path.join(BINLIB, mod))
     print("libs exclues copiees ->", BINLIB)
     # 3) raccourci Startup -> pointe sur le .exe
-    exe = os.path.join(DST_DIR, "Gaia-Supervisor.exe")
     ps = f'''
 $ws = New-Object -ComObject WScript.Shell
 $s = $ws.CreateShortcut("{STARTUP}")
-$s.TargetPath = "{exe}"
+$s.TargetPath = "{dst_exe}"
 $s.Arguments = ""
 $s.WorkingDirectory = "{DST_DIR}"
 $s.WindowStyle = 7

@@ -4,15 +4,15 @@ Enregistre Ga-ia dans le noyau au démarrage.
 """
 
 from pathlib import Path
+import sys
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-
-import sys
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from kernel import KernelService, get_ipc
-from kernel.gaia import GaiaAgent
+from kernel.gaia import GaiaAgent, get_gaia_agent, reset_gaia_agent
 
 
 class GaiaBootService(KernelService):
@@ -20,18 +20,19 @@ class GaiaBootService(KernelService):
     Wrappe GaiaAgent avec auto-enregistrement IPC au boot.
     """
 
+    _abstract = False
     name = "gaia_boot"
     depends = ["config"]
 
     def on_init(self):
-        self._gaia = GaiaAgent()
+        # Unifie singleton get_gaia_agent() avec l'instance boot.
+        reset_gaia_agent()
+        self._gaia = get_gaia_agent()
 
     def on_start(self):
-        # Initialiser Ga-ia
         self._gaia.init()
         self._gaia.start()
 
-        # Exposer via IPC
         get_ipc().register_api("gaia", {
             "reason": self._gaia.reason,
             "dispatch": self._gaia.dispatch_task,
@@ -44,11 +45,11 @@ class GaiaBootService(KernelService):
         })
 
         self.bus.emit("gaia.boot.ready", {})
+        self.bus.emit("gaia.ready", {"name": self._gaia.name})
 
     def on_stop(self):
         self._gaia.stop()
         get_ipc().unregister_api("gaia")
 
 
-# Ré-export direct pour accès simple
 GaiaAgentBoot = GaiaBootService

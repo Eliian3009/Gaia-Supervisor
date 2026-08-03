@@ -1,22 +1,31 @@
 # Tutoriel — Ga-ia OS / Gaia-Opal
 
-*Validé le 2026-07-30 (backend SIM cloud). Fonctionnalités ci-dessous = **approuvées** par batterie de tests.*
+*Validé le 2026-07-30 (SIM) ; mis à jour 2026-08-03 (OS agentique + intégrations).*
 
-Ga-ia OS est le **hub central**. Gaia-Opal est l’interface native qui héberge les apps.
-Chaque app combine des outils du ToolRegistry (136 outils scannés).
+Ga-ia OS est le **hub central**. Gaia-Opal est l’interface native qui héberge les apps (**sans web** recommandé).
+Chaque app combine des outils du ToolRegistry + skills + bridges d’intégration.
 
-Lancement :
+**Cluster** : 2 PC en RJ45 uniquement — PC Puissance `10.0.0.1` ↔ Mini-PC `10.0.0.2` (pas de VM).
+
+Lancement (chemin principal sans web) :
 ```bash
-# Hub complet (web + Opal)
-python os.py start
-
-# UI seule
-python gaia_opal.py
-# ou
 python os.py native
+# ou
+python gaia_opal.py
 ```
 
+Autopilot (policy autonomous) :
+- App **Autopilot** ou chat `autopilot on` / `goal <texte>`
+- Kill-switch : `autopilot kill` ou env `GAIA_AUTOPILOT=0`
+- Chat/Terminal manuels restent Trust=0 ; seules les actions du chemin `agent_loop` bypassent les confirms
+
+Intégrations : voir `docs/INTEGRATIONS.md` (Pi, RuView, Openship oblien, CRG, ADHD, Orca, OmniRoute local, mattpocock, WorldMonitor, ai-agent-book).
+
 Backend réseau : auto `windows` (Mini-PC) ou `sim` (VM/cloud). Forcer : `GAIA_NET_BACKEND=sim`.
+Force Wi‑Fi / envoi mail (manuel) : confirmation UI + jeton HMAC Trust=0.
+
+Cube : clic face/raccourci → ouvre l’app Opal.
+Chat : `scan wifi`, `cluster`, `skills`, `adhd on`, `autopilot on`, ou NL via Ollama si disponible.
 
 ---
 

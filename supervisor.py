@@ -15,6 +15,8 @@ multi-cam ulterieur (le flux HLS RTSP etait capricieux sous Windows).
 import bootstrap  # reorg: injecte core/ + modules/ dans sys.path (doit etre 1er)
 import os
 import sys
+import core.env_guard as env_guard  # M0: garde-fou cv2 4.9 / fuite PYTHONPATH (avant cv2)
+env_guard.ensure_gaia_runtime()
 import cv2
 import time
 import json
@@ -154,15 +156,18 @@ except Exception as _hd:
     HDASH_OK = False
     print(f"[WARN] health_dash indisponible: {_hd}")
 
-# --- M10 MCP Server/Client ---
+# --- M10 MCP Server/Client (optionnel — pip install mcp) ---
 try:
     import mcp_server
     import mcp_client
-    MCP_OK = True
+    MCP_OK = bool(getattr(mcp_server, "MCP_AVAILABLE", True))
+    if not MCP_OK:
+        detail = getattr(mcp_server, "MCP_IMPORT_ERROR", "mcp package missing")
+        print(f"[WARN] MCP optionnel indisponible ({detail}). pip install mcp — sinon ignore.")
 except Exception as _mcp:
     mcp_server = mcp_client = None
     MCP_OK = False
-    print(f"[WARN] MCP indisponible: {_mcp}")
+    print(f"[WARN] MCP optionnel indisponible: {_mcp} — pip install mcp (sinon ignore)")
 
 # --- M11 Télémétrie ---
 try:
@@ -453,6 +458,8 @@ STATE = {
     "motion": False,       # mouvement detecte sur la frame courante
     "recog_thread": None,  # thread de reconnaissance arriere-plan
     "presence_thread": None,  # M7: thread de presence proactive
+    "capture_thread": None,  # M0: thread lecteur MJPEG (reconnexion auto)
+    "capture_status": "stopped",  # M0: stopped|connecting|live|reconnect|error
     "listening": False,     # M3: ecoute vocale active
     "voice_thread": None,   # M3: thread d'ecoute micro
     "last_transcript": "",  # M3: dernier texte transcrit
@@ -745,27 +752,63 @@ def start_ffmpeg_mjpeg(cam_name, quality):
     return subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=-1)
 
 
-def mjpeg_reader(proc):
-    """Thread : lit le flux MJPEG sur stdout de FFmpeg et stocke la derniere frame."""
+def mjpeg_reader():
+    """Thread : lit le flux MJPEG et le stocke. Reconnexion AUTO si FFmpeg meurt
+    (M0 robustesse) : si le pipe se ferme (EOF), on relance FFmpeg tant que
+    STATE['running'] (max 5 tentatives, backoff). latest_jpg repasse None
+    pendant la coupure (comme avant) pour ne pas servir de frame figee."""
+    import devices  # local : evite import au top si non dispo
     buf = b""
+    retries = 0
+    max_retries = 5
     while True:
-        chunk = proc.stdout.read(4096)
-        if not chunk:
-            break
-        buf += chunk
-        # decoupe sur le delimiteur JPEG (SOI .. EOI)
-        start = buf.find(b"\xff\xd8")
-        end = buf.find(b"\xff\xd9")
-        while start != -1 and end != -1 and end > start:
-            jpg = buf[start:end + 2]
-            with STATE["lock"]:
-                STATE["latest_jpg"] = jpg
-            buf = buf[end + 2:]
+        with STATE["lock"]:
+            if not STATE["running"]:
+                break
+            cam_name = camera_friendly_name(devices.list_cameras(), STATE["cam_index"])
+            quality = STATE["quality"]
+        fproc = start_ffmpeg_mjpeg(cam_name, quality)
+        with STATE["lock"]:
+            STATE["ffmpeg"] = fproc
+            STATE["capture_status"] = "connecting"
+        print(f"[capture] FFmpeg demarre (essai {retries + 1})")
+        buf = b""
+        while True:
+            chunk = fproc.stdout.read(4096)
+            if not chunk:
+                break  # EOF -> FFmpeg est mort ou camera deconnectee
+            buf += chunk
+            # decoupe sur le delimiteur JPEG (SOI .. EOI)
             start = buf.find(b"\xff\xd8")
             end = buf.find(b"\xff\xd9")
-    # fin du flux
+            while start != -1 and end != -1 and end > start:
+                jpg = buf[start:end + 2]
+                with STATE["lock"]:
+                    STATE["latest_jpg"] = jpg
+                    STATE["capture_status"] = "live"
+                buf = buf[end + 2:]
+                start = buf.find(b"\xff\xd8")
+                end = buf.find(b"\xff\xd9")
+        # FFmpeg EOF -> nettoyage
+        try:
+            fproc.terminate()
+        except Exception:
+            pass
+        with STATE["lock"]:
+            if not STATE["running"]:
+                break
+            STATE["latest_jpg"] = None  # plus de frame fraiche pendant la coupure
+            STATE["capture_status"] = "reconnect"
+        print("[capture] pipe FFmpeg ferme -> tentative reconnexion auto")
+        retries += 1
+        if retries > max_retries:
+            with STATE["lock"]:
+                STATE["capture_status"] = "error"
+            print("[capture] reconnexion auto abandonnee (max tentatives)")
+            break
+        time.sleep(min(2.0 * retries, 10.0))  # backoff progressif
     with STATE["lock"]:
-        STATE["latest_jpg"] = None
+        STATE["capture_status"] = "stopped"
 
 
 def _ffmpeg_watchdog():
@@ -1178,20 +1221,19 @@ def api_run(payload: dict):
         rt = STATE.get("recog_thread")
         if rt is not None and rt.is_alive():
             STATE["_reco_stop"] = True
+        # M0: le reader sort de lui-meme quand running=False (pas de kill brutal)
+        STATE["capture_thread"] = None
         STATE["latest_jpg"] = None
         STATE["running"] = False
         STATE["quality"] = quality
+        STATE["capture_status"] = "stopped"
     if running:
         cams = devices.list_cameras()
         if not any(c["index"] == cam_index for c in cams):
             return JSONResponse({"running": False, "error": f"camera #{cam_index} introuvable"})
-        cam_name = camera_friendly_name(cams, cam_index)
-        fproc = start_ffmpeg_mjpeg(cam_name, quality)
-        t = threading.Thread(target=mjpeg_reader, args=(fproc,), daemon=True)
-        t.start()
         with STATE["lock"]:
             STATE["cam_index"] = cam_index
-            STATE["ffmpeg"] = fproc
+            STATE["quality"] = quality
             STATE["running"] = True
             STATE["_reco_stop"] = False
             start_recognition_thread()  # Phase 1: thread de reco arriere-plan
@@ -1212,13 +1254,16 @@ def api_run(payload: dict):
                     break
             time.sleep(0.1)
         if not ok:
-            try:
-                fproc.terminate()
-            except Exception:
-                pass
+            # echec de demarrage : on stop proprement (le reader verra running=False)
             with STATE["lock"]:
-                STATE["ffmpeg"] = None
                 STATE["running"] = False
+                STATE["capture_status"] = "error"
+                fproc = STATE.get("ffmpeg")
+            if fproc is not None:
+                try:
+                    fproc.terminate()
+                except Exception:
+                    pass
             return JSONResponse({"running": False, "error": "FFmpeg n'a pas produit de frame (camera accessible ?)"})
     return JSONResponse({"running": STATE["running"], "cam_index": cam_index})
 
@@ -1235,6 +1280,7 @@ def api_status():
         return JSONResponse({
             "running": STATE["running"],
             "cam_index": STATE["cam_index"],
+            "capture_status": STATE.get("capture_status", "stopped"),
             "listening": STATE.get("listening", False),
             "face_engine_ok": FACE_ENGINE_OK,
             "voice_ok": VOICE_OK,
@@ -1242,6 +1288,16 @@ def api_status():
             "ollama_base": OLLAMA_BASE,
             "mesh": mesh,
         })
+
+
+@app.get("/api/presence")
+def api_presence():
+    """M7 : etat de presence (qui est present, dernier vu). Cote Mini-PC."""
+    try:
+        import presence as pres_mod
+        return JSONResponse(gc.ok(**pres_mod.get_status()))
+    except Exception as e:
+        return JSONResponse(gc.err(f"presence: {e}", code="presence"))
 
 
 @app.post("/api/describe")

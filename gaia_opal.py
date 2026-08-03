@@ -16,6 +16,26 @@ from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QSize
 from PyQt6.QtGui import QIcon, QFont, QPalette, QColor, QPainter, QPixmap, QAction
 from apps.registry import build_panel, list_apps, nav_items as registry_nav_items
 
+try:
+    from kernel.node import portable_ping
+except ImportError:
+    import platform
+    import subprocess
+
+    def portable_ping(ip: str, timeout: float = 2.0) -> bool:
+        system = platform.system().lower()
+        try:
+            if system == "windows":
+                cmd = ["ping", "-n", "1", "-w", str(int(timeout * 1000)), ip]
+            else:
+                cmd = ["ping", "-c", "1", "-W", str(max(1, int(timeout))), ip]
+            result = subprocess.run(
+                cmd, capture_output=True, text=True, timeout=timeout + 1,
+            )
+            return result.returncode == 0
+        except (subprocess.TimeoutExpired, FileNotFoundError, OSError):
+            return False
+
 HERE = Path(__file__).resolve().parent
 
 # ====================================================================
@@ -76,7 +96,8 @@ THEMES = {
 }
 
 THEME_NAMES = list(THEMES.keys())
-THEME_DEFAULT = THEME_NAMES[0]  # Claude Sepia par défaut
+THEME_DEFAULT = "Gaia Crystal"
+
 
 def apply_theme_opal(app_or_widget, theme_name=None):
     """Applique un thème à l'application ou un widget.
@@ -93,8 +114,11 @@ def apply_theme_opal(app_or_widget, theme_name=None):
     QFrame, QSplitter::handle {{ background:{t['panel']}; }}
     QLabel {{ color:{t['ink']}; background:transparent; }}
     QLabel#title {{ font-size:16px; font-weight:600; color:{t['accent']}; }}
+    QLabel#brand {{ font-size:28px; font-weight:700; color:{t['accent']}; background:transparent; }}
     QLabel#muted {{ color:{t['muted']}; font-size:11px; }}
     QLabel#status {{ color:{t['muted']}; font-size:10px; background:transparent; }}
+    QPlainTextEdit {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['line']};
+                     border-radius:6px; padding:6px; }}
     QPushButton {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['line']};
                   border-radius:6px; padding:6px 12px; font-size:12px; }}
     QPushButton:hover {{ background:{t['line']}; border-color:{t['accent']}; }}
@@ -141,9 +165,25 @@ def apply_theme_opal(app_or_widget, theme_name=None):
     app_or_widget.setStyleSheet(qss)
     return t
 
+
 def current_theme():
     """Retourne le nom du thème actif."""
     return getattr(apply_theme_opal, "_current", THEME_DEFAULT)
+
+
+def get_t():
+    """Dict du thème actif (compat panels legacy / gaia_opal_panels)."""
+    name = current_theme()
+    t = dict(THEMES.get(name, THEMES[THEME_DEFAULT]))
+    t.setdefault("dim", t.get("muted", "#5a6a7e"))
+    return t
+
+
+def set_theme(name: str):
+    """Change le thème courant (sans appliquer le QSS)."""
+    if name in THEMES:
+        apply_theme_opal._current = name
+
 
 # ====================================================================
 # 2) WIDGETS DE BASE
@@ -159,39 +199,28 @@ class SidebarButton(QPushButton):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
 
 class ClusterIndicator(QWidget):
-    """Indicateur de statut des 3 nœuds du cluster."""
+    """Indicateur de statut des 2 nœuds RJ45 du cluster."""
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setFixedHeight(24)
         self._nodes = {
-            "VM":      {"ip": "10.0.0.10", "status": "unknown"},
-            "PC":      {"ip": "10.0.0.1",  "status": "unknown"},
-            "Mini-PC": {"ip": "10.0.0.2",  "status": "unknown"},
+            "PC":      {"ip": "10.0.0.1", "status": "unknown"},
+            "Mini-PC": {"ip": "10.0.0.2", "status": "unknown"},
         }
         self._timer = QTimer(self)
         self._timer.timeout.connect(self._poll)
         self._timer.start(5000)
+        # Premier poll immédiat (évite 5s de points gris)
+        QTimer.singleShot(0, self._poll)
 
     def _poll(self):
-        """Vérifie la connectivité des nœuds (ping local basique)."""
-        # VM = test local + bridge
-        # PC = localhost
-        # Mini-PC = ping 10.0.0.2
-        import subprocess
+        """Vérifie la connectivité RJ45 PC ↔ Mini-PC."""
         for name, info in self._nodes.items():
             ip = info["ip"]
             if ip == "10.0.0.1":
-                # PC toujours OK (nous sommes dessus)
                 self._nodes[name]["status"] = "online"
             else:
-                try:
-                    r = subprocess.run(
-                        ["ping", "-n", "1", "-w", "500", ip],
-                        capture_output=True, timeout=1, text=True
-                    )
-                    self._nodes[name]["status"] = "online" if r.returncode == 0 else "offline"
-                except Exception:
-                    self._nodes[name]["status"] = "unknown"
+                self._nodes[name]["status"] = "online" if portable_ping(ip, timeout=0.5) else "offline"
         self.update()
 
     def paintEvent(self, ev):
@@ -232,7 +261,10 @@ class PreviewPane(QFrame):
         self.setVisible(True)
 
     def show_content(self, text, kind="text"):
+        if kind and kind != "text":
+            self._header.setText(f"🔍 {kind}")
         self._content.setText(text)
+        self.setVisible(True)
 
 # ====================================================================
 # 3) PANNEAUX MODULES
@@ -284,10 +316,21 @@ class GaiaOpalWindow(QMainWindow):
         sidebar_layout.setContentsMargins(8, 12, 8, 8)
         sidebar_layout.setSpacing(0)
 
-        # Logo
-        self.logo = QLabel("🧊 Gaia-Opal")
-        self.logo.setObjectName("title")
+        # Logo / identité hero
+        self.logo = QLabel("Gaia")
+        self.logo.setObjectName("brand")
+        self.logo.setStyleSheet("font-size:28px; font-weight:700; letter-spacing:1px;")
         sidebar_layout.addWidget(self.logo)
+        self.logo_sub = QLabel("Ga-ia · Opal")
+        self.logo_sub.setObjectName("title")
+        sidebar_layout.addWidget(self.logo_sub)
+        self.identity = QLabel("Julien · offline companion")
+        self.identity.setObjectName("muted")
+        self.identity.setWordWrap(True)
+        sidebar_layout.addWidget(self.identity)
+        self.auto_badge = QLabel("Autopilot OFF")
+        self.auto_badge.setObjectName("status")
+        sidebar_layout.addWidget(self.auto_badge)
         sidebar_layout.addSpacing(4)
 
         # Thème selector
@@ -354,8 +397,8 @@ class GaiaOpalWindow(QMainWindow):
         # Toggle preview
         self._preview_visible = True
 
-        # Thème initial
-        self._theme_index = 0
+        # Thème initial (index aligné sur THEME_DEFAULT pour éviter 1er clic no-op)
+        self._theme_index = THEME_NAMES.index(THEME_DEFAULT) if THEME_DEFAULT in THEME_NAMES else 0
         apply_theme_opal(self._app, THEME_DEFAULT)
         self._apply_widget_theme()
 
@@ -364,10 +407,15 @@ class GaiaOpalWindow(QMainWindow):
             self.nav_buttons[0].setChecked(True)
             self._switch_panel(0)
 
-        # Timer statut
+        # Timer statut (native — pas de sondage :8001)
         self._st_timer = QTimer(self)
         self._st_timer.timeout.connect(self._update_status)
         self._st_timer.start(8000)
+        self._auto_pulse = 0
+        self._pulse_timer = QTimer(self)
+        self._pulse_timer.timeout.connect(self._pulse_autopilot)
+        self._pulse_timer.start(900)
+        self._update_status()
 
     def _create_panels(self):
         """Crée les panneaux enregistrés dans apps.registry."""
@@ -376,7 +424,22 @@ class GaiaOpalWindow(QMainWindow):
                 panel = build_panel(spec.app_id)
             except Exception as e:
                 panel = PlaceholderPanel(spec.title, spec.icon, f"{spec.description}\n\nErreur factory: {e}")
+            if hasattr(panel, "open_app_requested"):
+                panel.open_app_requested.connect(self.switch_app_by_id)
+            if hasattr(panel, "preview_requested"):
+                panel.preview_requested.connect(self.set_preview)
             self.panels.addWidget(panel)
+
+    def switch_app_by_id(self, app_id: str) -> None:
+        """Bascule vers le panneau correspondant à app_id."""
+        for i, spec in enumerate(self.app_specs):
+            if spec.app_id == app_id:
+                self._switch_panel(i)
+                return
+
+    def set_preview(self, text: str) -> None:
+        """Affiche du contenu dans le panneau preview."""
+        self.preview.show_content(text)
 
     def _switch_panel(self, index):
         """Change le panneau actif."""
@@ -411,19 +474,35 @@ class GaiaOpalWindow(QMainWindow):
         """)
         self.cluster_indicator.update()
 
+    def _pulse_autopilot(self):
+        """Pulse léger du badge Autopilot."""
+        try:
+            from core import autopilot as ap
+            on = ap.is_enabled()
+        except Exception:
+            on = False
+        self._auto_pulse = (self._auto_pulse + 1) % 2
+        if on:
+            mark = "●" if self._auto_pulse else "○"
+            self.auto_badge.setText(f"{mark} Autopilot ON")
+            t = THEMES.get(current_theme(), THEMES[THEME_DEFAULT])
+            self.auto_badge.setStyleSheet(f"color:{t['green']}; font-size:10px;")
+        else:
+            self.auto_badge.setText("Autopilot OFF")
+            self.auto_badge.setStyleSheet("")
+
     def _update_status(self):
-        """Met à jour la barre de statut."""
-        t = THEMES.get(current_theme(), THEMES[THEME_DEFAULT])
-        # Vérifie si le serveur tourne
-        import socket
-        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        server_ok = s.connect_ex(('127.0.0.1', 8001)) == 0
-        s.close()
-        status = "🟢" if server_ok else "🔴"
+        """Met à jour la barre de statut (native — pas de :8001)."""
+        pc_ok = True
+        mini_ok = portable_ping("10.0.0.2", timeout=0.5)
+        rj45 = "OK" if pc_ok and mini_ok else "partiel" if pc_ok or mini_ok else "hors-ligne"
+        try:
+            from core import autopilot as ap
+            auto = "AUTO" if ap.is_enabled() else "manuel"
+        except Exception:
+            auto = "manuel"
         self.statusBar().showMessage(
-            f"{status} Serveur {':8001' if server_ok else 'hors-ligne'}  |  "
-            f"🔗 10.0.0.1 PC  |  10.0.0.10 VM  |  10.0.0.2 Mini-PC  |  "
-            f"🎨 {current_theme()}"
+            f"Native · apps locales  |  RJ45 {rj45}  |  {auto}  |  {current_theme()}"
         )
 
     def closeEvent(self, ev):
@@ -434,6 +513,10 @@ class GaiaOpalWindow(QMainWindow):
             pass
         try:
             self._st_timer.stop()
+        except Exception:
+            pass
+        try:
+            self._pulse_timer.stop()
         except Exception:
             pass
         ev.accept()

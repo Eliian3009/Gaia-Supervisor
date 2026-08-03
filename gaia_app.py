@@ -15,6 +15,8 @@ Architecture :
 Trust=0 : aucune donnée externe exec/eval ; inputs valides par regex.
 """
 import bootstrap  # reorg: injecte core/ + modules/ dans sys.path (doit etre 1er)
+import core.env_guard as env_guard  # M0: garde-fou cv2 4.9 / fuite PYTHONPATH (avant cv2)
+env_guard.ensure_gaia_runtime()
 import os, sys, json, time, threading, urllib.request, urllib.error
 from pathlib import Path
 
