@@ -286,6 +286,10 @@ class BaseAppPanel(QWidget):
         if not res.get("ok"):
             err = res.get("error") or res.get("message") or "Erreur"
             code = res.get("code")
+            if code == "needs_confirm_token":
+                return "Jeton Trust=0 requis : cochez Forcer, puis confirmez Oui."
+            if code == "needs_confirm":
+                return str(err)
             return f"Erreur ({code}): {err}" if code else str(err)
         if res.get("preview"):
             return str(res["preview"])
@@ -306,6 +310,7 @@ class BaseAppPanel(QWidget):
             return f"Non connecte{f' [{backend}]' if backend else ''}"
         if "paired_count" in data or "connected_devices" in data:
             connected = data.get("connected_devices") or []
+            powered = data.get("powered")
             if connected:
                 names = ", ".join(
                     d.get("name", str(d)) if isinstance(d, dict) else str(d)
@@ -315,7 +320,23 @@ class BaseAppPanel(QWidget):
             paired = data.get("paired_count", 0)
             backend = data.get("backend", "")
             suffix = f" [{backend}]" if backend else ""
-            return f"Bluetooth: {paired} appareil(s) appaire(s){suffix}"
+            power = "" if powered is None else (" allume" if powered else " eteint")
+            return f"Bluetooth{power}: {paired} appareil(s) appaire(s){suffix}"
+        device = data.get("device")
+        if isinstance(device, dict):
+            name = device.get("name") or device.get("addr") or "appareil"
+            flags: list[str] = []
+            if device.get("paired"):
+                flags.append("appaire")
+            if device.get("connected") or data.get("connected"):
+                flags.append("connecte")
+            if data.get("synced"):
+                flags.append("synchronise")
+            flag_s = ", ".join(flags) if flags else "ok"
+            return f"Bluetooth {name}: {flag_s}"
+        if "disconnected" in data and isinstance(data.get("disconnected"), list):
+            n = data.get("count", len(data["disconnected"]))
+            return f"Bluetooth deconnecte ({n})"
         if "sent_to" in data:
             return f"Envoye a {data['sent_to']}"
         if "nodes" in data and "online" in data:
@@ -324,6 +345,10 @@ class BaseAppPanel(QWidget):
             return f"{len(nested)} element(s)"
         if isinstance(nested, str):
             return nested[:200]
+        if data.get("networks") is not None:
+            return f"{data.get('count', len(data.get('networks') or []))} reseau(x) Wi-Fi"
+        if data.get("devices") is not None and "paired_count" not in data:
+            return f"{data.get('count', len(data.get('devices') or []))} appareil(s) Bluetooth"
         if data:
             return ", ".join(f"{k}={v}" for k, v in list(data.items())[:4])
         return "OK"
