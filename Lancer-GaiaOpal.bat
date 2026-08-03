@@ -12,6 +12,17 @@ set "GAIA_NET_BACKEND="
 
 cd /d "%HERE%"
 
+REM Optionnel: GAIA_SKIP_OLLAMA=1 pour ignorer le check rapide
+if "%GAIA_SKIP_OLLAMA%"=="1" goto :skip_ollama
+REM Check silencieux 2s — si down, hint (pas de blocage du lancement)
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+  "try { $r=Invoke-WebRequest -Uri 'http://127.0.0.1:11434/api/tags' -UseBasicParsing -TimeoutSec 2; exit 0 } catch { exit 1 }" >nul 2>&1
+if errorlevel 1 (
+  echo [Gaia] Ollama down sur :11434 — omniroute/tick ~1s de lag.
+  echo        Lance Ensure-Ollama.ps1 -Warm   ou   Lancer-GaiaOpal-Avec-Ollama.bat
+)
+:skip_ollama
+
 set "VENV_PYW=D:\Gaia\.venv\Scripts\pythonw.exe"
 set "VENV_PY=D:\Gaia\.venv\Scripts\python.exe"
 set "LOCAL_PYW=%HERE%.venv\Scripts\pythonw.exe"

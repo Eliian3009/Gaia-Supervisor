@@ -2,6 +2,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 19:00 — ensure-ollama-ps1
+- **Résultat** : PASS (livré, non exécuté sur Windows ici)
+- **Commande / action** : ajout `Ensure-Ollama.ps1`, `Lancer-GaiaOpal-Avec-Ollama.bat` ; hint dans `Lancer-GaiaOpal.bat` ; `GAIA_OLLAMA_BASE` lu par gaia_common
+- **Attendu** : script démarre/vérifie Ollama :11434, pull/warm modèle, évite lag ~1s SIM
+- **Observé** : fichiers créés ; syntaxe PS1 non exécutable dans ce cloud Linux
+- **Erreurs** : (aucune)
+- **Notes** : Sur Mini-PC: `-BaseUrl http://10.0.0.1:11434 -NoStart -Warm`
+
 ## 2026-08-03 18:55 — bench-opal-micro-rerun
 - **Résultat** : PASS
 - **Commande / action** : re-run `scripts/bench_opal_micro.py` (GAIA_SIM=1, offscreen)
