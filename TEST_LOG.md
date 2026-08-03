@@ -2,6 +2,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 16:49 — pdf-lisibles-clair
+- **Résultat** : PASS
+- **Commande / action** : `python3 make_readable_pdfs.py`
+- **Attendu** : PDF fond clair, DejaVu, texte extractible, multi-pages
+- **Observé** : TUTO 4 pages / 93 575 o ; PLAN 3 pages / 87 672 o ; VERIFY OK (GAIA + >800 chars)
+- **Erreurs** : (aucune)
+- **Notes** : Remplace les anciens PDF sombres peu lisibles. Artefacts `/opt/cursor/artifacts/`
+
 ## 2026-08-03 16:45 — tuto-pdf
 - **Résultat** : PASS
 - **Commande / action** : `python3 make_tuto_opal_pdf.py`
