@@ -2,6 +2,19 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 19:32 — fusion-totale-fonctionnel-maj1
+- **Résultat** : PASS
+- **Commande / action** :
+  - Merge `origin/cursor/gaia-os-apps-fonctionnel-4a04` → `cursor/fusion-totale-fonctionnel-4a04` (base Maj1+Trust0)
+  - Conflits résolus : kit Maj1/pipelines (ours) ; `kernel/node.py` (TOUCH/VECTOR + portable_ping) ; TEST_LOG concat
+  - `pytest tests/` ; `scripts/bench_features.py`
+- **Attendu** : 21 apps Opal + bridges + Trust=0 + LLM kit Maj1 fonctionnels en SIM
+- **Observé** :
+  - **26 passed** (toute la suite `tests/`)
+  - Bench **24/24 PASS** (~2330 ms) ; tools=213 ; panels=21/21 ; openship/crg/world/omni/autopilot OK
+- **Erreurs** : (aucune) — omniroute ~1s sans Ollama (attendu cloud)
+- **Notes** : PR vers base `Maj1`. BT force sans HMAC inchangé (confirm interactif).
+
 ## 2026-08-03 19:26 — bench-features-maj1-sim
 - **Résultat** : PASS
 - **Commande / action** : `PYTHONPATH=. GAIA_BASE=. GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python3 scripts/bench_features.py --json /opt/cursor/artifacts/bench_features.json`
