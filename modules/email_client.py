@@ -165,25 +165,19 @@ def list_messages(limit: int = 10, folder: str = "INBOX") -> dict:
 # ECRITURE - DRAFT ONLY (jamais execute sans validation humaine)
 # ---------------------------------------------------------------------------
 def draft(to: str, subject: str, body: str) -> dict:
-    """Prepare un brouillon. Stocke en memoire (pas d'envoi). Retourne draft_id."""
+    """Prepare un brouillon. Stocke en memoire (pas d'envoi). Retourne draft_id.
+
+    Trust=0: aucun confirm_token ici — seul le panneau Mail émet un jeton
+    APRÈS QMessageBox Yes.
+    """
     import time
     draft_id = f"draft_{int(time.time()*1000)}"
     _DRAFTS[draft_id] = {"to": to, "subject": subject, "body": body}
-    token = None
-    try:
-        from core.confirm_tokens import issue_token
-        token = issue_token("confirm_send", draft_id)
-    except Exception:
-        try:
-            from confirm_tokens import issue_token
-            token = issue_token("confirm_send", draft_id)
-        except Exception:
-            token = None
-    out = {"ok": True, "draft_id": draft_id,
-           "preview": f"-> {to} | {subject}\n{body[:120]}"}
-    if token:
-        out["confirm_token"] = token
-    return out
+    return {
+        "ok": True,
+        "draft_id": draft_id,
+        "preview": f"-> {to} | {subject}\n{body[:120]}",
+    }
 
 
 def confirm_send(draft_id: str, confirm_token: str = None) -> dict:
@@ -194,11 +188,10 @@ def confirm_send(draft_id: str, confirm_token: str = None) -> dict:
         try:
             from confirm_tokens import require_token
         except Exception:
-            require_token = None
-    if require_token is not None:
-        denied = require_token(confirm_token, "confirm_send", draft_id or "")
-        if denied:
-            return denied
+            return {"ok": False, "error": "confirm_tokens indisponible", "code": "trust_blocked"}
+    denied = require_token(confirm_token, "confirm_send", draft_id or "")
+    if denied:
+        return denied
     d = _DRAFTS.pop(draft_id, None)
     if not d:
         return {"ok": False, "error": "draft inconnu/expiré"}
@@ -224,8 +217,18 @@ def cancel_draft(draft_id: str) -> dict:
     return {"ok": True, "cancelled": d is not None}
 
 
-def delete_message(msg_id: str, folder: str = "INBOX") -> dict:
-    """Suppression = deplacement vers Trash (reversible). Apres validation."""
+def delete_message(msg_id: str, folder: str = "INBOX", confirm_token: str = None) -> dict:
+    """Suppression = deplacement vers Trash. Trust=0: jeton UI obligatoire."""
+    try:
+        from core.confirm_tokens import require_token
+    except Exception:
+        try:
+            from confirm_tokens import require_token
+        except Exception:
+            return {"ok": False, "error": "confirm_tokens indisponible", "code": "trust_blocked"}
+    denied = require_token(confirm_token, "delete_message", msg_id or "")
+    if denied:
+        return denied
     creds = _load()
     if not creds:
         return {"ok": False, "error": "non configure"}

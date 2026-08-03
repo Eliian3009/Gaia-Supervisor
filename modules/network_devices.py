@@ -491,19 +491,16 @@ def wifi_connect(ssid, password=None, force=False, confirm_token=None):
 
     if force:
         try:
-            from core.confirm_tokens import require_token, issue_token
+            from core.confirm_tokens import require_token
         except Exception:
             try:
-                from confirm_tokens import require_token, issue_token
+                from confirm_tokens import require_token
             except Exception:
                 require_token = None
-                issue_token = None
         if require_token is not None:
             denied = require_token(confirm_token, "wifi_force", safe)
             if denied:
-                # Aide l'UI : proposer un jeton à émettre après dialogue.
-                if issue_token is not None:
-                    denied["hint_token"] = issue_token("wifi_force", safe)
+                # Trust=0: NEVER auto-issue a token here (would bypass UI consent).
                 return denied
 
     scan = wifi_scan()
@@ -524,7 +521,20 @@ def wifi_connect(ssid, password=None, force=False, confirm_token=None):
         warning = "Connexion Wi-Fi forcee par l'utilisateur."
 
     backend = scan.get("backend", _select_backend())
-    if backend == "windows":
+    # On a real Windows host (or forced windows), never mask failure as SIM success.
+    want_windows = backend == "windows" or (
+        platform.system().lower() == "windows"
+        and os.environ.get("GAIA_NET_BACKEND", "").strip().lower() not in ("sim", "simulation")
+    )
+    if want_windows:
+        if not _netsh_available():
+            return {
+                "ok": False,
+                "error": "netsh indisponible — pas de fallback SIM sur Windows",
+                "code": "wifi_windows_unavailable",
+                "ssid": safe,
+                "backend": "windows",
+            }
         try:
             detail = _windows_wifi_connect(safe, password, network or {})
             data = {"backend": "windows", "ssid": safe, "detail": detail}
@@ -532,7 +542,6 @@ def wifi_connect(ssid, password=None, force=False, confirm_token=None):
                 data["warning"] = _warn(warning)
             return gc.ok(**data)
         except Exception as e:
-            # Never report SIM success while Windows Wi-Fi is still disconnected.
             data = {
                 "ok": False,
                 "error": str(f"Connexion Wi-Fi Windows echouee: {e}")[:160],
@@ -567,11 +576,34 @@ def _sim_wifi_disconnect(force=False, warning=None):
     return gc.ok(**data)
 
 
-def wifi_disconnect(force=False):
+def wifi_disconnect(force=False, confirm_token=None):
     """Deconnecte la carte Wi-Fi."""
     backend = _select_backend()
     warning = "Deconnexion Wi-Fi forcee par l'utilisateur." if force else None
-    if backend == "windows":
+    if force:
+        try:
+            from core.confirm_tokens import require_token
+        except Exception:
+            try:
+                from confirm_tokens import require_token
+            except Exception:
+                require_token = None
+        if require_token is not None:
+            denied = require_token(confirm_token, "wifi_force", "disconnect")
+            if denied:
+                return denied
+    want_windows = backend == "windows" or (
+        platform.system().lower() == "windows"
+        and os.environ.get("GAIA_NET_BACKEND", "").strip().lower() not in ("sim", "simulation")
+    )
+    if want_windows:
+        if not _netsh_available():
+            return {
+                "ok": False,
+                "error": "netsh indisponible — pas de fallback SIM sur Windows",
+                "code": "wifi_windows_unavailable",
+                "backend": "windows",
+            }
         try:
             out, err, code = _run(["netsh", "wlan", "disconnect"], timeout=10)
             if code != 0:

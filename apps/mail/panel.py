@@ -1,4 +1,4 @@
-"""Mail app panel."""
+"""Mail app panel — Trust=0 draft + confirm_send with UI consent token."""
 from __future__ import annotations
 
 from PyQt6.QtWidgets import (
@@ -12,6 +12,31 @@ from PyQt6.QtWidgets import (
 )
 
 from apps.base import BaseAppPanel, json_dumps
+
+
+def _extract_draft_id(res: dict) -> str | None:
+    """Accept top-level draft_id or nested result.draft_id (ToolRegistry wrap)."""
+    if not isinstance(res, dict) or not res.get("ok"):
+        return None
+    draft_id = res.get("draft_id")
+    nested = res.get("result")
+    if not draft_id and isinstance(nested, dict):
+        draft_id = nested.get("draft_id")
+    if draft_id is None:
+        return None
+    return str(draft_id)
+
+
+def _extract_preview(res: dict, to: str, subject: str, body: str, draft_id: str | None) -> str:
+    preview = ""
+    if isinstance(res, dict):
+        preview = res.get("preview") or ""
+        nested = res.get("result")
+        if not preview and isinstance(nested, dict):
+            preview = nested.get("preview") or ""
+    if not preview and draft_id:
+        preview = f"-> {to} | {subject}\n{body[:120]}"
+    return str(preview)
 
 
 class MailPanel(BaseAppPanel):
@@ -95,29 +120,17 @@ class MailPanel(BaseAppPanel):
         body = self.body_edit.toPlainText()
         res = self.call_tool("draft", to=to, subject=subject, body=body)
         self._store_result(res)
-        self._draft_id = None
-        preview_text = ""
-        if isinstance(res, dict) and res.get("ok"):
-            nested = res.get("result")
-            self._draft_id = res.get("draft_id")
-            if not self._draft_id and isinstance(nested, dict):
-                self._draft_id = nested.get("draft_id")
-            preview_text = res.get("preview") or ""
-            if not preview_text and isinstance(nested, dict):
-                preview_text = nested.get("preview") or ""
-            if not preview_text and self._draft_id:
-                preview_text = f"-> {to} | {subject}\n{body[:120]}"
+        self._draft_id = _extract_draft_id(res)
+        preview_text = _extract_preview(res, to, subject, body, self._draft_id)
         if self._draft_id:
-            label = self._draft_label(str(self._draft_id), to, subject)
+            label = self._draft_label(self._draft_id, to, subject)
             self.drafts_list.addItem(label)
             row = self.drafts_list.count() - 1
             item = self.drafts_list.item(row)
             item.setData(32, self._draft_id)
             item.setData(33, preview_text)
             self.drafts_list.setCurrentRow(row)
-        if preview_text:
             self.emit_preview(preview_text)
-        if self._draft_id:
             self.set_status(f"Brouillon {self._draft_id} pret.", True)
         else:
             self.set_status(self.format_user_result(res), bool(res.get("ok")))
@@ -136,14 +149,19 @@ class MailPanel(BaseAppPanel):
         if answer != QMessageBox.StandardButton.Yes:
             self.set_status("Envoi annule.", None)
             return
-        kwargs: dict = {"draft_id": self._draft_id}
+        # Token ONLY after Yes — single-use, bound to this draft_id.
         try:
             from core.confirm_tokens import issue_token
 
-            kwargs["confirm_token"] = issue_token("confirm_send", self._draft_id)
-        except Exception:
-            pass
-        res = self.call_tool("confirm_send", **kwargs)
+            confirm_token = issue_token("confirm_send", self._draft_id)
+        except Exception as e:
+            self.set_status(f"Jeton Trust=0 indisponible: {e}", False)
+            return
+        res = self.call_tool(
+            "confirm_send",
+            draft_id=self._draft_id,
+            confirm_token=confirm_token,
+        )
         self._store_result(res)
         if res.get("ok"):
             for row in range(self.drafts_list.count() - 1, -1, -1):

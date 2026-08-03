@@ -36,7 +36,22 @@ class TerminalPanel(BaseAppPanel):
         self.body_layout.addWidget(self.output, 1)
 
     # Sortie Trust=0 : pas d'envoi mail ni forçage réseau depuis le terminal brut.
-    _BLOCKED_TOOLS = frozenset({"confirm_send", "os.system", "os.popen"})
+    _BLOCKED_TOOLS = frozenset({
+        "confirm_send",
+        "mail_confirm_send",
+        "delete_message",
+        "wifi_connect",
+        "wifi_disconnect",
+        "bt_pair",
+        "bt_connect",
+        "bt_disconnect",
+        "openship_deploy",
+        "orca_spawn",
+        "os.system",
+        "os.popen",
+        "os.getcwd",
+        "subprocess",
+    })
 
     def _run(self) -> None:
         try:
@@ -48,22 +63,24 @@ class TerminalPanel(BaseAppPanel):
             self.set_status("JSON invalide", False)
             return
         name = self.tool_name.text().strip()
-        if not name or "." in name or name in self._BLOCKED_TOOLS:
+        if (
+            not name
+            or "." in name
+            or name in self._BLOCKED_TOOLS
+            or name.startswith(("os.", "sys.", "subprocess"))
+        ):
             self.output.setPlainText(
-                "Outil refuse (Trust=0): pas de module.function ni d'actions sortantes sans UI dediee."
+                "Outil refuse (Trust=0): pas de module.function, force, "
+                "mail/wifi/bt mutatif ni shell depuis le Terminal."
             )
             self.set_status("Outil bloque", False)
             return
-        if "force" in kwargs:
+        if "force" in kwargs or "confirm_token" in kwargs:
             self.output.setPlainText(
-                "Paramètre force interdit depuis le Terminal (Trust=0). "
-                "Utilisez l'app Network / BT (dialogue d'avertissement)."
+                "Paramètres force/confirm_token interdits depuis le Terminal (Trust=0). "
+                "Utilisez l'app Network / Mail (dialogue)."
             )
             self.set_status("force bloque", False)
-            return
-        if name in ("confirm_send", "mail_confirm_send", "delete_message"):
-            self.output.setPlainText("confirm/delete interdit depuis le Terminal (Trust=0).")
-            self.set_status("Outil bloque", False)
             return
         res = self.call_tool(name, **kwargs)
         self.output.setPlainText(json_dumps(res))

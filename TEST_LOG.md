@@ -2,6 +2,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 19:20 — blockers-solutions-trust0
+- **Résultat** : PASS
+- **Commande / action** : correctifs Mail/Wi-Fi/tokens/OAuth/Terminal/entrypoints ; `pytest tests/test_review_fixes.py tests/test_loop2_regressions.py tests/test_apps_smoke.py`
+- **Attendu** : draft_id extractible ; confirm_send exige token ; force sans hint_token ; Wi-Fi Windows pas de SIM mask ; OAuth refuse plaintext ; os.getcwd bloqué
+- **Observé** : 17 passed
+- **Erreurs** : (aucune)
+- **Notes** : Jetons single-use + secret aléatoire ; docs/ENTRYPOINTS.md
+
 ## 2026-08-03 19:10 — bench-opal-micro-rerun-3
 - **Résultat** : PASS
 - **Commande / action** : `scripts/bench_opal_micro.py` (GAIA_SIM=1, offscreen)
