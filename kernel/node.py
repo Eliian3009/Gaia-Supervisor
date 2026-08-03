@@ -158,10 +158,12 @@ class NodeRegistry:
         try:
             result = subprocess.run(
                 ["ping", "-n", "1", "-w", str(int(timeout * 1000)), ip],
-                capture_output=True, text=True, timeout=timeout + 1,
+                capture_output=True, timeout=timeout + 1,
             )
-            return result.returncode == 0
-        except (subprocess.TimeoutExpired, FileNotFoundError):
+            # decode tolerant (le ping Windows renvoie des octets non-UTF8)
+            out = (result.stdout or b"").decode("utf-8", errors="replace")
+            return result.returncode == 0 and "TTL" in out.upper()
+        except (subprocess.TimeoutExpired, FileNotFoundError, UnicodeDecodeError):
             return False
 
     def _check_ollama(self, ip: str, timeout: float = 2.0) -> bool:

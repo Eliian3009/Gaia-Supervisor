@@ -44,6 +44,12 @@ _ROOT = _resolve_root()
 # kernel/kernel.py comme module top-level et casse les imports relatifs du package.
 _DIRS = [_ROOT, os.path.join(_ROOT, "core"), os.path.join(_ROOT, "modules")]
 
+# Répertoire d'extensions externes (cv2/numpy hors-site-packages verrouillé par
+# l'antivirus). Ajouté en tête pour primer sur le site-packages du venv.
+_SITE_EXT = r"D:\Gaia\site_ext"
+if os.path.isdir(_SITE_EXT) and _SITE_EXT not in sys.path:
+    sys.path.insert(0, _SITE_EXT)
+
 
 def _add_paths():
     # retire un éventuel kernel/ déjà injecté (sessions anciennes / PYTHONPATH)
