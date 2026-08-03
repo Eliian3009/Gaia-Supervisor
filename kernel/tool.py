@@ -163,17 +163,43 @@ class ToolRegistry:
                 pass
 
     def _scan_module(self, mod, mod_name: str):
-        """Analyse un module et enregistre ses fonctions publiques."""
+        """Analyse un module et enregistre ses fonctions publiques (snake_case)."""
+        stem = mod_name.split(".")[-1]
+        skip_modules = (
+            "typing",
+            "collections",
+            "dataclasses",
+            "pathlib",
+            "enum",
+            "email",
+            "abc",
+            "functools",
+            "builtins",
+            "types",
+            "re",
+            "json",
+            "os",
+            "sys",
+        )
         for name in dir(mod):
-            # Filtrer : fonctions publiques, pas les imports/classes
-            if name.startswith("_"):
+            # Filtrer : fonctions publiques snake_case (pas classes / typing)
+            if name.startswith("_") or not name.islower():
                 continue
-            obj = getattr(mod, name)
-            if not callable(obj):
+            obj = getattr(mod, name, None)
+            if obj is None or not callable(obj):
+                continue
+            if inspect.isclass(obj):
+                continue
+            own = getattr(obj, "__module__", "") or ""
+            if own.startswith(skip_modules):
                 continue
             # Éviter les builtins / classes trop génériques
-            if getattr(obj, "__module__", "").startswith(("builtins",)):
+            if own.startswith("builtins"):
                 continue
+            # Préférer les fonctions définies dans ce module (ou sous-modules)
+            if own and own != mod.__name__ and not own.endswith(f".{stem}"):
+                if not own.startswith("modules."):
+                    continue
 
             doc = (obj.__doc__ or "").strip()
             if not doc:
@@ -181,7 +207,7 @@ class ToolRegistry:
                 continue
 
             desc = doc.split("\n")[0][:120]
-            source = f"module:{mod_name.split('.')[-1]}"
+            source = f"module:{stem}"
             self.register_fn(name, desc, obj, source=source)
 
     def scan_kernel(self):

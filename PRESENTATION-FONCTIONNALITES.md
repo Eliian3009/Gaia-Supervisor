@@ -1,7 +1,7 @@
 # Présentation — Fonctionnalités, possibilités & outils Gaia
 
 *Source de vérité runtime : branche Opal native (plus de `:8001`).  
-Inventaire outils : ToolRegistry ≈ **100+ outils métier** utiles (sur ~154 entrées scannées, hors classes/noise).  
+Inventaire outils : ToolRegistry ≈ **120+ outils métier** (scan filtré snake_case, hors classes/typing).  
 Hub UI : **14 apps** Gaia-Opal.*
 
 ---

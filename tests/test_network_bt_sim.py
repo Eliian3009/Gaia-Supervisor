@@ -1,4 +1,4 @@
-"""Tests legers Wi-Fi/Bluetooth en backend simulation.
+"""Tests legers Wi-Fi/Bluetooth en backend simulation (Trust=0 + jetons).
 
 Runnable:
     python tests/test_network_bt_sim.py
@@ -21,6 +21,7 @@ os.environ["GAIA_BT_BACKEND"] = "sim"
 
 import bluetooth_devices as bt
 import network_devices as nd
+from core.confirm_tokens import issue_token
 
 
 def _assert_ok(result, label):
@@ -34,14 +35,24 @@ def test_wifi_bt_sim_flow():
     assert scan["backend"] == "sim"
     assert scan["count"] > 0
 
-    wpa_ssid = next(n["ssid"] for n in scan["networks"] if "wpa" in (n.get("auth", "") + n.get("security", "")).lower())
+    wpa_ssid = next(
+        n["ssid"]
+        for n in scan["networks"]
+        if "wpa" in (n.get("auth", "") + n.get("security", "")).lower()
+    )
     needs_password = nd.wifi_connect(wpa_ssid)
     assert needs_password.get("ok") is False
     assert needs_password.get("needs_confirm") is True
     assert "warning" in needs_password
 
-    forced = nd.wifi_connect(wpa_ssid, force=True)
-    _assert_ok(forced, "wifi_connect force")
+    # Trust=0 : force sans jeton → bloqué
+    blocked = nd.wifi_connect(wpa_ssid, force=True)
+    assert blocked.get("ok") is False
+    assert blocked.get("code") == "needs_confirm_token"
+
+    tok = issue_token("wifi_force", wpa_ssid)
+    forced = nd.wifi_connect(wpa_ssid, force=True, confirm_token=tok)
+    _assert_ok(forced, "wifi_connect force+token")
     assert forced["backend"] == "sim"
     assert "warning" in forced
 

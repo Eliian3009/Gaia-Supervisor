@@ -1532,7 +1532,7 @@ def api_memory_reinforce(payload: dict):
 # ---------------------------------------------------------------------------
 @app.get("/api/secure/path")
 def api_secure_path(path: str = ""):
-    """Verifie qu'un chemin calcule reste sous D:\Gaia (M9, preparatif).
+    """Verifie qu'un chemin calcule reste sous D:\\Gaia (M9, preparatif).
     Retourne {safe: bool, resolved?} sans jamais servir le fichier.
     Sert de contrat pour tout futur endpoint servant un fichier utilisateur."""
     if not SECURITY_OK or sec is None:
