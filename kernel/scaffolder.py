@@ -100,8 +100,9 @@ class Scaffolder:
             target = APPS_DIR / "web" / name
             return target, "routes.py"
         elif primitive == "skill":
-            parent = PROJECT / "skills" if (PROJECT / "skills").exists() \
-                else PROJECT / ".claude" / "skills"
+            # Toujours skills/ à la racine projet (format Agent Skills).
+            parent = PROJECT / "skills"
+            parent.mkdir(parents=True, exist_ok=True)
             return parent / name, "SKILL.md"
         return PROJECT / name, "__init__.py"
 

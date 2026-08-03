@@ -133,6 +133,8 @@ class GaiaAgent:
             return self._cmd_help()
         if low in ("tools", "outils") or low.startswith("tool "):
             return self._cmd_list_tools(low)
+        if low in ("skills", "skill") or low.startswith("skill "):
+            return self._cmd_skills(low)
         if text.startswith("!") or "exécute " in low or "lance " in low:
             return self._cmd_call_tool(text)
         if low in ("status", "état", "etat", "cluster"):
@@ -145,16 +147,20 @@ class GaiaAgent:
                 self.last_app_id = app_id
                 break
 
+        # Agent Skills match (SKILL.md)
+        skill_hint = self._match_skill_hint(text)
+
         if any(k in low for k in ("scan wifi", "wifi", "réseau", "reseau")) and self.registry:
             res = self.registry.call("wifi_scan") if self.registry.get("wifi_scan") else self.registry.call("wifi_networks")
             self.last_app_id = "network"
+            prefix = f"[skill:{skill_hint}] " if skill_hint else ""
             if res.get("ok"):
                 nets = res.get("networks") or res.get("result") or []
                 if isinstance(nets, dict):
                     nets = nets.get("networks", [])
                 count = len(nets) if isinstance(nets, list) else res.get("count", "?")
-                return f"Scan Wi-Fi OK — {count} reseaux. J'ouvre l'app Reseau."
-            return f"Scan Wi-Fi: {res.get('error', 'echec')}"
+                return f"{prefix}Scan Wi-Fi OK — {count} reseaux. J'ouvre l'app Reseau."
+            return f"{prefix}Scan Wi-Fi: {res.get('error', 'echec')}"
 
         if "agenda" in low and self.registry:
             self.last_app_id = "agenda"
@@ -165,14 +171,61 @@ class GaiaAgent:
                     items = items.get("agenda", [])
                 return f"Agenda: {len(items) if isinstance(items, list) else '?'} entrees. Ouverture app Agenda."
 
-        # Ollama NL (si dispo)
-        ollama_reply = self._ollama_chat(text)
+        # Ollama NL (si dispo) — injecte skill matchée dans le système
+        ollama_reply = self._ollama_chat(text, skill_name=skill_hint)
         if ollama_reply:
             return ollama_reply
 
+        if skill_hint:
+            body = ""
+            try:
+                from core.skills import load_skill_body
+                body = load_skill_body(skill_hint)[:600]
+            except Exception:
+                pass
+            return f"Skill « {skill_hint} » pertinente.\n\n{body or self._cmd_help()}"
+
         return self._cmd_help()
 
-    def _ollama_chat(self, text: str) -> str | None:
+    def _match_skill_hint(self, text: str) -> str | None:
+        try:
+            from core.skills import match_skills
+            res = match_skills(text, limit=1)
+            hits = res.get("hits") or []
+            if hits:
+                # Open related app if metadata has app=
+                # (stored as flat string in our lite parser — skip)
+                return hits[0].get("name")
+        except Exception:
+            pass
+        return None
+
+    def _cmd_skills(self, text: str) -> str:
+        try:
+            from core.skills import list_skills, get_skill, match_skills
+        except Exception as e:
+            return f"Skills indisponibles: {e}"
+        parts = text.split(maxsplit=1)
+        if len(parts) > 1 and parts[0] in ("skill", "skills"):
+            q = parts[1].strip()
+            if q.startswith("get ") or " " not in q:
+                name = q.replace("get ", "").strip()
+                one = get_skill(name)
+                if one.get("ok"):
+                    return f"**{one['name']}** — {one.get('description')}\n\n{(one.get('body') or '')[:800]}"
+                matched = match_skills(q, limit=5)
+                lines = [f"Skills pour «{q}» :"]
+                for h in matched.get("hits") or []:
+                    lines.append(f"• `{h['name']}` — {h.get('description', '')[:80]}")
+                return "\n".join(lines) if matched.get("count") else f"Aucune skill pour «{q}»"
+        res = list_skills()
+        lines = [f"**Skills** ({res.get('count', 0)}) — format Agent Skills SKILL.md :"]
+        for s in res.get("skills") or []:
+            lines.append(f"• `{s['name']}` — {s.get('description', '')[:90]}")
+        lines.append("\n💡 `skill <nom>` ou `skills wifi`")
+        return "\n".join(lines)
+
+    def _ollama_chat(self, text: str, skill_name: str | None = None) -> str | None:
         try:
             import gaia_common as gc
         except Exception:
@@ -184,13 +237,22 @@ class GaiaAgent:
             tools_hint = ""
             if self.registry:
                 tools_hint = f"Tu as acces a ~{self.registry.count()} outils locaux (wifi_scan, agenda_list, …)."
+            skill_block = ""
+            if skill_name:
+                try:
+                    from core.skills import load_skill_body
+                    body = load_skill_body(skill_name)[:900]
+                    if body:
+                        skill_block = f"\nSkill active «{skill_name}»:\n{body}\n"
+                except Exception:
+                    skill_block = f"\nSkill active: {skill_name}\n"
             messages = [
                 {
                     "role": "system",
                     "content": (
                         "Tu es Ga-ia, agent local Trust=0 du cluster RJ45 "
                         "(PC Puissance 10.0.0.1 + Mini-PC 10.0.0.2). "
-                        f"{tools_hint} Reponds en francais, concis."
+                        f"{tools_hint}{skill_block} Reponds en francais, concis."
                     ),
                 },
                 {"role": "user", "content": text},
@@ -199,7 +261,6 @@ class GaiaAgent:
             if isinstance(out, dict):
                 if out.get("error"):
                     return None
-                # OpenAI-style
                 choices = out.get("choices") or []
                 if choices:
                     msg = choices[0].get("message") or {}
@@ -221,6 +282,7 @@ class GaiaAgent:
         return (
             "Ga-ia — commandes\n"
             "• tools — lister les outils\n"
+            "• skills — lister les skills SKILL.md\n"
             "• !wifi_scan — executer un outil\n"
             "• cluster / status — topo RJ45 2 noeuds\n"
             "• scan wifi / agenda / mail — intent + ouverture app\n"

@@ -1,6 +1,13 @@
 # TEST_LOG — Gaia-OS / Gaia-Opal
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
+## 2026-08-03 16:10 — agent-skills-skill-md
+- **Résultat** : PASS
+- **Commande / action** : `pytest tests/test_skills_agent.py -q` ; catalogue `skills/*/SKILL.md`
+- **Attendu** : 5 skills Agent Skills ; match « force wifi » → wifi-force ; outils skills_* dans ToolRegistry
+- **Observé** : **3 passed** ; skills wifi-force, rag-query, trust-zero, cluster-status, maj1-inject
+- **Erreurs** : (aucune)
+- **Notes** : Format anthropics/skills offline Trust=0 (pas de runtime Claude cloud)
 
 ## 2026-08-03 03:52 — maj1-inject-llm-rag-proxy
 - **Résultat** : PASS

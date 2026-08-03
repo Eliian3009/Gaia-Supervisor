@@ -226,10 +226,28 @@ class ToolRegistry:
         _inner.__doc__ = f"Outil kernel: {name}"
         return _inner
 
+    def scan_skills(self):
+        """Enregistre le catalogue skills (SKILL.md Agent Skills + legacy)."""
+        try:
+            from core import skills as skills_mod
+        except Exception:
+            try:
+                import skills as skills_mod
+            except Exception:
+                return
+        for name, desc, fn in [
+            ("skills_list", "Lister les skills Agent Skills / legacy", skills_mod.list_skills),
+            ("skills_get", "Charger une skill SKILL.md par nom", skills_mod.get_skill),
+            ("skills_match", "Matcher une intention vers des skills (description)", skills_mod.match_skills),
+            ("skills_status", "Statut du catalogue skills local", skills_mod.status),
+        ]:
+            self.register_fn(name, desc, fn, category="skills", source="module:skills")
+
     def scan_all(self):
         """Scan complet : modules/ + kernel/ + skills."""
         self.scan_modules()
         self.scan_kernel()
+        self.scan_skills()
 
     # ── Interrogation ──────────────────────────────────────────
 
