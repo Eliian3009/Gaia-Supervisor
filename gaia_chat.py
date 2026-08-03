@@ -1,5 +1,6 @@
 """GaiaChat — Panneau de conversation avec Ga-ia (agent ToolRegistry + Ollama).
 Widget PyQt6 intégrable dans Gaia-Opal.
+Dialogue NL + intents Autopilot/ADHD/skills + outils du cluster.
 """
 from __future__ import annotations
 

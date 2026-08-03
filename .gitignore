@@ -22,6 +22,7 @@ credentials.*
 # Temp / verifies
 hermes-verify-*
 *.verify.*
+/hermes-verify-*.py
 __pycache__/
 
 # OS / edition
@@ -33,7 +34,15 @@ desktop.ini
 build/
 dist/
 dist_folder/
+dist_*/
+build_*/
 *.egg-info/
+
+# Specs PyInstaller generiques (garder build_opal_exe.spec versionne)
+*.spec
+!build_opal_exe.spec
+build_exe*.spec
+build_debug.spec
 
 # Modeles binaires lourds (poids DNN) - a garder hors git (D:\Gaia\models)
 models/
@@ -42,11 +51,17 @@ models/
 *.onnx
 *.prototxt
 
-# FFmpeg binaire (109 Mo) - garde hors git, reinstalle via le projet
+# FFmpeg / MediaMTX binaires - hors git
 ffmpeg/
-
-# MediaMTX binaire (46 Mo) - hors git, reinstalle via le projet
 mediamtx/
+
+# Binaires volumineux (ne pas versionner)
+*.zip
+*.exe
+
+# Fichiers volumineux / non versionnes
+.hermes/desktop-attachments/*.iso
+recovered/
 
 # Git worktrees (autres projets, build/dist inclus) - hors git
 .worktrees/
