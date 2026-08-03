@@ -2,6 +2,17 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-03 21:51 — network-panel-display-humain
+- **Résultat** : PASS
+- **Commande / action** :
+  - Panneau Réseau : statuts humains (plus de JSON brut), lignes Wi‑Fi/BT enrichies, marqueur SSID connecté, refresh après actions, preview
+  - `format_user_result` : Trust=0 / device BT / scan counts
+  - `pytest tests/` dont `test_network_panel_display.py`
+- **Attendu** : libellés lisibles ; Verret marqué ● ; Verret-TV-65 montre addr + connecte
+- **Observé** : **16 passed** ; statut `Connecte a Verret (88%) [sim]` ; ligne `● Verret` ; BT `Verret-TV-65 [65:65:…] connecte · sync`
+- **Erreurs** : (aucune)
+- **Notes** : Affichage UI Opal validé offscreen (SIM).
+
 ## 2026-08-03 21:48 — trust0-bt-panel-3d-corrections
 - **Résultat** : PASS
 - **Commande / action** :
