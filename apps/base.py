@@ -148,9 +148,7 @@ def _resolve_fallback(name: str) -> tuple[str, str] | None:
         return ("network_devices", "wifi_networks" if short == "wifi_scan" else short)
     if short.startswith("bt_"):
         return ("bluetooth_devices", short)
-    if "." in clean:
-        module, func = clean.rsplit(".", 1)
-        return (module, func)
+    # Trust=0: never resolve arbitrary "module.function" (RCE / local escape).
     return None
 
 

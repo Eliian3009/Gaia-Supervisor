@@ -52,11 +52,15 @@ class MailPanel(BaseAppPanel):
             subject=self.subject_edit.text().strip(),
             body=self.body_edit.toPlainText(),
         )
-        data = res.get("result") if res.get("ok") else res
-        if isinstance(data, dict):
-            self._draft_id = data.get("draft_id")
+        # draft_id is top-level on ok payloads; some wrappers nest under result.
+        self._draft_id = None
+        if isinstance(res, dict) and res.get("ok"):
+            nested = res.get("result")
+            self._draft_id = res.get("draft_id")
+            if not self._draft_id and isinstance(nested, dict):
+                self._draft_id = nested.get("draft_id")
         self.output.setPlainText(json_dumps(res))
-        self.set_status("Brouillon", bool(res.get("ok")))
+        self.set_status("Brouillon", bool(res.get("ok") and self._draft_id))
 
     def _confirm_send(self) -> None:
         if not self._draft_id:

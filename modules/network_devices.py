@@ -515,8 +515,17 @@ def wifi_connect(ssid, password=None, force=False):
                 data["warning"] = _warn(warning)
             return gc.ok(**data)
         except Exception as e:
-            warning = f"{warning + ' ' if warning else ''}Backend Windows indisponible, action simulee: {e}"
-            return _sim_wifi_connect(safe, password, True, warning=warning)
+            # Never report SIM success while Windows Wi-Fi is still disconnected.
+            data = {
+                "ok": False,
+                "error": str(f"Connexion Wi-Fi Windows echouee: {e}")[:160],
+                "code": "wifi_windows_failed",
+                "ssid": safe,
+                "backend": "windows",
+            }
+            if warning:
+                data["warning"] = _warn(warning)
+            return data
 
     return _sim_wifi_connect(safe, password, force, warning=warning)
 
@@ -555,8 +564,15 @@ def wifi_disconnect(force=False):
                 data["warning"] = warning
             return gc.ok(**data)
         except Exception as e:
-            warning = f"{warning + ' ' if warning else ''}Backend Windows indisponible, action simulee: {e}"
-            return _sim_wifi_disconnect(force=True, warning=warning)
+            data = {
+                "ok": False,
+                "error": str(f"Deconnexion Wi-Fi Windows echouee: {e}")[:160],
+                "code": "wifi_windows_failed",
+                "backend": "windows",
+            }
+            if warning:
+                data["warning"] = warning
+            return data
     return _sim_wifi_disconnect(force=force, warning=warning)
 
 

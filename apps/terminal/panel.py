@@ -35,6 +35,9 @@ class TerminalPanel(BaseAppPanel):
         self.output.setReadOnly(True)
         self.body_layout.addWidget(self.output, 1)
 
+    # Sortie Trust=0 : pas d'envoi mail ni forçage réseau depuis le terminal brut.
+    _BLOCKED_TOOLS = frozenset({"confirm_send", "os.system", "os.popen"})
+
     def _run(self) -> None:
         try:
             kwargs = json.loads(self.args.toPlainText() or "{}")
@@ -44,7 +47,20 @@ class TerminalPanel(BaseAppPanel):
             self.output.setPlainText(str(exc))
             self.set_status("JSON invalide", False)
             return
-        res = self.call_tool(self.tool_name.text().strip(), **kwargs)
+        name = self.tool_name.text().strip()
+        if not name or "." in name or name in self._BLOCKED_TOOLS:
+            self.output.setPlainText(
+                "Outil refuse (Trust=0): pas de module.function ni d'actions sortantes sans UI dediee."
+            )
+            self.set_status("Outil bloque", False)
+            return
+        if kwargs.get("force") is True:
+            self.output.setPlainText(
+                "force=true refuse depuis le Terminal. Utilisez l'app Network / BT (dialogue d'avertissement)."
+            )
+            self.set_status("force bloque", False)
+            return
+        res = self.call_tool(name, **kwargs)
         self.output.setPlainText(json_dumps(res))
         self.set_status("Tool call", bool(res.get("ok")))
 
