@@ -193,16 +193,34 @@ def static_review_notes(findings: list[Finding]) -> None:
                 "identity utilisateur en dur — préférer gaia.json (user_display_name)",
                 "gaia_opal.py",
             ))
-    findings.append(Finding(
-        "🟡", "tests",
-        "test_apps_smoke.py requiert PyQt6 — skip en CI Linux sans display",
-        "tests/test_apps_smoke.py",
-    ))
-    findings.append(Finding(
-        "🟡", "mail",
-        "OAuth Microsoft (oauth_qr.py) non branché UI — prévu v1.1",
-        "modules/oauth_qr.py",
-    ))
+    smoke = ROOT / "tests" / "test_apps_smoke.py"
+    if smoke.exists():
+        smoke_text = smoke.read_text(encoding="utf-8", errors="replace")
+        if "skipUnless" in smoke_text and "GAIA_SKIP_GUI_TESTS" in smoke_text:
+            findings.append(Finding(
+                "🟢", "tests",
+                "test_apps_smoke skip auto si PyQt6 absent (CI Linux)",
+                "tests/test_apps_smoke.py",
+            ))
+        else:
+            findings.append(Finding(
+                "🟡", "tests",
+                "test_apps_smoke.py requiert PyQt6 — skip en CI Linux sans display",
+                "tests/test_apps_smoke.py",
+            ))
+    mail = ROOT / "apps" / "mail" / "panel.py"
+    if mail.exists() and "_build_oauth_tab" in mail.read_text(encoding="utf-8", errors="replace"):
+        findings.append(Finding(
+            "🟢", "mail",
+            "OAuth Microsoft — onglet placeholder v1.1 dans Courriel",
+            "apps/mail/panel.py",
+        ))
+    else:
+        findings.append(Finding(
+            "🟡", "mail",
+            "OAuth Microsoft (oauth_qr.py) non branché UI — prévu v1.1",
+            "modules/oauth_qr.py",
+        ))
     findings.append(Finding(
         "🟢", "Trust=0",
         "confirm_tokens + recovery forçage réseau en place",

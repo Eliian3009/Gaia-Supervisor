@@ -248,7 +248,7 @@ class NetworkPanel(BaseAppPanel):
         if payload.get("connected") and payload.get("ssid"):
             sig = payload.get("signal")
             backend = payload.get("backend", self._wifi_backend)
-            text = f"Connecte: {payload['ssid']}"
+            text = f"Connecté : {payload['ssid']}"
             if sig is not None:
                 text += f" ({sig}%)"
             if backend:
@@ -267,7 +267,7 @@ class NetworkPanel(BaseAppPanel):
                 d.get("name", str(d)) if isinstance(d, dict) else str(d)
                 for d in connected[:3]
             )
-            return f"Connecte: {names}"
+            return f"Connecté : {names}"
         count = self.bt_list.count()
         if count:
             return f"{count} appareil(s) visible(s)"
@@ -275,7 +275,7 @@ class NetworkPanel(BaseAppPanel):
         if paired is not None:
             backend = payload.get("backend", "")
             suffix = f" [{backend}]" if backend else ""
-            return f"{paired} appareil(s) appaire(s){suffix}"
+            return f"{paired} appareil(s) appairé(s){suffix}"
         return self.format_user_result(res)
 
     def _wifi_network_preview(self, net: dict[str, Any]) -> str:
@@ -303,7 +303,7 @@ class NetworkPanel(BaseAppPanel):
                     f"Appareil: {name}",
                     f"Adresse: {address}",
                     f"Appaire: {paired}",
-                    f"Connecte: {connected}",
+                    f"Connecté : {connected}",
                 ]
             )
         return str(dev)

@@ -1,6 +1,6 @@
 # Boucle de relecture — Gaia-Opal
 
-**Généré :** 2026-08-04 20:38 UTC  
+**Généré :** 2026-08-04 20:39 UTC  
 **Script :** `scripts/review_loop.py`  
 **Syntaxe :** 15/15 fichiers critiques  
 **Tests headless :** 2/2  
@@ -9,16 +9,13 @@
 
 | Sévérité | Domaine | Détail |
 |----------|---------|--------|
-| 🟡 | i18n FR | appaire → appairé `apps/network/panel.py` |
-| 🟡 | i18n FR | reseaux → réseaux `modules/network_devices.py` |
-| 🟡 | i18n FR | reseaux → réseaux `supervisor.py` |
-| 🟡 | mail | OAuth Microsoft (oauth_qr.py) non branché UI — prévu v1.1 `modules/oauth_qr.py` |
-| 🟡 | tests | test_apps_smoke.py requiert PyQt6 — skip en CI Linux sans display `tests/test_apps_smoke.py` |
 | 🟢 | Trust=0 | confirm_tokens + recovery forçage réseau en place `core/confirm_tokens.py` |
 | 🟢 | architecture | boot kernel présent (OK) `gaia_opal.py` |
 | 🟢 | doublon UI | ui/main_window déprécié — documenté dans ui/DEPRECATED.md `ui/DEPRECATED.md` |
 | 🟢 | legacy | gaia_app / gaia_opal_panels / supervisor web — documentés pour suppression v1.1 `legacy/README.md` |
+| 🟢 | mail | OAuth Microsoft — onglet placeholder v1.1 dans Courriel `apps/mail/panel.py` |
 | 🟢 | sécurité | supervisor.py désactivé par défaut (OK) `supervisor.py` |
+| 🟢 | tests | test_apps_smoke skip auto si PyQt6 absent (CI Linux) `tests/test_apps_smoke.py` |
 | 🟢 | tests | test_network_bt_sim PASS |
 | 🟢 | tests | test_opal_plan (headless) PASS |
 

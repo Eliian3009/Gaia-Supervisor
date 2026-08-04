@@ -1764,7 +1764,7 @@ def api_usb_watch():
 # ---------------------------------------------------------------------------
 @app.get("/api/network/scan")
 def api_network_scan():
-    """Liste les reseaux wifi visibles et les peripheriques Bluetooth presents."""
+    """Liste les réseaux Wi-Fi visibles et les périphériques Bluetooth présents."""
     if not NET_OK or nd is None:
         return JSONResponse({"error": "network_devices indisponible"})
     return JSONResponse(nd.scan())

@@ -1,9 +1,32 @@
+"""Tests fumée des panneaux apps — nécessite PyQt6.
+
+Sur CI Linux sans PyQt6 : ignorés automatiquement.
+Pour forcer le skip : GAIA_SKIP_GUI_TESTS=1
+"""
+from __future__ import annotations
+
 import os
+import sys
+import unittest
 
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+_SKIP = os.environ.get("GAIA_SKIP_GUI_TESTS") == "1"
 
-from PyQt6.QtWidgets import QApplication
+try:
+    import PyQt6  # noqa: F401
 
+    _PYQT6_OK = True
+except ImportError:
+    _PYQT6_OK = False
+
+if _PYQT6_OK:
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PyQt6.QtWidgets import QApplication
+
+_SKIP_REASON = (
+    "PyQt6 requis pour test_apps_smoke "
+    "(installer PyQt6 ou définir GAIA_SKIP_GUI_TESTS=1)"
+)
+skip_gui = unittest.skipUnless(_PYQT6_OK and not _SKIP, _SKIP_REASON)
 
 _QT_APP = None
 
@@ -14,6 +37,7 @@ def _app():
     return _QT_APP
 
 
+@skip_gui
 def test_apps_registry_lists_expected_apps():
     import apps.registry as registry
 
@@ -25,6 +49,7 @@ def test_apps_registry_lists_expected_apps():
     assert "fleet" in app_ids
 
 
+@skip_gui
 def test_build_reconstructed_panels_under_qapplication():
     _app()
     from apps.registry import build_panel
@@ -58,6 +83,7 @@ def test_build_reconstructed_panels_under_qapplication():
             panel.deleteLater()
 
 
+@skip_gui
 def test_network_panel_smoke_contract():
     _app()
     from apps.network.panel import NetworkPanel
@@ -70,3 +96,9 @@ def test_network_panel_smoke_contract():
     finally:
         panel.deleteLater()
 
+
+if __name__ == "__main__":
+    if not _PYQT6_OK:
+        print(f"SKIP: {_SKIP_REASON}", file=sys.stderr)
+        sys.exit(0)
+    raise SystemExit(unittest.main())

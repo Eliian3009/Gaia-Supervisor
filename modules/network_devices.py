@@ -316,7 +316,7 @@ def _sim_wifi_networks():
 
 
 def wifi_scan():
-    """Liste les reseaux Wi-Fi visibles."""
+    """Liste les réseaux Wi-Fi visibles."""
     backend = _select_backend()
     warning = None
     if backend == "windows":

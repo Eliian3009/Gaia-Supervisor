@@ -61,6 +61,7 @@ class MailPanel(BaseAppPanel):
         tabs = QTabWidget()
         tabs.addTab(self._build_draft_tab(), "Brouillon")
         tabs.addTab(self._build_config_tab(), "Configuration SMTP")
+        tabs.addTab(self._build_oauth_tab(), "Microsoft (v1.1)")
         self.body_layout.addWidget(tabs)
 
     def _build_draft_tab(self) -> QWidget:
@@ -148,6 +149,42 @@ class MailPanel(BaseAppPanel):
         save_srv_btn.clicked.connect(self._save_servers)
         row.addWidget(save_srv_btn)
         layout.addLayout(row)
+        layout.addStretch()
+        return page
+
+    def _build_oauth_tab(self) -> QWidget:
+        """Placeholder OAuth Microsoft — module oauth_qr branché en v1.1."""
+        page = QWidget()
+        layout = QVBoxLayout(page)
+
+        info = QPlainTextEdit()
+        info.setReadOnly(True)
+        info.setPlainText(
+            "Connexion Microsoft 365 / Outlook via OAuth2 (device code + QR).\n\n"
+            "Statut v1.0 : brouillons locaux et SMTP optionnel uniquement.\n"
+            "v1.1 : ce panneau appellera modules/oauth_qr.py (Trust=0, token chiffré).\n\n"
+            "Prérequis futurs : config/oauth.json avec client_id Microsoft, "
+            "packages segno + requests."
+        )
+        layout.addWidget(info)
+
+        oauth_conf = gc.GAIA_BASE / "config" / "oauth.json"
+        status = QPlainTextEdit()
+        status.setReadOnly(True)
+        status.setMaximumHeight(48)
+        if oauth_conf.exists():
+            status.setPlainText(f"Fichier détecté : {oauth_conf} (configuration non active en v1.0).")
+        else:
+            status.setPlainText(
+                f"Fichier absent : {oauth_conf}\n"
+                "Créez-le avant v1.1 avec {\"microsoft\": \"<client_id>\"}."
+            )
+        layout.addWidget(status)
+
+        preview_btn = QPushButton("Aperçu module OAuth (lecture seule)")
+        preview_btn.setEnabled(False)
+        preview_btn.setToolTip("Activation prévue en v1.1 — modules/oauth_qr.py")
+        layout.addWidget(preview_btn)
         layout.addStretch()
         return page
 

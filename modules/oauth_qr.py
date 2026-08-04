@@ -19,7 +19,7 @@ from pathlib import Path
 
 import gaia_common as gc
 
-BASE_GAIA = Path(gc.cfg("base", r"D:\Gaia"))
+BASE_GAIA = gc.GAIA_BASE
 CONF_DIR = BASE_GAIA / "config"
 OAUTH_CONF = CONF_DIR / "oauth.json"
 TOKEN_FILE = CONF_DIR / "oauth_tokens.json"
