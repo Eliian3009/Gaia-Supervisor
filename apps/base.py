@@ -270,12 +270,24 @@ class BaseAppPanel(QWidget):
     def set_status(self, text: str, ok: bool | None = None) -> None:
         prefix = "OK" if ok is True else "ERR" if ok is False else "Info"
         self.status_label.setText(f"{prefix}: {text}")
+        try:
+            from core.action_log import log_action
+
+            log_action(self.APP_ID, "set_status", ok=ok, detail=text)
+        except Exception:
+            pass
 
     def refresh(self) -> None:
         self.set_status("Rafraîchi.")
 
     def call_tool(self, name: str, **kwargs: Any) -> dict[str, Any]:
         _ensure_kernel_package()
+        try:
+            from core.action_log import log_action
+
+            log_action(self.APP_ID, f"call_tool:{name}", detail=str(kwargs)[:300])
+        except Exception:
+            pass
         try:
             from kernel.tool import get_tool_registry
 
