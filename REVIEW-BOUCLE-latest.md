@@ -1,6 +1,6 @@
 # Boucle de relecture — Gaia-Opal
 
-**Généré :** 2026-08-04 20:51 UTC  
+**Généré :** 2026-08-04 20:56 UTC  
 **Script :** `scripts/review_loop.py`  
 **Syntaxe :** 15/15 fichiers critiques  
 **Tests headless :** 2/2  
@@ -24,7 +24,8 @@
 1. Corriger les 🔴 puis 🟠
 2. Relancer : `python scripts/review_loop.py`
 3. Relecture cloud optionnelle : `python review_full_run.py` (Nemotron)
-4. Tests GUI Windows : `tests/test_apps_smoke.py` (PyQt6)
+4. Tests GUI Windows : `Lancer-Tests-GUI.bat` (PyQt6)
+5. Boucle complète : `python scripts/benchmark_loop.py`
 
 ## Phases boucle O-R-A-V (relecture agentique)
 

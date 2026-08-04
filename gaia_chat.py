@@ -199,8 +199,8 @@ class GaiaAgent:
                 if isinstance(nets, dict):
                     nets = nets.get("networks", [])
                 count = len(nets) if isinstance(nets, list) else res.get("count", "?")
-                return f"{prefix}Scan Wi-Fi OK — {count} reseaux. J'ouvre l'app Reseau."
-            return f"{prefix}Scan Wi-Fi: {res.get('error', 'echec')}"
+                return f"{prefix}Scan Wi-Fi OK — {count} réseaux. J'ouvre l'app Réseau."
+            return f"{prefix}Scan Wi-Fi : {res.get('error', 'échec')}"
 
         if "agenda" in low and self.registry:
             self.last_app_id = "agenda"
@@ -209,7 +209,7 @@ class GaiaAgent:
                 items = res.get("result") or res.get("agenda") or []
                 if isinstance(items, dict):
                     items = items.get("agenda", [])
-                return f"Agenda: {len(items) if isinstance(items, list) else '?'} entrees. Ouverture app Agenda."
+                return f"Agenda : {len(items) if isinstance(items, list) else '?'} entrées. Ouverture app Agenda."
 
         # Ollama NL (si dispo) — injecte skill matchée dans le système
         ollama_reply = self._ollama_chat(text, skill_name=skill_hint)
@@ -412,9 +412,9 @@ class GaiaAgent:
         # Trust=0: refuse ANY force / confirm_send depuis le chat brut
         # (y compris force=false — string non vide = vérité côté PowerShell/BT)
         if tool_name in ("confirm_send", "mail_confirm_send", "delete_message"):
-            return "Refuse: confirm/delete uniquement via UI dediee (Trust=0)."
+            return "Refusé : confirm/delete uniquement via UI dédiée (Trust=0)."
         if "force" in kwargs:
-            return "Refuse: paramètre force interdit depuis le chat (Trust=0)."
+            return "Refusé : paramètre force interdit depuis le chat (Trust=0)."
         result = self.registry.call(tool_name, **kwargs)
         if result.get("ok"):
             data = {k: v for k, v in result.items() if k != "ok"}

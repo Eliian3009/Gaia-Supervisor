@@ -82,7 +82,7 @@ def test_chat_blocks_force_false_string():
 
     agent = GaiaAgent()
     out = agent._cmd_call_tool("!wifi_force force=false")
-    assert "Refuse" in out or "force" in out.lower()
+    assert "Refus" in out or "force" in out.lower()
 
 
 def test_env_guard_linux_no_exit():

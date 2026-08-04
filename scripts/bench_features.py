@@ -194,7 +194,7 @@ def main() -> int:
         )
         return blocked, f"addr={addr} code={r.get('code')} needs={r.get('needs_confirm')}"
 
-    bench("bt_pair deja appaire → confirm", _bt_pair_confirm)
+    bench("bt_pair déjà appairé → confirm", _bt_pair_confirm)
 
     # --- Mail Trust=0 ---
     def _mail_draft():

@@ -33,8 +33,10 @@ CRITICAL = [
     "core/confirm_tokens.py",
     "core/network_backend_pref.py",
     "modules/network_devices.py",
+    "modules/bluetooth_devices.py",
     "modules/network_force_recovery.py",
     "modules/email_client.py",
+    "gaia_chat.py",
     "kernel/boot.py",
     "kernel/tool.py",
     "supervisor.py",
@@ -52,6 +54,9 @@ FRENCH_TYPO = [
     (re.compile(r"\bRafraichi\b"), "Rafraichi → Rafraîchi"),
     (re.compile(r"\bappaire\b"), "appaire → appairé"),
     (re.compile(r"\breseaux\b"), "reseaux → réseaux"),
+    (re.compile(r"\bdeja\b"), "deja → déjà"),
+    (re.compile(r"\bdecouvert\b"), "decouvert → découvert"),
+    (re.compile(r"\bechec\b"), "echec → échec"),
 ]
 
 

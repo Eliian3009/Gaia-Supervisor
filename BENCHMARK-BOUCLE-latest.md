@@ -1,6 +1,6 @@
 # Boucle benchmark — Gaia-Opal
 
-**Généré :** 2026-08-04 20:51 UTC  
+**Généré :** 2026-08-04 20:56 UTC  
 **Script :** `scripts/benchmark_loop.py`  
 **Verdict :** ✅ OK  
 
@@ -14,16 +14,16 @@ Rapport écrit : /workspace/REVIEW-BOUCLE-latest.md
 
 ## 2. Benchmark fonctionnel (`bench_features.py`)
 
-- PASS: **19** · FAIL: **0** · SKIP: **5** · ~1209 ms
+- PASS: **19** · FAIL: **0** · SKIP: **5** · ~1198 ms
 
 ```
-ad/apply                           3.3 ms  loaded_chars=10107 apply_passthrough=True
+ad/apply                           2.7 ms  loaded_chars=10107 apply_passthrough=True
 [PASS] wifi_scan SIM                                    0.0 ms  backend=sim nets=4
-[PASS] wifi force sans jeton → bloqué                   0.2 ms  code=needs_confirm_token
+[PASS] wifi force sans jeton → bloqué                   0.3 ms  code=needs_confirm_token
 [PASS] wifi Windows échec ≠ SIM                         0.0 ms  code=wifi_windows_failed
-[PASS] bt_scan SIM                                      0.1 ms  backend=sim n=5
-[PASS] bt_pair deja appaire → confirm                   0.0 ms  addr=11:22:33:44:55:01 code=needs_confirm needs=True
-[PASS] mail.draft + extract_id                          0.0 ms  draft_id=draft_1785876708720
+[PASS] bt_scan SIM                                      0.0 ms  backend=sim n=5
+[PASS] bt_pair déjà appairé → confirm                   0.0 ms  addr=11:22:33:44:55:01 code=needs_confirm needs=True
+[PASS] mail.draft + extract_id                          0.0 ms  draft_id=draft_1785877015627
 [PASS] mail.confirm_send sans jeton → bloqué            0.0 ms  code=needs_confirm_token
 [PASS] mail.confirm_send + jeton (no SMTP)              0.1 ms  err=non configure
 [PASS] confirm_tokens single-use                        0.0 ms  first=True reuse=False
@@ -31,16 +31,16 @@ ad/apply                           3.3 ms  loaded_chars=10107 apply_passthrough=
 [SKIP] Terminal bloque confirm_send                     0.0 ms  PyQt6 absent
 [SKIP] Terminal bloque wifi force                       0.0 ms  PyQt6 absent
 [PASS] agent_loop.GaiaAgentLoop                         0.0 ms  role=head
-[PASS] openship list + deploy bloqué                    0.2 ms  list_ok=True deploy_code=trust_blocked
-[PASS] crg.build_or_update                              7.7 ms  nodes=217
+[PASS] openship list + deploy bloqué                    0.1 ms  list_ok=True deploy_code=trust_blocked
+[PASS] crg.build_or_update                              8.0 ms  nodes=217
 [PASS] worldmonitor brief + anti-traversal              0.3 ms  brief_ok=True trav=bad_args
-[PASS] omniroute.route                               1004.0 ms  route=sim len=27
+[PASS] omniroute.route                               1004.2 ms  route=sim len=27
 [PASS] autopilot trust loop                             0.4 ms  allow_in_loop=True
 [SKIP] build_all AppSpec panels                         0.0 ms  PyQt6 absent
 [SKIP] GaiaOpalWindow                                   0.0 ms  PyQt6 absent
-[PASS] oauth refuse plaintext                           0.2 ms  refuse plaintext OK
+[PASS] oauth refuse plaintext                           0.3 ms  refuse plaintext OK
 
-=== RESULTAT : 19/24 PASS  (0 FAIL, 5 SKIP)  (1209 ms total) ===
+=== RESULTAT : 19/24 PASS  (0 FAIL, 5 SKIP)  (1198 ms total) ===
 JSON → /tmp/bench_features.json
 Verdict : fonctionnalités SIM OK
 ```
@@ -53,18 +53,18 @@ Verdict : fonctionnalités SIM OK
 === Gaia-Opal micro-benchmark (offline / SIM) ===
 base=/workspace  python=3.12.3
 
-cold_imports_core                 med=49.7 ms  mean=49.7 ms  min=49.7  max=49.7  [once]
+cold_imports_core                 med=49.2 ms  mean=49.2 ms  min=49.2  max=49.2  [once]
 integrations.status x20           med=0.0 ms  mean=0.0 ms  min=0.0  max=0.0  [count=10]
-skills.list x10                   med=1.0 ms  mean=1.0 ms  min=0.9  max=1.4  [skills=19]
+skills.list x10                   med=1.0 ms  mean=1.0 ms  min=0.9  max=1.3  [skills=19]
 apps.list_apps x50                med=0.0 ms  mean=0.0 ms  min=0.0  max=0.0  [apps=21]
-ToolRegistry.scan_all x3          med=10.3 ms  mean=53.0 ms  min=9.9  max=138.9  [tools=235]
+ToolRegistry.scan_all x3          med=10.4 ms  mean=53.2 ms  min=9.7  max=139.5  [tools=235]
 ruview.presence_sim x20           med=0.0 ms  mean=0.0 ms  min=0.0  max=0.0  [SIM]
-worldmonitor.brief x20            med=0.2 ms  mean=0.3 ms  min=0.1  max=0.7  [SIM]
-crg.build_or_update x5            med=7.5 ms  mean=7.6 ms  min=7.5  max=7.9  [SIM inventory]
-omniroute.route x5                med=1003.4 ms  mean=1003.4 ms  min=1003.2  max=1003.8  [Ollama-or-SIM]
+worldmonitor.brief x20            med=0.2 ms  mean=0.3 ms  min=0.1  max=0.6  [SIM]
+crg.build_or_update x5            med=7.4 ms  mean=7.5 ms  min=7.3  max=7.8  [SIM inventory]
+omniroute.route x5                med=1003.6 ms  mean=1003.7 ms  min=1003.6  max=1004.1  [Ollama-or-SIM]
 openship.list x20                 med=0.0 ms  mean=0.0 ms  min=0.0  max=0.1  [SIM]
-autopilot.enable+allow+reset x30  med=0.1 ms  mean=0.1 ms  min=0.1  max=0.1  [contextvars]
-agent_loop.tick x5                med=1004.2 ms  mean=1004.1 ms  min=1003.2  max=1005.0  [sim_success path]
+autopilot.enable+allow+reset x30  med=0.2 ms  mean=0.2 ms  min=0.1  max=0.2  [contextvars]
+agent_loop.tick x5                med=1004.6 ms  mean=1004.6 ms  min=1004.2  max=1005.3  [sim_success path]
 QApplication                      med=0.0 ms  mean=0.0 ms  min=0.0  max=0.0  [SKIP PyQt6 absent]
 build_all_panels x3               med=0.0 ms  mean=0.0 ms  min=0.0  max=0.0  [SKIP PyQt6 absent]
 GaiaOpalWindow ctor               med=0.0 ms  mean=0.0 ms  min=0.0  max=0.0  [SKIP PyQt6 absent]
