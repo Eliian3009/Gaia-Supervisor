@@ -2,6 +2,20 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-04 10:55 — launcher-chain-A-live-windows + gaialyzer-clean
+- **Résultat** : PASS (preuves PC Windows transmises) + PASS cloud (Gaialyzer)
+- **Commande / action** :
+  - **A (PC Windows, preuves utilisateur)** : `Lancer-GaiaOpal-Avec-Ollama.bat` → `Ensure-Ollama.ps1` → `os.py native` → `gaia_opal.py`
+    - venv `D:\Gaia\.venv` (Python 3.11) : PyQt6/fastapi/cv2 OK ; Ollama `:11434` HTTP 200
+    - `boot_os()` : Kernel running → shutdown OK
+    - Opal offscreen : 14 panels / 14 nav / switch OK
+    - Live GUI : `os.py` PID 9100 → `gaia_opal.py` (PID 9760 + enfants) vivants ≥10s, pas de crash
+  - **Cloud** : fix Gaialyzer (tombstone self-ref path + dangling CODE_PROJET + vocab `boot:gaia`) ; logs native `logs/opal_native.log` ; `Lancer-GaiaOpal.bat` écrit `logs/opal_boot.log`
+- **Attendu** : chaîne bureau démarre ; Gaialyzer 0 failure / 0 warning
+- **Observé** : chaîne A OK sur PC ; cloud `Gaialyzer` **clean True** (rel+abs) ; boot audit `{clean: True, failures: 0, warnings: 0}`
+- **Erreurs** : (aucune bloquante) — keyring absent sur venv (fallback DPAPI/AES attendu)
+- **Notes** : Priorité A validée. B (tag `v0.1-trust0-maj1`) et C (.exe) suivants. D = Mini-PC backend windows réel.
+
 ## 2026-08-03 22:06 — all-apps-display-humain
 - **Résultat** : PASS
 - **Commande / action** :

@@ -134,13 +134,27 @@ def _start_web():
 
 
 def _start_native():
+    """Lance gaia_opal.py ; logs vers logs/opal_native.log (diag bureau)."""
     native = os.environ.get("GAIA_NATIVE", "gaia_opal.py").strip() or "gaia_opal.py"
     native = Path(native).name  # env de fallback, sans chemin arbitraire.
+    log_dir = HERE / "logs"
+    try:
+        log_dir.mkdir(parents=True, exist_ok=True)
+    except Exception:
+        log_dir = HERE
+    log_path = Path(os.environ.get("GAIA_NATIVE_LOG", str(log_dir / "opal_native.log")))
+    print(f"  App native (PyQt6) lancée — log: {log_path}")
+    try:
+        log_fp = open(log_path, "a", encoding="utf-8")
+        log_fp.write(f"\n=== native spawn {time.strftime('%Y-%m-%d %H:%M:%S')} exe={sys.executable} script={native} ===\n")
+        log_fp.flush()
+    except Exception:
+        log_fp = subprocess.DEVNULL
     proc = subprocess.Popen(
         [sys.executable, native],
         cwd=HERE,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+        stdout=log_fp,
+        stderr=subprocess.STDOUT if log_fp is not subprocess.DEVNULL else subprocess.DEVNULL,
     )
     PROCESSES.append(("native", proc))
 

@@ -24,6 +24,10 @@ vocabulary:
     route: "boot:agent_loop"
     confidence: high
 
+  - intents: ["gaia", "noyau boot", "kernel boot", "boot gaia"]
+    route: "boot:gaia"
+    confidence: medium
+
   - intents: ["évaluation", "auto eval", "note moi"]
     route: "boot:auto_eval"
     confidence: medium
