@@ -1,4 +1,4 @@
-"""Sense app — RuView SIM + claim-check."""
+"""Sense app — RuView présence réelle (fallback honnête SIM si pas de matériel)."""
 from __future__ import annotations
 
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton
@@ -9,7 +9,7 @@ from apps.base import BaseAppPanel, json_dumps
 class SensePanel(BaseAppPanel):
     APP_ID = "sense"
     TITLE = "Sense"
-    DESCRIPTION = "RuView WiFi sensing SIM — pas une caméra."
+    DESCRIPTION = "RuView présence WiFi réelle (CSI ESP32) — fallback SIM si matériel absent."
     ICON = "📡"
 
     def __init__(self, parent=None):
@@ -17,7 +17,7 @@ class SensePanel(BaseAppPanel):
         self._build_ui()
 
     def _build_ui(self) -> None:
-        self.summary = QLabel("CSI coarse presence (SIM)")
+        self.summary = QLabel("CSI présence réelle (RuView) — fallback SIM si ESP32 absent")
         self.summary.setObjectName("muted")
         self.body_layout.addWidget(self.summary)
         self.room = QLineEdit("salon")
@@ -26,7 +26,7 @@ class SensePanel(BaseAppPanel):
         self.body_layout.addWidget(self.room)
         self.body_layout.addWidget(self.claim)
         row = QHBoxLayout()
-        for label, handler in [("Onboard", self._onboard), ("Presence", self._presence), ("Claim check", self._claim), ("Monitor", self._mon)]:
+        for label, handler in [("Onboard", self._onboard), ("Présence (réel)", self._presence), ("Claim check", self._claim), ("Monitor", self._mon)]:
             btn = QPushButton(label)
             btn.clicked.connect(handler)
             row.addWidget(btn)
@@ -40,8 +40,8 @@ class SensePanel(BaseAppPanel):
         self._show(onboard("docker-demo"))
 
     def _presence(self) -> None:
-        from modules.ruview_bridge import presence_sim
-        self._show(presence_sim(self.room.text().strip() or "salon"))
+        from modules.ruview_bridge import presence
+        self._show(presence(self.room.text().strip() or "salon"))
 
     def _claim(self) -> None:
         from modules.ruview_bridge import claim_check

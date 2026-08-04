@@ -1,4 +1,4 @@
-"""Deploy app — Openship (oblien) SIM.
+"""Deploy app — Openship (réel SSH/rsync si cible configurée, sinon fallback honnête).
 
 Mutation réelle = Autopilot loop only. Depuis l'UI : enqueue un goal
 (Trust=0) plutôt que spoof du contexte agent_loop.
@@ -13,7 +13,7 @@ from apps.base import BaseAppPanel, json_dumps
 class DeployPanel(BaseAppPanel):
     APP_ID = "deploy"
     TITLE = "Deploy"
-    DESCRIPTION = "Openship self-host (SIM). Deploy mutatif Autopilot-only."
+    DESCRIPTION = "Openship self-host — deploy réel (SSH/rsync) si cible configurée. Deploy mutatif Autopilot-only."
     ICON = "📦"
 
     def __init__(self, parent=None):

@@ -16,7 +16,7 @@ try:
 except Exception:  # pragma: no cover
     gc = None
 
-_BACKEND = os.environ.get("GAIA_ORCA_BACKEND", "sim").lower()
+_BACKEND = os.environ.get("GAIA_ORCA_BACKEND", "real").lower()
 
 
 def _ok(**data: Any) -> dict:
@@ -53,16 +53,46 @@ def _save_fleet(data: dict) -> None:
 
 
 def _route_one(goal: str) -> dict:
+    """Route un goal vers un vrai agent IA local (Ollama) si dispo,
+    sinon fallback SIM honnête."""
+    # 1) Agents Gaia réels si le module expose un routeur
     try:
         from modules import gaia_agents
-
         if hasattr(gaia_agents, "route"):
             return gaia_agents.route(goal)
         if hasattr(gaia_agents, "AgentCoordinator"):
             return gaia_agents.AgentCoordinator().route(goal)
-    except Exception as e:
-        return {"ok": False, "error": str(e), "goal": goal, "agent": "sim"}
+    except Exception:
+        pass
+    # 2) LLM local via Ollama (réel) si backend=real et ollama présent
+    if _BACKEND == "real":
+        out = _ollama_once(goal)
+        if out is not None:
+            return {"ok": True, "goal": goal, "agent": "local-llm", "result": out}
+    # 3) Fallback SIM
     return {"ok": True, "goal": goal, "agent": "sim", "result": f"SIM handled: {goal[:80]}"}
+
+
+def _ollama_once(goal: str) -> str | None:
+    """Appel Ollama local (11434) — réel, sans secret. Retourne le texte
+    ou None si Ollama absent."""
+    try:
+        import requests
+    except Exception:
+        return None
+    host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
+    model = os.environ.get("GAIA_ORCA_MODEL", "qwen2.5:latest")
+    try:
+        r = requests.post(
+            f"{host}/api/generate",
+            json={"model": model, "prompt": goal, "stream": False},
+            timeout=60,
+        )
+        if r.status_code == 200:
+            return r.json().get("response", "")[:500]
+    except Exception:
+        return None
+    return None
 
 
 def spawn_fleet(goals: list | None = None, max_workers: int = 3) -> dict:

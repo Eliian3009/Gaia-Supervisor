@@ -1,4 +1,4 @@
-"""Fleet app — Orca-style parallel goals.
+"""Fleet app — Orca-style parallel goals (réel: routeurs d'agents/Ollama local).
 
 Spawn mutatif = Autopilot loop only. UI enqueue des goals (Trust=0).
 """
@@ -12,7 +12,7 @@ from apps.base import BaseAppPanel, json_dumps
 class FleetPanel(BaseAppPanel):
     APP_ID = "fleet"
     TITLE = "Fleet"
-    DESCRIPTION = "Orca-style multi-goals (SIM worktrees)."
+    DESCRIPTION = "Orca-style multi-goals — exécution réelle (agents/Ollama) si disponible."
     ICON = "🐋"
 
     def __init__(self, parent=None):

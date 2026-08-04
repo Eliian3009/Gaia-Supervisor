@@ -1,4 +1,4 @@
-"""World app — WorldMonitor briefs SIM."""
+"""World app — WorldMonitor briefs réels (flux RSS configurés, cache offline sinon)."""
 from __future__ import annotations
 
 from PyQt6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton
@@ -9,7 +9,7 @@ from apps.base import BaseAppPanel, json_dumps
 class WorldPanel(BaseAppPanel):
     APP_ID = "world"
     TITLE = "World"
-    DESCRIPTION = "Briefs WorldMonitor cache/SIM (pas de dashboard web)."
+    DESCRIPTION = "Briefs WorldMonitor réels (RSS) — cache offline si réseau absent."
     ICON = "🌍"
 
     def __init__(self, parent=None):

@@ -16,7 +16,68 @@ try:
 except Exception:  # pragma: no cover
     gc = None
 
-_BACKEND = os.environ.get("GAIA_OPENSHIP_BACKEND", "sim").lower()
+_BACKEND = os.environ.get("GAIA_OPENSHIP_BACKEND", "real").lower()
+
+
+def _ssh_config_for(project_id: str) -> dict | None:
+    """Lit la config réelle de déploiement depuis state/openship_targets.json.
+    Format: {"gaia-opal": {"host":"10.0.0.2","port":22,"user":"gaia","path":"/opt/gaia","key":null}}
+    Aucun secret en dur (NORME). Retourne None si non configuré -> fallback SIM."""
+    try:
+        from core import gaia_common as _gc
+        root = Path(_gc.GAIA_BASE)
+    except Exception:
+        root = Path(os.environ.get("GAIA_BASE", ".")).resolve()
+    cfg = root / "state" / "openship_targets.json"
+    if not cfg.exists():
+        return None
+    try:
+        data = json.loads(cfg.read_text(encoding="utf-8"))
+        return data.get(project_id)
+    except Exception:
+        return None
+
+
+def _deploy_real(project_id: str, target: dict, note: str) -> dict:
+    """Déploie réellement via rsync+SSH (paramiko optionnel).
+    Copie le build local vers target['path'] sur target['host']."""
+    try:
+        import paramiko
+    except Exception:
+        return _ok(
+            project={"id": project_id, "status": "deploy-skipped"},
+            backend="real->sim", mutated=False,
+            note="paramiko non installé — fallback SIM",
+        )
+    host = target.get("host")
+    user = target.get("user", "gaia")
+    port = int(target.get("port", 22))
+    remote_path = target.get("path", "/opt/gaia")
+    local = _base() / "dist" / "Gaia-Opal"
+    if not local.exists():
+        local = _base()
+    try:
+        ssh = paramiko.SSHClient()
+        ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+        ssh.connect(host, port=port, username=user,
+                    key_filename=target.get("key"),
+                    timeout=15)
+        # rsync via ssh (nécessite rsync côté remote)
+        import subprocess
+        cmd = ["rsync", "-az", "--delete",
+               f"{local}/", f"{user}@{host}:{remote_path}/"]
+        env = dict(os.environ)
+        if target.get("key"):
+            env["RSYNC_RSH"] = f"ssh -i {target['key']} -p {port}"
+        r = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=120)
+        if r.returncode != 0:
+            return _err(f"rsync échoué: {r.stderr[:200]}", code="deploy_failed")
+        ssh.exec_command(f"systemctl restart gaia-opal || true")
+        ssh.close()
+        return _ok(project={"id": project_id, "status": "deployed", "host": host},
+                   backend="real", mutated=True, note=note or "real deploy")
+    except Exception as e:
+        return _err(f"deploy réel échoué: {e}", code="deploy_failed")
 
 
 def _base() -> Path:
@@ -81,7 +142,7 @@ def openship_status(project_id: str = "gaia-opal") -> dict:
 
 
 def openship_deploy(project_id: str = "gaia-opal", note: str = "") -> dict:
-    """Simulate deploy. Callers must respect Autopilot policy for mutation."""
+    """Deploy (real SSH/rsync si configuré, sinon SIM). Respecte Autopilot."""
     try:
         from core.autopilot import allow_mutation
 
@@ -96,6 +157,16 @@ def openship_deploy(project_id: str = "gaia-opal", note: str = "") -> dict:
             f"deploy bloqué: Autopilot indisponible ({e})",
             code="trust_blocked",
         )
+
+    # Backend réel si configuré (state/openship_targets.json)
+    if _BACKEND == "real":
+        target = _ssh_config_for(project_id)
+        if target:
+            return _deploy_real(project_id, target, note)
+        # Pas de cible configurée -> fallback SIM honnête
+        backend_used = "real->sim"
+    else:
+        backend_used = _BACKEND
 
     data = _load()
     found = None
@@ -112,7 +183,7 @@ def openship_deploy(project_id: str = "gaia-opal", note: str = "") -> dict:
     log = _data_dir() / "deploy.log"
     with log.open("a", encoding="utf-8") as f:
         f.write(f"{found['last_deploy']} deploy {project_id} ok\n")
-    return _ok(project=found, backend=_BACKEND, mutated=True)
+    return _ok(project=found, backend=backend_used, mutated=(backend_used == "real"))
 
 
 def status() -> dict:
