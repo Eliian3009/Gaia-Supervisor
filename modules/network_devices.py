@@ -444,8 +444,8 @@ def _windows_wifi_connect(ssid, password, network):
     text = (out or err or "").strip()
     looks_fail = code != 0 or any(w in text.lower() for w in ("failed", "introuvable", "not found", "impossible"))
     if looks_fail:
-        raise RuntimeError(text[:200] or "echec netsh")
-    return text[:200] or "demande de connexion envoyee"
+        raise RuntimeError(text[:200] or "échec netsh")
+    return text[:200] or "demande de connexion envoyée"
 
 
 def _sim_wifi_connect(ssid, password, force, warning=None):
@@ -513,12 +513,12 @@ def wifi_connect(ssid, password=None, force=False, confirm_token=None):
         if not force:
             return _confirm_required(warning, ssid=safe, backend=scan.get("backend"))
     elif _requires_password(network) and not password:
-        warning = f"Le reseau '{safe}' semble securise; mot de passe requis ou forçage explicite."
+        warning = f"Le réseau '{safe}' semble sécurisé ; mot de passe requis ou forçage explicite."
         if not force:
             return _confirm_required(warning, ssid=safe, backend=scan.get("backend"))
 
     if force and not warning:
-        warning = "Connexion Wi-Fi forcee par l'utilisateur."
+        warning = "Connexion Wi-Fi forcée par l'utilisateur."
 
     backend = scan.get("backend", _select_backend())
     # On a real Windows host (or forced windows), never mask failure as SIM success.
@@ -544,7 +544,7 @@ def wifi_connect(ssid, password=None, force=False, confirm_token=None):
         except Exception as e:
             data = {
                 "ok": False,
-                "error": str(f"Connexion Wi-Fi Windows echouee: {e}")[:160],
+                "error": str(f"Connexion Wi-Fi Windows échouée : {e}")[:160],
                 "code": "wifi_windows_failed",
                 "ssid": safe,
                 "backend": "windows",
@@ -572,14 +572,14 @@ def _sim_wifi_disconnect(force=False, warning=None):
     if warning:
         data["warning"] = _warn(warning)
     elif force:
-        data["warning"] = "Deconnexion Wi-Fi forcee par l'utilisateur."
+        data["warning"] = "Déconnexion Wi-Fi forcée par l'utilisateur."
     return gc.ok(**data)
 
 
 def wifi_disconnect(force=False, confirm_token=None):
     """Deconnecte la carte Wi-Fi."""
     backend = _select_backend()
-    warning = "Deconnexion Wi-Fi forcee par l'utilisateur." if force else None
+    warning = "Déconnexion Wi-Fi forcée par l'utilisateur." if force else None
     if force:
         try:
             from core.confirm_tokens import require_token
@@ -608,14 +608,14 @@ def wifi_disconnect(force=False, confirm_token=None):
             out, err, code = _run(["netsh", "wlan", "disconnect"], timeout=10)
             if code != 0:
                 raise RuntimeError((err or out or "disconnect failed")[:200])
-            data = {"backend": "windows", "connected": False, "detail": (out or "deconnexion envoyee").strip()[:200]}
+            data = {"backend": "windows", "connected": False, "detail": (out or "déconnexion envoyée").strip()[:200]}
             if warning:
                 data["warning"] = warning
             return gc.ok(**data)
         except Exception as e:
             data = {
                 "ok": False,
-                "error": str(f"Deconnexion Wi-Fi Windows echouee: {e}")[:160],
+                "error": str(f"Déconnexion Wi-Fi Windows échouée : {e}")[:160],
                 "code": "wifi_windows_failed",
                 "backend": "windows",
             }

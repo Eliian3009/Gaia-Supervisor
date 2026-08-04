@@ -533,6 +533,9 @@ def _boot_kernel():
     """Amorce Gaia-OS (kernel + ToolRegistry) — sans serveur web :8001."""
     try:
         from kernel import boot_os, get_kernel
+        k = get_kernel()
+        if k.is_running:
+            return k
         root = str(HERE)
         boot_os(root=root, discover=True)
         return get_kernel()

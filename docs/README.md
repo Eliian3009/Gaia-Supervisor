@@ -30,7 +30,7 @@
 | [INTEGRATIONS.md](INTEGRATIONS.md) | 10 intégrations offline |
 | [BUILD-AND-INSTALL.md](BUILD-AND-INSTALL.md) | EXE, MSI, tests GUI |
 | [LEGACY.md](LEGACY.md) | `gaia_app`, `supervisor`, `ui/main_window` |
-| [tuto/TUTO-GAIA-OS-OPAL.md](tuto/TUTO-GAIA-OS-OPAL.md) | Tutoriel illustré |
+| [CHECKLIST-V1.0.1-WINDOWS.md](CHECKLIST-V1.0.1-WINDOWS.md) | Validation terrain v1.0.1 |
 
 ---
 

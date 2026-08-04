@@ -86,7 +86,7 @@ def require_token(token: Optional[str], action: str, resource_id: str = "") -> O
         return None
     return {
         "ok": False,
-        "error": "confirmation humaine requise (jeton manquant, expire ou deja utilise)",
+        "error": "confirmation humaine requise (jeton manquant, expiré ou déjà utilisé)",
         "code": "needs_confirm_token",
         "needs_confirm": True,
         "action": action,

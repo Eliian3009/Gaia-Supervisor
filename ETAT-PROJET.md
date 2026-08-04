@@ -28,13 +28,14 @@
 - [x] Boucle relecture : 0 🔴 0 🟠 0 🟡 (`REVIEW-BOUCLE-latest.md`)
 - [x] MSI Inno Setup + `Lancer-Tests-GUI.bat`
 
-## ⏳ Suite
+## ⏳ Suite (v1.0.1 en cours)
 
-- [ ] Validation Mini-PC Windows réelle (netsh / RJ45)
+- [ ] Validation Mini-PC Windows réelle (netsh / RJ45) — `docs/CHECKLIST-V1.0.1-WINDOWS.md`
+- [ ] Tests GUI Windows complets (`Lancer-Tests-GUI.bat`) → 21/21 panneaux
+- [ ] Benchmark UI 24/24 (0 SKIP PyQt6)
 - [ ] OAuth Microsoft Graph (v1.1)
 - [ ] Pipelines LLM (LiteLLM, DSPy, Qdrant) post-UI stable
 - [ ] Suppression définitive legacy (`gaia_app`, `ui/main_window`) v1.1
-- [ ] Tests GUI Windows complets (`Lancer-Tests-GUI.bat`)
 
 ## Documentation
 

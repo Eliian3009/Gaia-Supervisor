@@ -1,18 +1,14 @@
 # Boucle de relecture — Gaia-Opal
 
-**Généré :** 2026-08-04 22:10 UTC  
+**Généré :** 2026-08-04 22:49 UTC  
 **Script :** `scripts/review_loop.py`  
-**Syntaxe :** 15/15 fichiers critiques  
-**Tests headless :** 0/2  
+**Syntaxe :** 17/17 fichiers critiques  
+**Tests headless :** 2/2  
 
 ## Findings
 
 | Sévérité | Domaine | Détail |
 |----------|---------|--------|
-| 🔴 | tests | test_network_bt_sim FAIL: Python was not found; run without arguments to install from the Microsoft Store, or disable this shortcut from Settings > Apps > Advanced app settings > App execution aliases.
- |
-| 🔴 | tests | test_opal_plan (headless) FAIL: Python was not found; run without arguments to install from the Microsoft Store, or disable this shortcut from Settings > Apps > Advanced app settings > App execution aliases.
- |
 | 🟢 | Trust=0 | confirm_tokens + recovery forçage réseau en place `core/confirm_tokens.py` |
 | 🟢 | architecture | boot kernel présent (OK) `gaia_opal.py` |
 | 🟢 | doublon UI | ui/main_window déprécié — documenté dans ui/DEPRECATED.md `ui/DEPRECATED.md` |
@@ -20,13 +16,16 @@
 | 🟢 | mail | OAuth Microsoft — onglet placeholder v1.1 dans Courriel `apps/mail/panel.py` |
 | 🟢 | sécurité | supervisor.py désactivé par défaut (OK) `supervisor.py` |
 | 🟢 | tests | test_apps_smoke skip auto si PyQt6 absent (CI Linux) `tests/test_apps_smoke.py` |
+| 🟢 | tests | test_network_bt_sim PASS |
+| 🟢 | tests | test_opal_plan (headless) PASS |
 
 ## Prochaine itération
 
 1. Corriger les 🔴 puis 🟠
 2. Relancer : `python scripts/review_loop.py`
 3. Relecture cloud optionnelle : `python review_full_run.py` (Nemotron)
-4. Tests GUI Windows : `tests/test_apps_smoke.py` (PyQt6)
+4. Tests GUI Windows : `Lancer-Tests-GUI.bat` (PyQt6)
+5. Boucle complète : `python scripts/benchmark_loop.py`
 
 ## Phases boucle O-R-A-V (relecture agentique)
 

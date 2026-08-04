@@ -103,16 +103,35 @@ def check_syntax(findings: list[Finding]) -> int:
 
 
 def check_patterns(findings: list[Finding]) -> None:
+    def _without_hash_comments(text: str) -> str:
+        return "\n".join(
+            line for line in text.splitlines()
+            if not line.lstrip().startswith("#")
+        )
+
+    def _user_facing_lines(text: str) -> str:
+        keys = (
+            "error", "warning", "msg ", "return ", "gc.err", "gc.ok",
+            'f"', "f'", "print(", "set_status", "setPlainText", "QLabel(",
+        )
+        return "\n".join(
+            line for line in text.splitlines()
+            if not line.lstrip().startswith("#")
+            and any(k in line for k in keys)
+        )
+
     for rel in CRITICAL:
         path = ROOT / rel
         if not path.exists():
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
+        code_text = _without_hash_comments(text)
+        ui_text = _user_facing_lines(text)
         for pat, desc in HARDCODE_PATTERNS:
-            if pat.search(text) and rel != "supervisor.py":
+            if pat.search(code_text) and rel != "supervisor.py":
                 findings.append(Finding("🟠", "convention", desc, rel))
         for pat, desc in FRENCH_TYPO:
-            if pat.search(text):
+            if pat.search(ui_text):
                 findings.append(Finding("🟡", "i18n FR", desc, rel))
 
 

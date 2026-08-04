@@ -2129,7 +2129,7 @@ def _free_port(port):
     l'utilisateur qui decide). Affiche le PID et la commande a lancer."""
     pid = _pid_on_port(port)
     if pid:
-        print(f"[ERREUR] Le port {port} est deja occupe par le PID {pid}.")
+        print(f"[ERREUR] Le port {port} est déjà occupé par le PID {pid}.")
         print(f"         Serveur fantome detecte (sert probablement l'ancienne UI).")
         print(f"         Tuez-le manuellement :  taskkill /PID {pid} /F")
         print(f"         puis relancez supervisor.py.")
@@ -2284,7 +2284,7 @@ def api_code_review(payload: dict):
         from modules.code_reviewer import review_file
         res = review_file(abs_path, model=model)
         if not res.get("ok"):
-            return JSONResponse({"error": res.get("error", "echec"), "model": res.get("model")}, status_code=500)
+            return JSONResponse({"error": res.get("error", "échec"), "model": res.get("model")}, status_code=500)
         return JSONResponse(res)
     except Exception as e:
         return JSONResponse({"error": f"code_review: {str(e)[:120]}"}, status_code=500)

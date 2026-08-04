@@ -4,6 +4,12 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-04 22:48 — v1.0.1-dev (i18n réseau, boot idempotent, checklist)
+- **Résultat** : PASS (SIM)
+- **Action** : i18n user-facing (confirm_tokens, gaia_common, network_devices, supervisor) ; boot kernel idempotent ; Lancer-Supervisor.bat + GAIA_ALLOW_WEB ; CHECKLIST-V1.0.1-WINDOWS.md ; review_loop cible messages UI
+- **Attendu** : review 17/17 · 0 🟡 sur strings utilisateur · benchmark OK
+- **Observé** : benchmark_loop ✅ · review all 🟢
+
 ## 2026-08-04 — benchmark-loop-v1 (SIM Linux)
 - **Résultat** : PASS
 - **Commande** : `python scripts/benchmark_loop.py`

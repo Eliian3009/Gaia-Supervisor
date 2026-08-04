@@ -251,7 +251,7 @@ def ollama_chat(messages, model=None, timeout=90, ollama_base=None,
     # echec definitif : on log (tolerant) et on retourne "" (jamais d'exception)
     try:
         import learning_log as ll
-        ll.record_feedback(f"[ollama_chat] echec apres {max_retries} essais: {last_err}",
+        ll.record_feedback(f"[ollama_chat] échec après {max_retries} essais: {last_err}",
                            kind="error", source="gaia_common")
     except Exception:
         pass
