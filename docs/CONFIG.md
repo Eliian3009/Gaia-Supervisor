@@ -39,6 +39,7 @@ API : `gc.cfg(key)` / `gc.set_cfg(key, value)` — schéma `DEFAULTS` dans `gaia
 | `node_minipc_ip` | — | IP Mini-PC (`10.0.0.2`) |
 | `smtp_host` / `smtp_port` | gmail défaut | Courriel sortant |
 | `imap_host` / `imap_port` | gmail défaut | Courriel entrant |
+| `oauth_ui_enabled` | `false` | Active OAuth Microsoft (aperçu v1.1) |
 | `user_display_name` | — | Identité affichée dans l'UI |
 
 Chemins dérivés : `base_faces`, `base_models`, `base_memory`, `base_docs`, etc.
@@ -70,6 +71,7 @@ Chemins dérivés : `base_faces`, `base_models`, `base_memory`, `base_docs`, etc
 | `GAIA_SKIP_OLLAMA` | `1` = pas de check Ollama au lancement |
 | `GAIA_SKIP_GUI_TESTS` | `1` = skip tests PyQt6 |
 | `GAIA_AUTOPILOT` | `0` = kill-switch Autopilot |
+| `GAIA_OAUTH_UI` | `1` = active l'onglet OAuth Microsoft (aperçu v1.1) |
 | `GAIA_NATIVE` | Script UI pour `os.py` (défaut `gaia_opal.py`) |
 | `QT_QPA_PLATFORM` | `offscreen` pour tests headless PyQt6 |
 

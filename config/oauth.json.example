@@ -1,0 +1,5 @@
+{
+  "_comment": "Copier vers {GAIA_BASE}/config/oauth.json — ne jamais committer les vrais client_id",
+  "microsoft": "<Azure-AD-application-client-id>",
+  "google": "<optionnel-google-oauth-client-id>"
+}

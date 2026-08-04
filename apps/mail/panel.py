@@ -2,15 +2,19 @@
 from __future__ import annotations
 
 import gaia_common as gc
+from PyQt6.QtCore import QByteArray, QTimer, Qt
+from PyQt6.QtGui import QPixmap
 from PyQt6.QtWidgets import (
     QFormLayout,
     QHBoxLayout,
+    QLabel,
     QLineEdit,
     QListWidget,
     QMessageBox,
     QPlainTextEdit,
     QPushButton,
     QTabWidget,
+    QVBoxLayout,
     QWidget,
 )
 
@@ -54,6 +58,9 @@ class MailPanel(BaseAppPanel):
         super().__init__(parent)
         self._draft_id = None
         self._last_result = None
+        self._oauth_state = None
+        self._oauth_timer = QTimer(self)
+        self._oauth_timer.timeout.connect(self._oauth_poll_tick)
         self._build_ui()
         self.refresh()
 
@@ -153,44 +160,158 @@ class MailPanel(BaseAppPanel):
         return page
 
     def _build_oauth_tab(self) -> QWidget:
-        """Placeholder OAuth Microsoft — module oauth_qr branché en v1.1."""
+        """OAuth Microsoft — squelette v1.1 (actif si oauth_ui_enabled ou GAIA_OAUTH_UI=1)."""
         page = QWidget()
         layout = QVBoxLayout(page)
 
-        info = QPlainTextEdit()
-        info.setReadOnly(True)
-        info.setPlainText(
-            "Connexion Microsoft 365 / Outlook via OAuth2 (device code + QR).\n\n"
-            "Statut v1.0 : brouillons locaux et SMTP optionnel uniquement.\n"
-            "v1.1 : ce panneau appellera modules/oauth_qr.py (Trust=0, token chiffré).\n\n"
-            "Prérequis futurs : config/oauth.json avec client_id Microsoft, "
-            "packages segno + requests."
+        self.oauth_info = QPlainTextEdit()
+        self.oauth_info.setReadOnly(True)
+        self.oauth_info.setMaximumHeight(88)
+        layout.addWidget(self.oauth_info)
+
+        self.oauth_status = QPlainTextEdit()
+        self.oauth_status.setReadOnly(True)
+        self.oauth_status.setMaximumHeight(120)
+        layout.addWidget(self.oauth_status)
+
+        self.oauth_qr = QLabel("QR OAuth (Microsoft)")
+        self.oauth_qr.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.oauth_qr.setMinimumHeight(160)
+        self.oauth_qr.setObjectName("muted")
+        layout.addWidget(self.oauth_qr)
+
+        row = QHBoxLayout()
+        self.oauth_connect_btn = QPushButton("Connecter Microsoft…")
+        self.oauth_connect_btn.clicked.connect(self._oauth_connect)
+        row.addWidget(self.oauth_connect_btn)
+        self.oauth_revoke_btn = QPushButton("Révoquer")
+        self.oauth_revoke_btn.clicked.connect(self._oauth_revoke)
+        row.addWidget(self.oauth_revoke_btn)
+        layout.addLayout(row)
+
+        note = QPlainTextEdit()
+        note.setReadOnly(True)
+        note.setMaximumHeight(72)
+        note.setPlainText(
+            "v1.1 : device code + token chiffré (modules/oauth_qr.py).\n"
+            "Activation : oauth_ui_enabled=true dans gaia.json ou GAIA_OAUTH_UI=1.\n"
+            "Modèle : config/oauth.json.example → config/oauth.json"
         )
-        layout.addWidget(info)
-
-        oauth_conf = gc.GAIA_BASE / "config" / "oauth.json"
-        status = QPlainTextEdit()
-        status.setReadOnly(True)
-        status.setMaximumHeight(48)
-        if oauth_conf.exists():
-            status.setPlainText(f"Fichier détecté : {oauth_conf} (configuration non active en v1.0).")
-        else:
-            status.setPlainText(
-                f"Fichier absent : {oauth_conf}\n"
-                "Créez-le avant v1.1 avec {\"microsoft\": \"<client_id>\"}."
-            )
-        layout.addWidget(status)
-
-        preview_btn = QPushButton("Aperçu module OAuth (lecture seule)")
-        preview_btn.setEnabled(False)
-        preview_btn.setToolTip("Activation prévue en v1.1 — modules/oauth_qr.py")
-        layout.addWidget(preview_btn)
+        layout.addWidget(note)
         layout.addStretch()
         return page
 
     def refresh(self) -> None:
         self._load_server_fields()
         self._update_cfg_status()
+        self._refresh_oauth_tab()
+
+    def _refresh_oauth_tab(self) -> None:
+        try:
+            from oauth_qr import status as oauth_status
+        except Exception as exc:
+            if hasattr(self, "oauth_status"):
+                self.oauth_status.setPlainText(f"Module OAuth indisponible : {exc}")
+            return
+
+        st = oauth_status()
+        ui_on = bool(st.get("ui_enabled"))
+        ms = (st.get("providers") or {}).get("microsoft") or {}
+        deps = st.get("deps") or {}
+
+        lines = [
+            f"UI OAuth : {'active' if ui_on else 'aperçu (lecture seule)'}",
+            f"Microsoft configuré : {'oui' if ms.get('configured') else 'non'}",
+            f"Microsoft connecté : {'oui' if ms.get('connected') else 'non'}",
+            f"Dépendances : segno={'oui' if deps.get('segno') else 'non'}, "
+            f"requests={'oui' if deps.get('requests') else 'non'}",
+            f"Config : {st.get('config_path', '')}",
+        ]
+        self.oauth_status.setPlainText("\n".join(lines))
+
+        if ui_on and ms.get("connected"):
+            self.oauth_info.setPlainText(
+                "Connecté — envoi Graph v1.1 (squelette) via graph_send_draft après confirmation Trust=0."
+            )
+        elif ui_on:
+            self.oauth_info.setPlainText(
+                "Prêt — cliquez « Connecter Microsoft… » (device code + QR sur téléphone)."
+            )
+        else:
+            self.oauth_info.setPlainText(
+                "Squelette v1.1 installé. Activez oauth_ui_enabled dans gaia.json pour tester la connexion."
+            )
+
+        self.oauth_connect_btn.setEnabled(ui_on and ms.get("configured") and not ms.get("connected"))
+        self.oauth_revoke_btn.setEnabled(ui_on and bool(ms.get("connected")))
+
+    def _oauth_connect(self) -> None:
+        try:
+            from oauth_qr import oauth_ui_enabled, start
+        except Exception as exc:
+            self.set_status(f"OAuth indisponible : {exc}", False)
+            return
+        if not oauth_ui_enabled():
+            self.set_status("OAuth UI désactivé — oauth_ui_enabled ou GAIA_OAUTH_UI=1 requis.", False)
+            return
+        res = start("microsoft")
+        self._store_result(res)
+        if not res.get("ok"):
+            self.set_status(self.format_user_result(res), False)
+            self._refresh_oauth_tab()
+            return
+        self._oauth_state = res.get("state")
+        uri = res.get("qr") or ""
+        if uri.startswith("data:image/png;base64,"):
+            b64 = uri.split(",", 1)[1]
+            pix = QPixmap()
+            pix.loadFromData(QByteArray.fromBase64(b64.encode()), "PNG")
+            self.oauth_qr.setPixmap(pix)
+        ucode = res.get("user_code") or ""
+        self.set_status(
+            f"Autorisez sur votre téléphone — code : {ucode}" if ucode else "Autorisez sur votre téléphone…",
+            True,
+        )
+        self._oauth_timer.start(4000)
+
+    def _oauth_poll_tick(self) -> None:
+        if not self._oauth_state:
+            return
+        try:
+            from oauth_qr import poll
+        except Exception:
+            self._oauth_timer.stop()
+            return
+        res = poll(self._oauth_state)
+        if res.get("authorized"):
+            self._oauth_timer.stop()
+            self._oauth_state = None
+            self.set_status("Microsoft connecté — token stocké chiffré.", True)
+            self._refresh_oauth_tab()
+            return
+        if not res.get("ok"):
+            self._oauth_timer.stop()
+            self.set_status(self.format_user_result(res), False)
+
+    def _oauth_revoke(self) -> None:
+        answer = QMessageBox.question(
+            self,
+            "Révoquer Microsoft",
+            "Supprimer le token OAuth local pour ce PC ?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        res = self.call_tool("oauth_revoke", provider="microsoft")
+        self._oauth_timer.stop()
+        self._oauth_state = None
+        self.oauth_qr.clear()
+        self._refresh_oauth_tab()
+        self.set_status(
+            "Token Microsoft révoqué." if res.get("ok") else self.format_user_result(res),
+            bool(res.get("ok")),
+        )
 
     def _load_server_fields(self) -> None:
         self.smtp_host_edit.setText(str(gc.cfg("smtp_host", "smtp.gmail.com")))

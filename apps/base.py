@@ -110,6 +110,13 @@ _FALLBACKS: dict[str, tuple[str, str]] = {
     "save_credentials": ("email_client", "save_credentials"),
     "draft": ("email_client", "draft"),
     "confirm_send": ("email_client", "confirm_send"),
+    # OAuth v1.1 (squelette)
+    "oauth_start": ("oauth_qr", "start"),
+    "oauth_poll": ("oauth_qr", "poll"),
+    "oauth_status": ("oauth_qr", "status"),
+    "oauth_revoke": ("oauth_qr", "revoke"),
+    "graph_status": ("oauth_graph", "status"),
+    "graph_send_draft": ("oauth_graph", "send_draft"),
     # Domotic / GitHub / devices
     "list_devices": ("domotic", "list_devices"),
     "toggle": ("domotic", "toggle"),

@@ -1,6 +1,6 @@
 # Boucle de relecture — Gaia-Opal
 
-**Généré :** 2026-08-04 22:51 UTC  
+**Généré :** 2026-08-04 22:54 UTC  
 **Script :** `scripts/review_loop.py`  
 **Syntaxe :** 20/20 fichiers critiques  
 **Tests headless :** 2/2  
@@ -13,7 +13,8 @@
 | 🟢 | architecture | boot kernel présent (OK) `gaia_opal.py` |
 | 🟢 | doublon UI | ui/main_window déprécié — documenté dans ui/DEPRECATED.md `ui/DEPRECATED.md` |
 | 🟢 | legacy | gaia_app / gaia_opal_panels / supervisor web — documentés pour suppression v1.1 `legacy/README.md` |
-| 🟢 | mail | OAuth Microsoft — onglet placeholder v1.1 dans Courriel `apps/mail/panel.py` |
+| 🟢 | mail | OAuth Microsoft — squelette v1.1 branché (oauth_ui_enabled / GAIA_OAUTH_UI) `apps/mail/panel.py` |
+| 🟢 | mail | Microsoft Graph squelette (oauth_graph.py) — send_draft not_implemented `modules/oauth_graph.py` |
 | 🟢 | sécurité | supervisor.py désactivé par défaut (OK) `supervisor.py` |
 | 🟢 | tests | test_apps_smoke skip auto si PyQt6 absent (CI Linux) `tests/test_apps_smoke.py` |
 | 🟢 | tests | test_network_bt_sim PASS |

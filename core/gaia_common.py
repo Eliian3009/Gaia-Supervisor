@@ -118,6 +118,8 @@ DEFAULTS = {
     "smtp_port": 587,
     "imap_host": "imap.gmail.com",
     "imap_port": 993,
+    # OAuth Microsoft Graph v1.1 (squelette — false par défaut)
+    "oauth_ui_enabled": False,
 }
 
 

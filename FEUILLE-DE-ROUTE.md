@@ -36,7 +36,7 @@
 | **P1** | H1 | Validation Wi‑Fi/BT matériel (`netsh`) | Réseau | v1.0.1 | Module Réseau sur PC Windows réel |
 | **P1** | H2 | Liaison RJ45 Puissance ↔ Mini-PC | Cluster | v1.0.1 | Ping `10.0.0.1` ↔ `10.0.0.2` stable |
 | **P1** | H3 | Ollama sur nœud Puissance | Cluster | v1.0.1 | Mini-PC pointe `ollama_base` vers `10.0.0.1` |
-| **P2** | M1 | OAuth Microsoft Graph (courriel) | Courriel | v1.1 | `oauth_qr.py` branché — onglet actif |
+| **P2** | M1 | OAuth Microsoft Graph (courriel) | Courriel | v1.1 | Squelette branché — `docs/OAUTH-V1.1.md` · sendMail final |
 | **P2** | M2 | Suppression legacy | Code | v1.1 | Retrait `gaia_app`, `gaia_opal_panels`, `ui/main_window` |
 | **P2** | M3 | MSI signé + raccourci bureau | Distrib | v1.1 | Install propre sans `start_gaia.bat` |
 | **P3** | L1 | LiteLLM (routage modèles) | LLM | v2.0 | Config `gaia.json` + chat multi-modèle |

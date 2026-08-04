@@ -254,3 +254,102 @@ def has_token(provider: str) -> bool:
         return provider in d
     except Exception:
         return False
+
+
+def is_configured(provider: str) -> bool:
+    if provider not in PROVIDERS:
+        return False
+    cids = _load_client_ids()
+    return bool((cids.get(provider) or "").strip())
+
+
+def oauth_ui_enabled() -> bool:
+    """Feature flag v1.1 — panneau OAuth actif (sinon lecture seule)."""
+    flag = os.environ.get("GAIA_OAUTH_UI", "").strip().lower()
+    if flag in ("1", "true", "yes", "on"):
+        return True
+    try:
+        return bool(gc.cfg("oauth_ui_enabled", False))
+    except Exception:
+        return False
+
+
+def status() -> dict:
+    """État OAuth sans exposer les tokens."""
+    providers = {}
+    for name in PROVIDERS:
+        providers[name] = {
+            "configured": is_configured(name),
+            "connected": has_token(name),
+        }
+    return {
+        "ok": True,
+        "providers": providers,
+        "deps": {"segno": SEGNO_OK, "requests": REQ_OK},
+        "config_path": str(OAUTH_CONF),
+        "ui_enabled": oauth_ui_enabled(),
+    }
+
+
+def load_token(provider: str) -> dict | None:
+    """Charge un token OAuth (usage interne v1.1). Ne jamais afficher ni logger."""
+    if provider not in PROVIDERS or not has_token(provider):
+        return None
+    try:
+        import keyring
+
+        raw = keyring.get_password("gaia-oauth", provider)
+        if raw:
+            return json.loads(raw)
+    except Exception:
+        pass
+    if not TOKEN_FILE.exists():
+        return None
+    try:
+        meta = json.loads(TOKEN_FILE.read_text(encoding="utf-8")).get(provider) or {}
+        backend = meta.get("backend")
+        if backend == "dpapi" and sys.platform.startswith("win"):
+            import win32crypt  # type: ignore
+
+            blob = base64.b64decode(meta["blob"])
+            plain, _ = win32crypt.CryptUnprotectData(blob, None, None, None, None, 0)
+            return json.loads(plain.decode("utf-8"))
+        if backend == "email_aes":
+            import email_client as ec
+
+            plain = ec._decrypt(meta["blob"])
+            return json.loads(plain)
+    except Exception:
+        return None
+    return None
+
+
+def revoke(provider: str) -> dict:
+    """Révoque le token local (Trust=0 — pas d'appel réseau)."""
+    if provider not in PROVIDERS:
+        return {"ok": False, "error": "fournisseur inconnu"}
+    try:
+        import keyring
+
+        try:
+            keyring.delete_password("gaia-oauth", provider)
+        except Exception:
+            pass
+    except Exception:
+        pass
+    if TOKEN_FILE.exists():
+        try:
+            data = json.loads(TOKEN_FILE.read_text(encoding="utf-8"))
+            if provider in data:
+                del data[provider]
+                if data:
+                    TOKEN_FILE.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+                else:
+                    TOKEN_FILE.unlink(missing_ok=True)
+        except Exception:
+            pass
+    with _SESS_LOCK:
+        stale = [k for k, v in _SESSIONS.items() if v.get("provider") == provider]
+        for key in stale:
+            del _SESSIONS[key]
+    return {"ok": True, "revoked": provider}

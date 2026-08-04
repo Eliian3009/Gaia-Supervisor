@@ -32,10 +32,11 @@
 
 - [x] i18n user-facing FR (agenda, terminal, health, réseau, modules) — review **20/20 · 0 🟡**
 - [x] `Lancer-Checklist-V1.0.1.bat` + `docs/CHECKLIST-V1.0.1-WINDOWS.md` (sections 1–8)
+- [x] Squelette OAuth v1.1 (`oauth_graph.py`, onglet Microsoft, `docs/OAUTH-V1.1.md`) — désactivé par défaut
 - [ ] Exécuter checklist sur PC Puissance → `Lancer-Checklist-V1.0.1.bat` (24/24 bench + 3/3 smoke)
 - [ ] Validation Mini-PC Windows réelle (netsh / RJ45) — section 4–5 checklist
 - [ ] Tag `v1.0.1-opal` après sections 2 + 3 + 4 OK
-- [ ] OAuth Microsoft Graph (v1.1)
+- [ ] OAuth Microsoft Graph — envoi `sendMail` réel (squelette branché, voir `docs/OAUTH-V1.1.md`)
 - [ ] Pipelines LLM (LiteLLM, DSPy, Qdrant) post-UI stable
 - [ ] Suppression définitive legacy (`gaia_app`, `ui/main_window`) v1.1
 

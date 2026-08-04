@@ -244,7 +244,14 @@ def static_review_notes(findings: list[Finding]) -> None:
                 "tests/test_apps_smoke.py",
             ))
     mail = ROOT / "apps" / "mail" / "panel.py"
-    if mail.exists() and "_build_oauth_tab" in mail.read_text(encoding="utf-8", errors="replace"):
+    oauth_graph = ROOT / "modules" / "oauth_graph.py"
+    if mail.exists() and "_oauth_connect" in mail.read_text(encoding="utf-8", errors="replace"):
+        findings.append(Finding(
+            "🟢", "mail",
+            "OAuth Microsoft — squelette v1.1 branché (oauth_ui_enabled / GAIA_OAUTH_UI)",
+            "apps/mail/panel.py",
+        ))
+    elif mail.exists() and "_build_oauth_tab" in mail.read_text(encoding="utf-8", errors="replace"):
         findings.append(Finding(
             "🟢", "mail",
             "OAuth Microsoft — onglet placeholder v1.1 dans Courriel",
@@ -255,6 +262,12 @@ def static_review_notes(findings: list[Finding]) -> None:
             "🟡", "mail",
             "OAuth Microsoft (oauth_qr.py) non branché UI — prévu v1.1",
             "modules/oauth_qr.py",
+        ))
+    if oauth_graph.exists():
+        findings.append(Finding(
+            "🟢", "mail",
+            "Microsoft Graph squelette (oauth_graph.py) — send_draft not_implemented",
+            "modules/oauth_graph.py",
         ))
     findings.append(Finding(
         "🟢", "Trust=0",

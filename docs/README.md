@@ -30,6 +30,7 @@
 | [BUILD-AND-INSTALL.md](BUILD-AND-INSTALL.md) | EXE, MSI, tests GUI |
 | [LEGACY.md](LEGACY.md) | `gaia_app`, `supervisor`, `ui/main_window` |
 | [CHECKLIST-V1.0.1-WINDOWS.md](CHECKLIST-V1.0.1-WINDOWS.md) | Validation terrain v1.0.1 |
+| [OAUTH-V1.1.md](OAUTH-V1.1.md) | OAuth Microsoft Graph (squelette v1.1) |
 
 ---
 

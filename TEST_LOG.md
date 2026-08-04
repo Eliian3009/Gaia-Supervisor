@@ -4,6 +4,12 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-04 22:55 — v1.1-skeleton-oauth (Microsoft Graph)
+- **Résultat** : PASS (SIM)
+- **Action** : oauth_qr status/revoke/ui flag ; oauth_graph squelette ; onglet Microsoft branché ; docs/OAUTH-V1.1.md
+- **Attendu** : review green · tests oauth skeleton · désactivé par défaut (oauth_ui_enabled=false)
+- **Observé** : review_loop all 🟢 · test_oauth_skeleton ALL OK
+
 ## 2026-08-04 22:51 — v1.0.1-dev (i18n apps + checklist Windows)
 - **Résultat** : PASS (SIM Linux)
 - **Action** : i18n FR agenda/terminal/health/réseau/studio3d/modules ; review 20/20 ; `Lancer-Checklist-V1.0.1.bat` ; checklist enrichie
