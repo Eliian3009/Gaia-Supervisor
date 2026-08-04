@@ -1,6 +1,6 @@
 # Boucle de relecture — Gaia-Opal
 
-**Généré :** 2026-08-04 20:32 UTC  
+**Généré :** 2026-08-04 20:33 UTC  
 **Script :** `scripts/review_loop.py`  
 **Syntaxe :** 15/15 fichiers critiques  
 **Tests headless :** 2/2  

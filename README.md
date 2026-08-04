@@ -260,7 +260,7 @@ python os.py audit    # Gaialyzer
 | [`archives/ARBORESCENCES-Gaia-Opal-v1.0.0-opal.txt`](archives/ARBORESCENCES-Gaia-Opal-v1.0.0-opal.txt) | Arborescences détaillées |
 | [`docs/tuto/TUTO-GAIA-OS-OPAL.md`](docs/tuto/TUTO-GAIA-OS-OPAL.md) | Tutoriel avec captures |
 | [`docs/ENTRYPOINTS.md`](docs/ENTRYPOINTS.md) | Points d'entrée boot |
-| [`CONVENTIONS.md`](CONVENTIONS.md) | Normes code Gaia |
+| [`REVIEW-BOUCLE-latest.md`](REVIEW-BOUCLE-latest.md) | Dernière boucle de relecture locale |
 | [`REGISTRE.md`](REGISTRE.md) | Inventaire outils |
 
 ---

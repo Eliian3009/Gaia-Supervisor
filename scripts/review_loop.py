@@ -168,11 +168,15 @@ def static_review_notes(findings: list[Finding]) -> None:
         "🟠", "legacy",
         "gaia_app.py, gaia_opal_panels.py, supervisor web — candidats suppression v1.1",
     ))
-    findings.append(Finding(
-        "🟡", "i18n",
-        "identity hardcodée « Julien · offline companion » — devrait lire gaia.json",
-        "gaia_opal.py",
-    ))
+    g = ROOT / "gaia_opal.py"
+    if g.exists():
+        text = g.read_text(encoding="utf-8", errors="replace")
+        if "Julien" in text or "offline companion" in text:
+            findings.append(Finding(
+                "🟡", "i18n",
+                "identity utilisateur en dur — préférer gaia.json (user_display_name)",
+                "gaia_opal.py",
+            ))
     findings.append(Finding(
         "🟡", "tests",
         "test_apps_smoke.py requiert PyQt6 — skip en CI Linux sans display",
