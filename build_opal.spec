@@ -46,7 +46,8 @@ a = Analysis(
         'bootstrap', 'gaia_chat', 'ui_cube', 'apps', 'apps.registry', 'apps.base',
         'apps.network.panel', 'apps.mail.panel', 'apps.agenda.panel',
         'ui.status_column',
-        'ui', 'ui.main_window', 'ui.themes', 'ui.activity_bar', 'ui.sidebar',
+        'ui', 'ui.themes', 'ui.activity_bar', 'ui.sidebar',
+        # ui.main_window déprécié — non importé par gaia_opal.py (voir ui/DEPRECATED.md)
         'ui.preview', 'ui.widgets.crt', 'ui.widgets.viewer3d',
         'ui.panels', 'ui.panels.base', 'ui.panels.dashboard', 'ui.panels.camera',
         'ui.panels.files', 'ui.panels.creator3d', 'ui.panels.image_gen',

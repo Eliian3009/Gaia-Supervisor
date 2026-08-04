@@ -1,5 +1,10 @@
 """ui/main_window.py — GaiaOpalWindow : layout ActivityBar | SidePanel | Splitter.
 
+.. deprecated:: v1.0.0-opal
+   Shell UI remplacé par ``gaia_opal.py`` (21 apps via ``apps/registry.py``).
+   Ce module conserve 6 panneaux ``ui/panels/*`` pour référence / tests.
+   Voir ``ui/DEPRECATED.md``.
+
 Extraite de gaia_opal.py, refactorisée pour importer les panneaux depuis ui.panels
 (plus d'import circulaire vers gaia_opal_panels). IPs/ports via config (norme Gaia).
 
@@ -10,6 +15,14 @@ Branchements vérifiés (norme : chaque élément -> SA fonction primaire) :
   - MonitorStack                 -> poll /api/devices        (caméras/micros réels)
   - _update_status               -> ping nœuds cluster       (état réel)
 """
+import warnings
+
+warnings.warn(
+    "ui.main_window est déprécié — entry point actif : gaia_opal.GaiaOpalWindow",
+    DeprecationWarning,
+    stacklevel=2,
+)
+
 from PyQt6.QtWidgets import (
     QMainWindow, QWidget, QHBoxLayout, QStackedWidget, QSplitter,
     QLabel, QStatusBar

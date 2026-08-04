@@ -1,10 +1,18 @@
 #!/usr/bin/env python3
 """Gaia-Opal LEGACY panels (Camera, Voice, Agenda, …) — non branchés dans apps.registry.
 
-Le shell actif utilise apps/*/panel.py via AppSpec. Ce fichier reste pour référence /
-réutilisation ponctuelle. Importe get_t / apply_theme_opal depuis gaia_opal.
+.. deprecated:: v1.0.0-opal
+   Le shell actif utilise ``apps/*/panel.py`` via ``apps.registry.AppSpec``.
+   Contenu migré vers ``ui/panels/`` et ``apps/``. Suppression prévue en v1.1
+   — voir ``legacy/README.md``.
 """
-import sys, os, json, subprocess, threading, time, socket
+import sys, os, json, subprocess, threading, time, socket, warnings
+
+warnings.warn(
+    "gaia_opal_panels.py est déprécié — utiliser apps.registry + ui/panels/",
+    DeprecationWarning,
+    stacklevel=2,
+)
 from pathlib import Path
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QFrame,

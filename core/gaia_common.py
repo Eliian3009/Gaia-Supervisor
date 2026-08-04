@@ -37,17 +37,27 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 # --- racine unique du projet (overridable env GAIA_BASE) ---
+def _windows_gaia_fallback() -> Path:
+    """Racine Gaia par défaut sous Windows (sans lecteur D: en dur)."""
+    env_win = os.environ.get("GAIA_BASE_WINDOWS")
+    if env_win:
+        return Path(env_win).expanduser().resolve()
+    drive = os.environ.get("SystemDrive", "C:")
+    return (Path(drive) / "Gaia").resolve()
+
+
 def _detect_gaia_base() -> Path:
     env = os.environ.get("GAIA_BASE")
     if env:
         return Path(env).expanduser().resolve()
-    # core/ → repo root (portable ; plus de D:\Gaia hardcodé par défaut)
+    # core/ → repo root (portable)
     repo = HERE.parent
     if (repo / "os.py").exists() or (repo / "gaia_opal.py").exists():
         return repo.resolve()
-    win_default = Path(r"D:\Gaia")
-    if win_default.exists():
-        return win_default.resolve()
+    if sys.platform == "win32":
+        win_default = _windows_gaia_fallback()
+        if win_default.exists():
+            return win_default
     return repo.resolve()
 
 

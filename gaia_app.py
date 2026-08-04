@@ -1,5 +1,10 @@
 """Gaia-Supervisor — Application de bureau AUTONOME (.exe via PyInstaller).
 
+.. deprecated:: v1.0.0-opal
+   Entry point historique (HUD cube + onglets + serveur web embarqué).
+   Remplacé par ``gaia_opal.py`` (21 apps, sans web :8001 par défaut).
+   Suppression prévue en v1.1 — voir ``legacy/README.md``.
+
 UI native PyQt6 (zéro navigateur), thème brun sombre, offline.
 Reutilise 100% de la logique existante :
   - demarre supervisor.py (serveur FastAPI) en thread local
@@ -17,13 +22,19 @@ Trust=0 : aucune donnée externe exec/eval ; inputs valides par regex.
 import bootstrap  # reorg: injecte core/ + modules/ dans sys.path (doit etre 1er)
 import core.env_guard as env_guard  # M0: garde-fou cv2 4.9 / fuite PYTHONPATH (avant cv2)
 env_guard.ensure_gaia_runtime()
-import os, sys, json, time, threading, urllib.request, urllib.error
+import os, sys, json, time, threading, urllib.request, urllib.error, warnings
 from pathlib import Path
+
+warnings.warn(
+    "gaia_app.py est déprécié depuis v1.0.0-opal — utiliser gaia_opal.py",
+    DeprecationWarning,
+    stacklevel=2,
+)
 
 # --- chemins ---
 HERE = Path(__file__).resolve().parent
-BASE_GAIA = Path(r"D:\Gaia")
 import gaia_common as gc  # NORME: source unique de config
+BASE_GAIA = gc.GAIA_BASE
 from ui_cube import PanelCube  # UI cinematique cube (simulation proto_12)
 # cv2 (opencv) est exclu du bundle PyInstaller one-folder pour accelerer le
 # build ; il est copie a cote du .exe au deploiement (D:\Gaia\bin\lib).

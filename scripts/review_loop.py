@@ -159,15 +159,31 @@ print('opal_plan ok')
 
 def static_review_notes(findings: list[Finding]) -> None:
     """Findings manuels maintenus — mis à jour à chaque boucle."""
-    findings.append(Finding(
-        "🟠", "doublon UI",
-        "ui/main_window.py (6 panneaux) et gaia_opal.py (21 apps) coexistent — documenter dépréciation ui/main_window",
-        "ui/main_window.py",
-    ))
-    findings.append(Finding(
-        "🟠", "legacy",
-        "gaia_app.py, gaia_opal_panels.py, supervisor web — candidats suppression v1.1",
-    ))
+    deprecated_ui = ROOT / "ui" / "DEPRECATED.md"
+    legacy_readme = ROOT / "legacy" / "README.md"
+    if deprecated_ui.exists():
+        findings.append(Finding(
+            "🟢", "doublon UI",
+            "ui/main_window déprécié — documenté dans ui/DEPRECATED.md",
+            "ui/DEPRECATED.md",
+        ))
+    else:
+        findings.append(Finding(
+            "🟠", "doublon UI",
+            "ui/main_window.py (6 panneaux) et gaia_opal.py (21 apps) coexistent — documenter dépréciation",
+            "ui/main_window.py",
+        ))
+    if legacy_readme.exists():
+        findings.append(Finding(
+            "🟢", "legacy",
+            "gaia_app / gaia_opal_panels / supervisor web — documentés pour suppression v1.1",
+            "legacy/README.md",
+        ))
+    else:
+        findings.append(Finding(
+            "🟠", "legacy",
+            "gaia_app.py, gaia_opal_panels.py, supervisor web — candidats suppression v1.1",
+        ))
     g = ROOT / "gaia_opal.py"
     if g.exists():
         text = g.read_text(encoding="utf-8", errors="replace")
