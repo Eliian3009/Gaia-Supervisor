@@ -33,5 +33,9 @@ __all__ = [
     "VERSION",
 ]
 
-# Version du noyau
-VERSION = "0.1.0"
+# Version du noyau — source unique : fichier VERSION (racine)
+try:
+    from pathlib import Path
+    VERSION = (Path(__file__).resolve().parent.parent / "VERSION").read_text(encoding="utf-8").strip()
+except Exception:
+    VERSION = "0.0.0-dev"

@@ -17,6 +17,11 @@ Signe : co-architecte (assistant) + utilisateur. Projet Gaia-Supervisor.
 # Version unifiee du programme (source unique). v0.1 = tout le programme
 # unifie, verifie et relu (corrections P0 Nemotron Ultra appliquees).
 # Lue depuis VERSION (racine) si present, sinon fallback.
+import sys, json, os, time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
 def _read_version() -> str:
     try:
         vp = HERE.parent / "VERSION"
@@ -29,10 +34,6 @@ def _read_version() -> str:
 __version__ = _read_version()
 GAIA_VERSION = __version__
 
-import sys, json, os, time
-from pathlib import Path
-
-HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
