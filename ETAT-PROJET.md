@@ -1,6 +1,6 @@
 # 📌 ETAT-PROJET — Gaia-OS / Gaia-Opal (source de vérité)
 
-*Dernière MAJ : 2026-08-04 — v1.0.1-opal (dev) · i18n FR complet · checklist Windows prête.*
+*Dernière MAJ : 2026-08-04 — v1.1.1-opal (dev) · Graph courriel complet · legacy stubs · v2 squelettes.*
 
 ## Architecture
 
