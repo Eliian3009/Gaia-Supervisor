@@ -57,6 +57,7 @@ mediamtx/
 
 # Binaires volumineux (ne pas versionner)
 *.zip
+!archives/Gaia-Opal-*-REFERENCE.zip
 *.exe
 
 # Fichiers volumineux / non versionnes
