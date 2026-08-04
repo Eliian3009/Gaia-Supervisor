@@ -109,6 +109,11 @@ class StatusColumn(QFrame):
         self.lbl_usb.setWordWrap(True)
         self._body_layout.addWidget(self._section("USB", self.lbl_usb))
 
+        self.lbl_mail = QLabel("Courriel : …")
+        self.lbl_mail.setObjectName("muted")
+        self.lbl_mail.setWordWrap(True)
+        self._body_layout.addWidget(self._section("Courriel", self.lbl_mail))
+
         self._body_layout.addStretch()
 
         scroll.setWidget(body)
@@ -157,8 +162,12 @@ class StatusColumn(QFrame):
         self._t_usb.timeout.connect(self._poll_usb)
         self._t_usb.start(30000)
 
+        self._t_mail = QTimer(self)
+        self._t_mail.timeout.connect(self._poll_mail)
+        self._t_mail.start(45000)
+
     def stop_timers(self) -> None:
-        for name in ("_t_ping", "_t_res", "_t_dev", "_t_usb"):
+        for name in ("_t_ping", "_t_res", "_t_dev", "_t_usb", "_t_mail"):
             t = getattr(self, name, None)
             if t is not None:
                 t.stop()
@@ -179,6 +188,7 @@ class StatusColumn(QFrame):
         self._poll_nodes()
         self._poll_devices_network()
         self._poll_usb()
+        self._poll_mail()
 
     def _run_bg(self, work: Callable[[], None]) -> None:
         threading.Thread(target=work, daemon=True).start()
@@ -362,3 +372,45 @@ class StatusColumn(QFrame):
             return "\n".join(lines)
         except Exception as exc:
             return f"USB : {exc}"
+
+    def _poll_mail(self) -> None:
+        def work():
+            text = self._format_mail()
+            QTimer.singleShot(0, lambda: self.lbl_mail.setText(text))
+
+        self._run_bg(work)
+
+    def _format_mail(self) -> str:
+        try:
+            from oauth_graph import graph_enabled, unread_count
+            from oauth_qr import has_token
+
+            if not graph_enabled() or not has_token("microsoft"):
+                return "✉ Graph : non connecté"
+            res = unread_count(folder="INBOX")
+            if not res.get("ok"):
+                return f"✉ Graph : {str(res.get('error', '—'))[:48]}"
+            unread = int(res.get("unread") or 0)
+            total = int(res.get("total") or 0)
+            try:
+                from core.mail_unread_state import should_notify, update_unread
+
+                update_unread(unread)
+                if should_notify(unread):
+                    try:
+                        from gaia_notify import mail_unread_event
+                        from oauth_graph import profile
+
+                        mailbox = ""
+                        prof = profile()
+                        if prof.get("ok"):
+                            mailbox = prof.get("mail") or ""
+                        mail_unread_event(unread, mailbox)
+                    except Exception:
+                        pass
+            except Exception:
+                pass
+            badge = f"🔴 {unread}" if unread else "✅ 0"
+            return f"✉ Boîte : {badge} non lu · {total} total"
+        except Exception as exc:
+            return f"✉ Courriel : {str(exc)[:48]}"

@@ -61,7 +61,7 @@ def test_graph_status_shape():
 
     st = status()
     assert st.get("ok") is True
-    assert st.get("phase") == "v1.1"
+    assert st.get("phase") == "v1.1.1"
     assert "list_messages" in (st.get("features") or [])
 
 
@@ -192,6 +192,42 @@ def test_email_client_routes_list_to_graph(monkeypatch):
 
     assert res.get("ok") is True
     assert res.get("transport") == "microsoft_graph"
+
+
+def test_graph_mark_read(monkeypatch):
+    import oauth_graph as og
+
+    monkeypatch.setenv("GAIA_OAUTH_UI", "1")
+    with patch.object(og, "_graph_request", return_value={"ok": True, "data": {"isRead": True}}):
+        res = og.mark_read("msg-1", is_read=True)
+    assert res.get("ok") is True
+
+
+def test_graph_unread_count(monkeypatch):
+    import oauth_graph as og
+
+    monkeypatch.setenv("GAIA_OAUTH_UI", "1")
+    data = {"unreadItemCount": 3, "totalItemCount": 10}
+    with patch.object(og, "_graph_request", return_value={"ok": True, "data": data}):
+        res = og.unread_count()
+    assert res.get("unread") == 3
+
+
+def test_graph_search(monkeypatch):
+    import oauth_graph as og
+
+    monkeypatch.setenv("GAIA_OAUTH_UI", "1")
+    with patch.object(og, "_graph_request", return_value={"ok": True, "data": {"value": []}}):
+        res = og.search_messages("test")
+    assert res.get("ok") is True
+
+
+def test_graph_reply_requires_token(monkeypatch):
+    import oauth_graph as og
+
+    monkeypatch.setenv("GAIA_OAUTH_UI", "1")
+    res = og.reply_message("m1", "body", confirm_token=None)
+    assert res.get("code") == "needs_confirm_token"
 
 
 def test_graph_refresh_on_401(monkeypatch):

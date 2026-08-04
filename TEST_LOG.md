@@ -4,6 +4,12 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-04 23:05 — graph-inbox-v1.1
+- **Résultat** : PASS (SIM)
+- **Action** : list_messages, get_message, delete_message Graph ; onglet Boîte mail ; routage email_client
+- **Attendu** : 14/14 test_oauth_skeleton
+- **Observé** : pytest 14 passed
+
 ## 2026-08-04 23:00 — graph-sendMail-v1.1
 - **Résultat** : PASS (SIM)
 - **Action** : oauth_graph sendMail réel ; refresh token ; scopes Graph ; mail panel priorité Graph

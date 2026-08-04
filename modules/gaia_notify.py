@@ -61,6 +61,12 @@ def intrusion_event(detail=""):
     return notify("Intrusion", f"Peripherique inconnu: {detail}", priority="max", tags="rotating_light")
 
 
+def mail_unread_event(count: int, mailbox: str = ""):
+    """Notification nouveaux courriels non lus (Microsoft Graph)."""
+    who = mailbox or "Microsoft"
+    return notify("Courriel", f"{count} non lu(s) — {who}", priority="default", tags="email")
+
+
 if __name__ == "__main__":
     ok = notify("Test Gaia", "Lien iPhone actif (ntfy)", priority="default", tags="bell")
     gc.log_event("auto", "notify test:", "envoye" if ok else "echec (hors-reseau ?)", "info")

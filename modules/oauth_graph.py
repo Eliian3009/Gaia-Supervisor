@@ -114,6 +114,7 @@ def _graph_request(
     *,
     params: dict | None = None,
     json_body: dict | None = None,
+    extra_headers: dict | None = None,
     retry_on_401: bool = True,
 ) -> dict:
     """Requête Graph authentifiée. Retourne gc.ok avec `data` ou gc.err."""
@@ -134,6 +135,8 @@ def _graph_request(
 
     url = path if path.startswith("http") else f"{GRAPH_BASE}/{path.lstrip('/')}"
     headers = {"Authorization": f"Bearer {token}"}
+    if extra_headers:
+        headers.update(extra_headers)
     if json_body is not None:
         headers["Content-Type"] = "application/json"
 
@@ -157,6 +160,7 @@ def _graph_request(
                 path,
                 params=params,
                 json_body=json_body,
+                extra_headers=extra_headers,
                 retry_on_401=False,
             )
         return gc.err("token Microsoft expiré — reconnectez l'onglet OAuth", code="token_expired")
@@ -193,8 +197,12 @@ def status() -> dict:
         scopes=GRAPH_SCOPES,
         send_url=GRAPH_SEND_URL,
         ui_enabled=oauth_ui_enabled(),
-        phase="v1.1",
-        features=["sendMail", "list_messages", "get_message", "delete_message", "profile"],
+        phase="v1.1.1",
+        features=[
+            "sendMail", "list_messages", "get_message", "delete_message", "profile",
+            "mark_read", "unread_count", "folders", "reply", "forward", "search",
+            "attachments", "graph_drafts",
+        ],
     )
     if has_token(_PROVIDER) and graph_enabled():
         prof = profile()
@@ -298,9 +306,196 @@ def delete_message(message_id: str, confirm_token: str | None = None, folder: st
     return gc.ok(deleted=mid, folder=_folder_segment(folder), transport="microsoft_graph")
 
 
-def build_send_payload(to: str, subject: str, body: str) -> dict:
+FOLDER_LABELS = {
+    "INBOX": "Boîte de réception",
+    "SENT": "Envoyés",
+    "DRAFTS": "Brouillons",
+    "TRASH": "Corbeille",
+}
+
+
+def list_folders() -> dict:
+    """Dossiers Graph supportés (v1.1.1)."""
+    folders = [
+        {"id": key, "segment": _folder_segment(key), "label": label}
+        for key, label in FOLDER_LABELS.items()
+    ]
+    return gc.ok(folders=folders, transport="microsoft_graph")
+
+
+def mark_read(message_id: str, is_read: bool = True) -> dict:
+    """Marque un message lu / non lu (PATCH)."""
+    mid = (message_id or "").strip()
+    if not mid:
+        return gc.err("id message requis", code="invalid_id")
+    res = _graph_request("PATCH", f"me/messages/{mid}", json_body={"isRead": bool(is_read)})
+    if not res.get("ok"):
+        return res
+    return gc.ok(message_id=mid, is_read=bool(is_read), transport="microsoft_graph")
+
+
+def unread_count(folder: str = "INBOX") -> dict:
+    """Nombre de messages non lus dans un dossier."""
+    seg = _folder_segment(folder)
+    res = _graph_request(
+        "GET",
+        f"me/mailFolders/{seg}",
+        params={"$select": "displayName,unreadItemCount,totalItemCount"},
+    )
+    if not res.get("ok"):
+        return res
+    data = res.get("data") or {}
+    return gc.ok(
+        folder=seg,
+        unread=int(data.get("unreadItemCount") or 0),
+        total=int(data.get("totalItemCount") or 0),
+        transport="microsoft_graph",
+    )
+
+
+def search_messages(query: str, limit: int = 15) -> dict:
+    """Recherche OData $search dans la boîte."""
+    q = (query or "").strip()
+    if not q:
+        return gc.err("requête de recherche vide", code="invalid_query")
+    lim = max(1, min(int(limit or 15), 50))
+    res = _graph_request(
+        "GET",
+        "me/messages",
+        params={"$search": f'"{q}"', "$top": lim, "$select": _LIST_SELECT},
+        extra_headers={"ConsistencyLevel": "eventual"},
+    )
+    if not res.get("ok"):
+        return res
+    data = res.get("data") or {}
+    items = [_normalize_list_item(m) for m in (data.get("value") or []) if isinstance(m, dict)]
+    return gc.ok(messages=items, count=len(items), query=q, transport="microsoft_graph")
+
+
+def reply_message(message_id: str, body: str, confirm_token: str | None = None) -> dict:
+    """Répond à un message (Trust=0)."""
+    mid = (message_id or "").strip()
+    if not mid:
+        return gc.err("id message requis", code="invalid_id")
+    try:
+        from core.confirm_tokens import require_token
+
+        denied = require_token(confirm_token, "confirm_send", mid)
+        if denied:
+            return denied
+    except Exception as exc:
+        return gc.err(str(exc), code="needs_confirm_token")
+    res = _graph_request(
+        "POST",
+        f"me/messages/{mid}/reply",
+        json_body={"comment": body or ""},
+    )
+    if not res.get("ok"):
+        return res
+    return gc.ok(replied_to=mid, transport="microsoft_graph")
+
+
+def forward_message(
+    message_id: str,
+    to: str,
+    comment: str = "",
+    confirm_token: str | None = None,
+) -> dict:
+    """Transfère un message (Trust=0)."""
+    mid = (message_id or "").strip()
+    to = (to or "").strip()
+    if not mid:
+        return gc.err("id message requis", code="invalid_id")
+    if not _validate_email(to):
+        return gc.err("adresse destinataire invalide", code="invalid_recipient")
+    try:
+        from core.confirm_tokens import require_token
+
+        denied = require_token(confirm_token, "confirm_send", f"fwd:{mid}:{to}")
+        if denied:
+            return denied
+    except Exception as exc:
+        return gc.err(str(exc), code="needs_confirm_token")
+    res = _graph_request(
+        "POST",
+        f"me/messages/{mid}/forward",
+        json_body={
+            "comment": comment or "",
+            "toRecipients": [{"emailAddress": {"address": to}}],
+        },
+    )
+    if not res.get("ok"):
+        return res
+    return gc.ok(forwarded_to=to, message_id=mid, transport="microsoft_graph")
+
+
+def list_attachments(message_id: str) -> dict:
+    """Liste les pièces jointes d'un message."""
+    mid = (message_id or "").strip()
+    if not mid:
+        return gc.err("id message requis", code="invalid_id")
+    res = _graph_request("GET", f"me/messages/{mid}/attachments", params={"$top": 25})
+    if not res.get("ok"):
+        return res
+    data = res.get("data") or {}
+    items = []
+    for att in data.get("value") or []:
+        if not isinstance(att, dict):
+            continue
+        items.append({
+            "id": att.get("id", ""),
+            "name": att.get("name") or "piece_jointe",
+            "size": att.get("size") or 0,
+            "content_type": att.get("contentType") or "",
+        })
+    return gc.ok(attachments=items, count=len(items), message_id=mid, transport="microsoft_graph")
+
+
+def list_graph_drafts(limit: int = 20) -> dict:
+    """Brouillons sur le serveur Graph."""
+    return list_messages(limit=limit, folder="DRAFTS")
+
+
+def sync_graph_drafts_to_local() -> dict:
+    """Synchronise les brouillons Graph vers _DRAFTS locaux (miroir lecture)."""
+    res = list_graph_drafts(limit=30)
+    if not res.get("ok"):
+        return res
+    try:
+        import email_client as ec
+    except Exception as exc:
+        return gc.err(f"email_client : {exc}", code="deps_missing")
+    imported = 0
+    for msg in res.get("messages") or []:
+        if not isinstance(msg, dict):
+            continue
+        gid = msg.get("id")
+        if not gid:
+            continue
+        local_key = f"graph_{gid}"
+        if local_key in ec._DRAFTS:
+            continue
+        detail = get_message(str(gid))
+        if not detail.get("ok"):
+            continue
+        ec._DRAFTS[local_key] = {
+            "to": detail.get("to") or "",
+            "subject": detail.get("subject") or "",
+            "body": detail.get("body") or msg.get("preview") or "",
+            "graph_id": gid,
+        }
+        imported += 1
+    return gc.ok(imported=imported, total_local=len(ec._DRAFTS), transport="microsoft_graph")
+
+
+def build_send_payload(
+    to: str,
+    subject: str,
+    body: str,
+    attachments: list[dict] | None = None,
+) -> dict:
     """Construit le JSON sendMail Graph."""
-    return {
+    payload = {
         "message": {
             "subject": subject,
             "body": {"contentType": "Text", "content": body},
@@ -308,6 +503,9 @@ def build_send_payload(to: str, subject: str, body: str) -> dict:
         },
         "saveToSentItems": True,
     }
+    if attachments:
+        payload["message"]["attachments"] = attachments
+    return payload
 
 
 def _post_send_mail(access_token: str, payload: dict, *, retry_on_401: bool = True) -> dict:
@@ -355,6 +553,7 @@ def send_mail(
     *,
     confirm_token: str | None = None,
     draft_id: str | None = None,
+    attachments: list[dict] | None = None,
 ) -> dict:
     """Envoie un courriel via Microsoft Graph (Trust=0 : jeton obligatoire)."""
     if not graph_enabled():
@@ -391,7 +590,7 @@ def send_mail(
     if not token:
         return gc.err("token Microsoft indisponible", code="token_expired")
 
-    payload = build_send_payload(to, subject, body)
+    payload = build_send_payload(to, subject, body, attachments=attachments)
     result = _post_send_mail(token, payload)
     if not result.get("ok"):
         return result

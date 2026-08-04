@@ -227,6 +227,39 @@ def get_message(message_id: str) -> dict:
     return {"ok": False, "error": "détail message disponible via Microsoft Graph uniquement", "code": "graph_only"}
 
 
+def mark_read(message_id: str, is_read: bool = True) -> dict:
+    if _graph_mail_available():
+        try:
+            from oauth_graph import mark_read as graph_mark
+
+            return graph_mark(message_id, is_read=is_read)
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)[:160]}
+    return {"ok": False, "error": "marquer lu/non lu : Microsoft Graph requis", "code": "graph_only"}
+
+
+def unread_mail_count(folder: str = "INBOX") -> dict:
+    if _graph_mail_available():
+        try:
+            from oauth_graph import unread_count
+
+            return unread_count(folder=folder)
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)[:160]}
+    return {"ok": False, "error": "compteur non-lus : Microsoft Graph requis", "code": "graph_only"}
+
+
+def search_messages(query: str, limit: int = 15) -> dict:
+    if _graph_mail_available():
+        try:
+            from oauth_graph import search_messages as graph_search
+
+            return graph_search(query, limit=limit)
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)[:160]}
+    return {"ok": False, "error": "recherche : Microsoft Graph requis", "code": "graph_only"}
+
+
 # ---------------------------------------------------------------------------
 # ECRITURE - DRAFT ONLY (jamais execute sans validation humaine)
 # ---------------------------------------------------------------------------

@@ -21,9 +21,10 @@
 |---------|----------|--------|--------------|
 | **v1.0.0-opal** | Fusion + UI native sans web | ✅ **Livré** | 21 apps, MSI, doc `docs/`, benchmark SIM |
 | **v1.0.1** | Validation terrain Windows | ⏳ En cours | Tests GUI 21/21, Mini-PC RJ45 réel |
-| **v1.1** | Courriel OAuth + nettoyage legacy | 📋 Planifié | Microsoft Graph, suppression `gaia_app` |
+| **v1.1** | Courriel OAuth + nettoyage legacy | ⏳ En cours | Graph complet + stubs legacy |
+| **v1.1.1** | Confort courriel Graph | ✅ Code | lu/non-lu, dossiers, badge, reply/forward |
 | **v1.2** | Cluster 3 nœuds opérationnel | 📋 Planifié | Caméra Mini-PC live, failover Ollama |
-| **v2.0** | Pipelines LLM avancés | 📋 Post-UI stable | LiteLLM, DSPy, Qdrant |
+| **v2.0** | Pipelines LLM avancés | 📋 Squelette | LiteLLM, DSPy, Qdrant (`docs/V2-LLM-PIPELINES.md`) |
 
 ---
 
@@ -36,7 +37,7 @@
 | **P1** | H1 | Validation Wi‑Fi/BT matériel (`netsh`) | Réseau | v1.0.1 | Module Réseau sur PC Windows réel |
 | **P1** | H2 | Liaison RJ45 Puissance ↔ Mini-PC | Cluster | v1.0.1 | Ping `10.0.0.1` ↔ `10.0.0.2` stable |
 | **P1** | H3 | Ollama sur nœud Puissance | Cluster | v1.0.1 | Mini-PC pointe `ollama_base` vers `10.0.0.1` |
-| **P2** | M1 | OAuth Microsoft Graph (courriel) | Courriel | v1.1 | Squelette branché — `docs/OAUTH-V1.1.md` · sendMail final |
+| **P2** | M1 | OAuth Microsoft Graph (courriel) | Courriel | v1.1 | sendMail + boîte + delete ✅ · terrain M365 |
 | **P2** | M2 | Suppression legacy | Code | v1.1 | Retrait `gaia_app`, `gaia_opal_panels`, `ui/main_window` |
 | **P2** | M3 | MSI signé + raccourci bureau | Distrib | v1.1 | Install propre sans `start_gaia.bat` |
 | **P3** | L1 | LiteLLM (routage modèles) | LLM | v2.0 | Config `gaia.json` + chat multi-modèle |

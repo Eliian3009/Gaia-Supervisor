@@ -120,6 +120,10 @@ DEFAULTS = {
     "imap_port": 993,
     # OAuth Microsoft Graph v1.1 (squelette — false par défaut)
     "oauth_ui_enabled": False,
+    "litellm_enabled": False,
+    "dspy_enabled": False,
+    "qdrant_enabled": False,
+    "qdrant_url": "http://127.0.0.1:6333",
 }
 
 

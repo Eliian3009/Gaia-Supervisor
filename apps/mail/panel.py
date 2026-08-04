@@ -5,6 +5,7 @@ import gaia_common as gc
 from PyQt6.QtCore import QByteArray, QTimer, Qt
 from PyQt6.QtGui import QPixmap
 from PyQt6.QtWidgets import (
+    QComboBox,
     QFormLayout,
     QHBoxLayout,
     QLabel,
@@ -61,6 +62,7 @@ class MailPanel(BaseAppPanel):
         self._oauth_state = None
         self._oauth_timer = QTimer(self)
         self._oauth_timer.timeout.connect(self._oauth_poll_tick)
+        self._inbox_folder = "INBOX"
         self._build_ui()
         self.refresh()
 
@@ -126,9 +128,40 @@ class MailPanel(BaseAppPanel):
         layout.addWidget(hint)
 
         row = QHBoxLayout()
+        self.folder_combo = QComboBox()
+        for fid, label in (
+            ("INBOX", "Boîte de réception"),
+            ("SENT", "Envoyés"),
+            ("DRAFTS", "Brouillons"),
+            ("TRASH", "Corbeille"),
+        ):
+            self.folder_combo.addItem(label, fid)
+        self.folder_combo.currentIndexChanged.connect(self._on_folder_changed)
+        row.addWidget(self.folder_combo)
         refresh_btn = QPushButton("Actualiser")
         refresh_btn.clicked.connect(self._refresh_inbox)
         row.addWidget(refresh_btn)
+        self.inbox_read_btn = QPushButton("Lu")
+        self.inbox_read_btn.clicked.connect(lambda: self._mark_inbox_read(True))
+        row.addWidget(self.inbox_read_btn)
+        self.inbox_unread_btn = QPushButton("Non lu")
+        self.inbox_unread_btn.clicked.connect(lambda: self._mark_inbox_read(False))
+        row.addWidget(self.inbox_unread_btn)
+        self.inbox_reply_btn = QPushButton("Répondre…")
+        self.inbox_reply_btn.clicked.connect(self._reply_inbox_message)
+        row.addWidget(self.inbox_reply_btn)
+        self.inbox_forward_btn = QPushButton("Transférer…")
+        self.inbox_forward_btn.clicked.connect(self._forward_inbox_message)
+        row.addWidget(self.inbox_forward_btn)
+        self.inbox_search_edit = QLineEdit()
+        self.inbox_search_edit.setPlaceholderText("Rechercher…")
+        row.addWidget(self.inbox_search_edit, 2)
+        search_btn = QPushButton("Chercher")
+        search_btn.clicked.connect(self._search_inbox)
+        row.addWidget(search_btn)
+        sync_btn = QPushButton("Sync brouillons Graph")
+        sync_btn.clicked.connect(self._sync_graph_drafts)
+        row.addWidget(sync_btn)
         self.inbox_delete_btn = QPushButton("Supprimer…")
         self.inbox_delete_btn.clicked.connect(self._delete_inbox_message)
         row.addWidget(self.inbox_delete_btn)
@@ -144,6 +177,117 @@ class MailPanel(BaseAppPanel):
         self.inbox_preview.setMaximumHeight(140)
         layout.addWidget(self.inbox_preview)
         return page
+
+    def _on_folder_changed(self) -> None:
+        self._inbox_folder = self.folder_combo.currentData() or "INBOX"
+        self._refresh_inbox()
+
+    def _current_inbox_msg_id(self) -> str | None:
+        item = self.inbox_list.currentItem()
+        if not item:
+            return None
+        mid = item.data(32)
+        return str(mid) if mid else None
+
+    def _mark_inbox_read(self, is_read: bool) -> None:
+        msg_id = self._current_inbox_msg_id()
+        if not msg_id:
+            self.set_status("Sélectionnez un message.", False)
+            return
+        res = self.call_tool("mark_read", message_id=msg_id, is_read=is_read)
+        self._store_result(res)
+        if res.get("ok"):
+            self.set_status("Marqué comme lu." if is_read else "Marqué comme non lu.", True)
+            self._refresh_inbox()
+        else:
+            self.set_status(self.format_user_result(res), False)
+
+    def _reply_inbox_message(self) -> None:
+        msg_id = self._current_inbox_msg_id()
+        if not msg_id:
+            self.set_status("Sélectionnez un message.", False)
+            return
+        body, ok = QMessageBox.getText(self, "Répondre", "Corps de la réponse :")
+        if not ok or not body.strip():
+            return
+        answer = QMessageBox.warning(
+            self, "Trust=0", "Envoyer cette réponse ?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        from core.confirm_tokens import issue_token
+
+        tok = issue_token("confirm_send", msg_id)
+        res = self.call_tool("graph_reply", message_id=msg_id, body=body.strip(), confirm_token=tok)
+        self._store_result(res)
+        self.set_status("Réponse envoyée." if res.get("ok") else self.format_user_result(res), bool(res.get("ok")))
+
+    def _forward_inbox_message(self) -> None:
+        msg_id = self._current_inbox_msg_id()
+        if not msg_id:
+            self.set_status("Sélectionnez un message.", False)
+            return
+        to, ok1 = QMessageBox.getText(self, "Transférer", "Destinataire :")
+        if not ok1 or not to.strip():
+            return
+        comment, ok2 = QMessageBox.getText(self, "Transférer", "Commentaire (optionnel) :")
+        if not ok2:
+            return
+        answer = QMessageBox.warning(
+            self, "Trust=0", f"Transférer vers {to.strip()} ?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        from core.confirm_tokens import issue_token
+
+        tok = issue_token("confirm_send", f"fwd:{msg_id}:{to.strip()}")
+        res = self.call_tool(
+            "graph_forward",
+            message_id=msg_id,
+            to=to.strip(),
+            comment=comment.strip(),
+            confirm_token=tok,
+        )
+        self._store_result(res)
+        self.set_status("Transféré." if res.get("ok") else self.format_user_result(res), bool(res.get("ok")))
+
+    def _search_inbox(self) -> None:
+        query = self.inbox_search_edit.text().strip()
+        if not query:
+            self._refresh_inbox()
+            return
+        res = self.call_tool("search_messages", query=query, limit=20)
+        self.inbox_list.clear()
+        if not res.get("ok"):
+            self.inbox_preview.setPlainText(self.format_user_result(res))
+            return
+        messages = res.get("messages") or []
+        for msg in messages:
+            if not isinstance(msg, dict):
+                continue
+            subject = msg.get("subject") or "(sans sujet)"
+            sender = msg.get("from") or "?"
+            date = msg.get("date") or ""
+            unread = "• " if not msg.get("is_read") else ""
+            label = f"{unread}{date[:10] if date else '----'}  {sender}  |  {subject}"
+            self.inbox_list.addItem(label)
+            row = self.inbox_list.count() - 1
+            item = self.inbox_list.item(row)
+            item.setData(32, msg.get("id"))
+            item.setData(33, msg.get("preview") or "")
+        self.inbox_preview.setPlainText(f"Recherche « {query} » : {len(messages)} résultat(s).")
+
+    def _sync_graph_drafts(self) -> None:
+        res = self.call_tool("graph_sync_drafts")
+        self._store_result(res)
+        if res.get("ok"):
+            n = res.get("imported") or (res.get("result") or {}).get("imported") or 0
+            self.set_status(f"{n} brouillon(s) Graph importé(s) localement.", True)
+            self.folder_combo.setCurrentIndex(2)
+        else:
+            self.set_status(self.format_user_result(res), False)
 
     def _build_config_tab(self) -> QWidget:
         page = QWidget()
@@ -174,7 +318,7 @@ class MailPanel(BaseAppPanel):
         note.setPlainText(
             "Trust=0 : identifiants chiffrés localement (jamais dans le dépôt). "
             "Gmail : utilisez un mot de passe d'application 16 caractères. "
-            "OAuth Microsoft Graph : prévu en v1.1."
+            "OAuth Microsoft Graph : actif (onglet Microsoft + Boîte)."
         )
         layout.addWidget(note)
 
@@ -243,7 +387,7 @@ class MailPanel(BaseAppPanel):
     def _refresh_inbox(self) -> None:
         if not hasattr(self, "inbox_list"):
             return
-        res = self.call_tool("list_messages", limit=20, folder="INBOX")
+        res = self.call_tool("list_messages", limit=20, folder=self._inbox_folder)
         self.inbox_list.clear()
         self.inbox_preview.clear()
         if not res.get("ok"):
@@ -264,7 +408,8 @@ class MailPanel(BaseAppPanel):
                 subject = msg.get("subject") or "(sans sujet)"
                 sender = msg.get("from") or "?"
                 date = msg.get("date") or ""
-                label = f"{date[:10] if date else '----'}  {sender}  |  {subject}"
+                unread = "• " if not msg.get("is_read") else ""
+                label = f"{unread}{date[:10] if date else '----'}  {sender}  |  {subject}"
                 self.inbox_list.addItem(label)
                 row = self.inbox_list.count() - 1
                 item = self.inbox_list.item(row)
@@ -332,7 +477,7 @@ class MailPanel(BaseAppPanel):
             "delete_message",
             msg_id=str(msg_id),
             confirm_token=confirm_token,
-            folder="INBOX",
+            folder=self._inbox_folder,
         )
         self._store_result(res)
         if res.get("ok"):

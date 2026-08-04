@@ -95,10 +95,12 @@ Ouvrir app **Réseau** → activer **Matériel réel**.
 
 | # | Test | OK |
 |---|------|-----|
-| 6.1 | Brouillon local (sans SMTP) | ☐ |
-| 6.2 | Onglet SMTP : test connexion (optionnel) | ☐ |
-| 6.3 | Envoi avec confirmation Trust=0 | ☐ |
-| 6.4 | Onglet Microsoft (v1.1) : placeholder visible | ☐ |
+| 6.1 | Brouillon local + envoi Graph/SMTP Trust=0 | ☐ |
+| 6.2 | Onglet Boîte : dossiers Inbox/Envoyés/Brouillons/Corbeille | ☐ |
+| 6.3 | Marquer lu / non lu | ☐ |
+| 6.4 | Badge non-lus (colonne droite) + notif ntfy | ☐ |
+| 6.5 | Répondre / transférer / recherche / sync brouillons Graph | ☐ |
+| 6.6 | Onglet Microsoft OAuth connecté | ☐ |
 
 ---
 
