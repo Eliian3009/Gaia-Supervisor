@@ -297,14 +297,14 @@ class BaseAppPanel(QWidget):
                 data[key] = value
         if data.get("connected") is not None and "ssid" in data:
             if data.get("connected") and data.get("ssid"):
-                parts = [f"Connecte a {data['ssid']}"]
+                parts = [f"Connecté à {data['ssid']}"]
                 if data.get("signal") is not None:
                     parts.append(f"({data['signal']}%)")
                 if data.get("backend"):
                     parts.append(f"[{data['backend']}]")
                 return " ".join(parts)
             backend = data.get("backend")
-            return f"Non connecte{f' [{backend}]' if backend else ''}"
+            return f"Non connecté{f' [{backend}]' if backend else ''}"
         if "paired_count" in data or "connected_devices" in data:
             connected = data.get("connected_devices") or []
             if connected:
@@ -316,7 +316,7 @@ class BaseAppPanel(QWidget):
             paired = data.get("paired_count", 0)
             backend = data.get("backend", "")
             suffix = f" [{backend}]" if backend else ""
-            return f"Bluetooth: {paired} appareil(s) appaire(s){suffix}"
+            return f"Bluetooth : {paired} appareil(s) appairé(s){suffix}"
         if "sent_to" in data:
             return f"Envoye a {data['sent_to']}"
         if "nodes" in data and "online" in data:

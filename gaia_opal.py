@@ -325,7 +325,7 @@ class GaiaOpalWindow(QMainWindow):
         self.logo_sub = QLabel("Ga-ia · Opal")
         self.logo_sub.setObjectName("title")
         sidebar_layout.addWidget(self.logo_sub)
-        self.identity = QLabel("Julien · offline companion")
+        self.identity = QLabel("Ga-ia · compagnon local")
         self.identity.setObjectName("muted")
         self.identity.setWordWrap(True)
         sidebar_layout.addWidget(self.identity)

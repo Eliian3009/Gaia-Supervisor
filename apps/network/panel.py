@@ -371,7 +371,7 @@ class NetworkPanel(BaseAppPanel):
                     net_data = net
                 self.wifi_list.addItem(label)
                 self.wifi_list.item(self.wifi_list.count() - 1).setData(32, net_data)
-            self.set_status(f"{self.wifi_list.count()} reseaux Wi-Fi.", True)
+            self.set_status(f"{self.wifi_list.count()} réseaux Wi-Fi.", True)
             if self.wifi_list.count():
                 self.wifi_list.setCurrentRow(0)
         else:
@@ -427,7 +427,7 @@ class NetworkPanel(BaseAppPanel):
         self._wifi_status()
 
     def _wifi_disconnect(self) -> None:
-        if self.wifi_force.isChecked() and not self._confirm_force("deconnexion Wi-Fi"):
+        if self.wifi_force.isChecked() and not self._confirm_force("déconnexion Wi-Fi"):
             return
         res = self._call("network", "wifi_disconnect", force=self.wifi_force.isChecked())
         self._store_wifi_result(res)
