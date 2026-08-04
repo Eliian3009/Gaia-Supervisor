@@ -28,17 +28,14 @@
 - [x] Boucle relecture : 0 🔴 0 🟠 0 🟡 (`REVIEW-BOUCLE-latest.md`)
 - [x] MSI Inno Setup + `Lancer-Tests-GUI.bat`
 
-## ⏳ Suite (v1.0.1 — validation terrain Windows)
+## ⏳ Suite (validation terrain — P0)
 
-- [x] i18n user-facing FR (agenda, terminal, health, réseau, modules) — review **20/20 · 0 🟡**
-- [x] `Lancer-Checklist-V1.0.1.bat` + `docs/CHECKLIST-V1.0.1-WINDOWS.md` (sections 1–8)
-- [x] Squelette OAuth v1.1 — **sendMail + boîte Graph** (lecture, détail, suppression Trust=0)
-- [ ] Exécuter checklist sur PC Puissance → `Lancer-Checklist-V1.0.1.bat` (24/24 bench + 3/3 smoke)
-- [ ] Validation Mini-PC Windows réelle (netsh / RJ45) — section 4–5 checklist
-- [ ] Tag `v1.0.1-opal` après sections 2 + 3 + 4 OK
-- [ ] OAuth Microsoft Graph — test terrain compte M365 réel (lecture + envoi)
-- [ ] Pipelines LLM (LiteLLM, DSPy, Qdrant) post-UI stable
-- [ ] Suppression définitive legacy (`gaia_app`, `ui/main_window`) v1.1
+- [x] Courriel Graph v1.1.1 (boîte, lu/non-lu, reply/forward, badge)
+- [x] Legacy stubs + archives `legacy/archived/`
+- [x] Squelettes v2.0 + `scripts/phase_loop.py`
+- [ ] **P0** `Lancer-Checklist-V1.0.1.bat` sur PC Puissance (24/24 bench + 3/3 smoke)
+- [ ] **P0** Réseau RJ45 + Graph M365 réel
+- [ ] Tags `v1.0.1-opal` puis `v1.1.1-opal` après terrain
 
 ## Documentation
 
@@ -46,4 +43,4 @@ Index : **`docs/README.md`** — guides GETTING-STARTED, ARCHITECTURE, CONFIG, A
 
 ## Preuves
 
-`TEST_LOG.md` · `scripts/review_loop.py` · tag `v1.0.0-opal`
+`TEST_LOG.md` · `scripts/phase_loop.py` · tags : `v1.0.0-opal` (livré) · `v1.1.1-opal` (**draft** — voir `docs/RELEASE-V1.1.1-DRAFT.md`)

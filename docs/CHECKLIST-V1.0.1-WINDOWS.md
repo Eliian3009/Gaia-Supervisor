@@ -137,19 +137,14 @@ Ouvrir app **Réseau** → activer **Matériel réel**.
 
 ---
 
-## Clôture v1.0.1
+## Clôture v1.1.1
 
-Quand sections **2 + 3 + 4** sont OK :
+Quand sections **2 + 3 + 4 + Gate B Graph** sont OK :
 
-1. Ajouter une entrée dans `TEST_LOG.md` :
-   ```
-   ## YYYY-MM-DD — validation-v1.0.1-windows
-   - Résultat : PASS
-   - bench_features : 24/24
-   - test_apps_smoke : 3/3
-   - reseau reel : OK
-   ```
-2. Tag : `git tag v1.0.1-opal`
+1. Entrée dans `TEST_LOG.md` (modèle dans `docs/RELEASE-V1.1.1-DRAFT.md`)
+2. Tag : `git tag v1.1.1-opal`
+
+*(Gate A seule → tag optionnel `v1.0.1-opal` si validation partielle sans Graph)*
 
 ---
 

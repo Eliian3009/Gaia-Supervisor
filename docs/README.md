@@ -1,6 +1,6 @@
 # Documentation Gaia-OS
 
-**Version courante :** `1.0.1-opal` (dev — validation terrain)  
+**Version courante :** `1.1.1-opal` (**DRAFT** — voir [`RELEASE-V1.1.1-DRAFT.md`](RELEASE-V1.1.1-DRAFT.md))  
 **Source de vérité statut :** [`ETAT-PROJET.md`](../ETAT-PROJET.md)
 
 ---
@@ -30,7 +30,9 @@
 | [BUILD-AND-INSTALL.md](BUILD-AND-INSTALL.md) | EXE, MSI, tests GUI |
 | [LEGACY.md](LEGACY.md) | `gaia_app`, `supervisor`, `ui/main_window` |
 | [CHECKLIST-V1.0.1-WINDOWS.md](CHECKLIST-V1.0.1-WINDOWS.md) | Validation terrain v1.0.1 |
-| [OAUTH-V1.1.md](OAUTH-V1.1.md) | OAuth Microsoft Graph (squelette v1.1) |
+| [OAUTH-V1.1.md](OAUTH-V1.1.md) | OAuth Microsoft Graph |
+| [RELEASE-V1.1.1-DRAFT.md](RELEASE-V1.1.1-DRAFT.md) | **Draft tag v1.1.1-opal** (gates + commandes) |
+| [V2-LLM-PIPELINES.md](V2-LLM-PIPELINES.md) | Squelettes LiteLLM / DSPy / Qdrant |
 
 ---
 

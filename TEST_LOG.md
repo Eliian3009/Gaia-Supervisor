@@ -4,6 +4,17 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-04 23:12 — release-draft-v1.1.1-opal
+- **Résultat** : DRAFT (pas de tag Git)
+- **Action** : VERSION=1.1.1-opal · RELEASE-V1.1.1-DRAFT.md · CHANGELOG gates · checklist clôture
+- **Tag** : en attente Gate A (checklist) + Gate B (Graph M365 réel)
+
+## 2026-08-04 23:10 — phase-all-v1.1.1-v2 (boucle benchmark)
+- **Résultat** : PASS
+- **Action** : v1.1.1 confort mail ; v1.2 reply/forward/search/PJ/drafts ; legacy stubs ; v2 squelettes ; phase_loop
+- **Commande** : `python scripts/phase_loop.py --phase all`
+- **Observé** : review+benchmark OK · pytest 21 oauth + 3 v2 · exit 0
+
 ## 2026-08-04 23:05 — graph-inbox-v1.1
 - **Résultat** : PASS (SIM)
 - **Action** : list_messages, get_message, delete_message Graph ; onglet Boîte mail ; routage email_client

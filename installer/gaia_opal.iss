@@ -2,7 +2,7 @@
 ; Compiler : iscc installer\gaia_opal.iss
 
 #define MyAppName "Gaia-Opal"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.1"
 #define MyAppPublisher "Gaia"
 #define MyAppExeName "Gaia-Opal.exe"
 

@@ -22,7 +22,7 @@
 | **v1.0.0-opal** | Fusion + UI native sans web | ✅ **Livré** | 21 apps, MSI, doc `docs/`, benchmark SIM |
 | **v1.0.1** | Validation terrain Windows | ⏳ En cours | Tests GUI 21/21, Mini-PC RJ45 réel |
 | **v1.1** | Courriel OAuth + nettoyage legacy | ⏳ En cours | Graph complet + stubs legacy |
-| **v1.1.1** | Confort courriel Graph | ✅ Code | lu/non-lu, dossiers, badge, reply/forward |
+| **v1.1.1-opal** | Graph courriel complet | 🟡 **DRAFT** | Gate terrain → tag · `RELEASE-V1.1.1-DRAFT.md` |
 | **v1.2** | Cluster 3 nœuds opérationnel | 📋 Planifié | Caméra Mini-PC live, failover Ollama |
 | **v2.0** | Pipelines LLM avancés | 📋 Squelette | LiteLLM, DSPy, Qdrant (`docs/V2-LLM-PIPELINES.md`) |
 

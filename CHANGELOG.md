@@ -1,6 +1,39 @@
 # CHANGELOG — Gaia-Supervisor / Gaia-OS
 
-## [1.0.1-opal] — 2026-08-04 (validation terrain en cours)
+## [1.1.1-opal] — 2026-08-04 · **DRAFT** (tag après validation terrain)
+
+> Guide de release : [`docs/RELEASE-V1.1.1-DRAFT.md`](docs/RELEASE-V1.1.1-DRAFT.md)  
+> Tag Git : **non posé** — exécuter Gate A + B puis `git tag v1.1.1-opal`
+
+### Courriel Microsoft Graph (v1.0.1 → v1.1.1)
+- **Envoi** : `sendMail` · brouillons Trust=0 · refresh token
+- **Lecture** : boîte · détail · 4 dossiers (Inbox/Envoyés/Brouillons/Corbeille)
+- **Confort v1.1.1** : marquer lu/non lu · badge non-lus (`status_column`) · notif ntfy
+- **v1.2 (code)** : répondre · transférer · recherche · PJ · sync brouillons Graph
+- Routage auto `email_client` (Graph prioritaire sur IMAP si OAuth connecté)
+- Scopes : `Mail.Send` + `Mail.ReadWrite` + `User.Read` — **reconnexion OAuth requise**
+
+### Qualité & tooling
+- `scripts/phase_loop.py` · `Lancer-Phase-Loop.bat` (review + benchmark + pytest par phase)
+- Tests : **21** oauth + **3** v2 squelettes · benchmark SIM green (Linux)
+
+### v1.1 — nettoyage legacy
+- Stubs : `gaia_app.py`, `gaia_opal_panels.py`, `ui/main_window.py`
+- Archives : `legacy/archived/*_full.py`
+- MSI : `installer/SIGN-MSI.md` + `sign-msi.ps1`
+
+### v2.0 — squelettes (désactivés)
+- `litellm_router.py` · `dspy_pipelines.py` · `qdrant_index.py`
+- Doc : `docs/V2-LLM-PIPELINES.md`
+
+### Gates tag
+1. `Lancer-Checklist-V1.0.1.bat` → 24/24 bench · 3/3 smoke · sections 2–4
+2. Courriel Graph manuel (Gate B dans RELEASE-V1.1.1-DRAFT.md)
+3. Entrée `TEST_LOG.md` + `git tag v1.1.1-opal`
+
+---
+
+## [1.0.1-opal] — 2026-08-04
 
 ### i18n & qualité
 - Corrections FR user-facing : agenda, terminal, health, réseau, studio3d, oauth_qr, gaia_3d, cam_ext
