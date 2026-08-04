@@ -1,44 +1,165 @@
 # Feuille de route — Gaia-OS / Gaia-Opal
 
-*MAJ 2026-08-04 — v1.0.0-opal livré*
+*MAJ 2026-08-04 · version courante `v1.0.0-opal` · source de vérité : `ETAT-PROJET.md`*
 
-## État actuel
+---
 
-| Élément | Statut |
-|---------|--------|
-| UI native 21 apps | ✅ |
-| Boot kernel sans web | ✅ |
-| Trust=0 + recovery réseau | ✅ |
-| Courriel brouillon + SMTP | ✅ |
-| MSI + EXE `Gaia-Opal.exe` | ✅ |
-| Doc `docs/` alignée | ✅ |
-| Boucle relecture green | ✅ |
+## 1. Vision produit
 
-## Prochaines étapes
+| Niveau | Nom | Rôle | Entry point |
+|--------|-----|------|-------------|
+| **Noyau** | **Gaia-OS** | Boot, services, ToolRegistry (~235 outils), cluster RJ45 | `os.py` |
+| **Interface** | **Gaia-Opal** | Bureau PyQt6 — 21 apps, 3 colonnes, 100 % FR, Trust=0 | `gaia_opal.py` / `Gaia-Opal.exe` |
+| **Optionnel** | Gaia-Web | API FastAPI + UI `:8001` (dev uniquement) | `supervisor.py` + `GAIA_ALLOW_WEB=1` |
+| **Persona** | Ga-ia | Chat, objectifs, compagnon offline | app **Chat** + Autopilot |
 
-| Priorité | Tâche | Version |
-|----------|-------|---------|
-| P1 | Tests GUI Windows (`Lancer-Tests-GUI.bat`) | v1.0.1 |
-| P1 | Boucle benchmark (`Lancer-Benchmark.bat`) | continu |
-| P1 | Validation Mini-PC RJ45 réel | v1.0.1 |
-| P2 | OAuth Microsoft Graph | v1.1 |
-| P2 | Suppression legacy (`gaia_app`, `main_window`) | v1.1 |
-| P3 | Pipelines LLM (LiteLLM, DSPy, Qdrant) | post-v1.1 |
+---
 
-## Références
+## 2. Jalons versions
 
-- Statut détaillé : `ETAT-PROJET.md`
-- Architecture : `docs/ARCHITECTURE.md`
-- Tests : `TEST_LOG.md`, `docs/tuto/TUTO-GAIA-OS-OPAL.md`
-- Historique milestones M1–M20 : `ROADMAP.md` (document historique)
+| Version | Objectif | Statut | Livrable clé |
+|---------|----------|--------|--------------|
+| **v1.0.0-opal** | Fusion + UI native sans web | ✅ **Livré** | 21 apps, MSI, doc `docs/`, benchmark SIM |
+| **v1.0.1** | Validation terrain Windows | ⏳ En cours | Tests GUI 21/21, Mini-PC RJ45 réel |
+| **v1.1** | Courriel OAuth + nettoyage legacy | 📋 Planifié | Microsoft Graph, suppression `gaia_app` |
+| **v1.2** | Cluster 3 nœuds opérationnel | 📋 Planifié | Caméra Mini-PC live, failover Ollama |
+| **v2.0** | Pipelines LLM avancés | 📋 Post-UI stable | LiteLLM, DSPy, Qdrant |
 
-## Commandes utiles
+---
 
-```bat
-Lancer-GaiaOpal.bat
-Lancer-Benchmark.bat
-Lancer-Tests-GUI.bat
-python scripts/benchmark_loop.py
-python scripts/review_loop.py
-python os.py audit
-```
+## 3. Feuille de route détaillée (à faire)
+
+| Prio | ID | Tâche | Domaine | Version | Critère de fin |
+|------|-----|-------|---------|---------|----------------|
+| **P0** | Q1 | Tests GUI Windows complets | Qualité | v1.0.1 | `Lancer-Tests-GUI.bat` → 21/21 panneaux PASS |
+| **P0** | Q2 | Benchmark Windows (UI non SKIP) | Qualité | v1.0.1 | `bench_features` → 24/24 PASS (0 SKIP Qt) |
+| **P1** | H1 | Validation Wi‑Fi/BT matériel (`netsh`) | Réseau | v1.0.1 | Module Réseau sur PC Windows réel |
+| **P1** | H2 | Liaison RJ45 Puissance ↔ Mini-PC | Cluster | v1.0.1 | Ping `10.0.0.1` ↔ `10.0.0.2` stable |
+| **P1** | H3 | Ollama sur nœud Puissance | Cluster | v1.0.1 | Mini-PC pointe `ollama_base` vers `10.0.0.1` |
+| **P2** | M1 | OAuth Microsoft Graph (courriel) | Courriel | v1.1 | `oauth_qr.py` branché — onglet actif |
+| **P2** | M2 | Suppression legacy | Code | v1.1 | Retrait `gaia_app`, `gaia_opal_panels`, `ui/main_window` |
+| **P2** | M3 | MSI signé + raccourci bureau | Distrib | v1.1 | Install propre sans `start_gaia.bat` |
+| **P3** | L1 | LiteLLM (routage modèles) | LLM | v2.0 | Config `gaia.json` + chat multi-modèle |
+| **P3** | L2 | DSPy (prompts structurés) | LLM | v2.0 | Agent skills + pipelines |
+| **P3** | L3 | Qdrant (RAG vectoriel) | Mémoire | v2.0 | Index remplace / complète FAISS local |
+| **P3** | S1 | ESP32 RuView live | Sense | v1.2+ | Au-delà du mode SIM |
+| **P3** | S2 | Multi-caméra (M5) | Vision | v1.2+ | Matériel + panneau Vision |
+
+---
+
+## 4. Livré v1.0.0-opal (référence)
+
+| Domaine | Fonctionnalité | Fichiers / preuve |
+|---------|----------------|-------------------|
+| **UI** | 21 apps, 3 colonnes, thèmes | `apps/registry.py`, `gaia_opal.py`, `ui/status_column.py` |
+| **Boot** | Kernel sans web par défaut | `os.py native`, `kernel/boot.py` |
+| **Trust=0** | Jetons HMAC, recovery réseau | `core/confirm_tokens.py`, `network_force_recovery.py` |
+| **Réseau** | SIM / Windows / Forcer | `apps/network/panel.py`, `modules/network_devices.py` |
+| **Courriel** | Brouillons + SMTP chiffré | `apps/mail/panel.py`, `modules/email_client.py` |
+| **Agent** | Autopilot + agent_loop | `core/autopilot.py`, `modules/agent_loop.py` |
+| **Intégrations** | 10 adapters offline | `docs/INTEGRATIONS.md` |
+| **Build** | EXE + MSI + sources | `build_opal.spec`, `installer/gaia_opal.iss` |
+| **Qualité** | Boucles review + benchmark | `review_loop.py`, `benchmark_loop.py` — **0 FAIL** SIM |
+| **Doc** | Hub `docs/` + tuto | `docs/README.md`, `TUTO-GAIA-OS-OPAL.md` |
+| **i18n** | UI française | Accents BT, chat, network corrigés |
+
+---
+
+## 5. Applications (21) — état
+
+| # | App | Rôle | Mode | Statut |
+|---|-----|------|------|--------|
+| 1 | Cube | Dashboard navigation | Natif | ✅ |
+| 2 | Chat | Ga-ia + tools | Natif | ✅ |
+| 3 | Autopilot | Objectifs autonomes | Natif | ✅ |
+| 4 | Skills | Hub Agent Skills | Natif | ✅ |
+| 5 | Code Graph | Impact code | Natif | ✅ |
+| 6 | Deploy | Openship | SIM | ✅ |
+| 7 | Sense | RuView présence | SIM | ✅ |
+| 8 | World | WorldMonitor | SIM | ✅ |
+| 9 | Fleet | Orca multi-goals | SIM | ✅ |
+| 10 | Fichiers | RAG + archives | Natif | ✅ |
+| 11 | Terminal | ToolRegistry direct | Natif | ✅ |
+| 12 | Agenda | Planification | Natif | ✅ |
+| 13 | **Réseau** | Wi‑Fi + Bluetooth | SIM / réel | ✅ SIM · ⏳ Windows |
+| 14 | **Courriel** | Brouillon + SMTP | Natif | ✅ · OAuth v1.1 |
+| 15 | 3D | Génération STL | Natif | ✅ |
+| 16 | Rêves | Cycles oniriques | Natif | ✅ |
+| 17 | Santé | Diagnostic système | Natif | ✅ |
+| 18 | GitHub | Recherche repos | Natif | ✅ |
+| 19 | Vision | Caméras + visages | Natif | ⏳ matériel |
+| 20 | Voix | STT/TTS local | Natif | ✅ |
+| 21 | Maison | Domotique | Natif | ✅ |
+
+---
+
+## 6. Milestones historiques (M1–M11)
+
+| # | Milestone | Description | Statut |
+|---|-----------|-------------|--------|
+| M1 | Supervision caméra + vision | MJPEG, gemma4 | ✅ |
+| M2 | Reconnaissance faciale | `face_engine`, embeddings | ✅ |
+| M3 | Voix STT/TTS | Ollama + audio local | ✅ |
+| M4 | Agent quotidien + agenda | `daily_agent`, agenda | ✅ |
+| M5 | Multi-caméra | Plusieurs flux | ⏳ matériel |
+| M6 | **Gaia-Opal** UI `.exe` | 21 apps natives | ✅ **v1.0.0-opal** |
+| M7 | Présence proactive | Alertes, ntfy | ✅ |
+| M8 | Multi-modalité documents | PDF, images | 📋 |
+| M9 | Sécurité défensive | Trust=0, path guard | ✅ |
+| M10 | Companion JARVIS | Chat + tools | ✅ |
+| M11 | Mémoire RAG par individu | `memory_store` | ✅ |
+
+---
+
+## 7. Cluster matériel
+
+| Nœud | IP | Rôle | Statut |
+|------|-----|------|--------|
+| **Puissance** | `10.0.0.1` | RTX 4070 Ti, LLM lourds, orchestration | ✅ Config |
+| **Mini-PC** | `10.0.0.2` | Tête always-on, caméra, agents légers | ⏳ Validation RJ45 |
+| **Écran tactile** | — | UI only (Gaia-Opal) | 📋 |
+| **iPhone** | Tailscale | Notifications ntfy | 📋 |
+
+Scripts : `Configure-Puissance.ps1`, `Link-MiniPC.ps1`, `Make-Share.ps1`
+
+---
+
+## 8. Portes qualité (Definition of Done)
+
+| Gate | Commande | Seuil v1.0.1 |
+|------|----------|--------------|
+| Relecture | `python scripts/review_loop.py` | 17/17 syntaxe · 0 🔴🟠🟡 |
+| Benchmark | `Lancer-Benchmark.bat` | 0 FAIL |
+| Tests headless | `benchmark_loop` §4 | Tous PASS (SKIP Qt OK sur Linux) |
+| Tests GUI | `Lancer-Tests-GUI.bat` | 21 panneaux · **requis Windows** |
+| Audit code | `python os.py audit` | Gaialyzer green |
+| Tag release | `git tag` | `v1.0.1-opal` après Q1+Q2+H1 |
+
+---
+
+## 9. Commandes rapides
+
+| Action | Windows | Dev / CI |
+|--------|---------|----------|
+| Lancer Gaia-Opal | `Lancer-GaiaOpal.bat` | `python gaia_opal.py` |
+| Benchmark complet | `Lancer-Benchmark.bat` | `python scripts/benchmark_loop.py` |
+| Tests GUI | `Lancer-Tests-GUI.bat` | `pytest tests/test_apps_smoke.py` |
+| Build EXE | `pyinstaller build_opal.spec` | → `dist/Gaia-Opal/Gaia-Opal.exe` |
+| MSI | `iscc installer\gaia_opal.iss` | → `Gaia-Opal-Setup.exe` |
+
+---
+
+## 10. Documents liés
+
+| Document | Contenu |
+|----------|---------|
+| `ETAT-PROJET.md` | Statut live (source de vérité) |
+| `docs/ARCHITECTURE.md` | Couches système |
+| `docs/APPS.md` | Détail des 21 apps |
+| `REVIEW-BOUCLE-latest.md` | Dernière relecture |
+| `BENCHMARK-BOUCLE-latest.md` | Dernier benchmark |
+| `ROADMAP.md` | Historique M1–M20 (archive) |
+
+---
+
+*Gaia-OS v1.0.0-opal → v1.0.1 (validation Windows) → v1.1 (OAuth + legacy) → v2.0 (LLM pipelines)*
