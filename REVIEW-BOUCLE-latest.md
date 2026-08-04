@@ -1,14 +1,20 @@
 # Boucle de relecture — Gaia-Opal
 
-**Généré :** 2026-08-04 20:56 UTC  
+**Généré :** 2026-08-04 20:57 UTC  
 **Script :** `scripts/review_loop.py`  
-**Syntaxe :** 15/15 fichiers critiques  
+**Syntaxe :** 17/17 fichiers critiques  
 **Tests headless :** 2/2  
 
 ## Findings
 
 | Sévérité | Domaine | Détail |
 |----------|---------|--------|
+| 🟡 | i18n FR | echec → échec `core/gaia_common.py` |
+| 🟡 | i18n FR | deja → déjà `core/confirm_tokens.py` |
+| 🟡 | i18n FR | deja → déjà `modules/network_devices.py` |
+| 🟡 | i18n FR | echec → échec `modules/network_devices.py` |
+| 🟡 | i18n FR | deja → déjà `supervisor.py` |
+| 🟡 | i18n FR | echec → échec `supervisor.py` |
 | 🟢 | Trust=0 | confirm_tokens + recovery forçage réseau en place `core/confirm_tokens.py` |
 | 🟢 | architecture | boot kernel présent (OK) `gaia_opal.py` |
 | 🟢 | doublon UI | ui/main_window déprécié — documenté dans ui/DEPRECATED.md `ui/DEPRECATED.md` |
