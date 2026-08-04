@@ -6,7 +6,7 @@
 import sys, os
 from pathlib import Path
 
-ROOT = Path(r"C:\Users\sangoku\Documents\Gaia-Vault\03-Projects\Gaia-Supervisor")
+ROOT = Path(os.path.abspath(SPECPATH)).parent if 'SPECPATH' in globals() else Path(__file__).resolve().parent
 
 EXCLUDE_MODS = [
     'tkinter', 'matplotlib', 'PIL', 'cv2', 'scipy', 'pandas',
@@ -38,11 +38,14 @@ a = Analysis(
         (str(ROOT / 'ui'), 'ui'),
         (str(ROOT / 'bootstrap.py'), '.'),
         (str(ROOT / 'gaia_chat.py'), '.'),
-        (str(ROOT / 'ui_cube.py'), '.'),
+        (str(ROOT / 'apps'), 'apps'),
+        (str(ROOT / 'gaia.json'), '.'),
     ],
     hiddenimports=[
         'PyQt6.QtWidgets', 'PyQt6.QtCore', 'PyQt6.QtGui',
-        'bootstrap', 'gaia_chat', 'ui_cube',
+        'bootstrap', 'gaia_chat', 'ui_cube', 'apps', 'apps.registry', 'apps.base',
+        'apps.network.panel', 'apps.mail.panel', 'apps.agenda.panel',
+        'ui.status_column',
         'ui', 'ui.main_window', 'ui.themes', 'ui.activity_bar', 'ui.sidebar',
         'ui.preview', 'ui.widgets.crt', 'ui.widgets.viewer3d',
         'ui.panels', 'ui.panels.base', 'ui.panels.dashboard', 'ui.panels.camera',

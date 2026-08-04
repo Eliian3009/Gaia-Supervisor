@@ -15,6 +15,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QSize
 from PyQt6.QtGui import QIcon, QFont, QPalette, QColor, QPainter, QPixmap, QAction
 from apps.registry import build_panel, list_apps, nav_items as registry_nav_items
+from ui.status_column import StatusColumn
 
 try:
     from kernel.node import portable_ping
@@ -379,20 +380,21 @@ class GaiaOpalWindow(QMainWindow):
         self.panels.setObjectName("panels")
         self._create_panels()
 
-        # === PREVIEW PANE ===
-        self.preview = PreviewPane()
+        # === COLONNE DROITE (état permanent) ===
+        self.status_column = StatusColumn(ping_fn=portable_ping)
+        self.preview = self.status_column  # alias compat panels
 
         self.splitter.addWidget(self.panels)
-        self.splitter.addWidget(self.preview)
-        self.splitter.setStretchFactor(0, 3)
+        self.splitter.addWidget(self.status_column)
+        self.splitter.setStretchFactor(0, 4)
         self.splitter.setStretchFactor(1, 1)
-        self.splitter.setSizes([600, 220])
+        self.splitter.setSizes([720, StatusColumn.WIDTH])
 
         main_layout.addWidget(self.sidebar)
         main_layout.addWidget(self.splitter, 1)
 
         # Barre de statut
-        self.statusBar().showMessage("🌱 Gaia-Opal prêt")
+        self.statusBar().showMessage("🌱 Gaia-Opal prêt — colonne état active")
 
         # Toggle preview
         self._preview_visible = True
@@ -470,7 +472,7 @@ class GaiaOpalWindow(QMainWindow):
             QWidget {{ background:transparent; color:{t['ink']}; }}
         """)
         self.preview.setStyleSheet(f"""
-            QFrame#preview {{ background:{t['panel']}; border-left:1px solid {t['line']}; }}
+            QFrame#status_column {{ background:{t['panel']}; border-left:1px solid {t['line']}; }}
         """)
         self.cluster_indicator.update()
 
@@ -517,6 +519,10 @@ class GaiaOpalWindow(QMainWindow):
             pass
         try:
             self._pulse_timer.stop()
+        except Exception:
+            pass
+        try:
+            self.status_column.stop_timers()
         except Exception:
             pass
         ev.accept()
