@@ -96,8 +96,65 @@ class NetworkPanel(BaseAppPanel):
             hint = QLabel("(pas de Wi-Fi Windows détecté)")
             hint.setObjectName("muted")
             row.addWidget(hint)
+
+        # --- Switch Trust=0 / Trust=1 (Autopilot autonome) + voyant ---
+        self.trust_dot = QLabel()
+        self.trust_dot.setFixedSize(14, 14)
+        self.trust_dot.setObjectName("trust_dot")
+        row.addWidget(self.trust_dot)
+
+        self.trust_btn = QPushButton()
+        self.trust_btn.setCheckable(True)
+        self.trust_btn.clicked.connect(self._toggle_trust)
+        self.trust_btn.setToolTip(
+            "Trust=0 : aucune mutation sans confirmation. "
+            "Trust=1 : Autopilot autonome (orca/openship mutent via la boucle agent_loop)."
+        )
+        row.addWidget(self.trust_btn)
+
         row.addStretch()
         layout.addLayout(row)
+        self._refresh_trust_btn()
+
+    def _trust_state(self) -> bool:
+        """True si Trust=1 (Autopilot autonome actif)."""
+        try:
+            from core import autopilot as ap
+
+            return bool(ap.is_enabled() and ap.status().get("policy") == "autonomous")
+        except Exception:
+            return False
+
+    def _refresh_trust_btn(self) -> None:
+        on = self._trust_state()
+        self.trust_btn.setChecked(on)
+        self.trust_btn.setText(f"Trust={'1' if on else '0'} (Autopilot {'ON' if on else 'OFF'})")
+        self.trust_btn.setObjectName("primary" if on else "")
+        # Voyant d'état : vert (Trust=1) / orange (Trust=0 bloquant)
+        color = "#27ae60" if on else "#e67e22"
+        self.trust_dot.setStyleSheet(
+            f"QLabel#trust_dot{{background:{color};border-radius:7px;"
+            f"border:1px solid rgba(0,0,0,0.35);}}"
+        )
+        self.trust_dot.setToolTip("Vert = Trust=1 (Autopilot ON) · Orange = Trust=0 (bloquant)")
+
+    def _toggle_trust(self) -> None:
+        try:
+            from core import autopilot as ap
+
+            if self.trust_btn.isChecked():
+                r = ap.enable(interval_sec=15.0)
+                ok = bool(r.get("ok"))
+                msg = "Trust=1 : Autopilot autonome ACTIVÉ." if ok else f"Échec: {r.get('error')}"
+            else:
+                ap.kill_switch(on=True)
+                ap.disable()
+                ok = True
+                msg = "Trust=0 : Autopilot COUPÉ (kill-switch)."
+            self.set_status(msg, ok)
+        except Exception as exc:
+            self.set_status(f"Trust switch: {exc}", False)
+        self._refresh_trust_btn()
 
     def _on_sim_toggled(self, checked: bool) -> None:
         if checked:
