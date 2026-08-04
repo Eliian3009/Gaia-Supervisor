@@ -73,20 +73,54 @@ def _route_one(goal: str) -> dict:
     return {"ok": True, "goal": goal, "agent": "sim", "result": f"SIM handled: {goal[:80]}"}
 
 
+def _normalize_ollama_host(raw: str) -> str:
+    """Normalise l'hôte Ollama pour un client HTTP valide.
+
+    - ajoute 'http://' si aucun scheme
+    - '0.0.0.0' (adresse d'écoute) -> '127.0.0.1' (adresse client valide)
+    """
+    h = raw.strip()
+    if not h:
+        return "http://127.0.0.1:11434"
+    if "://" not in h:
+        h = "http://" + h
+    if "0.0.0.0" in h:
+        h = h.replace("0.0.0.0", "127.0.0.1")
+    return h
+
+
+def _available_models(host: str) -> list[str]:
+    try:
+        import requests
+        r = requests.get(f"{host}/api/tags", timeout=8)
+        if r.status_code == 200:
+            return [m["name"] for m in r.json().get("models", [])]
+    except Exception:
+        pass
+    return []
+
+
 def _ollama_once(goal: str) -> str | None:
-    """Appel Ollama local (11434) — réel, sans secret. Retourne le texte
-    ou None si Ollama absent."""
+    """Appel Ollama local — réel, sans secret. Retourne le texte
+    ou None si Ollama absent / modèle introuvable.
+
+    Sélection du modèle : GAIA_ORCA_MODEL si présent, sinon le 1er
+    modèle dispo (fleet réel dès qu'Ollama tourne)."""
     try:
         import requests
     except Exception:
         return None
-    host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
-    model = os.environ.get("GAIA_ORCA_MODEL", "qwen2.5:latest")
+    host = _normalize_ollama_host(os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434"))
+    requested = os.environ.get("GAIA_ORCA_MODEL", "qwen2.5:14b-instruct-q4_K_M")
+    models = _available_models(host)
+    if not models:
+        return None
+    model = requested if requested in models else models[0]
     try:
         r = requests.post(
             f"{host}/api/generate",
             json={"model": model, "prompt": goal, "stream": False},
-            timeout=60,
+            timeout=90,
         )
         if r.status_code == 200:
             return r.json().get("response", "")[:500]
@@ -123,7 +157,7 @@ def spawn_fleet(goals: list | None = None, max_workers: int = 3) -> dict:
                 r = {"ok": False, "error": str(e)}
             results.append({
                 "goal": g,
-                "worktree": f"sim/{run_id}/{abs(hash(g)) % 10000}",
+                "backend": r.get("agent", "unknown"),
                 "mutating_git": False,
                 "result": r,
             })
