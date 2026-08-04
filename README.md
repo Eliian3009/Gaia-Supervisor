@@ -1,11 +1,9 @@
-# ▌GAIA·OPAL — Gaia-Supervisor v1.0.0-opal
+# ▌GAIA-OS / Gaia-Opal — v1.0.0-opal
 
-Compagnon IA **local**, **100 % offline**, **Trust=0**, interface native Windows (PyQt6).
-Vision, reconnaissance faciale, voix, agent quotidien, réseau, courriel — tout tourne sur ta machine.
+**Gaia-OS** est le noyau local (kernel, services, ToolRegistry). **Gaia-Opal** est l'interface bureau native — compagnon IA **offline**, **Trust=0**, **100 % français**, **sans page web** par défaut.
 
-> **Tag release :** `v1.0.0-opal` · **Entry point :** `GaiaOpal.exe` / `python gaia_opal.py`  
-> **Référence :** [`archives/REFERENCE-Gaia-Opal-v1.0.0-opal.txt`](archives/REFERENCE-Gaia-Opal-v1.0.0-opal.txt)  
-> **Arborescences :** [`archives/ARBORESCENCES-Gaia-Opal-v1.0.0-opal.txt`](archives/ARBORESCENCES-Gaia-Opal-v1.0.0-opal.txt)
+> **Tag :** `v1.0.0-opal` · **EXE :** `Gaia-Opal.exe` · **Entry UI :** `gaia_opal.py`  
+> **Doc complète :** [`docs/README.md`](docs/README.md) · **Statut :** [`ETAT-PROJET.md`](ETAT-PROJET.md)
 
 ---
 
@@ -13,11 +11,11 @@ Vision, reconnaissance faciale, voix, agent quotidien, réseau, courriel — tou
 
 | Principe | Détail |
 |----------|--------|
-| **100 % offline** | Modèles et données sur `D:\Gaia` — aucun cloud obligatoire |
-| **Trust=0** | Aucune action réseau sans confirmation humaine explicite |
-| **UI native** | PyQt6 — **pas de page web** en usage normal |
-| **Robustesse > perf** | Dégradation gracieuse, mode SIM si matériel absent |
-| **Langue UI** | Français |
+| **Offline-first** | Modèles et données sous `GAIA_BASE` — aucun cloud obligatoire |
+| **Trust=0** | Aucune action réseau/mail sans confirmation humaine |
+| **UI native** | PyQt6 — 21 apps, 3 colonnes — pas de `:8001` en usage normal |
+| **Robustesse** | Mode SIM auto si matériel absent |
+| **Langue** | Interface 100 % française |
 
 ---
 
@@ -26,140 +24,55 @@ Vision, reconnaissance faciale, voix, agent quotidien, réseau, courriel — tou
 ```
 ┌──────────────┬─────────────────────────┬──────────────────┐
 │   GAUCHE     │        CENTRE           │     DROITE       │
-│   Modules    │   Contenu du module     │  État permanent  │
-│   (21 apps)  │   apps/*/panel.py       │  status_column   │
+│   21 apps    │   apps/*/panel.py       │  status_column   │
+│   (sidebar)  │   contenu du module     │  CPU · réseau ·  │
+│              │                         │  cluster · USB   │
 └──────────────┴─────────────────────────┴──────────────────┘
 ```
-
-La colonne droite affiche en continu : **CPU/RAM/GPU**, nœuds cluster (ping Mini-PC), Wi‑Fi/BT, caméras, micros, USB.
 
 ---
 
 ## 🚀 Démarrage (Windows)
 
-### Utilisateur
+| Utilisateur | Développeur |
+|-------------|-------------|
+| `Lancer-GaiaOpal.bat` | `set GAIA_BASE=%CD%` puis `python gaia_opal.py` |
+| `Gaia-Opal.exe` (après build) | `python os.py native` |
+| `Lancer-GaiaOpal-Avec-Ollama.bat` | `Lancer-Tests-GUI.bat` (tests PyQt6) |
 
-```bat
-Gaia-Opal.exe
-rem ou
-Lancer-GaiaOpal.bat
-Lancer-GaiaOpal-Avec-Ollama.bat   rem + Ensure-Ollama.ps1
-```
+**Boot :** `bootstrap` → `error_log` → réseau (SIM auto) → `kernel.boot_os()` → PyQt6
 
-### Développeur
-
-```bat
-D:\Gaia\.venv\Scripts\python.exe gaia_opal.py
-```
-
-**Séquence au lancement :** `bootstrap` → `error_log` → préférences réseau (SIM auto) → `kernel.boot_os()` → interface PyQt6.
-
-> ⚠️ **`supervisor.py` (:8001) est désactivé par défaut.** Escape dev uniquement :
-> `set GAIA_ALLOW_WEB=1` puis `python supervisor.py`
+> Web legacy : `set GAIA_ALLOW_WEB=1` puis `python supervisor.py` — [docs/LEGACY.md](docs/LEGACY.md)
 
 ### Prérequis
 
-- Python 3.11 — venv `D:\Gaia\.venv` (cv2 **4.9**, pas Hermes 5.0)
-- Ollama local (`nemotron-nano:9b`, `gemma4:12b`…)
-- FFmpeg (vision / caméra)
-- PyQt6
-
-> **PYTHONPATH** : toujours vide ou via `core/env_guard.py` — ne pas lancer depuis le venv Hermes.
+- Python 3.11 + PyQt6 + Ollama local
+- Venv : `.venv` dans le dépôt ou `%GAIA_BASE%\.venv`
+- FFmpeg (vision) · ne pas utiliser le venv Hermes (cv2 5.x)
 
 ---
 
-## 📱 Applications (21)
+## 📱 21 applications
 
-| ID | Module | Rôle |
-|----|--------|------|
-| cube | Cube | Dashboard central |
-| chat | Chat | Ga-ia + ToolRegistry |
-| network | Réseau | Wi‑Fi + Bluetooth (SIM / matériel réel) |
-| mail | Courriel | Brouillons + SMTP Trust=0 |
-| agenda | Agenda | Planification quotidienne |
-| vision | Vision | Caméras + seuil facial |
-| voice | Voix | STT/TTS local |
-| health | Santé | Diagnostic système |
-| home | Maison | Domotique |
-| files | Fichiers | RAG + archives |
-| terminal | Terminal | Appel direct ToolRegistry |
-| dreams | Rêves | Cycles oniriques |
-| studio3d | 3D | Génération STL |
-| github | GitHub | Recherche repos |
-| autopilot | Autopilot | Objectifs autonomes |
-| skills | Skills | Hub Agent Skills |
-| codegraph | Code Graph | Impact code |
-| deploy | Deploy | Openship SIM |
-| sense | Sense | RuView SIM |
-| world | World | WorldMonitor SIM |
-| fleet | Fleet | Orca multi-goals |
+Registre : `apps/registry.py` — liste complète : [`docs/APPS.md`](docs/APPS.md)
 
-Registre : `apps/registry.py` · Panneaux : `apps/*/panel.py`
+cube · chat · autopilot · skills · codegraph · deploy · sense · world · fleet · files · terminal · agenda · **network** · **mail** · studio3d · dreams · health · github · vision · voice · home
 
 ---
 
 ## 🛠️ ToolRegistry
 
-~**151 outils** auto-découverts au boot via `kernel/tool.py` (`modules/` + `kernel/`).  
-Inventaire détaillé : `REGISTRE.md`, `apps/tool_catalog.py`
-
-Le chat Ga-ia déclenche les outils via `core/function_calling.py` :
-`<<TOOL:{"name":...,"args":...}>>`
+~**151 outils** auto-découverts au boot (`kernel/tool.py`). Inventaire : `REGISTRE.md`, `apps/tool_catalog.py`
 
 ---
 
-## 🌐 Réseau & Bluetooth
+## 🌐 Réseau · Courriel · Cluster
 
-Module **Réseau** (`apps/network/panel.py`) :
+- **Réseau** : SIM / matériel réel / Forcer (Trust=0) — `apps/network/panel.py`
+- **Courriel** : brouillons + SMTP optionnel — OAuth Microsoft v1.1
+- **Cluster RJ45** : `10.0.0.1` ↔ `10.0.0.2` — scripts `Link-MiniPC.ps1`, etc.
 
-| Toggle | Effet |
-|--------|--------|
-| **Mode simulation (dev)** | Données fictives `state/network_sim.json` |
-| **Matériel réel** | `netsh` / Bluetooth Windows |
-| **Forcer** | Confirmation Trust=0 ; si échec → recovery automatique |
-
-Backend : `modules/network_devices.py`, `modules/bluetooth_devices.py`, `modules/network_force_recovery.py`
-
----
-
-## ✉ Courriel (v1.0)
-
-- **Brouillons** locaux (toujours disponibles)
-- **SMTP** optionnel — identifiants chiffrés AES-GCM (`modules/email_client.py`)
-- Serveurs dans `gaia.json` : `smtp_host`, `smtp_port`, `imap_host`
-- **OAuth Microsoft** : prévu v1.1
-
----
-
-## 🔌 Cluster Mini-PC (RJ45)
-
-| Rôle | IP |
-|------|-----|
-| Puissance | `10.0.0.1` |
-| Mini-PC (tête) | `10.0.0.2` |
-
-Liaison **câble RJ45 direct** uniquement. Partage SMB `GaiaShare` → `D:\Gaia\share`.  
-Scripts : `Configure-Puissance.ps1`, `Link-MiniPC.ps1`, `Make-Share.ps1`
-
----
-
-## 🗺️ Milestones
-
-| # | Fonctionnalité | État |
-|---|----------------|------|
-| M1 | Supervision caméra + vision | ✅ |
-| M2 | Reconnaissance faciale | ✅ |
-| M3 | Voix STT/TTS local | ✅ |
-| M4 | Agent quotidien + agenda | ✅ |
-| M5 | Multi-caméra | ⏳ matériel |
-| M6 | **Gaia-Opal** UI native `.exe` | ✅ **v1.0.0-opal** |
-| M7 | Présence proactive & alertes | ✅ |
-| M8 | Multi-modalité documents | 📋 |
-| M9 | Sécurité défensive | 📋 |
-| M10 | Companion JARVIS | ✅ |
-| M11 | Mémoire RAG par individu | ✅ |
-
-**Post-v1.0 :** pipelines LLM (LiteLLM, DSPy, Qdrant), OAuth Microsoft Graph.
+Détails : [`docs/CONFIG.md`](docs/CONFIG.md), [`docs/TRUST-AND-SECURITY.md`](docs/TRUST-AND-SECURITY.md)
 
 ---
 
@@ -167,88 +80,29 @@ Scripts : `Configure-Puissance.ps1`, `Link-MiniPC.ps1`, `Make-Share.ps1`
 
 ```text
 Gaia-Supervisor/
-├── gaia_opal.py              ★ ENTRY POINT UI
-├── os.py                     Boot kernel (dev)
-├── supervisor.py             Legacy web :8001 (désactivé par défaut)
-├── bootstrap.py
-│
-├── apps/                     21 panneaux UI (registry.py, base.py, */panel.py)
-├── ui/
-│   ├── status_column.py      Colonne droite permanente
-│   ├── panels/               Panneaux legacy (caméra, dashboard, 3D…)
-│   └── widgets/              CRT, viewer 3D
-│
-├── core/                     gaia_common, pipes, memory_store, confirm_tokens…
-├── kernel/                   boot, tool (ToolRegistry), node, audit…
-├── modules/                  ~70 modules métier
-│
-├── installer/                MSI Inno Setup + README
-├── archives/                 Référence + arborescences + zip
-├── docs/tuto/                Tutoriel Gaia-Opal (captures)
-├── skills/                   Agent Skills
-├── tests/
-└── build_opal.spec           → dist/Gaia-Opal/Gaia-Opal.exe
+├── gaia_opal.py          ★ UI native
+├── os.py                 ★ Boot Gaia-OS
+├── apps/                 21 panneaux (registry.py)
+├── ui/status_column.py   Colonne droite
+├── kernel/               boot, ToolRegistry, node
+├── core/                 gaia_common, confirm_tokens
+├── modules/              ~70 modules métier
+├── docs/                 Documentation vivante
+├── installer/            MSI Inno Setup
+└── build_opal.spec       → dist/Gaia-Opal/Gaia-Opal.exe
 ```
 
-Arborescence complète : [`archives/ARBORESCENCES-Gaia-Opal-v1.0.0-opal.txt`](archives/ARBORESCENCES-Gaia-Opal-v1.0.0-opal.txt)
-
-### Données runtime (`D:\Gaia\`)
-
-```text
-D:\Gaia\
-├── config/gaia.json          Config unique (cfg/set_cfg)
-├── config/email.json         Identifiants chiffrés
-├── state/network_sim.json    État SIM réseau
-├── faces/, models/, memory/, logs/
-└── .venv/                    Python 3.11
-```
-
----
-
-## 🖥️ Build & installation
-
-### EXE (PyInstaller)
-
-```bat
-D:\Gaia\.venv\Scripts\pyinstaller.exe build_opal.spec --noconfirm --clean
-rem → dist\Gaia-Opal\Gaia-Opal.exe
-```
-
-### MSI (Inno Setup)
-
-```bat
-iscc installer\gaia_opal.iss
-rem → dist\installer\Gaia-Opal-Setup.exe
-rem Installe aussi GaiaOpal-Sources\ (code lisible)
-```
-
-Doc : [`installer/README-INSTALLATION.md`](installer/README-INSTALLATION.md)
+Données runtime : `{GAIA_BASE}/config/gaia.json` — voir [docs/CONFIG.md](docs/CONFIG.md)
 
 ---
 
 ## 🧪 Tests
 
-```bash
-bash tests/run.sh
-python -m pytest tests/test_network_bt_sim.py tests/test_apps_smoke.py -q
-python os.py audit    # Gaialyzer
+```bat
+Lancer-Tests-GUI.bat              rem Windows + PyQt6
+python scripts/review_loop.py     rem headless (syntaxe + tests)
+python os.py audit                rem Gaialyzer
 ```
-
----
-
-## 🧱 Fichiers clés
-
-| Fichier | Rôle |
-|---------|------|
-| `gaia_opal.py` | Entry point — boot kernel + GaiaOpalWindow |
-| `apps/registry.py` | 21 apps + `build_panel()` |
-| `apps/base.py` | `BaseAppPanel`, `call_tool()` |
-| `ui/status_column.py` | Colonne état permanente |
-| `core/gaia_common.py` | `cfg()`, `ok`/`err`, Ollama |
-| `kernel/tool.py` | ToolRegistry |
-| `kernel/boot.py` | `boot_os()` |
-| `modules/network_devices.py` | Wi‑Fi + intrusions |
-| `modules/email_client.py` | Courriel chiffré Trust=0 |
 
 ---
 
@@ -256,22 +110,13 @@ python os.py audit    # Gaialyzer
 
 | Document | Contenu |
 |----------|---------|
-| [`archives/REFERENCE-Gaia-Opal-v1.0.0-opal.txt`](archives/REFERENCE-Gaia-Opal-v1.0.0-opal.txt) | Référence complète post-fusion |
-| [`archives/ARBORESCENCES-Gaia-Opal-v1.0.0-opal.txt`](archives/ARBORESCENCES-Gaia-Opal-v1.0.0-opal.txt) | Arborescences détaillées |
-| [`docs/tuto/TUTO-GAIA-OS-OPAL.md`](docs/tuto/TUTO-GAIA-OS-OPAL.md) | Tutoriel avec captures |
-| [`docs/ENTRYPOINTS.md`](docs/ENTRYPOINTS.md) | Points d'entrée boot |
-| [`REVIEW-BOUCLE-latest.md`](REVIEW-BOUCLE-latest.md) | Dernière boucle de relecture locale |
-| [`REGISTRE.md`](REGISTRE.md) | Inventaire outils |
+| [**docs/README.md**](docs/README.md) | Index documentation Gaia-OS |
+| [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md) | Installation et lancement |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Couches et boot |
+| [docs/tuto/TUTO-GAIA-OS-OPAL.md](docs/tuto/TUTO-GAIA-OS-OPAL.md) | Tutoriel illustré |
+| [archives/REFERENCE-Gaia-Opal-v1.0.0-opal.txt](archives/REFERENCE-Gaia-Opal-v1.0.0-opal.txt) | Référence figée v1.0 |
+| [REVIEW-BOUCLE-latest.md](REVIEW-BOUCLE-latest.md) | Dernière relecture |
 
 ---
 
-## 🔒 Sécurité
-
-- **Trust=0** : jetons `core/confirm_tokens.py` pour envoi mail, forçage Wi‑Fi, etc.
-- **Path traversal** : `core/security_utils.safe_join()`
-- **Audit code** : `python os.py audit` (Gaialyzer)
-- 100 % défensif — jamais offensif
-
----
-
-*Gaia-Opal v1.0.0-opal · 100 % local · 21 apps · ~151 outils · UI française · aucune page web par défaut*
+*Gaia-OS v1.0.0-opal · 21 apps · ~151 outils · UI française · native-first*

@@ -1,6 +1,9 @@
 # 🗺️ Gaia-Opal — Feuille de route
 
-**Status actuel :** .exe crashe (popup), source OK, Chat agent 0 outils en headless.
+> **⚠️ DOCUMENT HISTORIQUE** (crash EXE / chat 0 outils — résolu en v1.0.0-opal).  
+> **État actuel :** [`ETAT-PROJET.md`](ETAT-PROJET.md) · build `Gaia-Opal.exe` · 21 apps · ~151 outils.
+
+**Status historique :** .exe crashe (popup), source OK, Chat agent 0 outils en headless.
 
 ---
 

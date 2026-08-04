@@ -1,7 +1,26 @@
 # 🗺️ FEUILLE DE ROUTE GAIA-OPAL — RÉSUMÉ EXÉCUTIF
-**Dernière MAJ :** 2026-08-02 | **Version :** v0.12 → v1.0 | **Projet :** Gaia-Opal (PyQt6 Desktop AI Assistant)
+
+> **⚠️ DOCUMENT HISTORIQUE (août 2026)** — décrit la phase v0.12 → v1.0 (web-first, `start_gaia.bat`, `ui/main_window`).  
+> **État actuel v1.0.0-opal :** [`ETAT-PROJET.md`](ETAT-PROJET.md) · [`docs/README.md`](docs/README.md) · lanceur **`Lancer-GaiaOpal.bat`** · **21 apps** · **pas de web par défaut**.
+
+**Dernière MAJ historique :** 2026-08-02 | **Version visée à l'époque :** v0.12 → v1.0
 
 ---
+
+## État v1.0.0-opal (résumé actuel)
+
+| Élément | Réalité 2026-08-04 |
+|---------|-------------------|
+| Entry point | `gaia_opal.py` / `Gaia-Opal.exe` |
+| Lanceur | `Lancer-GaiaOpal.bat` → `os.py native` |
+| Apps | 21 (`apps/registry.py`) |
+| UI | 3 colonnes + `status_column` |
+| Web :8001 | Désactivé sauf `GAIA_ALLOW_WEB=1` |
+| Tests GUI | `Lancer-Tests-GUI.bat` |
+
+---
+
+## Contenu historique ci-dessous (v0.12)
 
 ## 🎯 CE QU'ON A FAIT (Résumé)
 

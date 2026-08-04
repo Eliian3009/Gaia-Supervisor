@@ -8,7 +8,7 @@
 | **`apps/registry.py`** | Catalogue `AppSpec` + `build_panel()` |
 | **`ui/status_column.py`** | Colonne droite permanente (CPU, réseau, périphériques) |
 
-Lancement : `python gaia_opal.py` ou `GaiaOpal.exe` (PyInstaller `build_opal.spec`).
+Lancement : `python gaia_opal.py` ou `Gaia-Opal.exe` (PyInstaller `build_opal.spec`).
 
 ## Modules dépréciés (conservés pour référence)
 

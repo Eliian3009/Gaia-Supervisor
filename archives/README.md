@@ -1,11 +1,13 @@
 # Archives Gaia-Opal
 
+**Snapshot figé v1.0.0-opal** — ne pas modifier. Documentation **vivante** : [`../docs/README.md`](../docs/README.md), [`../ETAT-PROJET.md`](../ETAT-PROJET.md).
+
 ## Référence v1.0.0-opal
 
 | Fichier | Description |
 |---------|-------------|
-| `REFERENCE-Gaia-Opal-v1.0.0-opal.txt` | **Fichier de référence principal** — architecture, apps, config, fusion |
-| `ARBORESCENCES-Gaia-Opal-v1.0.0-opal.txt` | **Arborescences** — projet, UI, apps, modules, D:\Gaia, boot, réseau |
+| `REFERENCE-Gaia-Opal-v1.0.0-opal.txt` | Architecture, apps, config au moment du tag |
+| `ARBORESCENCES-Gaia-Opal-v1.0.0-opal.txt` | Arborescences projet / UI / modules |
 | `Gaia-Opal-v1.0.0-opal-REFERENCE.zip` | Archive zip (référence + VERSION + docs clés) |
 
-Ouvrir le `.txt` en premier pour retrouver l'état du projet après fusion.
+Pour l'état **actuel** du dépôt, utiliser `ETAT-PROJET.md` et `docs/` — pas les fichiers d'archive.

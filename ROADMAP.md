@@ -1,5 +1,8 @@
 # 🗺️ ROADMAP GAIA-SUPERVISOR — Architecture Distribuée Locale & Privée
 
+> **⚠️ DOCUMENT HISTORIQUE** — milestones M1–M20 (ère web/`gaia_app`/`supervisor` first).  
+> **État livré v1.0.0-opal :** [`ETAT-PROJET.md`](ETAT-PROJET.md) · [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · entry **`gaia_opal.py`** · **21 apps** · web **opt-in**.
+
 > **Philosophie** : 100% local, offline-first, Trust=0, PowerShell 5.1 natif, `.exe` one-click.
 > **Hardware** : Puissance (RTX 4070 Ti, Core Ultra 7) ↔ Mini-PC Tête (Ryzen 9 8845HS + 780M, 16 Go) ↔ Écran Tactile (i7 8gen, UI only) ↔ iPhone (Tailscale + ntfy).
 > **Lien** : RJ45 direct `10.0.0.1` ↔ `10.0.0.2` (gateway VIDE) — WiFi fallback `192.168.2.x`.

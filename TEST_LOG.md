@@ -1,5 +1,7 @@
 # TEST_LOG — Gaia-OS / Gaia-Opal
 
+**État référence :** v1.0.0-opal · **21 apps** · boucle relecture green (`REVIEW-BOUCLE-latest.md`) · tests GUI : `Lancer-Tests-GUI.bat`
+
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
 ## 2026-08-03 19:32 — fusion-totale-fonctionnel-maj1

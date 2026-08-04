@@ -1,0 +1,96 @@
+# Configuration — Gaia-OS
+
+## Racine des données (`GAIA_BASE`)
+
+Source unique : `core/gaia_common.py` → `GAIA_BASE`, `CONFIG_PATH`.
+
+### Ordre de détection
+
+| Priorité | Source |
+|----------|--------|
+| 1 | Variable d'environnement **`GAIA_BASE`** |
+| 2 | Racine du dépôt (si `gaia_opal.py` ou `os.py` présents) |
+| 3 | Windows : **`%SystemDrive%\Gaia`** si le dossier existe (ex. `C:\Gaia`) |
+| 4 | Override Windows : **`GAIA_BASE_WINDOWS`** |
+| 5 | Fallback : racine du dépôt |
+
+`Lancer-GaiaOpal.bat` définit `GAIA_BASE` sur le dossier du dépôt.
+
+---
+
+## Fichier `config/gaia.json`
+
+Chemin : `{GAIA_BASE}/config/gaia.json`  
+API : `gc.cfg(key)` / `gc.set_cfg(key, value)` — schéma `DEFAULTS` dans `gaia_common.py`.
+
+### Clés principales
+
+| Clé | Défaut | Description |
+|-----|--------|-------------|
+| `base` | `GAIA_BASE` | Racine données (miroir) |
+| `chat_model` | `nemotron-nano:9b` | Modèle chat |
+| `voice_model` | `qwen2.5:14b-instruct-q4_K_M` | Voix |
+| `vision_model` | `gemma4:12b` | Vision |
+| `embedding_model` | `nomic-embed-text:latest` | RAG |
+| `ollama_base` | `http://127.0.0.1:11434` | URL Ollama |
+| `server_port` | `8001` | Port web legacy |
+| `server_host` | `127.0.0.1` | Hôte web legacy |
+| `node_pc_ip` | — | IP nœud puissance (`10.0.0.1`) |
+| `node_minipc_ip` | — | IP Mini-PC (`10.0.0.2`) |
+| `smtp_host` / `smtp_port` | gmail défaut | Courriel sortant |
+| `imap_host` / `imap_port` | gmail défaut | Courriel entrant |
+| `user_display_name` | — | Identité affichée dans l'UI |
+
+Chemins dérivés : `base_faces`, `base_models`, `base_memory`, `base_docs`, etc.
+
+### Exemple minimal
+
+```json
+{
+  "base": "C:\\Gaia",
+  "node_pc_ip": "10.0.0.1",
+  "node_minipc_ip": "10.0.0.2",
+  "ollama_base": "http://127.0.0.1:11434",
+  "smtp_host": "smtp.gmail.com",
+  "smtp_port": 587,
+  "imap_host": "imap.gmail.com"
+}
+```
+
+---
+
+## Variables d'environnement
+
+| Variable | Effet |
+|----------|--------|
+| `GAIA_BASE` | Racine données |
+| `GAIA_BASE_WINDOWS` | Fallback Windows si pas de dépôt |
+| `GAIA_ALLOW_WEB` | `1` = autorise `supervisor.py` |
+| `GAIA_NET_BACKEND` | `sim` ou `windows` (force backend réseau) |
+| `GAIA_SKIP_OLLAMA` | `1` = pas de check Ollama au lancement |
+| `GAIA_SKIP_GUI_TESTS` | `1` = skip tests PyQt6 |
+| `GAIA_AUTOPILOT` | `0` = kill-switch Autopilot |
+| `GAIA_NATIVE` | Script UI pour `os.py` (défaut `gaia_opal.py`) |
+| `QT_QPA_PLATFORM` | `offscreen` pour tests headless PyQt6 |
+
+---
+
+## Fichiers d'état
+
+| Fichier | Contenu |
+|---------|---------|
+| `state/network_sim.json` | Wi‑Fi/BT simulés |
+| `state/network_backend_pref.json` | Préférence SIM / matériel |
+| `config/email.json` | Identifiants chiffrés (optionnel) |
+| `config/oauth.json` | Client IDs OAuth (v1.1) |
+
+---
+
+## Contrat API (modules web legacy)
+
+Toujours via `gaia_common` :
+
+```python
+ok(data=...)   # {"ok": True, ...}
+err("message") # {"ok": False, "error": "..."}
+```

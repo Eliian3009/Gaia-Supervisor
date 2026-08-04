@@ -1,10 +1,41 @@
+# Feuille de route — Gaia-OS / Gaia-Opal
 
----
+*MAJ 2026-08-04 — v1.0.0-opal livré*
 
-## ✅ MAJ 2026-07-30 — Hub apps fonctionnel (validé SIM)
+## État actuel
 
-- Gaia-Opal = hub 14 apps (registry `apps/`)
-- Wi‑Fi/BT : scan/connect/pair/sync + force avec avertissement (`modules/network_devices.py`, `modules/bluetooth_devices.py`)
-- `os.py native` → `gaia_opal.py`
-- Batterie : `TEST_LOG.md` PASS ; tuto : `docs/tuto/TUTO-GAIA-OS-OPAL.md`
-- ToolRegistry : 136 outils (wifi_* + bt_* inclus)
+| Élément | Statut |
+|---------|--------|
+| UI native 21 apps | ✅ |
+| Boot kernel sans web | ✅ |
+| Trust=0 + recovery réseau | ✅ |
+| Courriel brouillon + SMTP | ✅ |
+| MSI + EXE `Gaia-Opal.exe` | ✅ |
+| Doc `docs/` alignée | ✅ |
+| Boucle relecture green | ✅ |
+
+## Prochaines étapes
+
+| Priorité | Tâche | Version |
+|----------|-------|---------|
+| P1 | Tests GUI Windows (`Lancer-Tests-GUI.bat`) | v1.0.1 |
+| P1 | Validation Mini-PC RJ45 réel | v1.0.1 |
+| P2 | OAuth Microsoft Graph | v1.1 |
+| P2 | Suppression legacy (`gaia_app`, `main_window`) | v1.1 |
+| P3 | Pipelines LLM (LiteLLM, DSPy, Qdrant) | post-v1.1 |
+
+## Références
+
+- Statut détaillé : `ETAT-PROJET.md`
+- Architecture : `docs/ARCHITECTURE.md`
+- Tests : `TEST_LOG.md`, `docs/tuto/TUTO-GAIA-OS-OPAL.md`
+- Historique milestones M1–M20 : `ROADMAP.md` (document historique)
+
+## Commandes utiles
+
+```bat
+Lancer-GaiaOpal.bat
+Lancer-Tests-GUI.bat
+python scripts/review_loop.py
+python os.py audit
+```

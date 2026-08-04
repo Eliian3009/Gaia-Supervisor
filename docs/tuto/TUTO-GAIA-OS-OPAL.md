@@ -1,17 +1,25 @@
-# Tutoriel — Ga-ia OS / Gaia-Opal
+# Tutoriel — Gaia-OS / Gaia-Opal
 
-*Validé le 2026-07-30 (SIM) ; mis à jour 2026-08-03 (OS agentique + intégrations).*
+*Validé SIM 2026-07-30 · MAJ 2026-08-04 — **21 apps**, `status_column`, v1.0.0-opal.*
 
-Ga-ia OS est le **hub central**. Gaia-Opal est l’interface native qui héberge les apps (**sans web** recommandé).
-Chaque app combine des outils du ToolRegistry + skills + bridges d’intégration.
+**Gaia-OS** = noyau (boot, ToolRegistry, cluster). **Gaia-Opal** = interface native 21 apps, **sans web** par défaut.
 
-**Cluster** : 2 PC en RJ45 uniquement — PC Puissance `10.0.0.1` ↔ Mini-PC `10.0.0.2` (pas de VM).
+**Cluster** : 2 PC RJ45 — Puissance `10.0.0.1` ↔ Mini-PC `10.0.0.2`.
 
-Lancement (chemin principal sans web) :
-```bash
+### Lancement
+
+```bat
+Lancer-GaiaOpal.bat
+rem ou
 python os.py native
-# ou
+rem ou (dev)
 python gaia_opal.py
+```
+
+### Tests GUI
+
+```bat
+Lancer-Tests-GUI.bat
 ```
 
 Autopilot (policy autonomous) :
@@ -33,11 +41,11 @@ Chat : `scan wifi`, `cluster`, `skills`, `adhd on`, `autopilot on`, ou NL via Ol
 
 <img alt="Hub Gaia-Opal Cube" src="01-opal-hub.png" />
 
-- Sidebar = toutes les apps (Cube, Chat, Fichiers, Terminal, Agenda, **Réseau**, Courriel, 3D, Rêves, Santé, GitHub, Vision, Voix, Maison).
-- Thèmes commutables : Claude Sepia · Gaia Crystal · Ga-ia Violet.
-- Preview à droite pour aperçu contextuel.
+- Sidebar = **21 apps** : Cube, Chat, Autopilot, Skills, Code Graph, Deploy, Sense, World, Fleet, Fichiers, Terminal, Agenda, **Réseau**, Courriel, 3D, Rêves, Santé, GitHub, Vision, Voix, Maison.
+- Thèmes : Claude Sepia · Gaia Crystal · Ga-ia Violet.
+- Colonne droite = **état permanent** (`status_column`) : CPU, cluster, Wi‑Fi/BT, périphériques.
 
-**Approuvé** : 14/14 panneaux construits sans Placeholder.
+**Validé** : 21/21 panneaux construits (tests : `Lancer-Tests-GUI.bat`).
 
 ---
 

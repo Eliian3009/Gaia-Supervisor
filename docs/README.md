@@ -1,0 +1,60 @@
+# Documentation Gaia-OS
+
+**Version courante :** `1.0.0-opal` (tag `v1.0.0-opal`)  
+**Source de vérité statut :** [`ETAT-PROJET.md`](../ETAT-PROJET.md)  
+**Référence figée :** [`archives/REFERENCE-Gaia-Opal-v1.0.0-opal.txt`](../archives/REFERENCE-Gaia-Opal-v1.0.0-opal.txt)
+
+---
+
+## Hiérarchie produit
+
+| Nom | Rôle |
+|-----|------|
+| **Gaia-OS** | Noyau (`kernel/`), boot (`os.py`), services, ToolRegistry, config, cluster |
+| **Gaia-Opal** | Interface bureau native PyQt6 — **21 apps**, 3 colonnes, sans web par défaut |
+| **Gaia-Supervisor** | Nom historique du dépôt ; API web `supervisor.py` **opt-in** (`GAIA_ALLOW_WEB=1`) |
+| **Ga-ia** | Persona / compagnon dans le chat |
+
+---
+
+## Guides
+
+| Document | Contenu |
+|----------|---------|
+| [GETTING-STARTED.md](GETTING-STARTED.md) | Installation, lancement, prérequis |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Boot, couches, flux données |
+| [ENTRYPOINTS.md](ENTRYPOINTS.md) | Points d'entrée et règles d'import |
+| [CONFIG.md](CONFIG.md) | `GAIA_BASE`, `gaia.json`, variables d'environnement |
+| [APPS.md](APPS.md) | Les 21 applications (`apps/registry.py`) |
+| [TRUST-AND-SECURITY.md](TRUST-AND-SECURITY.md) | Trust=0, jetons, Autopilot |
+| [INTEGRATIONS.md](INTEGRATIONS.md) | 10 intégrations offline |
+| [BUILD-AND-INSTALL.md](BUILD-AND-INSTALL.md) | EXE, MSI, tests GUI |
+| [LEGACY.md](LEGACY.md) | `gaia_app`, `supervisor`, `ui/main_window` |
+| [tuto/TUTO-GAIA-OS-OPAL.md](tuto/TUTO-GAIA-OS-OPAL.md) | Tutoriel illustré |
+
+---
+
+## Scripts Windows
+
+| Script | Usage |
+|--------|--------|
+| `Lancer-GaiaOpal.bat` | Lance Gaia-Opal (`os.py native`) |
+| `Lancer-GaiaOpal-Avec-Ollama.bat` | + warmup Ollama |
+| `Lancer-Tests-GUI.bat` | Tests PyQt6 des 21 panneaux |
+| `Lancer-Supervisor.bat` | **Legacy** — web :8001 (nécessite `GAIA_ALLOW_WEB=1`) |
+
+---
+
+## Documents racine
+
+| Fichier | Rôle |
+|---------|------|
+| `README.md` | Vue d'ensemble projet |
+| `CONVENTIONS.md` | Normes de code partagées |
+| `REVIEW-BOUCLE-latest.md` | Dernière boucle de relecture |
+| `REGISTRE.md` | Inventaire ToolRegistry |
+| `TEST_LOG.md` | Journal de tests ad-hoc |
+
+## Documents historiques
+
+Les roadmaps `ROADMAP*.md`, `FEUILLE-DE-ROUTE-EXEC.md`, `CODE_PROJET_COMPLET*.md` décrivent des phases antérieures (web-first, 14 apps). Consulter l'en-tête « historique » de chaque fichier.

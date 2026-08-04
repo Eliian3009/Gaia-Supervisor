@@ -7,7 +7,7 @@ Fichiers conservés pour compatibilité et référence. **Suppression prévue en
 | Fichier | Description |
 |---------|-------------|
 | **`gaia_opal.py`** | UI native 3 colonnes, 21 apps, boot kernel, **sans** web :8001 par défaut |
-| **`build_opal.spec`** | Build PyInstaller → `GaiaOpal.exe` |
+| **`build_opal.spec`** | Build PyInstaller → `Gaia-Opal.exe` |
 
 ## Candidats suppression v1.1
 

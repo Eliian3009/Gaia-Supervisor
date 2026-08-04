@@ -1,7 +1,10 @@
 # ui/ — Conventions de l'interface (Gaia-Opal)
 
-Frontend desktop natif PyQt6, offline, Trust=0. Toute l'UI vit dans `ui/` :
-1 fichier = 1 panneau, zéro import circulaire, thème/config via source unique.
+> **v1.0.0-opal :** le shell actif est **`gaia_opal.py`** + **`apps/*/panel.py`**.  
+> Ce dossier fournit thèmes, widgets, `status_column` et panneaux réutilisables (`ui/panels/`).  
+> `ui/main_window.py` est **déprécié** — voir `ui/DEPRECATED.md`.
+
+Frontend desktop natif PyQt6, offline, Trust=0.
 
 ## Règles (vérifiées ad-hoc à chaque ajout)
 

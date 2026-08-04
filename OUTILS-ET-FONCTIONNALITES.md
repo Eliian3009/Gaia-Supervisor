@@ -3,7 +3,9 @@ tags: [gaia-supervisor, recherche, outils, roadmap]
 created: 2026-07-25
 ---
 
-# Outils & fonctionnalités utiles au projet Gaia-Supervisor
+# Outils & fonctionnalités utiles au projet Gaia-OS / Gaia-Opal
+
+> **Note v1.0.0-opal :** orchestration principale = **`gaia_opal.py`** + ToolRegistry (`kernel/tool.py`), pas `supervisor.py` par défaut. Données sous **`GAIA_BASE`** (portable). Voir [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 > Compilation issue de recherches GitHub + outils IA open-source (100% local / privacy-first).
 > Objectif : alimenter les Milestones M2 (reconnaissance), M3 (voix), M4 (agent quotidien) et l'orchestration future.

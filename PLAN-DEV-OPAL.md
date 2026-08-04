@@ -1,11 +1,14 @@
 # Plan — Gaia-Opal interface fonctionnelle + OS agentique
 
+> **⚠️ DOCUMENT HISTORIQUE** — plan d'exécution branche `gaia-os-apps-fonctionnel-4a04` (14 apps).  
+> **État actuel :** 21 apps · [`ETAT-PROJET.md`](ETAT-PROJET.md) · [`docs/APPS.md`](docs/APPS.md)
+
 Référence courte du plan exécuté sur `cursor/gaia-os-apps-fonctionnel-4a04`.
 
-## Cible
+## Cible (historique)
 
-- UI primaire : `gaia_opal.py` (14 apps)
-- Entrée : `python os.py native` ; `python os.py start` si Vision/caméra (:8001)
+- UI primaire : `gaia_opal.py` (14 apps → **21 apps** en v1.0.0-opal)
+- Entrée : `python os.py native` ; web legacy opt-in `GAIA_ALLOW_WEB=1`
 - Topo : **2 nœuds RJ45** — `pc-puissance` `10.0.0.1` ↔ `mini-pc` `10.0.0.2` (pas de VM)
 
 ## Phases livrées

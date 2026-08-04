@@ -1,16 +1,61 @@
-# Entrypoints Gaia (PC local) — un seul chemin de boot recommandé
-#
-# UI native (préféré):
-#   Lancer-GaiaOpal-Avec-Ollama.bat
-#   → Ensure-Ollama.ps1 puis os.py native → gaia_opal.py
-#
-# Règles imports:
-#   1. `import bootstrap` en premier (sys.path: repo, core/, modules/)
-#   2. Ne JAMAIS ajouter `kernel/` au PYTHONPATH (ombre kernel/kernel.py)
-#   3. apps/base.py::_ensure_kernel_package() retire kernel/ du path
-#   4. Un seul boot kernel: via os.py native (pas double boot_os + gaia_opal)
-#
-# Interdits:
-#   - Lancer gaia_opal.py ET supervisor.py en parallèle sans besoin
-#   - PYTHONPATH contenant .../kernel
-#   - Imports flat `import kernel` depuis un cwd qui ajoute kernel/ au path
+# Entrypoints Gaia-OS
+
+## Chemin recommandé (production)
+
+```bat
+Lancer-GaiaOpal.bat
+  → GAIA_BASE = racine dépôt
+  → pythonw os.py native
+      → kernel.boot_os()
+      → subprocess gaia_opal.py
+```
+
+Alternative directe (développement) :
+
+```bat
+set GAIA_BASE=%CD%
+python gaia_opal.py
+```
+
+## Commandes `os.py`
+
+| Commande | Effet |
+|----------|-------|
+| `native` | Boot kernel + UI PyQt6 uniquement |
+| `web` | Boot kernel + uvicorn :8001 |
+| `start` | Boot kernel + web + native |
+| `audit` | Gaialyzer (sans boot) |
+| `status` | État kernel / API |
+| `stop` | Arrêt |
+
+## Règles d'import
+
+1. `import bootstrap` en **premier** (sys.path : repo, `core/`, `modules/`)
+2. **Ne jamais** ajouter `kernel/` au `PYTHONPATH` (ombre `kernel/kernel.py`)
+3. `apps/base.py` retire `kernel/` du path si nécessaire
+4. Config : `gaia_common.GAIA_BASE` — pas de chemins absolus en dur
+
+## Interdit en usage normal
+
+- Lancer `supervisor.py` sans `GAIA_ALLOW_WEB=1`
+- Importer `ui.main_window` depuis le shell actif
+- `PYTHONPATH` contenant `.../kernel` ou venv Hermes
+
+## Boot kernel dans `gaia_opal.py`
+
+`gaia_opal.py` appelle `_boot_kernel()` → `kernel.boot_os()` au démarrage UI.  
+Via `os.py native`, le kernel peut déjà être booté ; l'appel est idempotent.
+
+## Web legacy
+
+```bat
+set GAIA_ALLOW_WEB=1
+python supervisor.py
+```
+
+Voir [`LEGACY.md`](LEGACY.md).
+
+## Documentation
+
+- [`GETTING-STARTED.md`](GETTING-STARTED.md)
+- [`ARCHITECTURE.md`](ARCHITECTURE.md)

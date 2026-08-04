@@ -1,4 +1,20 @@
-# CHANGELOG — Gaia-Supervisor
+# CHANGELOG — Gaia-Supervisor / Gaia-OS
+
+## [1.0.0-opal] — 2026-08-04
+
+### Gaia-Opal v1.0 — interface native
+- **21 apps** via `apps/registry.py` — shell `gaia_opal.py` (3 colonnes + `status_column`)
+- Boot kernel sans web `:8001` par défaut ; `supervisor.py` opt-in `GAIA_ALLOW_WEB=1`
+- Réseau SIM / matériel réel + recovery Trust=0
+- Courriel brouillons + SMTP chiffré ; placeholder OAuth v1.1
+- `GAIA_BASE` portable (`%SystemDrive%\Gaia`, env vars)
+- Legacy documenté (`legacy/`, `ui/DEPRECATED.md`) — suppression v1.1
+- MSI Inno Setup + `Lancer-Tests-GUI.bat`
+- Documentation `docs/` alignée · boucle relecture 100 % green
+
+Tag : `v1.0.0-opal` · EXE : `dist/Gaia-Opal/Gaia-Opal.exe`
+
+---
 
 ## [0.1.0] — 2026-07-31 (VERSION DE REFERENCE UNIFIEE)
 

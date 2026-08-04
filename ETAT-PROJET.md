@@ -1,34 +1,45 @@
-# 📌 ETAT-PROJET — Ga-ia OS / Gaia-Opal (source de vérité)
+# 📌 ETAT-PROJET — Gaia-OS / Gaia-Opal (source de vérité)
 
-*Dernière MAJ : 2026-08-03 — OS agentique + 10 intégrations + Autopilot autonome.*
+*Dernière MAJ : 2026-08-04 — v1.0.0-opal · doc alignée · boucle relecture green.*
 
 ## Architecture
 
 | Couche | Rôle | Entry |
 |--------|------|-------|
 | **Gaia-OS** | Boot kernel + services (config, gaia, agent_loop, auto_eval) | `os.py` |
-| **Gaia-Opal** | Hub UI native **sans web** (21 apps) | `gaia_opal.py` (via `os.py native`) |
+| **Gaia-Opal** | Hub UI native **sans web** (21 apps, 3 colonnes) | `gaia_opal.py` (via `os.py native`) |
 | **apps/** | Apps user-space | `apps/registry.py` |
 | **Autopilot** | Queue goals + O‑R‑A‑V (policy autonomous) | `core/autopilot.py` + `modules/agent_loop.py` |
 | **Integrations** | 10 adapters offline | `core/integrations_registry.py` + `docs/INTEGRATIONS.md` |
-| **ToolRegistry** | outils modules | `kernel/tool.py` |
+| **ToolRegistry** | ~151 outils modules | `kernel/tool.py` |
 | **Cluster** | 2 nœuds RJ45 (`10.0.0.1` ↔ `10.0.0.2`) | `kernel/node.py` |
 
-## ✅ Livré
+## ✅ Livré (v1.0.0-opal)
 
-- [x] Hub Opal 21 apps (dont Autopilot, Skills, Code Graph, Deploy, Sense, World, Fleet)
-- [x] UI personnalisée : brand Gaia/Ga-ia, thème défaut Gaia Crystal, badge Autopilot, identité Julien
-- [x] 10 intégrations : Pi, RuView, Openship(oblien), CRG, i-have-adhd, Orca, OmniRoute local, mattpocock, WorldMonitor, ai-agent-book
-- [x] Autopilot mode B : bypass Trust=0 **uniquement** sur chemin `agent_loop` ; audit + kill-switch (`GAIA_AUTOPILOT=0`)
-- [x] Chat : `autopilot on/off`, `goal …`, `adhd on/off`
-- [x] Maj1 + Agent Skills existants conservés
+- [x] Hub Opal **21 apps** (Autopilot, Skills, Code Graph, Deploy, Sense, World, Fleet inclus)
+- [x] UI 3 colonnes : sidebar · panneau · `ui/status_column.py`
+- [x] Boot kernel sans web `:8001` par défaut
+- [x] Réseau SIM / matériel réel + recovery forçage Trust=0
+- [x] Courriel brouillons + SMTP chiffré ; placeholder OAuth v1.1
+- [x] 10 intégrations offline (Pi, RuView, Openship, CRG, ADHD, Orca, OmniRoute, mattpocock, WorldMonitor, ai-agent-book)
+- [x] Autopilot mode B : bypass Trust=0 **uniquement** sur `agent_loop` ; kill-switch `GAIA_AUTOPILOT=0`
+- [x] `GAIA_BASE` portable (plus de `D:\Gaia` codé en dur dans la config centrale)
+- [x] Legacy documenté (`legacy/`, `ui/DEPRECATED.md`) — suppression v1.1
+- [x] Boucle relecture : 0 🔴 0 🟠 0 🟡 (`REVIEW-BOUCLE-latest.md`)
+- [x] MSI Inno Setup + `Lancer-Tests-GUI.bat`
 
-## ⏳ Suite (hors cloud)
+## ⏳ Suite
 
-- [ ] Validation Mini-PC Windows réelle (netsh / RJ45 up)
-- [ ] Package `code-review-graph` réel si dispo
-- [ ] ESP32 RuView live (au-delà du SIM)
+- [ ] Validation Mini-PC Windows réelle (netsh / RJ45)
+- [ ] OAuth Microsoft Graph (v1.1)
+- [ ] Pipelines LLM (LiteLLM, DSPy, Qdrant) post-UI stable
+- [ ] Suppression définitive legacy (`gaia_app`, `ui/main_window`) v1.1
+- [ ] Tests GUI Windows complets (`Lancer-Tests-GUI.bat`)
+
+## Documentation
+
+Index : **`docs/README.md`** — guides GETTING-STARTED, ARCHITECTURE, CONFIG, APPS, BUILD, LEGACY.
 
 ## Preuves
 
-Voir `TEST_LOG.md` (2026-08-03 integrations-10 + autopilot) — smoke **PASS**.
+`TEST_LOG.md` · `scripts/review_loop.py` · tag `v1.0.0-opal`
