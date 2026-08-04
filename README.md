@@ -99,8 +99,10 @@ Données runtime : `{GAIA_BASE}/config/gaia.json` — voir [docs/CONFIG.md](docs
 ## 🧪 Tests
 
 ```bat
-Lancer-Tests-GUI.bat              rem Windows + PyQt6
-python scripts/review_loop.py     rem headless (syntaxe + tests)
+Lancer-Benchmark.bat              rem boucle complète (review + bench + tests)
+Lancer-Tests-GUI.bat              rem Windows + PyQt6 (21 panneaux)
+python scripts/benchmark_loop.py  rem idem benchmark (Linux/CI)
+python scripts/review_loop.py     rem relecture seule
 python os.py audit                rem Gaialyzer
 ```
 

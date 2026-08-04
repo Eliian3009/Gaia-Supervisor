@@ -7,10 +7,11 @@ venv/
 __pycache__/
 *.pyc
 
-# Donnees de fonctionnement (visages, archives) - sur D:\Gaia, hors repo
+# Donnees de fonctionnement (visages, archives) - sur GAIA_BASE, hors repo
 faces/
 archive/
-# si un dossier local data existe
+memory/
+state/
 data/
 
 # Fichiers de configuration / secrets
