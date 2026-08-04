@@ -107,6 +107,7 @@ _FALLBACKS: dict[str, tuple[str, str]] = {
     "list_snapshots": ("archive_manager", "list_snapshots"),
     # Mail
     "test_connection": ("email_client", "test_connection"),
+    "save_credentials": ("email_client", "save_credentials"),
     "draft": ("email_client", "draft"),
     "confirm_send": ("email_client", "confirm_send"),
     # Domotic / GitHub / devices

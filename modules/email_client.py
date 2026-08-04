@@ -35,9 +35,34 @@ except Exception:
 CONFIG_DIR = os.path.join(BASE_GAIA, "config")
 EMAIL_JSON = os.path.join(CONFIG_DIR, "email.json")
 KEY_FILE = os.path.join(CONFIG_DIR, ".email_key")  # secret local, 0600
-IMAP_HOST = "imap.gmail.com"
-SMTP_HOST = "smtp.gmail.com"
-SMTP_PORT = 587
+
+
+def _imap_host() -> str:
+    try:
+        return str(gc.cfg("imap_host", "imap.gmail.com"))
+    except Exception:
+        return "imap.gmail.com"
+
+
+def _imap_port() -> int:
+    try:
+        return int(gc.cfg("imap_port", 993))
+    except Exception:
+        return 993
+
+
+def _smtp_host() -> str:
+    try:
+        return str(gc.cfg("smtp_host", "smtp.gmail.com"))
+    except Exception:
+        return "smtp.gmail.com"
+
+
+def _smtp_port() -> int:
+    try:
+        return int(gc.cfg("smtp_port", 587))
+    except Exception:
+        return 587
 
 # --- dossiers/sentinelles ---
 os.makedirs(CONFIG_DIR, exist_ok=True)
@@ -90,10 +115,12 @@ def _decrypt(blob: dict) -> str:
 def test_connection(email_addr: str, app_password: str) -> dict:
     """Teste la connexion IMAP Gmail. Retourne {ok, error?}."""
     try:
-        with imaplib.IMAP4_SSL(IMAP_HOST, 993, timeout=10) as m:
+        host = _imap_host()
+        port = _imap_port()
+        with imaplib.IMAP4_SSL(host, port, timeout=10) as m:
             m.login(email_addr, app_password)
             m.select("INBOX")
-        return {"ok": True}
+        return {"ok": True, "imap_host": host, "imap_port": port}
     except Exception as e:
         return {"ok": False, "error": str(e)[:160]}
 
@@ -134,7 +161,9 @@ def list_messages(limit: int = 10, folder: str = "INBOX") -> dict:
     if not creds:
         return {"ok": False, "error": "non configure"}
     try:
-        with imaplib.IMAP4_SSL(IMAP_HOST, 993, timeout=15) as m:
+        host = _imap_host()
+        port = _imap_port()
+        with imaplib.IMAP4_SSL(host, port, timeout=15) as m:
             m.login(*creds)
             m.select(folder)
             typ, data = m.search(None, "ALL")
@@ -203,7 +232,7 @@ def confirm_send(draft_id: str, confirm_token: str = None) -> dict:
         msg["From"] = creds[0]
         msg["To"] = d["to"]
         msg["Subject"] = d["subject"]
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=15) as s:
+        with smtplib.SMTP(_smtp_host(), _smtp_port(), timeout=15) as s:
             s.starttls()
             s.login(*creds)
             s.sendmail(creds[0], [d["to"]], msg.as_string())
@@ -233,7 +262,9 @@ def delete_message(msg_id: str, folder: str = "INBOX", confirm_token: str = None
     if not creds:
         return {"ok": False, "error": "non configure"}
     try:
-        with imaplib.IMAP4_SSL(IMAP_HOST, 993, timeout=15) as m:
+        host = _imap_host()
+        port = _imap_port()
+        with imaplib.IMAP4_SSL(host, port, timeout=15) as m:
             m.login(*creds)
             m.select(folder)
             m.store(msg_id, "+FLAGS", "\\Deleted")

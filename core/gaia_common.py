@@ -102,6 +102,11 @@ DEFAULTS = {
     "base_logs": PATHS["logs"],
     "base_agenda": PATHS["agenda"],
     "base_repos": PATHS["repos"],
+    # Courriel SMTP/IMAP (v1.0 — OAuth Microsoft en v1.1)
+    "smtp_host": "smtp.gmail.com",
+    "smtp_port": 587,
+    "imap_host": "imap.gmail.com",
+    "imap_port": 993,
 }
 
 

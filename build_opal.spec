@@ -6,7 +6,7 @@
 import sys, os
 from pathlib import Path
 
-ROOT = Path(os.path.abspath(SPECPATH)).parent if 'SPECPATH' in globals() else Path(__file__).resolve().parent
+ROOT = Path(SPECPATH).resolve()
 
 EXCLUDE_MODS = [
     'tkinter', 'matplotlib', 'PIL', 'cv2', 'scipy', 'pandas',
