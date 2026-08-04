@@ -87,18 +87,41 @@ App **Courriel** → onglet **Microsoft (v1.1)** :
 | `oauth_status` | `oauth_qr.status` | État sans exposer tokens |
 | `oauth_revoke` | `oauth_qr.revoke` | Suppression token local |
 | `graph_status` | `oauth_graph.status` | État Graph v1.1 |
-| `graph_send_draft` | `oauth_graph.send_draft` | Envoi Graph (squelette) |
+| `graph_send_draft` | `oauth_graph.send_draft` | Envoi brouillon Graph |
+| `graph_list_messages` | `oauth_graph.list_messages` | Liste boîte Graph |
+| `graph_get_message` | `oauth_graph.get_message` | Détail message |
+| `graph_delete_message` | `oauth_graph.delete_message` | Suppression Trust=0 |
+| `graph_profile` | `oauth_graph.profile` | Compte connecté |
+| `list_messages` | `email_client` (auto Graph ou IMAP) | Liste boîte |
+| `get_message` | `email_client` (Graph) | Corps message |
+| `delete_message` | `email_client` (auto Graph ou IMAP) | Suppression Trust=0 |
 
 ---
 
 ## Statut implémentation
 
-| Composant | v1.0.1 | v1.1 |
-|-----------|--------|------|
-| Onglet Microsoft | Statut + connexion device code | **Envoi Graph actif** |
-| `oauth_qr.py` | Device code MS + stockage chiffré + refresh | Scopes Graph `Mail.Send` |
-| `oauth_graph.py` | `sendMail` réel (POST Graph, 202) | Production |
-| Legacy web `:8001` | Routes `/api/oauth/*` | Conservées pour dev |
+| Composant | Statut v1.1 |
+|-----------|-------------|
+| `sendMail` | ✅ Implémenté |
+| `list_messages` (boîte) | ✅ Implémenté |
+| `get_message` (détail) | ✅ Implémenté |
+| `delete_message` | ✅ Trust=0 |
+| `profile` (compte) | ✅ |
+| Marquer lu/non lu | 📋 v1.1.1 |
+| Répondre / transférer | 📋 v1.2 |
+| Pièces jointes | 📋 v1.2 |
+| Dossiers personnalisés | 📋 v1.2 |
+
+### Permissions Azure AD (déléguées)
+
+| Permission | Usage |
+|------------|--------|
+| `Mail.Send` | Envoi |
+| `Mail.ReadWrite` | Lecture + suppression |
+| `User.Read` | Profil / adresse |
+| `offline_access` | Refresh token |
+
+> **Reconnecter** après changement de scopes (`Mail.ReadWrite` ajouté).
 
 ### Envoi depuis l'UI
 

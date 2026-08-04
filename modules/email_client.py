@@ -159,9 +159,29 @@ def _load() -> tuple[str, str] | None:
 
 
 # ---------------------------------------------------------------------------
-# LECTURE (IMAP) - read only, aucun risque
+# Routage Microsoft Graph (v1.1) si OAuth actif
+# ---------------------------------------------------------------------------
+def _graph_mail_available() -> bool:
+    try:
+        from oauth_graph import graph_enabled
+        from oauth_qr import has_token
+
+        return graph_enabled() and has_token("microsoft")
+    except Exception:
+        return False
+
+
+# ---------------------------------------------------------------------------
+# LECTURE (IMAP ou Graph) - read only, aucun risque
 # ---------------------------------------------------------------------------
 def list_messages(limit: int = 10, folder: str = "INBOX") -> dict:
+    if _graph_mail_available():
+        try:
+            from oauth_graph import list_messages as graph_list
+
+            return graph_list(limit=limit, folder=folder)
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)[:160]}
     creds = _load()
     if not creds:
         return {"ok": False, "error": "non configure"}
@@ -193,6 +213,18 @@ def list_messages(limit: int = 10, folder: str = "INBOX") -> dict:
             return {"ok": True, "messages": out}
     except Exception as e:
         return {"ok": False, "error": str(e)[:160]}
+
+
+def get_message(message_id: str) -> dict:
+    """Détail message — Graph si connecté, sinon non disponible en IMAP v1.0."""
+    if _graph_mail_available():
+        try:
+            from oauth_graph import get_message as graph_get
+
+            return graph_get(message_id)
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)[:160]}
+    return {"ok": False, "error": "détail message disponible via Microsoft Graph uniquement", "code": "graph_only"}
 
 
 # ---------------------------------------------------------------------------
@@ -252,7 +284,14 @@ def cancel_draft(draft_id: str) -> dict:
 
 
 def delete_message(msg_id: str, folder: str = "INBOX", confirm_token: str = None) -> dict:
-    """Suppression = deplacement vers Trash. Trust=0: jeton UI obligatoire."""
+    """Suppression — Graph ou IMAP selon config (Trust=0)."""
+    if _graph_mail_available():
+        try:
+            from oauth_graph import delete_message as graph_delete
+
+            return graph_delete(msg_id, confirm_token=confirm_token, folder=folder)
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)[:160]}
     try:
         from core.confirm_tokens import require_token
     except Exception:

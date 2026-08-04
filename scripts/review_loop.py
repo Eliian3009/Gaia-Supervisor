@@ -266,7 +266,7 @@ def static_review_notes(findings: list[Finding]) -> None:
     if oauth_graph.exists():
         findings.append(Finding(
             "🟢", "mail",
-            "Microsoft Graph sendMail actif (oauth_graph.py) — Trust=0 + refresh token",
+            "Microsoft Graph courriel : sendMail + boîte + détail + suppression",
             "modules/oauth_graph.py",
         ))
     findings.append(Finding(

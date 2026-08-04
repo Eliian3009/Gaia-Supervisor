@@ -40,6 +40,7 @@ PROVIDERS = {
         "token": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
         "scope": (
             "https://graph.microsoft.com/Mail.Send "
+            "https://graph.microsoft.com/Mail.ReadWrite "
             "https://graph.microsoft.com/User.Read "
             "offline_access"
         ),

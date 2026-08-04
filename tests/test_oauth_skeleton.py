@@ -62,6 +62,7 @@ def test_graph_status_shape():
     st = status()
     assert st.get("ok") is True
     assert st.get("phase") == "v1.1"
+    assert "list_messages" in (st.get("features") or [])
 
 
 def test_graph_send_mail_success(monkeypatch):
@@ -121,6 +122,76 @@ def test_graph_send_invalid_email(monkeypatch):
     res = og.send_mail("not-an-email", "S", "B", confirm_token=tok)
     assert res.get("ok") is False
     assert res.get("code") == "invalid_recipient"
+
+
+def test_graph_list_messages(monkeypatch):
+    import oauth_graph as og
+    import oauth_qr as oq
+
+    monkeypatch.setenv("GAIA_OAUTH_UI", "1")
+    monkeypatch.setattr(oq, "has_token", lambda _p: True)
+    monkeypatch.setattr(oq, "get_access_token", lambda _p, **_: "tok")
+
+    mock_data = {
+        "value": [
+            {
+                "id": "msg-1",
+                "subject": "Test",
+                "from": {"emailAddress": {"name": "A", "address": "a@b.c"}},
+                "receivedDateTime": "2026-08-04T10:00:00Z",
+                "isRead": False,
+                "bodyPreview": "Hello",
+            }
+        ]
+    }
+    with patch.object(og, "_graph_request", return_value={"ok": True, "data": mock_data}):
+        res = og.list_messages(limit=5)
+
+    assert res.get("ok") is True
+    assert res.get("count") == 1
+    assert res["messages"][0]["subject"] == "Test"
+
+
+def test_graph_get_message(monkeypatch):
+    import oauth_graph as og
+
+    monkeypatch.setenv("GAIA_OAUTH_UI", "1")
+    mock_msg = {
+        "id": "msg-1",
+        "subject": "Sujet",
+        "from": {"emailAddress": {"address": "a@b.c"}},
+        "body": {"contentType": "Text", "content": "Corps"},
+        "receivedDateTime": "2026-08-04",
+        "isRead": True,
+        "toRecipients": [],
+    }
+    with patch.object(og, "_graph_request", return_value={"ok": True, "data": mock_msg}):
+        res = og.get_message("msg-1")
+
+    assert res.get("ok") is True
+    assert res.get("body") == "Corps"
+
+
+def test_graph_delete_requires_token(monkeypatch):
+    import oauth_graph as og
+
+    monkeypatch.setenv("GAIA_OAUTH_UI", "1")
+    res = og.delete_message("msg-1", confirm_token=None)
+    assert res.get("ok") is False
+    assert res.get("code") == "needs_confirm_token"
+
+
+def test_email_client_routes_list_to_graph(monkeypatch):
+    import email_client as ec
+    import oauth_graph as og
+
+    monkeypatch.setattr(ec, "_graph_mail_available", lambda: True)
+
+    with patch.object(og, "list_messages", return_value={"ok": True, "messages": [], "transport": "microsoft_graph"}):
+        res = ec.list_messages(limit=3)
+
+    assert res.get("ok") is True
+    assert res.get("transport") == "microsoft_graph"
 
 
 def test_graph_refresh_on_401(monkeypatch):

@@ -1,12 +1,7 @@
 """Microsoft Graph — courriel OAuth v1.1.
 
-Branche l'envoi Graph sur les brouillons Trust=0 existants.
+Envoi, lecture boîte, détail message, suppression (Trust=0).
 Activation : `oauth_ui_enabled` dans gaia.json ou `GAIA_OAUTH_UI=1`.
-
-Prérequis :
-  - config/oauth.json avec client_id Azure AD
-  - Connexion via modules/oauth_qr.py (device code Microsoft, scopes Graph)
-  - packages requests
 """
 from __future__ import annotations
 
@@ -14,14 +9,32 @@ import re
 
 import gaia_common as gc
 
-GRAPH_SEND_URL = "https://graph.microsoft.com/v1.0/me/sendMail"
+GRAPH_BASE = "https://graph.microsoft.com/v1.0"
+GRAPH_SEND_URL = f"{GRAPH_BASE}/me/sendMail"
 GRAPH_SCOPES = (
     "https://graph.microsoft.com/Mail.Send "
+    "https://graph.microsoft.com/Mail.ReadWrite "
     "https://graph.microsoft.com/User.Read "
     "offline_access"
 )
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _PROVIDER = "microsoft"
+
+_FOLDER_ALIASES = {
+    "INBOX": "inbox",
+    "inbox": "inbox",
+    "SENT": "sentitems",
+    "sent": "sentitems",
+    "sentitems": "sentitems",
+    "DRAFTS": "drafts",
+    "drafts": "drafts",
+    "TRASH": "deleteditems",
+    "trash": "deleteditems",
+    "deleteditems": "deleteditems",
+}
+
+_LIST_SELECT = "id,subject,from,receivedDateTime,isRead,bodyPreview"
+_DETAIL_SELECT = "id,subject,from,toRecipients,receivedDateTime,isRead,body,bodyPreview"
 
 
 def graph_enabled() -> bool:
@@ -33,13 +46,147 @@ def graph_enabled() -> bool:
         return False
 
 
+def _requests_ok() -> bool:
+    try:
+        from oauth_qr import REQ_OK
+
+        return bool(REQ_OK)
+    except Exception:
+        return False
+
+
+def _validate_email(addr: str) -> bool:
+    return bool(_EMAIL_RE.match((addr or "").strip()))
+
+
+def _folder_segment(folder: str) -> str:
+    key = (folder or "INBOX").strip()
+    return _FOLDER_ALIASES.get(key) or _FOLDER_ALIASES.get(key.upper()) or "inbox"
+
+
+def _format_address(addr: dict | None) -> str:
+    if not isinstance(addr, dict):
+        return ""
+    email = addr.get("emailAddress") or {}
+    name = (email.get("name") or "").strip()
+    address = (email.get("address") or "").strip()
+    if name and address:
+        return f"{name} <{address}>"
+    return address or name
+
+
+def _normalize_list_item(msg: dict) -> dict:
+    return {
+        "id": msg.get("id", ""),
+        "from": _format_address(msg.get("from")),
+        "subject": msg.get("subject") or "(sans sujet)",
+        "date": msg.get("receivedDateTime") or "",
+        "preview": msg.get("bodyPreview") or "",
+        "is_read": bool(msg.get("isRead")),
+        "transport": "microsoft_graph",
+    }
+
+
+def _graph_ready() -> dict | None:
+    if not graph_enabled():
+        return gc.err(
+            "Microsoft Graph désactivé — activez oauth_ui_enabled ou GAIA_OAUTH_UI=1",
+            code="graph_disabled",
+        )
+    try:
+        from oauth_qr import get_access_token, has_token
+    except Exception as exc:
+        return gc.err(f"oauth_qr indisponible : {exc}", code="oauth_missing")
+    if not has_token(_PROVIDER):
+        return gc.err("Microsoft non connecté — onglet OAuth d'abord", code="not_connected")
+    token = get_access_token(_PROVIDER)
+    if not token:
+        return gc.err(
+            "token Microsoft indisponible — reconnectez via l'onglet OAuth",
+            code="token_expired",
+        )
+    return None
+
+
+def _graph_request(
+    method: str,
+    path: str,
+    *,
+    params: dict | None = None,
+    json_body: dict | None = None,
+    retry_on_401: bool = True,
+) -> dict:
+    """Requête Graph authentifiée. Retourne gc.ok avec `data` ou gc.err."""
+    blocked = _graph_ready()
+    if blocked:
+        return blocked
+    if not _requests_ok():
+        return gc.err("requests indisponible", code="deps_missing")
+    try:
+        import requests
+        from oauth_qr import get_access_token, refresh_access_token
+    except Exception as exc:
+        return gc.err(f"requests indisponible : {exc}", code="deps_missing")
+
+    token = get_access_token(_PROVIDER)
+    if not token:
+        return gc.err("token Microsoft indisponible", code="token_expired")
+
+    url = path if path.startswith("http") else f"{GRAPH_BASE}/{path.lstrip('/')}"
+    headers = {"Authorization": f"Bearer {token}"}
+    if json_body is not None:
+        headers["Content-Type"] = "application/json"
+
+    try:
+        resp = requests.request(
+            method.upper(),
+            url,
+            headers=headers,
+            params=params,
+            json=json_body,
+            timeout=30,
+        )
+    except Exception as exc:
+        return gc.err(f"réseau Graph : {str(exc)[:160]}", code="network_error")
+
+    if resp.status_code == 401 and retry_on_401:
+        ref = refresh_access_token(_PROVIDER)
+        if ref.get("ok") and ref.get("access_token"):
+            return _graph_request(
+                method,
+                path,
+                params=params,
+                json_body=json_body,
+                retry_on_401=False,
+            )
+        return gc.err("token Microsoft expiré — reconnectez l'onglet OAuth", code="token_expired")
+
+    if resp.status_code in (200, 201, 202, 204):
+        if resp.status_code == 204 or not (resp.text or "").strip():
+            return gc.ok(data=None, status_code=resp.status_code)
+        try:
+            return gc.ok(data=resp.json(), status_code=resp.status_code)
+        except Exception:
+            return gc.ok(data=resp.text, status_code=resp.status_code)
+
+    detail = ""
+    try:
+        body = resp.json()
+        detail = body.get("error", {}).get("message") or body.get("error_description") or ""
+    except Exception:
+        detail = (resp.text or "")[:160]
+    if not detail:
+        detail = f"HTTP {resp.status_code}"
+    return gc.err(f"Graph : {detail[:160]}", code="graph_error")
+
+
 def status() -> dict:
     try:
         from oauth_qr import has_token, is_configured, oauth_ui_enabled
     except Exception as exc:
         return gc.err(f"oauth_qr indisponible : {exc}", code="oauth_missing")
 
-    return gc.ok(
+    out = gc.ok(
         enabled=graph_enabled(),
         configured=is_configured(_PROVIDER),
         connected=has_token(_PROVIDER),
@@ -47,11 +194,108 @@ def status() -> dict:
         send_url=GRAPH_SEND_URL,
         ui_enabled=oauth_ui_enabled(),
         phase="v1.1",
+        features=["sendMail", "list_messages", "get_message", "delete_message", "profile"],
+    )
+    if has_token(_PROVIDER) and graph_enabled():
+        prof = profile()
+        if prof.get("ok"):
+            out["mailbox"] = prof.get("mail") or prof.get("user_principal_name")
+    return out
+
+
+def profile() -> dict:
+    """Profil du compte Microsoft connecté."""
+    res = _graph_request("GET", "me", params={"$select": "displayName,mail,userPrincipalName"})
+    if not res.get("ok"):
+        return res
+    data = res.get("data") or {}
+    return gc.ok(
+        display_name=data.get("displayName") or "",
+        mail=data.get("mail") or "",
+        user_principal_name=data.get("userPrincipalName") or "",
+        transport="microsoft_graph",
     )
 
 
-def _validate_email(addr: str) -> bool:
-    return bool(_EMAIL_RE.match((addr or "").strip()))
+def list_messages(limit: int = 10, folder: str = "INBOX") -> dict:
+    """Liste les messages d'un dossier Graph (lecture seule)."""
+    lim = max(1, min(int(limit or 10), 50))
+    seg = _folder_segment(folder)
+    path = f"me/mailFolders/{seg}/messages"
+    res = _graph_request(
+        "GET",
+        path,
+        params={
+            "$top": lim,
+            "$select": _LIST_SELECT,
+            "$orderby": "receivedDateTime desc",
+        },
+    )
+    if not res.get("ok"):
+        return res
+    data = res.get("data") or {}
+    items = [_normalize_list_item(m) for m in (data.get("value") or []) if isinstance(m, dict)]
+    return gc.ok(
+        messages=items,
+        count=len(items),
+        folder=seg,
+        transport="microsoft_graph",
+    )
+
+
+def get_message(message_id: str) -> dict:
+    """Détail d'un message (corps inclus)."""
+    mid = (message_id or "").strip()
+    if not mid:
+        return gc.err("id message requis", code="invalid_id")
+    res = _graph_request(
+        "GET",
+        f"me/messages/{mid}",
+        params={"$select": _DETAIL_SELECT},
+    )
+    if not res.get("ok"):
+        return res
+    msg = res.get("data") or {}
+    body = msg.get("body") or {}
+    content = body.get("content") or msg.get("bodyPreview") or ""
+    if body.get("contentType", "").lower() == "html":
+        content = re.sub(r"<[^>]+>", " ", content)
+        content = re.sub(r"\s+", " ", content).strip()
+    to_list = [
+        _format_address({"emailAddress": r.get("emailAddress")})
+        for r in (msg.get("toRecipients") or [])
+        if isinstance(r, dict)
+    ]
+    return gc.ok(
+        id=msg.get("id", mid),
+        from_addr=_format_address(msg.get("from")),
+        to=", ".join(to_list),
+        subject=msg.get("subject") or "(sans sujet)",
+        date=msg.get("receivedDateTime") or "",
+        body=content[:8000],
+        is_read=bool(msg.get("isRead")),
+        transport="microsoft_graph",
+    )
+
+
+def delete_message(message_id: str, confirm_token: str | None = None, folder: str = "INBOX") -> dict:
+    """Supprime un message Graph (Trust=0 : jeton obligatoire)."""
+    mid = (message_id or "").strip()
+    if not mid:
+        return gc.err("id message requis", code="invalid_id")
+    try:
+        from core.confirm_tokens import require_token
+
+        denied = require_token(confirm_token, "delete_message", mid)
+        if denied:
+            return denied
+    except Exception as exc:
+        return gc.err(str(exc), code="needs_confirm_token")
+
+    res = _graph_request("DELETE", f"me/messages/{mid}")
+    if not res.get("ok"):
+        return res
+    return gc.ok(deleted=mid, folder=_folder_segment(folder), transport="microsoft_graph")
 
 
 def build_send_payload(to: str, subject: str, body: str) -> dict:
@@ -66,21 +310,12 @@ def build_send_payload(to: str, subject: str, body: str) -> dict:
     }
 
 
-def _requests_ok() -> bool:
-    try:
-        from oauth_qr import REQ_OK
-
-        return bool(REQ_OK)
-    except Exception:
-        return False
-
-
 def _post_send_mail(access_token: str, payload: dict, *, retry_on_401: bool = True) -> dict:
-    """POST /me/sendMail — succès Graph = HTTP 202."""
     if not _requests_ok():
         return gc.err("requests indisponible", code="deps_missing")
     try:
         import requests
+        from oauth_qr import refresh_access_token
     except Exception as exc:
         return gc.err(f"requests indisponible : {exc}", code="deps_missing")
 
@@ -94,14 +329,9 @@ def _post_send_mail(access_token: str, payload: dict, *, retry_on_401: bool = Tr
         return gc.err(f"réseau Graph : {str(exc)[:160]}", code="network_error")
 
     if resp.status_code == 401 and retry_on_401:
-        try:
-            from oauth_qr import refresh_access_token
-
-            ref = refresh_access_token(_PROVIDER)
-            if ref.get("ok") and ref.get("access_token"):
-                return _post_send_mail(ref["access_token"], payload, retry_on_401=False)
-        except Exception:
-            pass
+        ref = refresh_access_token(_PROVIDER)
+        if ref.get("ok") and ref.get("access_token"):
+            return _post_send_mail(ref["access_token"], payload, retry_on_401=False)
         return gc.err("token Microsoft expiré — reconnectez l'onglet OAuth", code="token_expired")
 
     if resp.status_code in (200, 202, 204):
@@ -148,20 +378,18 @@ def send_mail(
     except Exception as exc:
         return gc.err(str(exc), code="needs_confirm_token")
 
+    blocked = _graph_ready()
+    if blocked:
+        return blocked
+
     try:
-        from oauth_qr import get_access_token, has_token
+        from oauth_qr import get_access_token
     except Exception as exc:
         return gc.err(f"oauth_qr indisponible : {exc}", code="oauth_missing")
 
-    if not has_token(_PROVIDER):
-        return gc.err("Microsoft non connecté — onglet OAuth d'abord", code="not_connected")
-
     token = get_access_token(_PROVIDER)
     if not token:
-        return gc.err(
-            "token Microsoft indisponible — reconnectez via l'onglet OAuth",
-            code="token_expired",
-        )
+        return gc.err("token Microsoft indisponible", code="token_expired")
 
     payload = build_send_payload(to, subject, body)
     result = _post_send_mail(token, payload)

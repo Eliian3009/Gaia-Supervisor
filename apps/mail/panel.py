@@ -67,6 +67,7 @@ class MailPanel(BaseAppPanel):
     def _build_ui(self) -> None:
         tabs = QTabWidget()
         tabs.addTab(self._build_draft_tab(), "Brouillon")
+        tabs.addTab(self._build_inbox_tab(), "Boîte")
         tabs.addTab(self._build_config_tab(), "Configuration SMTP")
         tabs.addTab(self._build_oauth_tab(), "Microsoft (v1.1)")
         self.body_layout.addWidget(tabs)
@@ -110,6 +111,38 @@ class MailPanel(BaseAppPanel):
         self.output.setVisible(False)
         self.output.setMaximumHeight(100)
         layout.addWidget(self.output)
+        return page
+
+    def _build_inbox_tab(self) -> QWidget:
+        page = QWidget()
+        layout = QVBoxLayout(page)
+
+        hint = QPlainTextEdit()
+        hint.setReadOnly(True)
+        hint.setMaximumHeight(48)
+        hint.setPlainText(
+            "Boîte de réception — Microsoft Graph si connecté, sinon IMAP (identifiants SMTP)."
+        )
+        layout.addWidget(hint)
+
+        row = QHBoxLayout()
+        refresh_btn = QPushButton("Actualiser")
+        refresh_btn.clicked.connect(self._refresh_inbox)
+        row.addWidget(refresh_btn)
+        self.inbox_delete_btn = QPushButton("Supprimer…")
+        self.inbox_delete_btn.clicked.connect(self._delete_inbox_message)
+        row.addWidget(self.inbox_delete_btn)
+        row.addStretch()
+        layout.addLayout(row)
+
+        self.inbox_list = QListWidget()
+        self.inbox_list.currentItemChanged.connect(self._on_inbox_selected)
+        layout.addWidget(self.inbox_list)
+
+        self.inbox_preview = QPlainTextEdit()
+        self.inbox_preview.setReadOnly(True)
+        self.inbox_preview.setMaximumHeight(140)
+        layout.addWidget(self.inbox_preview)
         return page
 
     def _build_config_tab(self) -> QWidget:
@@ -205,6 +238,110 @@ class MailPanel(BaseAppPanel):
         self._load_server_fields()
         self._update_cfg_status()
         self._refresh_oauth_tab()
+        self._refresh_inbox()
+
+    def _refresh_inbox(self) -> None:
+        if not hasattr(self, "inbox_list"):
+            return
+        res = self.call_tool("list_messages", limit=20, folder="INBOX")
+        self.inbox_list.clear()
+        self.inbox_preview.clear()
+        if not res.get("ok"):
+            err = self.format_user_result(res)
+            self.inbox_preview.setPlainText(err)
+            transport = ""
+        else:
+            transport = res.get("transport") or (
+                "microsoft_graph" if res.get("result", {}).get("transport") else "imap"
+            )
+            messages = res.get("messages")
+            if messages is None and isinstance(res.get("result"), dict):
+                messages = res["result"].get("messages")
+            messages = messages or []
+            for msg in messages:
+                if not isinstance(msg, dict):
+                    continue
+                subject = msg.get("subject") or "(sans sujet)"
+                sender = msg.get("from") or "?"
+                date = msg.get("date") or ""
+                label = f"{date[:10] if date else '----'}  {sender}  |  {subject}"
+                self.inbox_list.addItem(label)
+                row = self.inbox_list.count() - 1
+                item = self.inbox_list.item(row)
+                item.setData(32, msg.get("id"))
+                item.setData(33, msg.get("preview") or "")
+            if not messages:
+                self.inbox_preview.setPlainText("Aucun message — connectez Microsoft ou configurez IMAP.")
+            else:
+                via = "Graph" if transport == "microsoft_graph" else "IMAP"
+                self.inbox_preview.setPlainText(f"{len(messages)} message(s) via {via}.")
+        can_delete = bool(self.inbox_list.count())
+        self.inbox_delete_btn.setEnabled(can_delete)
+
+    def _on_inbox_selected(self) -> None:
+        item = self.inbox_list.currentItem()
+        if not item:
+            return
+        msg_id = item.data(32)
+        preview = item.data(33) or ""
+        if not msg_id:
+            self.inbox_preview.setPlainText(str(preview))
+            return
+        res = self.call_tool("get_message", message_id=str(msg_id))
+        if res.get("ok"):
+            body = res.get("body") or preview
+            if not body and isinstance(res.get("result"), dict):
+                body = res["result"].get("body") or preview
+            subject = res.get("subject") or item.text()
+            if not subject and isinstance(res.get("result"), dict):
+                subject = res["result"].get("subject") or item.text()
+            from_addr = res.get("from_addr") or res.get("from") or ""
+            if not from_addr and isinstance(res.get("result"), dict):
+                from_addr = res["result"].get("from_addr") or res["result"].get("from") or ""
+            self.inbox_preview.setPlainText(f"De : {from_addr}\nSujet : {subject}\n\n{body}")
+            self.emit_preview(self.inbox_preview.toPlainText())
+        else:
+            self.inbox_preview.setPlainText(preview or self.format_user_result(res))
+
+    def _delete_inbox_message(self) -> None:
+        item = self.inbox_list.currentItem()
+        if not item:
+            self.set_status("Sélectionnez un message.", False)
+            return
+        msg_id = item.data(32)
+        if not msg_id:
+            self.set_status("Message sans identifiant.", False)
+            return
+        answer = QMessageBox.warning(
+            self,
+            "Trust=0 — suppression",
+            "Supprimer définitivement ce message ?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        try:
+            from core.confirm_tokens import issue_token
+
+            confirm_token = issue_token("delete_message", str(msg_id))
+        except Exception as exc:
+            self.set_status(f"Jeton Trust=0 indisponible : {exc}", False)
+            return
+        res = self.call_tool(
+            "delete_message",
+            msg_id=str(msg_id),
+            confirm_token=confirm_token,
+            folder="INBOX",
+        )
+        self._store_result(res)
+        if res.get("ok"):
+            row = self.inbox_list.currentRow()
+            self.inbox_list.takeItem(row)
+            self.inbox_preview.clear()
+            self.set_status("Message supprimé.", True)
+        else:
+            self.set_status(self.format_user_result(res), False)
 
     def _refresh_oauth_tab(self) -> None:
         try:
@@ -230,8 +367,19 @@ class MailPanel(BaseAppPanel):
         self.oauth_status.setPlainText("\n".join(lines))
 
         if ui_on and ms.get("connected"):
+            mailbox = ""
+            try:
+                from oauth_graph import profile
+
+                prof = profile()
+                if prof.get("ok"):
+                    mailbox = prof.get("mail") or prof.get("user_principal_name") or ""
+            except Exception:
+                pass
+            extra = f"\nCompte : {mailbox}" if mailbox else ""
             self.oauth_info.setPlainText(
-                "Connecté — les brouillons s'envoient via Microsoft Graph (sendMail) après confirmation Trust=0."
+                "Connecté — envoi Graph + lecture boîte (onglet Boîte)."
+                f"{extra}\nRévoquez/reconnectez si vous aviez un ancien token (scopes mis à jour)."
             )
         elif ui_on:
             self.oauth_info.setPlainText(

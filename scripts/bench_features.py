@@ -434,6 +434,14 @@ def main() -> int:
 
     bench("graph sendMail bloqué sans OAuth", _graph_send_blocked)
 
+    def _graph_list_blocked():
+        from modules.oauth_graph import list_messages
+
+        r = list_messages(limit=3)
+        return r.get("ok") is False and r.get("code") in ("graph_disabled", "not_connected"), f"code={r.get('code')}"
+
+    bench("graph list_messages bloqué sans OAuth", _graph_list_blocked)
+
     # --- summary ---
     n_pass = sum(1 for r in ROWS if r["status"] == "PASS")
     n_fail = sum(1 for r in ROWS if r["status"] == "FAIL")
