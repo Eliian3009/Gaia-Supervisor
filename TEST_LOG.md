@@ -4,6 +4,12 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-04 — doc-v1.0-alignement + Lancer-Tests-GUI
+- **Résultat** : PASS (doc + script)
+- **Action** : Hub `docs/` (9 guides), MAJ README/ETAT/CONVENTIONS/FEUILLE-DE-ROUTE, bannières historiques ROADMAP*, `Lancer-Tests-GUI.bat`
+- **Attendu** : documentation reflète Gaia-OS v1.0.0-opal (21 apps, GAIA_BASE portable, Gaia-Opal.exe, sans web par défaut)
+- **Observé** : `docs/README.md` index ; roadmaps historiques conservées avec en-tête
+
 ## 2026-08-03 19:32 — fusion-totale-fonctionnel-maj1
 - **Résultat** : PASS
 - **Commande / action** :

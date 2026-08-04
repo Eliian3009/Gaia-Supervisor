@@ -35,7 +35,7 @@ created: 2026-07-25
 | 17 | Détection entrées/sorties | mouvement+visage | M4 — cœur de ton agent quotidien |
 | 18 | Voice cloning local | Pocket-TTS | Voix personnalisée offline |
 | 19 | Document Q&A | Docling + LLM | Pose des questions sur tes PDF |
-| 20 | Orchestration agent | ton `supervisor.py` | Le chef d'orchestre local |
+| 20 | Orchestration agent | `gaia_opal.py` + ToolRegistry (`kernel/tool.py`) | Hub natif ; `supervisor.py` = web legacy opt-in |
 
 ---
 
