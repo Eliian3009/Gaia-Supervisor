@@ -1,0 +1,10 @@
+# Requirements pour Maj1 (stack LLM/RAG/Proxy Gaia-OS)
+# Install 1 fois avec reseau : pip install -r Maj1/requirements-maj1.txt
+# Runtime reste 100% local (Ollama / Qdrant sur cluster RJ45).
+
+litellm>=1.0
+instructor>=1.0
+outlines>=0.2
+dspy-ai>=2.0
+crawl4ai>=0.20
+requests>=2.28

@@ -1,8 +1,8 @@
 """bootstrap.py - Rend la reorg de Gaia-Supervisor transparente pour les imports.
 
 Strategie: supervisor.py et gaia_app.py restent a la racine (entry points uvicorn/
-__main__). Les autres modules sont dans core/, modules/ et kernel/. Ce bootstrap
-injecte ces dossiers dans sys.path afin que tous les imports locaux FLAT existants
+__main__). Les autres modules sont dans core/ et modules/. Ce bootstrap injecte
+ces dossiers dans sys.path afin que tous les imports locaux FLAT existants
 ('import supervisor', 'from gaia_common import ...') continuent de resoudre,
 SANS refactorer 44 fichiers en imports relatifs.
 
@@ -18,75 +18,47 @@ Idempotent (ne double pas les paths). Trust=0, offline.
 """
 import os
 import sys
-from typing import List, Set
 
-
-def _norm(path: str) -> str:
-    """Normalise un chemin pour comparaison fiable dans sys.path."""
-    return os.path.normcase(os.path.normpath(os.path.realpath(path)))
-
-
-def _candidate_roots() -> List[str]:
-    """Retourne une liste ordonnée de racines candidates (sans doublons)."""
-    seen: Set[str] = set()
-    out: List[str] = []
-
-    def add(cand: str) -> None:
-        n = _norm(cand)
-        if n not in seen and os.path.isdir(n):
-            seen.add(n)
-            out.append(n)
-
-    # 1. Emplacement de ce fichier (cas normal, repo source)
-    add(os.path.dirname(os.path.abspath(__file__)))
-
-    # 2. PyInstaller one-file : _MEIPASS (tmp) + dossier de l'executable
-    #    Certains builds exposent _MEIPASS2, d'autres _MEIPASS.
-    for attr in ("_MEIPASS2", "_MEIPASS"):
-        meipass = getattr(sys, attr, None)
-        if meipass:
-            add(meipass)
-
-    # 3. Dossier du script lance (sys.argv[0] peut etre relatif, vide, ou '-c')
-    try:
-        argv0 = sys.argv[0]
-        if argv0 and not argv0.startswith("-"):
-            add(os.path.dirname(os.path.abspath(argv0)))
-    except Exception:
-        pass
-
-    # 4. CWD en dernier recours
-    add(os.getcwd())
-
-    return out
-
-
-def _resolve_root() -> str:
-    """Choisit la premiere racine candidate qui contient le dossier 'core'."""
-    for cand in _candidate_roots():
-        if os.path.isdir(os.path.join(cand, "core")):
-            return cand
-    # Fallback : racine du fichier bootstrap (meme si core/ absent)
-    return _norm(os.path.dirname(os.path.abspath(__file__)))
-
+def _resolve_root():
+    # 1. emplacement de ce fichier (cas normal)
+    here = os.path.dirname(os.path.abspath(__file__))
+    if os.path.isdir(os.path.join(here, "core")):
+        return here
+    # 2. mode PyInstaller one-file : _MEIPASS est le dossier temporaire, le .exe
+    #    est dans sys.argv[0] ; on cherche core/ autour du .exe.
+    if getattr(sys, "_MEIPASS", None):
+        for cand in (sys._MEIPASS, os.path.dirname(os.path.abspath(sys.argv[0]))):
+            if os.path.isdir(os.path.join(cand, "core")):
+                return cand
+    # 3. fallback : dossier du script lance
+    exe = os.path.dirname(os.path.abspath(sys.argv[0]))
+    if os.path.isdir(os.path.join(exe, "core")):
+        return exe
+    # 4. dernier recours : cwd
+    if os.path.isdir(os.path.join(os.getcwd(), "core")):
+        return os.getcwd()
+    return here
 
 _ROOT = _resolve_root()
-_DIRS = [
-    _ROOT,
-    os.path.join(_ROOT, "core"),
-    os.path.join(_ROOT, "modules"),
-    os.path.join(_ROOT, "kernel"),
-]
+# IMPORTANT: ne PAS ajouter kernel/ au path — sinon `import kernel` charge
+# kernel/kernel.py comme module top-level et casse les imports relatifs du package.
+_DIRS = [_ROOT, os.path.join(_ROOT, "core"), os.path.join(_ROOT, "modules")]
+
+# Répertoire d'extensions externes (cv2/numpy hors-site-packages verrouillé par
+# l'antivirus). Ajouté en tête pour primer sur le site-packages du venv.
+_SITE_EXT = r"D:\Gaia\site_ext"
+if os.path.isdir(_SITE_EXT) and _SITE_EXT not in sys.path:
+    sys.path.insert(0, _SITE_EXT)
 
 
-def _add_paths() -> None:
-    """Insere les repertoires valides en tete de sys.path (idempotent)."""
-    existing = {_norm(p) for p in sys.path}
+def _add_paths():
+    # retire un éventuel kernel/ déjà injecté (sessions anciennes / PYTHONPATH)
+    kdir = os.path.join(_ROOT, "kernel")
+    while kdir in sys.path:
+        sys.path.remove(kdir)
     for d in _DIRS:
-        nd = _norm(d)
-        if os.path.isdir(nd) and nd not in existing:
-            sys.path.insert(0, nd)
-            existing.add(nd)
+        if os.path.isdir(d) and d not in sys.path:
+            sys.path.insert(0, d)
 
 
 _add_paths()

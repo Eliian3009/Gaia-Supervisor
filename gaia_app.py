@@ -31,13 +31,9 @@ from ui_cube import PanelCube  # UI cinematique cube (simulation proto_12)
 # sys.path (sinon numpy/cv2 externe casse le bundle). On ajoute bin\lib
 # uniquement si cv2 n'est pas deja importable depuis le bundle.
 _BINLIB = BASE_GAIA / "bin" / "lib"
-try:
-    import cv2  # deja bundlé (one-file) ?
-    _CV2_OK = True
-except Exception:
-    _CV2_OK = False
-    if _BINLIB.exists() and str(_BINLIB) not in sys.path:
-        sys.path.insert(0, str(_BINLIB))
+# NOTE: cv2 (opencv) n'est plus importe au niveau module (crash numpy 2.x dans
+# le venv D:\Gaia\.venv). Les modules qui en ont besoin font un lazy import
+# localise dans leur fonction. Pas d'usage de cv2 dans gaia_app.py本身.
 ICON = BASE_GAIA / "assets" / "gaia.ico"
 HOST, PORT = "127.0.0.1", 8001
 BASE_URL = f"http://{HOST}:{PORT}"

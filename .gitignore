@@ -1,47 +1,84 @@
-# === Artefacts de build PyInstaller ===
-build/
-dist/
-*.spec.bak
-gaia_opal_simple.spec
+# Gaia-Supervisor - .gitignore
+# Ne jamais versionner de donnees, environnements ou secrets.
 
-# === Verification ad-hoc Hermes (scripts temp, jamais en prod) ===
-hermes-verify-*.py
-hermes-verify-*.py
-
-# === Dossiers de sortils de session ===
-mediamtx/
-recovered/
+# Environnement Python (venv isole sur D:)
+.venv/
+venv/
 __pycache__/
 *.pyc
 
-# === Rapports de revue pendants (hors source) ===
-review_pending_fixes.json
-review_pending_report.md
+# Donnees de fonctionnement (visages, archives) - sur D:\Gaia, hors repo
+faces/
+archive/
+# si un dossier local data existe
+data/
 
-# === Logs locaux ===
+# Fichiers de configuration / secrets
+.env
+*.env
+secrets.*
+credentials.*
+
+# Temp / verifies
+hermes-verify-*
+*.verify.*
+/hermes-verify-*.py
+__pycache__/
+
+# OS / edition
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Build / dist
+build/
+dist/
+dist_folder/
+dist_*/
+build_*/
+*.egg-info/
+
+# Specs PyInstaller generiques (garder build_opal_exe.spec versionne)
+*.spec
+!build_opal_exe.spec
+build_exe*.spec
+build_debug.spec
+
+# Modeles binaires lourds (poids DNN) - a garder hors git (D:\Gaia\models)
+models/
+*.caffemodel
+*.t7
+*.onnx
+*.prototxt
+
+# FFmpeg / MediaMTX binaires - hors git
+ffmpeg/
+mediamtx/
+
+# Binaires volumineux (ne pas versionner)
+*.zip
+*.exe
+
+# Fichiers volumineux / non versionnes
+.hermes/desktop-attachments/*.iso
+recovered/
+
+# Git worktrees (autres projets, build/dist inclus) - hors git
+.worktrees/
+
+# Rapports de test generes (batterie tests/)
+tests/last_report.json
+tests/last_unit.json
+
+# Etat runtime du launcher (fenetre UI courante) - hors repo
+ui_window.json
+
+# Logs
 *.log
 
-# === Rapports / journaux de revue de session (hors source) ===
-JOURNAL*.md
-REVUE_*.md
-REVIEW_BRIEF_*.txt
-REVIEW_*.txt
-_oc_prompt.txt
-apply_fixes.py
-review_full_fixes.json
+# Dossier voix Gaia (sur D:\Gaia\voix) - artefact de chemin Windows, hors repo
+voix/
+*Gaia*voix/
 
-# === Dossier Hermes (attachments, jamais en prod) ===
-.hermes/
-
-# === Artefacts de revue/build de session (bruit) ===
-build_debug.spec
-config.txt
-deepseek_review_results.json
-docs-archive/
-
-# === FFmpeg embarque (binaire necessaire au serveur camera, hors git) ===
-ffmpeg/
-
-# === Arborescences de travail d'equipes (a trier manuellement, hors source principale) ===
-team-assistant/
-team-perception/
+# Runtime sim state (WiFi/BT)
+state/*_sim.json

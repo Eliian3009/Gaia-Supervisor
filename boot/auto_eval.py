@@ -2,75 +2,60 @@
 boot/auto_eval — Auto-évaluation Gaia-OS (M14) en tant que KernelService.
 """
 
-from __future__ import annotations
-
-import logging
+import sys
 from pathlib import Path
-from typing import Any, Callable, Dict, Optional
 
-# Imports locaux via structure de paquet (pas de sys.path hack)
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+if str(ROOT / "modules") not in sys.path:
+    sys.path.insert(0, str(ROOT / "modules"))
+
 from kernel import KernelService, get_ipc
-
-log = logging.getLogger(__name__)
 
 
 class AutoEvalService(KernelService):
     """Auto-évaluation Juge/Avocat/Évaluateur."""
 
+    _abstract = False
     name = "auto_eval"
     depends = ["config", "agent_loop"]
 
-    def __init__(self) -> None:
-        super().__init__()
-        self._evaluator: Optional[Any] = None
-        self._score_fn: Optional[Callable[[Any], float]] = None
-        self._evaluator_cls: Optional[type] = None
+    def on_init(self):
+        self._eval = None
 
-    def on_mount(self) -> None:
-        """Charge la classe AutoEvaluator (échec rapide si import invalide)."""
+    def on_mount(self):
+        from auto_eval import AutoEvaluator, get_auto_evaluator
+
+        self._cls = AutoEvaluator
+        self._get = get_auto_evaluator
+
+    def on_start(self):
         try:
-            from auto_eval import AutoEvaluator
-            self._evaluator_cls = AutoEvaluator
-        except ImportError as e:
-            log.error("Impossible d'importer AutoEvaluator: %s", e)
-            raise RuntimeError("AutoEvaluator non disponible") from e
-
-    def on_start(self) -> None:
-        """Instancie l'évaluateur et enregistre l'API IPC."""
-        # Récupération de la config si nécessaire (source unique via gaia_common.cfg)
-        cfg = self.bus.call("config.get", {"section": "auto_eval"}) or {}
-
-        try:
-            from auto_eval import eval_score as score_fn
-            self._score_fn = score_fn
-        except ImportError as e:
-            log.error("Impossible d'importer eval_score: %s", e)
-            raise RuntimeError("eval_score non disponible") from e
-
-        if self._evaluator_cls is None:
-            raise RuntimeError("AutoEvaluator non chargé (on_mount non appelé?)")
-
-        try:
-            self._evaluator = self._evaluator_cls(config=cfg)
-        except Exception as e:
-            log.exception("Échec instanciation AutoEvaluator")
-            raise RuntimeError("Impossible de créer AutoEvaluator") from e
-
-        ipc = get_ipc()
-        ipc.register_api(self.name, {
-            "evaluate": self._evaluator.evaluate,
-            "score": self._score_fn,
-        })
-        self.bus.emit("auto_eval.ready", {"status": "active"})
-        log.info("AutoEvalService prêt")
-
-    def on_stop(self) -> None:
-        """Nettoyage propre."""
-        try:
-            get_ipc().unregister_api(self.name)
+            self._eval = self._get() if callable(getattr(self, "_get", None)) else self._cls()
         except Exception:
-            log.exception("Erreur lors du unregister IPC")
-        finally:
-            self._evaluator = None
-            self._score_fn = None
-            self._evaluator_cls = None
+            self._eval = self._cls() if getattr(self, "_cls", None) else None
+
+        def _evaluate(payload=None):
+            if self._eval is None:
+                return {"ok": False, "error": "evaluator unavailable"}
+            if hasattr(self._eval, "evaluate"):
+                return self._eval.evaluate(payload or {})
+            return {"ok": True, "score": 0, "note": "no evaluate()"}
+
+        def _score(payload=None):
+            res = _evaluate(payload)
+            if isinstance(res, dict):
+                return res.get("score", res)
+            return res
+
+        get_ipc().register_api(self.name, {
+            "evaluate": _evaluate,
+            "score": _score,
+        })
+        self.bus.emit("auto_eval.ready", {"status": "active", "has_eval": self._eval is not None})
+
+    def on_stop(self):
+        self._eval = None
+        get_ipc().unregister_api(self.name)

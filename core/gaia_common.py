@@ -36,8 +36,22 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-# --- racine unique du projet (irréprochable: une seule source, overridable env) ---
-GAIA_BASE = Path(os.environ.get("GAIA_BASE", r"D:\Gaia")).resolve()
+# --- racine unique du projet (overridable env GAIA_BASE) ---
+def _detect_gaia_base() -> Path:
+    env = os.environ.get("GAIA_BASE")
+    if env:
+        return Path(env).expanduser().resolve()
+    # core/ → repo root (portable ; plus de D:\Gaia hardcodé par défaut)
+    repo = HERE.parent
+    if (repo / "os.py").exists() or (repo / "gaia_opal.py").exists():
+        return repo.resolve()
+    win_default = Path(r"D:\Gaia")
+    if win_default.exists():
+        return win_default.resolve()
+    return repo.resolve()
+
+
+GAIA_BASE = _detect_gaia_base()
 CONFIG_PATH = GAIA_BASE / "config" / "gaia.json"
 OLLAMA_BASE_DEFAULT = "http://127.0.0.1:11434"
 OLLAMA_CHAT = f"{OLLAMA_BASE_DEFAULT}/v1/chat/completions"
@@ -103,6 +117,10 @@ def load_cfg():
             d.update(raw)
         except Exception:
             pass
+    # Ensure-Ollama.ps1 pose GAIA_OLLAMA_BASE=http://127.0.0.1:11434 sur ce PC
+    env_base = (os.environ.get("GAIA_OLLAMA_BASE") or "").strip()
+    if env_base:
+        d["ollama_base"] = env_base.rstrip("/")
     return d
 
 
@@ -167,6 +185,11 @@ def ollama_chat(messages, model=None, timeout=90, ollama_base=None,
     - compat arriere : signature identique pour les appelants existants.
     """
     import requests
+    # Compat: accept plain string prompts from older callers.
+    if isinstance(messages, str):
+        messages = [{"role": "user", "content": messages}]
+    elif not isinstance(messages, list):
+        messages = [{"role": "user", "content": str(messages)}]
     base = ollama_base or cfg("ollama_base", OLLAMA_BASE_DEFAULT)
     url = f"{base}/v1/chat/completions"
     model = model or cfg("chat_model", NEMOTRON)

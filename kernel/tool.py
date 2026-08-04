@@ -260,10 +260,54 @@ class ToolRegistry:
         _inner.__doc__ = f"Outil kernel: {name}"
         return _inner
 
+    def scan_skills(self):
+        """Enregistre le catalogue skills (SKILL.md Agent Skills + legacy)."""
+        try:
+            from core import skills as skills_mod
+        except Exception:
+            try:
+                import skills as skills_mod
+            except Exception:
+                return
+        for name, desc, fn in [
+            ("skills_list", "Lister les skills Agent Skills / legacy", skills_mod.list_skills),
+            ("skills_get", "Charger une skill SKILL.md par nom", skills_mod.get_skill),
+            ("skills_match", "Matcher une intention vers des skills (description)", skills_mod.match_skills),
+            ("skills_status", "Statut du catalogue skills local", skills_mod.status),
+        ]:
+            self.register_fn(name, desc, fn, category="skills", source="module:skills")
+
+    def scan_integrations(self):
+        """Enregistre les alias Autopilot / bridges (noms stables)."""
+        aliases = [
+            ("ruview_presence", "RuView présence SIM", "modules.ruview_bridge", "presence_sim", "sense"),
+            ("ruview_claim_check", "RuView claim-check", "modules.ruview_bridge", "claim_check", "sense"),
+            ("openship_status", "Openship status projet", "modules.openship_deploy", "openship_status", "deploy"),
+            ("openship_list", "Openship lister projets", "modules.openship_deploy", "openship_list", "deploy"),
+            ("openship_deploy", "Openship deploy SIM (Autopilot)", "modules.openship_deploy", "openship_deploy", "deploy"),
+            ("crg_build", "Code Review Graph build", "modules.code_review_graph_bridge", "build_or_update", "code"),
+            ("crg_impact", "Code Review Graph impact", "modules.code_review_graph_bridge", "get_impact_radius", "code"),
+            ("worldmonitor_brief", "WorldMonitor brief SIM", "modules.worldmonitor_feed", "brief", "world"),
+            ("orca_spawn", "Orca fleet spawn (Autopilot)", "modules.orca_orchestrator", "spawn_fleet", "fleet"),
+            ("omniroute", "OmniRoute local route", "modules.omniroute_local", "route", "llm"),
+            ("integrations_status", "Statut des 10 intégrations", "core.integrations_registry", "status", "system"),
+            ("autopilot_status", "Statut Autopilot", "core.autopilot", "status", "system"),
+            ("autopilot_enqueue", "Enqueue goal Autopilot", "core.autopilot", "enqueue_goal", "system"),
+        ]
+        for tool_name, desc, mod_name, fn_name, cat in aliases:
+            try:
+                mod = importlib.import_module(mod_name)
+                fn = getattr(mod, fn_name)
+            except Exception:
+                continue
+            self.register_fn(tool_name, desc, fn, category=cat, source=f"alias:{mod_name}")
+
     def scan_all(self):
-        """Scan complet : modules/ + kernel/ + skills."""
+        """Scan complet : modules/ + kernel/ + skills + integrations aliases."""
         self.scan_modules()
         self.scan_kernel()
+        self.scan_skills()
+        self.scan_integrations()
 
     # ── Interrogation ──────────────────────────────────────────
 
@@ -311,7 +355,21 @@ _registry: Optional[ToolRegistry] = None
 
 
 def get_tool_registry() -> ToolRegistry:
+    """Retourne le registre, avec auto-bootstrap sys.path (modules + core + root)."""
     global _registry
+    root = PROJECT
+    for path in (root, root / "core", root / "modules"):
+        sp = str(path)
+        if path.is_dir() and sp not in sys.path:
+            sys.path.insert(0, sp)
+    # Évite l'ombre package kernel/ si un script a mis kernel/ en tête.
+    kernel_dir = str(root / "kernel")
+    while kernel_dir in sys.path:
+        sys.path.remove(kernel_dir)
+    if str(root) in sys.path:
+        sys.path.remove(str(root))
+    sys.path.insert(0, str(root))
+
     if _registry is None:
         _registry = ToolRegistry()
         _registry.scan_all()

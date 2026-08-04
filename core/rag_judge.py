@@ -7,97 +7,152 @@ Inspiré de Projet-JARVIS (MIT), 100% offline, SANS LLM. Attribue un score
   - présence de mots-clés informatifs (densité de tokens significatifs) ;
   - diversité lexicale (ratio mots uniques / mots totaux).
 
+AMÉLIORATIONS (2026-08-02) :
+  - split_by_markers() : découpe un document en chunks via MARKERS
+    (frontmatter `---`, titres `#`, séparateurs `---`, paragraphes vides),
+    avec fallback par fenêtre de tokens si aucun marker structurant.
+  - judge(chunk, meta=None) : le scoring tient compte des MÉTADONNÉES du
+    chunk (source / domain / type) pour un bonus de cohérence contextuelle.
+
 Déterministe, sans réseau, sans modèle. Sert de garde-fou avant indexation.
 """
 import re
-from typing import List, Set
+from typing import Optional
 
-try:
-    from gaia_common.cfg import config as _cfg
-except Exception:  # pragma: no cover - fallback si config absente
-    _cfg = None
-
-
-def _get(key: str, default):
-    """Lit une valeur dans gaia_common.cfg avec fallback."""
-    if _cfg is not None and hasattr(_cfg, "get"):
-        return _cfg.get(key, default)
-    return default
+# ── Markers de découpe ──────────────────────────────────────────
+# Priorité : frontmatter YAML (--- ... ---), puis titres Markdown (#),
+# puis lignes de séparation (---/***), puis paragraphes vides.
+_FRONTMATTER_RE = re.compile(r"^---\n.*?\n---\n", re.DOTALL | re.MULTILINE)
+_TITLE_RE = re.compile(r"^\s{0,3}#{1,6}\s", re.MULTILINE)
+_SEP_RE = re.compile(r"^\s*(?:---+|\*\*\*+|___+)\s*$", re.MULTILINE)
+_PARAGRAPH_RE = re.compile(r"\n\s*\n")
 
 
-# --- Configuration centralisée (surchargeable via gaia_common.cfg) ---
-_MIN_TOKENS: int = _get("rag_judge.min_tokens", 20)
-_MAX_TOKENS_OPT: int = _get("rag_judge.opt_max_tokens", 300)
-_MIN_LENGTH_SCORE: float = _get("rag_judge.min_length_score", 0.3)
-_KEYWORD_MIN_LEN: int = _get("rag_judge.keyword_min_len", 4)
-_KEYWORD_TARGET_RATIO: float = _get("rag_judge.keyword_target_ratio", 0.6)
-_W_LENGTH: float = _get("rag_judge.w_length", 0.4)
-_W_KEYWORD: float = _get("rag_judge.w_keyword", 0.3)
-_W_DIVERSITY: float = _get("rag_judge.w_diversity", 0.3)
-_SCORE_PRECISION: int = _get("rag_judge.score_precision", 4)
-
-# Normalisation des poids (somme = 1.0) pour préserver la sémantique relative
-_W_SUM = _W_LENGTH + _W_KEYWORD + _W_DIVERSITY
-if _W_SUM <= 0.0:  # configuration invalide → poids égaux
-    _W_LENGTH = _W_KEYWORD = _W_DIVERSITY = 1.0 / 3.0
-else:
-    _W_LENGTH /= _W_SUM
-    _W_KEYWORD /= _W_SUM
-    _W_DIVERSITY /= _W_SUM
-
-# Regex : tokens alphanumériques (lettres/chiffres), exclut underscore, Unicode-aware
-_TOKEN_RE = re.compile(r"[^\W_]+", flags=re.UNICODE)
-# Détection nombre (entier, décimal, signé, notation scientifique basique)
-_NUMBER_RE = re.compile(r"^[-+]?\d+(\.\d+)?([eE][-+]?\d+)?$")
-
-
-def _tokens(text: str) -> List[str]:
-    """Découpe le texte en tokens alphanumériques minuscules (sans underscore)."""
-    return _TOKEN_RE.findall(text.lower())
-
-
-def _is_number(token: str) -> bool:
-    """Vérifie si le token est une représentation numérique."""
-    return bool(_NUMBER_RE.match(token))
+def _tokens(text: str):
+    """Découpe le texte en tokens alphanumériques minuscules."""
+    return re.findall(r"\w+", text.lower(), flags=re.UNICODE)
 
 
 def _length_score(n_tokens: int) -> float:
-    """Score de longueur : optimal entre MIN_TOKENS et MAX_TOKENS_OPT."""
+    """Score de longueur : optimal entre ~20 et ~300 tokens."""
     if n_tokens <= 0:
         return 0.0
-    if n_tokens < _MIN_TOKENS:
-        # protection division par zéro (config invalide)
-        return n_tokens / float(_MIN_TOKENS) if _MIN_TOKENS > 0 else 0.0
-    if n_tokens <= _MAX_TOKENS_OPT:
+    if n_tokens < 20:
+        return n_tokens / 20.0
+    if n_tokens <= 300:
         return 1.0
-    # décroissance douce au-delà de MAX_TOKENS_OPT, plancher à MIN_LENGTH_SCORE
-    return max(_MIN_LENGTH_SCORE, float(_MAX_TOKENS_OPT) / n_tokens)
+    return max(0.3, 300.0 / n_tokens)
 
 
-def _keyword_score(tokens: List[str]) -> float:
-    """Densité de tokens 'informatifs' (longueur >= seuil, non numériques)."""
+def _keyword_score(tokens) -> float:
+    """Densité de tokens 'informatifs' (>=4 caractères, non purement numériques)."""
     if not tokens:
         return 0.0
-    informative = [t for t in tokens if len(t) >= _KEYWORD_MIN_LEN and not _is_number(t)]
-    ratio = len(informative) / len(tokens)
-    # Normalisation : 1.0 quand ratio atteint KEYWORD_TARGET_RATIO
-    if _KEYWORD_TARGET_RATIO <= 0.0:
-        return 1.0 if ratio > 0.0 else 0.0
-    return min(1.0, ratio / _KEYWORD_TARGET_RATIO)
+    informative = [t for t in tokens if len(t) >= 4 and not t.isdigit()]
+    return min(1.0, len(informative) / len(tokens) / 0.6)
 
 
-def _diversity_score(tokens: List[str]) -> float:
+def _diversity_score(tokens) -> float:
     """Ratio de diversité lexicale (mots uniques / total)."""
     if not tokens:
         return 0.0
-    unique: Set[str] = set(tokens)
-    return len(unique) / len(tokens)
+    return len(set(tokens)) / len(tokens)
 
 
-def judge(chunk: str) -> float:
+def split_by_markers(text: str, max_tokens: int = 300):
+    """Découpe `text` en chunks via MARKERS structurels.
+
+    Stratégie (déterministe, offline) :
+      1. On retire un éventuel frontmatter `--- ... ---` (il devient une
+         métadonnée, pas un chunk).
+      2. On scanne les frontières dans l'ordre : titres `#`, séparateurs
+         `---`/`***`, paragraphes vides.
+      3. Si aucun marker trouvé OU un segment dépasse `max_tokens`, on
+         retombe sur une fenêtre glissante par tokens.
+
+    Retourne une liste de dicts :
+      {"text": str, "meta": {"source_section": str|None, "title": str|None}}
+    """
+    if not text or not text.strip():
+        return []
+
+    # 1) frontmatter
+    meta = {}
+    fm_match = _FRONTMATTER_RE.match(text)
+    if fm_match:
+        for line in fm_match.group(0).splitlines()[1:-1]:
+            if ":" in line:
+                k, v = line.split(":", 1)
+                meta[k.strip()] = v.strip()
+        text = text[fm_match.end():]
+
+    # 2) frontières par markers (titres > séparateurs > paragraphes)
+    boundaries = []
+    for m in _TITLE_RE.finditer(text):
+        boundaries.append(m.start())
+    for m in _SEP_RE.finditer(text):
+        boundaries.append(m.start())
+    for m in _PARAGRAPH_RE.finditer(text):
+        boundaries.append(m.start())
+    boundaries = sorted(set(boundaries))
+
+    chunks = []
+    if boundaries:
+        prev = 0
+        last_title = None
+        for b in boundaries + [len(text)]:
+            seg = text[prev:b].strip()
+            prev = b
+            if not seg:
+                continue
+            # capture le titre si le segment commence par '#'
+            title = None
+            tm = _TITLE_RE.match(seg)
+            if tm:
+                title = seg.splitlines()[0].lstrip("# ").strip()[:80]
+                last_title = title
+            # si le segment est trop long, on le fenêtre
+            toks = _tokens(seg)
+            if len(toks) > max_tokens:
+                for sub in _window(seg, max_tokens):
+                    chunks.append({"text": sub, "meta": {**meta, "title": last_title}})
+            else:
+                chunks.append({"text": seg, "meta": {**meta, "title": last_title}})
+    else:
+        # 3) fallback fenêtre glissante
+        for sub in _window(text, max_tokens):
+            chunks.append({"text": sub, "meta": {**meta}})
+
+    return [c for c in chunks if c["text"].strip()]
+
+
+def _window(text: str, max_tokens: int):
+    """Fenêtre glissante par tokens (sans couper les mots)."""
+    toks = _tokens(text)
+    if len(toks) <= max_tokens:
+        yield text.strip()
+        return
+    words = text.split()
+    cur = []
+    n = 0
+    for w in words:
+        cur.append(w)
+        n += len(_tokens(w))
+        if n >= max_tokens:
+            yield " ".join(cur).strip()
+            cur = []
+            n = 0
+    if cur:
+        yield " ".join(cur).strip()
+
+
+def judge(chunk: str, meta: Optional[dict] = None) -> float:
     """Retourne un score de qualité 0.0-1.0 pour `chunk` (sans LLM).
 
-    Combinaison pondérée : longueur, mots-clés, diversité (poids configurables, normalisés).
+    Combinaison pondérée : longueur 0.4, mots-clés 0.3, diversité 0.3.
+    Si `meta` est fourni (dict avec 'source'/'domain'/'type'), un petit
+    bonus de cohérence contextuelle est ajouté (max +0.1) : un chunk
+    porteur de métadonnées explicites est considéré plus indexable.
     """
     if not chunk or not chunk.strip():
         return 0.0
@@ -105,7 +160,11 @@ def judge(chunk: str) -> float:
     length = _length_score(len(toks))
     keyword = _keyword_score(toks)
     diversity = _diversity_score(toks)
-    score = _W_LENGTH * length + _W_KEYWORD * keyword + _W_DIVERSITY * diversity
-    # Clamp + arrondi (précision configurable)
-    clamped = max(0.0, min(1.0, score))
-    return round(clamped, _SCORE_PRECISION)
+    score = 0.4 * length + 0.3 * keyword + 0.3 * diversity
+
+    if meta:
+        # bonus si le chunk porte une source/domaine identifiable
+        ctx = sum(1 for k in ("source", "domain", "type", "title") if meta.get(k))
+        score += min(0.1, 0.03 * ctx)
+
+    return round(max(0.0, min(1.0, score)), 4)

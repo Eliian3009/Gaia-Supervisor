@@ -1,7 +1,7 @@
 """
 email_client.py - Gestionnaire de messagerie LOCAL (Gmail) pour Gaia.
 100% offline-control : tes identifiants (app password) sont chiffres AES-GCM
-dans gc.cfg("base", r"D:\Gaia").json et JAMAIS en clair, JAMAIS dans le repo.
+dans gc.cfg("base") / GAIA_BASE et JAMAIS en clair, JAMAIS dans le repo.
 
 CONTRAT DE CONFIANCE (Trust=0) :
 - Aucun envoi/suppression n'est execute sans validation humaine explicite.
@@ -10,9 +10,9 @@ CONTRAT DE CONFIANCE (Trust=0) :
   locale, on teste la connexion IMAP AVANT stockage, on chiffre, on oublie.
 - App password Gmail (16 chars) obligatoire (pas le mot de passe principal).
 
-Stockage : gc.cfg("base", r"D:\Gaia").json
+Stockage : sous GAIA_BASE/config (credentials chiffres)
   { "email": "...", "salt": "<b64>", "nonce": "<b64>", "cipher": "<b64>" }
-La clef AES est derivee (scrypt) d'un secret local gc.cfg("base", r"D:\Gaia")\\.email_key
+La clef AES est derivee (scrypt) d'un secret local sous GAIA_BASE.
 (genere une fois, 0600, hors repo). Sans ce fichier -> impossible de lire.
 """
 import os
@@ -27,7 +27,11 @@ from pathlib import Path
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
-BASE_GAIA = r"D:\Gaia"
+try:
+    import gaia_common as gc
+    BASE_GAIA = str(gc.GAIA_BASE)
+except Exception:
+    BASE_GAIA = str(Path(__file__).resolve().parents[1])
 CONFIG_DIR = os.path.join(BASE_GAIA, "config")
 EMAIL_JSON = os.path.join(CONFIG_DIR, "email.json")
 KEY_FILE = os.path.join(CONFIG_DIR, ".email_key")  # secret local, 0600
@@ -161,16 +165,33 @@ def list_messages(limit: int = 10, folder: str = "INBOX") -> dict:
 # ECRITURE - DRAFT ONLY (jamais execute sans validation humaine)
 # ---------------------------------------------------------------------------
 def draft(to: str, subject: str, body: str) -> dict:
-    """Prepare un brouillon. Stocke en memoire (pas d'envoi). Retourne draft_id."""
+    """Prepare un brouillon. Stocke en memoire (pas d'envoi). Retourne draft_id.
+
+    Trust=0: aucun confirm_token ici — seul le panneau Mail émet un jeton
+    APRÈS QMessageBox Yes.
+    """
     import time
     draft_id = f"draft_{int(time.time()*1000)}"
     _DRAFTS[draft_id] = {"to": to, "subject": subject, "body": body}
-    return {"ok": True, "draft_id": draft_id,
-            "preview": f"-> {to} | {subject}\n{body[:120]}"}
+    return {
+        "ok": True,
+        "draft_id": draft_id,
+        "preview": f"-> {to} | {subject}\n{body[:120]}",
+    }
 
 
-def confirm_send(draft_id: str) -> dict:
+def confirm_send(draft_id: str, confirm_token: str = None) -> dict:
     """EXECUTE l'envoi (apres validation humaine uniquement)."""
+    try:
+        from core.confirm_tokens import require_token
+    except Exception:
+        try:
+            from confirm_tokens import require_token
+        except Exception:
+            return {"ok": False, "error": "confirm_tokens indisponible", "code": "trust_blocked"}
+    denied = require_token(confirm_token, "confirm_send", draft_id or "")
+    if denied:
+        return denied
     d = _DRAFTS.pop(draft_id, None)
     if not d:
         return {"ok": False, "error": "draft inconnu/expiré"}
@@ -196,8 +217,18 @@ def cancel_draft(draft_id: str) -> dict:
     return {"ok": True, "cancelled": d is not None}
 
 
-def delete_message(msg_id: str, folder: str = "INBOX") -> dict:
-    """Suppression = deplacement vers Trash (reversible). Apres validation."""
+def delete_message(msg_id: str, folder: str = "INBOX", confirm_token: str = None) -> dict:
+    """Suppression = deplacement vers Trash. Trust=0: jeton UI obligatoire."""
+    try:
+        from core.confirm_tokens import require_token
+    except Exception:
+        try:
+            from confirm_tokens import require_token
+        except Exception:
+            return {"ok": False, "error": "confirm_tokens indisponible", "code": "trust_blocked"}
+    denied = require_token(confirm_token, "delete_message", msg_id or "")
+    if denied:
+        return denied
     creds = _load()
     if not creds:
         return {"ok": False, "error": "non configure"}

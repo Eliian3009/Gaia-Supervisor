@@ -1,20 +1,22 @@
 """
-supervisor.py - Gaia-Supervisor (Milestone 1)
-Serveur web LOCAL (FastAPI) : flux camera live en MJPEG (FFmpeg pipe, leger),
-pilotage ON/OFF, gestionnaire de peripheriques (cameras/micros/enceintes),
-et lien Ollama (@vision gemma4:12b) pour decrire l'image.
-100% offline, aucune donnee externe. Theme sombre style Hermes (mix retro/moderne).
+supervisor.py - Gaia-Supervisor (Milestone 1) — LEGACY WEB :8001
 
-Flux video : FFmpeg capture la camera (dshow) et genere du MJPEG sur son stdout
-(pipe). Un thread lit le pipe et stocke la derniere frame ; le serveur la sert
-en multipart/x-mixed-replace (/video_feed). L'UI l'affiche dans un <img>
-(rendu MJPEG fiable dans tous les navigateurs, contrairement a <video>).
-MediaMTX est installe a cote (./mediamtx) en standby pour un routage WebRTC
-multi-cam ulterieur (le flux HLS RTSP etait capricieux sous Windows).
+Serveur FastAPI local (MJPEG, etc.). DÉSACTIVÉ en usage normal.
+Préférer Gaia-Opal : GaiaOpal.exe ou python gaia_opal.py
+Escape dev : GAIA_ALLOW_WEB=1 python supervisor.py
 """
 import bootstrap  # reorg: injecte core/ + modules/ dans sys.path (doit etre 1er)
 import os
 import sys
+
+if __name__ == "__main__" and os.environ.get("GAIA_ALLOW_WEB") != "1":
+    print(
+        "supervisor.py (:8001) est désactivé.\n"
+        "  → GaiaOpal.exe  ou  python gaia_opal.py\n"
+        "  → Escape (dev): GAIA_ALLOW_WEB=1 python supervisor.py"
+    )
+    sys.exit(2)
+
 import core.env_guard as env_guard  # M0: garde-fou cv2 4.9 / fuite PYTHONPATH (avant cv2)
 env_guard.ensure_gaia_runtime()
 import cv2
@@ -156,15 +158,18 @@ except Exception as _hd:
     HDASH_OK = False
     print(f"[WARN] health_dash indisponible: {_hd}")
 
-# --- M10 MCP Server/Client ---
+# --- M10 MCP Server/Client (optionnel — pip install mcp) ---
 try:
     import mcp_server
     import mcp_client
-    MCP_OK = True
+    MCP_OK = bool(getattr(mcp_server, "MCP_AVAILABLE", True))
+    if not MCP_OK:
+        detail = getattr(mcp_server, "MCP_IMPORT_ERROR", "mcp package missing")
+        print(f"[WARN] MCP optionnel indisponible ({detail}). pip install mcp — sinon ignore.")
 except Exception as _mcp:
     mcp_server = mcp_client = None
     MCP_OK = False
-    print(f"[WARN] MCP indisponible: {_mcp}")
+    print(f"[WARN] MCP optionnel indisponible: {_mcp} — pip install mcp (sinon ignore)")
 
 # --- M11 Télémétrie ---
 try:
