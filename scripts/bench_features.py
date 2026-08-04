@@ -422,6 +422,18 @@ def main() -> int:
 
     bench("oauth refuse plaintext", _oauth_no_plaintext)
 
+    def _graph_send_blocked():
+        from modules.oauth_graph import send_mail
+
+        r = send_mail("a@b.c", "t", "x", confirm_token=None)
+        return r.get("ok") is False and r.get("code") in (
+            "graph_disabled",
+            "needs_confirm_token",
+            "not_connected",
+        ), f"code={r.get('code')}"
+
+    bench("graph sendMail bloqué sans OAuth", _graph_send_blocked)
+
     # --- summary ---
     n_pass = sum(1 for r in ROWS if r["status"] == "PASS")
     n_fail = sum(1 for r in ROWS if r["status"] == "FAIL")

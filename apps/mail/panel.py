@@ -231,7 +231,7 @@ class MailPanel(BaseAppPanel):
 
         if ui_on and ms.get("connected"):
             self.oauth_info.setPlainText(
-                "Connecté — envoi Graph v1.1 (squelette) via graph_send_draft après confirmation Trust=0."
+                "Connecté — les brouillons s'envoient via Microsoft Graph (sendMail) après confirmation Trust=0."
             )
         elif ui_on:
             self.oauth_info.setPlainText(
@@ -428,25 +428,40 @@ class MailPanel(BaseAppPanel):
         else:
             self.set_status(self.format_user_result(res), bool(res.get("ok")))
 
-    def _confirm_send(self) -> None:
+    def _send_backend(self) -> str:
+        """Retourne graph | smtp | none selon la config disponible."""
+        try:
+            from oauth_qr import has_token, oauth_ui_enabled
+
+            if oauth_ui_enabled() and has_token("microsoft"):
+                return "graph"
+        except Exception:
+            pass
         try:
             from email_client import has_credentials
 
-            if not has_credentials():
-                self.set_status(
-                    "Aucun identifiant SMTP — créez un brouillon ou configurez l'onglet SMTP.",
-                    False,
-                )
-                return
+            if has_credentials():
+                return "smtp"
         except Exception:
             pass
+        return "none"
+
+    def _confirm_send(self) -> None:
+        backend = self._send_backend()
+        if backend == "none":
+            self.set_status(
+                "Aucun canal d'envoi — connectez Microsoft (onglet v1.1) ou configurez SMTP.",
+                False,
+            )
+            return
         if not self._draft_id:
             self.set_status("Aucun brouillon à envoyer.", False)
             return
+        via = "Microsoft Graph" if backend == "graph" else "SMTP"
         answer = QMessageBox.warning(
             self,
             "Trust=0 — confirmation requise",
-            "Envoyer ce courriel maintenant ?\nCette action sort de Gaia vers le réseau.",
+            f"Envoyer ce courriel via {via} ?\nCette action sort de Gaia vers le réseau.",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,
         )
@@ -460,8 +475,9 @@ class MailPanel(BaseAppPanel):
         except Exception as exc:
             self.set_status(f"Jeton Trust=0 indisponible : {exc}", False)
             return
+        tool = "graph_send_draft" if backend == "graph" else "confirm_send"
         res = self.call_tool(
-            "confirm_send",
+            tool,
             draft_id=self._draft_id,
             confirm_token=confirm_token,
         )

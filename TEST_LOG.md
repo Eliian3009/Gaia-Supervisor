@@ -4,6 +4,12 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-04 23:00 — graph-sendMail-v1.1
+- **Résultat** : PASS (SIM)
+- **Action** : oauth_graph sendMail réel ; refresh token ; scopes Graph ; mail panel priorité Graph
+- **Attendu** : 10/10 test_oauth_skeleton · bench graph bloqué sans OAuth
+- **Observé** : pytest 10 passed
+
 ## 2026-08-04 22:55 — v1.1-skeleton-oauth (Microsoft Graph)
 - **Résultat** : PASS (SIM)
 - **Action** : oauth_qr status/revoke/ui flag ; oauth_graph squelette ; onglet Microsoft branché ; docs/OAUTH-V1.1.md

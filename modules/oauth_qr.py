@@ -38,8 +38,11 @@ PROVIDERS = {
     "microsoft": {
         "auth": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
         "token": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
-        "scope": "https://outlook.office.com/IMAP.AccessAsUser.All "
-                 "https://outlook.office.com/SMTP.Send offline_access",
+        "scope": (
+            "https://graph.microsoft.com/Mail.Send "
+            "https://graph.microsoft.com/User.Read "
+            "offline_access"
+        ),
         "redirect": f"http://127.0.0.1:{gc.cfg('server_port')}/oauth/callback",
     },
 }
@@ -206,6 +209,10 @@ def exchange_code(state: str, code: str):
 
 def _store_token(provider, tok):
     """Stocke le token chiffré. Jamais de plaintext — fail closed Trust=0."""
+    if isinstance(tok, dict):
+        tok = dict(tok)
+        if "obtained_at" not in tok:
+            tok["obtained_at"] = time.time()
     TOKEN_FILE.parent.mkdir(parents=True, exist_ok=True)
     # 1) Prefer Windows DPAPI via keyring / win32crypt
     try:
@@ -353,3 +360,68 @@ def revoke(provider: str) -> dict:
         for key in stale:
             del _SESSIONS[key]
     return {"ok": True, "revoked": provider}
+
+
+def refresh_access_token(provider: str) -> dict:
+    """Rafraîchit access_token via refresh_token (Microsoft Graph / Google)."""
+    if provider not in PROVIDERS:
+        return {"ok": False, "error": "fournisseur inconnu"}
+    if not REQ_OK:
+        return {"ok": False, "error": "requests indisponible"}
+    tok = load_token(provider)
+    if not tok:
+        return {"ok": False, "error": "token absent"}
+    refresh = tok.get("refresh_token")
+    if not refresh:
+        return {"ok": False, "error": "refresh_token absent", "code": "reauth_required"}
+    p = PROVIDERS[provider]
+    cids = _load_client_ids()
+    cid = (cids.get(provider) or "").strip()
+    if not cid:
+        return {"ok": False, "error": f"client_id {provider} manquant"}
+    try:
+        r = requests.post(
+            p["token"],
+            data={
+                "client_id": cid,
+                "grant_type": "refresh_token",
+                "refresh_token": refresh,
+                "scope": p["scope"],
+            },
+            timeout=15,
+        )
+        d = r.json()
+        if "access_token" not in d:
+            err = d.get("error_description") or d.get("error") or "échec refresh"
+            return {"ok": False, "error": str(err)[:160], "code": "refresh_failed"}
+        merged = dict(tok)
+        merged.update(d)
+        if "refresh_token" not in d and refresh:
+            merged["refresh_token"] = refresh
+        _store_token(provider, merged)
+        return {"ok": True, "access_token": d["access_token"]}
+    except Exception as e:
+        return {"ok": False, "error": f"refresh: {str(e)[:120]}"}
+
+
+def get_access_token(provider: str, *, allow_refresh: bool = True) -> str | None:
+    """Retourne un access_token utilisable (refresh proactif si proche expiration)."""
+    tok = load_token(provider)
+    if not tok:
+        return None
+    access = tok.get("access_token")
+    if not access:
+        if allow_refresh:
+            ref = refresh_access_token(provider)
+            if ref.get("ok"):
+                return ref.get("access_token")
+        return None
+    obtained = float(tok.get("obtained_at") or tok.get("ts") or 0)
+    expires_in = int(tok.get("expires_in") or 3600)
+    if obtained and time.time() > obtained + max(expires_in - 120, 0):
+        if allow_refresh:
+            ref = refresh_access_token(provider)
+            if ref.get("ok"):
+                return ref.get("access_token")
+        return None
+    return access

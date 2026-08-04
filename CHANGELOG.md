@@ -14,8 +14,9 @@
 Tag prévu : `v1.0.1-opal` après validation terrain (sections 2 + 3 + 4).
 
 ### Squelette v1.1 (en avance)
-- `modules/oauth_graph.py` — Microsoft Graph sendMail (not_implemented)
+- `modules/oauth_graph.py` — **Microsoft Graph sendMail** (POST /me/sendMail, refresh token)
 - Onglet Courriel Microsoft : connexion device code si `oauth_ui_enabled` / `GAIA_OAUTH_UI=1`
+- Envoi brouillon : Graph prioritaire sur SMTP si Microsoft connecté
 - `config/oauth.json.example` · `docs/OAUTH-V1.1.md` · `tests/test_oauth_skeleton.py`
 
 ---

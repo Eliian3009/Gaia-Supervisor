@@ -109,6 +109,11 @@ def _decrypt(blob: dict) -> str:
     return aes.decrypt(nonce, ct, None).decode("utf-8")
 
 
+def encrypt(plain: str) -> dict:
+    """Alias public pour stockage OAuth (oauth_qr)."""
+    return _encrypt(plain)
+
+
 # ---------------------------------------------------------------------------
 # SETUP (teste AVANT stockage)
 # ---------------------------------------------------------------------------

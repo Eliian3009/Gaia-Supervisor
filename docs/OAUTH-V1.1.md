@@ -93,12 +93,19 @@ App **Courriel** → onglet **Microsoft (v1.1)** :
 
 ## Statut implémentation
 
-| Composant | v1.0.1 | v1.1 cible |
-|-----------|--------|------------|
-| Onglet Microsoft | Statut + squelette UI | Connexion production |
-| `oauth_qr.py` | Device code MS + stockage chiffré | Scopes Graph finalisés |
-| `oauth_graph.py` | `not_implemented` après Trust=0 | `sendMail` réel |
+| Composant | v1.0.1 | v1.1 |
+|-----------|--------|------|
+| Onglet Microsoft | Statut + connexion device code | **Envoi Graph actif** |
+| `oauth_qr.py` | Device code MS + stockage chiffré + refresh | Scopes Graph `Mail.Send` |
+| `oauth_graph.py` | `sendMail` réel (POST Graph, 202) | Production |
 | Legacy web `:8001` | Routes `/api/oauth/*` | Conservées pour dev |
+
+### Envoi depuis l'UI
+
+1. Activer `GAIA_OAUTH_UI=1` ou `oauth_ui_enabled: true`
+2. Connecter Microsoft (onglet v1.1)
+3. Onglet **Brouillon** → créer brouillon → **Confirmer l'envoi…**
+4. Si Microsoft connecté : envoi via **Graph** (prioritaire sur SMTP)
 
 ---
 
