@@ -128,32 +128,37 @@ def main() -> int:
     rows.append(("agent_loop.tick x5", samples, "sim_success path"))
     ap.disable()
 
-    # --- UI: construct all AppSpec panels ---
-    from PyQt6.QtWidgets import QApplication
+    # --- UI: construct all AppSpec panels (optional PyQt6) ---
+    try:
+        from PyQt6.QtWidgets import QApplication
 
-    t0 = time.perf_counter()
-    qapp = QApplication.instance() or QApplication([])
-    rows.append(("QApplication", [_ms(t0)], "offscreen"))
+        t0 = time.perf_counter()
+        qapp = QApplication.instance() or QApplication([])
+        rows.append(("QApplication", [_ms(t0)], "offscreen"))
 
-    def _build_all():
-        panels = []
-        for spec in list_apps():
-            panels.append(build_panel(spec.app_id))
-        for p in panels:
-            p.deleteLater()
-        return len(panels)
+        def _build_all():
+            panels = []
+            for spec in list_apps():
+                panels.append(build_panel(spec.app_id))
+            for p in panels:
+                p.deleteLater()
+            return len(panels)
 
-    samples = _repeat(_build_all, 3)
-    rows.append(("build_all_panels x3", samples, f"n={len(apps)}"))
+        samples = _repeat(_build_all, 3)
+        rows.append(("build_all_panels x3", samples, f"n={len(apps)}"))
 
-    t0 = time.perf_counter()
-    from gaia_opal import GaiaOpalWindow
+        t0 = time.perf_counter()
+        from gaia_opal import GaiaOpalWindow
 
-    win = GaiaOpalWindow(qapp)
-    dt_win = _ms(t0)
-    n_panels = win.panels.count()
-    win.close()
-    rows.append(("GaiaOpalWindow ctor", [dt_win], f"panels={n_panels}"))
+        win = GaiaOpalWindow(qapp)
+        dt_win = _ms(t0)
+        n_panels = win.panels.count()
+        win.close()
+        rows.append(("GaiaOpalWindow ctor", [dt_win], f"panels={n_panels}"))
+    except ImportError:
+        rows.append(("QApplication", [0.0], "SKIP PyQt6 absent"))
+        rows.append(("build_all_panels x3", [0.0], "SKIP PyQt6 absent"))
+        rows.append(("GaiaOpalWindow ctor", [0.0], "SKIP PyQt6 absent"))
 
     # --- print ---
     print("=== Gaia-Opal micro-benchmark (offline / SIM) ===")
@@ -172,7 +177,9 @@ def main() -> int:
         "GaiaOpalWindow ctor": 8000,
     }
     fails = []
-    for name, samples, _ in rows:
+    for name, samples, note in rows:
+        if "SKIP" in str(note):
+            continue
         if name in budgets and statistics.median(samples) > budgets[name]:
             fails.append(f"{name} med={statistics.median(samples):.0f}>{budgets[name]}")
 

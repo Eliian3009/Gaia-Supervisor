@@ -19,6 +19,7 @@
 | Priorité | Tâche | Version |
 |----------|-------|---------|
 | P1 | Tests GUI Windows (`Lancer-Tests-GUI.bat`) | v1.0.1 |
+| P1 | Boucle benchmark (`Lancer-Benchmark.bat`) | continu |
 | P1 | Validation Mini-PC RJ45 réel | v1.0.1 |
 | P2 | OAuth Microsoft Graph | v1.1 |
 | P2 | Suppression legacy (`gaia_app`, `main_window`) | v1.1 |
@@ -35,7 +36,9 @@
 
 ```bat
 Lancer-GaiaOpal.bat
+Lancer-Benchmark.bat
 Lancer-Tests-GUI.bat
+python scripts/benchmark_loop.py
 python scripts/review_loop.py
 python os.py audit
 ```

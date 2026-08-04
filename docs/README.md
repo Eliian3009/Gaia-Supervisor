@@ -41,6 +41,7 @@
 | `Lancer-GaiaOpal.bat` | Lance Gaia-Opal (`os.py native`) |
 | `Lancer-GaiaOpal-Avec-Ollama.bat` | + warmup Ollama |
 | `Lancer-Tests-GUI.bat` | Tests PyQt6 des 21 panneaux |
+| `Lancer-Benchmark.bat` | Boucle benchmark + relecture complète |
 | `Lancer-Supervisor.bat` | **Legacy** — web :8001 (nécessite `GAIA_ALLOW_WEB=1`) |
 
 ---

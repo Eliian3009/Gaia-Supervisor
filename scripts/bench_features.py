@@ -66,15 +66,31 @@ def bench(name: str, fn) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", dest="json_out", default="")
+    ap.add_argument("--no-qt", action="store_true", help="Ignorer benchmarks PyQt6")
     args = ap.parse_args()
 
     print("=== Benchmark fonctionnel Gaia-Opal (SIM) ===")
     print(f"base={ROOT}\n")
 
-    # QApplication must exist before any QWidget (panels / mail helpers).
-    from PyQt6.QtWidgets import QApplication
+    pyqt6_ok = False
+    if not args.no_qt:
+        try:
+            from PyQt6.QtWidgets import QApplication
 
-    _qt = QApplication.instance() or QApplication([])
+            _qt = QApplication.instance() or QApplication([])
+            pyqt6_ok = True
+        except ImportError:
+            print("[SKIP] PyQt6 absent — benchmarks UI ignorés (installer PyQt6 ou --no-qt)\n")
+    else:
+        print("[SKIP] Benchmarks UI désactivés (--no-qt)\n")
+
+    def _qt_only(fn):
+        def _wrapped():
+            if not pyqt6_ok:
+                return None, "PyQt6 absent"
+            return fn()
+
+        return _wrapped
 
     # --- Registry / tools ---
     def _apps():
@@ -183,7 +199,19 @@ def main() -> int:
     # --- Mail Trust=0 ---
     def _mail_draft():
         from modules.email_client import draft
-        from apps.mail.panel import _extract_draft_id
+
+        if pyqt6_ok:
+            from apps.mail.panel import _extract_draft_id
+        else:
+
+            def _extract_draft_id(res: dict) -> str | None:
+                if not isinstance(res, dict) or not res.get("ok"):
+                    return None
+                draft_id = res.get("draft_id")
+                nested = res.get("result")
+                if not draft_id and isinstance(nested, dict):
+                    draft_id = nested.get("draft_id")
+                return str(draft_id) if draft_id is not None else None
 
         r = draft(to="a@b.c", subject="bench", body="hi")
         did = _extract_draft_id(r)
@@ -233,7 +261,7 @@ def main() -> int:
         r = p.call_tool("os.getcwd")
         return r.get("ok") is False, f"code={r.get('code')} err={r.get('error')}"
 
-    bench("call_tool(os.getcwd) refusé", _os_getcwd_blocked)
+    bench("call_tool(os.getcwd) refusé", _qt_only(_os_getcwd_blocked))
 
     def _terminal_blocks_confirm():
         from PyQt6.QtWidgets import QApplication
@@ -247,7 +275,7 @@ def main() -> int:
         txt = p.output.toPlainText().lower()
         return "refuse" in txt or "bloque" in txt or "trust" in txt, txt[:60]
 
-    bench("Terminal bloque confirm_send", _terminal_blocks_confirm)
+    bench("Terminal bloque confirm_send", _qt_only(_terminal_blocks_confirm))
 
     def _terminal_blocks_force():
         from PyQt6.QtWidgets import QApplication
@@ -261,7 +289,7 @@ def main() -> int:
         txt = p.output.toPlainText().lower()
         return "refuse" in txt or "bloque" in txt or "force" in txt or "trust" in txt, txt[:60]
 
-    bench("Terminal bloque wifi force", _terminal_blocks_force)
+    bench("Terminal bloque wifi force", _qt_only(_terminal_blocks_force))
 
     # --- agent_loop present ---
     def _agent_loop():
@@ -348,7 +376,7 @@ def main() -> int:
                 pass
         return built >= 18, f"built={built}/{len(specs)}"
 
-    bench("build_all AppSpec panels", _ui_panels)
+    bench("build_all AppSpec panels", _qt_only(_ui_panels))
 
     def _ui_window():
         from PyQt6.QtWidgets import QApplication
@@ -360,7 +388,7 @@ def main() -> int:
         w.close()
         return n >= 18, f"panels={n}"
 
-    bench("GaiaOpalWindow", _ui_window)
+    bench("GaiaOpalWindow", _qt_only(_ui_window))
 
     # --- OAuth plaintext refuse ---
     def _oauth_no_plaintext():

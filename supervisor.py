@@ -1127,7 +1127,7 @@ def stop_voice_thread():
 # ---------------------------------------------------------------------------
 import os as _os
 
-UI_CONFIG_DIR = _os.path.join(gc.cfg("base", r"D:\Gaia"), "config")
+UI_CONFIG_DIR = _os.path.join(str(gc.GAIA_BASE), "config")
 UI_CONFIG_FILE = _os.path.join(UI_CONFIG_DIR, "ui.json")
 
 DEFAULT_UI = {
@@ -1625,7 +1625,7 @@ def api_memory_reinforce(payload: dict):
 # ---------------------------------------------------------------------------
 @app.get("/api/secure/path")
 def api_secure_path(path: str = ""):
-    """Verifie qu'un chemin calcule reste sous D:\Gaia (M9, preparatif).
+    """Vérifie qu'un chemin calculé reste sous GAIA_BASE (M9, préparatif).
     Retourne {safe: bool, resolved?} sans jamais servir le fichier.
     Sert de contrat pour tout futur endpoint servant un fichier utilisateur."""
     if not SECURITY_OK or sec is None:
@@ -2025,7 +2025,7 @@ def api_security_safe(path: str = ""):
     """Teste si 'path' reste sous D:\\Gaia (garde-fou traversal)."""
     if not SU_OK or su is None:
         return JSONResponse({"error": "security_utils indisponible"})
-    base = r"D:\Gaia"
+    base = str(gc.GAIA_BASE)
     joined = su.safe_join(base, path)
     return JSONResponse({"path": path, "safe": joined is not None,
                          "resolved": joined})
