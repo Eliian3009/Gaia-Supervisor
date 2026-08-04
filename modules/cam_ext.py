@@ -147,7 +147,7 @@ def run_extension(name: str, index: int = 0):
     if not path.exists():
         return {"ok": False, "error": f"extension inconnue: {name}"}
     if name in _EXT_PROC and _EXT_PROC[name].is_alive():
-        return {"ok": False, "error": "deja en cours"}
+        return {"ok": False, "error": "déjà en cours"}
     try:
         import importlib.util
         spec = importlib.util.spec_from_file_location(f"cam_ext_{name}", path)

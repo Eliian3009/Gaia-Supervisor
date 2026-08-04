@@ -240,7 +240,7 @@ def generate(prompt: str, name: str = None, model: str = None):
                 volume=d.get("volume"), verts=d.get("verts"),
                 prompt=prompt[:200], spec=spec,
             )
-        return gc.err("CAD: " + str(d.get("error", "echec"))[:160])
+        return gc.err("CAD : " + str(d.get("error", "échec"))[:160])
     except Exception as e:
         return gc.err(f"3d: {str(e)[:160]}")
 

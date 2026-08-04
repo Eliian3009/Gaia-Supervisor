@@ -29,7 +29,7 @@ class AgendaPanel(BaseAppPanel):
     def _build_ui(self) -> None:
         form = QHBoxLayout()
         self.text_edit = QLineEdit()
-        self.text_edit.setPlaceholderText("Tache / rendez-vous")
+        self.text_edit.setPlaceholderText("Tâche / rendez-vous")
         form.addWidget(self.text_edit, 3)
         self.time_edit = QLineEdit()
         self.time_edit.setPlaceholderText("HH:MM")
@@ -88,14 +88,14 @@ class AgendaPanel(BaseAppPanel):
         text = item.get("texte", str(item))
         when = item.get("heure") or "--:--"
         category = item.get("categorie") or "—"
-        done = "fait" if item.get("fait") else "a faire"
+        done = "fait" if item.get("fait") else "à faire"
         rappel = "oui" if item.get("rappel") else "non"
         return "\n".join(
             [
-                f"Tache: {text}",
-                f"Heure: {when}",
-                f"Categorie: {category}",
-                f"Etat: {done}",
+                f"Tâche : {text}",
+                f"Heure : {when}",
+                f"Catégorie : {category}",
+                f"État : {done}",
                 f"Rappel: {rappel}",
             ]
         )
@@ -120,7 +120,7 @@ class AgendaPanel(BaseAppPanel):
             when = item.get("heure") if isinstance(item, dict) else ""
             done = "x" if isinstance(item, dict) and item.get("fait") else " "
             self.agenda_list.addItem(f"[{done}] {when or '--:--'}  {text}")
-        self.set_status(f"{self.agenda_list.count()} entrees agenda.", bool(res.get("ok")))
+        self.set_status(f"{self.agenda_list.count()} entrées agenda.", bool(res.get("ok")))
 
     def _selected_id(self):
         row = self.agenda_list.currentRow()
@@ -138,27 +138,27 @@ class AgendaPanel(BaseAppPanel):
         }
         res = self.call_tool("agenda_add", **kwargs)
         self._store_result(res)
-        self.set_status("Entree ajoutee." if res.get("ok") else self.format_user_result(res), bool(res.get("ok")))
+        self.set_status("Entrée ajoutée." if res.get("ok") else self.format_user_result(res), bool(res.get("ok")))
         self.refresh()
 
     def _toggle(self) -> None:
         item_id = self._selected_id()
         if item_id is None:
-            self.set_status("Selectionne une entree.", False)
+            self.set_status("Sélectionnez une entrée.", False)
             return
         res = self.call_tool("agenda_toggle", item_id=item_id)
         self._store_result(res)
-        self.set_status("Etat bascule." if res.get("ok") else self.format_user_result(res), bool(res.get("ok")))
+        self.set_status("État basculé." if res.get("ok") else self.format_user_result(res), bool(res.get("ok")))
         self.refresh()
 
     def _delete(self) -> None:
         item_id = self._selected_id()
         if item_id is None:
-            self.set_status("Selectionne une entree.", False)
+            self.set_status("Sélectionnez une entrée.", False)
             return
         res = self.call_tool("agenda_del", item_id=item_id)
         self._store_result(res)
-        self.set_status("Entree supprimee." if res.get("ok") else self.format_user_result(res), bool(res.get("ok")))
+        self.set_status("Entrée supprimée." if res.get("ok") else self.format_user_result(res), bool(res.get("ok")))
         self.refresh()
 
     def _overview(self) -> None:

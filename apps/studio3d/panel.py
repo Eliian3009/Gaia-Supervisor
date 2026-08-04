@@ -36,5 +36,5 @@ class Studio3DPanel(BaseAppPanel):
     def _generate(self) -> None:
         res = self.call_tool("generate", prompt=self.prompt.text().strip(), name=self.name.text().strip() or None)
         self.output.setPlainText(json_dumps(res))
-        self.set_status("Generation STL", bool(res.get("ok")))
+        self.set_status("Génération STL", bool(res.get("ok")))
 

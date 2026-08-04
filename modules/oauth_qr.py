@@ -134,7 +134,7 @@ def start(provider: str):
             return {"ok": True, "state": state, "verification_url": vurl,
                     "user_code": ucode, "qr": _qr_png(qr_url), "provider": provider}
     except Exception as e:
-        return {"ok": False, "error": f"echec auth: {str(e)[:120]}"}
+        return {"ok": False, "error": f"échec auth : {str(e)[:120]}"}
 
 
 def poll(state: str):
@@ -170,7 +170,7 @@ def poll(state: str):
             with _SESS_LOCK:
                 s["done"] = True
             return {"ok": True, "authorized": True}
-        return {"ok": False, "error": d.get("error", "echec")}
+        return {"ok": False, "error": d.get("error", "échec")}
     except Exception as e:
         return {"ok": False, "error": f"poll: {str(e)[:120]}"}
 
@@ -199,7 +199,7 @@ def exchange_code(state: str, code: str):
             with _SESS_LOCK:
                 s["done"] = True
             return {"ok": True, "authorized": True}
-        return {"ok": False, "error": d.get("error", "echec")}
+        return {"ok": False, "error": d.get("error", "échec")}
     except Exception as e:
         return {"ok": False, "error": f"exchange: {str(e)[:120]}"}
 

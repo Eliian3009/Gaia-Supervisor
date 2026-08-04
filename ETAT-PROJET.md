@@ -1,6 +1,6 @@
 # 📌 ETAT-PROJET — Gaia-OS / Gaia-Opal (source de vérité)
 
-*Dernière MAJ : 2026-08-04 — v1.0.0-opal · doc alignée · boucle relecture green.*
+*Dernière MAJ : 2026-08-04 — v1.0.1-opal (dev) · i18n FR complet · checklist Windows prête.*
 
 ## Architecture
 
@@ -28,11 +28,13 @@
 - [x] Boucle relecture : 0 🔴 0 🟠 0 🟡 (`REVIEW-BOUCLE-latest.md`)
 - [x] MSI Inno Setup + `Lancer-Tests-GUI.bat`
 
-## ⏳ Suite (v1.0.1 en cours)
+## ⏳ Suite (v1.0.1 — validation terrain Windows)
 
-- [ ] Validation Mini-PC Windows réelle (netsh / RJ45) — `docs/CHECKLIST-V1.0.1-WINDOWS.md`
-- [ ] Tests GUI Windows complets (`Lancer-Tests-GUI.bat`) → 21/21 panneaux
-- [ ] Benchmark UI 24/24 (0 SKIP PyQt6)
+- [x] i18n user-facing FR (agenda, terminal, health, réseau, modules) — review **20/20 · 0 🟡**
+- [x] `Lancer-Checklist-V1.0.1.bat` + `docs/CHECKLIST-V1.0.1-WINDOWS.md` (sections 1–8)
+- [ ] Exécuter checklist sur PC Puissance → `Lancer-Checklist-V1.0.1.bat` (24/24 bench + 3/3 smoke)
+- [ ] Validation Mini-PC Windows réelle (netsh / RJ45) — section 4–5 checklist
+- [ ] Tag `v1.0.1-opal` après sections 2 + 3 + 4 OK
 - [ ] OAuth Microsoft Graph (v1.1)
 - [ ] Pipelines LLM (LiteLLM, DSPy, Qdrant) post-UI stable
 - [ ] Suppression définitive legacy (`gaia_app`, `ui/main_window`) v1.1

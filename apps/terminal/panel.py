@@ -57,7 +57,7 @@ class TerminalPanel(BaseAppPanel):
         try:
             kwargs = json.loads(self.args.toPlainText() or "{}")
             if not isinstance(kwargs, dict):
-                raise ValueError("Les arguments doivent etre un objet JSON")
+                raise ValueError("Les arguments doivent être un objet JSON")
         except Exception as exc:
             self.output.setPlainText(str(exc))
             self.set_status("JSON invalide", False)
@@ -70,17 +70,17 @@ class TerminalPanel(BaseAppPanel):
             or name.startswith(("os.", "sys.", "subprocess"))
         ):
             self.output.setPlainText(
-                "Outil refuse (Trust=0): pas de module.function, force, "
+                "Outil refusé (Trust=0) : pas de module.function, force, "
                 "mail/wifi/bt mutatif ni shell depuis le Terminal."
             )
-            self.set_status("Outil bloque", False)
+            self.set_status("Outil bloqué", False)
             return
         if "force" in kwargs or "confirm_token" in kwargs:
             self.output.setPlainText(
                 "Paramètres force/confirm_token interdits depuis le Terminal (Trust=0). "
                 "Utilisez l'app Network / Mail (dialogue)."
             )
-            self.set_status("force bloque", False)
+            self.set_status("Forçage bloqué", False)
             return
         res = self.call_tool(name, **kwargs)
         self.output.setPlainText(json_dumps(res))

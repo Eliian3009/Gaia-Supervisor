@@ -19,7 +19,7 @@ class HealthPanel(BaseAppPanel):
         self._build_ui()
 
     def _build_ui(self) -> None:
-        self.summary = QLabel("Selectionne un noeud ou lance un diagnostic.")
+        self.summary = QLabel("Sélectionnez un nœud ou lancez un diagnostic.")
         self.summary.setObjectName("muted")
         self.summary.setWordWrap(True)
         self.body_layout.addWidget(self.summary)
@@ -77,7 +77,7 @@ class HealthPanel(BaseAppPanel):
             f"Noeud: {node.get('name', '?')}",
             f"IP: {node.get('ip', '?')}",
             f"Role: {node.get('role', '?')}",
-            f"Etat: {node.get('state', '?')}",
+            f"État : {node.get('state', '?')}",
         ]
         if caps:
             enabled = [k for k, v in caps.items() if v and k not in ("extra", "gpu", "cpu_cores", "ram_gb")]
@@ -95,9 +95,9 @@ class HealthPanel(BaseAppPanel):
             self._nodes = status.get("list") or []
             online = status.get("online", 0)
             total = status.get("nodes", len(self._nodes))
-            self.summary.setText(f"Cluster: {online}/{total} noeud(s) en ligne.")
+            self.summary.setText(f"Cluster : {online}/{total} nœud(s) en ligne.")
         except Exception as exc:
-            self.summary.setText(f"Registre noeuds indisponible: {exc}")
+            self.summary.setText(f"Registre nœuds indisponible : {exc}")
             return
         for node in self._nodes:
             if isinstance(node, dict):

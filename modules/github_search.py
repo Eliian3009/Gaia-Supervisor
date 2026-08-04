@@ -1,6 +1,6 @@
-"""github_search.py - Moteur de recherche GitHub + analyse de repo/lien.
+r"""github_search.py - Moteur de recherche GitHub + analyse de repo/lien.
 Recherche publique (API GitHub, sans token pour la recherche basique).
-Injection d'un lien repo -> clone local (F:\\gaia\\repos ou gc.cfg("base", r"D:\Gaia")) ou
+Injection d'un lien repo -> clone local (F:\gaia\repos ou gc.cfg("base", r"D:\Gaia")) ou
 analyse metadonnees. OFFLINE-FIRST: si pas de reseau, echec propre.
 Trust=0: le lien est valide par regex, jamais exec sur contenu externe.
 NORME: api_get/post non utilises (appel direct urllib vers api.github.com).
@@ -35,7 +35,7 @@ def search_repos(query, limit=10):
                  "stars": it.get("stargazers_count", 0), "url": it["html_url"]}
                 for it in data.get("items", [])[:limit]]
     except urllib.error.URLError as e:
-        return {"error": f"reseau: {e}"}
+        return {"error": f"réseau : {e}"}
     except Exception as e:
         return {"error": str(e)[:120]}
 

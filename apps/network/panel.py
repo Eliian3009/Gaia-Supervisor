@@ -188,7 +188,7 @@ class NetworkPanel(BaseAppPanel):
             QMessageBox.warning(
                 self,
                 "Gaia Trust=0",
-                f"Action forcee: {action}\nContinuer ?",
+                f"Action forcée : {action}\nContinuer ?",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.No,
             )

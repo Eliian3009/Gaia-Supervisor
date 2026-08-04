@@ -1,5 +1,20 @@
 # CHANGELOG — Gaia-Supervisor / Gaia-OS
 
+## [1.0.1-opal] — 2026-08-04 (validation terrain en cours)
+
+### i18n & qualité
+- Corrections FR user-facing : agenda, terminal, health, réseau, studio3d, oauth_qr, gaia_3d, cam_ext
+- `review_loop.py` : 20 fichiers critiques · patterns i18n étendus (agenda, terminal, health)
+- Relecture : **20/20 syntaxe · 0 🔴🟠🟡**
+
+### Checklist Windows
+- `docs/CHECKLIST-V1.0.1-WINDOWS.md` — sections 1–8 (prérequis, UI, auto, réseau, cluster, mail, smoke, build)
+- `Lancer-Checklist-V1.0.1.bat` — benchmark + pytest GUI + review enchaînés
+
+Tag prévu : `v1.0.1-opal` après validation terrain (sections 2 + 3 + 4).
+
+---
+
 ## [1.0.0-opal] — 2026-08-04
 
 ### Gaia-Opal v1.0 — interface native

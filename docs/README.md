@@ -1,8 +1,7 @@
 # Documentation Gaia-OS
 
-**Version courante :** `1.0.0-opal` (tag `v1.0.0-opal`)  
-**Source de vérité statut :** [`ETAT-PROJET.md`](../ETAT-PROJET.md)  
-**Référence figée :** [`archives/REFERENCE-Gaia-Opal-v1.0.0-opal.txt`](../archives/REFERENCE-Gaia-Opal-v1.0.0-opal.txt)
+**Version courante :** `1.0.1-opal` (dev — validation terrain)  
+**Source de vérité statut :** [`ETAT-PROJET.md`](../ETAT-PROJET.md)
 
 ---
 
@@ -42,6 +41,7 @@
 | `Lancer-GaiaOpal-Avec-Ollama.bat` | + warmup Ollama |
 | `Lancer-Tests-GUI.bat` | Tests PyQt6 des 21 panneaux |
 | `Lancer-Benchmark.bat` | Boucle benchmark + relecture complète |
+| `Lancer-Checklist-V1.0.1.bat` | Checklist v1.0.1 (benchmark + GUI + review) |
 | `Lancer-Supervisor.bat` | **Legacy** — web :8001 (nécessite `GAIA_ALLOW_WEB=1`) |
 
 ---

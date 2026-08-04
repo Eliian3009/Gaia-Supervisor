@@ -28,6 +28,9 @@ CRITICAL = [
     "apps/base.py",
     "apps/network/panel.py",
     "apps/mail/panel.py",
+    "apps/agenda/panel.py",
+    "apps/terminal/panel.py",
+    "apps/health/panel.py",
     "ui/status_column.py",
     "core/gaia_common.py",
     "core/confirm_tokens.py",
@@ -57,6 +60,14 @@ FRENCH_TYPO = [
     (re.compile(r"\bdeja\b"), "deja → déjà"),
     (re.compile(r"\bdecouvert\b"), "decouvert → découvert"),
     (re.compile(r"\bechec\b"), "echec → échec"),
+    (re.compile(r"\bentrees\b"), "entrees → entrées"),
+    (re.compile(r"\bentree\b"), "entree → entrée"),
+    (re.compile(r"\bforcee\b"), "forcee → forcée"),
+    (re.compile(r"\bbloque\b"), "bloque → bloqué"),
+    (re.compile(r"\bSelectionne\b"), "Selectionne → Sélectionnez"),
+    (re.compile(r"\bnoeud\b"), "noeud → nœud"),
+    (re.compile(r"\bGeneration\b"), "Generation → Génération"),
+    (re.compile(r"\bTache\b"), "Tache → Tâche"),
 ]
 
 

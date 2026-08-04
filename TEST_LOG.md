@@ -4,6 +4,12 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-04 22:51 — v1.0.1-dev (i18n apps + checklist Windows)
+- **Résultat** : PASS (SIM Linux)
+- **Action** : i18n FR agenda/terminal/health/réseau/studio3d/modules ; review 20/20 ; `Lancer-Checklist-V1.0.1.bat` ; checklist enrichie
+- **Attendu** : review 20/20 · 0 🟡 · benchmark 19/24 PASS (5 SKIP PyQt6 Linux)
+- **Observé** : review_loop all 🟢 · benchmark_loop ✅ · SyntaxWarning github_search corrigé (raw docstring)
+
 ## 2026-08-04 22:48 — v1.0.1-dev (i18n réseau, boot idempotent, checklist)
 - **Résultat** : PASS (SIM)
 - **Action** : i18n user-facing (confirm_tokens, gaia_common, network_devices, supervisor) ; boot kernel idempotent ; Lancer-Supervisor.bat + GAIA_ALLOW_WEB ; CHECKLIST-V1.0.1-WINDOWS.md ; review_loop cible messages UI
