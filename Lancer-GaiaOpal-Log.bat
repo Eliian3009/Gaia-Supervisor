@@ -7,8 +7,9 @@ REM Norme: aucun chemin en dur -> HERE = dossier du .bat (racine repo).
 REM =====================================================================
 set "HERE=%~dp0"
 call "%HERE%scripts\gaia_real_env.bat"
-set "GAIA_BASE=%HERE%"
-if "%GAIA_BASE:~-1%"=="\" set "GAIA_BASE=%GAIA_BASE:~0,-1%"
+REM GAIA_BASE est RESOLU par gaia_opal_run.py depuis gaia.json ("base": D:\Gaia).
+REM NE PAS forcer GAIA_BASE ici : sinon le re-exec vers le venv PyQt6 saute
+REM (venv = <base>\.venv = D:\Gaia\.venv) et l'UI ne s'affiche pas (python systeme sans PyQt6).
 
 cd /d "%HERE%"
 
