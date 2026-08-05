@@ -25,6 +25,8 @@
 | [ENTRYPOINTS.md](ENTRYPOINTS.md) | Points d'entrée et règles d'import |
 | [CONFIG.md](CONFIG.md) | `GAIA_BASE`, `gaia.json`, variables d'environnement |
 | [APPS.md](APPS.md) | Les 21 applications (`apps/registry.py`) |
+| [**Présentation modules**](presentation/index.html) | **Visuels + logique utilisateur des 21 modules** |
+| [MODULES-UTILISATEUR.md](presentation/MODULES-UTILISATEUR.md) | Guide Markdown par module (diagrammes Mermaid) |
 | [TRUST-AND-SECURITY.md](TRUST-AND-SECURITY.md) | Trust=0, jetons, Autopilot |
 | [INTEGRATIONS.md](INTEGRATIONS.md) | 10 intégrations offline |
 | [BUILD-AND-INSTALL.md](BUILD-AND-INSTALL.md) | EXE, MSI, tests GUI |

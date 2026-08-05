@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gaia-Opal — Présentation des 21 modules</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0a0e12;
+      --panel: #141a20;
+      --panel2: #1c2430;
+      --line: #2a3548;
+      --accent: #a8ffd0;
+      --accent2: #6eaa8a;
+      --ink: #e0e4e8;
+      --muted: #8896a8;
+      --green: #5fd38a;
+      --red: #cf6b5a;
+      --gold: #d4a853;
+      --purple: #9b6bff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, var(--panel) 0%, var(--panel2) 100%);
+      border-bottom: 1px solid var(--line);
+      padding: 2rem 2rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 {
+      font-size: 1.8rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    header p { color: var(--muted); margin-top: 0.3rem; }
+    .badges { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.8rem; }
+    .badge {
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 0.2rem 0.8rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .badge.accent { border-color: var(--accent); color: var(--accent); }
+    nav {
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      padding: 0.5rem 1rem;
+      display: flex;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 110px;
+      z-index: 99;
+      overflow-x: auto;
+    }
+    nav button {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      padding: 0.35rem 0.7rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    nav button:hover, nav button.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(168, 255, 208, 0.08);
+    }
+    main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+    section { display: none; animation: fadeIn 0.3s ease; }
+    section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    h2 {
+      font-size: 1.5rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+    h3 { font-size: 1.1rem; color: var(--ink); margin: 1.5rem 0 0.5rem; }
+    p, li { color: var(--muted); }
+    ul { padding-left: 1.2rem; margin: 0.5rem 0; }
+    li { margin: 0.3rem 0; }
+    .hero-img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      margin: 1rem 0 1.5rem;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1.2rem;
+    }
+    .card h4 { color: var(--accent); font-size: 0.95rem; margin-bottom: 0.5rem; }
+    .module-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+    .module-icon { font-size: 2.5rem; }
+    .module-title h2 { border: none; margin: 0; padding: 0; }
+    .module-title .desc { color: var(--muted); font-size: 0.9rem; }
+    .group-label {
+      display: inline-block;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 0.15rem 0.5rem;
+      font-size: 0.7rem;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+    .flow-steps {
+      counter-reset: step;
+      list-style: none;
+      padding: 0;
+      margin: 1rem 0;
+    }
+    .flow-steps li {
+      counter-increment: step;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      margin: 0.6rem 0;
+      padding: 0.6rem 0.8rem;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .flow-steps li::before {
+      content: counter(step);
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: 700;
+      font-size: 0.75rem;
+      min-width: 1.6rem;
+      height: 1.6rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .trust-box {
+      background: rgba(207, 107, 90, 0.1);
+      border: 1px solid var(--red);
+      border-radius: 8px;
+      padding: 0.8rem 1rem;
+      margin: 1rem 0;
+      font-size: 0.85rem;
+    }
+    .trust-box strong { color: var(--red); }
+    .trust-ok {
+      background: rgba(95, 211, 138, 0.1);
+      border-color: var(--green);
+    }
+    .trust-ok strong { color: var(--green); }
+    .mermaid-wrap {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.85rem;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.5rem 0.8rem;
+      text-align: left;
+    }
+    th { background: var(--panel2); color: var(--accent); }
+    td { color: var(--muted); }
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 0.6rem;
+      margin: 1rem 0;
+    }
+    .map-tile {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.8rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .map-tile:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .map-tile .icon { font-size: 1.5rem; }
+    .map-tile .name { font-size: 0.75rem; color: var(--muted); margin-top: 0.3rem; }
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--line);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🧊 Gaia-Opal — Présentation utilisateur</h1>
+  <p>21 modules · Offline-first · Trust=0 · Backends 100 % réels</p>
+  <div class="badges">
+    <span class="badge accent">v1.1.1-opal</span>
+    <span class="badge">PyQt6 natif</span>
+    <span class="badge">Ollama local</span>
+    <span class="badge">3 thèmes</span>
+    <span class="badge">Ga-ia compagnon</span>
+  </div>
+</header>
+
+<nav id="nav">
+  <button class="active" data-section="overview">Vue d'ensemble</button>
+  <button data-section="trust">Trust=0</button>
+  <button data-section="cube">🧊 Cube</button>
+  <button data-section="chat">💬 Chat</button>
+  <button data-section="autopilot">🚀 Autopilot</button>
+  <button data-section="skills">🧩 Skills</button>
+  <button data-section="terminal">⚙ Terminal</button>
+  <button data-section="codegraph">🕸 Code Graph</button>
+  <button data-section="deploy">📦 Deploy</button>
+  <button data-section="github">🐙 GitHub</button>
+  <button data-section="sense">📡 Sense</button>
+  <button data-section="world">🌍 World</button>
+  <button data-section="fleet">🐋 Fleet</button>
+  <button data-section="agenda">📋 Agenda</button>
+  <button data-section="mail">✉ Courriel</button>
+  <button data-section="files">📁 Fichiers</button>
+  <button data-section="dreams">💭 Rêves</button>
+  <button data-section="network">🌐 Réseau</button>
+  <button data-section="health">💚 Santé</button>
+  <button data-section="vision">👁 Vision</button>
+  <button data-section="voice">🔊 Voix</button>
+  <button data-section="home">🏠 Maison</button>
+  <button data-section="studio3d">🧊 Studio 3D</button>
+</nav>
+
+<main>
+
+<!-- OVERVIEW -->
+<section id="overview" class="active">
+  <h2>Vue d'ensemble</h2>
+  <p>Gaia-Opal est l'interface bureau native de Gaia-OS. Elle organise 21 applications autour d'un shell à 3 colonnes, avec Ga-ia comme compagnon conversationnel local.</p>
+
+  <img class="hero-img" src="assets/gaia-opal-shell-3-colonnes.png" alt="Interface 3 colonnes Gaia-Opal">
+
+  <div class="grid-2">
+    <div class="card">
+      <h4>Sidebar (200 px)</h4>
+      <ul>
+        <li>Logo Gaia + sous-titre Ga-ia · Opal</li>
+        <li>Badge Autopilot (pulse ON/OFF)</li>
+        <li>Sélecteur de thème (3 palettes)</li>
+        <li>Navigation vers les 21 apps</li>
+        <li>Indicateur cluster RJ45</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Zone centrale + Aperçu (280 px)</h4>
+      <ul>
+        <li>Panneau actif selon la sidebar</li>
+        <li>CPU / RAM / GPU en temps réel</li>
+        <li>Wi-Fi, Bluetooth, USB, courriel</li>
+        <li>Zone Aperçu contextuelle</li>
+        <li>Bouton Rafraîchir global</li>
+      </ul>
+    </div>
+  </div>
+
+  <img class="hero-img" src="assets/gaia-opal-cartographie-21-modules.png" alt="Cartographie 21 modules">
+
+  <h3>Carte rapide des modules</h3>
+  <div class="map-grid" id="map-grid"></div>
+</section>
+
+<!-- TRUST -->
+<section id="trust">
+  <h2>Modèle Trust=0 / Trust=1</h2>
+  <p>Par défaut, Gaia-Opal fonctionne en <strong style="color:var(--accent)">Trust=0</strong> : aucune action dangereuse sans votre confirmation explicite.</p>
+
+  <div class="mermaid-wrap">
+    <pre class="mermaid">
+flowchart TB
+    subgraph T0["Trust=0 — Interactif (défaut)"]
+        CH[Chat / Terminal] -->|bloqué| M1[Envoi mail]
+        CH -->|bloqué| M2[Wi-Fi / BT]
+        CH -->|bloqué| M3[Deploy direct]
+        UI[UI dédiée] -->|dialogue + jeton| OK[Action confirmée]
+    end
+    subgraph T1["Trust=1 — Autopilot ON"]
+        AP[Agent loop] --> D[Deploy réel]
+        AP --> F[Fleet spawn]
+    end
+    T0 -.->|Activer ON| T1
+    T1 -.->|Kill / OFF| T0
+    </pre>
+  </div>
+
+  <table>
+    <tr><th>Action</th><th>Trust=0</th><th>Trust=1 (Autopilot)</th></tr>
+    <tr><td>Envoyer un email</td><td>Dialogue + jeton (UI Mail)</td><td>—</td></tr>
+    <tr><td>Connecter Wi-Fi/BT</td><td>Dialogue + jeton (UI Réseau)</td><td>—</td></tr>
+    <tr><td>Déployer un projet</td><td>Enqueue seulement</td><td>Exécution réelle</td></tr>
+    <tr><td>Spawner agents fleet</td><td>Enqueue seulement</td><td>Exécution réelle</td></tr>
+    <tr><td>Chat / Terminal</td><td>Lecture, outils sûrs</td><td>—</td></tr>
+  </table>
+</section>
+
+<!-- MODULE TEMPLATE SECTIONS -->
+<section id="cube">
+  <div class="module-header">
+    <span class="module-icon">🧊</span>
+    <div class="module-title">
+      <span class="group-label">Hub & Agent</span>
+      <h2>Cube — Dashboard central</h2>
+      <p class="desc">Point d'entrée visuel de Gaia-Opal</p>
+    </div>
+  </div>
+  <p>Le Cube est votre tableau de bord. Un cube cristallin 2.5D affiche 6 faces avec des résumés en temps réel (agenda, réseau, 3D, documents, santé, autopilot).</p>
+  <h3>Ce que vous voyez</h3>
+  <ul>
+    <li>Scène 2.5D avec cube central et 6 faces éclatées</li>
+    <li>Dock droit : raccourcis vers les faces et 12 modules</li>
+    <li>Données rafraîchies toutes les 15 secondes</li>
+  </ul>
+  <h3>Parcours utilisateur</h3>
+  <ol class="flow-steps">
+    <li>Arrivée sur le dashboard central</li>
+    <li>Lecture des résumés sur les 6 faces</li>
+    <li>Clic sur un raccourci (ex. Préparation → Agenda)</li>
+    <li>Navigation automatique vers le module cible</li>
+  </ol>
+  <div class="trust-box trust-ok"><strong>Trust=0 :</strong> Lecture et navigation uniquement — aucune mutation.</div>
+</section>
+
+<section id="chat">
+  <div class="module-header">
+    <span class="module-icon">💬</span>
+    <div class="module-title">
+      <span class="group-label">Hub & Agent</span>
+      <h2>Chat — Conversation avec Ga-ia</h2>
+      <p class="desc">Votre compagnon local alimenté par Ollama</p>
+    </div>
+  </div>
+  <p>Parlez naturellement à Ga-ia. Elle comprend vos intentions, appelle des outils, et peut vous rediriger vers le bon module.</p>
+  <h3>Ce que vous voyez</h3>
+  <ul>
+    <li>Fil de bulles (Toi / Ga-ia / Outil / Erreur)</li>
+    <li>Sélecteur de modèle Ollama</li>
+    <li>Champ de saisie + bouton Envoyer</li>
+  </ul>
+  <div class="mermaid-wrap">
+    <pre class="mermaid">
+flowchart TD
+    A[Saisir message] --> B[Ga-ia analyse]
+    B --> C{Réponse ?}
+    C -->|Texte| D[Bulle réponse]
+    C -->|Outil| E[ToolRegistry]
+    C -->|Intent| F[Bascule module]
+    </pre>
+  </div>
+  <ol class="flow-steps">
+    <li>Message d'accueil (outils, cluster)</li>
+    <li>Vous envoyez une requête en langage naturel</li>
+    <li>Ga-ia traite (intents, outils, Ollama)</li>
+    <li>Réponse en bulle + aperçu colonne droite</li>
+    <li>Si intent détecté → bascule auto vers l'app</li>
+  </ol>
+  <div class="trust-box"><strong>Trust=0 :</strong> Pas d'envoi mail, pas de Wi-Fi/BT, pas de deploy depuis le chat.</div>
+</section>
+
+<section id="autopilot">
+  <div class="module-header">
+    <span class="module-icon">🚀</span>
+    <div class="module-title">
+      <span class="group-label">Hub & Agent</span>
+      <h2>Autopilot — File d'objectifs autonome</h2>
+      <p class="desc">Délégation contrôlée à la boucle agent</p>
+    </div>
+  </div>
+  <p>Autopilot est la seule voie pour exécuter des actions autonomes (deploy, fleet). Il est <strong>OFF par défaut</strong>.</p>
+  <div class="mermaid-wrap">
+    <pre class="mermaid">
+stateDiagram-v2
+    [*] --> OFF
+    OFF --> ON: Bouton ON
+    ON --> OFF: OFF / Kill
+    note right of ON: Trust=1
+    note right of OFF: Trust=0
+    </pre>
+  </div>
+  <ol class="flow-steps">
+    <li>Consulter l'état (OFF par défaut)</li>
+    <li>Enqueue un objectif ou activer ON</li>
+    <li>La boucle agent traite la file</li>
+    <li>Audit / Status pour suivi</li>
+    <li>Kill-switch pour arrêt immédiat</li>
+  </ol>
+  <div class="trust-box"><strong>Attention :</strong> ON = Trust=1 — mutations deploy/fleet autorisées via la boucle agent uniquement.</div>
+</section>
+
+<section id="skills">
+  <div class="module-header">
+    <span class="module-icon">🧩</span>
+    <div class="module-title">
+      <span class="group-label">Hub & Agent</span>
+      <h2>Skills — Hub Agent Skills</h2>
+      <p class="desc">Compétences spécialisées de Ga-ia</p>
+    </div>
+  </div>
+  <p>Parcourez et recherchez les skills (fichiers SKILL.md) que Ga-ia peut utiliser pour des tâches spécialisées.</p>
+  <ol class="flow-steps">
+    <li>Lister toutes les skills disponibles</li>
+    <li>Matcher une requête (recherche sémantique)</li>
+    <li>Sélectionner une skill → lire le détail</li>
+    <li>Optionnel : activer le mode ADHD pour le chat</li>
+  </ol>
+  <div class="trust-box trust-ok"><strong>Trust=0 :</strong> Consultation uniquement — pas d'exécution directe.</div>
+</section>
+
+<section id="terminal">
+  <div class="module-header">
+    <span class="module-icon">⚙</span>
+    <div class="module-title">
+      <span class="group-label">Hub & Agent</span>
+      <h2>Terminal — Appel direct ToolRegistry</h2>
+      <p class="desc">Interface technique pour les outils</p>
+    </div>
+  </div>
+  <p>Appelez n'importe quel outil du registre avec des arguments JSON. Interface pour utilisateurs avancés.</p>
+  <ol class="flow-steps">
+    <li>Saisir le nom de l'outil</li>
+    <li>Entrer les arguments JSON : {"arg": "valeur"}</li>
+    <li>Exécuter → résultat brut affiché</li>
+  </ol>
+  <div class="trust-box"><strong>Trust=0 :</strong> Outils bloqués : confirm_send, wifi_connect, openship_deploy, orca_spawn, etc.</div>
+</section>
+
+<section id="codegraph">
+  <div class="module-header">
+    <span class="module-icon">🕸</span>
+    <div class="module-title">
+      <span class="group-label">Dev & Déploiement</span>
+      <h2>Code Graph — Impact radius</h2>
+      <p class="desc">Comprendre l'impact d'un changement de code</p>
+    </div>
+  </div>
+  <p>Analysez les dépendances et l'impact d'une modification avant de toucher au code.</p>
+  <ol class="flow-steps">
+    <li>Saisir les fichiers cibles (virgules)</li>
+    <li>Build → indexer le graphe de dépendances</li>
+    <li>Impact → voir le rayon d'effet</li>
+    <li>Context → contexte pour review de code</li>
+  </ol>
+  <div class="trust-box trust-ok"><strong>Trust=0 :</strong> Analyse locale — aucune modification du code.</div>
+</section>
+
+<section id="deploy">
+  <div class="module-header">
+    <span class="module-icon">📦</span>
+    <div class="module-title">
+      <span class="group-label">Dev & Déploiement</span>
+      <h2>Deploy — Déploiement Openship</h2>
+      <p class="desc">Déployer vers une cible distante (SSH/rsync réel)</p>
+    </div>
+  </div>
+  <p>Déployez vos projets via Openship. L'UI ne déploie jamais directement — elle enqueue dans Autopilot.</p>
+  <div class="mermaid-wrap">
+    <pre class="mermaid">
+flowchart LR
+    A[UI Deploy] -->|Enqueue| B[File Autopilot]
+    B -->|Trust=1 ON| C[Deploy réel]
+    A -.->|Try deploy| X[Bloqué]
+    </pre>
+  </div>
+  <ol class="flow-steps">
+    <li>Vérifier le statut Openship</li>
+    <li>Enqueue deploy → objectif dans la file</li>
+    <li>Activer Autopilot ON</li>
+    <li>La boucle exécute le déploiement réel</li>
+  </ol>
+  <div class="trust-box"><strong>Trust=0 :</strong> Deploy direct bloqué — enqueue uniquement via Autopilot.</div>
+</section>
+
+<section id="github">
+  <div class="module-header">
+    <span class="module-icon">🐙</span>
+    <div class="module-title">
+      <span class="group-label">Dev & Déploiement</span>
+      <h2>GitHub — Recherche et métadonnées</h2>
+      <p class="desc">Explorer des dépôts sans quitter Gaia</p>
+    </div>
+  </div>
+  <ol class="flow-steps">
+    <li>Saisir une requête de recherche</li>
+    <li>Ou owner/repo pour les métadonnées</li>
+    <li>Consulter les résultats JSON</li>
+  </ol>
+  <div class="trust-box trust-ok"><strong>Trust=0 :</strong> Lecture API publique uniquement.</div>
+</section>
+
+<section id="sense">
+  <div class="module-header">
+    <span class="module-icon">📡</span>
+    <div class="module-title">
+      <span class="group-label">Intégrations</span>
+      <h2>Sense — Présence RuView (CSI)</h2>
+      <p class="desc">Détection de présence via Wi-Fi CSI (ESP32)</p>
+    </div>
+  </div>
+  <ol class="flow-steps">
+    <li>Onboard (premier usage, docker-demo)</li>
+    <li>Présence pour une pièce (ex. salon)</li>
+    <li>Claim-check optionnel sur un texte</li>
+    <li>Monitor pour l'état global du nœud</li>
+  </ol>
+  <div class="trust-box trust-ok"><strong>Backend réel :</strong> Capteur ESP32 si présent ; message honnête sinon.</div>
+</section>
+
+<section id="world">
+  <div class="module-header">
+    <span class="module-icon">🌍</span>
+    <div class="module-title">
+      <span class="group-label">Intégrations</span>
+      <h2>World — Briefs WorldMonitor</h2>
+      <p class="desc">Briefs géopolitiques, tech et énergie</p>
+    </div>
+  </div>
+  <ol class="flow-steps">
+    <li>Choisir catégorie (world / tech / energy)</li>
+    <li>Pays optionnel</li>
+    <li>Brief → flux RSS réels</li>
+    <li>Si hors-ligne → cache local automatique</li>
+  </ol>
+  <div class="trust-box trust-ok"><strong>Trust=0 :</strong> Lecture de flux — pas d'action mutante.</div>
+</section>
+
+<section id="fleet">
+  <div class="module-header">
+    <span class="module-icon">🐋</span>
+    <div class="module-title">
+      <span class="group-label">Intégrations</span>
+      <h2>Fleet — Orca multi-goals</h2>
+      <p class="desc">Agents parallèles sur objectifs distincts</p>
+    </div>
+  </div>
+  <ol class="flow-steps">
+    <li>Saisir un objectif par ligne</li>
+    <li>Enqueue fleet → file Autopilot</li>
+    <li>Autopilot ON → exécution parallèle réelle</li>
+    <li>Status pour suivi de la flotte</li>
+  </ol>
+  <div class="trust-box"><strong>Trust=0 :</strong> orca_spawn direct bloqué — enqueue uniquement.</div>
+</section>
+
+<section id="agenda">
+  <div class="module-header">
+    <span class="module-icon">📋</span>
+    <div class="module-title">
+      <span class="group-label">Quotidien</span>
+      <h2>Agenda — Planification quotidienne</h2>
+      <p class="desc">Tâches, rappels et synthèse intelligente</p>
+    </div>
+  </div>
+  <ol class="flow-steps">
+    <li>Ajouter une entrée (texte, heure, catégorie, rappel)</li>
+    <li>Lister et sélectionner une tâche</li>
+    <li>Basculer fait ou supprimer</li>
+    <li>Overview → synthèse intelligente du jour</li>
+  </ol>
+  <div class="trust-box trust-ok"><strong>Trust=0 :</strong> Modifications locales — pas de confirmation réseau.</div>
+</section>
+
+<section id="mail">
+  <div class="module-header">
+    <span class="module-icon">✉</span>
+    <div class="module-title">
+      <span class="group-label">Quotidien</span>
+      <h2>Courriel — Brouillons et envoi confirmé</h2>
+      <p class="desc">Email sécurisé avec confirmation explicite</p>
+    </div>
+  </div>
+  <p>4 onglets : Brouillon, Boîte (Graph/IMAP), Config SMTP, Microsoft OAuth.</p>
+  <div class="mermaid-wrap">
+    <pre class="mermaid">
+flowchart TD
+    A[Rédiger] --> B[Créer brouillon]
+    B --> C[Confirmer envoi]
+    C --> D{Dialogue Trust=0}
+    D -->|Confirmer| E[Envoi réel]
+    D -->|Annuler| F[Brouillon conservé]
+    </pre>
+  </div>
+  <div class="trust-box"><strong>Trust=0 :</strong> Envoi, réponse, transfert, suppression → dialogue + confirm_token.</div>
+</section>
+
+<section id="files">
+  <div class="module-header">
+    <span class="module-icon">📁</span>
+    <div class="module-title">
+      <span class="group-label">Quotidien</span>
+      <h2>Fichiers — RAG documents</h2>
+      <p class="desc">Interroger vos documents locaux</p>
+    </div>
+  </div>
+  <ol class="flow-steps">
+    <li>Poser une question en langage naturel</li>
+    <li>Query → recherche RAG locale</li>
+    <li>Indexer si le corpus a changé</li>
+    <li>Snapshots pour consulter les archives</li>
+  </ol>
+  <div class="trust-box trust-ok"><strong>Trust=0 :</strong> Indexation locale ; HuggingFace = opt-in.</div>
+</section>
+
+<section id="dreams">
+  <div class="module-header">
+    <span class="module-icon">💭</span>
+    <div class="module-title">
+      <span class="group-label">Quotidien</span>
+      <h2>Rêves — Cycles oniriques de Gaia</h2>
+      <p class="desc">Explorer et illustrer les rêves de Ga-ia</p>
+    </div>
+  </div>
+  <ol class="flow-steps">
+    <li>Rêver → nouveau cycle onirique</li>
+    <li>Dernier ou Historique</li>
+    <li>Illustrer localement</li>
+    <li>Optionnel : Image/Édit HF (cloud opt-in)</li>
+  </ol>
+  <div class="trust-box trust-ok"><strong>Trust=0 :</strong> Local par défaut.</div>
+</section>
+
+<section id="network">
+  <div class="module-header">
+    <span class="module-icon">🌐</span>
+    <div class="module-title">
+      <span class="group-label">Système</span>
+      <h2>Réseau — Wi-Fi et Bluetooth</h2>
+      <p class="desc">Gestion réseau avec backends réels (Windows/netsh)</p>
+    </div>
+  </div>
+  <p>Onglets Wi-Fi et Bluetooth. Bouton Trust 0/1 pour basculer vers Autopilot.</p>
+  <div class="mermaid-wrap">
+    <pre class="mermaid">
+flowchart TD
+    A[Scanner] --> B[Sélectionner]
+    B --> C[Connecter]
+    C --> D{Confirmation ?}
+    D -->|Oui| E[Jeton confirm_token]
+    D -->|Non| F[Connexion directe]
+    </pre>
+  </div>
+  <div class="trust-box"><strong>Trust=0 :</strong> Mutations Wi-Fi/BT avec dialogue de confirmation.</div>
+</section>
+
+<section id="health">
+  <div class="module-header">
+    <span class="module-icon">💚</span>
+    <div class="module-title">
+      <span class="group-label">Système</span>
+      <h2>Santé — Diagnostic système</h2>
+      <p class="desc">Surveillance du cluster et de Gaia-OS</p>
+    </div>
+  </div>
+  <ol class="flow-steps">
+    <li>Chargement des nœuds cluster RJ45</li>
+    <li>Sélectionner un nœud → aperçu capacités</li>
+    <li>Diagnose ou Telemetry</li>
+    <li>Stack OS → vue globale des backends</li>
+  </ol>
+  <div class="trust-box trust-ok"><strong>Trust=0 :</strong> Lecture et diagnostic uniquement.</div>
+</section>
+
+<section id="vision">
+  <div class="module-header">
+    <span class="module-icon">👁</span>
+    <div class="module-title">
+      <span class="group-label">Système</span>
+      <h2>Vision — Caméras et seuil facial</h2>
+      <p class="desc">Détection de présence par caméra locale</p>
+    </div>
+  </div>
+  <ol class="flow-steps">
+    <li>Rafraîchir la liste des caméras</li>
+    <li>Consulter le statut de présence</li>
+    <li>Seuil recommandé pour la détection</li>
+    <li>Optionnel : Scène HF (cloud opt-in)</li>
+  </ol>
+  <div class="trust-box trust-ok"><strong>Trust=0 :</strong> Lecture capteurs local.</div>
+</section>
+
+<section id="voice">
+  <div class="module-header">
+    <span class="module-icon">🔊</span>
+    <div class="module-title">
+      <span class="group-label">Système</span>
+      <h2>Voix — Audio local et synthèse</h2>
+      <p class="desc">Faire parler Ga-ia avec vos périphériques</p>
+    </div>
+  </div>
+  <ol class="flow-steps">
+    <li>Lister les périphériques audio</li>
+    <li>Saisir un texte → Speak (TTS local)</li>
+    <li>Optionnel : STT HF (cloud opt-in)</li>
+  </ol>
+  <div class="trust-box trust-ok"><strong>Trust=0 :</strong> TTS local ; HF opt-in.</div>
+</section>
+
+<section id="home">
+  <div class="module-header">
+    <span class="module-icon">🏠</span>
+    <div class="module-title">
+      <span class="group-label">Système</span>
+      <h2>Maison — Domotique locale</h2>
+      <p class="desc">Contrôler vos appareils connectés</p>
+    </div>
+  </div>
+  <ol class="flow-steps">
+    <li>Lister les appareils domotiques</li>
+    <li>Sélectionner un entity_id</li>
+    <li>Toggle explicite (allumer/éteindre)</li>
+    <li>Rafraîchir l'état</li>
+  </ol>
+  <div class="trust-box trust-ok"><strong>Trust=0 :</strong> Chaque action est explicite — pas d'automatisation silencieuse.</div>
+</section>
+
+<section id="studio3d">
+  <div class="module-header">
+    <span class="module-icon">🧊</span>
+    <div class="module-title">
+      <span class="group-label">Création</span>
+      <h2>Studio 3D — Génération STL</h2>
+      <p class="desc">Créer des pièces 3D par description textuelle</p>
+    </div>
+  </div>
+  <ol class="flow-steps">
+    <li>Décrire la pièce en langage naturel</li>
+    <li>Générer STL → fichier local</li>
+    <li>Consulter le chemin/résultat</li>
+    <li>Optionnel : Mesh HF (cloud opt-in)</li>
+  </ol>
+  <div class="trust-box trust-ok"><strong>Trust=0 :</strong> Génération locale ; HF opt-in.</div>
+</section>
+
+</main>
+
+<footer>
+  Gaia-Opal v1.1.1-opal · Gaia-Supervisor · <a href="MODULES-UTILISATEUR.md" style="color:var(--accent)">Guide Markdown</a>
+</footer>
+
+<script>
+const modules = [
+  {id:'cube',icon:'🧊',name:'Cube'},
+  {id:'chat',icon:'💬',name:'Chat'},
+  {id:'autopilot',icon:'🚀',name:'Autopilot'},
+  {id:'skills',icon:'🧩',name:'Skills'},
+  {id:'terminal',icon:'⚙',name:'Terminal'},
+  {id:'codegraph',icon:'🕸',name:'Code Graph'},
+  {id:'deploy',icon:'📦',name:'Deploy'},
+  {id:'github',icon:'🐙',name:'GitHub'},
+  {id:'sense',icon:'📡',name:'Sense'},
+  {id:'world',icon:'🌍',name:'World'},
+  {id:'fleet',icon:'🐋',name:'Fleet'},
+  {id:'agenda',icon:'📋',name:'Agenda'},
+  {id:'mail',icon:'✉',name:'Courriel'},
+  {id:'files',icon:'📁',name:'Fichiers'},
+  {id:'dreams',icon:'💭',name:'Rêves'},
+  {id:'network',icon:'🌐',name:'Réseau'},
+  {id:'health',icon:'💚',name:'Santé'},
+  {id:'vision',icon:'👁',name:'Vision'},
+  {id:'voice',icon:'🔊',name:'Voix'},
+  {id:'home',icon:'🏠',name:'Maison'},
+  {id:'studio3d',icon:'🧊',name:'Studio 3D'},
+];
+
+const grid = document.getElementById('map-grid');
+modules.forEach(m => {
+  const tile = document.createElement('div');
+  tile.className = 'map-tile';
+  tile.innerHTML = `<div class="icon">${m.icon}</div><div class="name">${m.name}</div>`;
+  tile.onclick = () => showSection(m.id);
+  grid.appendChild(tile);
+});
+
+function showSection(id) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  const sec = document.getElementById(id);
+  if (sec) sec.classList.add('active');
+  const btn = document.querySelector(`nav button[data-section="${id}"]`);
+  if (btn) btn.classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+  mermaid.run();
+}
+
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => showSection(btn.dataset.section));
+});
+
+mermaid.initialize({
+  startOnLoad: true,
+  theme: 'dark',
+  themeVariables: {
+    primaryColor: '#1c2430',
+    primaryTextColor: '#e0e4e8',
+    primaryBorderColor: '#2a3548',
+    lineColor: '#6eaa8a',
+    secondaryColor: '#141a20',
+    tertiaryColor: '#0a0e12'
+  }
+});
+</script>
+</body>
+</html>
