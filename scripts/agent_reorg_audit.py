@@ -33,7 +33,11 @@ def _run(cmd: list[str], timeout: int = 180) -> tuple[int, str]:
         **dict(__import__("os").environ),
         "PYTHONPATH": f"{ROOT}:{ROOT/'core'}:{ROOT/'modules'}:{ROOT/'kernel'}:{ROOT/'tests'}",
         "GAIA_BASE": str(ROOT),
-        "GAIA_SIM": "1",
+        "GAIA_AUTOPILOT": "1",
+        "GAIA_CRG_BACKEND": "real",
+        "GAIA_OPENSHIP_BACKEND": "real",
+        "GAIA_RUVIEW_BACKEND": "real",
+        "GAIA_WORLDMONITOR_BACKEND": "real",
         "QT_QPA_PLATFORM": "offscreen",
     }
     try:

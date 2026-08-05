@@ -44,10 +44,9 @@ def _deploy_real(project_id: str, target: dict, note: str) -> dict:
     try:
         import paramiko
     except Exception:
-        return _ok(
-            project={"id": project_id, "status": "deploy-skipped"},
-            backend="real->sim", mutated=False,
-            note="paramiko non installé — fallback SIM",
+        return _err(
+            "paramiko non installé — déploiement réel impossible",
+            code="deploy_unavailable",
         )
     host = target.get("host")
     user = target.get("user", "gaia")
@@ -142,7 +141,7 @@ def openship_status(project_id: str = "gaia-opal") -> dict:
 
 
 def openship_deploy(project_id: str = "gaia-opal", note: str = "") -> dict:
-    """Deploy (real SSH/rsync si configuré, sinon SIM). Respecte Autopilot."""
+    """Deploy réel SSH/rsync si configuré. SIM uniquement si GAIA_ALLOW_SIM=1."""
     try:
         from core.autopilot import allow_mutation
 
@@ -152,21 +151,26 @@ def openship_deploy(project_id: str = "gaia-opal", note: str = "") -> dict:
                 code="trust_blocked",
             )
     except Exception as e:
-        # Fail closed: never mutate if Autopilot policy cannot be verified.
         return _err(
             f"deploy bloqué: Autopilot indisponible ({e})",
             code="trust_blocked",
         )
 
-    # Backend réel si configuré (state/openship_targets.json)
     if _BACKEND == "real":
         target = _ssh_config_for(project_id)
         if target:
             return _deploy_real(project_id, target, note)
-        # Pas de cible configurée -> fallback SIM honnête
-        backend_used = "real->sim"
-    else:
-        backend_used = _BACKEND
+        return _err(
+            f"cible SSH absente pour {project_id} — configure state/openship_targets.json",
+            code="deploy_unconfigured",
+        )
+
+    try:
+        from core.network_backend_pref import sim_allowed
+        if not sim_allowed():
+            return _err("deploy SIM désactivé — backend réel requis", code="backend_unavailable")
+    except Exception:
+        return _err("deploy SIM désactivé — backend réel requis", code="backend_unavailable")
 
     data = _load()
     found = None
@@ -183,7 +187,7 @@ def openship_deploy(project_id: str = "gaia-opal", note: str = "") -> dict:
     log = _data_dir() / "deploy.log"
     with log.open("a", encoding="utf-8") as f:
         f.write(f"{found['last_deploy']} deploy {project_id} ok\n")
-    return _ok(project=found, backend=backend_used, mutated=(backend_used == "real"))
+    return _ok(project=found, backend="sim", mutated=False)
 
 
 def status() -> dict:

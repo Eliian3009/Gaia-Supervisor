@@ -40,62 +40,27 @@ class NetworkPanel(BaseAppPanel):
 
     def _init_backend_prefs(self) -> None:
         try:
-            from core.network_backend_pref import (
-                default_simulation_if_no_hardware,
-                hardware_detected,
-                set_simulation_mode,
-                simulation_mode,
-            )
-            if not hardware_detected():
-                set_simulation_mode(True)
-            self._sim_default = default_simulation_if_no_hardware()
+            from core.network_backend_pref import apply_backend_env, hardware_detected
+
+            apply_backend_env()
             self._hw_available = hardware_detected()
-            self._sim_on = simulation_mode()
         except Exception:
-            self._sim_default = True
             self._hw_available = False
-            self._sim_on = True
 
     def _apply_backend_from_ui(self) -> None:
         try:
-            from core.network_backend_pref import apply_backend_env, set_simulation_mode
+            from core.network_backend_pref import apply_backend_env
 
-            sim = self.chk_sim.isChecked()
-            real = self.chk_real.isChecked()
-            if real and self._hw_available:
-                set_simulation_mode(False)
-            else:
-                set_simulation_mode(True)
-                if real and not self._hw_available:
-                    self.chk_real.setChecked(False)
-                    self.set_status("Matériel réseau non détecté — mode simulation actif.", False)
             apply_backend_env()
-            self._sim_on = sim or not real
         except Exception as exc:
             self.set_status(f"Backend réseau: {exc}", False)
 
     def _build_backend_row(self, layout: QVBoxLayout) -> None:
         row = QHBoxLayout()
-        self.chk_sim = QCheckBox("Mode simulation (dev)")
-        self.chk_sim.setChecked(self._sim_on or self._sim_default)
-        self.chk_sim.setToolTip(
-            "Données Wi-Fi / Bluetooth fictives locales (Trust=0). "
-            "Défaut si aucun matériel détecté."
-        )
-        self.chk_sim.toggled.connect(self._on_sim_toggled)
-        row.addWidget(self.chk_sim)
-
-        self.chk_real = QCheckBox("Matériel réel")
-        self.chk_real.setChecked(not self.chk_sim.isChecked() and self._hw_available)
-        self.chk_real.setEnabled(self._hw_available)
-        self.chk_real.setToolTip("Active netsh / Bluetooth Windows (actions réelles).")
-        self.chk_real.toggled.connect(self._on_real_toggled)
-        row.addWidget(self.chk_real)
-
-        if not self._hw_available:
-            hint = QLabel("(pas de Wi-Fi Windows détecté)")
-            hint.setObjectName("muted")
-            row.addWidget(hint)
+        self.backend_label = QLabel()
+        self.backend_label.setObjectName("muted")
+        row.addWidget(self.backend_label)
+        self._refresh_backend_label()
 
         # --- Switch Trust=0 / Trust=1 (Autopilot autonome) + voyant ---
         self.trust_dot = QLabel()
@@ -156,15 +121,21 @@ class NetworkPanel(BaseAppPanel):
             self.set_status(f"Trust switch: {exc}", False)
         self._refresh_trust_btn()
 
-    def _on_sim_toggled(self, checked: bool) -> None:
-        if checked:
-            self.chk_real.setChecked(False)
-        self._apply_backend_from_ui()
+    def _refresh_backend_label(self) -> None:
+        try:
+            from core.network_backend_pref import apply_backend_env
 
-    def _on_real_toggled(self, checked: bool) -> None:
-        if checked:
-            self.chk_sim.setChecked(False)
-        self._apply_backend_from_ui()
+            backend = apply_backend_env()
+            if backend == "windows":
+                self.backend_label.setText("Backend réseau : matériel Windows (réel)")
+            elif backend == "unavailable":
+                self.backend_label.setText(
+                    "Backend réseau : indisponible (Windows + netsh requis)"
+                )
+            else:
+                self.backend_label.setText(f"Backend réseau : {backend}")
+        except Exception as exc:
+            self.backend_label.setText(f"Backend réseau : {exc}")
 
     def _build_ui(self) -> None:
         self._build_backend_row(self.body_layout)

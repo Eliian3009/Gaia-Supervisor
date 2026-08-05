@@ -155,11 +155,27 @@ def _netsh_available():
 
 def _select_backend():
     forced = os.environ.get("GAIA_NET_BACKEND", "").strip().lower()
+    if forced in ("unavailable", "none", "off"):
+        return "unavailable"
     if forced in ("sim", "simulation"):
-        return "sim"
+        try:
+            from core.network_backend_pref import sim_allowed
+            if sim_allowed():
+                return "sim"
+        except Exception:
+            pass
+        return "unavailable"
     if forced in ("windows", "win"):
-        return "windows" if _netsh_available() else "sim"
-    return "windows" if _netsh_available() else "sim"
+        return "windows" if _netsh_available() else "unavailable"
+    if _netsh_available():
+        return "windows"
+    try:
+        from core.network_backend_pref import sim_allowed
+        if sim_allowed():
+            return "sim"
+    except Exception:
+        pass
+    return "unavailable"
 
 
 def network_backend():
@@ -316,14 +332,21 @@ def _sim_wifi_networks():
 def wifi_scan():
     """Liste les réseaux Wi-Fi visibles."""
     backend = _select_backend()
+    if backend == "unavailable":
+        return gc.err(
+            "Backend Wi-Fi indisponible — matériel Windows (netsh) requis",
+            code="backend_unavailable",
+        )
     warning = None
     if backend == "windows":
         try:
             networks = _windows_wifi_networks()
         except Exception as e:
-            backend = "sim"
-            warning = f"Backend Windows indisponible, bascule simulation: {e}"
-            networks = _sim_wifi_networks()
+            return gc.err(
+                f"Scan Wi-Fi Windows échoué: {(e)}"[:160],
+                code="wifi_windows_failed",
+                backend="windows",
+            )
     else:
         networks = _sim_wifi_networks()
     data = {"backend": backend, "networks": networks, "count": len(networks)}
@@ -363,20 +386,20 @@ def _windows_wifi_status():
 def wifi_status():
     """Etat de la connexion Wi-Fi active (SSID, signal, etat)."""
     backend = _select_backend()
-    warning = None
+    if backend == "unavailable":
+        return gc.err(
+            "Backend Wi-Fi indisponible — matériel Windows (netsh) requis",
+            code="backend_unavailable",
+        )
     if backend == "windows":
         try:
             res = _windows_wifi_status()
         except Exception as e:
-            backend = "sim"
-            warning = f"Backend Windows indisponible, bascule simulation: {e}"
-            st = _load_sim()
-            res = {
-                "connected": bool(st.get("connected")),
-                "ssid": st.get("ssid"),
-                "signal": st.get("signal"),
-                "state": st.get("state", "disconnected"),
-            }
+            return gc.err(
+                f"Statut Wi-Fi Windows échoué: {e}"[:160],
+                code="wifi_windows_failed",
+                backend="windows",
+            )
     else:
         st = _load_sim()
         res = {
@@ -386,8 +409,6 @@ def wifi_status():
             "state": st.get("state", "disconnected"),
         }
     res["backend"] = backend
-    if warning:
-        res["warning"] = _warn(warning)
     return gc.ok(**res)
 
 
@@ -502,6 +523,8 @@ def wifi_connect(ssid, password=None, force=False, confirm_token=None):
                 return denied
 
     scan = wifi_scan()
+    if not scan.get("ok"):
+        return scan
     networks = scan.get("networks", [])
     network = _find_network(networks, safe)
     warning = None
@@ -551,7 +574,13 @@ def wifi_connect(ssid, password=None, force=False, confirm_token=None):
                 data["warning"] = _warn(warning)
             return data
 
-    return _sim_wifi_connect(safe, password, force, warning=warning)
+    if backend == "sim":
+        return _sim_wifi_connect(safe, password, force, warning=warning)
+    return gc.err(
+        "Backend Wi-Fi indisponible — matériel Windows (netsh) requis",
+        code="backend_unavailable",
+        ssid=safe,
+    )
 
 
 def _sim_wifi_disconnect(force=False, warning=None):
@@ -620,7 +649,12 @@ def wifi_disconnect(force=False, confirm_token=None):
             if warning:
                 data["warning"] = warning
             return data
-    return _sim_wifi_disconnect(force=force, warning=warning)
+    if backend == "sim":
+        return _sim_wifi_disconnect(force=force, warning=warning)
+    return gc.err(
+        "Backend Wi-Fi indisponible — matériel Windows (netsh) requis",
+        code="backend_unavailable",
+    )
 
 
 # ---------------------------------------------------------------------------

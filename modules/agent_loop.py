@@ -321,7 +321,7 @@ Génère un PLAN JSON STRICT:
     def _call_local(self, name: str, args: dict) -> Any:
         args = args or {}
         bridges = {
-            "ruview_presence": ("modules.ruview_bridge", "presence_sim"),
+            "ruview_presence": ("modules.ruview_bridge", "presence"),
             "ruview_claim_check": ("modules.ruview_bridge", "claim_check"),
             "openship_status": ("modules.openship_deploy", "openship_status"),
             "openship_list": ("modules.openship_deploy", "openship_list"),
@@ -411,7 +411,7 @@ Génère un PLAN JSON STRICT:
                     for a in hist
                 ][:20],
             }
-            ap.complete_goal(item["id"], result=slim, ok=slim.get("status") in ("success", "sim_success"))
+            ap.complete_goal(item["id"], result=slim, ok=slim.get("status") == "success")
             ap.audit("cycle", {"goal_id": item["id"], "goal": item["goal"]}, slim)
             return {"ok": True, "goal": item, "result": slim}
         finally:
@@ -442,7 +442,12 @@ Génère un PLAN JSON STRICT:
         try:
             return self.run_cycle(goal)
         except Exception as e:
-            return self._sim_cycle(goal, error=str(e))
+            return {
+                "status": "failed",
+                "history": [],
+                "goal": goal,
+                "error": str(e)[:160],
+            }
 
     def stop(self) -> None:
         """No-op stop for boot service."""

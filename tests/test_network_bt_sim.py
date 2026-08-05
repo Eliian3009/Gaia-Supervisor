@@ -1,4 +1,4 @@
-"""Tests legers Wi-Fi/Bluetooth en backend simulation.
+"""Tests Wi-Fi/Bluetooth — opt-in SIM via GAIA_ALLOW_SIM=1 (dev/CI uniquement).
 
 Runnable:
     python tests/test_network_bt_sim.py
@@ -16,6 +16,7 @@ sys.path.insert(0, str(BASE / "modules"))
 
 _TMP = tempfile.TemporaryDirectory(prefix="gaia-net-bt-")
 os.environ["GAIA_BASE"] = _TMP.name
+os.environ["GAIA_ALLOW_SIM"] = "1"
 os.environ["GAIA_NET_BACKEND"] = "sim"
 os.environ["GAIA_BT_BACKEND"] = "sim"
 

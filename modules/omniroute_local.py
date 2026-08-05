@@ -62,12 +62,9 @@ def route(prompt: str = "", model: str | None = None, strategy: str = "direct") 
                 return _ok(response=text, route="ollama-direct", model=model, strategy=strategy)
         except Exception as e:
             return _err(str(e), code="ollama_fail")
-    return _ok(
-        response=f"[SIM omniroute] {prompt[:200]}",
-        route="sim",
-        model=model,
-        strategy=strategy,
-        note="Ollama unavailable — SIM echo",
+    return _err(
+        "Ollama indisponible — pas de réponse SIM",
+        code="ollama_unavailable",
     )
 
 

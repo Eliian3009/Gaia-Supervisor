@@ -1,14 +1,15 @@
 @echo off
 chcp 65001 >nul
-REM Gaia-Opal — boucle de relecture + tests SIM (sans bench micro)
+REM Gaia-Opal — boucle de relecture étendue (backends réels)
 set "HERE=%~dp0"
 set "GAIA_BASE=%HERE%"
 if "%GAIA_BASE:~-1%"=="\" set "GAIA_BASE=%GAIA_BASE:~0,-1%"
 set "PYTHONPATH=%HERE%;%HERE%core;%HERE%modules;%HERE%kernel;%HERE%tests"
-set "GAIA_SIM=1"
 set "GAIA_AUTOPILOT=1"
-set "GAIA_NET_BACKEND=sim"
-set "GAIA_BT_BACKEND=sim"
+set "GAIA_CRG_BACKEND=real"
+set "GAIA_OPENSHIP_BACKEND=real"
+set "GAIA_RUVIEW_BACKEND=real"
+set "GAIA_WORLDMONITOR_BACKEND=real"
 set "QT_QPA_PLATFORM=offscreen"
 
 cd /d "%HERE%"

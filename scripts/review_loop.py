@@ -22,14 +22,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "REVIEW-BOUCLE-latest.md"
 
-SIM_ENV = {
+EXTENDED_ENV = {
     **dict(__import__("os").environ),
     "PYTHONPATH": f"{ROOT}:{ROOT/'core'}:{ROOT/'modules'}:{ROOT/'kernel'}:{ROOT/'tests'}",
     "GAIA_BASE": str(ROOT),
-    "GAIA_SIM": "1",
     "GAIA_AUTOPILOT": "1",
-    "GAIA_NET_BACKEND": "sim",
-    "GAIA_BT_BACKEND": "sim",
+    "GAIA_CRG_BACKEND": "real",
+    "GAIA_OPENSHIP_BACKEND": "real",
+    "GAIA_RUVIEW_BACKEND": "real",
+    "GAIA_WORLDMONITOR_BACKEND": "real",
     "QT_QPA_PLATFORM": "offscreen",
 }
 
@@ -85,7 +86,7 @@ FRENCH_TYPO = [
 
 def _run(cmd: list[str], cwd: Path | None = None, *, sim: bool = False) -> tuple[int, str]:
     try:
-        env = SIM_ENV if sim else {
+        env = EXTENDED_ENV if sim else {
             **dict(__import__("os").environ),
             "PYTHONPATH": f"{ROOT}:{ROOT/'core'}:{ROOT/'modules'}:{ROOT/'kernel'}",
         }
@@ -343,7 +344,7 @@ def write_report(findings: list[Finding], syntax_ok: int, tests_ok: int, tests_t
     sev_order = {"🔴": 0, "🟠": 1, "🟡": 2, "🟢": 3}
     sorted_f = sorted(findings, key=lambda f: (sev_order.get(f.severity, 9), f.area))
 
-    mode = "SIM (GAIA_SIM=1)" if sim else "headless"
+    mode = "étendu (L5–L7 + backends réels)" if sim else "headless"
     lines = [
         f"# Boucle de relecture — Gaia-Opal",
         f"",
@@ -386,7 +387,7 @@ def write_report(findings: list[Finding], syntax_ok: int, tests_ok: int, tests_t
 def main() -> int:
     parser = argparse.ArgumentParser(description="Boucle de relecture Gaia-Opal")
     parser.add_argument("--fix-report-only", action="store_true")
-    parser.add_argument("--sim", action="store_true", help="Mode SIM (GAIA_SIM=1) + tests L5-L7")
+    parser.add_argument("--sim", action="store_true", help="Tests étendus L5–L7 (backends réels)")
     args = parser.parse_args()
 
     findings: list[Finding] = []

@@ -94,22 +94,18 @@ def _csi_to_presence(csi: dict) -> dict:
 
 
 def presence_real(room: str = "salon") -> dict:
-    """Présence réelle depuis ESP32 CSI. Fallback SIM si pas de matériel."""
+    """Présence réelle depuis ESP32 CSI. Erreur honnête si pas de matériel."""
     port = _serial_port()
     if not port:
-        sim = _sim_presence(room)
-        return _ok(
-            room=room, backend="real->sim",
-            note="pas de GAIA_RUVIEW_PORT configuré — fallback SIM",
-            **sim,
+        return _err(
+            f"GAIA_RUVIEW_PORT non configuré — pas de fallback SIM",
+            code="hardware_missing",
         )
     csi = _read_csi_once(port)
     if csi is None:
-        sim = _sim_presence(room)
-        return _ok(
-            room=room, backend="real->sim",
-            note=f"ESP32 absent sur {port} — fallback SIM",
-            **sim,
+        return _err(
+            f"ESP32 absent ou sans trame CSI sur {port}",
+            code="hardware_missing",
         )
     p = _csi_to_presence(csi)
     return _ok(room=room, backend="real", live_hardware=True, **p)
@@ -134,9 +130,10 @@ def presence_sim(room: str = "salon") -> dict:
 # ── API publique (dispatch real/sim) ──────────────────────────────────────
 
 def presence(room: str = "salon") -> dict:
-    if _BACKEND == "real":
-        return presence_real(room)
-    return presence_sim(room)
+    """Présence CSI réelle (ESP32). SIM seulement si GAIA_ALLOW_SIM=1."""
+    if _BACKEND == "sim":
+        return presence_sim(room)
+    return presence_real(room)
 
 
 def onboard(path: str = "docker-demo") -> dict:

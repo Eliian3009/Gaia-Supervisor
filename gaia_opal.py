@@ -565,9 +565,7 @@ def main():
         pass
 
     try:
-        from core.network_backend_pref import apply_backend_env, default_simulation_if_no_hardware, set_simulation_mode
-        if default_simulation_if_no_hardware():
-            set_simulation_mode(True)
+        from core.network_backend_pref import apply_backend_env
         apply_backend_env()
     except Exception:
         pass

@@ -67,7 +67,8 @@ Chemins dérivés : `base_faces`, `base_models`, `base_memory`, `base_docs`, etc
 | `GAIA_BASE` | Racine données |
 | `GAIA_BASE_WINDOWS` | Fallback Windows si pas de dépôt |
 | `GAIA_ALLOW_WEB` | `1` = autorise `supervisor.py` |
-| `GAIA_NET_BACKEND` | `sim` ou `windows` (force backend réseau) |
+| `GAIA_NET_BACKEND` | `windows` (auto si netsh) ou `unavailable` — plus de SIM auto |
+| `GAIA_ALLOW_SIM` | `1` uniquement pour tests dev (Wi-Fi/BT simulés) |
 | `GAIA_SKIP_OLLAMA` | `1` = pas de check Ollama au lancement |
 | `GAIA_SKIP_GUI_TESTS` | `1` = skip tests PyQt6 |
 | `GAIA_AUTOPILOT` | `0` = kill-switch Autopilot |

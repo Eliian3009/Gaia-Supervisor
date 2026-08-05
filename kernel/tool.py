@@ -304,7 +304,7 @@ class ToolRegistry:
     def scan_integrations(self):
         """Enregistre les alias Autopilot / bridges (noms stables)."""
         aliases = [
-            ("ruview_presence", "RuView présence SIM", "modules.ruview_bridge", "presence_sim", "sense"),
+            ("ruview_presence", "RuView présence CSI", "modules.ruview_bridge", "presence", "sense"),
             ("ruview_claim_check", "RuView claim-check", "modules.ruview_bridge", "claim_check", "sense"),
             ("openship_status", "Openship status projet", "modules.openship_deploy", "openship_status", "deploy"),
             ("openship_list", "Openship lister projets", "modules.openship_deploy", "openship_list", "deploy"),

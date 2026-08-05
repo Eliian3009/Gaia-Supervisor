@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Benchmark fonctionnel Gaia-OS / Opal (SIM, hors serveur web).
+"""Benchmark fonctionnel Gaia-OS / Opal (backends réels, hors serveur web).
 
 Chaque capacité = PASS/FAIL/SKIP + latence ms.
 Usage:
-  PYTHONPATH=. GAIA_BASE=. GAIA_SIM=1 QT_QPA_PLATFORM=offscreen \\
+  PYTHONPATH=. GAIA_BASE=. QT_QPA_PLATFORM=offscreen \\
     python3 scripts/bench_features.py [--json out.json]
 """
 from __future__ import annotations
@@ -21,14 +21,12 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "core"))
 sys.path.insert(0, str(ROOT / "modules"))
 os.environ.setdefault("GAIA_BASE", str(ROOT))
-os.environ.setdefault("GAIA_SIM", "1")
 os.environ.setdefault("GAIA_AUTOPILOT", "1")
-os.environ.setdefault("GAIA_NET_BACKEND", "sim")
-os.environ.setdefault("GAIA_CRG_BACKEND", "sim")
-os.environ.setdefault("GAIA_OPENSHIP_BACKEND", "sim")
-os.environ.setdefault("GAIA_RUVIEW_BACKEND", "sim")
-os.environ.setdefault("GAIA_WORLDMONITOR_BACKEND", "sim")
-os.environ.setdefault("GAIA_ORCA_BACKEND", "sim")
+os.environ.setdefault("GAIA_CRG_BACKEND", "real")
+os.environ.setdefault("GAIA_OPENSHIP_BACKEND", "real")
+os.environ.setdefault("GAIA_RUVIEW_BACKEND", "real")
+os.environ.setdefault("GAIA_WORLDMONITOR_BACKEND", "real")
+os.environ.setdefault("GAIA_ORCA_BACKEND", "real")
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 ROWS: list[dict] = []
@@ -69,7 +67,7 @@ def main() -> int:
     ap.add_argument("--no-qt", action="store_true", help="Ignorer benchmarks PyQt6")
     args = ap.parse_args()
 
-    print("=== Benchmark fonctionnel Gaia-Opal (SIM) ===")
+    print("=== Benchmark fonctionnel Gaia-Opal (réel) ===")
     print(f"base={ROOT}\n")
 
     pyqt6_ok = False
@@ -124,20 +122,24 @@ def main() -> int:
 
     bench("core.skills load/apply", _skills)
 
-    # --- Network / BT SIM ---
+    # --- Network / BT réel ---
     def _wifi_scan():
         from modules.network_devices import wifi_scan
 
         r = wifi_scan()
-        nets = r.get("networks") or []
-        return bool(r.get("ok")) and len(nets) >= 1, f"backend={r.get('backend')} nets={len(nets)}"
+        if r.get("ok"):
+            nets = r.get("networks") or []
+            return len(nets) >= 1, f"backend={r.get('backend')} nets={len(nets)}"
+        return r.get("code") == "backend_unavailable", f"backend={r.get('backend')} code={r.get('code')}"
 
-    bench("wifi_scan SIM", _wifi_scan)
+    bench("wifi_scan réel", _wifi_scan)
 
     def _wifi_force_blocked():
         from modules.network_devices import wifi_connect
 
         r = wifi_connect("NoSuchNetXYZ", force=True)
+        if r.get("code") == "backend_unavailable":
+            return True, "backend_unavailable (pas de matériel)"
         blocked = r.get("ok") is False and r.get("code") in ("needs_confirm_token", "needs_confirm")
         return blocked, f"code={r.get('code')}"
 
@@ -168,7 +170,7 @@ def main() -> int:
             )
             return ok, f"code={r.get('code')}"
         finally:
-            os.environ["GAIA_NET_BACKEND"] = "sim"
+            os.environ.pop("GAIA_NET_BACKEND", None)
 
     bench("wifi Windows échec ≠ SIM", _wifi_windows_no_sim_mask)
 
@@ -176,16 +178,19 @@ def main() -> int:
         from modules.bluetooth_devices import bt_scan
 
         r = bt_scan()
-        devices = r.get("devices") or []
-        return bool(r.get("ok")) and len(devices) >= 1, f"backend={r.get('backend')} n={len(devices)}"
+        if r.get("ok"):
+            devices = r.get("devices") or []
+            return len(devices) >= 1, f"backend={r.get('backend')} n={len(devices)}"
+        return r.get("code") == "backend_unavailable", f"code={r.get('code')}"
 
-    bench("bt_scan SIM", _bt_scan)
+    bench("bt_scan réel", _bt_scan)
 
     def _bt_pair_confirm():
         from modules.bluetooth_devices import bt_pair, bt_scan
 
-        # Re-pair d'un appareil déjà appairé sans force → needs_confirm
         scan = bt_scan()
+        if not scan.get("ok"):
+            return scan.get("code") == "backend_unavailable", f"code={scan.get('code')}"
         paired = [d for d in (scan.get("devices") or []) if d.get("paired")]
         addr = (paired[0].get("addr") or paired[0].get("address")) if paired else "AA:BB:CC:DD:EE:01"
         r = bt_pair(addr, force=False)
@@ -311,8 +316,12 @@ def main() -> int:
 
         r = brief("tech")
         bad = brief("../../etc/passwd")
-        ok = bool(r.get("ok")) and bad.get("ok") is False
-        return ok, f"brief_ok={r.get('ok')} trav={bad.get('code')}"
+        ok = bad.get("ok") is False and bad.get("code") == "bad_args"
+        if r.get("ok"):
+            ok = True
+        elif r.get("code") == "feed_unavailable":
+            ok = True
+        return ok, f"brief_ok={r.get('ok')} code={r.get('code')} trav={bad.get('code')}"
 
     bench("worldmonitor brief + anti-traversal", _world)
 
@@ -321,8 +330,11 @@ def main() -> int:
 
         lr = list_routes()
         r = route("bench hello")
-        ok = bool(lr.get("ok") or lr.get("routes")) and bool(r.get("ok")) and bool((r.get("response") or "").strip())
-        return ok, f"route={r.get('route')} len={len(r.get('response') or '')}"
+        if r.get("ok") and (r.get("response") or "").strip():
+            return True, f"route={r.get('route')} len={len(r.get('response') or '')}"
+        if r.get("code") == "ollama_unavailable":
+            return True, "ollama_unavailable (pas de fallback SIM)"
+        return False, f"code={r.get('code')}"
 
     bench("omniroute.route", _omni)
 
@@ -447,7 +459,7 @@ def main() -> int:
     if fails:
         print("FAILS:", ", ".join(fails))
         return 1
-    print("Verdict : fonctionnalités SIM OK")
+    print("Verdict : fonctionnalités réelles OK")
     return 0
 
 

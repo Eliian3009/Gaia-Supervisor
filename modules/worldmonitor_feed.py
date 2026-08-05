@@ -114,9 +114,10 @@ def brief(category: str = "world", country: str | None = None) -> dict:
             source_tag = "real-rss"
             backend_used = "real"
         else:
-            text = _SIM_BRIEFS.get(cat, _SIM_BRIEFS["world"])
-            backend_used = "real->sim"
-            source_tag = "sim-cache"
+            return _err(
+                "Flux RSS indisponible — pas de fallback SIM",
+                code="feed_unavailable",
+            )
     else:
         text = _SIM_BRIEFS.get(cat, _SIM_BRIEFS["world"])
         backend_used = _BACKEND

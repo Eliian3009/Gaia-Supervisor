@@ -142,11 +142,29 @@ def _ps_exe():
 
 def _select_backend():
     forced = os.environ.get("GAIA_BT_BACKEND", os.environ.get("GAIA_NET_BACKEND", "")).strip().lower()
+    if forced in ("unavailable", "none", "off"):
+        return "unavailable"
     if forced in ("sim", "simulation"):
-        return "sim"
+        try:
+            from core.network_backend_pref import sim_allowed
+            if sim_allowed():
+                return "sim"
+        except Exception:
+            pass
+        return "unavailable"
     if forced in ("windows", "win"):
-        return "windows" if platform.system().lower() == "windows" and _powershell_available() else "sim"
-    return "windows" if platform.system().lower() == "windows" and _powershell_available() else "sim"
+        if platform.system().lower() == "windows" and _powershell_available():
+            return "windows"
+        return "unavailable"
+    if platform.system().lower() == "windows" and _powershell_available():
+        return "windows"
+    try:
+        from core.network_backend_pref import sim_allowed
+        if sim_allowed():
+            return "sim"
+    except Exception:
+        pass
+    return "unavailable"
 
 
 def bluetooth_backend():
@@ -294,14 +312,23 @@ def _sim_scan(warning=None):
 
 
 def bt_scan():
-    """Scan Bluetooth : liste les appareils visibles (SIM ou Windows)."""
+    """Scan Bluetooth : liste les appareils visibles (Windows réel)."""
     backend = _select_backend()
+    if backend == "unavailable":
+        return gc.err(
+            "Backend Bluetooth indisponible — Windows + PowerShell requis",
+            code="backend_unavailable",
+        )
     if backend == "windows":
         try:
             devices = [_public_device(d) for d in _windows_scan_devices()]
             return gc.ok(backend="windows", devices=devices, count=len(devices))
         except Exception as e:
-            return _sim_scan(warning=f"Backend Windows Bluetooth indisponible, bascule simulation: {e}")
+            return gc.err(
+                f"Scan Bluetooth Windows échoué: {e}"[:160],
+                code="bt_windows_failed",
+                backend="windows",
+            )
     return _sim_scan()
 
 
@@ -313,7 +340,11 @@ def bluetooth_devices():
 def bt_status():
     """État Bluetooth : powered, connected, paired_count, backend."""
     backend = _select_backend()
-    warning = None
+    if backend == "unavailable":
+        return gc.err(
+            "Backend Bluetooth indisponible — Windows + PowerShell requis",
+            code="backend_unavailable",
+        )
     if backend == "windows":
         try:
             devices = _windows_scan_devices()
@@ -326,22 +357,22 @@ def bt_status():
                 paired_count=paired_count,
             )
         except Exception as e:
-            backend = "sim"
-            warning = f"Backend Windows Bluetooth indisponible, bascule simulation: {e}"
+            return gc.err(
+                f"Statut Bluetooth Windows échoué: {e}"[:160],
+                code="bt_windows_failed",
+                backend="windows",
+            )
 
     state = _load_state()
     connected = [_public_device(d) for d in state.get("devices", []) if d.get("connected")]
     paired_count = sum(1 for d in state.get("devices", []) if d.get("paired"))
-    data = {
-        "backend": backend,
-        "powered": bool(state.get("powered", True)),
-        "connected": bool(connected),
-        "connected_devices": connected,
-        "paired_count": paired_count,
-    }
-    if warning:
-        data["warning"] = _warn(warning)
-    return gc.ok(**data)
+    return gc.ok(
+        backend=backend,
+        powered=bool(state.get("powered", True)),
+        connected=bool(connected),
+        connected_devices=connected,
+        paired_count=paired_count,
+    )
 
 
 def _ensure_addr(addr):

@@ -3,7 +3,7 @@
 
 Enchaîne :
   1. review_loop.py (syntaxe, conventions, tests headless)
-  2. bench_features.py (fonctionnel SIM)
+  2. bench_features.py (fonctionnel réel)
   3. bench_opal_micro.py (latences)
   4. tests/*.py (régressions)
 
@@ -29,9 +29,11 @@ ENV = {
     **dict(__import__("os").environ),
     "PYTHONPATH": f"{ROOT}:{ROOT/'core'}:{ROOT/'modules'}:{ROOT/'kernel'}:{ROOT/'tests'}",
     "GAIA_BASE": str(ROOT),
-    "GAIA_SIM": "1",
     "GAIA_AUTOPILOT": "1",
-    "GAIA_NET_BACKEND": "sim",
+    "GAIA_CRG_BACKEND": "real",
+    "GAIA_OPENSHIP_BACKEND": "real",
+    "GAIA_RUVIEW_BACKEND": "real",
+    "GAIA_WORLDMONITOR_BACKEND": "real",
     "QT_QPA_PLATFORM": "offscreen",
 }
 

@@ -1,6 +1,6 @@
 # Audit réorganisation — Gaia-Opal (agents)
 
-**Généré :** 2026-08-05 15:42 UTC  
+**Généré :** 2026-08-05 15:52 UTC  
 **Script :** `scripts/agent_reorg_audit.py`  
 **Manifest :** `config/gaia_apps_manifest.json`  
 
@@ -34,6 +34,13 @@
 | ok | agenda, autopilot, chat, cube, dreams, github, health, home, mail, skills, terminal, voice |
 | partial | files, network, studio3d, vision |
 | sim | codegraph, deploy, fleet, sense, world |
+
+## Relecture SIM
+
+- **review_loop --sim :** ✅ PASS  
+```
+Rapport écrit : /workspace/REVIEW-BOUCLE-latest.md
+```
 
 ## Prochaines actions (agents)
 

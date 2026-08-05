@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "core"))
 sys.path.insert(0, str(ROOT / "modules"))
 os.environ.setdefault("GAIA_BASE", str(ROOT))
 os.environ["GAIA_AUTOPILOT"] = "1"
-os.environ.setdefault("GAIA_SIM", "1")
+os.environ.setdefault("GAIA_CRG_BACKEND", "real")
 
 try:
     import PyQt6  # noqa: F401
