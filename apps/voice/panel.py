@@ -27,6 +27,9 @@ class VoicePanel(BaseAppPanel):
         speak = QPushButton("Speak")
         speak.clicked.connect(self._speak)
         row.addWidget(speak)
+        stt_hf = QPushButton("STT HF")
+        stt_hf.clicked.connect(self._stt_hf)
+        row.addWidget(stt_hf)
         self.body_layout.addLayout(row)
         self.device_list = QListWidget()
         self.body_layout.addWidget(self.device_list)
@@ -51,4 +54,9 @@ class VoicePanel(BaseAppPanel):
         res = self.call_tool("speak", text=self.text.text())
         self.output.setPlainText(json_dumps(res))
         self.set_status("Synthèse vocale", bool(res.get("ok")))
+
+    def _stt_hf(self) -> None:
+        res = self.call_tool("hf_transcribe", audio_path="")
+        self.output.setPlainText(json_dumps(res))
+        self.set_status("STT HF (opt-in)", bool(res.get("ok")))
 

@@ -32,7 +32,12 @@
 | [CHECKLIST-V1.0.1-WINDOWS.md](CHECKLIST-V1.0.1-WINDOWS.md) | Validation terrain v1.0.1 |
 | [OAUTH-V1.1.md](OAUTH-V1.1.md) | OAuth Microsoft Graph |
 | [RELEASE-V1.1.1-DRAFT.md](RELEASE-V1.1.1-DRAFT.md) | **Draft tag v1.1.1-opal** (gates + commandes) |
-| [V2-LLM-PIPELINES.md](V2-LLM-PIPELINES.md) | Squelettes LiteLLM / DSPy / Qdrant |
+| [V2-LLM-PIPELINES.md](V2-LLM-PIPELINES.md) | Squelettes LiteLLM / DSPy / Qdrant / LocalAI |
+| [LOCALAI-BACKEND.md](LOCALAI-BACKEND.md) | LocalAI backend optionnel v2.0 (Puissance) |
+| [AGENT-TRACES-DATASETS.md](AGENT-TRACES-DATASETS.md) | Datasets HF agent-traces + export Gaia |
+| [HF-SPACES-AGENTS.md](HF-SPACES-AGENTS.md) | Spaces HF agents.md / MCP (cloud opt-in) |
+| [GAIA-OS-SPACES-STACK.md](GAIA-OS-SPACES-STACK.md) | **Stack fonctionnelle 21 apps × Spaces** |
+| [AGENT-MEMORY-LAYERS.md](AGENT-MEMORY-LAYERS.md) | Task Canvas + mémoire L0–L3 (v2.1) |
 
 ---
 

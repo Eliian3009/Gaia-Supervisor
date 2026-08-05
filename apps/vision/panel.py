@@ -22,6 +22,7 @@ class VisionPanel(BaseAppPanel):
             ("Caméras", self._cameras),
             ("Statut", self._status),
             ("Seuil recommandé", self._threshold),
+            ("Scène HF", self._scene_hf),
         ]:
             btn = QPushButton(label)
             btn.clicked.connect(handler)
@@ -59,4 +60,7 @@ class VisionPanel(BaseAppPanel):
 
     def _threshold(self) -> None:
         self._show("Seuil facial", self.call_tool("recommended_threshold"))
+
+    def _scene_hf(self) -> None:
+        self._show("Scène HF (opt-in)", self.call_tool("hf_scene_describe", image_path="", question="Décris la scène"))
 

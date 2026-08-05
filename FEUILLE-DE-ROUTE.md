@@ -1,6 +1,6 @@
 # Feuille de route — Gaia-OS / Gaia-Opal
 
-*MAJ 2026-08-04 · version courante `v1.0.0-opal` · source de vérité : `ETAT-PROJET.md`*
+*MAJ 2026-08-05 · version dev `v1.1.1-opal` (DRAFT) · source de vérité : `ETAT-PROJET.md`*
 
 ---
 
@@ -25,6 +25,8 @@
 | **v1.1.1-opal** | Graph courriel complet | 🟡 **DRAFT** | Gate terrain → tag · `RELEASE-V1.1.1-DRAFT.md` |
 | **v1.2** | Cluster 3 nœuds opérationnel | 📋 Planifié | Caméra Mini-PC live, failover Ollama |
 | **v2.0** | Pipelines LLM avancés | 📋 Squelette | LiteLLM, DSPy, Qdrant (`docs/V2-LLM-PIPELINES.md`) |
+| **v2.0** | Backend **LocalAI** (optionnel) | 📋 Planifié | Inférence multi-modale Puissance via LiteLLM (`docs/LOCALAI-BACKEND.md`) |
+| **v2.1** | **Mémoire agent** (Task Canvas L0–L3) | 📋 Squelette | `task_canvas.py` · `AGENT-MEMORY-LAYERS.md` |
 
 ---
 
@@ -43,6 +45,10 @@
 | **P3** | L1 | LiteLLM (routage modèles) | LLM | v2.0 | Config `gaia.json` + chat multi-modèle |
 | **P3** | L2 | DSPy (prompts structurés) | LLM | v2.0 | Agent skills + pipelines |
 | **P3** | L3 | Qdrant (RAG vectoriel) | Mémoire | v2.0 | Index remplace / complète FAISS local |
+| **P3** | L4 | **LocalAI** backend optionnel (Puissance) | Inférence | v2.0 | `localai_enabled` · route `multimodal` via LiteLLM · Ollama reste défaut |
+| **P3** | L5 | **Datasets HF agent-traces** + export Gaia | Agent / données | v2.0 | Filtres AgentTrove/ISETrace · `gaia_trace_export` · doc `AGENT-TRACES-DATASETS.md` |
+| **P3** | L6 | **Spaces HF** (agents.md / MCP) | Cloud opt-in | v2.0 | `hf_spaces_tools` · stack 21 apps · `GAIA-OS-SPACES-STACK.md` |
+| **P3** | L7 | **Mémoire agent** (Task Canvas + L0–L3) | Agent / mémoire | v2.1 | `task_canvas` · offload refs · Mermaid · `AGENT-MEMORY-LAYERS.md` |
 | **P3** | S1 | ESP32 RuView live | Sense | v1.2+ | Au-delà du mode SIM |
 | **P3** | S2 | Multi-caméra (M5) | Vision | v1.2+ | Matériel + panneau Vision |
 
@@ -123,6 +129,46 @@
 
 Scripts : `Configure-Puissance.ps1`, `Link-MiniPC.ps1`, `Make-Share.ps1`
 
+**Inférence (cible v2.0)** — Ollama = cœur LLM mesh ; LocalAI = backend optionnel multi-modal sur Puissance uniquement :
+
+| Backend | Nœud | Port (défaut) | Rôle |
+|---------|------|---------------|------|
+| **Ollama** | Puissance + Mini-PC | `11434` | Chat, agent, embeddings — **défaut** (`ollama_base`) |
+| **LocalAI** | Puissance seule | `8080` | Image, audio, TTS, vLLM — route `multimodal` via LiteLLM |
+
+Voir `docs/LOCALAI-BACKEND.md` · upstream : [mudler/LocalAI](https://github.com/mudler/LocalAI)
+
+**Datasets agent-traces (cible v2.0)** — évaluation SFT + contribution open :
+
+| Dataset | Priorité | Usage |
+|---------|----------|-------|
+| trace-commons/agent-traces | P1 | Patterns skills · exporter traces Gaia |
+| valiere/ISETrace | P1 | SFT tool-use (domaines File-IO, Automation…) |
+| open-thoughts/AgentTrove | P2 | SFT shell/code (sources nl2bash, swesmith…) |
+| cc-traces subagents | P2 | Fleet / MCP |
+
+Filtres : `config/agent_trace_filters.json` · export : `scripts/export_agent_trace.py` · doc : `docs/AGENT-TRACES-DATASETS.md`
+
+**Spaces HF (cible v2.0)** — backends cloud opt-in via `agents.md` / MCP :
+
+| Space | Priorité | App Gaia |
+|-------|----------|----------|
+| microsoft/VibeVoice-ASR-BitNet | P1 | Voix (STT) |
+| baidu/Unlimited-OCR | P1 | Fichiers (OCR) |
+| microsoft/TRELLIS.2 | P1 | 3D |
+| microsoft/Mage-VL | P1 | Vision |
+
+Pont : `modules/hf_spaces_bridge.py` · filtres : `config/hf_spaces_filters.json` · doc : `docs/HF-SPACES-AGENTS.md`
+
+**Mémoire agent (cible v2.1)** — patterns [TencentDB Agent Memory](https://github.com/TencentCloud/TencentDB-Agent-Memory) en Python natif :
+
+| Couche | Module Gaia |
+|--------|-------------|
+| Court terme | `task_canvas` (Mermaid + `refs/`) |
+| L0–L3 | `memory_store` + `profiles` (M13) |
+
+Flag : `task_canvas_enabled` · doc : `docs/AGENT-MEMORY-LAYERS.md`
+
 ---
 
 ## 8. Portes qualité (Definition of Done)
@@ -160,7 +206,15 @@ Scripts : `Configure-Puissance.ps1`, `Link-MiniPC.ps1`, `Make-Share.ps1`
 | `REVIEW-BOUCLE-latest.md` | Dernière relecture |
 | `BENCHMARK-BOUCLE-latest.md` | Dernier benchmark |
 | `ROADMAP.md` | Historique M1–M20 (archive) |
+| `docs/V2-LLM-PIPELINES.md` | LiteLLM · DSPy · Qdrant |
+| `docs/LOCALAI-BACKEND.md` | LocalAI comme backend optionnel v2.0 |
+| `docs/AGENT-TRACES-DATASETS.md` | Datasets HF + filtres + export trace-commons |
+| `docs/HF-SPACES-AGENTS.md` | Spaces HF agents.md / MCP + filtres Gaia |
+| `config/agent_trace_filters.json` | Filtres AgentTrove / ISETrace (machine-readable) |
+| `config/hf_spaces_filters.json` | Filtres Spaces HF (machine-readable) |
+| `docs/AGENT-MEMORY-LAYERS.md` | Task Canvas + pyramide L0–L3 (v2.1) |
+| `config/agent_memory_layers.json` | Config couches mémoire agent |
 
 ---
 
-*Gaia-OS v1.0.0-opal → v1.0.1 (validation Windows) → v1.1 (OAuth + legacy) → v2.0 (LLM pipelines)*
+*Gaia-OS v1.0.0-opal → v1.1.1-opal (gates) → v1.2 (cluster) → v2.0 (LLM+traces+Spaces) → v2.1 (task_canvas L7)*

@@ -28,6 +28,9 @@ class Studio3DPanel(BaseAppPanel):
         btn = QPushButton("Générer STL")
         btn.clicked.connect(self._generate)
         row.addWidget(btn)
+        mesh_hf = QPushButton("Mesh HF")
+        mesh_hf.clicked.connect(self._mesh_hf)
+        row.addWidget(mesh_hf)
         self.body_layout.addLayout(row)
         self.output = QPlainTextEdit()
         self.output.setReadOnly(True)
@@ -37,4 +40,9 @@ class Studio3DPanel(BaseAppPanel):
         res = self.call_tool("generate", prompt=self.prompt.text().strip(), name=self.name.text().strip() or None)
         self.output.setPlainText(json_dumps(res))
         self.set_status("Génération STL", bool(res.get("ok")))
+
+    def _mesh_hf(self) -> None:
+        res = self.call_tool("hf_mesh_3d", image_path="")
+        self.output.setPlainText(json_dumps(res))
+        self.set_status("Mesh HF (opt-in)", bool(res.get("ok")))
 

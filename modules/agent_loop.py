@@ -200,6 +200,12 @@ Génère un PLAN JSON STRICT:
         
         with self._lock:
             self.state.action_history.append(action)
+        try:
+            from modules import task_canvas as _tc
+            if _tc.enabled():
+                _tc.record_action(self.state.session_id, self.state.goal, action)
+        except Exception:
+            pass
         return action.result
     
     def verify(self, action: Action) -> ActionStatus:
@@ -292,6 +298,15 @@ Génère un PLAN JSON STRICT:
             parts.append("Contexte récent:")
             for ctx in self.state.context_window[-10:]:
                 parts.append(f"  [{ctx['role']}] {ctx['content'][:500]}")
+        try:
+            from modules import task_canvas as _tc
+            if _tc.enabled():
+                cv = _tc.compress_for_context(self.state.session_id)
+                if cv.get("ok") and cv.get("mermaid"):
+                    parts.append("Task canvas (Mermaid):")
+                    parts.append(cv["mermaid"][:3000])
+        except Exception:
+            pass
         try:
             from core.memory_store import search
             rag_results = search(goal, k=3)

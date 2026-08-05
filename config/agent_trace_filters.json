@@ -1,0 +1,113 @@
+{
+  "_comment": "Filtres datasets HF agent-traces pour Gaia-Opal v2.0 — voir docs/AGENT-TRACES-DATASETS.md",
+  "agenttrove": {
+    "dataset": "open-thoughts/AgentTrove",
+    "filter_column": "original_source",
+    "reward_min": 1.0,
+    "p1_terminal_automation": [
+      "nl2bash",
+      "bash textbook",
+      "staqc",
+      "taskmaster",
+      "freelancer",
+      "r2egym",
+      "swesmith",
+      "SWEGym",
+      "defects 4j",
+      "Inferred Bugs",
+      "a1_repo_scaffold",
+      "multifile composition",
+      "exp_rpt"
+    ],
+    "p2_code_recovery": [
+      "stack_exchange",
+      "neulab",
+      "Glaive Code Assistant",
+      "MagiCoder Evol Instruct",
+      "exp_rle",
+      "repo scaffold"
+    ],
+    "skip_sources": [
+      "codeforces",
+      "code_contests",
+      "gsm8k",
+      "math",
+      "puzzles",
+      "Qasper",
+      "WikiTable Format Conversion",
+      "Nemotron Prism",
+      "Self-Instruct Naive",
+      "exp_tas",
+      "exp_flat25_baseline",
+      "unknown",
+      "mix_v2_h2_language_balanced"
+    ],
+    "example_hf_filter_p1": "original_source in ['nl2bash', 'bash textbook', 'staqc', 'taskmaster', 'freelancer'] and reward == 1.0"
+  },
+  "isetrace": {
+    "dataset": "valiere/ISETrace",
+    "config": "trajectories",
+    "p1_domains": [
+      "File-IO",
+      "Code-Runtime",
+      "Automation-Flow",
+      "Agent-Memory",
+      "System-Infrastructure"
+    ],
+    "p2_domains": [
+      "Comms-Social",
+      "Source-Chain",
+      "Web-Extraction"
+    ],
+    "skip_domains": [
+      "Multimedia",
+      "Intelligence-Core"
+    ],
+    "complexity_prefer": ["medium", "complex"],
+    "gaia_tool_mapping": {
+      "exec": "terminal / shell",
+      "read": "files / rag",
+      "write": "files",
+      "web_search": "worldmonitor / web (sim)",
+      "memory_store": "memory_store",
+      "send_message": "mail / ntfy"
+    }
+  },
+  "trace_commons": {
+    "dataset": "trace-commons/agent-traces",
+    "harness_priority": ["pi", "claude_code", "codex", "opencode"],
+    "gaia_export_harness": "gaia-opal"
+  },
+  "hf_trending_eval": [
+    {
+      "id": "trace-commons/agent-traces",
+      "priority": "P1",
+      "use": "skills patterns + donate Gaia traces"
+    },
+    {
+      "id": "valiere/ISETrace",
+      "priority": "P1",
+      "use": "SFT tool-use + error recovery"
+    },
+    {
+      "id": "open-thoughts/AgentTrove",
+      "priority": "P2",
+      "use": "SFT filtered shell/code"
+    },
+    {
+      "id": "semianalysisai/cc-traces-weka-with-subagents-052726",
+      "priority": "P2",
+      "use": "Fleet / MCP subagent patterns"
+    },
+    {
+      "id": "pagarsky/agent-trace",
+      "priority": "P3",
+      "use": "telemetry schema Santé"
+    },
+    {
+      "id": "Exgentic/agent-llm-traces-v2",
+      "priority": "P3",
+      "use": "agent_loop replay benchmarks"
+    }
+  ]
+}

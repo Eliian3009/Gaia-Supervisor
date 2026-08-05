@@ -156,6 +156,22 @@ _FALLBACKS: dict[str, tuple[str, str]] = {
     "bt_sync": ("bluetooth_devices", "bt_sync"),
     "bt_connect": ("bluetooth_devices", "bt_connect"),
     "bt_disconnect": ("bluetooth_devices", "bt_disconnect"),
+    # HF Spaces (cloud opt-in v2.0 — hf_spaces_enabled)
+    "hf_ocr": ("hf_spaces_tools", "hf_ocr"),
+    "hf_mesh_3d": ("hf_spaces_tools", "hf_mesh_3d"),
+    "hf_scene_describe": ("hf_spaces_tools", "hf_scene_describe"),
+    "hf_transcribe": ("hf_spaces_tools", "hf_transcribe"),
+    "hf_tts": ("hf_spaces_tools", "hf_tts"),
+    "hf_image_gen": ("hf_spaces_tools", "hf_image_gen"),
+    "hf_image_edit": ("hf_spaces_tools", "hf_image_edit"),
+    "hf_trace_donate": ("hf_spaces_tools", "hf_trace_donate"),
+    "gaia_os_stack": ("hf_spaces_tools", "gaia_os_stack"),
+    "hf_spaces_status": ("hf_spaces_tools", "status"),
+    # Task canvas v2.1 (mémoire court terme agent)
+    "task_canvas_status": ("task_canvas", "status"),
+    "task_canvas_mermaid": ("task_canvas", "compress_for_context"),
+    "task_canvas_load_ref": ("task_canvas", "load_ref"),
+    "memory_layers": ("task_canvas", "memory_layers"),
 }
 
 

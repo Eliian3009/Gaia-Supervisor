@@ -124,6 +124,20 @@ DEFAULTS = {
     "dspy_enabled": False,
     "qdrant_enabled": False,
     "qdrant_url": "http://127.0.0.1:6333",
+    # HF Spaces cloud opt-in (complète apps partielles — voir docs/GAIA-OS-SPACES-STACK.md)
+    "hf_spaces_enabled": False,
+    "hf_token": "",
+    "hf_spaces_allowlist": [
+        "baidu/Unlimited-OCR",
+        "microsoft/TRELLIS.2",
+        "microsoft/Mage-VL",
+        "microsoft/VibeVoice-ASR-BitNet",
+        "owensong/Inflect-v2-Tiny-Local-TTS",
+    ],
+    # Task canvas — mémoire court terme agent (Tencent-style, Python natif)
+    "task_canvas_enabled": False,
+    "task_canvas_offload_min_chars": 400,
+    "task_canvas_mermaid_max_chars": 4000,
 }
 
 

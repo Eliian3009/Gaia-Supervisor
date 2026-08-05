@@ -26,6 +26,7 @@ class FilesPanel(BaseAppPanel):
             ("Query", self._query),
             ("Indexer docs", self._index),
             ("Snapshots", self._snapshots),
+            ("OCR HF", self._ocr_hf),
         ]:
             btn = QPushButton(label)
             btn.clicked.connect(handler)
@@ -50,4 +51,7 @@ class FilesPanel(BaseAppPanel):
 
     def _snapshots(self) -> None:
         self._show("Snapshots", self.call_tool("list_snapshots"))
+
+    def _ocr_hf(self) -> None:
+        self._show("OCR HF (opt-in)", self.call_tool("hf_ocr", file_path=""))
 

@@ -34,6 +34,7 @@ class HealthPanel(BaseAppPanel):
             ("Presence", self._presence),
             ("Telemetry", self._telemetry),
             ("Snapshot santé", self._snapshot),
+            ("Stack OS", self._stack_os),
         ]:
             btn = QPushButton(label)
             btn.clicked.connect(handler)
@@ -141,6 +142,18 @@ class HealthPanel(BaseAppPanel):
 
     def _snapshot(self) -> None:
         self._show("Snapshot sante", self.call_tool("health_snapshot"))
+
+    def _stack_os(self) -> None:
+        res = self.call_tool("gaia_os_stack")
+        summary = res.get("summary") or {}
+        if res.get("ok") and summary:
+            self.summary.setText(
+                f"Stack OS: {summary.get('ok', 0)} ok · "
+                f"{summary.get('partial', 0)} partial · "
+                f"{summary.get('sim', 0)} sim · HF={res.get('enabled')}"
+            )
+        self._store_result(res)
+        self.set_status("Stack OS", bool(res.get("ok")))
 
     def _telemetry(self) -> None:
         try:
