@@ -51,39 +51,78 @@ def subprocess_run_capture(cmd):
     return p.stdout
 
 
+def _cameras_via_subprocess(max_index: int = 8) -> list:
+    """Ouvre cv2.VideoCapture dans un SOUS-PROCESS isole.
+
+    OpenCV/DShow peut lever une exception C++ native (pas rattrapable par
+    Python) qui tue le process -> crash de l'UI au boot du panneau Vision.
+    En isolant dans un subprocess, seul lui meurt ; l'UI principale survit.
+    Retourne [] si le subprocess crash/timeout (aucune camera utilisable).
+    """
+    import subprocess, json, tempfile, sys, os
+    script = (
+        "import sys, json\n"
+        "try:\n"
+        "    import cv2\n"
+        "except Exception:\n"
+        "    print('[]'); sys.exit(0)\n"
+        "cams = []\n"
+        f"for i in range({max_index}):\n"
+        "    cap = None\n"
+        "    try:\n"
+        "        cap = cv2.VideoCapture(i, cv2.CAP_DSHOW)\n"
+        "        ok = False\n"
+        "        if cap.isOpened():\n"
+        "            ok, _ = cap.read()\n"
+        "        if ok:\n"
+        "            cams.append({'index': i, 'name': 'Camera #%d' % i})\n"
+        "    except Exception:\n"
+        "        pass\n"
+        "    finally:\n"
+        "        try:\n"
+        "            if cap is not None:\n"
+        "                cap.release()\n"
+        "        except Exception:\n"
+        "            pass\n"
+        "print(json.dumps(cams))\n"
+    )
+    tmp = None
+    try:
+        with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8") as f:
+            f.write(script)
+            tmp = f.name
+        p = subprocess.run([sys.executable, tmp],
+                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                           timeout=20, text=True, errors="replace")
+        try:
+            return json.loads(p.stdout.strip() or "[]")
+        except Exception:
+            return []
+    except Exception:
+        return []
+    finally:
+        if tmp:
+            try:
+                os.remove(tmp)
+            except Exception:
+                pass
+
+
 def list_cameras(max_index: int = 8):
     """Retourne la liste des cameras detectees (index + nom dshow reel).
 
-    Chaque ouverture DSHOW est isolee dans un try/except : DSHOW leve une
-    exception C++ (cv2.error) quand aucune camera n'est presente, ce qui
-    crashait l'UI PyQt au boot du panneau Vision. On continue sans planter.
+    L'ouverture DSHOW est isolee dans un subprocess (voir _cameras_via_subprocess)
+    car DSHOW leve une exception C++ native non rattrapable qui crashait l'UI.
     """
     try:
         import cv2
     except Exception:
         return []
     dshow = list_dshow_names()
-    cams = []
-    for i in range(max_index):
-        cap = None
-        try:
-            cap = cv2.VideoCapture(i, cv2.CAP_DSHOW)
-            opened = cap.isOpened()
-            ok = False
-            if opened:
-                ok, _ = cap.read()
-            if ok:
-                name = dshow.get(i, f"Camera #{i}")
-                cams.append({"index": i, "name": name})
-        except Exception:
-            # DSHOW sans camera -> exception C++ ; on ignore cet index
-            continue
-        finally:
-            try:
-                if cap is not None:
-                    cap.release()
-            except Exception:
-                pass
+    cams = _cameras_via_subprocess(max_index)
+    for c in cams:
+        if isinstance(c, dict) and "index" in c:
+            c["name"] = dshow.get(c["index"], c.get("name", f"Camera #{c['index']}"))
     return cams
 
 
