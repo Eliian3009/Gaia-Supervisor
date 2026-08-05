@@ -62,8 +62,14 @@ mediamtx/
 *.exe
 
 # Fichiers volumineux / non versionnes
-.hermes/desktop-attachments/*.iso
+.hermes/
 recovered/
+
+# Dumps notebook / artefacts Windows path
+notebook_full_text.txt
+notebook_text.txt
+D:/
+D:\\Gaia/
 
 # Git worktrees (autres projets, build/dist inclus) - hors git
 .worktrees/

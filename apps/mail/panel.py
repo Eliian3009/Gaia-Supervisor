@@ -20,18 +20,7 @@ from PyQt6.QtWidgets import (
 )
 
 from apps.base import BaseAppPanel, json_dumps
-
-
-def _extract_draft_id(res: dict) -> str | None:
-    if not isinstance(res, dict) or not res.get("ok"):
-        return None
-    draft_id = res.get("draft_id")
-    nested = res.get("result")
-    if not draft_id and isinstance(nested, dict):
-        draft_id = nested.get("draft_id")
-    if draft_id is None:
-        return None
-    return str(draft_id)
+from modules.email_client import extract_draft_id as _extract_draft_id
 
 
 def _extract_preview(res: dict, to: str, subject: str, body: str, draft_id: str | None) -> str:

@@ -1,7 +1,9 @@
 """Regression tests from Bugbot / Security review 2026-08-03."""
 from __future__ import annotations
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,19 +13,27 @@ sys.path.insert(0, str(ROOT / "modules"))
 
 import bootstrap  # noqa: F401
 
+_PYQT6_OK = True
+try:
+    import PyQt6  # noqa: F401
+except ImportError:
+    _PYQT6_OK = False
+
+_SKIP_GUI = os.environ.get("GAIA_SKIP_GUI_TESTS", "").strip().lower() in ("1", "true", "yes")
+skip_gui = unittest.skipUnless(_PYQT6_OK and not _SKIP_GUI, "PyQt6 requis (GAIA_SKIP_GUI_TESTS=1 pour ignorer)")
+
 
 def test_mail_draft_id_top_level_extractable():
     from modules import email_client as ec
-    from apps.mail.panel import _extract_draft_id
 
     res = ec.draft(to="a@b.c", subject="t", body="x")
     assert res.get("ok") is True
     assert res.get("draft_id")
     assert "confirm_token" not in res  # token only after UI Yes
-    assert _extract_draft_id(res)
+    assert ec.extract_draft_id(res)
     # Nested wrap still extractable
     wrapped = {"ok": True, "result": {"draft_id": res["draft_id"], "preview": "x"}}
-    assert _extract_draft_id(wrapped) == res["draft_id"]
+    assert ec.extract_draft_id(wrapped) == res["draft_id"]
 
 
 def test_confirm_send_requires_token():
@@ -85,6 +95,7 @@ def test_oauth_store_refuses_plaintext(tmp_path, monkeypatch):
         pass
 
 
+@skip_gui
 def test_call_tool_rejects_arbitrary_module_function():
     from PyQt6.QtWidgets import QApplication
     from apps.base import BaseAppPanel

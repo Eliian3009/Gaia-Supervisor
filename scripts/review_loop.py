@@ -216,6 +216,23 @@ print('opal_plan ok')
     return passed
 
 
+def check_repo_hygiene(findings: list[Finding]) -> None:
+    """Détecte artefacts racine qui ne devraient pas être versionnés."""
+    junk_names = [
+        "notebook_full_text.txt", "notebook_text.txt",
+        "optimize_ping.log", "optimize_ping_out.log", "uvicorn_online.log",
+    ]
+    for name in junk_names:
+        if (ROOT / name).exists():
+            findings.append(Finding("🟠", "hygiène", f"artefact racine à supprimer : {name}", name))
+    hermes = ROOT / ".hermes"
+    if hermes.is_dir() and any(hermes.rglob("*")):
+        findings.append(Finding("🟠", "hygiène", "dossier .hermes présent — gitignore", ".hermes/"))
+    stray = ROOT / "D:\\Gaia"
+    if stray.is_dir():
+        findings.append(Finding("🟠", "hygiène", "artefact chemin Windows D:\\Gaia — supprimer", "D:\\Gaia/"))
+
+
 def static_review_notes(findings: list[Finding]) -> None:
     """Findings manuels maintenus — mis à jour à chaque boucle."""
     deprecated_ui = ROOT / "ui" / "DEPRECATED.md"
@@ -358,7 +375,7 @@ def write_report(findings: list[Finding], syntax_ok: int, tests_ok: int, tests_t
         "|-------|--------|-------|",
         "| Observer | `review_loop.py` + tests | local |",
         "| Raisonner | trier findings, prioriser P0 | humain / LLM |",
-        "| Agir | correctifs ciblés | apply_review.py / manuel |",
+        "| Agir | correctifs ciblés | `legacy/review-tools/apply_review.py` / manuel |",
         "| Vérifier | re-run boucle + tag si green | CI / Windows |",
         "",
     ])
@@ -377,6 +394,7 @@ def main() -> int:
     check_patterns(findings)
     check_supervisor_guard(findings)
     check_gaia_opal_no_web(findings)
+    check_repo_hygiene(findings)
     static_review_notes(findings)
 
     tests_total = 2 + (5 if args.sim else 0)

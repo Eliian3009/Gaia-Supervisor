@@ -1,6 +1,6 @@
 # Boucle benchmark — Gaia-Opal
 
-**Généré :** 2026-08-05 03:50 UTC  
+**Généré :** 2026-08-05 15:42 UTC  
 **Script :** `scripts/benchmark_loop.py`  
 **Verdict :** ✅ OK  
 
@@ -14,14 +14,14 @@ Rapport écrit : /workspace/REVIEW-BOUCLE-latest.md
 
 ## 2. Benchmark fonctionnel (`bench_features.py`)
 
-- PASS: **21** · FAIL: **0** · SKIP: **5** · ~1207 ms
+- PASS: **21** · FAIL: **0** · SKIP: **5** · ~1208 ms
 
 ```
 [PASS] wifi force sans jeton → bloqué                   0.2 ms  code=needs_confirm_token
 [PASS] wifi Windows échec ≠ SIM                         0.0 ms  code=wifi_windows_failed
 [PASS] bt_scan SIM                                      0.0 ms  backend=sim n=5
 [PASS] bt_pair déjà appairé → confirm                   0.0 ms  addr=11:22:33:44:55:01 code=needs_confirm needs=True
-[PASS] mail.draft + extract_id                          0.0 ms  draft_id=draft_1785901846338
+[PASS] mail.draft + extract_id                          0.0 ms  draft_id=draft_1785944555263
 [PASS] mail.confirm_send sans jeton → bloqué            0.0 ms  code=needs_confirm_token
 [PASS] mail.confirm_send + jeton (no SMTP)              0.1 ms  err=non configure
 [PASS] confirm_tokens single-use                        0.0 ms  first=True reuse=False
@@ -30,17 +30,17 @@ Rapport écrit : /workspace/REVIEW-BOUCLE-latest.md
 [SKIP] Terminal bloque wifi force                       0.0 ms  PyQt6 absent
 [PASS] agent_loop.GaiaAgentLoop                         0.0 ms  role=head
 [PASS] openship list + deploy bloqué                    0.1 ms  list_ok=True deploy_code=trust_blocked
-[PASS] crg.build_or_update                             10.4 ms  nodes=242
+[PASS] crg.build_or_update                             10.3 ms  nodes=245
 [PASS] worldmonitor brief + anti-traversal              0.3 ms  brief_ok=True trav=bad_args
-[PASS] omniroute.route                               1004.8 ms  route=sim len=27
+[PASS] omniroute.route                               1004.9 ms  route=sim len=27
 [PASS] autopilot trust loop                             0.6 ms  allow_in_loop=True
 [SKIP] build_all AppSpec panels                         0.0 ms  PyQt6 absent
 [SKIP] GaiaOpalWindow                                   0.0 ms  PyQt6 absent
-[PASS] oauth refuse plaintext                           0.4 ms  refuse plaintext OK
+[PASS] oauth refuse plaintext                           0.3 ms  refuse plaintext OK
 [PASS] graph sendMail bloqué sans OAuth                 0.5 ms  code=graph_disabled
 [PASS] graph list_messages bloqué sans OAuth            0.0 ms  code=graph_disabled
 
-=== RESULTAT : 21/26 PASS  (0 FAIL, 5 SKIP)  (1207 ms total) ===
+=== RESULTAT : 21/26 PASS  (0 FAIL, 5 SKIP)  (1208 ms total) ===
 JSON → /tmp/bench_features.json
 Verdict : fonctionnalités SIM OK
 ```

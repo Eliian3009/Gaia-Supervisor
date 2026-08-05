@@ -261,6 +261,22 @@ def search_messages(query: str, limit: int = 15) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# Helpers (headless — pas de dépendance PyQt6)
+# ---------------------------------------------------------------------------
+def extract_draft_id(res: dict) -> str | None:
+    """Extrait draft_id depuis réponse draft (top-level ou nested result)."""
+    if not isinstance(res, dict) or not res.get("ok"):
+        return None
+    draft_id = res.get("draft_id")
+    nested = res.get("result")
+    if not draft_id and isinstance(nested, dict):
+        draft_id = nested.get("draft_id")
+    if draft_id is None:
+        return None
+    return str(draft_id)
+
+
+# ---------------------------------------------------------------------------
 # ECRITURE - DRAFT ONLY (jamais execute sans validation humaine)
 # ---------------------------------------------------------------------------
 def draft(to: str, subject: str, body: str) -> dict:

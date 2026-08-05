@@ -1,6 +1,6 @@
 # Audit réorganisation — Gaia-Opal (agents)
 
-**Généré :** 2026-08-05 04:08 UTC  
+**Généré :** 2026-08-05 15:42 UTC  
 **Script :** `scripts/agent_reorg_audit.py`  
 **Manifest :** `config/gaia_apps_manifest.json`  
 
@@ -35,20 +35,13 @@
 | partial | files, network, studio3d, vision |
 | sim | codegraph, deploy, fleet, sense, world |
 
-## Relecture SIM
-
-- **review_loop --sim :** ✅ PASS  
-```
-Rapport écrit : /workspace/REVIEW-BOUCLE-latest.md
-```
-
 ## Prochaines actions (agents)
 
 1. `python scripts/agent_reorg_audit.py` après chaque lot de réorg
 2. Skill `gaia-reorg` — procédure O-R-A-V réorganisation
 3. Doc `docs/AGENT-STACK.md` — pile agent unique
 4. M2 : suppression legacy (`gaia_app`, `main_window`) après P0 terrain
-5. Archiver racine → `docs/archive/` (ROADMAP*, CODE_PROJET_COMPLET*)
+5. Lot R2 fait — docs historiques dans `docs/archive/`
 
 ## Workflow O-R-A-V réorg
 
@@ -56,5 +49,5 @@ Rapport écrit : /workspace/REVIEW-BOUCLE-latest.md
 |-------|----------------|-------|
 | Observer | Inventaire apps + legacy | `agent_reorg_audit.py` |
 | Raisonner | Prioriser M2 / manifest / doc | `skills/gaia-reorg` |
-| Agir | Patch ciblé, pas big-bang | `apply_review.py` |
+| Agir | Patch ciblé, pas big-bang | `legacy/review-tools/apply_review.py` |
 | Vérifier | review SIM + benchmark | `Lancer-Review-SIM.bat` |

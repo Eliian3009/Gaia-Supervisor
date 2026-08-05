@@ -198,23 +198,10 @@ def main() -> int:
 
     # --- Mail Trust=0 ---
     def _mail_draft():
-        from modules.email_client import draft
-
-        if pyqt6_ok:
-            from apps.mail.panel import _extract_draft_id
-        else:
-
-            def _extract_draft_id(res: dict) -> str | None:
-                if not isinstance(res, dict) or not res.get("ok"):
-                    return None
-                draft_id = res.get("draft_id")
-                nested = res.get("result")
-                if not draft_id and isinstance(nested, dict):
-                    draft_id = nested.get("draft_id")
-                return str(draft_id) if draft_id is not None else None
+        from modules.email_client import draft, extract_draft_id
 
         r = draft(to="a@b.c", subject="bench", body="hi")
-        did = _extract_draft_id(r)
+        did = extract_draft_id(r)
         ok = bool(r.get("ok") and did and "confirm_token" not in r)
         return ok, f"draft_id={did}"
 

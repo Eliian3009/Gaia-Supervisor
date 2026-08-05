@@ -156,7 +156,7 @@ def main() -> int:
         "|-------|----------------|-------|",
         "| Observer | Inventaire apps + legacy | `agent_reorg_audit.py` |",
         "| Raisonner | Prioriser M2 / manifest / doc | `skills/gaia-reorg` |",
-        "| Agir | Patch ciblé, pas big-bang | `apply_review.py` |",
+        "| Agir | Patch ciblé, pas big-bang | `legacy/review-tools/apply_review.py` |",
         "| Vérifier | review SIM + benchmark | `Lancer-Review-SIM.bat` |",
         "",
     ])

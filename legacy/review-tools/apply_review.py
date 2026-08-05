@@ -17,7 +17,7 @@ import difflib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REPORT = HERE / "REVIEW-REPORT.md"
+REPORT = HERE.parents[1] / "docs" / "archive" / "reviews" / "REVIEW-REPORT.md"
 
 
 def extract_section(report: str, target: str) -> str | None:
