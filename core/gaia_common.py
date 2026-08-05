@@ -85,7 +85,7 @@ PATHS = {
 
 # schema de config autorise (toute cle hors schema est ignoree)
 DEFAULTS = {
-    "chat_model": "nemotron-nano:9b",
+    "chat_model": "huihui_ai/huihui-4:8b",
     "voice_model": "qwen2.5:14b-instruct-q4_K_M",
     "vision_model": "gemma4:12b",
     "embedding_model": "nomic-embed-text:latest",
