@@ -46,7 +46,7 @@
 | **P3** | L2 | DSPy (prompts structurés) | LLM | v2.0 | Agent skills + pipelines |
 | **P3** | L3 | Qdrant (RAG vectoriel) | Mémoire | v2.0 | Index remplace / complète FAISS local |
 | **P3** | L4 | **LocalAI** backend optionnel (Puissance) | Inférence | v2.0 | `localai_enabled` · route `multimodal` via LiteLLM · Ollama reste défaut |
-| **P3** | L5 | **Datasets HF agent-traces** + export Gaia | Agent / données | v2.0 | Filtres AgentTrove/ISETrace · `gaia_trace_export` · doc `AGENT-TRACES-DATASETS.md` |
+| **P3** | L5 | **Datasets HF agent-traces** + export Gaia | Agent / données | v2.0 | Filtres Hermes/Nemotron/real-pi/MCPHunt · `gaia_trace_export` · `AGENT-TRACES-DATASETS.md` |
 | **P3** | L6 | **Spaces HF** (agents.md / MCP) | Cloud opt-in | v2.0 | `hf_spaces_tools` · stack 21 apps · `GAIA-OS-SPACES-STACK.md` |
 | **P3** | L7 | **Mémoire agent** (Task Canvas + L0–L3) | Agent / mémoire | v2.1 | `task_canvas` · offload refs · Mermaid · `AGENT-MEMORY-LAYERS.md` |
 | **P3** | S1 | ESP32 RuView live | Sense | v1.2+ | Au-delà du mode SIM |
@@ -144,8 +144,14 @@ Voir `docs/LOCALAI-BACKEND.md` · upstream : [mudler/LocalAI](https://github.com
 |---------|----------|-------|
 | trace-commons/agent-traces | P1 | Patterns skills · exporter traces Gaia |
 | valiere/ISETrace | P1 | SFT tool-use (domaines File-IO, Automation…) |
-| open-thoughts/AgentTrove | P2 | SFT shell/code (sources nl2bash, swesmith…) |
-| cc-traces subagents | P2 | Fleet / MCP |
+| lambda/hermes-agent-reasoning-traces | P1 | Tool-call + thinking → agent_loop |
+| nvidia/Nemotron-Agentic-v1 | P1 | Multi-tour jugé → Autopilot / auto_eval |
+| MaxDevv/real-pi-coding-agent-traces-sessions | P1 | Sessions Pi réelles — échec/récupération |
+| open-thoughts/AgentTrove | P2 | SFT shell/code filtré |
+| cc-traces subagents | P2 | Fleet / Orca |
+| mcphunt-agent-traces | P2 | MCP multi-serveur + Trust=0 |
+| instrumental-choices-agent-traces | P2 | Contournement consignes |
+| Exgentic/agent-llm-traces-v2 | P2 | OTel + bench SWE |
 
 Filtres : `config/agent_trace_filters.json` · export : `scripts/export_agent_trace.py` · doc : `docs/AGENT-TRACES-DATASETS.md`
 

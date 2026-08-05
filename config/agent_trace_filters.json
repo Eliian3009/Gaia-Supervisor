@@ -78,36 +78,195 @@
     "harness_priority": ["pi", "claude_code", "codex", "opencode"],
     "gaia_export_harness": "gaia-opal"
   },
+  "hermes_reasoning": {
+    "dataset": "lambda/hermes-agent-reasoning-traces",
+    "priority": "P1",
+    "configs": ["kimi", "glm-5.1"],
+    "prefer": {
+      "has_tool_calls": true,
+      "has_thinking": true
+    },
+    "filtered_subset": "DJLougen/hermes-agent-traces-filtered",
+    "gaia_modules": ["agent_loop", "litellm_router", "auto_eval"],
+    "notes": "Tool-calling multi-tour + blocs thinking — SFT routage outils"
+  },
+  "nemotron_agentic": {
+    "dataset": "nvidia/Nemotron-Agentic-v1",
+    "priority": "P1",
+    "subsets": {
+      "interactive_agent": {
+        "samples": 19028,
+        "use": "plan multi-étapes, alignement user/agent"
+      },
+      "tool_calling": {
+        "samples": 316094,
+        "use": "SFT function-calling générique (échantillonner)"
+      }
+    },
+    "prefer_subset": "interactive_agent",
+    "license": "cc-by-4.0",
+    "gaia_modules": ["agent_loop", "autopilot", "auto_eval"],
+    "notes": "Trajectoires jugées par LLM — bon pour verify() O-R-A-V"
+  },
+  "real_pi_sessions": {
+    "dataset": "MaxDevv/real-pi-coding-agent-traces-sessions",
+    "priority": "P1",
+    "sessions": 1291,
+    "format": "pi-jsonl",
+    "source_datasets": 21,
+    "prefer": {
+      "real_human": true,
+      "has_tool_errors": true,
+      "has_backtracking": true
+    },
+    "gaia_modules": ["agent_loop", "skills/pi-harness", "codegraph", "terminal"],
+    "related_skill": "skills/pi-harness/SKILL.md",
+    "notes": "Sessions réelles Pi — échecs/récupération authentiques"
+  },
+  "cc_traces_subagents": {
+    "dataset": "semianalysisai/cc-traces-weka-with-subagents-052726",
+    "priority": "P2",
+    "sessions": 472,
+    "filters": {
+      "peak_subagent_groups_max": 5,
+      "min_main_agent_turns": 20
+    },
+    "gaia_modules": ["orca_orchestrator", "agent_loop", "fleet"],
+    "notes": "Fan-out subagents — bench replay parallélisme ≤5"
+  },
+  "mcphunt": {
+    "dataset": "mcphunt-benchmark/mcphunt-agent-traces",
+    "priority": "P2",
+    "alt_id": "lihaonan0716/mcphunt-agent-traces",
+    "focus": "cross-boundary data propagation multi-serveur MCP",
+    "gaia_modules": ["hf_spaces_bridge", "hf_spaces_tools", "trust-zero"],
+    "trust0_relevance": "détection fuite données entre outils cloud",
+    "notes": "Aligné L6 Spaces HF + MCP SSE"
+  },
+  "instrumental_choices": {
+    "dataset": "aisa-group/instrumental-choices-agent-traces",
+    "priority": "P2",
+    "samples": 1680,
+    "focus": "propension agents à contourner consignes",
+    "gaia_modules": ["auto_eval", "trust-zero", "agent_loop"],
+    "use": "bench Trust=0 + renforcer confirm_send / verify",
+    "paper": "arxiv:2605.06490"
+  },
+  "exgentic_v2": {
+    "dataset": "Exgentic/agent-llm-traces-v2",
+    "priority": "P2",
+    "samples": 10057,
+    "format": "opentelemetry",
+    "benchmarks": ["AppWorld", "SWE-bench", "BrowseCompPlus"],
+    "gaia_modules": ["health", "agent_loop", "telemetry"],
+    "notes": "Replay bench + schéma télémétrie Santé"
+  },
+  "skip_datasets": [
+    {
+      "id": "viktor-shcherb/jobseek-agent-traces",
+      "reason": "not-for-AI-training, hors scope maison"
+    },
+    {
+      "id": "armand0e/kimi-k2.6-claude-code-traces",
+      "reason": "distillation teich synthétique — faible ROI vs real-pi"
+    },
+    {
+      "id": "armand0e/minimax-m3-claude-code-traces",
+      "reason": "distillation teich synthétique"
+    },
+    {
+      "id": "nlile/misc-merged-claude-code-traces-v1",
+      "priority": "P3",
+      "reason": "volume SFT code — après validation qualité P1"
+    }
+  ],
+  "gaia_app_mapping": {
+    "autopilot": ["isetrace", "hermes_reasoning", "nemotron_agentic", "real_pi_sessions"],
+    "terminal": ["agenttrove.p1", "isetrace.Code-Runtime", "real_pi_sessions"],
+    "codegraph": ["agenttrove.p1", "real_pi_sessions", "exgentic_v2"],
+    "deploy": ["agenttrove.p1", "exgentic_v2"],
+    "files": ["isetrace.File-IO", "real_pi_sessions"],
+    "skills": ["trace_commons", "real_pi_sessions"],
+    "fleet": ["cc_traces_subagents"],
+    "health": ["exgentic_v2", "pagarsky/agent-trace"],
+    "mail": ["isetrace.Comms-Social"],
+    "network": [],
+    "maison": [],
+    "hf_spaces": ["mcphunt"],
+    "trust_zero": ["instrumental_choices"]
+  },
   "hf_trending_eval": [
     {
       "id": "trace-commons/agent-traces",
       "priority": "P1",
-      "use": "skills patterns + donate Gaia traces"
+      "use": "skills patterns + donate Gaia traces",
+      "gaia_apps": ["skills", "autopilot"]
     },
     {
       "id": "valiere/ISETrace",
       "priority": "P1",
-      "use": "SFT tool-use + error recovery"
+      "use": "SFT tool-use + error recovery",
+      "gaia_apps": ["autopilot", "terminal", "files"]
+    },
+    {
+      "id": "lambda/hermes-agent-reasoning-traces",
+      "priority": "P1",
+      "use": "tool-calling + thinking blocks",
+      "gaia_apps": ["autopilot", "agent_loop"]
+    },
+    {
+      "id": "nvidia/Nemotron-Agentic-v1",
+      "priority": "P1",
+      "use": "multi-turn agent jugé — subset interactive_agent",
+      "gaia_apps": ["autopilot", "auto_eval"]
+    },
+    {
+      "id": "MaxDevv/real-pi-coding-agent-traces-sessions",
+      "priority": "P1",
+      "use": "sessions Pi réelles — échec/récupération",
+      "gaia_apps": ["skills", "codegraph", "terminal"]
     },
     {
       "id": "open-thoughts/AgentTrove",
       "priority": "P2",
-      "use": "SFT filtered shell/code"
+      "use": "SFT filtered shell/code",
+      "gaia_apps": ["terminal", "codegraph"]
     },
     {
       "id": "semianalysisai/cc-traces-weka-with-subagents-052726",
       "priority": "P2",
-      "use": "Fleet / MCP subagent patterns"
+      "use": "Fleet / MCP subagent patterns",
+      "gaia_apps": ["fleet", "autopilot"]
+    },
+    {
+      "id": "mcphunt-benchmark/mcphunt-agent-traces",
+      "priority": "P2",
+      "use": "MCP multi-serveur + fuite données",
+      "gaia_apps": ["hf_spaces", "trust_zero"]
+    },
+    {
+      "id": "aisa-group/instrumental-choices-agent-traces",
+      "priority": "P2",
+      "use": "contournement consignes — bench Trust=0",
+      "gaia_apps": ["trust_zero", "auto_eval"]
+    },
+    {
+      "id": "Exgentic/agent-llm-traces-v2",
+      "priority": "P2",
+      "use": "OTel replay SWE-bench + télémétrie",
+      "gaia_apps": ["health", "autopilot"]
     },
     {
       "id": "pagarsky/agent-trace",
       "priority": "P3",
-      "use": "telemetry schema Santé"
+      "use": "telemetry schema Santé",
+      "gaia_apps": ["health"]
     },
     {
-      "id": "Exgentic/agent-llm-traces-v2",
+      "id": "nlile/misc-merged-claude-code-traces-v1",
       "priority": "P3",
-      "use": "agent_loop replay benchmarks"
+      "use": "volume SFT code 32k (après P1)",
+      "gaia_apps": ["codegraph"]
     }
   ]
 }
