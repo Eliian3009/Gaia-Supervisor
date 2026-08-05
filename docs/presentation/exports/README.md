@@ -6,7 +6,7 @@ Fichiers visuels prêts à consulter (sans navigateur).
 
 | Fichier | Contenu |
 |---------|---------|
-| **Gaia-Opal-Interfaces-21-modules.pdf** | **23 pages** — wireframes + tutoriels pas à pas + résultats attendus par module |
+| **Gaia-Opal-Interfaces-21-modules.pdf** | **42 pages** — wireframes + tutoriels + Trust (code + alternatives) par module |
 | **Gaia-Opal-Presentation-Modules.pdf** | Présentation utilisateur complète (4 pages) |
 
 Chaque module du PDF interfaces contient :
