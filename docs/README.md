@@ -21,6 +21,7 @@
 | Document | Contenu |
 |----------|---------|
 | [GETTING-STARTED.md](GETTING-STARTED.md) | Installation, lancement, prérequis |
+| [**MODE-NOVICE.md**](tuto/MODE-NOVICE.md) | **Tutoriel pas à pas — mode simple & expert (v1.2)** |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Boot, couches, flux données |
 | [ENTRYPOINTS.md](ENTRYPOINTS.md) | Points d'entrée et règles d'import |
 | [CONFIG.md](CONFIG.md) | `GAIA_BASE`, `gaia.json`, variables d'environnement |
@@ -56,6 +57,7 @@
 | `Creer-Bureau-Presentation.bat` | **Raccourcis Bureau** — interfaces + présentation 21 modules |
 | `Lancer-Presentation-Interfaces.bat` | Ouvre `interfaces.html` (wireframes UI) |
 | `Lancer-Presentation-Modules.bat` | Ouvre `index.html` (guide utilisateur) |
+| `Lancer-Tuto-Modes.bat` | **Tutoriel pas à pas** — `tuto-modes.html` |
 | `Lancer-GaiaOpal-Avec-Ollama.bat` | + warmup Ollama |
 | `Lancer-Tests-GUI.bat` | Tests PyQt6 des 21 panneaux |
 | `Lancer-Benchmark.bat` | Boucle benchmark + relecture complète |

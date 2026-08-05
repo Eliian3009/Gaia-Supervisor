@@ -104,16 +104,16 @@ def main() -> int:
     jobs = [
         (PRES / "interfaces.html", EXP / "Gaia-Opal-Interfaces-21-modules.pdf", "Gaia-Opal-Interfaces"),
         (PRES / "modes-novice-expert.html", EXP / "Gaia-Opal-Modes-Novice-Expert.pdf", "Gaia-Opal-Modes"),
+        (PRES / "tuto-modes.html", EXP / "Gaia-Opal-Tuto-Modes.pdf", "Gaia-Opal-Tuto"),
         (PRES / "index.html", EXP / "Gaia-Opal-Presentation-Modules.pdf", "Gaia-Opal-Presentation"),
     ]
     for html, pdf, prefix in jobs:
         if html.is_file() and html_to_pdf(html, pdf):
-            if prefix in ("Gaia-Opal-Interfaces", "Gaia-Opal-Modes"):
-                label = (
-                    "Gaia-Opal · Mode simple & expert · v1.2"
-                    if prefix == "Gaia-Opal-Modes"
-                    else "Gaia-Opal · Document de présentation · Confidentiel"
-                )
+            if prefix in ("Gaia-Opal-Interfaces", "Gaia-Opal-Modes", "Gaia-Opal-Tuto"):
+                label = {
+                    "Gaia-Opal-Modes": "Gaia-Opal · Mode simple & expert · v1.2",
+                    "Gaia-Opal-Tuto": "Gaia-Opal · Tutoriel pas à pas · v1.2",
+                }.get(prefix, "Gaia-Opal · Document de présentation · Confidentiel")
                 stamp_pdf_footer(pdf, label=label, skip_first=1)
             print(f"PDF OK: {pdf.name}")
             n = pdf_to_jpegs(pdf, prefix)
