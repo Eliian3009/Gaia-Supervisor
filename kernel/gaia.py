@@ -52,9 +52,16 @@ class GaiaAgent(KernelService):
 
     def __init__(self):
         super().__init__()
-        self._model: str = "gemma4:12b"
-        self._ollama_host: str = "10.0.0.1"
-        self._ollama_port: int = 11434
+        # NORME: pas de modele/IP en dur — lus depuis la config (source unique)
+        try:
+            from core.gaia_common import cfg
+            self._model: str = cfg("chat_model", "huihui_ai/huihui-4:8b")
+            self._ollama_host: str = cfg("node_pc_ip", "10.0.0.1")
+            self._ollama_port: int = int(cfg("ollama_port", 11434))
+        except Exception:
+            self._model: str = "huihui_ai/huihui-4:8b"
+            self._ollama_host: str = "10.0.0.1"
+            self._ollama_port: int = 11434
         self._history: list[GaiaMessage] = []
         self._tasks: dict[str, GaiaTask] = {}
         self._session_id: str = uuid.uuid4().hex[:12]

@@ -119,7 +119,13 @@ class MessageBubble(QFrame):
 class GaiaAgent:
     """Agent conversationnel : ToolRegistry + Ollama (fallback mots-clés)."""
 
-    def __init__(self, model: str = "nemotron-nano:9b"):
+    def __init__(self, model: str | None = None):
+        if model is None:
+            try:
+                from core.gaia_common import cfg
+                model = cfg("chat_model", "huihui_ai/huihui-4:8b")
+            except Exception:
+                model = "huihui_ai/huihui-4:8b"
         self._registry = None
         self.model = model
         self.last_app_id = None
@@ -480,7 +486,20 @@ class GaiaChatPanel(QWidget):
         header_title.setObjectName("title")
         header_layout.addWidget(header_title)
         self._model_selector = QComboBox()
-        self._model_selector.addItems(["nemotron-nano:9b", "qwen2.5:3b", "gemma4:12b"])
+        # NORME: pas de liste en dur — modeles locaux detectes dynamiquement
+        # depuis Ollama (source unique core.models_config, fallback chat_model).
+        _default = "huihui_ai/huihui-4:8b"
+        try:
+            from core.models_config import list_models
+            from core.gaia_common import cfg
+            _models = list_models(online=False)
+            _ids = [m["id"] for m in _models] or [_default]
+            _default = cfg("chat_model", _default)
+        except Exception:
+            _ids = [_default]
+        self._model_selector.addItems(_ids)
+        if _default in _ids:
+            self._model_selector.setCurrentText(_default)
         self._model_selector.currentTextChanged.connect(self._agent.set_model)
         header_layout.addWidget(self._model_selector)
         header_layout.addStretch()
