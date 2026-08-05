@@ -173,6 +173,7 @@ python os.py audit                rem Gaialyzer
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Couches et boot |
 | [docs/TRUST-AND-SECURITY.md](docs/TRUST-AND-SECURITY.md) | Trust=0, jetons, Autopilot |
 | [docs/RELEASE-V1.1.1-DRAFT.md](docs/RELEASE-V1.1.1-DRAFT.md) | Gates tag v1.1.1-opal |
+| [**docs/ROADMAP-UI-NOVICE-EXPERT.md**](docs/ROADMAP-UI-NOVICE-EXPERT.md) | **Feuille de route UI friendly (Novice / Expert)** |
 | [CHANGELOG.md](CHANGELOG.md) | Historique des versions |
 | [REVIEW-BOUCLE-latest.md](REVIEW-BOUCLE-latest.md) | Dernière relecture |
 

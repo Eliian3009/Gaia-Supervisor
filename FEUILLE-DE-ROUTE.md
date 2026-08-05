@@ -23,6 +23,7 @@
 | **v1.0.1** | Validation terrain Windows | ⏳ En cours | Tests GUI 21/21, Mini-PC RJ45 réel |
 | **v1.1** | Courriel OAuth + nettoyage legacy | ⏳ En cours | Graph complet + stubs legacy |
 | **v1.1.1-opal** | Graph courriel complet | 🟡 **DRAFT** | Gate terrain → tag · `RELEASE-V1.1.1-DRAFT.md` |
+| **v1.2.0-opal** | **UI friendly · Mode Novice / Expert** | 🟡 **En cours** | Cube chat · caméra/micro · sidebar réorganisée · [`docs/ROADMAP-UI-NOVICE-EXPERT.md`](docs/ROADMAP-UI-NOVICE-EXPERT.md) |
 | **v1.2** | Cluster 3 nœuds opérationnel | 📋 Planifié | Caméra Mini-PC live, failover Ollama |
 | **v2.0** | Pipelines LLM avancés | 📋 Squelette | LiteLLM, DSPy, Qdrant (`docs/V2-LLM-PIPELINES.md`) |
 | **v2.0** | Backend **LocalAI** (optionnel) | 📋 Planifié | Inférence multi-modale Puissance via LiteLLM (`docs/LOCALAI-BACKEND.md`) |
@@ -41,6 +42,9 @@
 | **P1** | H3 | Ollama sur nœud Puissance | Cluster | v1.0.1 | Mini-PC pointe `ollama_base` vers `10.0.0.1` |
 | **P2** | M1 | OAuth Microsoft Graph (courriel) | Courriel | v1.1 | sendMail + boîte + delete ✅ · terrain M365 |
 | **P2** | M2 | Suppression legacy | Code | v1.1 | Retrait `gaia_app`, `gaia_opal_panels`, `ui/main_window` |
+| **P2** | U1 | **UI Mode Novice** (Cube chat type ChatGPT) | UX | v1.2.0 | 1 écran · réflexions · langage courant · [`ROADMAP-UI-NOVICE-EXPERT.md`](docs/ROADMAP-UI-NOVICE-EXPERT.md) U2 |
+| **P2** | U2 | **Caméra / micro visible** depuis Cube | UX | v1.2.0 | Aperçu live · mute · masquer · switch |
+| **P2** | U3 | **Mode Expert** sidebar réorganisée | UX | v1.2.0 | 5 groupes · 20 apps · bascule 1 clic |
 | **P2** | M3 | MSI signé + raccourci bureau | Distrib | v1.1 | Install propre sans `start_gaia.bat` |
 | **P3** | L1 | LiteLLM (routage modèles) | LLM | v2.0 | Config `gaia.json` + chat multi-modèle |
 | **P3** | L2 | DSPy (prompts structurés) | LLM | v2.0 | Agent skills + pipelines |
@@ -227,6 +231,7 @@ Flag : `task_canvas_enabled` · doc : `docs/AGENT-MEMORY-LAYERS.md`
 | `config/gaia_apps_manifest.json` | Manifest unifié 21 apps (généré) |
 | `skills/gaia-reorg/SKILL.md` | Procédure réorg assistée par agents |
 | `AGENT-REORG-latest.md` | Dernier audit réorganisation |
+| `docs/ROADMAP-UI-NOVICE-EXPERT.md` | **Feuille de route UI friendly · Novice / Expert (v1.2.0)** |
 | `docs/archive/` | Roadmaps et dumps historiques (R2) |
 
 ---
