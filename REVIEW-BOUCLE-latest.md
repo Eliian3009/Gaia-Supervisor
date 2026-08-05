@@ -1,10 +1,10 @@
 # Boucle de relecture — Gaia-Opal
 
-**Généré :** 2026-08-05 03:50 UTC  
+**Généré :** 2026-08-05 04:08 UTC  
 **Script :** `scripts/review_loop.py`  
-**Mode :** headless  
+**Mode :** SIM (GAIA_SIM=1)  
 **Syntaxe :** 20/20 fichiers critiques  
-**Tests :** 2/2  
+**Tests :** 7/7  
 
 ## Findings
 
@@ -20,6 +20,11 @@
 | 🟢 | tests | test_apps_smoke skip auto si PyQt6 absent (CI Linux) `tests/test_apps_smoke.py` |
 | 🟢 | tests | test_network_bt_sim PASS |
 | 🟢 | tests | test_opal_plan (headless) PASS |
+| 🟢 | tests | test_gaia_trace_export PASS |
+| 🟢 | tests | test_hf_spaces PASS |
+| 🟢 | tests | test_task_canvas PASS |
+| 🟢 | tests | test_skills_jarvis PASS |
+| 🟢 | tests | test_loop2_regressions PASS |
 
 ## Prochaine itération
 

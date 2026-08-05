@@ -1,0 +1,748 @@
+{
+  "version": "1.0",
+  "schema": "gaia-apps-manifest",
+  "agent_layers": {
+    "autopilot": {
+      "module": "core/autopilot.py",
+      "role": "Policy + file goals + Trust=0 bypass agent_loop",
+      "data": "data/autopilot/goal_queue.json"
+    },
+    "agent_loop": {
+      "module": "modules/agent_loop.py",
+      "role": "Boucle O-R-A-V (Observer → Reason → Act → Verify)",
+      "bridges": [
+        "ruview_presence",
+        "ruview_claim_check",
+        "openship_status",
+        "openship_list",
+        "openship_deploy",
+        "crg_impact",
+        "crg_build",
+        "worldmonitor_brief",
+        "orca_spawn",
+        "omniroute",
+        "integrations_status"
+      ]
+    },
+    "gaia_agents": {
+      "module": "modules/gaia_agents.py",
+      "role": "Routeur intent → cyber/vision/domotic/agenda/voice"
+    },
+    "orca": {
+      "module": "modules/orca_orchestrator.py",
+      "role": "Fan-out parallèle goals (Fleet)"
+    },
+    "skills": {
+      "module": "core/skills.py",
+      "role": "Catalogue SKILL.md offline + pont Jarvis"
+    },
+    "task_canvas": {
+      "module": "modules/task_canvas.py",
+      "role": "Mémoire court terme agent (v2.1)",
+      "flag": "task_canvas_enabled"
+    },
+    "tool_registry": {
+      "module": "kernel/tool.py",
+      "role": "~151 outils modules — fallback agent_loop"
+    }
+  },
+  "reorg_workflow": {
+    "audit": "scripts/agent_reorg_audit.py",
+    "review_sim": "scripts/review_loop.py --sim",
+    "benchmark": "scripts/benchmark_loop.py",
+    "skill": "skills/gaia-reorg/SKILL.md",
+    "doc": "docs/AGENT-STACK.md"
+  },
+  "apps": [
+    {
+      "app_id": "agenda",
+      "title": "Agenda",
+      "description": "Planification quotidienne et overview",
+      "icon": "📋",
+      "factory_path": "apps.agenda.panel",
+      "class_name": "AgendaPanel",
+      "status": "ok",
+      "local_modules": [
+        "daily_agent",
+        "smart_agenda"
+      ],
+      "hf_spaces": [],
+      "integrations": [],
+      "integration_details": [],
+      "note": "100% local",
+      "gap": null
+    },
+    {
+      "app_id": "autopilot",
+      "title": "Autopilot",
+      "description": "File d'objectifs autonome",
+      "icon": "🚀",
+      "factory_path": "apps.autopilot.panel",
+      "class_name": "AutopilotPanel",
+      "status": "ok",
+      "local_modules": [
+        "agent_loop",
+        "autopilot"
+      ],
+      "hf_spaces": [
+        {
+          "space": "trace-commons/agent-traces",
+          "tool": "hf_trace_donate",
+          "role": "eval"
+        }
+      ],
+      "integrations": [
+        "ai-agent-book"
+      ],
+      "integration_details": [
+        {
+          "id": "ai-agent-book",
+          "title": "AI Agent Book formula",
+          "source": "https://github.com/bojieli/ai-agent-book",
+          "kind": "skill",
+          "status": "wired",
+          "trust": "safe",
+          "skill": "agent-formula",
+          "module": null,
+          "notes": "Agent=LLM+Context+Tools wired to O-R-A-V budgets",
+          "tags": [
+            "theory",
+            "orav"
+          ]
+        }
+      ],
+      "note": "Boucle O-R-A-V locale",
+      "gap": null
+    },
+    {
+      "app_id": "chat",
+      "title": "Chat",
+      "description": "Conversation avec Ga-ia",
+      "icon": "💬",
+      "factory_path": "gaia_chat",
+      "class_name": "GaiaChatPanel",
+      "status": "ok",
+      "local_modules": [
+        "gaia_chat",
+        "ollama_chat",
+        "ToolRegistry"
+      ],
+      "hf_spaces": [],
+      "integrations": [
+        "omniroute",
+        "i-have-adhd",
+        "ai-agent-book"
+      ],
+      "integration_details": [
+        {
+          "id": "omniroute",
+          "title": "OmniRoute local gateway",
+          "source": "https://github.com/diegosouzapw/OmniRoute",
+          "kind": "bridge",
+          "status": "wired",
+          "trust": "safe",
+          "skill": "omniroute-local",
+          "module": "omniroute_local",
+          "notes": "Ollama + mesh RJ45 only; no cloud providers",
+          "tags": [
+            "llm",
+            "routing"
+          ]
+        },
+        {
+          "id": "i-have-adhd",
+          "title": "ADHD-friendly output",
+          "source": "https://github.com/ayghri/i-have-adhd",
+          "kind": "skill",
+          "status": "wired",
+          "trust": "safe",
+          "skill": "i-have-adhd",
+          "module": null,
+          "notes": "Session toggle in gaia_chat",
+          "tags": [
+            "ux",
+            "skills"
+          ]
+        },
+        {
+          "id": "ai-agent-book",
+          "title": "AI Agent Book formula",
+          "source": "https://github.com/bojieli/ai-agent-book",
+          "kind": "skill",
+          "status": "wired",
+          "trust": "safe",
+          "skill": "agent-formula",
+          "module": null,
+          "notes": "Agent=LLM+Context+Tools wired to O-R-A-V budgets",
+          "tags": [
+            "theory",
+            "orav"
+          ]
+        }
+      ],
+      "note": "Ollama local — pas d'endpoint chat cloud par défaut",
+      "gap": null
+    },
+    {
+      "app_id": "codegraph",
+      "title": "Code Graph",
+      "description": "Impact radius code",
+      "icon": "🕸",
+      "factory_path": "apps.codegraph.panel",
+      "class_name": "CodeGraphPanel",
+      "status": "sim",
+      "local_modules": [
+        "code_review_graph_bridge"
+      ],
+      "hf_spaces": [],
+      "integrations": [
+        "code-review-graph"
+      ],
+      "integration_details": [
+        {
+          "id": "code-review-graph",
+          "title": "Code Review Graph",
+          "source": "https://github.com/tirth8205/code-review-graph",
+          "kind": "bridge",
+          "status": "sim",
+          "trust": "safe",
+          "skill": "code-review-graph",
+          "module": "code_review_graph_bridge",
+          "notes": "Local SQLite AST graph; optional pip dep",
+          "tags": [
+            "code",
+            "graph"
+          ]
+        }
+      ],
+      "note": "SIM — compléter via repo local, pas Space GUI",
+      "gap": null
+    },
+    {
+      "app_id": "cube",
+      "title": "Cube",
+      "description": "Dashboard central",
+      "icon": "🧊",
+      "factory_path": "ui_cube",
+      "class_name": "CubeHome",
+      "status": "ok",
+      "local_modules": [
+        "ui_cube",
+        "apps/registry"
+      ],
+      "hf_spaces": [],
+      "integrations": [],
+      "integration_details": [],
+      "note": "Navigation native — aucun Space requis",
+      "gap": null
+    },
+    {
+      "app_id": "deploy",
+      "title": "Deploy",
+      "description": "Openship SIM",
+      "icon": "📦",
+      "factory_path": "apps.deploy.panel",
+      "class_name": "DeployPanel",
+      "status": "sim",
+      "local_modules": [
+        "openship_deploy"
+      ],
+      "hf_spaces": [],
+      "integrations": [
+        "openship"
+      ],
+      "integration_details": [
+        {
+          "id": "openship",
+          "title": "Openship deploy (oblien)",
+          "source": "https://github.com/oblien/openship",
+          "kind": "bridge",
+          "status": "sim",
+          "trust": "autopilot_only",
+          "skill": "openship-deploy",
+          "module": "openship_deploy",
+          "notes": "Self-host deploy MCP/API; mutatif Autopilot-only",
+          "tags": [
+            "deploy",
+            "mcp"
+          ]
+        }
+      ],
+      "note": "Openship SIM — terrain Trust=0",
+      "gap": null
+    },
+    {
+      "app_id": "dreams",
+      "title": "Rêves",
+      "description": "Rêves de Gaia et illustration",
+      "icon": "💭",
+      "factory_path": "apps.dreams.panel",
+      "class_name": "DreamsPanel",
+      "status": "ok",
+      "local_modules": [
+        "gaia_dreams",
+        "gaia_dreams_image",
+        "image_gen"
+      ],
+      "hf_spaces": [
+        {
+          "space": "selfit-camera/Omni-Image-Editor",
+          "tool": "hf_image_edit",
+          "role": "edit_txt2img_upscale",
+          "priority": "P1"
+        },
+        {
+          "space": "selfit-camera/Omni-Image-Editor",
+          "tool": "hf_image_upscale",
+          "role": "upscale_watermark",
+          "priority": "P1"
+        },
+        {
+          "space": "mrfakename/Z-Image-Turbo",
+          "tool": "hf_image_gen",
+          "role": "illustration_fast",
+          "priority": "P3"
+        },
+        {
+          "space": "prithivMLmods/FireRed-Image-Edit-1.0-Fast",
+          "tool": "hf_image_edit_fast",
+          "role": "edit_fast_fallback",
+          "priority": "P3"
+        }
+      ],
+      "integrations": [],
+      "integration_details": [],
+      "note": "SD local · Omni-Image-Editor cloud opt-in (edit/gen/upscale)",
+      "gap": null
+    },
+    {
+      "app_id": "files",
+      "title": "Fichiers",
+      "description": "RAG documents et snapshots",
+      "icon": "📁",
+      "factory_path": "apps.files.panel",
+      "class_name": "FilesPanel",
+      "status": "partial",
+      "local_modules": [
+        "rag_docs",
+        "archive_manager",
+        "memory_store"
+      ],
+      "hf_spaces": [
+        {
+          "space": "baidu/Unlimited-OCR",
+          "tool": "hf_ocr",
+          "role": "ocr_pdf_images",
+          "priority": "P1"
+        }
+      ],
+      "integrations": [],
+      "integration_details": [],
+      "note": "RAG local OK · OCR via hf_ocr si activé",
+      "gap": "OCR documents M8"
+    },
+    {
+      "app_id": "fleet",
+      "title": "Fleet",
+      "description": "Orca multi-goals",
+      "icon": "🐋",
+      "factory_path": "apps.fleet.panel",
+      "class_name": "FleetPanel",
+      "status": "sim",
+      "local_modules": [
+        "orca_orchestrator"
+      ],
+      "hf_spaces": [
+        {
+          "space": "semianalysisai/cc-traces-weka-with-subagents-052726",
+          "tool": null,
+          "role": "subagent_patterns"
+        }
+      ],
+      "integrations": [
+        "orca"
+      ],
+      "integration_details": [
+        {
+          "id": "orca",
+          "title": "Orca fleet / worktrees",
+          "source": "https://github.com/stablyai/orca",
+          "kind": "bridge",
+          "status": "sim",
+          "trust": "autopilot_only",
+          "skill": "orca-fleet",
+          "module": "orca_orchestrator",
+          "notes": "Parallel goals via gaia_agents + worktree sim",
+          "tags": [
+            "fleet",
+            "orchestration"
+          ]
+        }
+      ],
+      "note": "Orca SIM — patterns subagents via traces HF (doc)",
+      "gap": null
+    },
+    {
+      "app_id": "github",
+      "title": "GitHub",
+      "description": "Recherche et métadonnées repo",
+      "icon": "🐙",
+      "factory_path": "apps.github.panel",
+      "class_name": "GithubPanel",
+      "status": "ok",
+      "local_modules": [
+        "github_search"
+      ],
+      "hf_spaces": [],
+      "integrations": [],
+      "integration_details": [],
+      "note": "Métadonnées repos — API GitHub directe",
+      "gap": null
+    },
+    {
+      "app_id": "health",
+      "title": "Santé",
+      "description": "Diagnostic système",
+      "icon": "💚",
+      "factory_path": "apps.health.panel",
+      "class_name": "HealthPanel",
+      "status": "ok",
+      "local_modules": [
+        "hardware_diag",
+        "health_dash",
+        "telemetry"
+      ],
+      "hf_spaces": [
+        {
+          "space": "pagarsky/agent-trace",
+          "tool": null,
+          "role": "telemetry_schema"
+        }
+      ],
+      "integrations": [],
+      "integration_details": [],
+      "note": "Diag local",
+      "gap": null
+    },
+    {
+      "app_id": "home",
+      "title": "Maison",
+      "description": "Domotique locale",
+      "icon": "🏠",
+      "factory_path": "apps.home.panel",
+      "class_name": "HomePanel",
+      "status": "ok",
+      "local_modules": [
+        "domotic"
+      ],
+      "hf_spaces": [],
+      "integrations": [],
+      "integration_details": [],
+      "note": "Home Assistant local — jamais Space cloud",
+      "gap": null
+    },
+    {
+      "app_id": "mail",
+      "title": "Courriel",
+      "description": "Brouillons et envoi confirmé",
+      "icon": "✉",
+      "factory_path": "apps.mail.panel",
+      "class_name": "MailPanel",
+      "status": "ok",
+      "local_modules": [
+        "email_client",
+        "oauth_graph"
+      ],
+      "hf_spaces": [],
+      "integrations": [],
+      "integration_details": [],
+      "note": "Graph + SMTP local — jamais Space",
+      "gap": null
+    },
+    {
+      "app_id": "network",
+      "title": "Réseau",
+      "description": "Wi-Fi et Bluetooth",
+      "icon": "🌐",
+      "factory_path": "apps.network.panel",
+      "class_name": "NetworkPanel",
+      "status": "partial",
+      "local_modules": [
+        "network_devices",
+        "bluetooth_devices"
+      ],
+      "hf_spaces": [],
+      "integrations": [],
+      "integration_details": [],
+      "note": "netsh réel — jamais cloud",
+      "gap": "Validation Windows terrain"
+    },
+    {
+      "app_id": "sense",
+      "title": "Sense",
+      "description": "RuView présence SIM",
+      "icon": "📡",
+      "factory_path": "apps.sense.panel",
+      "class_name": "SensePanel",
+      "status": "sim",
+      "local_modules": [
+        "ruview_bridge"
+      ],
+      "hf_spaces": [],
+      "integrations": [
+        "ruview"
+      ],
+      "integration_details": [
+        {
+          "id": "ruview",
+          "title": "RuView WiFi sensing",
+          "source": "https://github.com/ruvnet/RuView",
+          "kind": "bridge",
+          "status": "sim",
+          "trust": "safe",
+          "skill": "ruview-sense",
+          "module": "ruview_bridge",
+          "notes": "Presence/CSI SIM; claim-check honesty guardrail",
+          "tags": [
+            "sensing",
+            "wifi"
+          ]
+        }
+      ],
+      "note": "Matériel requis — aucun Space trending",
+      "gap": "ESP32 RuView live"
+    },
+    {
+      "app_id": "skills",
+      "title": "Skills",
+      "description": "Hub Agent Skills",
+      "icon": "🧩",
+      "factory_path": "apps.skills_hub.panel",
+      "class_name": "SkillsPanel",
+      "status": "ok",
+      "local_modules": [
+        "skills/*",
+        "integrations_registry"
+      ],
+      "hf_spaces": [
+        {
+          "space": "trace-commons/agent-traces",
+          "tool": "hf_trace_donate",
+          "role": "patterns"
+        }
+      ],
+      "integrations": [
+        "pi",
+        "mattpocock-skills",
+        "ai-agent-book"
+      ],
+      "integration_details": [
+        {
+          "id": "pi",
+          "title": "Pi coding harness",
+          "source": "https://github.com/badlogic/pi-mono",
+          "kind": "skill",
+          "status": "wired",
+          "trust": "manual_trust0",
+          "skill": "pi-harness",
+          "module": null,
+          "notes": "Patterns read/write/edit via ToolRegistry allowlist",
+          "tags": [
+            "coding",
+            "skills"
+          ]
+        },
+        {
+          "id": "mattpocock-skills",
+          "title": "Matt Pocock engineering skills",
+          "source": "https://github.com/mattpocock/skills",
+          "kind": "skill",
+          "status": "wired",
+          "trust": "safe",
+          "skill": "ask-matt",
+          "module": null,
+          "notes": "ask-matt, tdd, code-review, diagnose, implement + docs/agents",
+          "tags": [
+            "engineering",
+            "skills"
+          ]
+        },
+        {
+          "id": "ai-agent-book",
+          "title": "AI Agent Book formula",
+          "source": "https://github.com/bojieli/ai-agent-book",
+          "kind": "skill",
+          "status": "wired",
+          "trust": "safe",
+          "skill": "agent-formula",
+          "module": null,
+          "notes": "Agent=LLM+Context+Tools wired to O-R-A-V budgets",
+          "tags": [
+            "theory",
+            "orav"
+          ]
+        }
+      ],
+      "note": "19 skills offline",
+      "gap": null
+    },
+    {
+      "app_id": "studio3d",
+      "title": "3D",
+      "description": "Génération STL",
+      "icon": "🧊",
+      "factory_path": "apps.studio3d.panel",
+      "class_name": "Studio3DPanel",
+      "status": "partial",
+      "local_modules": [
+        "gaia_3d"
+      ],
+      "hf_spaces": [
+        {
+          "space": "microsoft/TRELLIS.2",
+          "tool": "hf_mesh_3d",
+          "role": "image_to_mesh",
+          "priority": "P1"
+        }
+      ],
+      "integrations": [],
+      "integration_details": [],
+      "note": "gaia_3d local · mesh HQ via hf_mesh_3d cloud opt-in",
+      "gap": "STL lourd / Device Guard"
+    },
+    {
+      "app_id": "terminal",
+      "title": "Terminal",
+      "description": "Appel direct du ToolRegistry",
+      "icon": "⚙",
+      "factory_path": "apps.terminal.panel",
+      "class_name": "TerminalPanel",
+      "status": "ok",
+      "local_modules": [
+        "kernel/tool.py",
+        "ToolRegistry"
+      ],
+      "hf_spaces": [],
+      "integrations": [
+        "pi"
+      ],
+      "integration_details": [
+        {
+          "id": "pi",
+          "title": "Pi coding harness",
+          "source": "https://github.com/badlogic/pi-mono",
+          "kind": "skill",
+          "status": "wired",
+          "trust": "manual_trust0",
+          "skill": "pi-harness",
+          "module": null,
+          "notes": "Patterns read/write/edit via ToolRegistry allowlist",
+          "tags": [
+            "coding",
+            "skills"
+          ]
+        }
+      ],
+      "note": "Appels outils directs",
+      "gap": null
+    },
+    {
+      "app_id": "vision",
+      "title": "Vision",
+      "description": "Caméras et seuil facial",
+      "icon": "👁",
+      "factory_path": "apps.vision.panel",
+      "class_name": "VisionPanel",
+      "status": "partial",
+      "local_modules": [
+        "face_engine",
+        "devices",
+        "presence"
+      ],
+      "hf_spaces": [
+        {
+          "space": "microsoft/Mage-VL",
+          "tool": "hf_scene_describe",
+          "role": "scene_vqa",
+          "priority": "P1"
+        }
+      ],
+      "integrations": [],
+      "integration_details": [],
+      "note": "face_engine local · scène via Mage-VL opt-in",
+      "gap": "Caméra matériel + scène lourde"
+    },
+    {
+      "app_id": "voice",
+      "title": "Voix",
+      "description": "Audio local et synthèse vocale",
+      "icon": "🔊",
+      "factory_path": "apps.voice.panel",
+      "class_name": "VoicePanel",
+      "status": "ok",
+      "local_modules": [
+        "voice_engine",
+        "devices"
+      ],
+      "hf_spaces": [
+        {
+          "space": "microsoft/VibeVoice-ASR-BitNet",
+          "tool": "hf_transcribe",
+          "role": "stt_fallback",
+          "priority": "P1"
+        },
+        {
+          "space": "owensong/Inflect-v2-Tiny-Local-TTS",
+          "tool": "hf_tts",
+          "role": "tts_fallback",
+          "priority": "P1"
+        }
+      ],
+      "integrations": [],
+      "integration_details": [],
+      "note": "voice_engine prioritaire · HF si modèle local absent",
+      "gap": null
+    },
+    {
+      "app_id": "world",
+      "title": "World",
+      "description": "Briefs WorldMonitor SIM",
+      "icon": "🌍",
+      "factory_path": "apps.world.panel",
+      "class_name": "WorldPanel",
+      "status": "sim",
+      "local_modules": [
+        "worldmonitor_feed"
+      ],
+      "hf_spaces": [],
+      "integrations": [
+        "worldmonitor"
+      ],
+      "integration_details": [
+        {
+          "id": "worldmonitor",
+          "title": "WorldMonitor feeds",
+          "source": "https://github.com/koala73/worldmonitor",
+          "kind": "bridge",
+          "status": "sim",
+          "trust": "safe",
+          "skill": "worldmonitor",
+          "module": "worldmonitor_feed",
+          "notes": "Briefs cache/SIM; no Tauri/web dashboard clone",
+          "tags": [
+            "intel",
+            "feeds"
+          ]
+        }
+      ],
+      "note": "Briefs SIM offline",
+      "gap": null
+    }
+  ],
+  "counts": {
+    "apps": 21,
+    "registry": 21,
+    "stack": 21,
+    "integrations": 10
+  }
+}

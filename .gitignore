@@ -9,7 +9,7 @@ __pycache__/
 
 # Donnees de fonctionnement (visages, archives) - sur GAIA_BASE, hors repo
 faces/
-archive/
+/archive/
 memory/
 state/
 data/
@@ -84,4 +84,4 @@ voix/
 
 # Runtime sim state (WiFi/BT)
 state/*_sim.json
-HERE
+

@@ -278,6 +278,29 @@ class ToolRegistry:
         ]:
             self.register_fn(name, desc, fn, category="skills", source="module:skills")
 
+    def scan_gaia_manifest(self):
+        """Manifest unifié 21 apps + audit réorg agents."""
+        try:
+            from core import gaia_apps_manifest as gam
+        except Exception:
+            try:
+                import gaia_apps_manifest as gam
+            except Exception:
+                return
+        for name, desc, fn in [
+            (
+                "gaia_apps_manifest_status",
+                "Manifest unifié 21 apps — alignement registry/stack HF",
+                gam.status,
+            ),
+            (
+                "gaia_reorg_audit",
+                "Audit réorg agents — manifest + ponts agent_loop",
+                gam.reorg_audit,
+            ),
+        ]:
+            self.register_fn(name, desc, fn, category="system", source="module:gaia_apps_manifest")
+
     def scan_integrations(self):
         """Enregistre les alias Autopilot / bridges (noms stables)."""
         aliases = [
@@ -304,10 +327,11 @@ class ToolRegistry:
             self.register_fn(tool_name, desc, fn, category=cat, source=f"alias:{mod_name}")
 
     def scan_all(self):
-        """Scan complet : modules/ + kernel/ + skills + integrations aliases."""
+        """Scan complet : modules/ + kernel/ + skills + manifest + integrations aliases."""
         self.scan_modules()
         self.scan_kernel()
         self.scan_skills()
+        self.scan_gaia_manifest()
         self.scan_integrations()
 
     # ── Interrogation ──────────────────────────────────────────

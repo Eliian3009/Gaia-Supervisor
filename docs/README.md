@@ -38,6 +38,7 @@
 | [HF-SPACES-AGENTS.md](HF-SPACES-AGENTS.md) | Spaces HF agents.md / MCP (cloud opt-in) |
 | [GAIA-OS-SPACES-STACK.md](GAIA-OS-SPACES-STACK.md) | **Stack fonctionnelle 21 apps × Spaces** |
 | [AGENT-MEMORY-LAYERS.md](AGENT-MEMORY-LAYERS.md) | Task Canvas + mémoire L0–L3 (v2.1) |
+| [AGENT-STACK.md](AGENT-STACK.md) | Pile agent unique + réorg R1–R4 |
 
 ---
 
@@ -50,6 +51,8 @@
 | `Lancer-Tests-GUI.bat` | Tests PyQt6 des 21 panneaux |
 | `Lancer-Benchmark.bat` | Boucle benchmark + relecture complète |
 | `Lancer-Checklist-V1.0.1.bat` | Checklist v1.0.1 (benchmark + GUI + review) |
+| `Lancer-Agent-Reorg.bat` | Audit réorg agents (manifest 21 apps) |
+| `Lancer-Review-SIM.bat` | Relecture SIM (L5–L7 + syntaxe) |
 | `Lancer-Supervisor.bat` | **Legacy** — web :8001 (nécessite `GAIA_ALLOW_WEB=1`) |
 
 ---
@@ -66,4 +69,5 @@
 
 ## Documents historiques
 
-Les roadmaps `ROADMAP*.md`, `FEUILLE-DE-ROUTE-EXEC.md`, `CODE_PROJET_COMPLET*.md` décrivent des phases antérieures (web-first, 14 apps). Consulter l'en-tête « historique » de chaque fichier.
+Roadmaps et dumps volumineux : [`archive/`](archive/README.md) (`ROADMAP*.md`, `CODE_PROJET_COMPLET*.md`).  
+`FEUILLE-DE-ROUTE-EXEC.md` (si présent) décrit des phases antérieures (web-first, 14 apps).
