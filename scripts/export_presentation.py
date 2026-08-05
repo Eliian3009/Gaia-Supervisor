@@ -103,12 +103,18 @@ def main() -> int:
     EXP.mkdir(parents=True, exist_ok=True)
     jobs = [
         (PRES / "interfaces.html", EXP / "Gaia-Opal-Interfaces-21-modules.pdf", "Gaia-Opal-Interfaces"),
+        (PRES / "modes-novice-expert.html", EXP / "Gaia-Opal-Modes-Novice-Expert.pdf", "Gaia-Opal-Modes"),
         (PRES / "index.html", EXP / "Gaia-Opal-Presentation-Modules.pdf", "Gaia-Opal-Presentation"),
     ]
     for html, pdf, prefix in jobs:
         if html.is_file() and html_to_pdf(html, pdf):
-            if prefix == "Gaia-Opal-Interfaces":
-                stamp_pdf_footer(pdf, label="Gaia-Opal · Document de présentation · Confidentiel", skip_first=1)
+            if prefix in ("Gaia-Opal-Interfaces", "Gaia-Opal-Modes"):
+                label = (
+                    "Gaia-Opal · Mode simple & expert · v1.2"
+                    if prefix == "Gaia-Opal-Modes"
+                    else "Gaia-Opal · Document de présentation · Confidentiel"
+                )
+                stamp_pdf_footer(pdf, label=label, skip_first=1)
             print(f"PDF OK: {pdf.name}")
             n = pdf_to_jpegs(pdf, prefix)
             print(f"  → {n} JPEG")

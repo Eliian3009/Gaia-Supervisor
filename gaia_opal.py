@@ -17,11 +17,10 @@ from PyQt6.QtGui import QIcon, QFont, QPalette, QColor, QPainter, QPixmap, QActi
 from apps.registry import (
     build_panel,
     expert_nav_groups,
-    get_app,
     list_apps,
     panel_index,
 )
-from core.ui_mode import MODE_EXPERT, MODE_NOVICE, get_ui_mode, set_ui_mode
+from core.ui_mode import MODE_NOVICE, get_ui_mode, set_ui_mode
 from ui.status_column import StatusColumn
 
 try:

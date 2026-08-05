@@ -6,6 +6,7 @@ Fichiers visuels prêts à consulter (sans navigateur).
 
 | Fichier | Contenu |
 |---------|---------|
+| **Gaia-Opal-Modes-Novice-Expert.pdf** | **6 pages** — mode simple (chat) + mode expert (5 groupes) · v1.2 |
 | **Gaia-Opal-Interfaces-21-modules.pdf** | **32 pages** — présentation entreprise (couverture, sommaire, 1 fiche/module) |
 | **Gaia-Opal-Presentation-Modules.pdf** | Présentation utilisateur complète (4 pages) |
 
@@ -22,12 +23,14 @@ Chaque module du PDF interfaces contient :
 |---------|---------|
 | Gaia-Opal-Shell-3-colonnes.jpg | Schéma interface 3 colonnes |
 | Gaia-Opal-Cartographie-21-modules.jpg | Carte des 21 apps |
+| Gaia-Opal-Modes-page-01…06.jpg | Pages du PDF modes novice/expert |
 | Gaia-Opal-Interfaces-page-01…32.jpg | Pages du PDF interfaces |
 | Gaia-Opal-Presentation-page-01…04.jpg | Pages du PDF présentation |
 
 ## Régénérer
 
 ```bat
+scripts\Build-Modes-HTML.bat
 scripts\Build-Interfaces-HTML.bat
 scripts\Export-Presentation-PDF-JPEG.bat
 ```
@@ -43,6 +46,7 @@ Puis rebuild HTML → PDF.
 
 ## GitHub (liens directs)
 
+- [Modes novice/expert PDF](https://github.com/Eliian3009/Gaia-Supervisor/blob/main/docs/presentation/exports/Gaia-Opal-Modes-Novice-Expert.pdf)
 - [Interfaces PDF](https://github.com/Eliian3009/Gaia-Supervisor/blob/main/docs/presentation/exports/Gaia-Opal-Interfaces-21-modules.pdf)
 - [Présentation PDF](https://github.com/Eliian3009/Gaia-Supervisor/blob/main/docs/presentation/exports/Gaia-Opal-Presentation-Modules.pdf)
 - [Cartographie JPEG](https://github.com/Eliian3009/Gaia-Supervisor/blob/main/docs/presentation/exports/Gaia-Opal-Cartographie-21-modules.jpg)
