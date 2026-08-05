@@ -128,7 +128,7 @@ def _get_daemon():
         p = subprocess.Popen(
             [sys.executable, _DAEMON_TEMP_FILE],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE, text=True, cwd=str(MODELS_DIR),
+            stderr=subprocess.PIPE, text=True, errors="replace", cwd=str(MODELS_DIR),
             bufsize=1,
         )
         # G3D-3: Add timeout for READY handshake (augmenté pour Windows + imports lourds)

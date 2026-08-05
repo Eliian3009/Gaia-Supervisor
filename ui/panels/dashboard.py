@@ -237,7 +237,7 @@ class DashboardPanel(PanelBase):
             import subprocess
             out = subprocess.run(
                 ["nvidia-smi", "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits"],
-                capture_output=True, text=True, timeout=0.5
+                capture_output=True, encoding="utf-8", errors="replace", text=True, timeout=0.5
             )
             gpu = int(out.stdout.strip()) if out.returncode == 0 else 0
         except Exception:

@@ -286,7 +286,7 @@ class MonitorStack(QFrame):
         for nm, ip in self._nodes.items():
             try:
                 r = subprocess.run(["ping", "-n", "1", "-w", "400", ip],
-                                   capture_output=True, timeout=1)
+                                   capture_output=True, encoding="utf-8", errors="replace", timeout=1)
                 self._dots[nm].set_status("online" if r.returncode == 0 else "offline")
             except Exception:
                 self._dots[nm].set_status("unknown")

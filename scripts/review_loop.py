@@ -76,7 +76,7 @@ def _run(cmd: list[str], cwd: Path | None = None) -> tuple[int, str]:
         p = subprocess.run(
             cmd,
             cwd=cwd or ROOT,
-            capture_output=True,
+            capture_output=True, encoding="utf-8", errors="replace",
             text=True,
             timeout=120,
             env={**dict(**__import__("os").environ), "PYTHONPATH": f"{ROOT}:{ROOT/'core'}:{ROOT/'modules'}:{ROOT/'kernel'}"},

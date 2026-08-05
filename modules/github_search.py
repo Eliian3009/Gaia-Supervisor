@@ -72,11 +72,11 @@ def clone_or_pull(url, dest_root=CLONE_ROOT):
     try:
         if os.path.isdir(os.path.join(dest, ".git")):
             subprocess.run(["git", "-C", dest, "pull", "--ff-only"],
-                           check=True, capture_output=True, timeout=60)
+                           check=True, capture_output=True, encoding="utf-8", errors="replace", timeout=60)
             return {"path": dest, "action": "pull"}
         os.makedirs(dest_root, exist_ok=True)
         subprocess.run(["git", "clone", f"https://github.com/{owner}/{repo}.git", dest],
-                       check=True, capture_output=True, timeout=120)
+                       check=True, capture_output=True, encoding="utf-8", errors="replace", timeout=120)
         return {"path": dest, "action": "clone"}
     except subprocess.CalledProcessError as e:
         return {"error": (e.stderr or b"").decode("utf-8", "replace")[:160]}

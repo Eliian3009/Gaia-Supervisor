@@ -47,7 +47,7 @@ def list_dshow_names():
 def subprocess_run_capture(cmd):
     import subprocess
     p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                       text=True, timeout=15, bufsize=-1)
+                       text=True, errors="replace", timeout=15, bufsize=-1)
     return p.stdout
 
 

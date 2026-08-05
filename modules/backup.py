@@ -80,17 +80,17 @@ class BackupManager:
         try:
             if paths:
                 for p in paths:
-                    subprocess.run(["git", "add", p], cwd=self.repo_root, check=True, capture_output=True)
+                    subprocess.run(["git", "add", p], cwd=self.repo_root, check=True, capture_output=True, encoding="utf-8", errors="replace")
             else:
-                subprocess.run(["git", "add", "-A"], cwd=self.repo_root, check=True, capture_output=True)
+                subprocess.run(["git", "add", "-A"], cwd=self.repo_root, check=True, capture_output=True, encoding="utf-8", errors="replace")
             
             msg = message or f"auto: {time.strftime('%Y-%m-%d %H:%M:%S')}"
-            subprocess.run(["git", "commit", "-m", msg], cwd=self.repo_root, check=True, capture_output=True)
+            subprocess.run(["git", "commit", "-m", msg], cwd=self.repo_root, check=True, capture_output=True, encoding="utf-8", errors="replace")
             
             # Push si origin existe
-            remotes = subprocess.run(["git", "remote"], cwd=self.repo_root, capture_output=True, text=True).stdout.strip()
+            remotes = subprocess.run(["git", "remote"], cwd=self.repo_root, capture_output=True, encoding="utf-8", errors="replace", text=True).stdout.strip()
             if "origin" in remotes:
-                subprocess.run(["git", "push", "origin", "HEAD"], cwd=self.repo_root, check=False, capture_output=True, timeout=30)
+                subprocess.run(["git", "push", "origin", "HEAD"], cwd=self.repo_root, check=False, capture_output=True, encoding="utf-8", errors="replace", timeout=30)
             return True
         except Exception as e:
             gc.log_event("backup", f"git_commit error: {e}", "error")
@@ -101,8 +101,8 @@ class BackupManager:
         if not self.repo_root:
             return False
         try:
-            subprocess.run(["git", "tag", "-f", tag], cwd=self.repo_root, check=True, capture_output=True)
-            subprocess.run(["git", "push", "origin", tag], cwd=self.repo_root, check=False, capture_output=True, timeout=30)
+            subprocess.run(["git", "tag", "-f", tag], cwd=self.repo_root, check=True, capture_output=True, encoding="utf-8", errors="replace")
+            subprocess.run(["git", "push", "origin", tag], cwd=self.repo_root, check=False, capture_output=True, encoding="utf-8", errors="replace", timeout=30)
             return True
         except Exception:
             return False
@@ -113,12 +113,12 @@ class BackupManager:
             return False
         try:
             if tag == "last":
-                tags = subprocess.run(["git", "tag", "--sort=-creatordate"], cwd=self.repo_root, capture_output=True, text=True).stdout.strip().split()
+                tags = subprocess.run(["git", "tag", "--sort=-creatordate"], cwd=self.repo_root, capture_output=True, encoding="utf-8", errors="replace", text=True).stdout.strip().split()
                 tag = tags[0] if tags else None
             if tag:
-                subprocess.run(["git", "reset", "--hard", tag], cwd=self.repo_root, check=True, capture_output=True)
+                subprocess.run(["git", "reset", "--hard", tag], cwd=self.repo_root, check=True, capture_output=True, encoding="utf-8", errors="replace")
             elif commit:
-                subprocess.run(["git", "reset", "--hard", commit], cwd=self.repo_root, check=True, capture_output=True)
+                subprocess.run(["git", "reset", "--hard", commit], cwd=self.repo_root, check=True, capture_output=True, encoding="utf-8", errors="replace")
             else:
                 return False
             return True
@@ -266,7 +266,7 @@ class BackupManager:
         try:
             cmd = ["robocopy", str(GAIA_BASE), str(USB_BACKUP_DIR.parent / "gaia"),
                    "/MIR", "/R:2", "/W:1", "/NP", "/NDL", "/NFL", "/XJ"]
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+            result = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", text=True, timeout=300)
             # robocopy exit codes: 0=no change, 1=copied, 2=extra, 3=copied+extra, >=8=error
             return {"ok": result.returncode < 8, "exit_code": result.returncode, "stdout": result.stdout[-500:]}
         except Exception as e:

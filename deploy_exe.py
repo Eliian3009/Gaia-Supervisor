@@ -52,7 +52,7 @@ def _run_powershell(script: str, args: List[str]) -> int:
         "-Command", script,
     ] + args
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+        result = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", text=True, timeout=30)
         if result.returncode != 0:
             if result.stdout:
                 log.debug("PS stdout: %s", result.stdout.strip())

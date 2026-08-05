@@ -103,7 +103,7 @@ def stop_server():
     try:
         subprocess.run(
             ["taskkill", "/PID", str(pid), "/T", "/F"],
-            capture_output=True, timeout=5,
+            capture_output=True, encoding="utf-8", errors="replace", timeout=5,
         )
         print(f"[server_life] serveur PID {pid} arrete (taskkill).")
     except Exception as e:

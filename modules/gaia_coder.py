@@ -43,7 +43,7 @@ def gen_code(prompt: str, model: str = "nemotron-nano:9b", validate: bool = True
     if validate:
         try:
             subprocess.run([sys.executable, "-m", "py_compile", _write_tmp(code)],
-                           check=True, capture_output=True, timeout=30)
+                           check=True, capture_output=True, encoding="utf-8", errors="replace", timeout=30)
         except subprocess.CalledProcessError:
             # 2e essai : prompt simplifie pour aider le modele local 9B
             try:
@@ -56,7 +56,7 @@ def gen_code(prompt: str, model: str = "nemotron-nano:9b", validate: bool = True
                         c2 = c2[len("python"):]
                 c2 = c2.replace("\\\\", "\\")
                 subprocess.run([sys.executable, "-m", "py_compile", _write_tmp(c2)],
-                               check=True, capture_output=True, timeout=30)
+                               check=True, capture_output=True, encoding="utf-8", errors="replace", timeout=30)
                 code = c2
             except subprocess.CalledProcessError as e:
                 return {"ok": False, "error": "code non compilable",

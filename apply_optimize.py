@@ -103,7 +103,7 @@ def apply_one(target: str, fixed: str, root: Path, pythonpath: str) -> str:
     try:
         result = subprocess.run(
             [sys.executable, "-c", f"import {mod}"],
-            capture_output=True,
+            capture_output=True, encoding="utf-8", errors="replace",
             text=True,
             timeout=30,
             cwd=root,

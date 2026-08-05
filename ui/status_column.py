@@ -60,7 +60,7 @@ class StatusColumn(QFrame):
                     cmd = ["ping", "-n", "1", "-w", str(int(timeout * 1000)), ip]
                 else:
                     cmd = ["ping", "-c", "1", "-W", str(max(1, int(timeout))), ip]
-                r = subprocess.run(cmd, capture_output=True, timeout=timeout + 1)
+                r = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", timeout=timeout + 1)
                 return r.returncode == 0
             except Exception:
                 return False
@@ -209,7 +209,7 @@ class StatusColumn(QFrame):
         try:
             out = subprocess.run(
                 ["nvidia-smi", "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits"],
-                capture_output=True,
+                capture_output=True, encoding="utf-8", errors="replace",
                 text=True,
                 timeout=2,
             )

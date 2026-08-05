@@ -42,7 +42,7 @@ class ClusterDots(QWidget):
                 ip = info["ip"]
                 try:
                     r = subprocess.run(["ping", "-n", "1", "-w", "500", ip],
-                                       capture_output=True, timeout=1, text=False)
+                                       capture_output=True, encoding="utf-8", errors="replace", timeout=1, text=False)
                     status = "online" if r.returncode == 0 else "offline"
                 except Exception:
                     status = "unknown"

@@ -2113,8 +2113,7 @@ def api_image_rag_query(q: str = "", top_k: int = 5):
 def _pid_on_port(port):
     """Renvoie le PID qui ecoute sur 127.0.0.1:port (None si libre)."""
     import subprocess
-    out = subprocess.run(["netstat", "-ano"], capture_output=True, text=True,
-                         encoding="utf-8", errors="replace").stdout
+    out = subprocess.run(["netstat", "-ano"], capture_output=True, encoding="utf-8", errors="replace", text=True).stdout
     for line in out.splitlines():
         if f":{port}" in line and "LISTENING" in line:
             parts = line.split()

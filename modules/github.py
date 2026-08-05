@@ -555,11 +555,11 @@ class GitHubSync:
         try:
             if os.path.isdir(os.path.join(dest, ".git")):
                 subprocess.run(["git", "-C", dest, "pull", "--ff-only"],
-                               check=True, capture_output=True, timeout=60)
+                               check=True, capture_output=True, encoding="utf-8", errors="replace", timeout=60)
                 return gc.ok(path=dest, action="pull")
             os.makedirs(dest_root, exist_ok=True)
             subprocess.run(["git", "clone", f"https://github.com/{owner}/{repo}.git", dest],
-                           check=True, capture_output=True, timeout=120)
+                           check=True, capture_output=True, encoding="utf-8", errors="replace", timeout=120)
             return gc.ok(path=dest, action="clone")
         except subprocess.CalledProcessError as e:
             return gc.err((e.stderr or b"").decode("utf-8", "replace")[:160])
@@ -579,7 +579,7 @@ class GitHubSync:
             args = ["git", "-C", dest, "push", "origin", branch]
             if force:
                 args.append("--force")
-            subprocess.run(args, check=True, capture_output=True, timeout=60)
+            subprocess.run(args, check=True, capture_output=True, encoding="utf-8", errors="replace", timeout=60)
             return gc.ok(pushed=True, branch=branch)
         except subprocess.CalledProcessError as e:
             return gc.err((e.stderr or b"").decode("utf-8", "replace")[:160])
@@ -598,15 +598,15 @@ class GitHubSync:
         try:
             # branch actuel
             r = subprocess.run(["git", "-C", dest, "branch", "--show-current"],
-                               capture_output=True, text=True, timeout=10)
+                               capture_output=True, encoding="utf-8", errors="replace", text=True, timeout=10)
             branch = r.stdout.strip()
             # status
             r = subprocess.run(["git", "-C", dest, "status", "--porcelain"],
-                               capture_output=True, text=True, timeout=10)
+                               capture_output=True, encoding="utf-8", errors="replace", text=True, timeout=10)
             changes = r.stdout.strip().split("\n") if r.stdout.strip() else []
             # ahead/behind
             r = subprocess.run(["git", "-C", dest, "rev-list", "--left-right", "--count", f"origin/{branch}...HEAD"],
-                               capture_output=True, text=True, timeout=10)
+                               capture_output=True, encoding="utf-8", errors="replace", text=True, timeout=10)
             ahead_behind = r.stdout.strip().split("\t") if r.stdout.strip() else ["0", "0"]
             return gc.ok(cloned=True, branch=branch, changes=len(changes),
                          ahead=int(ahead_behind[1]), behind=int(ahead_behind[0]),

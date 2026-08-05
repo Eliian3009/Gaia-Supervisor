@@ -76,7 +76,7 @@ class Scaffolder:
         try:
             subprocess.run(
                 [sys.executable, str(HERE / "audit.py"), "--section", "frontmatter"],
-                capture_output=True, timeout=10,
+                capture_output=True, encoding="utf-8", errors="replace", timeout=10,
             )
         except Exception:
             pass

@@ -69,7 +69,7 @@ def _deploy_real(project_id: str, target: dict, note: str) -> dict:
         env = dict(os.environ)
         if target.get("key"):
             env["RSYNC_RSH"] = f"ssh -i {target['key']} -p {port}"
-        r = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=120)
+        r = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", text=True, env=env, timeout=120)
         if r.returncode != 0:
             return _err(f"rsync échoué: {r.stderr[:200]}", code="deploy_failed")
         ssh.exec_command(f"systemctl restart gaia-opal || true")

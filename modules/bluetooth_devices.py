@@ -102,9 +102,7 @@ def _run(cmd, timeout=8):
         p = subprocess.run(
             cmd,
             shell=False,
-            capture_output=True,
-            encoding="utf-8",
-            errors="replace",
+            capture_output=True, encoding="utf-8", errors="replace",
             timeout=timeout,
         )
         return p.stdout or "", p.stderr or "", p.returncode

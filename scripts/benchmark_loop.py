@@ -41,7 +41,7 @@ def _run(cmd: list[str], timeout: int = 180) -> tuple[int, str]:
         p = subprocess.run(
             cmd,
             cwd=ROOT,
-            capture_output=True,
+            capture_output=True, encoding="utf-8", errors="replace",
             text=True,
             timeout=timeout,
             env=ENV,

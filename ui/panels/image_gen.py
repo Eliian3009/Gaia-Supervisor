@@ -89,7 +89,7 @@ class ImageGenPanel(PanelBase):
             env.pop("PYTHONPATH", None)
             r = subprocess.run(
                 [py, "-c", "import torch, diffusers; print('ok')"],
-                capture_output=True, text=True, timeout=4,
+                capture_output=True, encoding="utf-8", errors="replace", text=True, timeout=4,
                 cwd=Path(py).resolve().parent.parent.parent if Path(py).exists() else None,
                 env=env)
             return r.returncode == 0 and 'ok' in r.stdout
@@ -411,7 +411,7 @@ class ImageGenPanel(PanelBase):
         try:
             proc = subprocess.run(
                 [str(py), str(cli), json.dumps(params)],
-                capture_output=True, text=True, timeout=300,
+                capture_output=True, encoding="utf-8", errors="replace", text=True, timeout=300,
                 env=clean_env, cwd=str(py.parent.parent.parent))
             out = proc.stdout.strip()
             if out:

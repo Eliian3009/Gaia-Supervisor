@@ -96,7 +96,7 @@ def portable_ping(ip: str, timeout: float = 2.0) -> bool:
             # -W is seconds on Linux; macOS uses -W in ms — keep short count.
             cmd = ["ping", "-c", "1", "-W", str(max(1, int(timeout))), ip]
         result = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=timeout + 1,
+            cmd, capture_output=True, encoding="utf-8", errors="replace", text=True, timeout=timeout + 1,
         )
         return result.returncode == 0
     except (subprocess.TimeoutExpired, FileNotFoundError, OSError):

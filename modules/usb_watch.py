@@ -39,8 +39,8 @@ def _ps_pnp():
            "Get-PnpDevice | Select-Object FriendlyName,Status,Class,InstanceId | "
            "ConvertTo-Json -Compress"]
     try:
-        out = subprocess.run(cmd, capture_output=True, text=True,
-                             encoding="utf-8", errors="replace", timeout=30)
+        out = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", text=True,
+                             timeout=30)
         if out.returncode != 0 or not out.stdout.strip():
             return []
         raw = out.stdout.strip()

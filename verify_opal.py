@@ -93,7 +93,7 @@ def main():
     r = subprocess.run(
         [VENV, str(REPO / "modules/image_gen_cli.py"),
          '{"text":"verify","model":"stabilityai/sd-turbo","width":64,"height":64,"steps":1,"name":"verify_run"}'],
-        capture_output=True, text=True, timeout=120, env=env, cwd=str(Path(VENV).parent.parent.parent))
+        capture_output=True, encoding="utf-8", errors="replace", text=True, timeout=120, env=env, cwd=str(Path(VENV).parent.parent.parent))
     c = ('"ok": true' in r.stdout or '"ok":true' in r.stdout) and r.returncode == 0
     check("generation subprocess isolee (venv)", c, (r.stdout.strip()[:80] if not c else "0.6s sd-turbo"))
     ok = ok and c
