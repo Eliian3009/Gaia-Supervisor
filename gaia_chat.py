@@ -122,10 +122,14 @@ class GaiaAgent:
     def __init__(self, model: str | None = None):
         if model is None:
             try:
-                from core.gaia_common import cfg
-                model = cfg("chat_model", "huihui_ai/huihui-4:8b")
+                from core.models_config import default_model
+                model = default_model(online=False)
             except Exception:
-                model = "huihui_ai/huihui-4:8b"
+                try:
+                    from core.gaia_common import CHAT_MODEL_DEFAULT, cfg
+                    model = cfg("chat_model", CHAT_MODEL_DEFAULT)
+                except Exception:
+                    model = "huihui_ai/huihui-4:8b"
         self._registry = None
         self.model = model
         self.last_app_id = None
@@ -486,16 +490,18 @@ class GaiaChatPanel(QWidget):
         header_title.setObjectName("title")
         header_layout.addWidget(header_title)
         self._model_selector = QComboBox()
-        # NORME: pas de liste en dur — modeles locaux detectes dynamiquement
-        # depuis Ollama (source unique core.models_config, fallback chat_model).
-        _default = "huihui_ai/huihui-4:8b"
+        # NORME 33dbaa8: source unique core.models_config (pas de liste en dur).
         try:
-            from core.models_config import list_models
-            from core.gaia_common import cfg
+            from core.models_config import default_model, list_models
+
             _models = list_models(online=False)
-            _ids = [m["id"] for m in _models] or [_default]
-            _default = cfg("chat_model", _default)
+            _ids = [m["id"] for m in _models]
+            _default = default_model(online=False)
+            if not _ids:
+                _ids = [_default]
         except Exception:
+            from core.gaia_common import CHAT_MODEL_DEFAULT, cfg
+            _default = cfg("chat_model", CHAT_MODEL_DEFAULT)
             _ids = [_default]
         self._model_selector.addItems(_ids)
         if _default in _ids:

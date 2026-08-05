@@ -189,11 +189,20 @@ class ModelSwitcher(QFrame):
         self.combo.clear()
 
         if not models:
-            # Fallback minimal depuis la config si dispo, sinon défaut
-            cfg = get_config()
-            fallback = cfg.get("models", {}).get("fallback_offline", {})
-            label = fallback.get("label", "Nemotron Nano 9B (local, privé)")
-            mid = fallback.get("id", "nemotron-nano:9b")
+            try:
+                from core.models_config import default_model, list_models
+
+                local = list_models(online=False)
+                if local:
+                    m = local[0]
+                    label, mid = m["label"], m["id"]
+                else:
+                    mid = default_model(online=False)
+                    label = f"{mid} (local, privé)"
+            except Exception:
+                from core.gaia_common import CHAT_MODEL_DEFAULT, cfg
+                mid = cfg("chat_model", CHAT_MODEL_DEFAULT)
+                label = f"{mid} (local, privé)"
             self.combo.addItem(label, mid)
         else:
             for label, mid in models:
@@ -205,10 +214,20 @@ class ModelSwitcher(QFrame):
         # En cas d'erreur, on garde le fallback et on log
         self._pending_online = None
         self.combo.clear()
-        cfg = get_config()
-        fallback = cfg.get("models", {}).get("fallback_offline", {})
-        label = fallback.get("label", "Nemotron Nano 9B (local, privé)")
-        mid = fallback.get("id", "nemotron-nano:9b")
+        try:
+            from core.models_config import default_model, list_models
+
+            local = list_models(online=False)
+            if local:
+                m = local[0]
+                label, mid = m["label"], m["id"]
+            else:
+                mid = default_model(online=False)
+                label = f"{mid} (local, privé)"
+        except Exception:
+            from core.gaia_common import CHAT_MODEL_DEFAULT, cfg
+            mid = cfg("chat_model", CHAT_MODEL_DEFAULT)
+            label = f"{mid} (local, privé)"
         self.combo.addItem(label, mid)
         # Optionnel : émettre un signal d'erreur pour affichage toast/log
         # self.models_load_failed.emit(msg)

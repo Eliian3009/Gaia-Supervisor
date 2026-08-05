@@ -66,7 +66,7 @@ GAIA_BASE = _detect_gaia_base()
 CONFIG_PATH = GAIA_BASE / "config" / "gaia.json"
 OLLAMA_BASE_DEFAULT = "http://127.0.0.1:11434"
 OLLAMA_CHAT = f"{OLLAMA_BASE_DEFAULT}/v1/chat/completions"
-NEMOTRON = "nemotron-nano:9b"
+NEMOTRON = "nemotron-nano:9b"  # alias historique modules code/legacy
 
 # chemins dérivés (TOUS relatifs à GAIA_BASE -> plus aucun D:\Gaia en dur ailleurs)
 PATHS = {
@@ -146,6 +146,8 @@ DEFAULTS = {
     "skills_registry_path": "config/skills.json",
 }
 
+CHAT_MODEL_DEFAULT = DEFAULTS["chat_model"]
+
 
 def load_cfg():
     """Charge gaia.json fusionne avec DEFAULTS. UNE seule source de config.
@@ -169,6 +171,26 @@ def load_cfg():
 def cfg(key, default=None):
     # Priorité: runtime override > gaia.json > DEFAULTS
     return _runtime_override.get(key, load_cfg().get(key, default))
+
+
+def ollama_host_port() -> tuple[str, int]:
+    """Host + port Ollama depuis config (ollama_host host:port ou ollama_base URL).
+
+    NORME 33dbaa8 : une seule source — évite http://host:port:port dans kernel/gaia.
+    """
+    raw = str(
+        cfg("ollama_host")
+        or cfg("ollama_base", OLLAMA_BASE_DEFAULT)
+        or f"{cfg('node_pc_ip', '127.0.0.1')}:{cfg('ollama_port', 11434)}"
+    )
+    raw = raw.replace("http://", "").replace("https://", "").strip().rstrip("/")
+    if ":" in raw:
+        host, port_s = raw.rsplit(":", 1)
+        try:
+            return host, int(port_s)
+        except ValueError:
+            pass
+    return raw or "127.0.0.1", int(cfg("ollama_port", 11434))
 
 
 def set_cfg(key, value):
@@ -234,7 +256,7 @@ def ollama_chat(messages, model=None, timeout=90, ollama_base=None,
         messages = [{"role": "user", "content": str(messages)}]
     base = ollama_base or cfg("ollama_base", OLLAMA_BASE_DEFAULT)
     url = f"{base}/v1/chat/completions"
-    model = model or cfg("chat_model", NEMOTRON)
+    model = model or cfg("chat_model", CHAT_MODEL_DEFAULT)
     if num_ctx is None:
         num_ctx = cfg("ollama_num_ctx", 2048)
     payload = {

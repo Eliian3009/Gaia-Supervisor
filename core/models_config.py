@@ -1,7 +1,7 @@
 """
 models_config.py - Source UNIQUE des modèles Gaia (NORME : aucune liste en dur dans l'UI).
 
-Offline  : nemotron-nano:9b (Ollama local, 100% privé)
+Offline  : modèle local Ollama (détecté dynamiquement, fallback cfg chat_model)
 Online   : Hermes (Online principal, endpoint configurable) + deepseek v4 flash free (OpenRouter)
            + nemotron-3-ultra:cloud + nemotron v3 portail (nécessitent endpoint configuré)
 
@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from typing import TypedDict
 
-from core.gaia_common import cfg
+from core.gaia_common import CHAT_MODEL_DEFAULT, cfg, ollama_host_port
 
 
 class ModelInfo(TypedDict):
@@ -75,9 +75,8 @@ def _local_ollama_models() -> list[ModelInfo]:
     """
     import json as _json
     import urllib.request
-    base = cfg("ollama_host", "127.0.0.1:11434")
-    base = str(base).replace("http://", "").replace("https://", "").rstrip("/")
-    url = f"http://{base}/api/tags"
+    host, port = ollama_host_port()
+    url = f"http://{host}:{port}/api/tags"
     try:
         req = urllib.request.Request(url, method="GET")
         with urllib.request.urlopen(req, timeout=2) as r:
@@ -98,9 +97,10 @@ def _local_ollama_models() -> list[ModelInfo]:
     except Exception:
         pass
     # Fallback: chat_model configure
+    mid = cfg("chat_model", CHAT_MODEL_DEFAULT)
     return [{
-        "id": cfg("chat_model", "nemotron-nano:9b"),
-        "label": "Nemotron Nano 9B (local, privé)",
+        "id": mid,
+        "label": f"{mid} (local, privé)",
         "scope": "local",
         "online_only": False,
     }]
@@ -160,9 +160,10 @@ def list_models(online: bool) -> list[ModelInfo]:
 
 
 def default_model(online: bool) -> str:
-    """Modèle par défaut selon l'état (offline -> local nano, online -> Hermes principal)."""
+    """Modèle par défaut selon l'état (offline -> chat_model, online -> Hermes si listé)."""
     models = list_models(online)
     if not models:
-        return cfg("chat_model", "nemotron-nano:9b")
-    # Hermes est toujours 1er en online, nano en offline
-    return models[0]["id"]
+        return cfg("chat_model", CHAT_MODEL_DEFAULT)
+    if online:
+        return models[0]["id"]
+    return cfg("chat_model", CHAT_MODEL_DEFAULT) if cfg("chat_model") else models[0]["id"]
