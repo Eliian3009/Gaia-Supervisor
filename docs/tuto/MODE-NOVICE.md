@@ -29,6 +29,8 @@ Ce tutoriel vous accompagne **de l’installation à l’utilisation quotidienne
 
 **Résultat attendu :** une grande fenêtre sombre avec **Ga-ia** au centre — c’est le **mode simple**.
 
+![Écran d'accueil — mode simple](screenshots/01-fenetre-mode-simple.png)
+
 ---
 
 ### Étape 2 — Repérer l’écran d’accueil
@@ -47,6 +49,8 @@ En haut du chat :
 - **⚙ Mode expert** — bascule vers les 21 modules
 
 > **Note :** la barre latérale gauche et la colonne d’état à droite sont **masquées** en mode simple — c’est normal.
+
+![Vue annotée — chat à gauche, média à droite](screenshots/01-fenetre-mode-simple.png)
 
 ---
 
@@ -103,6 +107,8 @@ Sous le chat, quatre **boutons suggérés** apparaissent, par exemple :
 | **Action** | Orange | Confirmation d’une action (caméra, Autopilot…) |
 | **Oups** | Rouge | Erreur expliquée simplement |
 
+![Exemple de conversation — Vous, Réflexion, Ga-ia](screenshots/02-mode-simple-conversation.png)
+
 ---
 
 ### Étape 7 — Créer une image
@@ -135,6 +141,8 @@ Sous le chat, quatre **boutons suggérés** apparaissent, par exemple :
 ## Partie 3 — Caméra et micro (étapes 10 à 15)
 
 ### Étape 10 — Activer la caméra (bouton)
+
+![Panneau Caméra & Micro à droite du chat](screenshots/01-fenetre-mode-simple.png)
 
 1. Regardez le panneau **📷 Caméra & 🎤 Micro** à droite.
 2. Choisissez votre caméra dans la liste déroulante (si plusieurs).
@@ -197,6 +205,8 @@ Le **mode autonome** permet à Ga-ia d’exécuter une file d’objectifs sans q
 
 ### Étape 16 — Activer avec la case à cocher
 
+![Mode autonome coché en haut du chat](screenshots/03-mode-simple-autopilot.png)
+
 1. En haut du chat, cochez **☑ Mode autonome**.
 2. Une bulle **Action** confirme l’activation.
 3. Décochez pour arrêter.
@@ -249,6 +259,8 @@ Si quelque chose ne va pas :
 
 **Résultat attendu :** vous quittez le chat plein écran pour l’interface complète.
 
+![Mode expert — sidebar 5 groupes + colonne d'état](screenshots/04-fenetre-mode-expert.png)
+
 ---
 
 ### Étape 21 — Les 5 groupes de modules
@@ -272,6 +284,8 @@ Le **Cube** (accueil mode simple) n’apparaît **pas** en mode expert — utili
 3. Utilisez les boutons du module (Lister, Ajouter, etc.).
 
 **Exemple — Réseau Wi-Fi :**
+
+![Module Réseau en mode expert](screenshots/05-mode-expert-reseau.png)
 
 1. Cliquez **🌐 Réseau**.
 2. Cliquez **Scanner**.
@@ -366,7 +380,13 @@ Votre choix de mode est **mémorisé** : au prochain lancement, Gaia-Opal rouvre
 | [ROADMAP-UI-NOVICE-EXPERT.md](../ROADMAP-UI-NOVICE-EXPERT.md) | Feuille de route UI v1.2 |
 | [presentation/modes-novice-expert.html](../presentation/modes-novice-expert.html) | Présentation visuelle des modes |
 | [presentation/interfaces.html](../presentation/interfaces.html) | Tutoriels des 21 modules |
-| [exports/Gaia-Opal-Tuto-Modes.pdf](../presentation/exports/Gaia-Opal-Tuto-Modes.pdf) | **Ce tutoriel en PDF** |
+| [exports/Gaia-Opal-Tuto-Modes.pdf](../presentation/exports/Gaia-Opal-Tuto-Modes.pdf) | **Ce tutoriel en PDF** (avec captures d'écran) |
+
+### Régénérer les captures
+
+```bat
+scripts\Capture-Tuto-Screenshots.bat
+```
 
 ---
 

@@ -39,6 +39,11 @@ th { background:#f0fdfa; color:var(--teal-d); font-weight:600; }
 .phrase-grid { display:grid; grid-template-columns:1fr 1fr; gap:.35rem; }
 .phrase { background:#f8fafc; border:1px solid var(--line); border-radius:5px; padding:.3rem .45rem; font-size:.78rem; }
 .footer-note { margin-top:1rem; font-size:.72rem; color:var(--muted); text-align:center; }
+.figure { margin:.6rem 0 .75rem; text-align:center; }
+.figure img { width:100%; max-height:105mm; object-fit:contain; border:1px solid var(--line); border-radius:8px; box-shadow:0 2px 14px rgba(15,23,42,.1); }
+.figure figcaption { font-size:.72rem; color:var(--muted); margin-top:.3rem; font-style:italic; }
+.page-shot .page-body { padding:12mm 14mm; }
+.page-shot h2 { margin-bottom:.25rem; }
 @media print { body{background:#fff;} .page{box-shadow:none;margin:0;max-width:none;} *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;} }
 @page { size:A4; margin:0; }
 </style>
@@ -48,7 +53,7 @@ th { background:#f0fdfa; color:var(--teal-d); font-weight:600; }
 <div class="page page-cover">
   <div class="tag">Gaia-Opal v1.2 · Guide pas à pas</div>
   <h1>Tutoriel d'utilisation<br>Mode simple &amp; Mode expert</h1>
-  <p class="sub">De l'installation à l'utilisation quotidienne — parlez à Ga-ia en français, sans code. Ce guide couvre le chat, la caméra, le micro, le mode autonome et les 21 modules.</p>
+  <p class="sub">De l'installation à l'utilisation quotidienne — parlez à Ga-ia en français, sans code. Captures d'écran réelles de l'application.</p>
   <div class="steps-preview">
     <div class="sp"><strong>1–4</strong>Lancement</div>
     <div class="sp"><strong>5–9</strong>Chat</div>
@@ -59,151 +64,62 @@ th { background:#f0fdfa; color:var(--teal-d); font-weight:600; }
   <p style="margin-top:2rem;font-size:.8rem;opacity:.8;">Document de formation · Août 2026 · Trust=0 · Offline-first</p>
 </div>
 
-<div class="page page-body">
-  <h2>Partie 1 — Premier lancement</h2>
-  <p class="lead">Étapes 1 à 4 · Ouvrir Gaia-Opal et envoyer votre premier message.</p>
-
-  <h3>Étape 1 — Ouvrir Gaia-Opal</h3>
+<div class="page page-body page-shot">
+  <h2>Capture — Mode simple (accueil)</h2>
+  <p class="lead">Étapes 1 à 4 · Fenêtre Gaia-Opal au démarrage.</p>
+  <figure class="figure">
+    <img src="../tuto/screenshots/01-fenetre-mode-simple.png" alt="Gaia-Opal mode simple"/>
+    <figcaption>Chat Ga-ia à gauche · panneau Caméra &amp; Micro à droite · suggestions en bas</figcaption>
+  </figure>
   <ol class="steps">
-    <li>Allez dans le dossier <strong>Gaia-Supervisor</strong>.</li>
-    <li>Double-cliquez sur <strong>Lancer-GaiaOpal.bat</strong>.</li>
-    <li>Attendez l'ouverture de la fenêtre.</li>
+    <li>Double-cliquez <strong>Lancer-GaiaOpal.bat</strong>.</li>
+    <li>Lisez le message de bienvenue de Ga-ia.</li>
+    <li>Repérez <strong>Mode autonome</strong> et <strong>⚙ Mode expert</strong> en haut.</li>
+    <li>Cliquez une suggestion ou tapez dans le champ en bas.</li>
   </ol>
-  <div class="result"><strong>Résultat :</strong> écran sombre avec <strong>Ga-ia</strong> au centre — c'est le <strong>mode simple</strong>.</div>
-
-  <h3>Étape 2 — Repérer l'écran</h3>
-  <table>
-    <tr><th>Zone</th><th>Rôle</th></tr>
-    <tr><td>Chat (gauche)</td><td>Parler à Ga-ia, lire les réponses</td></tr>
-    <tr><td>Caméra &amp; Micro (droite)</td><td>Aperçu caméra, niveau du micro</td></tr>
-    <tr><td>En-tête</td><td>Mode autonome · ⚙ Mode expert</td></tr>
-  </table>
-  <div class="tip">En mode simple, la sidebar et la colonne d'état sont masquées — c'est normal.</div>
-
-  <h3>Étape 3 — Message de bienvenue</h3>
-  <p>Ga-ia explique ce qu'elle peut faire (images, 3D, agenda, caméra, mode autonome). Lisez ce message.</p>
-
-  <h3>Étape 4 — Première suggestion</h3>
-  <ol class="steps">
-    <li>Cliquez sur <strong>« Que peux-tu faire pour moi ? »</strong> sous le chat.</li>
-    <li>Observez : bulle <strong>Vous</strong> → <strong>Réflexion</strong> → <strong>Ga-ia</strong>.</li>
-  </ol>
-  <div class="result"><strong>Résultat :</strong> réponse en français simple, sans code ni JSON.</div>
 </div>
 
-<div class="page page-body">
-  <h2>Partie 2 — Converser avec Ga-ia</h2>
-  <p class="lead">Étapes 5 à 9 · Poser des questions et créer du contenu.</p>
-
-  <h3>Étape 5 — Question libre</h3>
-  <ol class="steps">
-    <li>Cliquez dans <em>« Décrivez ce que vous voulez… »</em>.</li>
-    <li>Tapez : <strong>« Qu'ai-je prévu aujourd'hui ? »</strong></li>
-    <li>Appuyez sur <strong>Entrée</strong> ou <strong>Envoyer</strong>.</li>
-  </ol>
-
-  <h3>Étape 6 — Les bulles</h3>
+<div class="page page-body page-shot">
+  <h2>Capture — Conversation chat</h2>
+  <p class="lead">Étapes 5 à 9 · Bulles Vous, Réflexion, Ga-ia.</p>
+  <figure class="figure">
+    <img src="../tuto/screenshots/02-mode-simple-conversation.png" alt="Conversation mode simple"/>
+    <figcaption>Exemple : création d'image — réflexion puis réponse en français simple</figcaption>
+  </figure>
   <div class="bubble-legend">
-    <div class="bl bl-user"><strong>Vous</strong><br>Bleue — votre message</div>
-    <div class="bl bl-thought"><strong>Réflexion</strong><br>Grise — analyse</div>
-    <div class="bl bl-agent"><strong>Ga-ia</strong><br>Verte — réponse</div>
+    <div class="bl bl-user"><strong>Vous</strong><br>Bleue</div>
+    <div class="bl bl-thought"><strong>Réflexion</strong><br>Grise</div>
+    <div class="bl bl-agent"><strong>Ga-ia</strong><br>Verte</div>
   </div>
-  <p style="font-size:.8rem;color:var(--muted);">Orange = Action confirmée · Rouge = Erreur (Oups)</p>
-
-  <h3>Étape 7 — Créer une image</h3>
-  <ol class="steps">
-    <li>Tapez : <strong>« Crée une image d'un coucher de soleil sur la mer »</strong></li>
-    <li>Lisez la Réflexion puis la réponse Ga-ia.</li>
-  </ol>
-  <div class="result"><strong>Résultat :</strong> image enregistrée dans vos dossiers Gaia.</div>
-
-  <h3>Étape 8 — Objet 3D</h3>
-  <p>Tapez : <strong>« Génère un objet 3D : une tasse »</strong> — validez si une confirmation Trust=0 apparaît.</p>
-
-  <h3>Étape 9 — Agenda</h3>
-  <p>Tapez : <strong>« Montre mon agenda »</strong> — Ga-ia résume sans ouvrir le module.</p>
+  <p style="margin-top:.5rem;font-size:.82rem;">Essayez aussi : <em>« Génère un objet 3D : une tasse »</em> · <em>« Montre mon agenda »</em></p>
 </div>
 
-<div class="page page-body">
-  <h2>Partie 3 — Caméra et micro</h2>
-  <p class="lead">Étapes 10 à 15 · Panneau média à droite ou commandes en langage naturel.</p>
-
-  <div class="two">
-    <div>
-      <h3>Étape 10 — Caméra (bouton)</h3>
-      <ol class="steps">
-        <li>Choisissez la caméra dans la liste.</li>
-        <li>Cliquez <strong>📷 Activer la caméra</strong>.</li>
-        <li>L'aperçu live s'affiche.</li>
-      </ol>
-    </div>
-    <div>
-      <h3>Étape 11 — Caméra (chat)</h3>
-      <ol class="steps">
-        <li>Tapez : <strong>« Montre ma caméra »</strong></li>
-        <li>Bulle Action : panneau à droite activé.</li>
-      </ol>
-    </div>
-  </div>
-
-  <h3>Étape 12 — Micro</h3>
-  <ol class="steps">
-    <li>Cliquez <strong>🎤 Activer le micro</strong> — barres vertes quand vous parlez.</li>
-    <li>Ou tapez : <strong>« Active le micro »</strong>.</li>
-    <li><strong>🔇 Couper le son</strong> = muet sans éteindre le micro.</li>
-  </ol>
-
-  <h3>Étapes 13 à 15 — Options</h3>
+<div class="page page-body page-shot">
+  <h2>Capture — Caméra, micro &amp; Autopilot</h2>
+  <p class="lead">Étapes 10 à 19 · Panneau média et mode autonome.</p>
+  <figure class="figure">
+    <img src="../tuto/screenshots/01-fenetre-mode-simple.png" alt="Panneau média"/>
+    <figcaption>Panneau 📷 Caméra &amp; 🎤 Micro — listes déroulantes et boutons d'activation</figcaption>
+  </figure>
   <table>
-    <tr><th>Action</th><th>Comment</th></tr>
-    <tr><td>Basculer vue</td><td>Bouton <strong>↔ Caméra / Micro</strong></td></tr>
-    <tr><td>Masquer le panneau</td><td>Bouton <strong>Masquer</strong> / <strong>Afficher</strong></td></tr>
-    <tr><td>Éteindre la caméra</td><td>*« Cache la caméra »* dans le chat</td></tr>
-    <tr><td>Changer d'appareil</td><td>Listes déroulantes sous l'aperçu</td></tr>
+    <tr><th>Action</th><th>Phrase ou clic</th></tr>
+    <tr><td>Activer caméra</td><td>📷 Activer la caméra · <em>« Montre ma caméra »</em></td></tr>
+    <tr><td>Activer micro</td><td>🎤 Activer le micro · <em>« Active le micro »</em></td></tr>
+    <tr><td>Masquer panneau</td><td>Bouton <strong>Masquer</strong></td></tr>
   </table>
+  <figure class="figure" style="margin-top:.5rem;">
+    <img src="../tuto/screenshots/03-mode-simple-autopilot.png" alt="Mode autonome"/>
+    <figcaption>☑ Mode autonome coché — Autopilot traite vos objectifs</figcaption>
+  </figure>
 </div>
 
-<div class="page page-body">
-  <h2>Partie 4 — Mode autonome (Autopilot)</h2>
-  <p class="lead">Étapes 16 à 19 · Ga-ia exécute une file d'objectifs pour vous.</p>
-
-  <h3>Étape 16 — Activer</h3>
-  <ol class="steps">
-    <li>Cochez <strong>☑ Mode autonome</strong> en haut du chat.</li>
-    <li>Une bulle Action confirme l'activation.</li>
-  </ol>
-
-  <h3>Étape 17 — Par le chat</h3>
-  <div class="phrase-grid">
-    <div class="phrase">« Active le mode autonome »</div>
-    <div class="phrase">« Autopilot on »</div>
-    <div class="phrase">« Arrête l'autopilot »</div>
-    <div class="phrase">« Autopilot off »</div>
-  </div>
-
-  <h3>Étape 18 — Donner un objectif</h3>
-  <p>Avec le mode autonome activé, décrivez : <em>« Génère une image d'un dragon puis enregistre-la »</em> ou <em>« Scanne le Wi-Fi »</em>.</p>
-  <div class="tip">Réseau, mail et déploiement demandent encore votre confirmation (Trust=0).</div>
-
-  <h3>Étape 19 — Arrêt d'urgence</h3>
-  <ol class="steps">
-    <li>Décochez <strong>Mode autonome</strong> immédiatement.</li>
-    <li>Ou tapez <strong>« Arrête l'autopilot »</strong>.</li>
-    <li>Mode expert → Autopilot → <strong>Kill</strong>.</li>
-  </ol>
-</div>
-
-<div class="page page-body">
-  <h2>Partie 5 — Mode expert</h2>
-  <p class="lead">Étapes 20 à 23 · Accéder aux 21 modules organisés.</p>
-
-  <h3>Étape 20 — Ouvrir le mode expert</h3>
-  <ol class="steps">
-    <li>Cliquez <strong>⚙ Mode expert</strong> en haut à droite.</li>
-    <li>La sidebar gauche et la colonne d'état réapparaissent.</li>
-  </ol>
-
-  <h3>Étape 21 — Les 5 groupes</h3>
+<div class="page page-body page-shot">
+  <h2>Capture — Mode expert</h2>
+  <p class="lead">Étapes 20 à 23 · Sidebar 5 groupes + colonne d'état.</p>
+  <figure class="figure">
+    <img src="../tuto/screenshots/04-fenetre-mode-expert.png" alt="Mode expert"/>
+    <figcaption>Sidebar regroupée · Chat technique · état système à droite</figcaption>
+  </figure>
   <table>
     <tr><th>Groupe</th><th>Modules</th></tr>
     <tr><td>💬 Parler &amp; Créer</td><td>Chat, Rêves, 3D, Voix</td></tr>
@@ -212,16 +128,21 @@ th { background:#f0fdfa; color:var(--teal-d); font-weight:600; }
     <tr><td>🚀 Agent &amp; Ops</td><td>Autopilot, Skills, Fleet, Deploy</td></tr>
     <tr><td>🔧 Technique</td><td>Terminal, Code Graph, Santé, GitHub</td></tr>
   </table>
+  <p style="font-size:.82rem;margin-top:.4rem;">Retour : <strong>🧊 Interface simple</strong> en bas de la sidebar.</p>
+</div>
 
-  <h3>Étape 22 — Exemple Réseau Wi-Fi</h3>
+<div class="page page-body page-shot">
+  <h2>Capture — Module Réseau (exemple)</h2>
+  <p class="lead">Étape 22 · Wi-Fi et Bluetooth en mode expert.</p>
+  <figure class="figure">
+    <img src="../tuto/screenshots/05-mode-expert-reseau.png" alt="Module Réseau"/>
+    <figcaption>🌐 Réseau — Scanner · Connecter · Trust=0</figcaption>
+  </figure>
   <ol class="steps">
     <li>Cliquez <strong>🌐 Réseau</strong> dans Quotidien.</li>
-    <li><strong>Scanner</strong> → sélectionnez un réseau → <strong>Connecter</strong>.</li>
-    <li>Entrez le mot de passe si demandé.</li>
+    <li>Onglet <strong>Wi-Fi</strong> → <strong>Scanner</strong>.</li>
+    <li>Sélectionnez un réseau → <strong>Connecter</strong>.</li>
   </ol>
-
-  <h3>Étape 23 — Retour mode simple</h3>
-  <p>En bas de la sidebar : <strong>🧊 Interface simple</strong>. Votre choix est mémorisé au prochain lancement.</p>
 </div>
 
 <div class="page page-body">
@@ -255,6 +176,9 @@ th { background:#f0fdfa; color:var(--teal-d); font-weight:600; }
     <tr><td>Action bloquée</td><td>Confirmer la boîte de dialogue (Trust=0)</td></tr>
     <tr><td>Trop compliqué</td><td>🧊 Interface simple</td></tr>
   </table>
+
+  <h3>Régénérer les captures</h3>
+  <p style="font-size:.82rem;"><code>scripts\Capture-Tuto-Screenshots.bat</code> puis <code>scripts\Build-Tuto-Modes-HTML.bat</code></p>
 
   <h3>Récapitulatif — 10 étapes</h3>
   <ol class="steps">

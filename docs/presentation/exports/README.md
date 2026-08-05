@@ -6,7 +6,7 @@ Fichiers visuels prêts à consulter (sans navigateur).
 
 | Fichier | Contenu |
 |---------|---------|
-| **Gaia-Opal-Tuto-Modes.pdf** | **7 pages** — tutoriel d'utilisation étape par étape · v1.2 |
+| **Gaia-Opal-Tuto-Modes.pdf** | **8 pages** — tutoriel pas à pas avec captures d'écran · v1.2 |
 | **Gaia-Opal-Modes-Novice-Expert.pdf** | **6 pages** — mode simple (chat) + mode expert (5 groupes) · v1.2 |
 | **Gaia-Opal-Interfaces-21-modules.pdf** | **32 pages** — présentation entreprise (couverture, sommaire, 1 fiche/module) |
 | **Gaia-Opal-Presentation-Modules.pdf** | Présentation utilisateur complète (4 pages) |
@@ -24,7 +24,7 @@ Chaque module du PDF interfaces contient :
 |---------|---------|
 | Gaia-Opal-Shell-3-colonnes.jpg | Schéma interface 3 colonnes |
 | Gaia-Opal-Cartographie-21-modules.jpg | Carte des 21 apps |
-| Gaia-Opal-Tuto-page-01…07.jpg | Pages du tutoriel pas à pas |
+| Gaia-Opal-Tuto-page-01…08.jpg | Pages du tutoriel pas à pas (avec screens) |
 | Gaia-Opal-Modes-page-01…06.jpg | Pages du PDF modes novice/expert |
 | Gaia-Opal-Interfaces-page-01…32.jpg | Pages du PDF interfaces |
 | Gaia-Opal-Presentation-page-01…04.jpg | Pages du PDF présentation |
@@ -32,6 +32,7 @@ Chaque module du PDF interfaces contient :
 ## Régénérer
 
 ```bat
+scripts\Capture-Tuto-Screenshots.bat
 scripts\Build-Tuto-Modes-HTML.bat
 scripts\Build-Modes-HTML.bat
 scripts\Build-Interfaces-HTML.bat

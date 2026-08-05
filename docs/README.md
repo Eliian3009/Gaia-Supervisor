@@ -58,6 +58,7 @@
 | `Lancer-Presentation-Interfaces.bat` | Ouvre `interfaces.html` (wireframes UI) |
 | `Lancer-Presentation-Modules.bat` | Ouvre `index.html` (guide utilisateur) |
 | `Lancer-Tuto-Modes.bat` | **Tutoriel pas à pas** — `tuto-modes.html` |
+| `scripts/Capture-Tuto-Screenshots.bat` | Régénère les captures `docs/tuto/screenshots/` |
 | `Lancer-GaiaOpal-Avec-Ollama.bat` | + warmup Ollama |
 | `Lancer-Tests-GUI.bat` | Tests PyQt6 des 21 panneaux |
 | `Lancer-Benchmark.bat` | Boucle benchmark + relecture complète |
