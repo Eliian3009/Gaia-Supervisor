@@ -6,6 +6,7 @@ Produit : REVIEW-BOUCLE-latest.md à la racine du dépôt.
 
 Usage:
     PYTHONPATH=.:core:modules:kernel python scripts/review_loop.py
+    python scripts/review_loop.py --sim          # force GAIA_SIM + tests étendus
     python scripts/review_loop.py --fix-report-only   # régénère le MD sans tests
 """
 from __future__ import annotations
@@ -20,6 +21,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "REVIEW-BOUCLE-latest.md"
+
+SIM_ENV = {
+    **dict(__import__("os").environ),
+    "PYTHONPATH": f"{ROOT}:{ROOT/'core'}:{ROOT/'modules'}:{ROOT/'kernel'}:{ROOT/'tests'}",
+    "GAIA_BASE": str(ROOT),
+    "GAIA_SIM": "1",
+    "GAIA_AUTOPILOT": "1",
+    "GAIA_NET_BACKEND": "sim",
+    "GAIA_BT_BACKEND": "sim",
+    "QT_QPA_PLATFORM": "offscreen",
+}
 
 # Fichiers critiques v1.0
 CRITICAL = [
@@ -71,15 +83,19 @@ FRENCH_TYPO = [
 ]
 
 
-def _run(cmd: list[str], cwd: Path | None = None) -> tuple[int, str]:
+def _run(cmd: list[str], cwd: Path | None = None, *, sim: bool = False) -> tuple[int, str]:
     try:
+        env = SIM_ENV if sim else {
+            **dict(__import__("os").environ),
+            "PYTHONPATH": f"{ROOT}:{ROOT/'core'}:{ROOT/'modules'}:{ROOT/'kernel'}",
+        }
         p = subprocess.run(
             cmd,
             cwd=cwd or ROOT,
             capture_output=True, encoding="utf-8", errors="replace",
             text=True,
             timeout=120,
-            env={**dict(**__import__("os").environ), "PYTHONPATH": f"{ROOT}:{ROOT/'core'}:{ROOT/'modules'}:{ROOT/'kernel'}"},
+            env=env,
         )
         return p.returncode, (p.stdout or "") + (p.stderr or "")
     except Exception as e:
@@ -169,7 +185,7 @@ def check_gaia_opal_no_web(findings: list[Finding]) -> None:
         findings.append(Finding("🟢", "architecture", "boot kernel présent (OK)", "gaia_opal.py"))
 
 
-def run_tests(findings: list[Finding]) -> int:
+def run_tests(findings: list[Finding], *, sim: bool = False) -> int:
     passed = 0
     tests = [
         (["python3", "tests/test_network_bt_sim.py"], "test_network_bt_sim"),
@@ -182,8 +198,16 @@ test_boot_registers_services()
 print('opal_plan ok')
 """], "test_opal_plan (headless)"),
     ]
+    if sim:
+        tests.extend([
+            (["python3", "-m", "pytest", "tests/test_gaia_trace_export.py", "-q", "--tb=line"], "test_gaia_trace_export"),
+            (["python3", "-m", "pytest", "tests/test_hf_spaces_bridge.py", "tests/test_hf_spaces_tools.py", "-q", "--tb=line"], "test_hf_spaces"),
+            (["python3", "-m", "pytest", "tests/test_task_canvas.py", "-q", "--tb=line"], "test_task_canvas"),
+            (["python3", "-m", "pytest", "tests/test_skills_jarvis.py", "-q", "--tb=line"], "test_skills_jarvis"),
+            (["python3", "-m", "pytest", "tests/test_loop2_regressions.py", "-q", "--tb=line"], "test_loop2_regressions"),
+        ])
     for cmd, name in tests:
-        code, out = _run(cmd)
+        code, out = _run(cmd, sim=sim)
         if code == 0:
             passed += 1
             findings.append(Finding("🟢", "tests", f"{name} PASS"))
@@ -297,18 +321,20 @@ def static_review_notes(findings: list[Finding]) -> None:
     ))
 
 
-def write_report(findings: list[Finding], syntax_ok: int, tests_ok: int) -> None:
+def write_report(findings: list[Finding], syntax_ok: int, tests_ok: int, tests_total: int, *, sim: bool = False) -> None:
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     sev_order = {"🔴": 0, "🟠": 1, "🟡": 2, "🟢": 3}
     sorted_f = sorted(findings, key=lambda f: (sev_order.get(f.severity, 9), f.area))
 
+    mode = "SIM (GAIA_SIM=1)" if sim else "headless"
     lines = [
         f"# Boucle de relecture — Gaia-Opal",
         f"",
         f"**Généré :** {now}  ",
         f"**Script :** `scripts/review_loop.py`  ",
+        f"**Mode :** {mode}  ",
         f"**Syntaxe :** {syntax_ok}/{len(CRITICAL)} fichiers critiques  ",
-        f"**Tests headless :** {tests_ok}/2  ",
+        f"**Tests :** {tests_ok}/{tests_total}  ",
         f"",
         f"## Findings",
         f"",
@@ -323,10 +349,8 @@ def write_report(findings: list[Finding], syntax_ok: int, tests_ok: int) -> None
         "## Prochaine itération",
         "",
         "1. Corriger les 🔴 puis 🟠",
-        "2. Relancer : `python scripts/review_loop.py`",
-        "3. Relecture cloud optionnelle : `python review_full_run.py` (Nemotron)",
-        "4. Tests GUI Windows : `Lancer-Tests-GUI.bat` (PyQt6)",
-        "5. Boucle complète : `python scripts/benchmark_loop.py`",
+        "2. Relancer : `python scripts/review_loop.py --sim`",
+        "3. Boucle complète SIM : `Lancer-Benchmark.bat` ou `python scripts/benchmark_loop.py`",
         "",
         "## Phases boucle O-R-A-V (relecture agentique)",
         "",
@@ -345,6 +369,7 @@ def write_report(findings: list[Finding], syntax_ok: int, tests_ok: int) -> None
 def main() -> int:
     parser = argparse.ArgumentParser(description="Boucle de relecture Gaia-Opal")
     parser.add_argument("--fix-report-only", action="store_true")
+    parser.add_argument("--sim", action="store_true", help="Mode SIM (GAIA_SIM=1) + tests L5-L7")
     args = parser.parse_args()
 
     findings: list[Finding] = []
@@ -354,11 +379,12 @@ def main() -> int:
     check_gaia_opal_no_web(findings)
     static_review_notes(findings)
 
+    tests_total = 2 + (5 if args.sim else 0)
     tests_ok = 0
     if not args.fix_report_only:
-        tests_ok = run_tests(findings)
+        tests_ok = run_tests(findings, sim=args.sim)
 
-    write_report(findings, syntax_ok, tests_ok)
+    write_report(findings, syntax_ok, tests_ok, tests_total, sim=args.sim)
 
     critical = sum(1 for f in findings if f.severity == "🔴")
     return 1 if critical else 0

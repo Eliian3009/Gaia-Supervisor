@@ -123,6 +123,11 @@ def main() -> int:
         "tests/test_review_fixes.py",
         "tests/test_loop2_regressions.py",
         "tests/test_skills_agent.py",
+        "tests/test_skills_jarvis.py",
+        "tests/test_gaia_trace_export.py",
+        "tests/test_hf_spaces_bridge.py",
+        "tests/test_hf_spaces_tools.py",
+        "tests/test_task_canvas.py",
         "tests/test_apps_smoke.py",
     ]
     sections.append("## 4. Tests unitaires\n\n| Fichier | Résultat |\n|---------|----------|\n")
