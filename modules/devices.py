@@ -52,25 +52,38 @@ def subprocess_run_capture(cmd):
 
 
 def list_cameras(max_index: int = 8):
-    """Retourne la liste des cameras detectees (index + nom dshow reel)."""
+    """Retourne la liste des cameras detectees (index + nom dshow reel).
+
+    Chaque ouverture DSHOW est isolee dans un try/except : DSHOW leve une
+    exception C++ (cv2.error) quand aucune camera n'est presente, ce qui
+    crashait l'UI PyQt au boot du panneau Vision. On continue sans planter.
+    """
     try:
         import cv2
     except Exception:
-        # cv2 absent (ex: EXE sans OpenCV) -> on ne peut pas lister les cameras
         return []
     dshow = list_dshow_names()
     cams = []
     for i in range(max_index):
-        cap = cv2.VideoCapture(i, cv2.CAP_DSHOW)
-        opened = cap.isOpened()
-        ok = False
-        if opened:
-            ok, _ = cap.read()
-        if ok:
-            name = dshow.get(i, f"Camera #{i}")
-            cams.append({"index": i, "name": name})
-        if cap is not None:
-            cap.release()
+        cap = None
+        try:
+            cap = cv2.VideoCapture(i, cv2.CAP_DSHOW)
+            opened = cap.isOpened()
+            ok = False
+            if opened:
+                ok, _ = cap.read()
+            if ok:
+                name = dshow.get(i, f"Camera #{i}")
+                cams.append({"index": i, "name": name})
+        except Exception:
+            # DSHOW sans camera -> exception C++ ; on ignore cet index
+            continue
+        finally:
+            try:
+                if cap is not None:
+                    cap.release()
+            except Exception:
+                pass
     return cams
 
 

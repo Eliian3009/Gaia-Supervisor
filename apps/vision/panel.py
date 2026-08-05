@@ -34,7 +34,10 @@ class VisionPanel(BaseAppPanel):
         self.body_layout.addWidget(self.output, 1)
 
     def refresh(self) -> None:
-        self._cameras()
+        # Differe pour ne pas bloquer l'affichage du panel (list_cameras fait
+        # 8 tentatives DSHOW qui peuvent etre lentes / lever une exception C++).
+        from PyQt6.QtCore import QTimer
+        QTimer.singleShot(0, self._cameras)
 
     def _show(self, title: str, res: dict) -> None:
         self.output.setPlainText(json_dumps(res))
