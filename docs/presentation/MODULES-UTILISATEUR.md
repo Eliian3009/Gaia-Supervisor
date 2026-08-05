@@ -521,6 +521,22 @@ flowchart TB
 | Spawner agents fleet | Enqueue seulement | Exécution réelle |
 | Chat / Terminal | Lecture, outils sûrs | — |
 
+### Langage courant (intentions NL)
+
+Depuis le **Chat** ou via `goal …` (Autopilot), tu peux demander en français :
+
+| Exemple | Action |
+|---------|--------|
+| `génère une image d'un chat sur la lune` | Illustration SD locale (module Rêves) |
+| `scan wifi` / `statut bluetooth` | Réseau |
+| `montre mon agenda` / `ajoute à l'agenda rappel 8h café` | Agenda |
+| `brief monde` / `présence salon` | World / Sense |
+| `diagnostic système` / `cluster` | Santé |
+| `génère un stl d'une vis M6` | Studio 3D |
+| `déploie le projet` | Enqueue Autopilot (Trust=1) |
+
+Commande aide : `intentions` dans le chat. Routeur : `core/nl_intents.py`.
+
 ---
 
 ## Lancement
