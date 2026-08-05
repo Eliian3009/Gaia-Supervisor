@@ -50,6 +50,9 @@
 | Script | Usage |
 |--------|--------|
 | `Lancer-GaiaOpal.bat` | Lance Gaia-Opal (`os.py native`) |
+| `Creer-Bureau-Presentation.bat` | **Raccourcis Bureau** — interfaces + présentation 21 modules |
+| `Lancer-Presentation-Interfaces.bat` | Ouvre `interfaces.html` (wireframes UI) |
+| `Lancer-Presentation-Modules.bat` | Ouvre `index.html` (guide utilisateur) |
 | `Lancer-GaiaOpal-Avec-Ollama.bat` | + warmup Ollama |
 | `Lancer-Tests-GUI.bat` | Tests PyQt6 des 21 panneaux |
 | `Lancer-Benchmark.bat` | Boucle benchmark + relecture complète |
