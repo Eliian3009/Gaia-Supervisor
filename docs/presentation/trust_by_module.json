@@ -1,0 +1,262 @@
+{
+  "cube": {
+    "summary": "Lecture et navigation uniquement — aucune mutation système.",
+    "code_refs": [
+      {"path": "ui_cube.py", "fn": "CubeHome", "note": "Signaux open_app_requested uniquement — pas d'appel ToolRegistry mutatif"},
+      {"path": "apps/base.py", "fn": "BaseAppPanel.call_tool()", "note": "Non utilisé pour mutations depuis le Cube"}
+    ],
+    "alternatives": [
+      {"want": "Exécuter une action (pas seulement naviguer)", "how": "Cliquer un raccourci ouvre le module cible — exécute l'action dans ce panneau", "code": "gaia_opal.py → _open_app()"},
+      {"want": "Commande directe sans clic", "how": "Chat : phrase NL ou goal Autopilot", "code": "core/nl_intents.py · gaia_chat.py"}
+    ]
+  },
+  "chat": {
+    "summary": "Chat interactif reste Trust=0 — pas d'envoi mail, Wi-Fi/BT mutatif ni deploy direct.",
+    "code_refs": [
+      {"path": "gaia_chat.py", "fn": "GaiaAgent._cmd_call_tool()", "note": "Refuse confirm_send, delete_message, paramètre force"},
+      {"path": "gaia_chat.py", "fn": "GaiaAgent._ollama_chat()", "note": "Message système : « chat interactif reste Trust=0 »"},
+      {"path": "core/nl_intents.py", "fn": "TRUST_BLOCKED_TOOLS", "note": "Liste outils non exécutables en NL depuis le chat"}
+    ],
+    "alternatives": [
+      {"want": "Exécuter un outil mutatif (deploy, mail, wifi)", "how": "UI dédiée du module + dialogue QMessageBox + confirm_token", "code": "core/confirm_tokens.py:issue_token()"},
+      {"want": "Autonomie sans confirmation à chaque action", "how": "autopilot on puis goal … — boucle agent_loop Trust=1", "code": "core/autopilot.py:enable() · modules/agent_loop.py:tick()"},
+      {"want": "Outil brut sans garde-fou", "how": "Terminal avec outil non listé dans TRUST_BLOCKED — ou Autopilot ON", "code": "apps/terminal/panel.py"}
+    ]
+  },
+  "autopilot": {
+    "summary": "OFF par défaut (Trust=0). ON = Trust=1 — mutations via agent_loop uniquement.",
+    "code_refs": [
+      {"path": "core/autopilot.py", "fn": "allow_mutation(tool)", "note": "True si enabled + policy autonomous + caller agent_loop + outil dans allowed_tools"},
+      {"path": "core/autopilot.py", "fn": "_STATE['allowed_tools']", "note": "openship_deploy, orca_spawn, wifi_force, bt_force, confirm_send, …"},
+      {"path": "core/autopilot.py", "fn": "enter_agent_loop_context()", "note": "ContextVar — jamais fuir vers le thread UI"},
+      {"path": "modules/agent_loop.py", "fn": "tick()", "note": "enter_agent_loop_context() avant run_cycle"}
+    ],
+    "alternatives": [
+      {"want": "Revenir en mode sûr interactif", "how": "Bouton OFF ou Kill-switch · GAIA_AUTOPILOT=0", "code": "core/autopilot.py:disable() · kill_switch(True)"},
+      {"want": "Deploy/fleet sans Autopilot", "how": "Impossible en direct UI — enqueue puis ON est le chemin prévu", "code": "apps/deploy/panel.py:_enqueue · apps/fleet/panel.py"},
+      {"want": "Étendre les outils autonomes", "how": "Ajouter le nom exact dans allowed_tools (allowlist stricte)", "code": "core/autopilot.py ligne ~38"}
+    ]
+  },
+  "skills": {
+    "summary": "Consultation SKILL.md uniquement — pas d'exécution directe de mutations.",
+    "code_refs": [
+      {"path": "apps/skills_hub/panel.py", "fn": "SkillsPanel", "note": "list_skills / match_skills — lecture seule"},
+      {"path": "core/skills.py", "fn": "load_skill_body()", "note": "Charge markdown local"}
+    ],
+    "alternatives": [
+      {"want": "Appliquer une skill (exécuter)", "how": "Chat avec skill matchée injectée dans le prompt Ollama", "code": "gaia_chat.py:_match_skill_hint() · _ollama_chat()"},
+      {"want": "ADHD — actions immédiates", "how": "Bouton ADHD → set_adhd_mode(True) sync chat", "code": "gaia_chat.py:set_adhd_mode()"}
+    ]
+  },
+  "terminal": {
+    "summary": "Outils mutatifs bloqués depuis le Terminal en mode manuel.",
+    "code_refs": [
+      {"path": "gaia_chat.py", "fn": "_cmd_call_tool()", "note": "Même garde-fous si appel via !outil"},
+      {"path": "apps/base.py", "fn": "_resolve_fallback()", "note": "Refuse module.function (anti-RCE)"},
+      {"path": "kernel/tool.py", "fn": "ToolRegistry.call()", "note": "Retour ok/err normé"}
+    ],
+    "alternatives": [
+      {"want": "Appeler openship_deploy / orca_spawn", "how": "Autopilot ON + contexte agent_loop — ou enqueue goal", "code": "core/autopilot.py:allow_mutation('openship_deploy')"},
+      {"want": "confirm_send / wifi_connect", "how": "UI Mail ou Réseau avec QMessageBox + issue_token()", "code": "core/confirm_tokens.py"},
+      {"want": "Force Wi-Fi/BT", "how": "Réseau → case Forcer + confirmation · ou wifi_force via Autopilot", "code": "apps/network/panel.py:_confirm_force()"}
+    ]
+  },
+  "codegraph": {
+    "summary": "Analyse locale — ne modifie jamais les fichiers sources.",
+    "code_refs": [
+      {"path": "modules/code_review_graph_bridge.py", "fn": "build_or_update() · get_impact_radius()", "note": "Lecture graphe + heuristique impact"},
+      {"path": "apps/codegraph/panel.py", "fn": "CodeGraphPanel", "note": "Aucun bouton mutatif"}
+    ],
+    "alternatives": [
+      {"want": "Modifier le code après analyse", "how": "Éditeur externe ou Chat goal — hors scope Code Graph", "code": "—"},
+      {"want": "Refuser chemins hors repo", "how": "Déjà actif : bad_args / path_denied", "code": "code_review_graph_bridge · tests/test_loop2_regressions.py"}
+    ]
+  },
+  "deploy": {
+    "summary": "Try deploy bloqué en UI — deploy réel uniquement via Autopilot (Trust=1).",
+    "code_refs": [
+      {"path": "modules/openship_deploy.py", "fn": "openship_deploy()", "note": "if not allow_mutation → code trust_blocked"},
+      {"path": "apps/deploy/panel.py", "fn": "_try_deploy_blocked()", "note": "Affiche trust_blocked clairement"},
+      {"path": "core/autopilot.py", "fn": "allowed_tools", "note": "Contient openship_deploy"}
+    ],
+    "alternatives": [
+      {"want": "Déployer réellement", "how": "1) Enqueue deploy 2) Autopilot ON 3) agent_loop exécute openship_deploy", "code": "apps/deploy/panel.py · modules/agent_loop.py"},
+      {"want": "Deploy manuel SSH sans Autopilot", "how": "Configurer state/openship_targets.json + activer Autopilot le temps du cycle", "code": "modules/openship_deploy.py:_deploy_real()"},
+      {"want": "Vérifier sans déployer", "how": "Boutons List / Status — lecture seule", "code": "openship_list() · openship_status()"}
+    ]
+  },
+  "github": {
+    "summary": "Lecture API publique — aucune écriture sur GitHub.",
+    "code_refs": [
+      {"path": "apps/github/panel.py", "fn": "GithubPanel", "note": "search_repos · repo_info uniquement"},
+      {"path": "modules/github_search.py", "fn": "search_repos()", "note": "GET API publique"}
+    ],
+    "alternatives": [
+      {"want": "Clone / push / PR", "how": "Hors module GitHub — git CLI ou module dédié futur", "code": "—"},
+      {"want": "Travail offline", "how": "Cache résultats JSON localement (copier sortie panneau)", "code": "—"}
+    ]
+  },
+  "sense": {
+    "summary": "Lecture capteurs — pas de commande domotique ni réseau.",
+    "code_refs": [
+      {"path": "modules/ruview_bridge.py", "fn": "presence() · claim_check()", "note": "Backend réel ou message honnête si absent"},
+      {"path": "apps/sense/panel.py", "fn": "SensePanel", "note": "Pas de mutation matérielle depuis l'UI"}
+    ],
+    "alternatives": [
+      {"want": "Automatiser une action si présence détectée", "how": "goal Autopilot : « si présence salon alors … »", "code": "modules/agent_loop.py · core/nl_intents.py"},
+      {"want": "Désactiver RuView", "how": "Ne pas lancer Monitor / retirer ESP32", "code": "—"}
+    ]
+  },
+  "world": {
+    "summary": "Lecture flux RSS — pas d'action mutante.",
+    "code_refs": [
+      {"path": "modules/worldmonitor_feed.py", "fn": "brief()", "note": "RSS réel + cache offline"},
+      {"path": "apps/world/panel.py", "fn": "WorldPanel", "note": "Brief / Cache lecture seule"}
+    ],
+    "alternatives": [
+      {"want": "Publier / partager un brief", "how": "Copier JSON ou mail brouillon (module Courriel)", "code": "apps/mail/panel.py"},
+      {"want": "Forcer refresh hors cache", "how": "Brief avec réseau actif — ignore cache si expiré", "code": "worldmonitor_feed.py"}
+    ]
+  },
+  "fleet": {
+    "summary": "Try spawn bloqué — orca_spawn uniquement via Autopilot.",
+    "code_refs": [
+      {"path": "modules/orca_orchestrator.py", "fn": "spawn_fleet()", "note": "allow_mutation('orca_spawn') requis"},
+      {"path": "apps/fleet/panel.py", "fn": "FleetPanel", "note": "Enqueue fleet → goal Autopilot"},
+      {"path": "core/autopilot.py", "fn": "allowed_tools", "note": "Contient orca_spawn"}
+    ],
+    "alternatives": [
+      {"want": "Lancer agents parallèles réellement", "how": "Enqueue fleet + Autopilot ON", "code": "modules/agent_loop.py · orca_orchestrator.py"},
+      {"want": "Un seul objectif sans fleet", "how": "Autopilot → champ objectif unique (sans orca_spawn)", "code": "apps/autopilot/panel.py"},
+      {"want": "Arrêt d'urgence", "how": "Kill-switch Autopilot", "code": "core/autopilot.py:kill_switch(True)"}
+    ]
+  },
+  "agenda": {
+    "summary": "Modifications locales (fichier agenda) — pas de confirmation réseau.",
+    "code_refs": [
+      {"path": "modules/daily_agent.py", "fn": "agenda_add() · agenda_del() · agenda_toggle()", "note": "Persistance locale GAIA_BASE/data"},
+      {"path": "apps/agenda/panel.py", "fn": "AgendaPanel", "note": "CRUD direct sans confirm_token"}
+    ],
+    "alternatives": [
+      {"want": "Annuler une suppression", "how": "Pas d'undo — ré-ajouter l'entrée manuellement", "code": "daily_agent.agenda_add()"},
+      {"want": "Sync cloud calendrier", "how": "Hors scope v1.1 — export JSON via Brut", "code": "apps/agenda/panel.py toggle Brut"}
+    ]
+  },
+  "mail": {
+    "summary": "Envoi / réponse / transfert / suppression → QMessageBox + confirm_token obligatoire.",
+    "code_refs": [
+      {"path": "core/confirm_tokens.py", "fn": "issue_token() · verify_token()", "note": "Jeton HMAC single-use TTL 300s"},
+      {"path": "apps/mail/panel.py", "fn": "_confirm_send() · _graph_reply()", "note": "Dialogue puis issue_token avant graph_send / SMTP"},
+      {"path": "modules/email_client.py", "fn": "confirm_send()", "note": "Vérifie confirm_token — sinon needs_confirm_token"},
+      {"path": "gaia_chat.py", "fn": "_cmd_call_tool()", "note": "Bloque confirm_send depuis le chat"}
+    ],
+    "alternatives": [
+      {"want": "Envoyer sans passer par brouillon", "how": "Impossible — créer brouillon puis Confirmer l'envoi (Trust=0)", "code": "apps/mail/panel.py onglet Brouillon"},
+      {"want": "Envoi autonome (sans clic)", "how": "Autopilot ON + goal — mail_confirm_send dans allowed_tools", "code": "core/autopilot.py allowed_tools"},
+      {"want": "Ne jamais envoyer — brouillon seulement", "how": "Créer brouillon sans cliquer Confirmer", "code": "email_client.draft()"}
+    ]
+  },
+  "files": {
+    "summary": "Indexation locale ; cloud HF = opt-in explicite.",
+    "code_refs": [
+      {"path": "modules/rag_docs.py", "fn": "query() · index_docs()", "note": "RAG local"},
+      {"path": "modules/hf_spaces_tools.py", "fn": "hf_ocr()", "note": "Vérifie hf_spaces_enabled + allowlist"},
+      {"path": "hf_spaces_bridge.py", "fn": "enabled()", "note": "Gaia.json hf_spaces_enabled"}
+    ],
+    "alternatives": [
+      {"want": "OCR cloud (HF)", "how": "Activer hf_spaces_enabled dans gaia.json + bouton OCR HF", "code": "config/gaia.json · hf_spaces_filters.json"},
+      {"want": "Rester 100 % offline", "how": "Query + Indexer uniquement — ne pas cliquer OCR HF", "code": "—"},
+      {"want": "Supprimer l'index", "how": "Supprimer manuellement dossier index sous GAIA_BASE/memory", "code": "rag_docs · gaia_common.cfg('base_memory')"}
+    ]
+  },
+  "dreams": {
+    "summary": "Illustration locale OK ; Image HF = opt-in cloud.",
+    "code_refs": [
+      {"path": "modules/gaia_dreams_image.py", "fn": "illustrate()", "note": "SD local — pas de confirm_token (écrit PNG local)"},
+      {"path": "modules/hf_spaces_tools.py", "fn": "hf_image_gen()", "note": "route_only si HF désactivé"},
+      {"path": "core/nl_intents.py", "fn": "execute_intent(illustrate)", "note": "Autorisé en NL — mutation fichier local uniquement"}
+    ],
+    "alternatives": [
+      {"want": "Image cloud haute qualité", "how": "hf_spaces_enabled=1 + bouton Image HF / Édit HF", "code": "apps/dreams/panel.py · hf_spaces_tools.py"},
+      {"want": "Ne rien écrire sur disque", "how": "Ne pas cliquer Illustrer — lire texte Rêver/Dernier seulement", "code": "modules/gaia_dreams.py"},
+      {"want": "Bloquer génération image", "how": "Ne pas installer diffusers / pas de GPU — illustrate retourne err", "code": "gaia_dreams_image.py"}
+    ]
+  },
+  "network": {
+    "summary": "Mutations Wi-Fi/BT avec dialogue ; force nécessite confirm_token.",
+    "code_refs": [
+      {"path": "apps/network/panel.py", "fn": "_confirm_force() · _wifi_connect()", "note": "QMessageBox si needs_confirm ou case Forcer"},
+      {"path": "modules/network_devices.py", "fn": "wifi_connect()", "note": "Backend réel Windows/netsh"},
+      {"path": "core/confirm_tokens.py", "fn": "issue_token('wifi_connect', ssid)", "note": "Après consentement UI"},
+      {"path": "apps/network/panel.py", "fn": "_toggle_trust()", "note": "Active core/autopilot.enable() — Trust=1"}
+    ],
+    "alternatives": [
+      {"want": "Connecter sans dialogue à chaque fois", "how": "Autopilot ON (wifi_force dans allowed_tools) via agent_loop", "code": "core/autopilot.py · network_devices"},
+      {"want": "Rester déconnecté / lecture seule", "how": "Scanner / Statut uniquement — ne pas Connecter", "code": "apps/network/panel.py"},
+      {"want": "Forcer connexion risquée", "how": "Cocher Forcer + confirmer QMessageBox → jeton passé à l'outil", "code": "apps/network/panel.py · confirm_tokens"}
+    ]
+  },
+  "health": {
+    "summary": "Lecture et diagnostic — aucune mutation système.",
+    "code_refs": [
+      {"path": "modules/hardware_diag.py", "fn": "diagnose()", "note": "Lecture CPU/RAM/disque"},
+      {"path": "apps/health/panel.py", "fn": "HealthPanel", "note": "Telemetry · snapshot lecture seule"}
+    ],
+    "alternatives": [
+      {"want": "Corriger un problème détecté", "how": "Action manuelle OS ou goal Autopilot vers module concerné", "code": "modules/agent_loop.py"},
+      {"want": "Ne pas exposer telemetry", "how": "Ne pas cliquer Telemetry — Diagnose suffit", "code": "—"}
+    ]
+  },
+  "vision": {
+    "summary": "Lecture caméras locale ; Scène HF = opt-in cloud.",
+    "code_refs": [
+      {"path": "modules/devices.py", "fn": "list_cameras()", "note": "Énumération USB locale"},
+      {"path": "modules/hf_spaces_tools.py", "fn": "hf_scene_describe()", "note": "Cloud opt-in"},
+      {"path": "apps/vision/panel.py", "fn": "VisionPanel", "note": "Pas d'enregistrement vidéo mutatif par défaut"}
+    ],
+    "alternatives": [
+      {"want": "Description scène cloud", "how": "hf_spaces_enabled + bouton Scène HF", "code": "hf_spaces_tools.py"},
+      {"want": "Désactiver caméras", "how": "Débrancher USB / ne pas rafraîchir liste", "code": "—"},
+      {"want": "Alerte présence autonome", "how": "goal Autopilot lié à face_engine / presence", "code": "modules/face_engine.py · agent_loop"}
+    ]
+  },
+  "voice": {
+    "summary": "TTS local ; STT HF = opt-in cloud.",
+    "code_refs": [
+      {"path": "modules/voice_engine.py", "fn": "speak()", "note": "Sortie audio locale"},
+      {"path": "modules/hf_spaces_tools.py", "fn": "hf_transcribe()", "note": "Cloud opt-in"},
+      {"path": "apps/voice/panel.py", "fn": "VoicePanel", "note": "Speak sans confirm_token (non destructif)"}
+    ],
+    "alternatives": [
+      {"want": "Transcription micro cloud", "how": "hf_spaces_enabled + STT HF", "code": "hf_spaces_tools.hf_transcribe"},
+      {"want": "Ne pas parler / silence", "how": "Ne pas cliquer Speak", "code": "—"},
+      {"want": "Autopilot vocal", "how": "goal + modules/gaia_agents.py _agent_voice", "code": "gaia_agents.py"}
+    ]
+  },
+  "home": {
+    "summary": "Chaque toggle est explicite — pas d'automatisation silencieuse.",
+    "code_refs": [
+      {"path": "modules/domotic.py", "fn": "list_devices() · toggle()", "note": "Appel explicite par bouton UI"},
+      {"path": "apps/home/panel.py", "fn": "HomePanel._toggle()", "note": "QInputDialog si pas de sélection"},
+      {"path": "core/nl_intents.py", "fn": "home_toggle open_only=True", "note": "NL ouvre l'app — pas de toggle silencieux"}
+    ],
+    "alternatives": [
+      {"want": "Allumer/éteindre via Chat", "how": "Ouvrir module Maison et cliquer Toggle — ou goal Autopilot si domotic configuré", "code": "modules/domotic.py"},
+      {"want": "Ne rien changer", "how": "Lister seulement — ne pas Toggle", "code": "—"},
+      {"want": "Scénario multi-appareils", "how": "goal Autopilot avec plusieurs toggles via agent_loop", "code": "modules/agent_loop.py"}
+    ]
+  },
+  "studio3d": {
+    "summary": "Génération STL locale ; Mesh HF = opt-in cloud.",
+    "code_refs": [
+      {"path": "modules/gaia_3d.py", "fn": "generate()", "note": "CadQuery local → fichier .stl"},
+      {"path": "modules/hf_spaces_tools.py", "fn": "hf_mesh_3d()", "note": "Cloud TRELLIS opt-in"},
+      {"path": "apps/studio3d/panel.py", "fn": "Studio3DPanel", "note": "Écrit models/ localement"}
+    ],
+    "alternatives": [
+      {"want": "Mesh cloud haute fidélité", "how": "hf_spaces_enabled + Mesh HF", "code": "hf_spaces_tools.py"},
+      {"want": "Ne pas créer de fichier", "how": "Ne pas cliquer Générer STL", "code": "—"},
+      {"want": "Générer via Chat/Autopilot", "how": "NL : « génère un stl de … » → outil generate", "code": "core/nl_intents.py · gaia_3d.generate"}
+    ]
+  }
+}

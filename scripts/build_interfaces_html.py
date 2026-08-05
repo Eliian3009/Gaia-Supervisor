@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 JSON_PATH = ROOT / "docs" / "presentation" / "modules_tutorials.json"
+TRUST_PATH = ROOT / "docs" / "presentation" / "trust_by_module.json"
 OUT_PATH = ROOT / "docs" / "presentation" / "interfaces.html"
 
 WIREFRAMES: dict[str, str] = {
@@ -132,6 +133,17 @@ h2.section:first-of-type { margin-top: 0; }
 .box-nl h4 { color: var(--gold); }
 .box-trust { background: rgba(207,107,90,0.08); border: 1px solid rgba(207,107,90,0.35); }
 .box-trust h4 { color: var(--red); }
+.box-trust .trust-summary { margin-bottom: 0.55rem; color: var(--muted); }
+.box-trust .trust-sub { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--red); margin: 0.55rem 0 0.3rem; font-weight: 600; }
+.trust-code { list-style: none; margin: 0; padding: 0; font-size: 0.8rem; }
+.trust-code li { margin: 0.35rem 0; padding-left: 0.55rem; border-left: 2px solid rgba(207,107,90,0.45); color: var(--muted); }
+.trust-code code { font-family: Consolas, monospace; font-size: 0.78rem; color: var(--ink); }
+.trust-code .note { display: block; font-size: 0.76rem; margin-top: 0.1rem; }
+.trust-alt { list-style: none; margin: 0; padding: 0; font-size: 0.8rem; }
+.trust-alt li { margin: 0.4rem 0; padding: 0.35rem 0.45rem; background: rgba(0,0,0,0.15); border-radius: 5px; color: var(--muted); }
+.trust-alt strong { color: var(--ink); font-size: 0.78rem; }
+.trust-alt .how { display: block; margin-top: 0.15rem; }
+.trust-alt code { font-family: Consolas, monospace; font-size: 0.75rem; color: var(--gold); }
 .steps { list-style: none; counter-reset: step; }
 .steps li { counter-increment: step; display: flex; gap: 0.6rem; margin: 0.45rem 0; align-items: flex-start; color: var(--muted); }
 .steps li::before { content: counter(step); background: var(--accent); color: var(--bg); font-weight: 700; font-size: 0.7rem; min-width: 1.4rem; height: 1.4rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 0.1rem; }
@@ -187,7 +199,48 @@ def esc(s: str) -> str:
     return html.escape(s)
 
 
-def render_module(m: dict) -> str:
+def render_trust_box(mid: str, m: dict, trust_map: dict[str, dict]) -> str:
+    td = trust_map.get(mid) or {}
+    summary = td.get("summary") or m.get("trust") or ""
+    parts = [f'<p class="trust-summary">{esc(summary)}</p>']
+
+    code_refs = td.get("code_refs") or []
+    if code_refs:
+        items = []
+        for ref in code_refs:
+            path = esc(ref.get("path", ""))
+            fn = esc(ref.get("fn", ""))
+            note = esc(ref.get("note", ""))
+            items.append(
+                f'<li><code>{path}</code> → <code>{fn}</code>'
+                f'<span class="note">{note}</span></li>'
+            )
+        parts.append(
+            f'<div class="trust-sub">Code concerné</div>'
+            f'<ul class="trust-code">{"".join(items)}</ul>'
+        )
+
+    alts = td.get("alternatives") or []
+    if alts:
+        items = []
+        for alt in alts:
+            want = esc(alt.get("want", ""))
+            how = esc(alt.get("how", ""))
+            code = esc(alt.get("code", ""))
+            items.append(
+                f'<li><strong>↔ {want}</strong>'
+                f'<span class="how">{how}</span>'
+                f'<code>{code}</code></li>'
+            )
+        parts.append(
+            f'<div class="trust-sub">Alternatives (effet opposé)</div>'
+            f'<ul class="trust-alt">{"".join(items)}</ul>'
+        )
+
+    return f'<div class="box box-trust"><h4>🔒 Trust / précautions</h4>{"".join(parts)}</div>'
+
+
+def render_module(m: dict, trust_map: dict[str, dict]) -> str:
     mid = m["id"]
     wf = WIREFRAMES.get(mid, '<div class="shell"><div class="shell-main"><div class="wf-area">UI</div></div></div>')
     steps = "".join(f"<li>{esc(s)}</li>" for s in m.get("steps", []))
@@ -213,7 +266,7 @@ def render_module(m: dict) -> str:
       <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps">{steps}</ol></div>
       <div class="box box-result"><h4>✅ Résultat attendu</h4><p>{esc(m.get('expected', ''))}</p></div>
       {nl_html}
-      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>{esc(m.get('trust', ''))}</p></div>
+      {render_trust_box(mid, m, trust_map)}
     </div>
     <div class="col-wire">
       <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
@@ -225,6 +278,9 @@ def render_module(m: dict) -> str:
 
 def build() -> str:
     data = json.loads(JSON_PATH.read_text(encoding="utf-8"))
+    trust_map: dict[str, dict] = {}
+    if TRUST_PATH.is_file():
+        trust_map = json.loads(TRUST_PATH.read_text(encoding="utf-8"))
     intro = data["intro"]
     groups = {g["id"]: g["title"] for g in data["groups"]}
     by_group: dict[str, list] = {}
@@ -241,7 +297,7 @@ def build() -> str:
     <span class="tuto-l">📋 Tutoriel — étapes dans l'app</span>
     <span class="res-l">✅ Résultat attendu</span>
     <span class="nl-l">💬 Phrase Chat (langage courant)</span>
-    <span class="trust-l">🔒 Trust=0 / confirmation</span>
+    <span class="trust-l">🔒 Trust — code + alternatives</span>
   </div>
   <div class="shell shell-big" style="margin-top:1rem">
     <div class="shell-side">Sidebar<br>21 apps<br>Thème<br>Autopilot</div>
@@ -256,7 +312,7 @@ def build() -> str:
             continue
         body_parts.append(f'<h2 class="section" id="{gid}">{esc(title)}</h2>')
         for m in mods:
-            body_parts.append(render_module(m))
+            body_parts.append(render_module(m, trust_map))
 
     return f"""<!DOCTYPE html>
 <html lang="fr">
