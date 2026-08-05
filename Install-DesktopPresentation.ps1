@@ -69,6 +69,23 @@ if (Test-Path $SrcFolder) {
     Write-Host "Dossier copie : $DestFolder" -ForegroundColor Green
 }
 
+# PDF + JPEG sur le Bureau (formats visibles)
+$Exports = Join-Path $Here 'docs\presentation\exports'
+if (Test-Path $Exports) {
+    foreach ($f in @(
+        'Gaia-Opal-Interfaces-21-modules.pdf',
+        'Gaia-Opal-Presentation-Modules.pdf',
+        'Gaia-Opal-Cartographie-21-modules.jpg',
+        'Gaia-Opal-Shell-3-colonnes.jpg'
+    )) {
+        $src = Join-Path $Exports $f
+        if (Test-Path $src) {
+            Copy-Item $src (Join-Path $Desktop $f) -Force
+            Write-Host "Copie Bureau : $f" -ForegroundColor Green
+        }
+    }
+}
+
 # Lanceurs .cmd de secours
 @"
 @echo off
