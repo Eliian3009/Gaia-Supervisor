@@ -93,7 +93,7 @@ Détails : [`docs/TRUST-AND-SECURITY.md`](docs/TRUST-AND-SECURITY.md)
 |-----------|-------------|
 | [`docs/presentation/index.html`](docs/presentation/index.html) | Visuels + logique des 21 modules |
 | [`docs/presentation/interfaces.html`](docs/presentation/interfaces.html) | Wireframes + tutoriels + Trust enrichi |
-| [**PDF interfaces (42 p.)**](docs/presentation/exports/Gaia-Opal-Interfaces-21-modules.pdf) | Export imprimable A4 |
+| [**PDF interfaces (32 p.)**](docs/presentation/exports/Gaia-Opal-Interfaces-21-modules.pdf) | Présentation entreprise A4 |
 | [`docs/presentation/MODULES-UTILISATEUR.md`](docs/presentation/MODULES-UTILISATEUR.md) | Guide Markdown (Mermaid) |
 
 **Bureau Windows** : `Creer-Bureau-Presentation.bat` — raccourcis + copie PDF sur le Bureau

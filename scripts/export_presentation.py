@@ -25,8 +25,52 @@ def html_to_pdf(html: Path, pdf: Path) -> bool:
     if not chrome:
         print("Chrome/Chromium introuvable — PDF non généré", file=sys.stderr)
         return False
-    subprocess.run([*chrome, f"--print-to-pdf={pdf}", html.as_uri()], check=False, timeout=300)
+    subprocess.run([
+        *chrome,
+        "--no-pdf-header-footer",
+        "--disable-extensions",
+        "--font-render-hinting=none",
+        f"--print-to-pdf={pdf}",
+        html.as_uri(),
+    ], check=False, timeout=600)
     return pdf.is_file()
+
+
+def stamp_pdf_footer(pdf: Path, *, label: str, skip_first: int = 1) -> None:
+    """Ajoute pied de page professionnel + numérotation."""
+    try:
+        import fitz
+    except ImportError:
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "pymupdf"])
+        import fitz
+
+    doc = fitz.open(pdf)
+    total = len(doc)
+    for i in range(total):
+        page = doc[i]
+        if i < skip_first:
+            continue
+        rect = page.rect
+        y = rect.height - 28
+        page.draw_line((48, y - 4), (rect.width - 48, y - 4), color=(0.82, 0.86, 0.90), width=0.5)
+        page.insert_text(
+            (48, y + 10),
+            label,
+            fontsize=7,
+            fontname="helv",
+            color=(0.45, 0.52, 0.58),
+        )
+        page_num = f"{i + 1} / {total}"
+        tw = fitz.get_text_length(page_num, fontname="helv", fontsize=7)
+        page.insert_text(
+            (rect.width - 48 - tw, y + 10),
+            page_num,
+            fontsize=7,
+            fontname="helv",
+            color=(0.45, 0.52, 0.58),
+        )
+    doc.save(pdf, incremental=True, encryption=fitz.PDF_ENCRYPT_KEEP)
+    doc.close()
 
 
 def pdf_to_jpegs(pdf: Path, prefix: str) -> int:
@@ -63,6 +107,8 @@ def main() -> int:
     ]
     for html, pdf, prefix in jobs:
         if html.is_file() and html_to_pdf(html, pdf):
+            if prefix == "Gaia-Opal-Interfaces":
+                stamp_pdf_footer(pdf, label="Gaia-Opal · Document de présentation · Confidentiel", skip_first=1)
             print(f"PDF OK: {pdf.name}")
             n = pdf_to_jpegs(pdf, prefix)
             print(f"  → {n} JPEG")

@@ -6,7 +6,7 @@ Fichiers visuels prêts à consulter (sans navigateur).
 
 | Fichier | Contenu |
 |---------|---------|
-| **Gaia-Opal-Interfaces-21-modules.pdf** | **42 pages** — wireframes + tutoriels + Trust (code + alternatives) par module |
+| **Gaia-Opal-Interfaces-21-modules.pdf** | **32 pages** — présentation entreprise (couverture, sommaire, 1 fiche/module) |
 | **Gaia-Opal-Presentation-Modules.pdf** | Présentation utilisateur complète (4 pages) |
 
 Chaque module du PDF interfaces contient :
@@ -22,7 +22,7 @@ Chaque module du PDF interfaces contient :
 |---------|---------|
 | Gaia-Opal-Shell-3-colonnes.jpg | Schéma interface 3 colonnes |
 | Gaia-Opal-Cartographie-21-modules.jpg | Carte des 21 apps |
-| Gaia-Opal-Interfaces-page-01…42.jpg | Pages du PDF interfaces |
+| Gaia-Opal-Interfaces-page-01…32.jpg | Pages du PDF interfaces |
 | Gaia-Opal-Presentation-page-01…04.jpg | Pages du PDF présentation |
 
 ## Régénérer
