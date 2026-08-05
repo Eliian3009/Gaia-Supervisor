@@ -5,7 +5,7 @@ Enchaîne :
   1. Régénère config/gaia_apps_manifest.json
   2. Valide registry ↔ stack HF (21 apps)
   3. Vérifie ponts agent_loop vs manifest
-  4. Lance review_loop --sim (optionnel)
+  4. Lance review_loop --extended (optionnel)
   5. Produit AGENT-REORG-latest.md
 
 Usage:
@@ -57,7 +57,7 @@ def _bridge_alignment() -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Audit réorg Gaia (agents)")
-    ap.add_argument("--no-tests", action="store_true", help="Sans review_loop --sim")
+    ap.add_argument("--no-tests", action="store_true", help="Sans review_loop --extended")
     ap.add_argument("--build-only", action="store_true", help="Régénère manifest seulement")
     args = ap.parse_args()
 
@@ -76,7 +76,7 @@ def main() -> int:
     tests_ok = None
     tests_out = ""
     if not args.build_only and not args.no_tests:
-        code, tests_out = _run([sys.executable, "scripts/review_loop.py", "--sim"])
+        code, tests_out = _run([sys.executable, "scripts/review_loop.py", "--extended"])
         tests_ok = code == 0
 
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -140,7 +140,7 @@ def main() -> int:
             "",
             "## Relecture SIM",
             "",
-            f"- **review_loop --sim :** {'✅ PASS' if tests_ok else '❌ FAIL'}  ",
+            f"- **review_loop --extended :** {'✅ PASS' if tests_ok else '❌ FAIL'}  ",
             f"```\n{tests_out.strip()[-600:]}\n```",
         ])
 
@@ -161,7 +161,7 @@ def main() -> int:
         "| Observer | Inventaire apps + legacy | `agent_reorg_audit.py` |",
         "| Raisonner | Prioriser M2 / manifest / doc | `skills/gaia-reorg` |",
         "| Agir | Patch ciblé, pas big-bang | `legacy/review-tools/apply_review.py` |",
-        "| Vérifier | review SIM + benchmark | `Lancer-Review-SIM.bat` |",
+        "| Vérifier | review étendue + benchmark | `Lancer-Review-SIM.bat` |",
         "",
     ])
 

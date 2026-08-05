@@ -52,7 +52,7 @@
 | `Lancer-Benchmark.bat` | Boucle benchmark + relecture complète |
 | `Lancer-Checklist-V1.0.1.bat` | Checklist v1.0.1 (benchmark + GUI + review) |
 | `Lancer-Agent-Reorg.bat` | Audit réorg agents (manifest 21 apps) |
-| `Lancer-Review-SIM.bat` | Relecture SIM (L5–L7 + syntaxe) |
+| `Lancer-Review-SIM.bat` | Relecture étendue (L5–L7 + backends réels) |
 | `Lancer-Supervisor.bat` | **Legacy** — web :8001 (nécessite `GAIA_ALLOW_WEB=1`) |
 
 ---

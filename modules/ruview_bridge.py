@@ -132,7 +132,13 @@ def presence_sim(room: str = "salon") -> dict:
 def presence(room: str = "salon") -> dict:
     """Présence CSI réelle (ESP32). SIM seulement si GAIA_ALLOW_SIM=1."""
     if _BACKEND == "sim":
-        return presence_sim(room)
+        try:
+            from core.network_backend_pref import sim_allowed
+            if sim_allowed():
+                return presence_sim(room)
+        except Exception:
+            pass
+        return _err("backend SIM désactivé — configure GAIA_RUVIEW_PORT", code="backend_unavailable")
     return presence_real(room)
 
 

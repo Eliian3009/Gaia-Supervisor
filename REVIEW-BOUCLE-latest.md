@@ -1,10 +1,10 @@
 # Boucle de relecture — Gaia-Opal
 
-**Généré :** 2026-08-05 16:31 UTC  
+**Généré :** 2026-08-05 17:36 UTC  
 **Script :** `scripts/review_loop.py`  
-**Mode :** headless  
+**Mode :** étendu (L5–L7 + backends réels)  
 **Syntaxe :** 20/20 fichiers critiques  
-**Tests :** 2/2  
+**Tests :** 7/7  
 
 ## Findings
 
@@ -20,12 +20,17 @@
 | 🟢 | tests | test_apps_smoke skip auto si PyQt6 absent (CI Linux) `tests/test_apps_smoke.py` |
 | 🟢 | tests | test_network_bt_sim PASS |
 | 🟢 | tests | test_opal_plan (headless) PASS |
+| 🟢 | tests | test_gaia_trace_export PASS |
+| 🟢 | tests | test_hf_spaces PASS |
+| 🟢 | tests | test_task_canvas PASS |
+| 🟢 | tests | test_skills_jarvis PASS |
+| 🟢 | tests | test_loop2_regressions PASS |
 
 ## Prochaine itération
 
 1. Corriger les 🔴 puis 🟠
-2. Relancer : `python scripts/review_loop.py --sim`
-3. Boucle complète SIM : `Lancer-Benchmark.bat` ou `python scripts/benchmark_loop.py`
+2. Relancer : `python scripts/review_loop.py --extended`
+3. Boucle complète : `Lancer-Benchmark.bat` ou `python scripts/benchmark_loop.py`
 
 ## Phases boucle O-R-A-V (relecture agentique)
 

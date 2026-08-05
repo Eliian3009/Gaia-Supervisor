@@ -1,5 +1,5 @@
 """
-orca_orchestrator.py — Orca-style parallel goals / fleet (SIM worktrees).
+orca_orchestrator.py — Orca-style parallel goals / fleet (Ollama + agents réels).
 """
 from __future__ import annotations
 
@@ -53,9 +53,7 @@ def _save_fleet(data: dict) -> None:
 
 
 def _route_one(goal: str) -> dict:
-    """Route un goal vers un vrai agent IA local (Ollama) si dispo,
-    sinon fallback SIM honnête."""
-    # 1) Agents Gaia réels si le module expose un routeur
+    """Route un goal vers un agent Gaia ou Ollama local (100 % réel)."""
     try:
         from modules import gaia_agents
         if hasattr(gaia_agents, "route"):
@@ -64,13 +62,16 @@ def _route_one(goal: str) -> dict:
             return gaia_agents.AgentCoordinator().route(goal)
     except Exception:
         pass
-    # 2) LLM local via Ollama (réel) si backend=real et ollama présent
-    if _BACKEND == "real":
-        out = _ollama_once(goal)
-        if out is not None:
-            return {"ok": True, "goal": goal, "agent": "local-llm", "result": out}
-    # 3) Fallback SIM
-    return {"ok": True, "goal": goal, "agent": "sim", "result": f"SIM handled: {goal[:80]}"}
+    out = _ollama_once(goal)
+    if out is not None:
+        return {"ok": True, "goal": goal, "agent": "local-llm", "result": out}
+    return {
+        "ok": False,
+        "goal": goal,
+        "agent": "unavailable",
+        "error": "Ollama / routeur agent indisponible — pas de fallback SIM",
+        "code": "ollama_unavailable",
+    }
 
 
 def _normalize_ollama_host(raw: str) -> str:
@@ -130,7 +131,7 @@ def _ollama_once(goal: str) -> str | None:
 
 
 def spawn_fleet(goals: list | None = None, max_workers: int = 3) -> dict:
-    """Spawn parallel goals (SIM worktrees — Autopilot loop only)."""
+    """Spawn parallel goals via agents locaux / Ollama (Autopilot loop only)."""
     goals = goals or []
     if not goals:
         return _err("goals vide", code="bad_args")

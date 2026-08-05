@@ -26,8 +26,8 @@ pause
 exit /b 1
 
 :run
-echo ═══ Gaia-Opal — review_loop --sim ═══
-"%PY%" scripts\review_loop.py --sim
+echo ═══ Gaia-Opal — review_loop --extended ═══
+"%PY%" scripts\review_loop.py --extended
 set "RC=%ERRORLEVEL%"
 echo.
 echo Rapport : REVIEW-BOUCLE-latest.md

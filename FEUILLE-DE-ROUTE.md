@@ -197,7 +197,7 @@ Flag : `task_canvas_enabled` · doc : `docs/AGENT-MEMORY-LAYERS.md`
 | Lancer Gaia-Opal | `Lancer-GaiaOpal.bat` | `python gaia_opal.py` |
 | Benchmark complet | `Lancer-Benchmark.bat` | `python scripts/benchmark_loop.py` |
 | Audit réorg agents | `Lancer-Agent-Reorg.bat` | `python scripts/agent_reorg_audit.py` |
-| Relecture SIM | `Lancer-Review-SIM.bat` | `python scripts/review_loop.py --sim` |
+| Relecture étendue | `Lancer-Review-SIM.bat` | `python scripts/review_loop.py --extended` |
 | Tests GUI | `Lancer-Tests-GUI.bat` | `pytest tests/test_apps_smoke.py` |
 | Build EXE | `pyinstaller build_opal.spec` | → `dist/Gaia-Opal/Gaia-Opal.exe` |
 | MSI | `iscc installer\gaia_opal.iss` | → `Gaia-Opal-Setup.exe` |

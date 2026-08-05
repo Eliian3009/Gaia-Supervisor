@@ -6,7 +6,8 @@ Produit : REVIEW-BOUCLE-latest.md à la racine du dépôt.
 
 Usage:
     PYTHONPATH=.:core:modules:kernel python scripts/review_loop.py
-    python scripts/review_loop.py --sim          # force GAIA_SIM + tests étendus
+    python scripts/review_loop.py --extended   # tests L5–L7 + backends réels
+    python scripts/review_loop.py --sim        # alias --extended (déprécié)
     python scripts/review_loop.py --fix-report-only   # régénère le MD sans tests
 """
 from __future__ import annotations
@@ -367,8 +368,8 @@ def write_report(findings: list[Finding], syntax_ok: int, tests_ok: int, tests_t
         "## Prochaine itération",
         "",
         "1. Corriger les 🔴 puis 🟠",
-        "2. Relancer : `python scripts/review_loop.py --sim`",
-        "3. Boucle complète SIM : `Lancer-Benchmark.bat` ou `python scripts/benchmark_loop.py`",
+        "2. Relancer : `python scripts/review_loop.py --extended`",
+        "3. Boucle complète : `Lancer-Benchmark.bat` ou `python scripts/benchmark_loop.py`",
         "",
         "## Phases boucle O-R-A-V (relecture agentique)",
         "",
@@ -387,8 +388,10 @@ def write_report(findings: list[Finding], syntax_ok: int, tests_ok: int, tests_t
 def main() -> int:
     parser = argparse.ArgumentParser(description="Boucle de relecture Gaia-Opal")
     parser.add_argument("--fix-report-only", action="store_true")
-    parser.add_argument("--sim", action="store_true", help="Tests étendus L5–L7 (backends réels)")
+    parser.add_argument("--extended", action="store_true", help="Tests étendus L5–L7 (backends réels)")
+    parser.add_argument("--sim", action="store_true", help="Alias de --extended (déprécié)")
     args = parser.parse_args()
+    extended = args.extended or args.sim
 
     findings: list[Finding] = []
     syntax_ok = check_syntax(findings)
@@ -398,12 +401,12 @@ def main() -> int:
     check_repo_hygiene(findings)
     static_review_notes(findings)
 
-    tests_total = 2 + (5 if args.sim else 0)
+    tests_total = 2 + (5 if extended else 0)
     tests_ok = 0
     if not args.fix_report_only:
-        tests_ok = run_tests(findings, sim=args.sim)
+        tests_ok = run_tests(findings, sim=extended)
 
-    write_report(findings, syntax_ok, tests_ok, tests_total, sim=args.sim)
+    write_report(findings, syntax_ok, tests_ok, tests_total, sim=extended)
 
     critical = sum(1 for f in findings if f.severity == "🔴")
     return 1 if critical else 0

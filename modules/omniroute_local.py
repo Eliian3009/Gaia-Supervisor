@@ -46,8 +46,6 @@ def route(prompt: str = "", model: str | None = None, strategy: str = "direct") 
             res = proxy_manager.route_chat(prompt, model=model, strategy=strategy)
             if isinstance(res, dict) and res.get("ok") and (res.get("response") or "").strip():
                 return res
-            if isinstance(res, dict) and res.get("ok") and res.get("route") == "sim":
-                return res
         if hasattr(proxy_manager, "chat"):
             res = proxy_manager.chat(prompt, model=model)
             if isinstance(res, dict) and res.get("ok") and (res.get("response") or "").strip():

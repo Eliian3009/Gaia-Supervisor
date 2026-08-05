@@ -1,5 +1,5 @@
 """
-code_review_graph_bridge.py — Local code graph (SIM or optional code-review-graph pkg).
+code_review_graph_bridge.py — Local code graph (inventory réel ou pkg optionnel).
 """
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ try:
 except Exception:  # pragma: no cover
     gc = None
 
-_BACKEND = os.environ.get("GAIA_CRG_BACKEND", "auto").lower()
+_BACKEND = os.environ.get("GAIA_CRG_BACKEND", "real").lower()
 
 
 def _ok(**data: Any) -> dict:
@@ -58,7 +58,7 @@ def _safe_under_root(path: Path, root: Path) -> Path | None:
 
 
 def build_or_update(path: str | None = None) -> dict:
-    """Build or update structural code graph (SIM inventories .py files)."""
+    """Build or update structural code graph (inventory réel des .py)."""
     root = _root().resolve()
     if path:
         target = _safe_under_root(Path(path), root)
@@ -73,11 +73,11 @@ def build_or_update(path: str | None = None) -> dict:
         if "venv" not in p.parts and ".git" not in p.parts
     )[:400]
     return _ok(
-        backend="sim",
+        backend="inventory",
         root=str(root),
         nodes=len(py_files),
         sample=py_files[:20],
-        note="SIM inventory — install code-review-graph for full AST graph",
+        note="Inventaire local — install code-review-graph pour graphe AST complet",
     )
 
 
@@ -105,7 +105,7 @@ def get_impact_radius(files: list | None = None) -> dict:
                 except ValueError:
                     pass
     return _ok(
-        backend="sim" if not _try_real_pkg() else "package",
+        backend="inventory" if not _try_real_pkg() else "package",
         files=list(files),
         impact=sorted(impacted)[:80],
     )
@@ -115,7 +115,7 @@ def get_review_context(files: list | None = None) -> dict:
     """Compact review context for agent."""
     impact = get_impact_radius(files)
     return _ok(
-        backend=impact.get("backend", "sim"),
+        backend=impact.get("backend", "inventory"),
         summary=f"{len(impact.get('impact', []))} fichiers dans le rayon",
         impact=impact.get("impact", []),
         files=files or [],
@@ -126,7 +126,7 @@ def get_minimal_context() -> dict:
     """Ultra-compact context (~100 tokens)."""
     root = _root()
     return _ok(
-        backend="sim",
+        backend="inventory",
         hint="Gaia-Opal native OS; modules/ + apps/ + core/",
         root=str(root.name),
     )
@@ -134,7 +134,7 @@ def get_minimal_context() -> dict:
 
 def status() -> dict:
     """CRG bridge status."""
-    return _ok(backend="package" if _try_real_pkg() else "sim", module="code_review_graph_bridge")
+    return _ok(backend="package" if _try_real_pkg() else "inventory", module="code_review_graph_bridge")
 
 
 def info() -> dict:

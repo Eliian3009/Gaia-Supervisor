@@ -41,10 +41,10 @@ def _is_windows_native() -> bool:
 
 
 def _sim_or_cloud() -> bool:
-    """Linux/cloud/SIM : pas d'exit hard pour cv2."""
-    if os.environ.get("GAIA_SIM", "").strip() in ("1", "true", "yes"):
+    """Linux/cloud/dev : pas d'exit hard pour cv2."""
+    if os.environ.get("GAIA_ALLOW_SIM", "").strip() in ("1", "true", "yes"):
         return True
-    if os.environ.get("GAIA_ENV", "").strip().lower() in ("cloud", "sim", "linux", "ci"):
+    if os.environ.get("GAIA_ENV", "").strip().lower() in ("cloud", "linux", "ci"):
         return True
     if not _is_windows_native():
         return True
@@ -65,7 +65,7 @@ def _recommend_restart():
 def ensure_gaia_runtime(exit_on_bad_cv2=True):
     """Assure un runtime cv2 4.9 quand c'est pertinent (Windows vision).
 
-    - Linux / GAIA_SIM / GAIA_ENV=cloud : warn + continue (pas d'exit).
+    - Linux / GAIA_ALLOW_SIM / GAIA_ENV=cloud : warn + continue (pas d'exit).
     - Windows + PYTHONPATH pollué / cv2 != 4.9 : exit(2) si exit_on_bad_cv2.
     """
     cur = _cv2_version()

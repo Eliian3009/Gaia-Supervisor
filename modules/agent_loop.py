@@ -249,7 +249,12 @@ Génère un PLAN JSON STRICT:
 
             # Empty / invalid LLM plan is not a silent success.
             if not plan.actions:
-                return self._sim_cycle(goal, error="empty_plan")
+                return {
+                    "status": "failed",
+                    "history": self.state.action_history[cycle_start:],
+                    "goal": goal,
+                    "error": "empty_plan",
+                }
             
             for action in plan.actions:
                 self.act(action)
@@ -418,24 +423,13 @@ Génère un PLAN JSON STRICT:
             ap.reset_caller_context(token)
 
     def _sim_cycle(self, goal: str, error: str | None = None) -> dict:
-        """Offline-friendly SIM cycle when Ollama/plan is unavailable."""
-        action = Action(
-            name="integrations_status",
-            args={},
-            expected_outcome="status ok",
-        )
-        try:
-            self.act(action)
-        except Exception as e:
-            action.error = str(e)
-            action.status = ActionStatus.FAILED
+        """Déprécié — plus de succès SIM factice. Conservé pour compat imports."""
         out = {
-            "status": "sim_success",
-            "history": [action],
+            "status": "failed",
+            "history": [],
             "goal": goal,
+            "error": error or "sim_disabled",
         }
-        if error:
-            out["error"] = error[:160]
         return out
 
     def _run_cycle_resilient(self, goal: str) -> dict:

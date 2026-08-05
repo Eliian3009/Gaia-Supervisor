@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Petit benchmark offline Gaia-OS / Opal (sans serveur web, sans caméra).
+"""Petit benchmark offline Gaia-OS / Opal (backends réels, sans serveur web).
 
 Usage:
-  PYTHONPATH=. GAIA_BASE=. GAIA_SIM=1 QT_QPA_PLATFORM=offscreen \\
+  PYTHONPATH=. GAIA_BASE=. QT_QPA_PLATFORM=offscreen \\
     python3 scripts/bench_opal_micro.py
 """
 from __future__ import annotations
@@ -18,14 +18,13 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "core"))
 sys.path.insert(0, str(ROOT / "modules"))
 os.environ.setdefault("GAIA_BASE", str(ROOT))
-os.environ.setdefault("GAIA_SIM", "1")
 os.environ.setdefault("GAIA_AUTOPILOT", "1")
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-os.environ.setdefault("GAIA_CRG_BACKEND", "sim")
-os.environ.setdefault("GAIA_OPENSHIP_BACKEND", "sim")
-os.environ.setdefault("GAIA_RUVIEW_BACKEND", "sim")
-os.environ.setdefault("GAIA_WORLDMONITOR_BACKEND", "sim")
-os.environ.setdefault("GAIA_ORCA_BACKEND", "sim")
+os.environ.setdefault("GAIA_CRG_BACKEND", "real")
+os.environ.setdefault("GAIA_OPENSHIP_BACKEND", "real")
+os.environ.setdefault("GAIA_RUVIEW_BACKEND", "real")
+os.environ.setdefault("GAIA_WORLDMONITOR_BACKEND", "real")
+os.environ.setdefault("GAIA_ORCA_BACKEND", "real")
 
 
 def _ms(t0: float) -> float:
@@ -52,7 +51,6 @@ def _fmt(samples: list[float]) -> str:
 def main() -> int:
     rows: list[tuple[str, list[float], str]] = []
 
-    # --- cold imports ---
     t0 = time.perf_counter()
     from core.integrations_registry import status as integ_status, list_integrations
     from core import autopilot as ap
@@ -64,7 +62,6 @@ def main() -> int:
     from modules import code_review_graph_bridge, worldmonitor_feed, omniroute_local
     rows.append(("cold_imports_core", [_ms(t0)], "once"))
 
-    # --- integrations / skills / apps ---
     samples = _repeat(lambda: integ_status(), 20)
     rows.append(("integrations.status x20", samples, f"count={integ_status().get('count')}"))
 
@@ -76,7 +73,6 @@ def main() -> int:
     apps = list_apps()
     rows.append(("apps.list_apps x50", samples, f"apps={len(apps)}"))
 
-    # --- ToolRegistry scan ---
     def _scan():
         reset_tool_registry()
         return get_tool_registry().count()
@@ -85,23 +81,21 @@ def main() -> int:
     n_tools = get_tool_registry().count()
     rows.append(("ToolRegistry.scan_all x3", samples, f"tools={n_tools}"))
 
-    # --- bridges SIM ---
-    samples = _repeat(lambda: ruview_bridge.presence_sim("salon"), 20)
-    rows.append(("ruview.presence_sim x20", samples, "SIM"))
+    samples = _repeat(lambda: ruview_bridge.presence("salon"), 20)
+    rows.append(("ruview.presence x20", samples, "real"))
 
     samples = _repeat(lambda: worldmonitor_feed.brief("tech"), 20)
-    rows.append(("worldmonitor.brief x20", samples, "SIM"))
+    rows.append(("worldmonitor.brief x20", samples, "real-rss-or-unavailable"))
 
     samples = _repeat(lambda: code_review_graph_bridge.build_or_update(), 5)
-    rows.append(("crg.build_or_update x5", samples, "SIM inventory"))
+    rows.append(("crg.build_or_update x5", samples, "inventory"))
 
     samples = _repeat(lambda: omniroute_local.route("bench hello"), 5)
-    rows.append(("omniroute.route x5", samples, "Ollama-or-SIM"))
+    rows.append(("omniroute.route x5", samples, "Ollama réel"))
 
     samples = _repeat(lambda: openship_deploy.openship_list(), 20)
-    rows.append(("openship.list x20", samples, "SIM"))
+    rows.append(("openship.list x20", samples, "real"))
 
-    # --- Autopilot allow + tick ---
     ap.kill_switch(False)
     ap.disable()
 
@@ -125,10 +119,9 @@ def main() -> int:
         return loop.tick()
 
     samples = _repeat(_tick, 5)
-    rows.append(("agent_loop.tick x5", samples, "sim_success path"))
+    rows.append(("agent_loop.tick x5", samples, "réel"))
     ap.disable()
 
-    # --- UI: construct all AppSpec panels (optional PyQt6) ---
     try:
         from PyQt6.QtWidgets import QApplication
 
@@ -160,15 +153,13 @@ def main() -> int:
         rows.append(("build_all_panels x3", [0.0], "SKIP PyQt6 absent"))
         rows.append(("GaiaOpalWindow ctor", [0.0], "SKIP PyQt6 absent"))
 
-    # --- print ---
-    print("=== Gaia-Opal micro-benchmark (offline / SIM) ===")
+    print("=== Gaia-Opal micro-benchmark (backends réels) ===")
     print(f"base={ROOT}  python={sys.version.split()[0]}")
     print()
     width = max(len(name) for name, _, _ in rows)
     for name, samples, note in rows:
         print(f"{name:<{width}}  {_fmt(samples)}  [{note}]")
 
-    # rough budget checks (soft)
     budgets = {
         "integrations.status x20": 50,
         "apps.list_apps x50": 20,

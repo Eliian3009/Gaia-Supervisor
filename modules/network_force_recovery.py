@@ -3,7 +3,7 @@
 Stratégie (Trust=0, actions explicites uniquement) :
   1. Rescan + retry une fois
   2. Déconnexion interface + retry (Wi-Fi Windows)
-  3. Bascule SIM documentée si matériel injoignable (avec warning)
+  Pas de bascule SIM — échec honnête si matériel injoignable.
 """
 from __future__ import annotations
 
@@ -65,29 +65,6 @@ def recover_wifi_connect(
     except Exception as exc:
         steps.append(f"disconnect_retry_failed:{exc}")
 
-    # Étape 3 : bascule SIM temporaire (documentée)
-    import os
-
-    prev = os.environ.get("GAIA_NET_BACKEND", "")
-    os.environ["GAIA_NET_BACKEND"] = "sim"
-    try:
-        steps.append("sim_fallback")
-        sim_retry = connect_fn(ssid=ssid, password=password, force=True)
-        if isinstance(sim_retry, dict) and sim_retry.get("ok"):
-            sim_retry["recovery"] = True
-            sim_retry["recovery_steps"] = steps
-            sim_retry["recovery_detail"] = (
-                "Matériel injoignable — état enregistré en mode simulation. "
-                "Réactivez « Matériel réel » quand le Wi-Fi est disponible."
-            )
-            sim_retry["warning"] = f"Échec matériel: {err_text[:120]}"
-            return sim_retry
-    finally:
-        if prev:
-            os.environ["GAIA_NET_BACKEND"] = prev
-        else:
-            os.environ.pop("GAIA_NET_BACKEND", None)
-
     return _err_patch(
         f"Forçage Wi-Fi échoué après récupération ({', '.join(steps)}). Origine: {err_text[:100]}",
         recovery_steps=steps,
@@ -118,30 +95,6 @@ def recover_bt_action(
             return retry
     except Exception as exc:
         steps.append(f"bt_rescan_failed:{exc}")
-
-    import os
-
-    prev = os.environ.get("GAIA_BT_BACKEND", os.environ.get("GAIA_NET_BACKEND", ""))
-    os.environ["GAIA_BT_BACKEND"] = "sim"
-    os.environ["GAIA_NET_BACKEND"] = "sim"
-    try:
-        steps.append("bt_sim_fallback")
-        sim_retry = action_fn(device=device, address=device, name=device, force=force)
-        if isinstance(sim_retry, dict) and sim_retry.get("ok"):
-            sim_retry["recovery"] = True
-            sim_retry["recovery_steps"] = steps
-            sim_retry["recovery_detail"] = (
-                f"{action_name} en mode simulation — Bluetooth matériel injoignable."
-            )
-            sim_retry["warning"] = f"Échec matériel: {err_text[:120]}"
-            return sim_retry
-    finally:
-        if prev:
-            os.environ["GAIA_BT_BACKEND"] = prev
-            os.environ["GAIA_NET_BACKEND"] = prev
-        else:
-            os.environ.pop("GAIA_BT_BACKEND", None)
-            os.environ.pop("GAIA_NET_BACKEND", None)
 
     return _err_patch(
         f"Forçage Bluetooth ({action_name}) échoué après récupération. Origine: {err_text[:100]}",

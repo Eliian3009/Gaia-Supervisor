@@ -177,7 +177,7 @@ def build_manifest() -> Dict[str, Any]:
         "agent_layers": _AGENT_LAYERS,
         "reorg_workflow": {
             "audit": "scripts/agent_reorg_audit.py",
-            "review_sim": "scripts/review_loop.py --sim",
+            "review_extended": "scripts/review_loop.py --extended",
             "benchmark": "scripts/benchmark_loop.py",
             "skill": "skills/gaia-reorg/SKILL.md",
             "doc": "docs/AGENT-STACK.md",

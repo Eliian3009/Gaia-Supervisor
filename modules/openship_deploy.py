@@ -1,7 +1,5 @@
 """
-openship_deploy.py — oblien/openship self-host deploy bridge (SIM by default).
-
-Mutative deploy is Autopilot-only unless caller sets force_manual_confirm path.
+openship_deploy.py — oblien/openship self-host deploy bridge (réel par défaut).
 """
 from __future__ import annotations
 
@@ -101,7 +99,7 @@ def _load() -> dict:
         data = {
             "projects": [
                 {"id": "gaia-opal", "name": "Gaia-Opal", "status": "ready", "url": "native://gaia-opal"},
-                {"id": "gaia-supervisor", "name": "Gaia-Supervisor", "status": "idle", "url": "sim://supervisor"},
+                {"id": "gaia-supervisor", "name": "Gaia-Supervisor", "status": "idle", "url": "native://supervisor"},
             ]
         }
         p.write_text(json.dumps(data, indent=2), encoding="utf-8")

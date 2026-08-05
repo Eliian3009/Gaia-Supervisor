@@ -22,7 +22,7 @@ metadata:
 
 ```bash
 python scripts/agent_reorg_audit.py
-python scripts/review_loop.py --sim
+python scripts/review_loop.py --extended
 ```
 
 Lire : `AGENT-REORG-latest.md`, `REVIEW-BOUCLE-latest.md`

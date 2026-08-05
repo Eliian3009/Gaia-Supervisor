@@ -119,11 +119,17 @@ def brief(category: str = "world", country: str | None = None) -> dict:
                 code="feed_unavailable",
             )
     else:
+        try:
+            from core.network_backend_pref import sim_allowed
+            if not sim_allowed():
+                return _err("backend SIM désactivé — utilise GAIA_WORLDMONITOR_BACKEND=real", code="backend_unavailable")
+        except Exception:
+            return _err("backend SIM désactivé", code="backend_unavailable")
         text = _SIM_BRIEFS.get(cat, _SIM_BRIEFS["world"])
         backend_used = _BACKEND
 
     if country:
-        text = f"{text} Focus pays={country.upper()} (SIM)."
+        text = f"{text} Focus pays={country.upper()}."
     payload = {
         "category": cat,
         "country": country,

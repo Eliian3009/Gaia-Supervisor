@@ -34,7 +34,7 @@
 
 1. **Observer** — contexte goal + fenêtre récente + RAG + task canvas Mermaid
 2. **Reason** — plan JSON via Ollama (`head` Mini-PC / `orchestrator` Puissance)
-3. **Act** — ponts nommés puis ToolRegistry ; SIM si inconnu (drain queue offline)
+3. **Act** — ponts nommés puis ToolRegistry ; échec honnête si outil inconnu
 4. **Verify** — `auto_eval` sur actions critiques ; statut `REVISE` si échec
 
 **Ponts intégrés** (pas ToolRegistry générique) :
@@ -96,8 +96,8 @@ Fusionne :
 | Étape | Commande | Sortie |
 |-------|----------|--------|
 | Audit complet | `python scripts/agent_reorg_audit.py` | `AGENT-REORG-latest.md` |
-| Relecture SIM | `python scripts/review_loop.py --sim` | `REVIEW-BOUCLE-latest.md` |
-| Benchmark SIM | `python scripts/benchmark_loop.py` | `BENCHMARK-BOUCLE-latest.md` |
+| Relecture étendue | `python scripts/review_loop.py --extended` | `REVIEW-BOUCLE-latest.md` |
+| Benchmark réel | `python scripts/benchmark_loop.py` | `BENCHMARK-BOUCLE-latest.md` |
 | Skill procédure | `skill gaia-reorg` | `skills/gaia-reorg/SKILL.md` |
 
 ### Workflow O-R-A-V réorg
@@ -107,7 +107,7 @@ Fusionne :
 | **Observer** | `agent_reorg_audit.py` — inventaire + alignement |
 | **Raisonner** | Trier findings AGENT-REORG / REVIEW-BOUCLE |
 | **Agir** | Lots ciblés (doc archive, M2 legacy, manifest) |
-| **Vérifier** | Re-run audit + benchmark SIM |
+| **Vérifier** | Re-run audit + benchmark |
 
 ### Lots planifiés
 
