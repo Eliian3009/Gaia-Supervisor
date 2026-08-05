@@ -24,7 +24,7 @@ Mini-PC / Opal UI
        │
        └─ litellm_router
               ├─ route "default"    → Ollama
-              └─ route "multimodal" → LocalAI 10.0.0.1:8080/v1
+              └─ route "multimodal" → LocalAI 10.0.0.1:8081/v1
 ```
 
 ---
@@ -54,13 +54,150 @@ Tant que ces prérequis ne sont pas verts, **ne pas installer LocalAI** sur Puis
 
 ---
 
+## Installation Docker (cluster Gaia)
+
+LocalAI tourne **uniquement sur le nœud Puissance** (`10.0.0.1`, RTX 4070 Ti). Le Mini-PC (`10.0.0.2`) et Gaia-Opal y accèdent via le réseau RJ45 — pas d'installation LocalAI sur le Mini-PC.
+
+### Prérequis machine (Puissance)
+
+| Composant | Détail |
+|-----------|--------|
+| **OS** | Windows 11 + Docker Desktop (WSL2) **ou** Linux |
+| **GPU** | NVIDIA RTX 4070 Ti — drivers à jour |
+| **NVIDIA Container Toolkit** | Obligatoire pour `--gpus all` |
+| **Espace disque** | ≥ 40 Go pour les modèles (`D:\Gaia\models\localai` ou volume Docker) |
+
+Vérifier le driver CUDA :
+
+```bash
+nvidia-smi
+```
+
+| Sortie `nvidia-smi` | Image Docker recommandée |
+|---------------------|--------------------------|
+| CUDA 12.x | `localai/localai:latest-gpu-nvidia-cuda-12` |
+| CUDA 13.x | `localai/localai:latest-gpu-nvidia-cuda-13` |
+
+> **Jetson ARM64** (AGX Orin, DGX Spark) : images `latest-nvidia-l4t-arm64` / `latest-nvidia-l4t-arm64-cuda-13` — **hors scope** du cluster Puissance + Mini-PC actuel. À utiliser seulement si vous ajoutez un nœud Jetson dédié.
+
+### Conflit de port avec ntfy
+
+`gaia.json` réserve déjà **`10.0.0.1:8080`** pour **ntfy** (notifications mesh). LocalAI écoute en interne sur `8080` dans le conteneur — on **mappe vers `8081`** sur l'hôte Puissance :
+
+| Service | Hôte Puissance | Port conteneur |
+|---------|----------------|----------------|
+| **ntfy** | `8080` | — |
+| **LocalAI** | `8081` | `8080` |
+| **Ollama** | `11434` | — |
+
+### Commandes Docker (Puissance — RTX 4070 Ti)
+
+**CUDA 12** (recommandé par défaut) :
+
+```bash
+docker run -d --name local-ai \
+  --restart unless-stopped \
+  -p 8081:8080 \
+  --gpus all \
+  -v D:/Gaia/models/localai:/build/models \
+  localai/localai:latest-gpu-nvidia-cuda-12
+```
+
+**CUDA 13** (si `nvidia-smi` indique CUDA 13+) :
+
+```bash
+docker run -d --name local-ai \
+  --restart unless-stopped \
+  -p 8081:8080 \
+  --gpus all \
+  -v D:/Gaia/models/localai:/build/models \
+  localai/localai:latest-gpu-nvidia-cuda-13
+```
+
+Sous **Linux** (chemins volume) :
+
+```bash
+docker run -d --name local-ai \
+  --restart unless-stopped \
+  -p 8081:8080 \
+  --gpus all \
+  -v /opt/gaia/models/localai:/build/models \
+  localai/localai:latest-gpu-nvidia-cuda-12
+```
+
+### Jetson ARM64 (optionnel — nœud dédié uniquement)
+
+```bash
+# AGX Orin et similaires (CUDA 12)
+docker run -d --name local-ai \
+  --restart unless-stopped \
+  -p 8081:8080 \
+  --gpus all \
+  -v /opt/gaia/models/localai:/build/models \
+  localai/localai:latest-nvidia-l4t-arm64
+
+# DGX Spark (CUDA 13)
+docker run -d --name local-ai \
+  --restart unless-stopped \
+  -p 8081:8080 \
+  --gpus all \
+  -v /opt/gaia/models/localai:/build/models \
+  localai/localai:latest-nvidia-l4t-arm64-cuda-13
+```
+
+### Smoke test (L4.1)
+
+**Sur Puissance** (localhost) :
+
+```bash
+curl http://127.0.0.1:8081/v1/models
+curl http://127.0.0.1:8081/readyz
+```
+
+**Depuis le Mini-PC** (mesh RJ45) :
+
+```bash
+curl http://10.0.0.1:8081/v1/models
+```
+
+Réponse attendue : JSON avec liste de modèles (peut être vide tant qu'aucun `.gguf` n'est chargé).
+
+### Gestion du conteneur
+
+```bash
+docker logs -f local-ai          # logs en direct
+docker stop local-ai             # arrêt
+docker start local-ai            # redémarrage
+docker rm -f local-ai            # suppression (modèles conservés dans le volume)
+```
+
+### Charger un modèle GGUF
+
+1. Placer le fichier dans le volume monté (`D:\Gaia\models\localai\` ou `/opt/gaia/models/localai/`).
+2. Créer un fichier YAML de modèle LocalAI (voir [docs LocalAI](https://localai.io/basics/getting_started/)).
+3. Recharger : `curl -X POST http://127.0.0.1:8081/models/load -d '{"model": "mon-modele"}'`
+
+Exemple de modèle compatible 4070 Ti (≤ 8B Q4) : `huihui-4:8b` équivalent GGUF, `granite4.1-abliterated:8b`, etc.
+
+### Ce qu'on n'active **pas** côté LocalAI
+
+| Fonction LocalAI | Raison |
+|------------------|--------|
+| Agents intégrés | Doublon `agent_loop` Gaia |
+| MCP serveur LocalAI | Doublon ToolRegistry + Skills |
+| Exposition Internet | Offline-first · Trust=0 |
+
+Gaia appelle LocalAI **uniquement** via l'API OpenAI `/v1/*` (route `multimodal` LiteLLM).
+
+---
+
 ## Config cible (`gaia.json`)
 
 ```json
 {
   "litellm_enabled": false,
   "localai_enabled": false,
-  "localai_base": "http://10.0.0.1:8080/v1",
+  "localai_base": "http://10.0.0.1:8081/v1",
   "localai_model": "agents-a1-q4",
   "localai_timeout_connect": 2,
   "localai_timeout_infer": 120,
@@ -74,7 +211,7 @@ Tant que ces prérequis ne sont pas verts, **ne pas installer LocalAI** sur Puis
 ```
 
 - `localai_enabled: false` → le code lit la clé mais ne bascule PAS encore.
-- `localai_base` → endpoint LocalAI (port 8080 par défaut).
+- `localai_base` → endpoint LocalAI sur Puissance (**port hôte `8081`** — voir conflit ntfy § Docker).
 - Modèles locaux référencés par nom de fichier `.gguf` (ex: `Agents-A1-abliterated-Q4_K.gguf`).
 
 Flags à ajouter dans `core/gaia_common.py` lors de l'implémentation L4.
@@ -85,7 +222,7 @@ Flags à ajouter dans `core/gaia_common.py` lors de l'implémentation L4.
 
 | Jalon | Contenu | Sortie |
 |-------|---------|--------|
-| **L4.1** | Install LocalAI (binaire ou container) sur Puissance + smoke test `/v1/models` | Endpoint local qui répond depuis Mini-PC |
+| **L4.1** | Install LocalAI (Docker sur Puissance, port **8081**) + smoke test `/v1/models` | Endpoint accessible depuis Mini-PC `10.0.0.2` |
 | **L4.2** | Charger 1 GGUF local + backend Ollama en parallèle | 2 backends, 1 API |
 | **L4.3** | `litellm_router` route `default` → Ollama ; route `multimodal` → LocalAI | Chat inchangé si `localai_enabled: false` |
 | **L4.4** | UI : dropdown modèle + voyant LocalAI (vert=actif) | Choix visible sans redémarrage |

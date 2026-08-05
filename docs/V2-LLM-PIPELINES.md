@@ -20,7 +20,7 @@ Activation future :
   "dspy_enabled": false,
   "qdrant_enabled": false,
   "localai_enabled": false,
-  "localai_base": "http://10.0.0.1:8080/v1",
+  "localai_base": "http://10.0.0.1:8081/v1",
   "inference_routes": {
     "default": "ollama",
     "multimodal": "localai"

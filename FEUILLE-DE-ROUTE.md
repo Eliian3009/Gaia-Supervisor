@@ -138,7 +138,7 @@ Scripts : `Configure-Puissance.ps1`, `Link-MiniPC.ps1`, `Make-Share.ps1`
 | Backend | Nœud | Port (défaut) | Rôle |
 |---------|------|---------------|------|
 | **Ollama** | Puissance + Mini-PC | `11434` | Chat, agent, embeddings — **défaut** (`ollama_base`) |
-| **LocalAI** | Puissance seule | `8080` | Image, audio, TTS, vLLM — route `multimodal` via LiteLLM |
+| **LocalAI** | Puissance seule | `8081` (hôte) → `8080` (conteneur) | Image, audio, TTS, vLLM — route `multimodal` via LiteLLM |
 
 Voir `docs/LOCALAI-BACKEND.md` · upstream : [mudler/LocalAI](https://github.com/mudler/LocalAI)
 
