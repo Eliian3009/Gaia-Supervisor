@@ -66,6 +66,46 @@ def is_online_endpoint_configured() -> bool:
     )
 
 
+def _local_ollama_models() -> list[ModelInfo]:
+    """Detecte dynamiquement les modeles Ollama presents localement (/api/tags).
+
+    NORME: pas de liste en dur — tout modele pull localement apparait
+    automatiquement dans le dropdown (source unique: Ollama lui-meme).
+    Fallback: le chat_model configure si Ollama down.
+    """
+    import json as _json
+    import urllib.request
+    base = cfg("ollama_host", "127.0.0.1:11434")
+    base = str(base).replace("http://", "").replace("https://", "").rstrip("/")
+    url = f"http://{base}/api/tags"
+    try:
+        req = urllib.request.Request(url, method="GET")
+        with urllib.request.urlopen(req, timeout=2) as r:
+            data = _json.loads(r.read().decode("utf-8", "replace"))
+        out: list[ModelInfo] = []
+        for m in data.get("models", []):
+            mid = m.get("name", "")
+            if not mid:
+                continue
+            out.append({
+                "id": mid,
+                "label": f"{mid} (local, privé)",
+                "scope": "local",
+                "online_only": False,
+            })
+        if out:
+            return out
+    except Exception:
+        pass
+    # Fallback: chat_model configure
+    return [{
+        "id": cfg("chat_model", "nemotron-nano:9b"),
+        "label": "Nemotron Nano 9B (local, privé)",
+        "scope": "local",
+        "online_only": False,
+    }]
+
+
 def list_models(online: bool) -> list[ModelInfo]:
     """Retourne la liste des modèles pour l'état donné (offline/online).
 
@@ -73,17 +113,12 @@ def list_models(online: bool) -> list[ModelInfo]:
     - scope "local"  = Ollama sur ce noeud (toujours dispo offline)
     - scope "cloud"  = endpoint online (portail Hermes / OpenRouter / portail)
 
-    En online : Hermes (principal) en TÊTE, puis nano (local dispo aussi),
+    En online : Hermes (principal) en TÊTE, puis les modeles locaux,
     puis deepseek / ultra / v3.
     """
-    nano: ModelInfo = {
-        "id": cfg("chat_model", "nemotron-nano:9b"),
-        "label": "Nemotron Nano 9B (local, privé)",
-        "scope": "local",
-        "online_only": False,
-    }
+    local = _local_ollama_models()
     if not online:
-        return [nano]
+        return local
 
     hb = hermes_base()
     hermes: ModelInfo = {
@@ -92,7 +127,7 @@ def list_models(online: bool) -> list[ModelInfo]:
         "scope": "cloud",
         "online_only": True,
     }
-    models: list[ModelInfo] = [hermes, nano]
+    models: list[ModelInfo] = [hermes] + local
 
     # deepseek v4 flash free (OpenRouter) — seulement si endpoint explicitement configuré
     if deepseek_base():
