@@ -26,7 +26,7 @@ class SkillsPanel(BaseAppPanel):
         self.query = QLineEdit()
         self.query.setPlaceholderText("match…")
         row.addWidget(self.query, 1)
-        for label, handler in [("Lister", self.refresh), ("Match", self._match), ("ADHD", self._toggle_adhd)]:
+        for label, handler in [("Lister", self.refresh), ("Match", self._match), ("Jarvis", self._jarvis), ("ADHD", self._toggle_adhd)]:
             btn = QPushButton(label)
             btn.clicked.connect(handler)
             row.addWidget(btn)
@@ -56,6 +56,20 @@ class SkillsPanel(BaseAppPanel):
         for h in res.get("hits") or []:
             self.list.addItem(f"{h['name']} — {h.get('description', '')[:70]}")
         self.body.setPlainText(json_dumps(res))
+
+    def _jarvis(self) -> None:
+        from core.skills import registry_status
+        res = registry_status()
+        j = res
+        self.summary.setText(
+            f"Jarvis: enabled={j.get('jarvis_enabled')} · "
+            f"registre={j.get('jarvis_registry_count', 0)} · "
+            f"chargées={j.get('jarvis_loaded_count', 0)} · "
+            f"total={j.get('merged_count', 0)}"
+        )
+        self.body.setPlainText(json_dumps(res))
+        self.emit_preview(self.summary.text())
+        self.refresh()
 
     def _toggle_adhd(self) -> None:
         self._adhd = not self._adhd

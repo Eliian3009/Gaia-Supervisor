@@ -161,6 +161,207 @@ def _read_legacy(path: Path) -> Optional[Skill]:
     )
 
 
+_REGISTRY_PATH = ROOT / "config" / "skills.json"
+
+
+def _cfg(key: str, default: Any = None) -> Any:
+    if gc is not None and hasattr(gc, "cfg"):
+        return gc.cfg(key, default)
+    return default
+
+
+def load_registry_config() -> dict:
+    """Charge config/skills.json (registre Gaia + pont Jarvis portable)."""
+    path = Path(str(_cfg("skills_registry_path", str(_REGISTRY_PATH))))
+    if not path.is_file():
+        path = _REGISTRY_PATH
+    if not path.is_file():
+        return {}
+    try:
+        import json
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def jarvis_skills_enabled() -> bool:
+    reg = load_registry_config()
+    jp = reg.get("jarvis_portable") or {}
+    if jp.get("enabled") is False:
+        return False
+    return bool(_cfg("jarvis_skills_enabled", jp.get("enabled", False)))
+
+
+def _jarvis_paths() -> tuple[Optional[Path], Optional[Path]]:
+    """Retourne (skills_json, skills_dir) Jarvis portable."""
+    reg = load_registry_config()
+    jp = reg.get("jarvis_portable") or {}
+    json_path = Path(str(_cfg("jarvis_skills_json", jp.get("skills_json", "")) or ""))
+    dir_path = Path(str(_cfg("jarvis_skills_dir", jp.get("skills_dir", "")) or ""))
+    if not json_path.is_file():
+        json_path = None  # type: ignore[assignment]
+    if not dir_path.is_dir():
+        # Déduire skills_dir depuis skills_json (../skills)
+        if json_path:
+            guess = json_path.parent.parent / "skills"
+            dir_path = guess if guess.is_dir() else None  # type: ignore[assignment]
+        else:
+            dir_path = None  # type: ignore[assignment]
+    return json_path, dir_path
+
+
+def _load_jarvis_registry_file(path: Path) -> dict:
+    try:
+        import json
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _parse_jarvis_registry(data: dict) -> tuple[list[str], dict[str, str]]:
+    """Extrait noms activés + overrides path depuis skills.json Jarvis."""
+    enabled: list[str] = []
+    paths: dict[str, str] = {}
+    if not data:
+        return enabled, paths
+
+    skills_block = data.get("skills")
+    if isinstance(skills_block, dict):
+        for name, on in skills_block.items():
+            if name.startswith("_"):
+                continue
+            if on is True or str(on).lower() == "true":
+                enabled.append(str(name))
+            elif isinstance(on, dict) and on.get("enabled", True):
+                enabled.append(str(name))
+                if on.get("path"):
+                    paths[str(name)] = str(on["path"])
+        return enabled, paths
+
+    if isinstance(skills_block, list):
+        for item in skills_block:
+            if isinstance(item, str):
+                enabled.append(item)
+            elif isinstance(item, dict):
+                name = item.get("name") or item.get("id")
+                if not name:
+                    continue
+                if item.get("enabled", True):
+                    enabled.append(str(name))
+                    if item.get("path"):
+                        paths[str(name)] = str(item["path"])
+        return enabled, paths
+
+    if isinstance(data.get("enabled"), list):
+        enabled.extend(str(x) for x in data["enabled"])
+
+    for entry in data.get("entries") or []:
+        if isinstance(entry, str):
+            p = entry
+            name = Path(p).name
+            paths[name] = p
+            enabled.append(name)
+        elif isinstance(entry, dict) and entry.get("path"):
+            p = str(entry["path"])
+            name = Path(p).name
+            paths[name] = p
+            enabled.append(name)
+
+    return enabled, paths
+
+
+def _skill_from_jarvis_name(
+    name: str,
+    base_dir: Path,
+    *,
+    path_override: Optional[str] = None,
+) -> Optional[Skill]:
+    """Résout une skill Jarvis portable (SKILL.md, legacy .md, ou stub Python)."""
+    candidates: list[Path] = []
+    if path_override:
+        candidates.append(Path(path_override))
+    candidates.extend([
+        base_dir / name / "SKILL.md",
+        base_dir / name / "skill.md",
+        base_dir / f"{name}.md",
+        base_dir / name / f"{name}.md",
+        base_dir / name / "README.md",
+    ])
+    for p in candidates:
+        if p.is_file():
+            skill = _read_skill_md(p) if p.name.upper() == "SKILL.MD" else _read_legacy(p)
+            if skill:
+                skill.metadata = dict(skill.metadata or {})
+                skill.metadata["source"] = "jarvis-portable"
+                skill.format = "jarvis-portable"
+                return skill
+
+    py_dir = base_dir / name
+    py_file = base_dir / f"{name}.py"
+    if py_dir.is_dir() or py_file.is_file():
+        loc = str(py_dir if py_dir.is_dir() else py_file)
+        return Skill(
+            name=name,
+            description=f"Skill Jarvis portable « {name} » (module Python)",
+            body=(
+                f"# {name}\n\n"
+                "Skill importée depuis Jarvis portable (`lib/config/skills.json`).\n"
+                "Exécution via supervisor Jarvis ou pont Gaia à venir."
+            ),
+            path=loc,
+            format="jarvis-portable",
+            metadata={"source": "jarvis-portable"},
+        )
+    return None
+
+
+def discover_jarvis_skills() -> list[Skill]:
+    """Découvre skills activées dans Jarvis portable (offline, opt-in)."""
+    if not jarvis_skills_enabled():
+        return []
+    json_path, skills_dir = _jarvis_paths()
+    if not json_path:
+        return []
+    base_dir = skills_dir or json_path.parent.parent / "skills"
+    if not base_dir.is_dir():
+        return []
+    data = _load_jarvis_registry_file(json_path)
+    names, path_overrides = _parse_jarvis_registry(data)
+    found: list[Skill] = []
+    for name in names:
+        skill = _skill_from_jarvis_name(name, base_dir, path_override=path_overrides.get(name))
+        if skill:
+            found.append(skill)
+    return found
+
+
+def registry_status() -> dict:
+    """État registre Gaia + pont Jarvis portable."""
+    reg = load_registry_config()
+    json_path, skills_dir = _jarvis_paths()
+    jarvis_names: list[str] = []
+    jarvis_error = ""
+    if jarvis_skills_enabled():
+        if json_path:
+            names, _ = _parse_jarvis_registry(_load_jarvis_registry_file(json_path))
+            jarvis_names = names
+        else:
+            jarvis_error = "skills.json Jarvis introuvable"
+    jarvis_loaded = discover_jarvis_skills()
+    merged = discover_skills()
+    return _ok(
+        registry_path=str(_REGISTRY_PATH),
+        jarvis_enabled=jarvis_skills_enabled(),
+        jarvis_skills_json=str(json_path) if json_path else str(_cfg("jarvis_skills_json", "")),
+        jarvis_skills_dir=str(skills_dir) if skills_dir else str(_cfg("jarvis_skills_dir", "")),
+        jarvis_registry_count=len(jarvis_names),
+        jarvis_loaded_count=len(jarvis_loaded),
+        jarvis_registry_names=jarvis_names[:50],
+        jarvis_error=jarvis_error or None,
+        merged_count=len(merged),
+    )
+
+
 def discover_skills(directory: str | Path | None = None) -> list[Skill]:
     """Découvre skills Agent Skills (SKILL.md) + fichiers plats legacy."""
     found: dict[str, Skill] = {}
@@ -182,6 +383,10 @@ def discover_skills(directory: str | Path | None = None) -> list[Skill]:
                 skill = _read_legacy(path)
                 if skill and skill.name not in found:
                     found[skill.name] = skill
+    # Jarvis portable (local, opt-in) — ne remplace pas les skills Gaia locales
+    for skill in discover_jarvis_skills():
+        if skill.name not in found:
+            found[skill.name] = skill
     return sorted(found.values(), key=lambda s: s.name)
 
 
@@ -303,10 +508,12 @@ def info() -> dict:
 def status() -> dict:
     """État du catalogue skills."""
     res = list_skills()
+    reg = registry_status()
     return _ok(
         count=res.get("count", 0),
         dirs=res.get("dirs", []),
         names=[s["name"] for s in res.get("skills", [])],
+        jarvis=reg,
     )
 
 
