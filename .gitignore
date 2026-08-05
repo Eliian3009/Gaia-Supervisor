@@ -84,3 +84,4 @@ voix/
 
 # Runtime sim state (WiFi/BT)
 state/*_sim.json
+HERE
