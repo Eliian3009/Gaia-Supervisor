@@ -42,9 +42,9 @@
 | **P1** | H3 | Ollama sur nœud Puissance | Cluster | v1.0.1 | Mini-PC pointe `ollama_base` vers `10.0.0.1` |
 | **P2** | M1 | OAuth Microsoft Graph (courriel) | Courriel | v1.1 | sendMail + boîte + delete ✅ · terrain M365 |
 | **P2** | M2 | Suppression legacy | Code | v1.1 | Retrait `gaia_app`, `gaia_opal_panels`, `ui/main_window` |
-| **P2** | U1 | **UI Mode Novice** (Cube chat type ChatGPT) | UX | v1.2.0 | 1 écran · réflexions · langage courant · [`ROADMAP-UI-NOVICE-EXPERT.md`](docs/ROADMAP-UI-NOVICE-EXPERT.md) U2 |
-| **P2** | U2 | **Caméra / micro visible** depuis Cube | UX | v1.2.0 | Aperçu live · mute · masquer · switch |
-| **P2** | U3 | **Mode Expert** sidebar réorganisée | UX | v1.2.0 | 5 groupes · 20 apps · bascule 1 clic |
+| **P2** | U1 | **UI Mode Novice** (Cube chat type ChatGPT) | UX | v1.2.0 | 5 j · fin 13/08 · [`ROADMAP-UI-NOVICE-EXPERT.md`](docs/ROADMAP-UI-NOVICE-EXPERT.md) |
+| **P2** | U2 | **Caméra / micro visible** depuis Cube | UX | v1.2.0 | 4 j · fin 19/08 |
+| **P2** | U3 | **Mode Expert** sidebar réorganisée | UX | v1.2.0 | 4 j · fin 04/09 · tag **09/09** |
 | **P2** | M3 | MSI signé + raccourci bureau | Distrib | v1.1 | Install propre sans `start_gaia.bat` |
 | **P3** | L1 | LiteLLM (routage modèles) | LLM | v2.0 | Config `gaia.json` + chat multi-modèle |
 | **P3** | L2 | DSPy (prompts structurés) | LLM | v2.0 | Agent skills + pipelines |
