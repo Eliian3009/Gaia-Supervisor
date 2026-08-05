@@ -14,7 +14,14 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QSize
 from PyQt6.QtGui import QIcon, QFont, QPalette, QColor, QPainter, QPixmap, QAction
-from apps.registry import build_panel, list_apps, nav_items as registry_nav_items
+from apps.registry import (
+    build_panel,
+    expert_nav_groups,
+    get_app,
+    list_apps,
+    panel_index,
+)
+from core.ui_mode import MODE_EXPERT, MODE_NOVICE, get_ui_mode, set_ui_mode
 from ui.status_column import StatusColumn
 
 try:
@@ -295,6 +302,8 @@ class PlaceholderPanel(QFrame):
 # 4) FENÊTRE PRINCIPALE
 # ====================================================================
 class GaiaOpalWindow(QMainWindow):
+    mode_changed = pyqtSignal(str)
+
     def __init__(self, app):
         super().__init__()
         self._app = app
@@ -348,22 +357,13 @@ class GaiaOpalWindow(QMainWindow):
 
         # Navigation
         self.nav_buttons = []
-        self.app_specs = list_apps()
-        self.nav_items = registry_nav_items()
-
-        nav_widget = QWidget()
-        nav_layout = QVBoxLayout(nav_widget)
-        nav_layout.setContentsMargins(0, 0, 0, 0)
-        nav_layout.setSpacing(2)
-
-        for i, (icon, name, desc) in enumerate(self.nav_items):
-            btn = SidebarButton(icon, name)
-            btn.clicked.connect(lambda checked, idx=i: self._switch_panel(idx))
-            nav_layout.addWidget(btn)
-            self.nav_buttons.append(btn)
-
-        nav_layout.addStretch()
-        sidebar_layout.addWidget(nav_widget, 1)
+        self.all_app_specs = list_apps()
+        self.app_specs = list(self.all_app_specs)
+        self._nav_widget = QWidget()
+        self._nav_layout = QVBoxLayout(self._nav_widget)
+        self._nav_layout.setContentsMargins(0, 0, 0, 0)
+        self._nav_layout.setSpacing(2)
+        sidebar_layout.addWidget(self._nav_widget, 1)
 
         # Cluster indicator
         sidebar_layout.addSpacing(8)
@@ -404,10 +404,9 @@ class GaiaOpalWindow(QMainWindow):
         apply_theme_opal(self._app, THEME_DEFAULT)
         self._apply_widget_theme()
 
-        # Sélectionner le premier panneau
-        if self.nav_buttons:
-            self.nav_buttons[0].setChecked(True)
-            self._switch_panel(0)
+        # Sélectionner le panneau selon le mode
+        self._rebuild_sidebar()
+        self._apply_ui_mode(get_ui_mode())
 
         # Timer statut (native — pas de sondage :8001)
         self._st_timer = QTimer(self)
@@ -421,7 +420,7 @@ class GaiaOpalWindow(QMainWindow):
 
     def _create_panels(self):
         """Crée les panneaux enregistrés dans apps.registry."""
-        for spec in self.app_specs:
+        for spec in self.all_app_specs:
             try:
                 panel = build_panel(spec.app_id)
             except Exception as e:
@@ -430,14 +429,73 @@ class GaiaOpalWindow(QMainWindow):
                 panel.open_app_requested.connect(self.switch_app_by_id)
             if hasattr(panel, "preview_requested"):
                 panel.preview_requested.connect(self.set_preview)
+            if hasattr(panel, "mode_change_requested"):
+                panel.mode_change_requested.connect(self.set_ui_mode)
             self.panels.addWidget(panel)
+
+    def _rebuild_sidebar(self) -> None:
+        """Reconstruit la navigation (groupes en mode expert)."""
+        while self._nav_layout.count():
+            item = self._nav_layout.takeAt(0)
+            w = item.widget()
+            if w:
+                w.deleteLater()
+        self.nav_buttons.clear()
+
+        mode = get_ui_mode()
+        if mode == MODE_NOVICE:
+            self._nav_layout.addStretch()
+            return
+
+        for group_title, specs in expert_nav_groups():
+            sep = QLabel(group_title)
+            sep.setObjectName("muted")
+            sep.setStyleSheet(
+                "font-size:9px; font-weight:700; text-transform:uppercase; "
+                "letter-spacing:0.06em; padding:8px 4px 2px; color:#8896a8;"
+            )
+            self._nav_layout.addWidget(sep)
+            for spec in specs:
+                idx = panel_index(spec.app_id)
+                btn = SidebarButton(spec.icon, spec.title)
+                btn.clicked.connect(lambda checked, i=idx: self._switch_panel(i))
+                self._nav_layout.addWidget(btn)
+                self.nav_buttons.append(btn)
+        self._nav_layout.addStretch()
+
+        # Lien retour mode simple
+        novice_btn = QPushButton("🧊 Interface simple")
+        novice_btn.setObjectName("nav")
+        novice_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        novice_btn.clicked.connect(lambda: self.set_ui_mode(MODE_NOVICE))
+        self._nav_layout.addWidget(novice_btn)
+
+    def set_ui_mode(self, mode: str) -> None:
+        """Bascule novice ↔ expert."""
+        mode = set_ui_mode(mode)
+        self._apply_ui_mode(mode)
+        self.mode_changed.emit(mode)
+
+    def _apply_ui_mode(self, mode: str) -> None:
+        self._rebuild_sidebar()
+        novice = mode == MODE_NOVICE
+        self.sidebar.setVisible(not novice)
+        self.status_column.setVisible(not novice)
+        if novice:
+            self.switch_app_by_id("cube")
+            self.statusBar().showMessage("🌱 Mode simple — parlez à Ga-ia")
+        else:
+            self.sidebar.setFixedWidth(200)
+            if self.panels.currentIndex() == panel_index("cube"):
+                self.switch_app_by_id("chat")
+            self.statusBar().showMessage("⚙ Mode expert — modules organisés")
 
     def switch_app_by_id(self, app_id: str) -> None:
         """Bascule vers le panneau correspondant à app_id."""
-        for i, spec in enumerate(self.app_specs):
-            if spec.app_id == app_id:
-                self._switch_panel(i)
-                return
+        if get_ui_mode() == MODE_NOVICE and app_id != "cube":
+            return
+        idx = panel_index(app_id)
+        self._switch_panel(idx)
 
     def set_preview(self, text: str) -> None:
         """Affiche du contenu dans le panneau preview."""
@@ -509,6 +567,12 @@ class GaiaOpalWindow(QMainWindow):
 
     def closeEvent(self, ev):
         """Arrêt propre."""
+        try:
+            cube = self.panels.widget(panel_index("cube"))
+            if cube and hasattr(cube, "stop"):
+                cube.stop()
+        except Exception:
+            pass
         try:
             self.cluster_indicator._timer.stop()
         except Exception:

@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import threading
-from typing import Callable
 
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QImage, QPixmap
@@ -19,7 +18,7 @@ from PyQt6.QtWidgets import (
 
 
 class MicLevelWidget(QWidget):
-  """Indicateur visuel simple quand le micro est actif."""
+    """Indicateur visuel simple quand le micro est actif."""
 
     def __init__(self, parent=None):
         super().__init__(parent)

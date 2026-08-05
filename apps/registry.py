@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 from importlib import import_module
 from typing import Callable
 
+from core.ui_mode import MODE_EXPERT, MODE_NOVICE, get_ui_mode
+
 
 @dataclass(frozen=True)
 class AppSpec:
@@ -27,7 +29,7 @@ def _lazy(path: str, cls: str) -> Callable:
 
 
 _APPS: list[AppSpec] = [
-    AppSpec("cube", "Cube", "Dashboard central", "🧊", "ui_cube", "CubeHome", []),
+    AppSpec("cube", "Cube", "Accueil Ga-ia — mode simple", "🧊", "ui_cube", "CubeHome", []),
     AppSpec("chat", "Chat", "Conversation avec Ga-ia", "💬", "gaia_chat", "GaiaChatPanel"),
     AppSpec("autopilot", "Autopilot", "File d'objectifs autonome", "🚀", "apps.autopilot.panel", "AutopilotPanel"),
     AppSpec("skills", "Skills", "Hub Agent Skills", "🧩", "apps.skills_hub.panel", "SkillsPanel"),
@@ -50,17 +52,54 @@ _APPS: list[AppSpec] = [
     AppSpec("home", "Maison", "Domotique locale", "🏠", "apps.home.panel", "HomePanel"),
 ]
 
+# Mode expert — sidebar regroupée (Cube masqué)
+EXPERT_NAV_GROUPS: list[tuple[str, list[str]]] = [
+    ("💬 Parler & Créer", ["chat", "dreams", "studio3d", "voice"]),
+    ("📅 Quotidien", ["agenda", "mail", "files", "network"]),
+    ("🏠 Environnement", ["home", "sense", "world", "vision"]),
+    ("🚀 Agent & Ops", ["autopilot", "skills", "fleet", "deploy"]),
+    ("🔧 Technique", ["terminal", "codegraph", "health", "github"]),
+]
+
+_APP_BY_ID = {a.app_id: a for a in _APPS}
+
 
 def list_apps() -> list[AppSpec]:
+    """Toutes les apps (construction des panneaux)."""
     return list(_APPS)
 
 
+def list_nav_apps(mode: str | None = None) -> list[AppSpec]:
+    """Apps visibles dans la sidebar selon le mode."""
+    mode = (mode or get_ui_mode()).strip().lower()
+    if mode == MODE_NOVICE:
+        cube = _APP_BY_ID.get("cube")
+        return [cube] if cube else []
+    return [a for a in _APPS if a.app_id != "cube"]
+
+
+def expert_nav_groups() -> list[tuple[str, list[AppSpec]]]:
+    out: list[tuple[str, list[AppSpec]]] = []
+    for title, ids in EXPERT_NAV_GROUPS:
+        specs = [_APP_BY_ID[i] for i in ids if i in _APP_BY_ID]
+        if specs:
+            out.append((title, specs))
+    return out
+
+
 def get_app(app_id: str) -> AppSpec | None:
-    return next((app for app in _APPS if app.app_id == app_id), None)
+    return _APP_BY_ID.get(app_id)
 
 
-def nav_items() -> list[tuple[str, str, str]]:
-    return [(app.icon, app.title, app.description) for app in _APPS]
+def nav_items(mode: str | None = None) -> list[tuple[str, str, str]]:
+    return [(app.icon, app.title, app.description) for app in list_nav_apps(mode)]
+
+
+def panel_index(app_id: str) -> int:
+    for i, app in enumerate(_APPS):
+        if app.app_id == app_id:
+            return i
+    return 0
 
 
 def build_panel(app_id: str):
@@ -68,4 +107,3 @@ def build_panel(app_id: str):
     if app is None:
         raise KeyError(f"app inconnue: {app_id}")
     return _lazy(app.factory_path, app.class_name)()
-
