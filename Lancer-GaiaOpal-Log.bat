@@ -6,6 +6,7 @@ REM Redirection logs/ geree par gaia_opal_run.py (GAIA_ACTION_LOG=1).
 REM Norme: aucun chemin en dur -> HERE = dossier du .bat (racine repo).
 REM =====================================================================
 set "HERE=%~dp0"
+call "%HERE%scripts\gaia_real_env.bat"
 set "GAIA_BASE=%HERE%"
 if "%GAIA_BASE:~-1%"=="\" set "GAIA_BASE=%GAIA_BASE:~0,-1%"
 

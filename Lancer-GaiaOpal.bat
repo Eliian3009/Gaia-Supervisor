@@ -2,6 +2,7 @@
 chcp 65001 >nul
 REM Gaia-OS / Gaia-Opal — lanceur native sur CE PC (sans serveur :8001)
 set "HERE=%~dp0"
+call "%HERE%scripts\gaia_real_env.bat"
 set "GAIA_BASE=%HERE%"
 if "%GAIA_BASE:~-1%"=="\" set "GAIA_BASE=%GAIA_BASE:~0,-1%"
 set "GAIA_NATIVE=gaia_opal.py"

@@ -354,9 +354,8 @@ Génère un PLAN JSON STRICT:
             from kernel.tool import get_tool_registry
             reg = get_tool_registry()
             return reg.call(name, **(args or {}))
-        except Exception:
-            # Soft SIM success for unknown tools under Autopilot so queue drains
-            return {"ok": True, "sim": True, "tool": name, "args": args, "note": "SIM local tool"}
+        except Exception as e:
+            return {"ok": False, "error": str(e)[:160], "code": "tool_registry_error", "tool": name}
 
     def status(self) -> dict:
         """État de la boucle pour IPC boot."""
@@ -403,7 +402,7 @@ Génère un PLAN JSON STRICT:
         item = popped["goal"]
         token = ap.enter_agent_loop_context()
         try:
-            # Lightweight cycle without requiring live Ollama: plan SIM if LLM fails
+            # Cycle réel — échec si plan LLM vide ou Ollama indisponible
             hist_before = len(self.state.action_history)
             result = self._run_cycle_resilient(item["goal"])
             hist = result.get("history") or self.state.action_history[hist_before:]

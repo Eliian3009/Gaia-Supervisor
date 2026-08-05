@@ -42,6 +42,12 @@ if _venv_py.exists() and Path(sys.executable).resolve() != _venv_py.resolve() an
 
 os.environ["GAIA_ACTION_LOG"] = "1"
 
+try:
+    from core.gaia_real_env import apply_real_backends
+    apply_real_backends()
+except Exception:
+    pass
+
 # --- 3) Redirection log ---
 LOGS = HERE / "logs"
 LOGS.mkdir(parents=True, exist_ok=True)

@@ -565,10 +565,14 @@ def main():
         pass
 
     try:
-        from core.network_backend_pref import apply_backend_env
-        apply_backend_env()
+        from core.gaia_real_env import apply_real_backends
+        apply_real_backends()
     except Exception:
-        pass
+        try:
+            from core.network_backend_pref import apply_backend_env
+            apply_backend_env()
+        except Exception:
+            pass
 
     _boot_kernel()
 

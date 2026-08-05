@@ -35,6 +35,12 @@ PROCESSES = []
 
 
 def main():
+    try:
+        from core.gaia_real_env import apply_real_backends
+        apply_real_backends()
+    except Exception:
+        pass
+
     args = [a.lower() for a in sys.argv[1:]] if len(sys.argv) > 1 else ["start"]
     cmd = args[0]
 

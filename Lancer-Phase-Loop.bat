@@ -3,7 +3,9 @@ chcp 65001 >nul
 REM Boucle phase : review + benchmark + tests (v1.1.1 → v2.0)
 set "HERE=%~dp0"
 cd /d "%HERE%"
+call "%HERE%scripts\gaia_real_env.bat"
 set "PYTHONPATH=%HERE%;%HERE%core;%HERE%modules;%HERE%kernel;%HERE%tests"
+set "GAIA_BASE=%HERE%"
 
 set "VENV_PY=D:\Gaia\.venv\Scripts\python.exe"
 set "LOCAL_PY=%HERE%.venv\Scripts\python.exe"

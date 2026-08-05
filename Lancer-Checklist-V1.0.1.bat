@@ -4,14 +4,11 @@ REM Gaia-Opal v1.0.1 — checklist automatisee (section 3)
 REM Voir docs/CHECKLIST-V1.0.1-WINDOWS.md pour les tests manuels (reseau, cluster, mail)
 
 set "HERE=%~dp0"
+call "%HERE%scripts\gaia_real_env.bat"
 set "GAIA_BASE=%HERE%"
 if "%GAIA_BASE:~-1%"=="\" set "GAIA_BASE=%GAIA_BASE:~0,-1%"
 set "PYTHONPATH=%HERE%;%HERE%core;%HERE%modules;%HERE%kernel;%HERE%tests"
 set "GAIA_AUTOPILOT=1"
-set "GAIA_CRG_BACKEND=real"
-set "GAIA_OPENSHIP_BACKEND=real"
-set "GAIA_RUVIEW_BACKEND=real"
-set "GAIA_WORLDMONITOR_BACKEND=real"
 set "QT_QPA_PLATFORM=offscreen"
 
 cd /d "%HERE%"

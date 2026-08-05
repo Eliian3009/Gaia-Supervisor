@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke tests for integrations registry + bridges (SIM)."""
+"""Smoke tests for integrations registry + bridges (backends réels)."""
 from __future__ import annotations
 
 import os
@@ -11,11 +11,11 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "core"))
 sys.path.insert(0, str(ROOT / "modules"))
 os.environ.setdefault("GAIA_BASE", str(ROOT))
-os.environ.setdefault("GAIA_CRG_BACKEND", "sim")
-os.environ.setdefault("GAIA_OPENSHIP_BACKEND", "sim")
-os.environ.setdefault("GAIA_RUVIEW_BACKEND", "sim")
-os.environ.setdefault("GAIA_WORLDMONITOR_BACKEND", "sim")
-os.environ.setdefault("GAIA_ORCA_BACKEND", "sim")
+os.environ.setdefault("GAIA_CRG_BACKEND", "real")
+os.environ.setdefault("GAIA_OPENSHIP_BACKEND", "real")
+os.environ.setdefault("GAIA_RUVIEW_BACKEND", "real")
+os.environ.setdefault("GAIA_WORLDMONITOR_BACKEND", "real")
+os.environ.setdefault("GAIA_ORCA_BACKEND", "real")
 
 
 def main() -> int:

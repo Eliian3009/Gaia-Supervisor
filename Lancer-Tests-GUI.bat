@@ -5,6 +5,7 @@ REM Nécessite PyQt6. Skip auto si absent (CI Linux).
 REM Forcer le skip : set GAIA_SKIP_GUI_TESTS=1
 
 set "HERE=%~dp0"
+call "%HERE%scripts\gaia_real_env.bat"
 set "GAIA_BASE=%HERE%"
 if "%GAIA_BASE:~-1%"=="\" set "GAIA_BASE=%GAIA_BASE:~0,-1%"
 set "PYTHONPATH=%HERE%;%HERE%core;%HERE%modules;%HERE%kernel;%HERE%tests"
