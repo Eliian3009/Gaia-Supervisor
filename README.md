@@ -1,8 +1,9 @@
-# ▌GAIA-OS / Gaia-Opal — v1.0.0-opal
+# ▌GAIA-OS / Gaia-Opal — v1.1.1-opal (DRAFT)
 
 **Gaia-OS** est le noyau local (kernel, services, ToolRegistry). **Gaia-Opal** est l'interface bureau native — compagnon IA **offline**, **Trust=0**, **100 % français**, **sans page web** par défaut.
 
-> **Tag :** `v1.0.0-opal` · **EXE :** `Gaia-Opal.exe` · **Entry UI :** `gaia_opal.py`  
+> **Version dev :** `v1.1.1-opal` (DRAFT — tag après validation terrain)  
+> **EXE :** `Gaia-Opal.exe` · **Entry UI :** `gaia_opal.py`  
 > **Doc complète :** [`docs/README.md`](docs/README.md) · **Statut :** [`ETAT-PROJET.md`](ETAT-PROJET.md)
 
 ---
@@ -12,8 +13,9 @@
 | Principe | Détail |
 |----------|--------|
 | **Offline-first** | Modèles et données sous `GAIA_BASE` — aucun cloud obligatoire |
-| **Trust=0** | Aucune action réseau/mail sans confirmation humaine |
+| **Trust=0** | Aucune action réseau/mail/deploy sans confirmation humaine ou Autopilot explicite |
 | **UI native** | PyQt6 — 21 apps, 3 colonnes — pas de `:8001` en usage normal |
+| **Langage courant** | Chat NL → outils via `core/nl_intents.py` (21 modules) |
 | **Robustesse** | Mode SIM auto si matériel absent |
 | **Langue** | Interface 100 % française |
 
@@ -58,6 +60,58 @@ Registre : `apps/registry.py` — liste complète : [`docs/APPS.md`](docs/APPS.m
 
 cube · chat · autopilot · skills · codegraph · deploy · sense · world · fleet · files · terminal · agenda · **network** · **mail** · studio3d · dreams · health · github · vision · voice · home
 
+### Chat en langage courant
+
+Phrases du type *« scan wifi »*, *« ouvre le courriel »*, *« déploie sur prod »* sont routées vers les outils correspondants :
+
+- Routeur : [`core/nl_intents.py`](core/nl_intents.py) — 21 modules, extraction de paramètres
+- Intégration chat : [`gaia_chat.py`](gaia_chat.py) (`try_nl_intent()` avant Ollama)
+- Autopilot : [`modules/agent_loop.py`](modules/agent_loop.py) (`resolve_goal()`)
+- Tests : [`tests/test_nl_intents.py`](tests/test_nl_intents.py)
+
+> Les outils mutatifs (mail, deploy, Wi-Fi force…) restent bloqués en chat Trust=0 — voir Trust ci-dessous.
+
+---
+
+## 🔒 Trust & sécurité
+
+| Mode | Comportement |
+|------|--------------|
+| **Trust=0** (défaut) | Chat, Terminal et UI interactifs — pas de mutation silencieuse |
+| **confirm_token** | Mail, réseau (forcer) — `QMessageBox` + jeton HMAC (`core/confirm_tokens.py`) |
+| **Autopilot ON** | Trust=1 — mutations via `agent_loop` uniquement (`core/autopilot.py`) |
+
+Détails : [`docs/TRUST-AND-SECURITY.md`](docs/TRUST-AND-SECURITY.md)
+
+**Par module (code + alternatives)** : [`docs/presentation/trust_by_module.json`](docs/presentation/trust_by_module.json)
+
+---
+
+## 📖 Présentation & guides utilisateur
+
+| Ressource | Description |
+|-----------|-------------|
+| [`docs/presentation/index.html`](docs/presentation/index.html) | Visuels + logique des 21 modules |
+| [`docs/presentation/interfaces.html`](docs/presentation/interfaces.html) | Wireframes + tutoriels + Trust enrichi |
+| [**PDF interfaces (42 p.)**](docs/presentation/exports/Gaia-Opal-Interfaces-21-modules.pdf) | Export imprimable A4 |
+| [`docs/presentation/MODULES-UTILISATEUR.md`](docs/presentation/MODULES-UTILISATEUR.md) | Guide Markdown (Mermaid) |
+
+**Bureau Windows** : `Creer-Bureau-Presentation.bat` — raccourcis + copie PDF sur le Bureau
+
+```bat
+Lancer-Presentation-Interfaces.bat    rem wireframes + tutoriels
+Lancer-Presentation-Modules.bat       rem guide utilisateur
+```
+
+Régénérer HTML/PDF :
+
+```bat
+scripts\Build-Interfaces-HTML.bat
+scripts\Export-Presentation-PDF-JPEG.bat
+```
+
+Données éditables : `docs/presentation/modules_tutorials.json` · `docs/presentation/trust_by_module.json`
+
 ---
 
 ## 🛠️ ToolRegistry
@@ -69,10 +123,10 @@ cube · chat · autopilot · skills · codegraph · deploy · sense · world · 
 ## 🌐 Réseau · Courriel · Cluster
 
 - **Réseau** : SIM / matériel réel / Forcer (Trust=0) — `apps/network/panel.py`
-- **Courriel** : brouillons + SMTP optionnel — OAuth Microsoft v1.1
+- **Courriel** : brouillons + SMTP · **Microsoft Graph** (OAuth v1.1.1 — boîte, lu/non-lu, reply/forward)
 - **Cluster RJ45** : `10.0.0.1` ↔ `10.0.0.2` — scripts `Link-MiniPC.ps1`, etc.
 
-Détails : [`docs/CONFIG.md`](docs/CONFIG.md), [`docs/TRUST-AND-SECURITY.md`](docs/TRUST-AND-SECURITY.md)
+Détails : [`docs/CONFIG.md`](docs/CONFIG.md), [`docs/OAUTH-V1.1.md`](docs/OAUTH-V1.1.md)
 
 ---
 
@@ -82,12 +136,13 @@ Détails : [`docs/CONFIG.md`](docs/CONFIG.md), [`docs/TRUST-AND-SECURITY.md`](do
 Gaia-Supervisor/
 ├── gaia_opal.py          ★ UI native
 ├── os.py                 ★ Boot Gaia-OS
+├── gaia_chat.py          ★ Chat Ga-ia + intents NL
 ├── apps/                 21 panneaux (registry.py)
 ├── ui/status_column.py   Colonne droite
 ├── kernel/               boot, ToolRegistry, node
-├── core/                 gaia_common, confirm_tokens
+├── core/                 autopilot, confirm_tokens, nl_intents
 ├── modules/              ~70 modules métier
-├── docs/                 Documentation vivante
+├── docs/presentation/    Guides HTML, PDF, trust_by_module.json
 ├── installer/            MSI Inno Setup
 └── build_opal.spec       → dist/Gaia-Opal/Gaia-Opal.exe
 ```
@@ -101,6 +156,7 @@ Données runtime : `{GAIA_BASE}/config/gaia.json` — voir [docs/CONFIG.md](docs
 ```bat
 Lancer-Benchmark.bat              rem boucle complète (review + bench + tests)
 Lancer-Tests-GUI.bat              rem Windows + PyQt6 (21 panneaux)
+Lancer-Checklist-V1.0.1.bat       rem validation terrain v1.0.1 / v1.1.1
 python scripts/benchmark_loop.py  rem idem benchmark (Linux/CI)
 python scripts/review_loop.py     rem relecture seule
 python os.py audit                rem Gaialyzer
@@ -115,10 +171,11 @@ python os.py audit                rem Gaialyzer
 | [**docs/README.md**](docs/README.md) | Index documentation Gaia-OS |
 | [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md) | Installation et lancement |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Couches et boot |
-| [docs/tuto/TUTO-GAIA-OS-OPAL.md](docs/tuto/TUTO-GAIA-OS-OPAL.md) | Tutoriel illustré |
-| [archives/REFERENCE-Gaia-Opal-v1.0.0-opal.txt](archives/REFERENCE-Gaia-Opal-v1.0.0-opal.txt) | Référence figée v1.0 |
+| [docs/TRUST-AND-SECURITY.md](docs/TRUST-AND-SECURITY.md) | Trust=0, jetons, Autopilot |
+| [docs/RELEASE-V1.1.1-DRAFT.md](docs/RELEASE-V1.1.1-DRAFT.md) | Gates tag v1.1.1-opal |
+| [CHANGELOG.md](CHANGELOG.md) | Historique des versions |
 | [REVIEW-BOUCLE-latest.md](REVIEW-BOUCLE-latest.md) | Dernière relecture |
 
 ---
 
-*Gaia-OS v1.0.0-opal · 21 apps · ~151 outils · UI française · native-first*
+*Gaia-OS v1.1.1-opal (DRAFT) · 21 apps · ~151 outils · NL intents · UI française · native-first*

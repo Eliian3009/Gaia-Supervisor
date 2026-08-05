@@ -13,7 +13,7 @@ Chaque module du PDF interfaces contient :
 - **Tutoriel** — étapes numérotées dans l'app
 - **Résultat attendu** — ce que vous devez voir
 - **Chat / commandes** — phrases en langage courant
-- **Trust** — règles de sécurité
+- **Trust** — résumé, **code concerné** (`fichier → fonction`) et **alternatives** (effet opposé)
 - **Aperçu interface** — wireframe
 
 ## JPEG
@@ -22,7 +22,7 @@ Chaque module du PDF interfaces contient :
 |---------|---------|
 | Gaia-Opal-Shell-3-colonnes.jpg | Schéma interface 3 colonnes |
 | Gaia-Opal-Cartographie-21-modules.jpg | Carte des 21 apps |
-| Gaia-Opal-Interfaces-page-01…08.jpg | Pages du PDF interfaces |
+| Gaia-Opal-Interfaces-page-01…42.jpg | Pages du PDF interfaces |
 | Gaia-Opal-Presentation-page-01…04.jpg | Pages du PDF présentation |
 
 ## Régénérer
@@ -32,7 +32,14 @@ scripts\Build-Interfaces-HTML.bat
 scripts\Export-Presentation-PDF-JPEG.bat
 ```
 
-Éditer le contenu tutoriels : `docs/presentation/modules_tutorials.json` puis rebuild.
+Éditer le contenu :
+
+| Fichier | Contenu |
+|---------|---------|
+| `docs/presentation/modules_tutorials.json` | Tutoriels, résultats attendus, phrases NL |
+| `docs/presentation/trust_by_module.json` | Trust par module — code + alternatives |
+
+Puis rebuild HTML → PDF.
 
 ## GitHub (liens directs)
 
