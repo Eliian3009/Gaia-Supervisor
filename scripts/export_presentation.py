@@ -25,7 +25,7 @@ def html_to_pdf(html: Path, pdf: Path) -> bool:
     if not chrome:
         print("Chrome/Chromium introuvable — PDF non généré", file=sys.stderr)
         return False
-    subprocess.run([*chrome, f"--print-to-pdf={pdf}", html.as_uri()], check=False, timeout=120)
+    subprocess.run([*chrome, f"--print-to-pdf={pdf}", html.as_uri()], check=False, timeout=180)
     return pdf.is_file()
 
 

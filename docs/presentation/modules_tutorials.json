@@ -1,0 +1,329 @@
+{
+  "version": "1.1.1-opal",
+  "intro": {
+    "title": "Gaia-Opal — Guide interfaces & tutoriels",
+    "subtitle": "21 modules · Utilisation pas à pas · Résultats attendus",
+    "prereqs": [
+      "Lancer Gaia-Opal : Lancer-GaiaOpal.bat (ou Lancer-GaiaOpal-Avec-Ollama.bat)",
+      "Ollama local recommandé pour Chat et Autopilot",
+      "Mode réel par défaut — backends Wi-Fi/BT/deploy matériel quand disponible"
+    ],
+    "legend": {
+      "tuto": "Étapes numérotées à suivre dans l'interface",
+      "result": "Ce que vous devez voir si tout fonctionne",
+      "nl": "Phrase à dire dans le Chat (intentions NL)",
+      "trust": "Règle Trust=0 — confirmation requise"
+    }
+  },
+  "groups": [
+    {"id": "hub", "title": "Hub & Agent"},
+    {"id": "dev", "title": "Dev & Déploiement"},
+    {"id": "integ", "title": "Intégrations"},
+    {"id": "quotidien", "title": "Quotidien"},
+    {"id": "systeme", "title": "Système"},
+    {"id": "creation", "title": "Création"}
+  ],
+  "modules": [
+    {
+      "id": "cube", "group": "hub", "icon": "🧊", "title": "Cube — Dashboard central",
+      "file": "ui_cube.py · CubeHome",
+      "purpose": "Point d'entrée visuel. Vue synthétique de l'environnement Gaia en un coup d'œil.",
+      "steps": [
+        "Lance Gaia-Opal — le Cube s'affiche au démarrage (ou clique 🧊 Cube dans la sidebar).",
+        "Lis les 6 faces du cube : agenda, réseau, 3D, documents, santé, autopilot.",
+        "Clique un raccourci du dock (ex. « 1. Preparation ») pour ouvrir le module lié.",
+        "Double-clic sur la scène centrale pour renommer ton projet."
+      ],
+      "expected": "Navigation vers le module cible · faces mises à jour toutes les 15 s · aucun dialogue de confirmation.",
+      "nl": ["accueil", "dashboard", "cube"],
+      "trust": "Lecture seule — aucune mutation système."
+    },
+    {
+      "id": "chat", "group": "hub", "icon": "💬", "title": "Chat — Ga-ia",
+      "file": "gaia_chat.py · GaiaChatPanel",
+      "purpose": "Parler à Ga-ia en langage naturel. Route automatiquement vers les 21 modules.",
+      "steps": [
+        "Ouvre 💬 Chat dans la sidebar.",
+        "Vérifie le modèle Ollama en haut (ex. huihui-4:8b).",
+        "Tape une demande en français ou une commande (voir ci-dessous).",
+        "Clique Envoyer — la réponse apparaît en bulle verte.",
+        "Si un module est concerné, l'app s'ouvre automatiquement."
+      ],
+      "expected": "Bulle Ga-ia avec résumé · colonne Aperçu (droite) mise à jour · statut OK dans le module cible.",
+      "nl": [
+        "génère une image d'un chat sur la lune",
+        "scan wifi",
+        "montre mon agenda",
+        "brief monde",
+        "diagnostic système"
+      ],
+      "commands": ["tools", "skills", "goal <texte>", "autopilot on", "intentions", "!wifi_scan"],
+      "trust": "Pas d'envoi mail, Wi-Fi/BT mutatif ni deploy depuis le chat (Trust=0)."
+    },
+    {
+      "id": "autopilot", "group": "hub", "icon": "🚀", "title": "Autopilot",
+      "file": "apps/autopilot/panel.py",
+      "purpose": "Déléguer des tâches autonomes (deploy, fleet). Désactivé par défaut.",
+      "steps": [
+        "Ouvre 🚀 Autopilot — vérifie « OFF » et queue=0.",
+        "Saisis un objectif dans le champ (ex. « génère une image d'un dragon »).",
+        "Clique Enqueue — l'objectif entre dans la file.",
+        "Clique ON — la boucle agent traite la file (Trust=1).",
+        "Suis Status / Audit · Kill pour arrêt d'urgence."
+      ],
+      "expected": "JSON status success ou failed · audit dans data/autopilot/audit.jsonl · badge sidebar « Autopilot ON ».",
+      "nl": ["active l'autopilot", "goal déploie le projet gaia-opal"],
+      "trust": "ON = Trust=1 (deploy/fleet autorisés via boucle). OFF par défaut."
+    },
+    {
+      "id": "skills", "group": "hub", "icon": "🧩", "title": "Skills — Hub Agent Skills",
+      "file": "apps/skills_hub/panel.py",
+      "purpose": "Parcourir les compétences SKILL.md de Ga-ia.",
+      "steps": [
+        "Clique Lister — toutes les skills apparaissent à gauche.",
+        "Saisis un mot-clé dans match… puis Match.",
+        "Sélectionne une skill — le corps SKILL.md s'affiche à droite.",
+        "Optionnel : ADHD pour style « action d'abord » dans le chat."
+      ],
+      "expected": "Liste non vide · détail markdown · compteur skills dans le résumé.",
+      "nl": ["liste les skills", "trouve skill wifi"],
+      "trust": "Consultation uniquement."
+    },
+    {
+      "id": "terminal", "group": "hub", "icon": "⚙", "title": "Terminal — ToolRegistry",
+      "file": "apps/terminal/panel.py",
+      "purpose": "Appeler n'importe quel outil du registre en JSON brut.",
+      "steps": [
+        "Saisis le nom d'outil (ex. agenda_list).",
+        "Args JSON : {} ou {\"question\": \"…\"}.",
+        "Clique Exécuter.",
+        "Lis le JSON de sortie (ok: true/false)."
+      ],
+      "expected": "{\"ok\": true, ...} ou erreur explicite avec code.",
+      "commands": ["wifi_scan", "dream_last", "illustrate — via args {\"text\": \"…\"}"],
+      "trust": "Bloqué : confirm_send, wifi_connect, openship_deploy, orca_spawn, force."
+    },
+    {
+      "id": "codegraph", "group": "dev", "icon": "🕸", "title": "Code Graph",
+      "file": "apps/codegraph/panel.py",
+      "purpose": "Analyser l'impact d'un changement de code avant modification.",
+      "steps": [
+        "Saisis les fichiers cibles séparés par virgules.",
+        "Build — indexe le graphe de dépendances.",
+        "Impact — vois le rayon d'effet.",
+        "Context / Minimal — contexte pour review."
+      ],
+      "expected": "JSON ok:true · backend:real · liste fichiers impactés.",
+      "nl": ["construis le graphe de code", "impact sur modules/agent_loop.py"],
+      "trust": "Analyse locale — ne modifie pas le code."
+    },
+    {
+      "id": "deploy", "group": "dev", "icon": "📦", "title": "Deploy — Openship",
+      "file": "apps/deploy/panel.py",
+      "purpose": "Déployer vers une cible distante (SSH/rsync réel).",
+      "steps": [
+        "Status — vérifie la connexion Openship.",
+        "List — liste les projets disponibles.",
+        "Enqueue deploy — place l'objectif dans Autopilot.",
+        "Autopilot ON — exécution réelle du déploiement."
+      ],
+      "expected": "openship_status ok · goal enqueue confirmé · deploy réel si cible configurée.",
+      "nl": ["statut deploy", "déploie le projet gaia-opal"],
+      "trust": "Try deploy bloqué en UI — enqueue + Autopilot ON uniquement."
+    },
+    {
+      "id": "github", "group": "dev", "icon": "🐙", "title": "GitHub",
+      "file": "apps/github/panel.py",
+      "purpose": "Rechercher des dépôts et lire les métadonnées.",
+      "steps": [
+        "Recherche : saisis un terme → search_repos.",
+        "Ou Owner + Repo → repo_info.",
+        "Consulte le JSON (stars, description, URL)."
+      ],
+      "expected": "items[] pour recherche · métadonnées repo pour repo_info.",
+      "nl": ["cherche repo gaia sur github"],
+      "trust": "Lecture API publique — réseau sortant requis."
+    },
+    {
+      "id": "sense", "group": "integ", "icon": "📡", "title": "Sense — RuView CSI",
+      "file": "apps/sense/panel.py",
+      "purpose": "Détecter la présence dans une pièce via Wi-Fi CSI (ESP32).",
+      "steps": [
+        "Premier usage : Onboard (docker-demo RuView).",
+        "Saisis le nom de pièce (ex. salon).",
+        "Présence (réel) — lecture capteur.",
+        "Claim check / Monitor pour suivi avancé."
+      ],
+      "expected": "JSON présence · message honnête si matériel absent (pas de faux « réel »).",
+      "nl": ["présence salon", "qui est dans la pièce"],
+      "trust": "Lecture capteurs uniquement."
+    },
+    {
+      "id": "world", "group": "integ", "icon": "🌍", "title": "World — WorldMonitor",
+      "file": "apps/world/panel.py",
+      "purpose": "Briefs géopolitiques, tech et énergie (RSS réels).",
+      "steps": [
+        "Choisis catégorie : world / tech / energy.",
+        "Pays optionnel.",
+        "Brief — génère le résumé.",
+        "Cache — état du cache offline si hors-ligne."
+      ],
+      "expected": "Articles RSS ou cache local · ok:true.",
+      "nl": ["brief monde", "brief géopolitique"],
+      "trust": "Lecture flux — pas d'action mutante."
+    },
+    {
+      "id": "fleet", "group": "integ", "icon": "🐋", "title": "Fleet — Orca",
+      "file": "apps/fleet/panel.py",
+      "purpose": "Lancer plusieurs agents en parallèle sur des objectifs distincts.",
+      "steps": [
+        "Saisis un objectif par ligne dans la zone texte.",
+        "Enqueue fleet — objectif dans Autopilot.",
+        "Autopilot ON — exécution parallèle.",
+        "Status — suivi de la flotte."
+      ],
+      "expected": "Goals enqueue · status fleet · agents parallèles si Ollama dispo.",
+      "nl": ["lance la fleet", "spawn orca"],
+      "trust": "Try spawn bloqué — enqueue + Autopilot uniquement."
+    },
+    {
+      "id": "agenda", "group": "quotidien", "icon": "📋", "title": "Agenda",
+      "file": "apps/agenda/panel.py",
+      "purpose": "Gérer tâches et rappels du jour.",
+      "steps": [
+        "Remplis texte, heure HH:MM, catégorie, coche Rappel si besoin.",
+        "Ajouter — crée l'entrée.",
+        "Lister — affiche la liste · sélectionne une entrée.",
+        "Basculer fait / Supprimer · Overview pour synthèse IA."
+      ],
+      "expected": "Entrée visible dans la liste · Overview texte synthétique · données locales persistées.",
+      "nl": ["montre mon agenda", "ajoute à l'agenda rappel 8h café"],
+      "trust": "Modifications locales — pas de confirmation réseau."
+    },
+    {
+      "id": "mail", "group": "quotidien", "icon": "✉", "title": "Courriel",
+      "file": "apps/mail/panel.py",
+      "purpose": "Rédiger et envoyer des emails en toute sécurité.",
+      "steps": [
+        "Onglet Brouillon : À, Sujet, Corps → Créer brouillon.",
+        "Confirmer l'envoi… — dialogue Trust=0 obligatoire.",
+        "Onglet Boîte : Actualiser, lire, Répondre/Transférer.",
+        "Onglet Microsoft : Connecter via QR OAuth si Graph."
+      ],
+      "expected": "Brouillon dans la liste · envoi après confirmation · message dans Boîte si Graph configuré.",
+      "nl": ["mes emails", "rédige un mail"],
+      "trust": "Envoi/réponse/suppression = dialogue + confirm_token."
+    },
+    {
+      "id": "files", "group": "quotidien", "icon": "📁", "title": "Fichiers — RAG",
+      "file": "apps/files/panel.py",
+      "purpose": "Interroger vos documents locaux.",
+      "steps": [
+        "Indexer docs — si le corpus a changé (première fois ou mise à jour).",
+        "Saisis une question en langage naturel.",
+        "Query — recherche RAG.",
+        "Snapshots — archives · OCR HF (cloud opt-in)."
+      ],
+      "expected": "Passages pertinents avec scores · ok:true · chemins fichiers sources.",
+      "nl": ["cherche dans mes documents budget 2026", "indexe mes fichiers"],
+      "trust": "Indexation locale · HF = opt-in explicite."
+    },
+    {
+      "id": "dreams", "group": "quotidien", "icon": "💭", "title": "Rêves",
+      "file": "apps/dreams/panel.py",
+      "purpose": "Cycles oniriques de Gaia et illustrations.",
+      "steps": [
+        "Rêver — nouveau cycle onirique (texte JSON).",
+        "Dernier / Historique — consulter les rêves passés.",
+        "Illustrer — génère PNG local (SD-Turbo, GPU recommandé).",
+        "Image HF / Édit HF — cloud opt-in uniquement."
+      ],
+      "expected": "dream_cycle ok · image dans memory/dreams/*.png pour Illustrer · erreur claire si diffusers absent.",
+      "nl": ["génère une image d'un paysage onirique", "génère un rêve", "dernier rêve"],
+      "trust": "Local par défaut · HF opt-in."
+    },
+    {
+      "id": "network", "group": "systeme", "icon": "🌐", "title": "Réseau — Wi-Fi & Bluetooth",
+      "file": "apps/network/panel.py",
+      "purpose": "Gérer connexions réseau (backends réels Windows/netsh).",
+      "steps": [
+        "Onglet Wi-Fi : Scanner — liste les réseaux.",
+        "Sélectionne un SSID → Connecter (dialogue mot de passe).",
+        "Coche Forcer si connexion risquée — confirmation obligatoire.",
+        "Onglet Bluetooth : Scanner → Appairer/Connecter."
+      ],
+      "expected": "Liste réseaux avec signal dBm · wifi_status connecté · backend:windows affiché.",
+      "nl": ["scan wifi", "statut wifi", "scan bluetooth"],
+      "trust": "Mutations Wi-Fi/BT avec dialogue · toggle Trust=1 active Autopilot."
+    },
+    {
+      "id": "health", "group": "systeme", "icon": "💚", "title": "Santé — Diagnostic",
+      "file": "apps/health/panel.py",
+      "purpose": "Surveiller le cluster et l'état de Gaia-OS.",
+      "steps": [
+        "Liste des nœuds RJ45 se charge au démarrage.",
+        "Sélectionne un nœud → Diagnose ou Telemetry.",
+        "Snapshot santé — instantané global.",
+        "Stack OS — état des backends (real/partial)."
+      ],
+      "expected": "Nœuds online/offline · JSON diagnostic · stack integrations ok/partial.",
+      "nl": ["diagnostic système", "cluster", "stack os"],
+      "trust": "Lecture et diagnostic uniquement."
+    },
+    {
+      "id": "vision", "group": "systeme", "icon": "👁", "title": "Vision — Caméras",
+      "file": "apps/vision/panel.py",
+      "purpose": "Caméras locales et détection de présence.",
+      "steps": [
+        "Caméras — liste les périphériques USB (chargement différé).",
+        "Statut — présence détectée ou non.",
+        "Seuil recommandé — calibration faciale.",
+        "Scène HF — description cloud opt-in."
+      ],
+      "expected": "Liste caméras non vide si USB branchée · statut présence booléen.",
+      "nl": ["liste les caméras", "statut vision"],
+      "trust": "Lecture capteurs local."
+    },
+    {
+      "id": "voice", "group": "systeme", "icon": "🔊", "title": "Voix — TTS local",
+      "file": "apps/voice/panel.py",
+      "purpose": "Synthèse vocale et périphériques audio.",
+      "steps": [
+        "Audio devices — liste micros et enceintes.",
+        "Saisis un texte → Speak — Gaia parle.",
+        "STT HF — transcription cloud opt-in."
+      ],
+      "expected": "Audio audible via enceinte par défaut · liste devices · ok:true.",
+      "nl": ["dis bonjour Gaia", "parle"],
+      "trust": "TTS local · HF opt-in."
+    },
+    {
+      "id": "home", "group": "systeme", "icon": "🏠", "title": "Maison — Domotique",
+      "file": "apps/home/panel.py",
+      "purpose": "Contrôler appareils domotiques connectés.",
+      "steps": [
+        "Lister appareils — charge entity_id et états.",
+        "Sélectionne un appareil dans la liste.",
+        "Toggle — bascule on/off explicitement.",
+        "Rafraîchir pour mettre à jour l'état."
+      ],
+      "expected": "Liste devices · état changé après toggle · ok:true.",
+      "nl": ["liste domotique", "appareils maison"],
+      "trust": "Chaque toggle est explicite — pas d'automatisation silencieuse."
+    },
+    {
+      "id": "studio3d", "group": "creation", "icon": "🧊", "title": "Studio 3D — STL",
+      "file": "apps/studio3d/panel.py",
+      "purpose": "Créer des pièces 3D imprimables depuis un prompt texte.",
+      "steps": [
+        "Décris la pièce en langage naturel (ex. « vis M6 longueur 20mm »).",
+        "Nom optionnel pour le fichier.",
+        "Générer STL — création locale CadQuery.",
+        "Mesh HF — mesh cloud opt-in."
+      ],
+      "expected": "JSON avec path vers fichier .stl dans models/ · ok:true.",
+      "nl": ["génère un stl d'une vis M6", "pièce 3d engrenage"],
+      "trust": "Génération locale · HF opt-in."
+    }
+  ]
+}

@@ -6,8 +6,15 @@ Fichiers visuels prêts à consulter (sans navigateur).
 
 | Fichier | Contenu |
 |---------|---------|
-| **Gaia-Opal-Interfaces-21-modules.pdf** | Wireframes UI des 21 modules (8 pages) |
+| **Gaia-Opal-Interfaces-21-modules.pdf** | **23 pages** — wireframes + tutoriels pas à pas + résultats attendus par module |
 | **Gaia-Opal-Presentation-Modules.pdf** | Présentation utilisateur complète (4 pages) |
+
+Chaque module du PDF interfaces contient :
+- **Tutoriel** — étapes numérotées dans l'app
+- **Résultat attendu** — ce que vous devez voir
+- **Chat / commandes** — phrases en langage courant
+- **Trust** — règles de sécurité
+- **Aperçu interface** — wireframe
 
 ## JPEG
 
@@ -21,10 +28,11 @@ Fichiers visuels prêts à consulter (sans navigateur).
 ## Régénérer
 
 ```bat
+scripts\Build-Interfaces-HTML.bat
 scripts\Export-Presentation-PDF-JPEG.bat
 ```
 
-ou `python scripts/export_presentation.py`
+Éditer le contenu tutoriels : `docs/presentation/modules_tutorials.json` puis rebuild.
 
 ## GitHub (liens directs)
 

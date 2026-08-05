@@ -2,474 +2,643 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gaia-Opal — Interfaces des 21 modules</title>
+  <title>Gaia-Opal — Guide interfaces &amp; tutoriels</title>
   <style>
-    :root {
-      --bg: #0a0e12; --panel: #141a20; --panel2: #1c2430; --line: #2a3548;
-      --accent: #a8ffd0; --ink: #e0e4e8; --muted: #8896a8;
-      --green: #5fd38a; --red: #cf6b5a; --gold: #d4a853; --blue: #3b82f6;
-      --sidebar-w: 52px; --preview-w: 72px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
-    header { background: linear-gradient(135deg, var(--panel), var(--panel2)); border-bottom: 1px solid var(--line); padding: 1.5rem 2rem; position: sticky; top: 0; z-index: 100; }
-    header h1 { color: var(--accent); font-size: 1.6rem; }
-    header p { color: var(--muted); font-size: 0.9rem; margin-top: 0.3rem; }
-    nav { background: var(--panel); border-bottom: 1px solid var(--line); padding: 0.5rem 1rem; display: flex; gap: 0.3rem; flex-wrap: wrap; position: sticky; top: 88px; z-index: 99; }
-    nav a { color: var(--muted); text-decoration: none; font-size: 0.75rem; padding: 0.3rem 0.6rem; border: 1px solid var(--line); border-radius: 6px; }
-    nav a:hover { color: var(--accent); border-color: var(--accent); }
-    main { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
-    h2 { color: var(--accent); font-size: 1.3rem; margin: 2rem 0 1rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line); }
-    h2:first-child { margin-top: 0; }
-    .group-label { color: var(--gold); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
-    .module-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 2rem; overflow: hidden; }
-    .module-head { display: flex; align-items: center; gap: 0.8rem; padding: 1rem 1.2rem; border-bottom: 1px solid var(--line); background: var(--panel2); }
-    .module-head .icon { font-size: 1.8rem; }
-    .module-head h3 { font-size: 1.1rem; color: var(--ink); }
-    .module-head .desc { font-size: 0.8rem; color: var(--muted); }
-    .module-body { padding: 1.2rem; display: grid; grid-template-columns: 1fr 280px; gap: 1.2rem; }
-    @media (max-width: 900px) { .module-body { grid-template-columns: 1fr; } }
-    .wire-list { list-style: none; font-size: 0.82rem; color: var(--muted); }
-    .wire-list li { padding: 0.25rem 0; padding-left: 1rem; position: relative; }
-    .wire-list li::before { content: '▸'; position: absolute; left: 0; color: var(--accent2, #6eaa8a); }
-    .wire-list .tag { display: inline-block; background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 0 0.35rem; font-size: 0.7rem; color: var(--gold); margin-right: 0.3rem; }
-
-    /* ── Wireframe shell ── */
-    .shell { background: #080c10; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: 0.65rem; min-height: 220px; display: flex; }
-    .shell-side { width: var(--sidebar-w); background: #0e1218; border-right: 1px solid var(--line); padding: 6px 4px; display: flex; flex-direction: column; gap: 3px; align-items: center; }
-    .shell-side .logo { font-size: 0.55rem; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
-    .shell-side .nav-dot { width: 28px; height: 14px; background: var(--panel2); border-radius: 3px; border: 1px solid var(--line); }
-    .shell-side .nav-dot.active { border-color: var(--accent); background: rgba(168,255,208,0.12); }
-    .shell-main { flex: 1; padding: 8px; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-    .shell-preview { width: var(--preview-w); background: #0e1218; border-left: 1px solid var(--line); padding: 6px 4px; }
-    .wf-title { color: var(--accent); font-weight: 600; font-size: 0.7rem; margin-bottom: 2px; }
-    .wf-desc { color: var(--muted); font-size: 0.55rem; margin-bottom: 4px; }
-    .wf-status { color: var(--green); font-size: 0.55rem; margin-bottom: 6px; }
-    .wf-row { display: flex; gap: 3px; flex-wrap: wrap; margin-bottom: 4px; }
-    .wf-btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 3px; padding: 2px 6px; color: var(--muted); white-space: nowrap; }
-    .wf-btn.primary { border-color: var(--accent); color: var(--accent); }
-    .wf-btn.danger { border-color: var(--red); color: var(--red); }
-    .wf-input { background: #0a0e14; border: 1px solid var(--line); border-radius: 3px; padding: 3px 6px; color: var(--muted); flex: 1; min-width: 60px; }
-    .wf-input.short { flex: 0 0 50px; }
-    .wf-area { background: #0a0e14; border: 1px solid var(--line); border-radius: 3px; flex: 1; min-height: 50px; padding: 4px; color: #556; font-family: monospace; font-size: 0.55rem; }
-    .wf-tabs { display: flex; gap: 2px; margin-bottom: 4px; }
-    .wf-tab { padding: 2px 5px; background: var(--panel2); border: 1px solid var(--line); border-radius: 3px 3px 0 0; color: var(--muted); }
-    .wf-tab.on { border-color: var(--accent); color: var(--accent); }
-    .wf-list { background: #0a0e14; border: 1px solid var(--line); border-radius: 3px; min-height: 40px; padding: 3px; }
-    .wf-list-item { background: var(--panel2); border-radius: 2px; padding: 2px 4px; margin-bottom: 2px; color: var(--muted); }
-    .wf-list-item.sel { border-left: 2px solid var(--accent); }
-    .wf-combo { background: var(--panel2); border: 1px solid var(--line); border-radius: 3px; padding: 2px 5px; color: var(--muted); }
-    .wf-check { color: var(--muted); font-size: 0.55rem; }
-    .wf-cube { flex: 1; background: radial-gradient(ellipse at center, #1a2430 0%, #080c10 70%); border: 1px solid var(--line); border-radius: 4px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.6rem; text-align: center; min-height: 80px; }
-    .wf-chat { flex: 1; display: flex; flex-direction: column; gap: 3px; }
-    .wf-bubble { border-radius: 6px; padding: 3px 6px; max-width: 80%; font-size: 0.55rem; }
-    .wf-bubble.user { background: #292524; align-self: flex-end; color: var(--blue); }
-    .wf-bubble.agent { background: #171412; align-self: flex-start; color: var(--accent); }
-    .wf-preview-label { color: var(--muted); font-size: 0.5rem; margin-bottom: 3px; }
-    .wf-preview-box { background: #0a0e14; border: 1px solid var(--line); border-radius: 3px; min-height: 40px; padding: 3px; color: #556; font-size: 0.5rem; }
-    .wf-stat { height: 6px; background: var(--panel2); border-radius: 2px; margin-bottom: 3px; }
-    .wf-stat-fill { height: 100%; background: var(--accent); border-radius: 2px; width: 60%; }
-    .shell-overview { margin-bottom: 2rem; }
-    .shell-overview .shell { min-height: 280px; }
-    .shell-overview .shell-side { width: 80px; padding: 8px; }
-    .shell-overview .shell-preview { width: 100px; }
-    footer { text-align: center; padding: 2rem; color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--line); }
-    footer a { color: var(--accent); }
-  </style>
+:root {
+  --bg: #0a0e12; --panel: #141a20; --panel2: #1c2430; --line: #2a3548;
+  --accent: #a8ffd0; --ink: #e0e4e8; --muted: #8896a8;
+  --green: #5fd38a; --red: #cf6b5a; --gold: #d4a853; --blue: #3b82f6;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; font-size: 11pt; }
+header.cover { background: linear-gradient(135deg, var(--panel), var(--panel2)); border-bottom: 2px solid var(--accent); padding: 2rem 2.5rem; }
+header.cover h1 { color: var(--accent); font-size: 1.75rem; font-weight: 600; }
+header.cover .sub { color: var(--muted); margin-top: 0.4rem; font-size: 0.95rem; }
+header.cover .version { display: inline-block; margin-top: 0.8rem; padding: 0.2rem 0.7rem; border: 1px solid var(--accent); border-radius: 20px; color: var(--accent); font-size: 0.75rem; }
+main { max-width: 210mm; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
+h2.section { color: var(--accent); font-size: 1.25rem; margin: 2rem 0 1rem; padding: 0.5rem 0; border-bottom: 2px solid var(--line); page-break-after: avoid; }
+h2.section:first-of-type { margin-top: 0; }
+.intro-box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1.2rem 1.4rem; margin-bottom: 1.5rem; page-break-inside: avoid; }
+.intro-box h2 { color: var(--accent); font-size: 1.1rem; margin-bottom: 0.6rem; border: none; }
+.intro-box ul { margin: 0.5rem 0 0 1.2rem; color: var(--muted); font-size: 0.9rem; }
+.intro-box li { margin: 0.3rem 0; }
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 1rem; font-size: 0.82rem; }
+.legend span { padding: 0.35rem 0.6rem; border-radius: 6px; border: 1px solid var(--line); }
+.legend .tuto-l { border-left: 3px solid var(--blue); }
+.legend .res-l { border-left: 3px solid var(--green); }
+.legend .nl-l { border-left: 3px solid var(--gold); }
+.legend .trust-l { border-left: 3px solid var(--red); }
+.module-card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 1.5rem; overflow: hidden; page-break-inside: avoid; break-inside: avoid; }
+.module-head { display: flex; align-items: flex-start; gap: 0.8rem; padding: 0.9rem 1.2rem; background: var(--panel2); border-bottom: 1px solid var(--line); }
+.module-head .icon { font-size: 1.6rem; line-height: 1; }
+.module-head h3 { font-size: 1.05rem; color: var(--ink); margin-bottom: 0.15rem; }
+.module-head .file { font-size: 0.75rem; color: var(--muted); }
+.module-head .purpose { font-size: 0.85rem; color: var(--muted); margin-top: 0.4rem; font-style: italic; }
+.module-content { padding: 1rem 1.2rem 1.2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 800px) { .module-content { grid-template-columns: 1fr; } }
+.col-tuto { display: flex; flex-direction: column; gap: 0.7rem; }
+.col-wire { min-width: 0; }
+.box { border-radius: 8px; padding: 0.75rem 0.9rem; font-size: 0.88rem; }
+.box h4 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.45rem; font-weight: 600; }
+.box-tuto { background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.35); }
+.box-tuto h4 { color: var(--blue); }
+.box-result { background: rgba(95,211,138,0.08); border: 1px solid rgba(95,211,138,0.35); }
+.box-result h4 { color: var(--green); }
+.box-nl { background: rgba(212,168,83,0.08); border: 1px solid rgba(212,168,83,0.35); }
+.box-nl h4 { color: var(--gold); }
+.box-trust { background: rgba(207,107,90,0.08); border: 1px solid rgba(207,107,90,0.35); }
+.box-trust h4 { color: var(--red); }
+.steps { list-style: none; counter-reset: step; }
+.steps li { counter-increment: step; display: flex; gap: 0.6rem; margin: 0.45rem 0; align-items: flex-start; color: var(--muted); }
+.steps li::before { content: counter(step); background: var(--accent); color: var(--bg); font-weight: 700; font-size: 0.7rem; min-width: 1.4rem; height: 1.4rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 0.1rem; }
+.cmd-list { list-style: none; font-family: Consolas, monospace; font-size: 0.8rem; color: var(--ink); }
+.cmd-list li { padding: 0.15rem 0; }
+.cmd-list li::before { content: '› '; color: var(--gold); }
+.shell { background: #080c10; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: 0.62rem; min-height: 120px; display: flex; }
+.shell-main { flex: 1; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+.wf-title { color: var(--accent); font-weight: 600; }
+.wf-row { display: flex; gap: 3px; flex-wrap: wrap; align-items: center; }
+.wf-btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 3px; padding: 2px 6px; color: var(--muted); }
+.wf-btn.primary { border-color: var(--accent); color: var(--accent); }
+.wf-btn.danger { border-color: var(--red); color: var(--red); }
+.wf-input { background: #0a0e14; border: 1px solid var(--line); border-radius: 3px; padding: 3px 6px; color: var(--muted); flex: 1; }
+.wf-input.short { flex: 0 0 40px; }
+.wf-area { background: #0a0e14; border: 1px solid var(--line); border-radius: 3px; min-height: 36px; padding: 4px; color: #556; font-family: monospace; font-size: 0.58rem; }
+.wf-tabs { display: flex; gap: 2px; }
+.wf-tab { padding: 2px 5px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); }
+.wf-tab.on { border-color: var(--accent); color: var(--accent); }
+.wf-list { background: #0a0e14; border: 1px solid var(--line); border-radius: 3px; padding: 3px; }
+.wf-list-item { background: var(--panel2); padding: 2px 4px; margin-bottom: 2px; color: var(--muted); border-radius: 2px; }
+.wf-list-item.sel { border-left: 2px solid var(--accent); }
+.wf-combo { background: var(--panel2); border: 1px solid var(--line); padding: 2px 5px; color: var(--muted); }
+.wf-cube { background: radial-gradient(ellipse, #1a2430, #080c10); border: 1px solid var(--line); border-radius: 4px; display: flex; align-items: center; justify-content: center; color: var(--muted); min-height: 70px; text-align: center; }
+.wf-dock { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.wf-chat { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.wf-bubble { border-radius: 5px; padding: 3px 6px; font-size: 0.58rem; max-width: 85%; }
+.wf-bubble.user { background: #292524; color: var(--blue); align-self: flex-end; }
+.wf-bubble.agent { background: #171412; color: var(--accent); align-self: flex-start; }
+.wf-status { color: var(--green); font-size: 0.58rem; }
+.wf-warn { color: var(--gold); font-size: 0.58rem; }
+.wf-split { display: flex; gap: 4px; flex: 1; }
+.shell-overview { page-break-after: always; margin-bottom: 1.5rem; }
+.shell-big { min-height: 200px; }
+.shell-big .shell-side { width: 70px; background: #0e1218; border-right: 1px solid var(--line); padding: 8px; font-size: 0.5rem; color: var(--muted); }
+.shell-big .shell-preview { width: 90px; background: #0e1218; border-left: 1px solid var(--line); padding: 8px; font-size: 0.5rem; color: var(--muted); }
+.shell-big .shell-main { flex: 1; padding: 12px; display: flex; align-items: center; justify-content: center; color: var(--muted); border-right: 1px solid var(--line); }
+footer { text-align: center; padding: 1.5rem; color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--line); margin-top: 2rem; }
+@media print {
+  body { background: #fff; color: #111; font-size: 10pt; }
+  :root { --bg: #fff; --panel: #f8f9fa; --panel2: #eef1f4; --line: #ccc; --ink: #111; --muted: #444; --accent: #0d6b42; }
+  header.cover { background: #f0f4f2; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .module-card { box-shadow: none; page-break-inside: avoid; break-inside: avoid; }
+  h2.section { page-break-before: auto; }
+  .no-print { display: none; }
+  a { color: var(--accent); text-decoration: none; }
+}
+@page { size: A4; margin: 14mm 12mm; }
+</style>
 </head>
 <body>
-
-<header>
-  <h1>🧊 Gaia-Opal — Interfaces des 21 modules</h1>
-  <p>Wireframes fidèles au code PyQt6 · Shell 3 colonnes · v1.1.1-opal</p>
+<header class="cover">
+  <h1>🧊 Gaia-Opal — Guide interfaces &amp; tutoriels</h1>
+  <p class="sub">21 modules · Utilisation pas à pas · Résultats attendus</p>
+  <span class="version">v1.1.1-opal · PDF A4</span>
 </header>
-
-<nav>
-  <a href="#shell">Shell</a>
-  <a href="#hub">Hub</a>
-  <a href="#dev">Dev</a>
-  <a href="#integ">Intégrations</a>
-  <a href="#quotidien">Quotidien</a>
-  <a href="#systeme">Système</a>
-  <a href="#creation">Création</a>
-  <a href="index.html">← Présentation</a>
-</nav>
-
 <main>
 
-<!-- SHELL OVERVIEW -->
-<section id="shell" class="shell-overview">
-  <h2>Coquille principale — Layout 3 colonnes</h2>
-  <div class="shell">
-    <div class="shell-side" style="width:90px;padding:8px;align-items:flex-start">
-      <div class="logo">Gaia</div>
-      <div style="font-size:0.5rem;color:var(--muted)">Ga-ia · Opal</div>
-      <div style="font-size:0.45rem;color:var(--green);margin:4px 0">● Autopilot OFF</div>
-      <div style="font-size:0.45rem;color:var(--muted)">Thème: Crystal</div>
-      <div style="margin-top:6px;width:100%">
-        <div class="nav-dot active"></div><div class="nav-dot"></div><div class="nav-dot"></div>
-        <div class="nav-dot"></div><div class="nav-dot"></div><div class="nav-dot"></div>
-        <div style="font-size:0.45rem;color:var(--muted);margin-top:6px">…21 apps</div>
-      </div>
-      <div style="margin-top:auto;font-size:0.45rem">● PC ● Mini</div>
-    </div>
-    <div class="shell-main">
-      <div class="wf-title">Zone centrale — Panneau actif</div>
-      <div class="wf-desc">QStackedWidget · un module à la fois</div>
-      <div class="wf-area" style="min-height:160px;display:flex;align-items:center;justify-content:center;color:var(--muted)">
-        [ Module sélectionné dans la sidebar ]
-      </div>
-    </div>
-    <div class="shell-preview" style="width:110px">
-      <div class="wf-preview-label">📊 État système</div>
-      <div class="wf-stat"><div class="wf-stat-fill" style="width:45%"></div></div>
-      <div style="font-size:0.45rem;color:var(--muted)">CPU · RAM · GPU</div>
-      <div class="wf-preview-label" style="margin-top:6px">Réseau</div>
-      <div style="font-size:0.45rem;color:var(--muted)">Wi-Fi · BT</div>
-      <div class="wf-preview-label" style="margin-top:6px">Aperçu</div>
-      <div class="wf-preview-box">preview_requested</div>
-      <div class="wf-btn" style="margin-top:6px;width:100%;text-align:center">Rafraîchir</div>
+<section class="intro-box shell-overview">
+  <h2>Comment utiliser ce guide</h2>
+  <p style="color:var(--muted);margin-bottom:0.8rem">21 modules · Utilisation pas à pas · Résultats attendus</p>
+  <p><strong>Prérequis :</strong></p>
+  <ul><li>Lancer Gaia-Opal : Lancer-GaiaOpal.bat (ou Lancer-GaiaOpal-Avec-Ollama.bat)</li><li>Ollama local recommandé pour Chat et Autopilot</li><li>Mode réel par défaut — backends Wi-Fi/BT/deploy matériel quand disponible</li></ul>
+  <div class="legend">
+    <span class="tuto-l">📋 Tutoriel — étapes dans l'app</span>
+    <span class="res-l">✅ Résultat attendu</span>
+    <span class="nl-l">💬 Phrase Chat (langage courant)</span>
+    <span class="trust-l">🔒 Trust=0 / confirmation</span>
+  </div>
+  <div class="shell shell-big" style="margin-top:1rem">
+    <div class="shell-side">Sidebar<br>21 apps<br>Thème<br>Autopilot</div>
+    <div class="shell-main">Zone centrale — module actif</div>
+    <div class="shell-preview">Aperçu<br>CPU/RAM<br>Wi-Fi</div>
+  </div>
+</section><h2 class="section" id="hub">Hub &amp; Agent</h2>
+<article class="module-card" id="cube">
+  <div class="module-head">
+    <span class="icon">🧊</span>
+    <div>
+      <h3>Cube — Dashboard central</h3>
+      <div class="file">ui_cube.py · CubeHome</div>
+      <p class="purpose">Point d&#x27;entrée visuel. Vue synthétique de l&#x27;environnement Gaia en un coup d&#x27;œil.</p>
     </div>
   </div>
-  <p style="color:var(--muted);font-size:0.85rem;margin-top:0.8rem">
-    Chaque module hérite de <code>BaseAppPanel</code> : titre · description · statut · bouton Rafraîchir.
-  </p>
-</section>
-
-<!-- HUB & AGENT -->
-<h2 id="hub">Hub & Agent</h2>
-
-<div class="module-card" id="cube">
-  <div class="module-head"><span class="icon">🧊</span><div><h3>Cube — Dashboard central</h3><div class="desc">ui_cube.py · CubeHome</div></div></div>
-  <div class="module-body">
-    <ul class="wire-list">
-      <li><span class="tag">Scène</span> Cube 2.5D (QPainter) · 6 faces · renommage projet</li>
-      <li><span class="tag">Dock</span> 6 faces numérotées + 12 raccourcis modules</li>
-      <li><span class="tag">Auto</span> Rafraîchissement données toutes les 15 s</li>
-    </ul>
-    <div class="shell">
-      <div class="shell-main" style="flex-direction:row;gap:6px">
-        <div class="wf-cube" style="flex:2">🧊 Cube 2.5D<br>6 faces</div>
-        <div style="flex:1;display:flex;flex-direction:column;gap:3px">
-          <div class="wf-btn">1. Preparation</div>
-          <div class="wf-btn">2. Arborescence</div>
-          <div class="wf-btn">3. Code & 3D</div>
-          <div class="wf-btn">4. Documents</div>
-          <div class="wf-btn">5. Tests</div>
-          <div class="wf-btn">6. Statut</div>
-          <div class="wf-btn">🚀 Autopilot</div>
-          <div class="wf-btn">💬 Chat</div>
-        </div>
-      </div>
+  <div class="module-content">
+    <div class="col-tuto">
+      <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps"><li>Lance Gaia-Opal — le Cube s&#x27;affiche au démarrage (ou clique 🧊 Cube dans la sidebar).</li><li>Lis les 6 faces du cube : agenda, réseau, 3D, documents, santé, autopilot.</li><li>Clique un raccourci du dock (ex. « 1. Preparation ») pour ouvrir le module lié.</li><li>Double-clic sur la scène centrale pour renommer ton projet.</li></ol></div>
+      <div class="box box-result"><h4>✅ Résultat attendu</h4><p>Navigation vers le module cible · faces mises à jour toutes les 15 s · aucun dialogue de confirmation.</p></div>
+      <div class="box box-nl"><h4>💬 Chat / commandes</h4><ul class="cmd-list"><li>accueil</li><li>dashboard</li><li>cube</li></ul></div>
+      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>Lecture seule — aucune mutation système.</p></div>
+    </div>
+    <div class="col-wire">
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
+      <div class="shell"><div class="shell-main" style="flex-direction:row;gap:6px">
+      <div class="wf-cube" style="flex:2">🧊 Cube 2.5D<br>6 faces</div>
+      <div class="wf-dock"><div class="wf-btn">1. Preparation</div><div class="wf-btn">2. Arborescence</div>
+      <div class="wf-btn">💬 Chat</div><div class="wf-btn">🚀 Autopilot</div></div></div></div>
     </div>
   </div>
-</div>
-
-<div class="module-card" id="chat">
-  <div class="module-head"><span class="icon">💬</span><div><h3>Chat — Ga-ia</h3><div class="desc">gaia_chat.py · GaiaChatPanel</div></div></div>
-  <div class="module-body">
-    <ul class="wire-list">
-      <li><span class="tag">Header</span> Titre + sélecteur modèle Ollama</li>
-      <li><span class="tag">Fil</span> Bulles Toi / Ga-ia / Outil / Erreur</li>
-      <li><span class="tag">NL</span> Intentions → 21 modules (core/nl_intents.py)</li>
-    </ul>
-    <div class="shell"><div class="shell-main">
-      <div class="wf-row"><div class="wf-title">Chat avec Ga-ia</div><div class="wf-combo">huihui-4:8b ▾</div></div>
-      <div class="wf-chat">
-        <div class="wf-bubble user">génère une image d'un chat</div>
-        <div class="wf-bubble agent">✅ illustrate — image générée</div>
-      </div>
-      <div class="wf-row" style="margin-top:auto"><div class="wf-input">Demande a Ga-ia…</div><div class="wf-btn primary">Envoyer</div></div>
+</article>
+<article class="module-card" id="chat">
+  <div class="module-head">
+    <span class="icon">💬</span>
+    <div>
+      <h3>Chat — Ga-ia</h3>
+      <div class="file">gaia_chat.py · GaiaChatPanel</div>
+      <p class="purpose">Parler à Ga-ia en langage naturel. Route automatiquement vers les 21 modules.</p>
+    </div>
+  </div>
+  <div class="module-content">
+    <div class="col-tuto">
+      <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps"><li>Ouvre 💬 Chat dans la sidebar.</li><li>Vérifie le modèle Ollama en haut (ex. huihui-4:8b).</li><li>Tape une demande en français ou une commande (voir ci-dessous).</li><li>Clique Envoyer — la réponse apparaît en bulle verte.</li><li>Si un module est concerné, l&#x27;app s&#x27;ouvre automatiquement.</li></ol></div>
+      <div class="box box-result"><h4>✅ Résultat attendu</h4><p>Bulle Ga-ia avec résumé · colonne Aperçu (droite) mise à jour · statut OK dans le module cible.</p></div>
+      <div class="box box-nl"><h4>💬 Chat / commandes</h4><ul class="cmd-list"><li>génère une image d&#x27;un chat sur la lune</li><li>scan wifi</li><li>montre mon agenda</li><li>brief monde</li><li>diagnostic système</li><li><code>tools</code></li><li><code>skills</code></li><li><code>goal &lt;texte&gt;</code></li><li><code>autopilot on</code></li><li><code>intentions</code></li><li><code>!wifi_scan</code></li></ul></div>
+      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>Pas d&#x27;envoi mail, Wi-Fi/BT mutatif ni deploy depuis le chat (Trust=0).</p></div>
+    </div>
+    <div class="col-wire">
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
+      <div class="shell"><div class="shell-main">
+      <div class="wf-row"><span class="wf-title">Chat Ga-ia</span><span class="wf-combo">Ollama ▾</span></div>
+      <div class="wf-chat"><div class="wf-bubble user">scan wifi</div><div class="wf-bubble agent">✅ 12 réseaux</div></div>
+      <div class="wf-row"><div class="wf-input">Demande…</div><div class="wf-btn primary">Envoyer</div></div>
     </div></div>
+    </div>
   </div>
-</div>
-
-<div class="module-card" id="autopilot">
-  <div class="module-head"><span class="icon">🚀</span><div><h3>Autopilot</h3><div class="desc">File d'objectifs autonome · Trust=0/1</div></div></div>
-  <div class="module-body">
-    <ul class="wire-list">
-      <li><span class="tag">État</span> ON/OFF · policy · taille queue</li>
-      <li><span class="tag">Actions</span> ON · OFF · Kill · Status · Audit</li>
-      <li><span class="tag">Goal</span> Champ objectif + Enqueue · Tick</li>
-    </ul>
-    <div class="shell"><div class="shell-main">
-      <div class="wf-status">Autopilot OFF · policy=autonomous · queue=0</div>
-      <div class="wf-row">
-        <div class="wf-btn primary">ON</div><div class="wf-btn">OFF</div>
-        <div class="wf-btn danger">Kill</div><div class="wf-btn">Status</div><div class="wf-btn">Audit</div>
-      </div>
-      <div class="wf-row"><div class="wf-input">Objectif Autopilot…</div><div class="wf-btn primary">Enqueue</div><div class="wf-btn">Tick</div></div>
-      <div class="wf-area">{"goal": "...", "status": "..."}</div>
-    </div></div>
+</article>
+<article class="module-card" id="autopilot">
+  <div class="module-head">
+    <span class="icon">🚀</span>
+    <div>
+      <h3>Autopilot</h3>
+      <div class="file">apps/autopilot/panel.py</div>
+      <p class="purpose">Déléguer des tâches autonomes (deploy, fleet). Désactivé par défaut.</p>
+    </div>
   </div>
-</div>
-
-<div class="module-card" id="skills">
-  <div class="module-head"><span class="icon">🧩</span><div><h3>Skills — Hub Agent Skills</h3></div></div>
-  <div class="module-body">
-    <ul class="wire-list">
-      <li><span class="tag">Recherche</span> Match sémantique SKILL.md</li>
-      <li><span class="tag">Liste</span> + détail corps skill</li>
-      <li><span class="tag">ADHD</span> Toggle sync chat</li>
-    </ul>
-    <div class="shell"><div class="shell-main">
-      <div class="wf-row"><div class="wf-input">match…</div>
-        <div class="wf-btn">Lister</div><div class="wf-btn">Match</div><div class="wf-btn">Jarvis</div><div class="wf-btn">ADHD</div>
-      </div>
-      <div style="display:flex;gap:4px;flex:1">
-        <div class="wf-list" style="flex:1"><div class="wf-list-item sel">gaia-reorg</div><div class="wf-list-item">i-have-adhd</div><div class="wf-list-item">pi</div></div>
-        <div class="wf-area" style="flex:2"># SKILL.md body…</div>
-      </div>
-    </div></div>
+  <div class="module-content">
+    <div class="col-tuto">
+      <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps"><li>Ouvre 🚀 Autopilot — vérifie « OFF » et queue=0.</li><li>Saisis un objectif dans le champ (ex. « génère une image d&#x27;un dragon »).</li><li>Clique Enqueue — l&#x27;objectif entre dans la file.</li><li>Clique ON — la boucle agent traite la file (Trust=1).</li><li>Suis Status / Audit · Kill pour arrêt d&#x27;urgence.</li></ol></div>
+      <div class="box box-result"><h4>✅ Résultat attendu</h4><p>JSON status success ou failed · audit dans data/autopilot/audit.jsonl · badge sidebar « Autopilot ON ».</p></div>
+      <div class="box box-nl"><h4>💬 Chat / commandes</h4><ul class="cmd-list"><li>active l&#x27;autopilot</li><li>goal déploie le projet gaia-opal</li></ul></div>
+      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>ON = Trust=1 (deploy/fleet autorisés via boucle). OFF par défaut.</p></div>
+    </div>
+    <div class="col-wire">
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
+      <div class="shell"><div class="shell-main">
+      <div class="wf-status">Autopilot OFF · queue=0</div>
+      <div class="wf-row"><div class="wf-btn primary">ON</div><div class="wf-btn">OFF</div><div class="wf-btn danger">Kill</div></div>
+      <div class="wf-row"><div class="wf-input">Objectif…</div><div class="wf-btn primary">Enqueue</div></div>
+      <div class="wf-area">{"status": "success"}</div></div></div>
+    </div>
   </div>
-</div>
-
-<div class="module-card" id="terminal">
-  <div class="module-head"><span class="icon">⚙</span><div><h3>Terminal — ToolRegistry direct</h3></div></div>
-  <div class="module-body">
-    <ul class="wire-list">
-      <li><span class="tag">Input</span> nom_outil + args JSON</li>
-      <li><span class="tag">Trust=0</span> Outils mutatifs bloqués</li>
-    </ul>
-    <div class="shell"><div class="shell-main">
+</article>
+<article class="module-card" id="skills">
+  <div class="module-head">
+    <span class="icon">🧩</span>
+    <div>
+      <h3>Skills — Hub Agent Skills</h3>
+      <div class="file">apps/skills_hub/panel.py</div>
+      <p class="purpose">Parcourir les compétences SKILL.md de Ga-ia.</p>
+    </div>
+  </div>
+  <div class="module-content">
+    <div class="col-tuto">
+      <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps"><li>Clique Lister — toutes les skills apparaissent à gauche.</li><li>Saisis un mot-clé dans match… puis Match.</li><li>Sélectionne une skill — le corps SKILL.md s&#x27;affiche à droite.</li><li>Optionnel : ADHD pour style « action d&#x27;abord » dans le chat.</li></ol></div>
+      <div class="box box-result"><h4>✅ Résultat attendu</h4><p>Liste non vide · détail markdown · compteur skills dans le résumé.</p></div>
+      <div class="box box-nl"><h4>💬 Chat / commandes</h4><ul class="cmd-list"><li>liste les skills</li><li>trouve skill wifi</li></ul></div>
+      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>Consultation uniquement.</p></div>
+    </div>
+    <div class="col-wire">
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
+      <div class="shell"><div class="shell-main">
+      <div class="wf-row"><div class="wf-input">match…</div><div class="wf-btn">Lister</div><div class="wf-btn">Match</div></div>
+      <div class="wf-split"><div class="wf-list"><div class="wf-list-item sel">gaia-reorg</div></div>
+      <div class="wf-area"># SKILL.md</div></div></div></div>
+    </div>
+  </div>
+</article>
+<article class="module-card" id="terminal">
+  <div class="module-head">
+    <span class="icon">⚙</span>
+    <div>
+      <h3>Terminal — ToolRegistry</h3>
+      <div class="file">apps/terminal/panel.py</div>
+      <p class="purpose">Appeler n&#x27;importe quel outil du registre en JSON brut.</p>
+    </div>
+  </div>
+  <div class="module-content">
+    <div class="col-tuto">
+      <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps"><li>Saisis le nom d&#x27;outil (ex. agenda_list).</li><li>Args JSON : {} ou {&quot;question&quot;: &quot;…&quot;}.</li><li>Clique Exécuter.</li><li>Lis le JSON de sortie (ok: true/false).</li></ol></div>
+      <div class="box box-result"><h4>✅ Résultat attendu</h4><p>{&quot;ok&quot;: true, ...} ou erreur explicite avec code.</p></div>
+      <div class="box box-nl"><h4>💬 Chat / commandes</h4><ul class="cmd-list"><li><code>wifi_scan</code></li><li><code>dream_last</code></li><li><code>illustrate — via args {&quot;text&quot;: &quot;…&quot;}</code></li></ul></div>
+      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>Bloqué : confirm_send, wifi_connect, openship_deploy, orca_spawn, force.</p></div>
+    </div>
+    <div class="col-wire">
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
+      <div class="shell"><div class="shell-main">
       <div class="wf-row"><div class="wf-input">wifi_scan</div><div class="wf-btn primary">Exécuter</div></div>
-      <div class="wf-area" style="max-height:40px">{}</div>
-      <div class="wf-area">{"ok": true, "networks": [...]}</div>
-    </div></div>
+      <div class="wf-area">{"ok": true}</div></div></div>
+    </div>
   </div>
-</div>
-
-<!-- DEV -->
-<h2 id="dev">Dev & Déploiement</h2>
-
-<div class="module-card" id="codegraph">
-  <div class="module-head"><span class="icon">🕸</span><div><h3>Code Graph</h3></div></div>
-  <div class="module-body">
-    <ul class="wire-list"><li>Fichiers CSV · Build · Impact · Context · Minimal</li></ul>
-    <div class="shell"><div class="shell-main">
-      <div class="wf-input">modules/agent_loop.py, gaia_opal.py</div>
-      <div class="wf-row"><div class="wf-btn">Build</div><div class="wf-btn">Impact</div><div class="wf-btn">Context</div><div class="wf-btn">Minimal</div></div>
-      <div class="wf-area">{"backend": "real", "impact": [...]}</div>
-    </div></div>
+</article><h2 class="section" id="dev">Dev &amp; Déploiement</h2>
+<article class="module-card" id="codegraph">
+  <div class="module-head">
+    <span class="icon">🕸</span>
+    <div>
+      <h3>Code Graph</h3>
+      <div class="file">apps/codegraph/panel.py</div>
+      <p class="purpose">Analyser l&#x27;impact d&#x27;un changement de code avant modification.</p>
+    </div>
   </div>
-</div>
-
-<div class="module-card" id="deploy">
-  <div class="module-head"><span class="icon">📦</span><div><h3>Deploy — Openship</h3></div></div>
-  <div class="module-body">
-    <ul class="wire-list"><li>Deploy mutatif via Autopilot uniquement</li><li>Try deploy = bloqué Trust=0</li></ul>
-    <div class="shell"><div class="shell-main">
-      <div class="wf-desc" style="color:var(--gold)">⚠ deploy mutatif via Autopilot</div>
-      <div class="wf-input">gaia-opal</div>
-      <div class="wf-row"><div class="wf-btn">List</div><div class="wf-btn">Status</div><div class="wf-btn primary">Enqueue deploy</div><div class="wf-btn danger">Try deploy ✕</div></div>
-      <div class="wf-area">openship_status…</div>
-    </div></div>
+  <div class="module-content">
+    <div class="col-tuto">
+      <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps"><li>Saisis les fichiers cibles séparés par virgules.</li><li>Build — indexe le graphe de dépendances.</li><li>Impact — vois le rayon d&#x27;effet.</li><li>Context / Minimal — contexte pour review.</li></ol></div>
+      <div class="box box-result"><h4>✅ Résultat attendu</h4><p>JSON ok:true · backend:real · liste fichiers impactés.</p></div>
+      <div class="box box-nl"><h4>💬 Chat / commandes</h4><ul class="cmd-list"><li>construis le graphe de code</li><li>impact sur modules/agent_loop.py</li></ul></div>
+      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>Analyse locale — ne modifie pas le code.</p></div>
+    </div>
+    <div class="col-wire">
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
+      <div class="shell"><div class="shell-main">
+      <div class="wf-input">fichiers.csv</div>
+      <div class="wf-row"><div class="wf-btn">Build</div><div class="wf-btn">Impact</div></div>
+      <div class="wf-area">impact radius</div></div></div>
+    </div>
   </div>
-</div>
-
-<div class="module-card" id="github">
-  <div class="module-head"><span class="icon">🐙</span><div><h3>GitHub</h3></div></div>
-  <div class="module-body">
-    <ul class="wire-list"><li>search_repos · repo_info</li></ul>
-    <div class="shell"><div class="shell-main">
-      <div class="wf-row"><div class="wf-input">Recherche</div><div class="wf-input short">Owner</div><div class="wf-input short">Repo</div></div>
-      <div class="wf-row"><div class="wf-btn primary">search_repos</div><div class="wf-btn">repo_info</div></div>
-      <div class="wf-area">{"items": [...]}</div>
-    </div></div>
+</article>
+<article class="module-card" id="deploy">
+  <div class="module-head">
+    <span class="icon">📦</span>
+    <div>
+      <h3>Deploy — Openship</h3>
+      <div class="file">apps/deploy/panel.py</div>
+      <p class="purpose">Déployer vers une cible distante (SSH/rsync réel).</p>
+    </div>
   </div>
-</div>
-
-<!-- INTEGRATIONS -->
-<h2 id="integ">Intégrations</h2>
-
-<div class="module-card" id="sense">
-  <div class="module-head"><span class="icon">📡</span><div><h3>Sense — RuView CSI</h3></div></div>
-  <div class="module-body">
-    <ul class="wire-list"><li>ESP32 · présence Wi-Fi CSI par pièce</li></ul>
-    <div class="shell"><div class="shell-main">
-      <div class="wf-row"><div class="wf-input">salon</div><div class="wf-input">claim-check</div></div>
-      <div class="wf-row"><div class="wf-btn">Onboard</div><div class="wf-btn primary">Présence</div><div class="wf-btn">Claim</div><div class="wf-btn">Monitor</div></div>
-      <div class="wf-area">ruview_presence…</div>
+  <div class="module-content">
+    <div class="col-tuto">
+      <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps"><li>Status — vérifie la connexion Openship.</li><li>List — liste les projets disponibles.</li><li>Enqueue deploy — place l&#x27;objectif dans Autopilot.</li><li>Autopilot ON — exécution réelle du déploiement.</li></ol></div>
+      <div class="box box-result"><h4>✅ Résultat attendu</h4><p>openship_status ok · goal enqueue confirmé · deploy réel si cible configurée.</p></div>
+      <div class="box box-nl"><h4>💬 Chat / commandes</h4><ul class="cmd-list"><li>statut deploy</li><li>déploie le projet gaia-opal</li></ul></div>
+      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>Try deploy bloqué en UI — enqueue + Autopilot ON uniquement.</p></div>
+    </div>
+    <div class="col-wire">
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
+      <div class="shell"><div class="shell-main">
+      <div class="wf-warn">⚠ via Autopilot</div><div class="wf-input">gaia-opal</div>
+      <div class="wf-row"><div class="wf-btn primary">Enqueue</div><div class="wf-btn danger">Try ✕</div></div>
     </div></div>
+    </div>
   </div>
-</div>
-
-<div class="module-card" id="world">
-  <div class="module-head"><span class="icon">🌍</span><div><h3>World — WorldMonitor</h3></div></div>
-  <div class="module-body">
-    <ul class="wire-list"><li>Briefs RSS · cache offline</li></ul>
-    <div class="shell"><div class="shell-main">
-      <div class="wf-row"><div class="wf-combo">world ▾</div><div class="wf-input">pays (opt.)</div></div>
-      <div class="wf-row"><div class="wf-btn primary">Brief</div><div class="wf-btn">Cache</div></div>
-      <div class="wf-area">brief géopolitique…</div>
+</article>
+<article class="module-card" id="github">
+  <div class="module-head">
+    <span class="icon">🐙</span>
+    <div>
+      <h3>GitHub</h3>
+      <div class="file">apps/github/panel.py</div>
+      <p class="purpose">Rechercher des dépôts et lire les métadonnées.</p>
+    </div>
+  </div>
+  <div class="module-content">
+    <div class="col-tuto">
+      <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps"><li>Recherche : saisis un terme → search_repos.</li><li>Ou Owner + Repo → repo_info.</li><li>Consulte le JSON (stars, description, URL).</li></ol></div>
+      <div class="box box-result"><h4>✅ Résultat attendu</h4><p>items[] pour recherche · métadonnées repo pour repo_info.</p></div>
+      <div class="box box-nl"><h4>💬 Chat / commandes</h4><ul class="cmd-list"><li>cherche repo gaia sur github</li></ul></div>
+      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>Lecture API publique — réseau sortant requis.</p></div>
+    </div>
+    <div class="col-wire">
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
+      <div class="shell"><div class="shell-main">
+      <div class="wf-row"><div class="wf-input">Recherche</div></div>
+      <div class="wf-btn primary">search_repos</div><div class="wf-area">items[]</div></div></div>
+    </div>
+  </div>
+</article><h2 class="section" id="integ">Intégrations</h2>
+<article class="module-card" id="sense">
+  <div class="module-head">
+    <span class="icon">📡</span>
+    <div>
+      <h3>Sense — RuView CSI</h3>
+      <div class="file">apps/sense/panel.py</div>
+      <p class="purpose">Détecter la présence dans une pièce via Wi-Fi CSI (ESP32).</p>
+    </div>
+  </div>
+  <div class="module-content">
+    <div class="col-tuto">
+      <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps"><li>Premier usage : Onboard (docker-demo RuView).</li><li>Saisis le nom de pièce (ex. salon).</li><li>Présence (réel) — lecture capteur.</li><li>Claim check / Monitor pour suivi avancé.</li></ol></div>
+      <div class="box box-result"><h4>✅ Résultat attendu</h4><p>JSON présence · message honnête si matériel absent (pas de faux « réel »).</p></div>
+      <div class="box box-nl"><h4>💬 Chat / commandes</h4><ul class="cmd-list"><li>présence salon</li><li>qui est dans la pièce</li></ul></div>
+      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>Lecture capteurs uniquement.</p></div>
+    </div>
+    <div class="col-wire">
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
+      <div class="shell"><div class="shell-main">
+      <div class="wf-input">salon</div>
+      <div class="wf-row"><div class="wf-btn primary">Présence</div><div class="wf-btn">Monitor</div></div>
     </div></div>
+    </div>
   </div>
-</div>
-
-<div class="module-card" id="fleet">
-  <div class="module-head"><span class="icon">🐋</span><div><h3>Fleet — Orca multi-goals</h3></div></div>
-  <div class="module-body">
-    <ul class="wire-list"><li>1 objectif/ligne · spawn via Autopilot</li></ul>
-    <div class="shell"><div class="shell-main">
-      <div class="wf-desc" style="color:var(--gold)">⚠ spawn Autopilot-only</div>
-      <div class="wf-area" style="max-height:50px">goal 1\ngoal 2\ngoal 3</div>
-      <div class="wf-row"><div class="wf-btn primary">Enqueue fleet</div><div class="wf-btn danger">Try spawn ✕</div><div class="wf-btn">Status</div></div>
-      <div class="wf-area">orca status…</div>
+</article>
+<article class="module-card" id="world">
+  <div class="module-head">
+    <span class="icon">🌍</span>
+    <div>
+      <h3>World — WorldMonitor</h3>
+      <div class="file">apps/world/panel.py</div>
+      <p class="purpose">Briefs géopolitiques, tech et énergie (RSS réels).</p>
+    </div>
+  </div>
+  <div class="module-content">
+    <div class="col-tuto">
+      <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps"><li>Choisis catégorie : world / tech / energy.</li><li>Pays optionnel.</li><li>Brief — génère le résumé.</li><li>Cache — état du cache offline si hors-ligne.</li></ol></div>
+      <div class="box box-result"><h4>✅ Résultat attendu</h4><p>Articles RSS ou cache local · ok:true.</p></div>
+      <div class="box box-nl"><h4>💬 Chat / commandes</h4><ul class="cmd-list"><li>brief monde</li><li>brief géopolitique</li></ul></div>
+      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>Lecture flux — pas d&#x27;action mutante.</p></div>
+    </div>
+    <div class="col-wire">
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
+      <div class="shell"><div class="shell-main">
+      <div class="wf-row"><span class="wf-combo">world ▾</span><div class="wf-btn primary">Brief</div></div>
+      <div class="wf-area">RSS brief…</div></div></div>
+    </div>
+  </div>
+</article>
+<article class="module-card" id="fleet">
+  <div class="module-head">
+    <span class="icon">🐋</span>
+    <div>
+      <h3>Fleet — Orca</h3>
+      <div class="file">apps/fleet/panel.py</div>
+      <p class="purpose">Lancer plusieurs agents en parallèle sur des objectifs distincts.</p>
+    </div>
+  </div>
+  <div class="module-content">
+    <div class="col-tuto">
+      <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps"><li>Saisis un objectif par ligne dans la zone texte.</li><li>Enqueue fleet — objectif dans Autopilot.</li><li>Autopilot ON — exécution parallèle.</li><li>Status — suivi de la flotte.</li></ol></div>
+      <div class="box box-result"><h4>✅ Résultat attendu</h4><p>Goals enqueue · status fleet · agents parallèles si Ollama dispo.</p></div>
+      <div class="box box-nl"><h4>💬 Chat / commandes</h4><ul class="cmd-list"><li>lance la fleet</li><li>spawn orca</li></ul></div>
+      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>Try spawn bloqué — enqueue + Autopilot uniquement.</p></div>
+    </div>
+    <div class="col-wire">
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
+      <div class="shell"><div class="shell-main">
+      <div class="wf-warn">⚠ Autopilot only</div><div class="wf-area">goal/ligne</div>
+      <div class="wf-btn primary">Enqueue fleet</div></div></div>
+    </div>
+  </div>
+</article><h2 class="section" id="quotidien">Quotidien</h2>
+<article class="module-card" id="agenda">
+  <div class="module-head">
+    <span class="icon">📋</span>
+    <div>
+      <h3>Agenda</h3>
+      <div class="file">apps/agenda/panel.py</div>
+      <p class="purpose">Gérer tâches et rappels du jour.</p>
+    </div>
+  </div>
+  <div class="module-content">
+    <div class="col-tuto">
+      <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps"><li>Remplis texte, heure HH:MM, catégorie, coche Rappel si besoin.</li><li>Ajouter — crée l&#x27;entrée.</li><li>Lister — affiche la liste · sélectionne une entrée.</li><li>Basculer fait / Supprimer · Overview pour synthèse IA.</li></ol></div>
+      <div class="box box-result"><h4>✅ Résultat attendu</h4><p>Entrée visible dans la liste · Overview texte synthétique · données locales persistées.</p></div>
+      <div class="box box-nl"><h4>💬 Chat / commandes</h4><ul class="cmd-list"><li>montre mon agenda</li><li>ajoute à l&#x27;agenda rappel 8h café</li></ul></div>
+      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>Modifications locales — pas de confirmation réseau.</p></div>
+    </div>
+    <div class="col-wire">
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
+      <div class="shell"><div class="shell-main">
+      <div class="wf-row"><div class="wf-input">Tâche</div><div class="wf-input short">08:00</div><div class="wf-btn primary">Ajouter</div></div>
+      <div class="wf-list"><div class="wf-list-item sel">08:00 Café</div></div></div></div>
+    </div>
+  </div>
+</article>
+<article class="module-card" id="mail">
+  <div class="module-head">
+    <span class="icon">✉</span>
+    <div>
+      <h3>Courriel</h3>
+      <div class="file">apps/mail/panel.py</div>
+      <p class="purpose">Rédiger et envoyer des emails en toute sécurité.</p>
+    </div>
+  </div>
+  <div class="module-content">
+    <div class="col-tuto">
+      <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps"><li>Onglet Brouillon : À, Sujet, Corps → Créer brouillon.</li><li>Confirmer l&#x27;envoi… — dialogue Trust=0 obligatoire.</li><li>Onglet Boîte : Actualiser, lire, Répondre/Transférer.</li><li>Onglet Microsoft : Connecter via QR OAuth si Graph.</li></ol></div>
+      <div class="box box-result"><h4>✅ Résultat attendu</h4><p>Brouillon dans la liste · envoi après confirmation · message dans Boîte si Graph configuré.</p></div>
+      <div class="box box-nl"><h4>💬 Chat / commandes</h4><ul class="cmd-list"><li>mes emails</li><li>rédige un mail</li></ul></div>
+      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>Envoi/réponse/suppression = dialogue + confirm_token.</p></div>
+    </div>
+    <div class="col-wire">
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
+      <div class="shell"><div class="shell-main">
+      <div class="wf-tabs"><div class="wf-tab on">Brouillon</div><div class="wf-tab">Boîte</div></div>
+      <div class="wf-input">À / Sujet</div><div class="wf-btn primary">Confirmer envoi…</div></div></div>
+    </div>
+  </div>
+</article>
+<article class="module-card" id="files">
+  <div class="module-head">
+    <span class="icon">📁</span>
+    <div>
+      <h3>Fichiers — RAG</h3>
+      <div class="file">apps/files/panel.py</div>
+      <p class="purpose">Interroger vos documents locaux.</p>
+    </div>
+  </div>
+  <div class="module-content">
+    <div class="col-tuto">
+      <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps"><li>Indexer docs — si le corpus a changé (première fois ou mise à jour).</li><li>Saisis une question en langage naturel.</li><li>Query — recherche RAG.</li><li>Snapshots — archives · OCR HF (cloud opt-in).</li></ol></div>
+      <div class="box box-result"><h4>✅ Résultat attendu</h4><p>Passages pertinents avec scores · ok:true · chemins fichiers sources.</p></div>
+      <div class="box box-nl"><h4>💬 Chat / commandes</h4><ul class="cmd-list"><li>cherche dans mes documents budget 2026</li><li>indexe mes fichiers</li></ul></div>
+      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>Indexation locale · HF = opt-in explicite.</p></div>
+    </div>
+    <div class="col-wire">
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
+      <div class="shell"><div class="shell-main">
+      <div class="wf-input">Question RAG</div>
+      <div class="wf-row"><div class="wf-btn primary">Query</div><div class="wf-btn">Indexer</div></div>
     </div></div>
+    </div>
   </div>
-</div>
-
-<!-- QUOTIDIEN -->
-<h2 id="quotidien">Quotidien</h2>
-
-<div class="module-card" id="agenda">
-  <div class="module-head"><span class="icon">📋</span><div><h3>Agenda</h3></div></div>
-  <div class="module-body">
-    <ul class="wire-list"><li>CRUD tâches · Overview intelligent</li></ul>
-    <div class="shell"><div class="shell-main">
-      <div class="wf-row"><div class="wf-input">Tâche…</div><div class="wf-input short">08:00</div><div class="wf-combo">perso ▾</div><div class="wf-check">☑ Rappel</div><div class="wf-btn primary">Ajouter</div></div>
-      <div class="wf-row"><div class="wf-btn">Lister</div><div class="wf-btn">Basculer fait</div><div class="wf-btn">Supprimer</div><div class="wf-btn">Overview</div><div class="wf-btn">Brut</div></div>
-      <div class="wf-list"><div class="wf-list-item sel">08:00 Café ☕</div><div class="wf-list-item">14:00 Réunion</div></div>
+</article>
+<article class="module-card" id="dreams">
+  <div class="module-head">
+    <span class="icon">💭</span>
+    <div>
+      <h3>Rêves</h3>
+      <div class="file">apps/dreams/panel.py</div>
+      <p class="purpose">Cycles oniriques de Gaia et illustrations.</p>
+    </div>
+  </div>
+  <div class="module-content">
+    <div class="col-tuto">
+      <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps"><li>Rêver — nouveau cycle onirique (texte JSON).</li><li>Dernier / Historique — consulter les rêves passés.</li><li>Illustrer — génère PNG local (SD-Turbo, GPU recommandé).</li><li>Image HF / Édit HF — cloud opt-in uniquement.</li></ol></div>
+      <div class="box box-result"><h4>✅ Résultat attendu</h4><p>dream_cycle ok · image dans memory/dreams/*.png pour Illustrer · erreur claire si diffusers absent.</p></div>
+      <div class="box box-nl"><h4>💬 Chat / commandes</h4><ul class="cmd-list"><li>génère une image d&#x27;un paysage onirique</li><li>génère un rêve</li><li>dernier rêve</li></ul></div>
+      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>Local par défaut · HF opt-in.</p></div>
+    </div>
+    <div class="col-wire">
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
+      <div class="shell"><div class="shell-main">
+      <div class="wf-row"><div class="wf-btn primary">Rêver</div><div class="wf-btn">Illustrer</div></div>
+      <div class="wf-area">dream + image PNG</div></div></div>
+    </div>
+  </div>
+</article><h2 class="section" id="systeme">Système</h2>
+<article class="module-card" id="network">
+  <div class="module-head">
+    <span class="icon">🌐</span>
+    <div>
+      <h3>Réseau — Wi-Fi &amp; Bluetooth</h3>
+      <div class="file">apps/network/panel.py</div>
+      <p class="purpose">Gérer connexions réseau (backends réels Windows/netsh).</p>
+    </div>
+  </div>
+  <div class="module-content">
+    <div class="col-tuto">
+      <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps"><li>Onglet Wi-Fi : Scanner — liste les réseaux.</li><li>Sélectionne un SSID → Connecter (dialogue mot de passe).</li><li>Coche Forcer si connexion risquée — confirmation obligatoire.</li><li>Onglet Bluetooth : Scanner → Appairer/Connecter.</li></ol></div>
+      <div class="box box-result"><h4>✅ Résultat attendu</h4><p>Liste réseaux avec signal dBm · wifi_status connecté · backend:windows affiché.</p></div>
+      <div class="box box-nl"><h4>💬 Chat / commandes</h4><ul class="cmd-list"><li>scan wifi</li><li>statut wifi</li><li>scan bluetooth</li></ul></div>
+      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>Mutations Wi-Fi/BT avec dialogue · toggle Trust=1 active Autopilot.</p></div>
+    </div>
+    <div class="col-wire">
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
+      <div class="shell"><div class="shell-main">
+      <div class="wf-tabs"><div class="wf-tab on">Wi-Fi</div><div class="wf-tab">BT</div></div>
+      <div class="wf-list"><div class="wf-list-item sel">GaiaNet -72dBm</div></div>
+      <div class="wf-btn primary">Scanner</div></div></div>
+    </div>
+  </div>
+</article>
+<article class="module-card" id="health">
+  <div class="module-head">
+    <span class="icon">💚</span>
+    <div>
+      <h3>Santé — Diagnostic</h3>
+      <div class="file">apps/health/panel.py</div>
+      <p class="purpose">Surveiller le cluster et l&#x27;état de Gaia-OS.</p>
+    </div>
+  </div>
+  <div class="module-content">
+    <div class="col-tuto">
+      <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps"><li>Liste des nœuds RJ45 se charge au démarrage.</li><li>Sélectionne un nœud → Diagnose ou Telemetry.</li><li>Snapshot santé — instantané global.</li><li>Stack OS — état des backends (real/partial).</li></ol></div>
+      <div class="box box-result"><h4>✅ Résultat attendu</h4><p>Nœuds online/offline · JSON diagnostic · stack integrations ok/partial.</p></div>
+      <div class="box box-nl"><h4>💬 Chat / commandes</h4><ul class="cmd-list"><li>diagnostic système</li><li>cluster</li><li>stack os</li></ul></div>
+      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>Lecture et diagnostic uniquement.</p></div>
+    </div>
+    <div class="col-wire">
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
+      <div class="shell"><div class="shell-main">
+      <div class="wf-list"><div class="wf-list-item">PC 10.0.0.1 online</div></div>
+      <div class="wf-row"><div class="wf-btn primary">Diagnose</div><div class="wf-btn">Stack OS</div></div>
     </div></div>
+    </div>
   </div>
-</div>
-
-<div class="module-card" id="mail">
-  <div class="module-head"><span class="icon">✉</span><div><h3>Courriel</h3><div class="desc">4 onglets · Trust=0 envoi confirmé</div></div></div>
-  <div class="module-body">
-    <ul class="wire-list">
-      <li><span class="tag">Brouillon</span> Créer · Confirmer envoi (dialogue)</li>
-      <li><span class="tag">Boîte</span> Graph/IMAP · Lu/Non lu · Répondre</li>
-      <li><span class="tag">SMTP</span> + OAuth Microsoft QR</li>
-    </ul>
-    <div class="shell"><div class="shell-main">
-      <div class="wf-tabs"><div class="wf-tab on">Brouillon</div><div class="wf-tab">Boîte</div><div class="wf-tab">SMTP</div><div class="wf-tab">Microsoft</div></div>
-      <div class="wf-input">À :</div><div class="wf-input">Sujet :</div>
-      <div class="wf-area" style="max-height:35px">Corps du message…</div>
-      <div class="wf-row"><div class="wf-btn">Créer brouillon</div><div class="wf-btn primary">Confirmer l'envoi…</div></div>
+</article>
+<article class="module-card" id="vision">
+  <div class="module-head">
+    <span class="icon">👁</span>
+    <div>
+      <h3>Vision — Caméras</h3>
+      <div class="file">apps/vision/panel.py</div>
+      <p class="purpose">Caméras locales et détection de présence.</p>
+    </div>
+  </div>
+  <div class="module-content">
+    <div class="col-tuto">
+      <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps"><li>Caméras — liste les périphériques USB (chargement différé).</li><li>Statut — présence détectée ou non.</li><li>Seuil recommandé — calibration faciale.</li><li>Scène HF — description cloud opt-in.</li></ol></div>
+      <div class="box box-result"><h4>✅ Résultat attendu</h4><p>Liste caméras non vide si USB branchée · statut présence booléen.</p></div>
+      <div class="box box-nl"><h4>💬 Chat / commandes</h4><ul class="cmd-list"><li>liste les caméras</li><li>statut vision</li></ul></div>
+      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>Lecture capteurs local.</p></div>
+    </div>
+    <div class="col-wire">
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
+      <div class="shell"><div class="shell-main">
+      <div class="wf-btn primary">Caméras</div><div class="wf-list"><div class="wf-list-item">USB Cam 0</div></div>
     </div></div>
+    </div>
   </div>
-</div>
-
-<div class="module-card" id="files">
-  <div class="module-head"><span class="icon">📁</span><div><h3>Fichiers — RAG</h3></div></div>
-  <div class="module-body">
-    <ul class="wire-list"><li>Query · Indexer · Snapshots · OCR HF</li></ul>
-    <div class="shell"><div class="shell-main">
-      <div class="wf-row"><div class="wf-input">Question RAG…</div></div>
-      <div class="wf-row"><div class="wf-btn primary">Query</div><div class="wf-btn">Indexer</div><div class="wf-btn">Snapshots</div><div class="wf-btn">OCR HF</div></div>
-      <div class="wf-area">résultats RAG…</div>
-    </div></div>
+</article>
+<article class="module-card" id="voice">
+  <div class="module-head">
+    <span class="icon">🔊</span>
+    <div>
+      <h3>Voix — TTS local</h3>
+      <div class="file">apps/voice/panel.py</div>
+      <p class="purpose">Synthèse vocale et périphériques audio.</p>
+    </div>
   </div>
-</div>
-
-<div class="module-card" id="dreams">
-  <div class="module-head"><span class="icon">💭</span><div><h3>Rêves</h3></div></div>
-  <div class="module-body">
-    <ul class="wire-list"><li>Cycle onirique · Illustrer (SD local) · HF opt-in</li></ul>
-    <div class="shell"><div class="shell-main">
-      <div class="wf-row">
-        <div class="wf-btn primary">Rêver</div><div class="wf-btn">Dernier</div><div class="wf-btn">Historique</div>
-        <div class="wf-btn">Illustrer</div><div class="wf-btn">Image HF</div><div class="wf-btn">Édit HF</div>
-      </div>
-      <div class="wf-area">dream_cycle JSON…</div>
-    </div></div>
+  <div class="module-content">
+    <div class="col-tuto">
+      <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps"><li>Audio devices — liste micros et enceintes.</li><li>Saisis un texte → Speak — Gaia parle.</li><li>STT HF — transcription cloud opt-in.</li></ol></div>
+      <div class="box box-result"><h4>✅ Résultat attendu</h4><p>Audio audible via enceinte par défaut · liste devices · ok:true.</p></div>
+      <div class="box box-nl"><h4>💬 Chat / commandes</h4><ul class="cmd-list"><li>dis bonjour Gaia</li><li>parle</li></ul></div>
+      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>TTS local · HF opt-in.</p></div>
+    </div>
+    <div class="col-wire">
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
+      <div class="shell"><div class="shell-main">
+      <div class="wf-input">Texte…</div><div class="wf-btn primary">Speak</div></div></div>
+    </div>
   </div>
-</div>
-
-<!-- SYSTÈME -->
-<h2 id="systeme">Système</h2>
-
-<div class="module-card" id="network">
-  <div class="module-head"><span class="icon">🌐</span><div><h3>Réseau — Wi-Fi & Bluetooth</h3><div class="desc">Backends réels Windows/netsh</div></div></div>
-  <div class="module-body">
-    <ul class="wire-list">
-      <li><span class="tag">Trust</span> Bouton Trust 0/1 + voyant</li>
-      <li><span class="tag">Wi-Fi</span> Scan · Connecter · Déconnecter · Forcer</li>
-      <li><span class="tag">BT</span> Scan · Appairer · Sync · Connecter</li>
-    </ul>
-    <div class="shell"><div class="shell-main">
-      <div class="wf-row"><div class="wf-desc">backend: windows</div><div style="width:8px;height:8px;background:var(--green);border-radius:50%"></div><div class="wf-btn">Trust=0</div></div>
-      <div class="wf-tabs"><div class="wf-tab on">Wi-Fi</div><div class="wf-tab">Bluetooth</div></div>
-      <div class="wf-list"><div class="wf-list-item sel">GaiaNet -72dBm</div><div class="wf-list-item">FreeWifi</div></div>
-      <div class="wf-row"><div class="wf-btn primary">Scanner</div><div class="wf-btn">Connecter</div><div class="wf-btn">Déconnecter</div><div class="wf-check">☐ Forcer</div></div>
-    </div></div>
+</article>
+<article class="module-card" id="home">
+  <div class="module-head">
+    <span class="icon">🏠</span>
+    <div>
+      <h3>Maison — Domotique</h3>
+      <div class="file">apps/home/panel.py</div>
+      <p class="purpose">Contrôler appareils domotiques connectés.</p>
+    </div>
   </div>
-</div>
-
-<div class="module-card" id="health">
-  <div class="module-head"><span class="icon">💚</span><div><h3>Santé — Diagnostic</h3></div></div>
-  <div class="module-body">
-    <ul class="wire-list"><li>Cluster RJ45 · Diagnose · Telemetry · Stack OS</li></ul>
-    <div class="shell"><div class="shell-main">
-      <div class="wf-list" style="max-height:45px"><div class="wf-list-item sel">PC 10.0.0.1 online</div><div class="wf-list-item">Mini-PC 10.0.0.2</div></div>
-      <div class="wf-row"><div class="wf-btn primary">Diagnose</div><div class="wf-btn">Presence</div><div class="wf-btn">Telemetry</div><div class="wf-btn">Snapshot</div><div class="wf-btn">Stack OS</div></div>
-      <div class="wf-area">health_snapshot…</div>
-    </div></div>
+  <div class="module-content">
+    <div class="col-tuto">
+      <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps"><li>Lister appareils — charge entity_id et états.</li><li>Sélectionne un appareil dans la liste.</li><li>Toggle — bascule on/off explicitement.</li><li>Rafraîchir pour mettre à jour l&#x27;état.</li></ol></div>
+      <div class="box box-result"><h4>✅ Résultat attendu</h4><p>Liste devices · état changé après toggle · ok:true.</p></div>
+      <div class="box box-nl"><h4>💬 Chat / commandes</h4><ul class="cmd-list"><li>liste domotique</li><li>appareils maison</li></ul></div>
+      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>Chaque toggle est explicite — pas d&#x27;automatisation silencieuse.</p></div>
+    </div>
+    <div class="col-wire">
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
+      <div class="shell"><div class="shell-main">
+      <div class="wf-row"><div class="wf-btn primary">Lister</div><div class="wf-btn">Toggle</div></div>
+      <div class="wf-list"><div class="wf-list-item sel">light.salon on</div></div></div></div>
+    </div>
   </div>
-</div>
-
-<div class="module-card" id="vision">
-  <div class="module-head"><span class="icon">👁</span><div><h3>Vision — Caméras</h3></div></div>
-  <div class="module-body">
-    <ul class="wire-list"><li>list_cameras · statut présence · seuil facial</li></ul>
-    <div class="shell"><div class="shell-main">
-      <div class="wf-row"><div class="wf-btn primary">Caméras</div><div class="wf-btn">Statut</div><div class="wf-btn">Seuil</div><div class="wf-btn">Scène HF</div></div>
-      <div class="wf-list"><div class="wf-list-item">Camera 0 — USB</div></div>
-      <div class="wf-area">presence status…</div>
-    </div></div>
+</article><h2 class="section" id="creation">Création</h2>
+<article class="module-card" id="studio3d">
+  <div class="module-head">
+    <span class="icon">🧊</span>
+    <div>
+      <h3>Studio 3D — STL</h3>
+      <div class="file">apps/studio3d/panel.py</div>
+      <p class="purpose">Créer des pièces 3D imprimables depuis un prompt texte.</p>
+    </div>
   </div>
-</div>
-
-<div class="module-card" id="voice">
-  <div class="module-head"><span class="icon">🔊</span><div><h3>Voix — TTS local</h3></div></div>
-  <div class="module-body">
-    <ul class="wire-list"><li>Speak · devices audio · STT HF opt-in</li></ul>
-    <div class="shell"><div class="shell-main">
-      <div class="wf-input">Texte à prononcer…</div>
-      <div class="wf-row"><div class="wf-btn">Audio devices</div><div class="wf-btn primary">Speak</div><div class="wf-btn">STT HF</div></div>
-      <div class="wf-list"><div class="wf-list-item">Microphone (Realtek)</div><div class="wf-list-item">Speakers</div></div>
-    </div></div>
+  <div class="module-content">
+    <div class="col-tuto">
+      <div class="box box-tuto"><h4>📋 Tutoriel</h4><ol class="steps"><li>Décris la pièce en langage naturel (ex. « vis M6 longueur 20mm »).</li><li>Nom optionnel pour le fichier.</li><li>Générer STL — création locale CadQuery.</li><li>Mesh HF — mesh cloud opt-in.</li></ol></div>
+      <div class="box box-result"><h4>✅ Résultat attendu</h4><p>JSON avec path vers fichier .stl dans models/ · ok:true.</p></div>
+      <div class="box box-nl"><h4>💬 Chat / commandes</h4><ul class="cmd-list"><li>génère un stl d&#x27;une vis M6</li><li>pièce 3d engrenage</li></ul></div>
+      <div class="box box-trust"><h4>🔒 Trust / précautions</h4><p>Génération locale · HF opt-in.</p></div>
+    </div>
+    <div class="col-wire">
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem">Aperçu interface</div>
+      <div class="shell"><div class="shell-main">
+      <div class="wf-input">Prompt 3D…</div><div class="wf-btn primary">Générer STL</div>
+      <div class="wf-area">models/part.stl</div></div></div>
+    </div>
   </div>
-</div>
-
-<div class="module-card" id="home">
-  <div class="module-head"><span class="icon">🏠</span><div><h3>Maison — Domotique</h3></div></div>
-  <div class="module-body">
-    <ul class="wire-list"><li>list_devices · toggle explicite</li></ul>
-    <div class="shell"><div class="shell-main">
-      <div class="wf-row"><div class="wf-btn primary">Lister appareils</div><div class="wf-btn">Toggle</div></div>
-      <div class="wf-list"><div class="wf-list-item sel">light.salon — on</div><div class="wf-list-item">switch.prise — off</div></div>
-      <div class="wf-area">domotic status…</div>
-    </div></div>
-  </div>
-</div>
-
-<!-- CRÉATION -->
-<h2 id="creation">Création</h2>
-
-<div class="module-card" id="studio3d">
-  <div class="module-head"><span class="icon">🧊</span><div><h3>Studio 3D — STL</h3></div></div>
-  <div class="module-body">
-    <ul class="wire-list"><li>Prompt texte → STL local · Mesh HF opt-in</li></ul>
-    <div class="shell"><div class="shell-main">
-      <div class="wf-input">Décris la pièce 3D…</div>
-      <div class="wf-input">nom (opt.)</div>
-      <div class="wf-row"><div class="wf-btn primary">Générer STL</div><div class="wf-btn">Mesh HF</div></div>
-      <div class="wf-area">{"path": "models/vis.stl"}</div>
-    </div></div>
-  </div>
-</div>
-
+</article>
 </main>
-
-<footer>
-  Gaia-Opal v1.1.1-opal ·
-  <a href="index.html">Présentation modules</a> ·
-  <a href="MODULES-UTILISATEUR.md">Guide Markdown</a> ·
-  <a href="../README.md">Docs</a>
-</footer>
-
+<footer>Gaia-Opal v1.1.1-opal · Gaia-Supervisor · exports/Gaia-Opal-Interfaces-21-modules.pdf</footer>
 </body>
 </html>

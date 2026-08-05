@@ -76,7 +76,8 @@ if (Test-Path $Exports) {
         'Gaia-Opal-Interfaces-21-modules.pdf',
         'Gaia-Opal-Presentation-Modules.pdf',
         'Gaia-Opal-Cartographie-21-modules.jpg',
-        'Gaia-Opal-Shell-3-colonnes.jpg'
+        'Gaia-Opal-Shell-3-colonnes.jpg',
+        'Gaia-Opal-Interfaces-page-01.jpg'
     )) {
         $src = Join-Path $Exports $f
         if (Test-Path $src) {
