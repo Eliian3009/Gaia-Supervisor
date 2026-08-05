@@ -148,10 +148,12 @@
       "status": "ok",
       "local": ["gaia_dreams", "gaia_dreams_image", "image_gen"],
       "hf_spaces": [
-        {"space": "mrfakename/Z-Image-Turbo", "tool": "hf_image_gen", "role": "illustration_fallback", "priority": "P3"},
-        {"space": "prithivMLmods/FireRed-Image-Edit-1.0-Fast", "tool": "hf_image_edit", "role": "edit_fallback", "priority": "P3"}
+        {"space": "selfit-camera/Omni-Image-Editor", "tool": "hf_image_edit", "role": "edit_txt2img_upscale", "priority": "P1"},
+        {"space": "selfit-camera/Omni-Image-Editor", "tool": "hf_image_upscale", "role": "upscale_watermark", "priority": "P1"},
+        {"space": "mrfakename/Z-Image-Turbo", "tool": "hf_image_gen", "role": "illustration_fast", "priority": "P3"},
+        {"space": "prithivMLmods/FireRed-Image-Edit-1.0-Fast", "tool": "hf_image_edit_fast", "role": "edit_fast_fallback", "priority": "P3"}
       ],
-      "functional_when": "SD local · cloud si GPU indispo"
+      "functional_when": "SD local · Omni-Image-Editor cloud opt-in (edit/gen/upscale)"
     },
     {
       "app_id": "health",
@@ -208,8 +210,10 @@
     "hf_scene_describe": "microsoft/Mage-VL",
     "hf_transcribe": "microsoft/VibeVoice-ASR-BitNet",
     "hf_tts": "owensong/Inflect-v2-Tiny-Local-TTS",
-    "hf_image_gen": "mrfakename/Z-Image-Turbo",
-    "hf_image_edit": "prithivMLmods/FireRed-Image-Edit-1.0-Fast",
+    "hf_image_gen": "selfit-camera/Omni-Image-Editor",
+    "hf_image_edit": "selfit-camera/Omni-Image-Editor",
+    "hf_image_upscale": "selfit-camera/Omni-Image-Editor",
+    "hf_image_edit_fast": "prithivMLmods/FireRed-Image-Edit-1.0-Fast",
     "hf_trace_donate": "trace-commons/agent-traces"
   },
   "default_allowlist": [
@@ -278,6 +282,18 @@
       "tool": "hf_trace_donate",
       "use": "Traces agent open",
       "local_first": true
+    },
+    {
+      "space": "selfit-camera/Omni-Image-Editor",
+      "category": "Image",
+      "gaia_app": "dreams",
+      "gaia_module": "gaia_dreams_image",
+      "tool": "hf_image_edit",
+      "use": "Edit txt2img upscale watermark removal",
+      "local_first": true,
+      "agents_md": true,
+      "mcp": true,
+      "note": "Code __lib__ obfusqué — Trust=0 upload confirmé"
     }
   ],
   "p2_agent_patterns": [
@@ -304,11 +320,12 @@
     {
       "space": "mrfakename/Z-Image-Turbo",
       "tool": "hf_image_gen",
-      "gaia_app": "dreams"
+      "gaia_app": "dreams",
+      "note": "fallback rapide si Omni indispo"
     },
     {
       "space": "prithivMLmods/FireRed-Image-Edit-1.0-Fast",
-      "tool": "hf_image_edit",
+      "tool": "hf_image_edit_fast",
       "gaia_app": "dreams"
     }
   ],

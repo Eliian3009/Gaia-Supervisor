@@ -164,6 +164,8 @@ _FALLBACKS: dict[str, tuple[str, str]] = {
     "hf_tts": ("hf_spaces_tools", "hf_tts"),
     "hf_image_gen": ("hf_spaces_tools", "hf_image_gen"),
     "hf_image_edit": ("hf_spaces_tools", "hf_image_edit"),
+    "hf_image_upscale": ("hf_spaces_tools", "hf_image_upscale"),
+    "hf_image_edit_fast": ("hf_spaces_tools", "hf_image_edit_fast"),
     "hf_trace_donate": ("hf_spaces_tools", "hf_trace_donate"),
     "gaia_os_stack": ("hf_spaces_tools", "gaia_os_stack"),
     "hf_spaces_status": ("hf_spaces_tools", "status"),

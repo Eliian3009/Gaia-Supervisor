@@ -144,8 +144,18 @@ def hf_image_gen(prompt: str = "", **kwargs: Any) -> Dict[str, Any]:
 
 
 def hf_image_edit(image_path: str = "", prompt: str = "", **kwargs: Any) -> Dict[str, Any]:
-    """Édition image cloud (app Rêves)."""
+    """Édition image cloud (app Rêves · Omni-Image-Editor)."""
     return _route("hf_image_edit", image_path=image_path, prompt=prompt, **kwargs)
+
+
+def hf_image_upscale(image_path: str = "", **kwargs: Any) -> Dict[str, Any]:
+    """Upscale / watermark removal (app Rêves · Omni-Image-Editor)."""
+    return _route("hf_image_upscale", image_path=image_path, **kwargs)
+
+
+def hf_image_edit_fast(image_path: str = "", prompt: str = "", **kwargs: Any) -> Dict[str, Any]:
+    """Édition image rapide fallback (FireRed)."""
+    return _route("hf_image_edit_fast", image_path=image_path, prompt=prompt, **kwargs)
 
 
 def hf_trace_donate(**kwargs: Any) -> Dict[str, Any]:

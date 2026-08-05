@@ -133,6 +133,7 @@ DEFAULTS = {
         "microsoft/Mage-VL",
         "microsoft/VibeVoice-ASR-BitNet",
         "owensong/Inflect-v2-Tiny-Local-TTS",
+        "selfit-camera/Omni-Image-Editor",
     ],
     # Task canvas — mémoire court terme agent (Tencent-style, Python natif)
     "task_canvas_enabled": False,

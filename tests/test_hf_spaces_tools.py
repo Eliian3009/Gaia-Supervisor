@@ -30,6 +30,16 @@ def test_stack_for_files_has_ocr():
     assert "hf_ocr" in tools
 
 
+def test_stack_for_dreams_has_omni():
+    res = stack_for_app("dreams")
+    assert res.get("ok") is True
+    app = res.get("app") or {}
+    tools = [h.get("tool") for h in app.get("hf_spaces") or []]
+    assert "hf_image_edit" in tools
+    spaces = [h.get("space") for h in app.get("hf_spaces") or []]
+    assert "selfit-camera/Omni-Image-Editor" in spaces
+
+
 def test_hf_ocr_disabled():
     res = hf_ocr(file_path="/tmp/x.pdf")
     assert res.get("ok") is False

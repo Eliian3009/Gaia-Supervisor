@@ -28,11 +28,13 @@
 | **P1** | [baidu/Unlimited-OCR](https://huggingface.co/spaces/baidu/Unlimited-OCR) | OCR | **Fichiers** | RAG / M8 | PDF + images → texte | 🟡 cloud |
 | **P1** | [microsoft/Mage-VL](https://huggingface.co/spaces/microsoft/Mage-VL) | Vision | **Vision** | `face_engine` | Vidéo/image understanding | ✅ partiel |
 | **P1** | [microsoft/TRELLIS.2](https://huggingface.co/spaces/microsoft/TRELLIS.2) | 3D | **3D** | `studio3d` | Image → mesh haute fidélité | ❌ cloud GPU |
+| **P1** | [selfit-camera/Omni-Image-Editor](https://huggingface.co/spaces/selfit-camera/Omni-Image-Editor) | Image | **Rêves** | `gaia_dreams_image` | Edit · txt2img · upscale · watermark | opt-in |
 | **P1** | [trace-commons/agent-traces](https://huggingface.co/spaces/trace-commons/agent-traces) | Traces | **Skills** | `gaia_trace_export` | Donner traces Gaia | ✅ |
 | **P2** | [AScythe/First_agent_template](https://huggingface.co/spaces/AScythe/First_agent_template) | Agent | Autopilot | `agent_loop` | Template smolagents | référence |
 | **P2** | [LiquidAI/Prompt-Routing](https://huggingface.co/spaces/LiquidAI/Prompt-Routing) | Routing | Chat | `litellm_router` | Routage prompts CPU | inspiration |
 | **P2** | [Agents-MCP-Hackathon/computer-use-agent-mcp](https://huggingface.co/spaces/Agents-MCP-Hackathon/computer-use-agent-mcp) | Desktop MCP | — | — | Windows PyAutoGUI | ⚠️ **ne pas activer** |
-| **P3** | [mrfakename/Z-Image-Turbo](https://huggingface.co/spaces/mrfakename/Z-Image-Turbo) | Image | **Rêves** | `image_gen` | SD cloud si local KO | opt-in |
+| **P3** | [mrfakename/Z-Image-Turbo](https://huggingface.co/spaces/mrfakename/Z-Image-Turbo) | Image | **Rêves** | `image_gen` | SD cloud rapide si Omni KO | opt-in |
+| **P3** | [prithivMLmods/FireRed-Image-Edit-1.0-Fast](https://huggingface.co/spaces/prithivMLmods/FireRed-Image-Edit-1.0-Fast) | Image | **Rêves** | `image_gen` | Edit rapide fallback | opt-in |
 | **P3** | Endpoints chat cloud (ex. DeepSeek-V4-Flash) | LLM | Chat | Ollama | Hors offline par défaut | ❌ |
 
 ---
@@ -45,7 +47,7 @@
 | **Vision** | Mage-VL | `face_engine` + caméra locale |
 | **Fichiers** | Unlimited OCR | Trust=0 sur upload |
 | **3D** | TRELLIS.2 | GPU cloud · confirm UI |
-| **Rêves** | Z Image Turbo, FireRed Edit | `image_gen` local d'abord |
+| **Rêves** | Omni-Image-Editor, Z-Image (P3), FireRed (P3) | `image_gen` local d'abord · upload confirmé |
 | **Chat / Autopilot** | First_agent_template (réf.) | Pas de remplacement `agent_loop` |
 | **Skills** | trace-commons | Export `gaia_trace_export` |
 | **Terminal** | — | Ollama / ToolRegistry |
@@ -61,7 +63,7 @@
 | Chat / agent | Ollama + `agent_loop` | Endpoints cloud | **Garder Ollama** |
 | STT / TTS | `voice_engine` | VibeVoice, Inflect | **Local** ; Space = benchmark/fallback |
 | OCR documents | partiel M8 | Unlimited OCR | **Space utile** si M8 pas prêt |
-| Image | `image_gen`, SD-Turbo | Z Image, Qwen Edit | **Local** ; Space = qualité cloud |
+| Image | `image_gen`, SD-Turbo | Omni-Image-Editor, Z Image | **Local** ; Omni = edit+gen+upscale cloud |
 | 3D STL | `studio3d` | TRELLIS.2 | **Space complément** (GPU lourd) |
 | Vision scène | gemma4 Ollama | Mage-VL | **Les deux** (local + cloud opt-in) |
 | Windows GUI agent | PyQt6 natif | computer-use-mcp | **Ne pas utiliser** |

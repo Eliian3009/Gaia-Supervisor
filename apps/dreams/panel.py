@@ -24,6 +24,8 @@ class DreamsPanel(BaseAppPanel):
             ("Dernier", self._last),
             ("Historique", self._all),
             ("Illustrer", self._illustrate),
+            ("Image HF", self._image_hf),
+            ("Édit HF", self._edit_hf),
         ]:
             btn = QPushButton(label)
             btn.clicked.connect(handler)
@@ -55,4 +57,17 @@ class DreamsPanel(BaseAppPanel):
     def _illustrate(self) -> None:
         text = self._last_text or self.output.toPlainText()[:500]
         self._show("Illustration rêve", self.call_tool("illustrate", text=text))
+
+    def _image_hf(self) -> None:
+        text = self._last_text or self.output.toPlainText()[:500]
+        self._show(
+            "Image HF (opt-in)",
+            self.call_tool("hf_image_gen", prompt=text or "Illustration onirique Gaia"),
+        )
+
+    def _edit_hf(self) -> None:
+        self._show(
+            "Édit HF (opt-in)",
+            self.call_tool("hf_image_edit", image_path="", prompt="Améliorer l'illustration du rêve"),
+        )
 

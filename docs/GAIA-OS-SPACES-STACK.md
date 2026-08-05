@@ -25,7 +25,7 @@
 | 13 | **Réseau** | 🟠 partial | Windows terrain | `network_devices` | — | — | **Jamais cloud** |
 | 14 | **Courriel** | ✅ ok | gates M365 | `oauth_graph` | — | — | **Jamais cloud** |
 | 15 | **3D** | 🟠 partial | GPU / STL lourd | `gaia_3d` | **TRELLIS.2** | `hf_mesh_3d` | Local + mesh cloud |
-| 16 | **Rêves** | ✅ ok | GPU image | `image_gen` | Z-Image / FireRed | `hf_image_gen` | SD local · cloud opt-in |
+| 16 | **Rêves** | ✅ ok | GPU image | `image_gen` | Omni-Image-Editor | `hf_image_edit` | SD local · Omni cloud opt-in |
 | 17 | **Santé** | ✅ ok | télémétrie M11 | `hardware_diag` | pagarsky (schéma) | — | Toujours |
 | 18 | **GitHub** | ✅ ok | — | `github_search` | — | — | Réseau sortant |
 | 19 | **Vision** | 🟠 partial | scène lourde | `face_engine` | **Mage-VL** | `hf_scene_describe` | Caméra + VQA HF |
@@ -107,8 +107,10 @@ python -c "from modules.hf_spaces_tools import gaia_os_stack; import json; print
 | `hf_scene_describe` | Vision | microsoft/Mage-VL |
 | `hf_transcribe` | Voix | microsoft/VibeVoice-ASR-BitNet |
 | `hf_tts` | Voix | owensong/Inflect-v2-Tiny-Local-TTS |
-| `hf_image_gen` | Rêves | mrfakename/Z-Image-Turbo |
-| `hf_image_edit` | Rêves | FireRed Image Edit |
+| `hf_image_gen` | Rêves | selfit-camera/Omni-Image-Editor |
+| `hf_image_edit` | Rêves | selfit-camera/Omni-Image-Editor |
+| `hf_image_upscale` | Rêves | selfit-camera/Omni-Image-Editor |
+| `hf_image_edit_fast` | Rêves | prithivMLmods/FireRed-Image-Edit-1.0-Fast (P3) |
 | `gaia_os_stack` | Santé / Terminal | matrice 21 apps |
 | `hf_spaces_status` | Santé | état allowlist |
 
