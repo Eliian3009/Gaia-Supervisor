@@ -31,6 +31,7 @@
 | [presentation/trust_by_module.json](presentation/trust_by_module.json) | Trust par module — références code + effets opposés |
 | [presentation/exports/](presentation/exports/README.md) | PDF (42 p.) + JPEG — exports imprimables |
 | [TRUST-AND-SECURITY.md](TRUST-AND-SECURITY.md) | Trust=0, jetons, Autopilot |
+| [**ROADMAP-UI-NOVICE-EXPERT.md**](ROADMAP-UI-NOVICE-EXPERT.md) | **Feuille de route UI friendly · Mode Novice / Expert (v1.2.0)** |
 | [INTEGRATIONS.md](INTEGRATIONS.md) | 10 intégrations offline |
 | [BUILD-AND-INSTALL.md](BUILD-AND-INSTALL.md) | EXE, MSI, tests GUI |
 | [LEGACY.md](LEGACY.md) | `gaia_app`, `supervisor`, `ui/main_window` |
