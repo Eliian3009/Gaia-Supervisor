@@ -161,6 +161,12 @@ class GaiaAgent:
 
         if low in ("help", "aide", "?"):
             return self._cmd_help()
+        if low in ("intents", "intentions", "modules nl"):
+            try:
+                from core.nl_intents import list_intents_summary
+                return list_intents_summary()
+            except Exception as e:
+                return f"Intentions : {e}"
         if low in ("tools", "outils") or low.startswith("tool "):
             return self._cmd_list_tools(low)
         if low in ("skills", "skill") or low.startswith("skill "):
@@ -177,12 +183,28 @@ class GaiaAgent:
         if low.startswith("goal "):
             goal = text[5:].strip()
             try:
+                from core.nl_intents import resolve_goal
+                direct = resolve_goal(goal)
+                if direct and direct.get("ok"):
+                    self.last_app_id = direct.get("app_id") or "autopilot"
+                    return direct.get("message") or f"Goal OK: {goal}"
                 from core import autopilot as ap
                 res = ap.enqueue_goal(goal)
                 self.last_app_id = "autopilot"
                 return f"Goal enqueue: {res.get('goal', res)}"
             except Exception as e:
                 return f"Goal erreur: {e}"
+
+        # Intentions NL → outils (21 modules)
+        try:
+            from core.nl_intents import try_nl_intent
+            intent_res = try_nl_intent(text)
+            if intent_res:
+                self.last_app_id = intent_res.app_id
+                return intent_res.message
+        except Exception:
+            pass
+
         if text.startswith("!") or "exécute " in low or "lance " in low:
             return self._cmd_call_tool(text)
         if low in ("status", "état", "etat", "cluster"):
@@ -375,7 +397,9 @@ class GaiaAgent:
             "• skills — lister les skills SKILL.md\n"
             "• adhd on/off — style ADHD\n"
             "• autopilot on/off/kill — autonomie\n"
-            "• goal <texte> — enqueue Autopilot\n"
+            "• goal <texte> — enqueue Autopilot (ou exécution directe si intent clair)\n"
+            "• intentions — liste des demandes NL par module\n"
+            "• génère une image de … / scan wifi / mon agenda — langage courant\n"
             "• !wifi_scan — executer un outil\n"
             "• cluster / status — topo RJ45 2 noeuds\n"
             "• scan wifi / agenda / mail — intent + ouverture app\n"

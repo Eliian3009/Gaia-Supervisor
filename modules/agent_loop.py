@@ -134,6 +134,14 @@ class GaiaAgentLoop:
             # Do NOT reset iteration here — run_cycle owns the counter.
         
         context = self._build_reasoning_context(goal)
+        try:
+            from core.nl_intents import intent_catalog_for_llm, match_intent
+            context += "\n\n" + intent_catalog_for_llm(35)
+            hint = match_intent(goal, min_score=20.0)
+            if hint:
+                context += f"\nIntent suggéré: tool={hint.spec.tool} args={hint.kwargs} app={hint.spec.app_id}"
+        except Exception:
+            pass
         
         prompt = f"""Tu es un agent Gaia ({self.role}).
 Objectif: {goal}
@@ -402,6 +410,17 @@ Génère un PLAN JSON STRICT:
         item = popped["goal"]
         token = ap.enter_agent_loop_context()
         try:
+            # Intent NL direct (score élevé) — évite plan LLM vide
+            try:
+                from core.nl_intents import resolve_goal
+                direct = resolve_goal(item["goal"])
+                if direct and direct.get("ok") and not direct.get("enqueue"):
+                    ap.complete_goal(item["id"], result=direct, ok=True)
+                    ap.audit("cycle_intent", {"goal_id": item["id"], "goal": item["goal"]}, direct)
+                    return {"ok": True, "goal": item, "result": direct, "via": "nl_intent"}
+            except Exception:
+                pass
+
             # Cycle réel — échec si plan LLM vide ou Ollama indisponible
             hist_before = len(self.state.action_history)
             result = self._run_cycle_resilient(item["goal"])
