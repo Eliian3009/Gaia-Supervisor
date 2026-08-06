@@ -7,46 +7,46 @@ from PyQt6.QtWidgets import QFrame, QLabel, QWidget
 
 from core.ui_mode import MODE_EXPERT, MODE_NOVICE
 
-# Tokens Gaia Crystal (mode simple)
-C_BG = "#0a0e12"
-C_PANEL = "#141a20"
-C_PANEL2 = "#1c2430"
-C_LINE = "#2a3548"
-C_ACCENT = "#5eead4"
-C_ACCENT_DIM = "#0d9488"
-C_MUTED = "#8896a8"
-C_INK = "#e2e8f0"
+from ui.themes import get_t
+
+
+def _tokens() -> dict:
+    return get_t()
 
 
 def novice_interactive_qss() -> str:
     """Styles boutons mode simple — chips, vibes, envoi, input."""
+    t = _tokens()
+    bg, panel, panel2 = t["bg"], t["panel"], t["panel2"]
+    line, accent, accent2 = t["line"], t["accent"], t["accent2"]
+    ink, muted, on_accent = t["ink"], t["muted"], t.get("on_accent", "#1a0c06")
     return f"""
-        QWidget#novice_chat_col {{ background: {C_BG}; }}
+        QWidget#novice_chat_col {{ background: {bg}; }}
         QFrame#novice_header {{
-            background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #161d26, stop:1 {C_PANEL});
-            border-bottom: 1px solid {C_LINE};
+            background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 {panel2}, stop:1 {panel});
+            border-bottom: 1px solid {line};
         }}
         QFrame#novice_input {{
-            background: {C_PANEL};
-            border-top: 1px solid {C_LINE};
+            background: {panel};
+            border-top: 1px solid {line};
         }}
         QLineEdit {{
-            background: {C_PANEL2};
-            color: {C_INK};
-            border: 1px solid {C_LINE};
+            background: {panel2};
+            color: {ink};
+            border: 1px solid {line};
             border-radius: 20px;
             padding: 8px 16px;
             font-size: 13px;
-            selection-background-color: {C_ACCENT_DIM};
+            selection-background-color: {accent2};
         }}
         QLineEdit:focus {{
-            border-color: {C_ACCENT};
-            background: #1a222c;
+            border-color: {accent};
+            background: {panel2};
         }}
         QPushButton#send_btn {{
             background: qlineargradient(x1:0,y1:0,x2:1,y2:1,
-                stop:0 {C_ACCENT_DIM}, stop:1 #14b8a6);
-            color: #042f2e;
+                stop:0 {accent}, stop:1 {accent2});
+            color: {on_accent};
             border: none;
             border-radius: 18px;
             padding: 8px 18px;
@@ -55,68 +55,56 @@ def novice_interactive_qss() -> str:
         }}
         QPushButton#send_btn:hover {{
             background: qlineargradient(x1:0,y1:0,x2:1,y2:1,
-                stop:0 #14b8a6, stop:1 {C_ACCENT});
+                stop:0 {accent2}, stop:1 {accent});
         }}
         QPushButton#send_btn:pressed {{ padding-top: 9px; padding-bottom: 7px; }}
         QPushButton#send_btn:disabled {{
-            background: {C_PANEL2};
-            color: {C_MUTED};
+            background: {panel2};
+            color: {muted};
         }}
         QPushButton#chip {{
-            background: {C_PANEL2};
-            color: {C_MUTED};
-            border: 1px solid {C_LINE};
+            background: {panel2};
+            color: {muted};
+            border: 1px solid {line};
             border-radius: 18px;
             padding: 6px 14px;
             font-size: 11px;
         }}
         QPushButton#chip:hover {{
-            border-color: {C_ACCENT};
-            color: {C_ACCENT};
-            background: rgba(94, 234, 212, 0.08);
-        }}
-        QPushButton#chip:pressed {{
-            background: rgba(94, 234, 212, 0.15);
-            color: {C_INK};
+            border-color: {accent};
+            color: {accent};
         }}
         QPushButton#vibe {{
-            background: {C_PANEL};
-            color: {C_MUTED};
-            border: 1px solid {C_LINE};
+            background: {panel};
+            color: {muted};
+            border: 1px solid {line};
             border-radius: 16px;
             padding: 4px 10px;
             font-size: 10px;
         }}
         QPushButton#vibe:hover {{
-            border-color: {C_ACCENT};
-            color: {C_ACCENT};
-            background: rgba(94, 234, 212, 0.06);
+            border-color: {accent};
+            color: {accent};
         }}
         QPushButton#vibe:checked {{
-            background: qlineargradient(x1:0,y1:0,x2:1,y2:0,
-                stop:0 rgba(15,41,34,0.95), stop:1 rgba(13,148,136,0.25));
-            color: {C_ACCENT};
-            border-color: {C_ACCENT_DIM};
+            background: {t.get('sel', panel2)};
+            color: {accent};
+            border-color: {accent2};
             font-weight: 600;
         }}
         QPushButton#quick_mod {{
             background: transparent;
-            color: {C_MUTED};
+            color: {muted};
             border: 1px solid transparent;
             border-radius: 14px;
             padding: 3px 10px;
             font-size: 10px;
         }}
         QPushButton#quick_mod:hover {{
-            border-color: {C_LINE};
-            color: {C_ACCENT};
-            background: rgba(94, 234, 212, 0.05);
+            border-color: {line};
+            color: {accent};
         }}
-        QPushButton#quick_mod:pressed {{
-            background: rgba(94, 234, 212, 0.12);
-            border-color: {C_ACCENT_DIM};
-        }}
-        QFrame#media_bar {{ background: {C_PANEL}; border-left: 1px solid {C_LINE}; }}
+        QFrame#media_bar {{ background: {panel}; border-left: 1px solid {line}; }}
     """
 
 
@@ -154,21 +142,28 @@ class ModeSwitch(QFrame):
         self._lbl_expert.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._lbl_expert.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
 
+        self.apply_theme()
+        self._sync_labels()
+        self._position_pill(animate=False)
+
+    def apply_theme(self) -> None:
+        t = _tokens()
+        panel2, line = t["panel2"], t["line"]
+        accent, accent2 = t["accent"], t["accent2"]
         self.setStyleSheet(f"""
             QFrame#mode_switch {{
-                background: {C_PANEL2};
-                border: 1px solid {C_LINE};
+                background: {panel2};
+                border: 1px solid {line};
                 border-radius: 19px;
             }}
             QFrame#mode_switch_pill {{
                 background: qlineargradient(x1:0,y1:0,x2:1,y2:1,
-                    stop:0 {C_ACCENT_DIM}, stop:1 #14b8a6);
+                    stop:0 {accent}, stop:1 {accent2});
                 border-radius: 15px;
-                border: 1px solid rgba(94, 234, 212, 0.35);
+                border: 1px solid {accent};
             }}
         """)
         self._sync_labels()
-        self._position_pill(animate=False)
 
     def get_slidePos(self) -> float:
         return self._slide
@@ -233,8 +228,10 @@ class ModeSwitch(QFrame):
         self._lbl_expert.setGeometry(QRect(m + half, m, half, pill_h))
 
     def _sync_labels(self) -> None:
-        on = C_ACCENT if self._mode == MODE_NOVICE else C_MUTED
-        off = C_MUTED if self._mode == MODE_NOVICE else C_ACCENT
+        t = _tokens()
+        accent, muted = t["accent"], t["muted"]
+        on = accent if self._mode == MODE_NOVICE else muted
+        off = muted if self._mode == MODE_NOVICE else accent
         self._lbl_simple.setStyleSheet(f"color: {on}; background: transparent; font-weight: 600;")
         self._lbl_expert.setStyleSheet(f"color: {off}; background: transparent; font-weight: 600;")
 
@@ -311,23 +308,26 @@ class ToggleSwitch(QFrame):
 
     def paintEvent(self, event) -> None:
         del event
+        t = _tokens()
+        accent, accent2 = t["accent"], t["accent2"]
+        panel2, line, ink = t["panel2"], t["line"], t["ink"]
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         w, h = self.width(), self.height()
         track_h = h - 4
         track_y = 2
-        on_color = QColor(C_ACCENT_DIM)
-        off_color = QColor(C_PANEL2)
-        t = self._slide
-        r = int(off_color.red() + (on_color.red() - off_color.red()) * t)
-        g = int(off_color.green() + (on_color.green() - off_color.green()) * t)
-        b = int(off_color.blue() + (on_color.blue() - off_color.blue()) * t)
+        on_color = QColor(accent2)
+        off_color = QColor(panel2)
+        slide = self._slide
+        r = int(off_color.red() + (on_color.red() - off_color.red()) * slide)
+        g = int(off_color.green() + (on_color.green() - off_color.green()) * slide)
+        b = int(off_color.blue() + (on_color.blue() - off_color.blue()) * slide)
         p.setBrush(QColor(r, g, b))
-        p.setPen(QPen(QColor(C_LINE)))
+        p.setPen(QPen(QColor(line)))
         p.drawRoundedRect(2, track_y, w - 4, track_h, track_h // 2, track_h // 2)
         knob = 20
         x = 3 + int((w - knob - 6) * self._slide)
-        p.setBrush(QColor(C_INK if self._slide < 0.5 else C_ACCENT))
+        p.setBrush(QColor(ink if self._slide < 0.5 else accent))
         p.setPen(Qt.PenStyle.NoPen)
         p.drawEllipse(QRect(x, 3, knob, knob))
         p.end()

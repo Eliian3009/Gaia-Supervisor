@@ -22,6 +22,7 @@ from core.companion_vibes import COMPANION_VIBES, CompanionVibe, default_vibe
 from core.ui_mode import MODE_EXPERT, MODE_NOVICE
 from ui.controls import ModeSwitch, ToggleSwitch, novice_interactive_qss
 from ui.media_bar import MediaBar
+from ui.themes import get_t
 
 SUGGESTIONS = list(default_vibe().suggestions)
 
@@ -43,9 +44,9 @@ class ChatBubble(QFrame):
         titles = {
             "user": ("Vous", "#3b82f6"),
             "thought": ("Réflexion", "#94a3b8"),
-            "agent": ("Ga-ia", "#5eead4"),
-            "action": ("Action", "#fbbf24"),
-            "error": ("Oups", "#f87171"),
+            "agent": ("Ga-ia", get_t().get("accent", "#e87830")),
+            "action": ("Action", get_t().get("gold", "#e8a838")),
+            "error": ("Oups", get_t().get("red", "#d94a28")),
         }
         title, color = titles.get(role, ("Ga-ia", "#e2e8f0"))
         head = QLabel(title)
@@ -56,7 +57,7 @@ class ChatBubble(QFrame):
         body.setWordWrap(True)
         body.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         body.setMaximumWidth(560)
-        body.setStyleSheet("font-size:13px; color:#e2e8f0; background:transparent; line-height:1.45;")
+        body.setStyleSheet(f"font-size:13px; color:{get_t().get('ink', '#f5e6d0')}; background:transparent; line-height:1.45;")
         lay.addWidget(body)
 
         time_lbl = QLabel(datetime.now().strftime("%H:%M"))
@@ -70,12 +71,14 @@ class ChatBubble(QFrame):
             outer.addWidget(box)
             outer.addStretch()
 
+        t = get_t()
+        accent, panel2, line = t["accent"], t["panel2"], t["line"]
         styles = {
-            "user": "QFrame#bubble_inner_user { background:#1e3a5f; border-radius:14px; border:1px solid #2563eb; }",
-            "thought": "QFrame#bubble_inner_thought { background:#1a1f2e; border-radius:14px; border-left:3px solid #64748b; }",
-            "agent": "QFrame#bubble_inner_agent { background:#0f2922; border-radius:14px; border:1px solid #14b8a6; }",
-            "action": "QFrame#bubble_inner_action { background:#292218; border-radius:14px; border:1px solid #d97706; }",
-            "error": "QFrame#bubble_inner_error { background:#2a1515; border-radius:14px; border:1px solid #dc2626; }",
+            "user": "QFrame#bubble_inner_user { background:#3d2818; border-radius:14px; border:1px solid #8b4513; }",
+            "thought": f"QFrame#bubble_inner_thought {{ background:{panel2}; border-radius:14px; border-left:3px solid {t.get('muted', '#c49a72')}; }}",
+            "agent": f"QFrame#bubble_inner_agent {{ background:#2a1808; border-radius:14px; border:1px solid {accent}; }}",
+            "action": f"QFrame#bubble_inner_action {{ background:#2a1a08; border-radius:14px; border:1px solid {t.get('gold', '#e8a838')}; }}",
+            "error": f"QFrame#bubble_inner_error {{ background:#2a1008; border-radius:14px; border:1px solid {t.get('red', '#d94a28')}; }}",
         }
         box.setStyleSheet(styles.get(role, ""))
 
@@ -173,7 +176,7 @@ class NoviceHome(QWidget):
         # ── Accès rapide modules (5 groupes) ──
         quick = QFrame()
         quick.setFixedHeight(32)
-        quick.setStyleSheet("background:#0a0e12; border-bottom:1px solid #2a3548;")
+        quick.setStyleSheet(f"background:{get_t()['bg']}; border-bottom:1px solid {get_t()['line']};")
         ql = QHBoxLayout(quick)
         ql.setContentsMargins(8, 2, 8, 2)
         ql.setSpacing(4)
@@ -380,6 +383,12 @@ class NoviceHome(QWidget):
         self._mode_switch.sync_mode(MODE_EXPERT)
         self.mode_change_requested.emit("expert")
         self.open_app_requested.emit(app_id)
+
+    def apply_theme(self) -> None:
+        """Rafraîchit les styles selon le thème actif."""
+        self.setStyleSheet(novice_interactive_qss())
+        if hasattr(self, "_mode_switch"):
+            self._mode_switch.apply_theme()
 
     def stop(self) -> None:
         self._media.stop_all()

@@ -30,89 +30,22 @@ from PyQt6.QtWidgets import (
 
 import gaia_common as gc
 
-# Tokens Gaia Crystal
-C_PANEL = "#141a20"
-C_PANEL2 = "#1c2430"
-C_LINE = "#2a3548"
-C_ACCENT = "#5eead4"
-C_ACCENT_DIM = "#0d9488"
-C_MUTED = "#8896a8"
-C_INK = "#e2e8f0"
-C_OK = "#5fd38a"
-C_WARN = "#fbbf24"
-C_ERR = "#f87171"
-
-CARD_QSS = f"""
-QFrame#status_card {{
-    background: {C_PANEL2};
-    border: 1px solid {C_LINE};
-    border-radius: 10px;
-}}
-QFrame#status_card:hover {{
-    border-color: rgba(94, 234, 212, 0.35);
-}}
-QLabel#card_title {{
-    color: {C_ACCENT};
-    font-size: 11px;
-    font-weight: 700;
-    background: transparent;
-}}
-QLabel#card_body {{
-    color: {C_MUTED};
-    font-size: 10px;
-    background: transparent;
-    line-height: 1.35;
-}}
-QLabel#status_dot_ok {{ color: {C_OK}; font-size: 10px; }}
-QLabel#status_dot_warn {{ color: {C_WARN}; font-size: 10px; }}
-QLabel#status_dot_err {{ color: {C_ERR}; font-size: 10px; }}
-QPushButton#card_action {{
-    background: transparent;
-    color: {C_MUTED};
-    border: 1px solid transparent;
-    border-radius: 8px;
-    padding: 2px 6px;
-    font-size: 9px;
-}}
-QPushButton#card_action:hover {{
-    color: {C_ACCENT};
-    border-color: {C_LINE};
-    background: rgba(94, 234, 212, 0.06);
-}}
-QPushButton#refresh_btn {{
-    background: {C_PANEL2};
-    color: {C_MUTED};
-    border: 1px solid {C_LINE};
-    border-radius: 14px;
-    padding: 4px 10px;
-    font-size: 10px;
-}}
-QPushButton#refresh_btn:hover {{
-    color: {C_ACCENT};
-    border-color: {C_ACCENT_DIM};
-}}
-QProgressBar {{
-    background: {C_PANEL};
-    border: none;
-    border-radius: 4px;
-    height: 6px;
-    text-align: center;
-    color: transparent;
-}}
-QProgressBar::chunk {{
-    border-radius: 4px;
-    background: qlineargradient(x1:0,y1:0,x2:1,y2:0,
-        stop:0 {C_ACCENT_DIM}, stop:1 {C_ACCENT});
-}}
-QTextEdit#preview_box {{
-    background: {C_PANEL};
-    color: {C_INK};
-    border: 1px solid {C_LINE};
-    border-radius: 8px;
-    padding: 8px;
-    font-size: 10px;
-}}
-"""
+from ui.card_styles import (
+    CARD_QSS,
+    C_ACCENT,
+    C_ACCENT_DIM,
+    C_ERR,
+    C_INK,
+    C_LINE,
+    C_MUTED,
+    C_OK,
+    C_PANEL,
+    C_PANEL2,
+    C_WARN,
+    shell_qss,
+    status_dot_style,
+    sync_from_theme,
+)
 
 
 def _safe_call(fn: Callable[..., Any], default: Any = None) -> Any:
@@ -423,10 +356,8 @@ class StatusColumn(QFrame):
 
     def apply_theme(self, panel: str, line: str) -> None:
         """Fusionne le thème global avec les styles des cartes."""
-        self.setStyleSheet(
-            CARD_QSS
-            + f"\nQFrame#status_column {{ background:{panel}; border-left:1px solid {line}; }}"
-        )
+        sync_from_theme()
+        self.setStyleSheet(shell_qss(panel, line, border_side="left"))
 
     def _clear_preview(self) -> None:
         self._preview.clear()

@@ -1,18 +1,23 @@
-"""Styles partagés — cartes Gaia Crystal (sidebar, colonne état, modules)."""
+"""Styles partagés — cartes (sidebar, colonne état, modules). Synchronisés avec ui.themes."""
 from __future__ import annotations
 
-# Tokens Gaia Crystal
-C_BG = "#0a0e12"
-C_PANEL = "#141a20"
-C_PANEL2 = "#1c2430"
-C_LINE = "#2a3548"
-C_ACCENT = "#5eead4"
-C_ACCENT_DIM = "#0d9488"
-C_MUTED = "#8896a8"
-C_INK = "#e2e8f0"
-C_OK = "#5fd38a"
-C_WARN = "#fbbf24"
-C_ERR = "#f87171"
+from typing import Any
+
+# Tokens actifs (mis à jour via sync_from_theme)
+C_BG = "#140c08"
+C_PANEL = "#1f120c"
+C_PANEL2 = "#2d1a10"
+C_LINE = "#5a3820"
+C_ACCENT = "#e87830"
+C_ACCENT_DIM = "#b45309"
+C_MUTED = "#c49a72"
+C_INK = "#f2e2cc"
+C_OK = "#c9a84a"
+C_WARN = "#e8a838"
+C_ERR = "#d94a28"
+C_ON_ACCENT = "#1a0e06"
+C_HOVER_RGBA = "rgba(232, 120, 48, 0.35)"
+C_HOVER_SOFT = "rgba(232, 120, 48, 0.08)"
 
 STATUS_COLORS = {
     "ok": C_OK,
@@ -21,14 +26,27 @@ STATUS_COLORS = {
     "idle": C_MUTED,
 }
 
-CARD_QSS = f"""
+CARD_QSS = ""
+
+
+def _hex_to_rgba(hex_color: str, alpha: float) -> str:
+    h = hex_color.lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    return f"rgba({r}, {g}, {b}, {alpha})"
+
+
+def _rebuild_card_qss() -> None:
+    global CARD_QSS
+    CARD_QSS = f"""
 QFrame#status_card, QFrame#module_card, QFrame#nav_group {{
     background: {C_PANEL2};
     border: 1px solid {C_LINE};
     border-radius: 10px;
 }}
 QFrame#status_card:hover, QFrame#module_card:hover, QFrame#nav_group:hover {{
-    border-color: rgba(94, 234, 212, 0.35);
+    border-color: {C_HOVER_RGBA};
 }}
 QFrame#module_header {{
     background: {C_PANEL2};
@@ -63,11 +81,11 @@ QPushButton#nav_module {{
     font-size: 11px;
 }}
 QPushButton#nav_module:hover {{
-    background: rgba(94, 234, 212, 0.08);
+    background: {C_HOVER_SOFT};
     color: {C_ACCENT};
 }}
 QPushButton#nav_module:checked {{
-    background: rgba(94, 234, 212, 0.14);
+    background: rgba(232, 120, 48, 0.14);
     border-left: 3px solid {C_ACCENT};
     color: {C_ACCENT};
     font-weight: 600;
@@ -83,7 +101,7 @@ QPushButton#card_action {{
 QPushButton#card_action:hover {{
     color: {C_ACCENT};
     border-color: {C_LINE};
-    background: rgba(94, 234, 212, 0.06);
+    background: {C_HOVER_SOFT};
 }}
 QPushButton#refresh_btn {{
     background: {C_PANEL2};
@@ -129,15 +147,51 @@ QLabel#tier_badge {{
 """
 
 
+def sync_from_theme(t: dict[str, Any] | None = None) -> None:
+    """Synchronise les tokens cartes avec le thème actif."""
+    global C_BG, C_PANEL, C_PANEL2, C_LINE, C_ACCENT, C_ACCENT_DIM
+    global C_MUTED, C_INK, C_OK, C_WARN, C_ERR, C_ON_ACCENT
+    global C_HOVER_RGBA, C_HOVER_SOFT, STATUS_COLORS, CARD_QSS
+
+    if t is None:
+        try:
+            from ui.themes import get_t
+
+            t = get_t()
+        except Exception:
+            t = {}
+
+    C_BG = t.get("bg", C_BG)
+    C_PANEL = t.get("panel", C_PANEL)
+    C_PANEL2 = t.get("panel2", C_PANEL2)
+    C_LINE = t.get("line", C_LINE)
+    C_ACCENT = t.get("accent", C_ACCENT)
+    C_ACCENT_DIM = t.get("accent2", t.get("dim", C_ACCENT_DIM))
+    C_MUTED = t.get("muted", C_MUTED)
+    C_INK = t.get("ink", C_INK)
+    C_OK = t.get("green", C_OK)
+    C_WARN = t.get("gold", C_WARN)
+    C_ERR = t.get("red", C_ERR)
+    C_ON_ACCENT = t.get("on_accent", C_ON_ACCENT)
+    C_HOVER_RGBA = _hex_to_rgba(C_ACCENT, 0.35)
+    C_HOVER_SOFT = _hex_to_rgba(C_ACCENT, 0.08)
+    STATUS_COLORS = {"ok": C_OK, "warn": C_WARN, "err": C_ERR, "idle": C_MUTED}
+    _rebuild_card_qss()
+
+
 def shell_qss(panel: str, line: str, *, border_side: str = "left") -> str:
     """QSS de coque (sidebar ou colonne état)."""
     border = f"border-{border_side}:1px solid {line};"
-    return (
-        CARD_QSS
-        + f"\nQFrame#status_column, QFrame#expert_sidebar {{ background:{panel}; {border} }}"
-    )
+    return CARD_QSS + f"\nQFrame#status_column, QFrame#expert_sidebar {{ background:{panel}; {border} }}"
 
 
 def status_dot_style(level: str) -> str:
     color = STATUS_COLORS.get(level, C_WARN)
     return f"color:{color}; font-size:10px;"
+
+
+# Init au chargement
+try:
+    sync_from_theme()
+except Exception:
+    _rebuild_card_qss()

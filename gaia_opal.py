@@ -1,6 +1,6 @@
 """Gaia-Opal — Interface desktop native pour Gaia-OS (style Hermes Desktop).
 Layout 3 Panels : Sidebar + Zone centrale + Preview.
-3 thèmes commutable à chaud : Claude Sepia, Gaia Crystal, Ga-ia Violet.
+Thèmes commutable à chaud — défaut Orange Rouille.
 PyQt6 / offline / Trust=0.
 """
 import bootstrap  # premier import — sys.path repo/core/modules, kernel/ hors path
@@ -24,6 +24,14 @@ from core.ui_mode import MODE_NOVICE, get_ui_mode, set_ui_mode
 from ui.status_column import StatusColumn
 from ui.expert_sidebar import ExpertSidebar
 from ui.controls import ModeSwitch
+from ui.themes import (
+    THEMES,
+    THEME_NAMES,
+    THEME_DEFAULT,
+    apply_theme_opal,
+    get_t,
+    set_theme,
+)
 
 try:
     from kernel.node import portable_ping
@@ -47,158 +55,20 @@ except ImportError:
 
 HERE = Path(__file__).resolve().parent
 
-# ====================================================================
-# 1) THÈMES (palettes commutables)
-# ====================================================================
-THEMES = {
-    "Claude Sepia": {
-        "name": "Claude Sepia",
-        "desc": "Brun chaud, bleu doux",
-        "bg":       "#1c1917",
-        "panel":    "#171412",
-        "panel2":   "#292524",
-        "line":     "#292524",
-        "accent":   "#3b82f6",
-        "accent2":  "#60a5fa",
-        "ink":      "#e7e5e4",
-        "muted":    "#a8a29e",
-        "sel":      "#44403c",
-        "green":    "#5fd38a",
-        "red":      "#cf6b5a",
-        "gold":     "#d4a853",
-        "purple":   "#9b6bff",
-    },
-    "Gaia Crystal": {
-        "name": "Gaia Crystal",
-        "desc": "Bleu profond, vert crystalin",
-        "bg":       "#0a0e12",
-        "panel":    "#141a20",
-        "panel2":   "#1c2430",
-        "line":     "#2a3548",
-        "accent":   "#a8ffd0",
-        "accent2":  "#6eaa8a",
-        "ink":      "#e0e4e8",
-        "muted":    "#8896a8",
-        "sel":      "#1e2a3a",
-        "green":    "#5fd38a",
-        "red":      "#cf6b5a",
-        "gold":     "#d4a853",
-        "purple":   "#9b6bff",
-    },
-    "Ga-ia Violet": {
-        "name": "Ga-ia Violet",
-        "desc": "Violet profond, mauve",
-        "bg":       "#120c1a",
-        "panel":    "#1a1225",
-        "panel2":   "#261a36",
-        "line":     "#332547",
-        "accent":   "#c084fc",
-        "accent2":  "#a855f7",
-        "ink":      "#ece3f5",
-        "muted":    "#a392b8",
-        "sel":      "#2e1f42",
-        "green":    "#5fd38a",
-        "red":      "#cf6b5a",
-        "gold":     "#fbbf24",
-        "purple":   "#c084fc",
-    }
-}
-
-THEME_NAMES = list(THEMES.keys())
-THEME_DEFAULT = "Gaia Crystal"
-
-
-def apply_theme_opal(app_or_widget, theme_name=None):
-    """Applique un thème à l'application ou un widget.
-    Si theme_name=None, conserve le thème actuel.
-    Retourne le dict du thème appliqué."""
-    if theme_name is None:
-        theme_name = getattr(apply_theme_opal, "_current", THEME_DEFAULT)
-    t = THEMES.get(theme_name, THEMES[THEME_DEFAULT])
-    apply_theme_opal._current = theme_name
-
-    qss = f"""
-    QMainWindow {{ background:{t['bg']}; }}
-    QWidget {{ background:{t['bg']}; color:{t['ink']}; font-family:'Segoe UI',sans-serif; }}
-    QFrame, QSplitter::handle {{ background:{t['panel']}; }}
-    QLabel {{ color:{t['ink']}; background:transparent; }}
-    QLabel#title {{ font-size:16px; font-weight:600; color:{t['accent']}; }}
-    QLabel#brand {{ font-size:28px; font-weight:700; color:{t['accent']}; background:transparent; }}
-    QLabel#muted {{ color:{t['muted']}; font-size:11px; }}
-    QLabel#status {{ color:{t['muted']}; font-size:10px; background:transparent; }}
-    QPlainTextEdit {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['line']};
-                     border-radius:6px; padding:6px; }}
-    QPushButton {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['line']};
-                  border-radius:6px; padding:6px 12px; font-size:12px; }}
-    QPushButton:hover {{ background:{t['line']}; border-color:{t['accent']}; }}
-    QPushButton#primary {{
-        background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 {t['accent']}, stop:1 {t['accent2']});
-        color: {t['bg']}; font-weight:600; border:none; border-radius:8px;
-        padding:7px 14px;
-    }}
-    QPushButton#primary:hover {{
-        background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 {t['accent2']}, stop:1 {t['accent']});
-    }}
-    QPushButton#primary:pressed {{ padding-top:8px; padding-bottom:6px; }}
-    QPushButton#theme {{ background:transparent; border:1px solid {t['line']};
-                        border-radius:14px; padding:4px 10px; font-size:10px; }}
-    QPushButton#theme:hover {{ border-color:{t['accent']}; color:{t['accent']}; }}
-    QPushButton#nav {{ background:transparent; border:none; border-radius:6px;
-                      padding:8px; text-align:left; font-size:12px; }}
-    QPushButton#nav:hover {{ background:{t['sel']}; }}
-    QPushButton#nav:checked {{ background:{t['sel']}; border-left:3px solid {t['accent']}; color:{t['accent']}; }}
-    QListWidget {{ background:{t['panel']}; border:none; outline:none; }}
-    QListWidget::item {{ background:{t['panel']}; color:{t['muted']}; padding:8px; border-radius:4px; }}
-    QListWidget::item:selected {{ background:{t['sel']}; color:{t['accent']}; }}
-    QLineEdit {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['line']};
-                border-radius:6px; padding:6px; }}
-    QTextEdit {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['line']};
-                border-radius:6px; padding:6px; }}
-    QScrollArea {{ border:none; background:transparent; }}
-    QScrollBar:vertical {{ width:6px; background:{t['bg']}; }}
-    QScrollBar::handle:vertical {{ background:{t['line']}; border-radius:3px; min-height:20px; }}
-    QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height:0; }}
-    QSplitter::handle {{ width:2px; background:{t['line']}; }}
-    QStatusBar {{ background:{t['panel']}; color:{t['muted']}; font-size:10px; border-top:1px solid {t['line']}; }}
-    QToolTip {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['line']}; }}
-    """
-    if isinstance(app_or_widget, QApplication):
-        app_or_widget.setStyle("Fusion")
-        p = QPalette()
-        p.setColor(QPalette.ColorRole.Window, QColor(t['bg']))
-        p.setColor(QPalette.ColorRole.WindowText, QColor(t['ink']))
-        p.setColor(QPalette.ColorRole.Base, QColor(t['panel']))
-        p.setColor(QPalette.ColorRole.AlternateBase, QColor(t['panel2']))
-        p.setColor(QPalette.ColorRole.Text, QColor(t['ink']))
-        p.setColor(QPalette.ColorRole.Button, QColor(t['panel2']))
-        p.setColor(QPalette.ColorRole.ButtonText, QColor(t['ink']))
-        p.setColor(QPalette.ColorRole.Highlight, QColor(t['accent']))
-        p.setColor(QPalette.ColorRole.HighlightedText, QColor(t['bg']))
-        p.setColor(QPalette.ColorRole.Link, QColor(t['accent']))
-        p.setColor(QPalette.ColorRole.ToolTipBase, QColor(t['panel2']))
-        p.setColor(QPalette.ColorRole.ToolTipText, QColor(t['ink']))
-        app_or_widget.setPalette(p)
-    app_or_widget.setStyleSheet(qss)
-    return t
+# Thèmes : source unique ui/themes.py (THEMES, THEME_DEFAULT importés ci-dessus)
 
 
 def current_theme():
     """Retourne le nom du thème actif."""
-    return getattr(apply_theme_opal, "_current", THEME_DEFAULT)
+    try:
+        from ui.themes import _current_theme_name
+
+        return _current_theme_name
+    except Exception:
+        return THEME_DEFAULT
 
 
-def get_t():
-    """Dict du thème actif (compat panels legacy / gaia_opal_panels)."""
-    name = current_theme()
-    t = dict(THEMES.get(name, THEMES[THEME_DEFAULT]))
-    t.setdefault("dim", t.get("muted", "#5a6a7e"))
-    return t
-
-
-def set_theme(name: str):
-    """Change le thème courant (sans appliquer le QSS)."""
-    if name in THEMES:
-        apply_theme_opal._current = name
+# Compat : get_t réexporté depuis ui.themes
 
 
 # ====================================================================
@@ -527,11 +397,31 @@ class GaiaOpalWindow(QMainWindow):
 
     def _apply_widget_theme(self):
         """Réapplique le style aux widgets enfants."""
-        t = THEMES.get(current_theme(), THEMES[THEME_DEFAULT])
+        t = get_t()
         if hasattr(self, "expert_sidebar"):
             self.expert_sidebar.apply_theme(t["panel"], t["line"])
+            if hasattr(self.expert_sidebar, "mode_switch"):
+                self.expert_sidebar.mode_switch.apply_theme()
         if hasattr(self.status_column, "apply_theme"):
             self.status_column.apply_theme(t["panel"], t["line"])
+        # Mode simple (cube) — rafraîchir QSS novice
+        try:
+            cube = self.panels.widget(panel_index("cube"))
+            if cube is not None and hasattr(cube, "apply_theme"):
+                cube.apply_theme()
+            elif cube is not None and hasattr(cube, "_home") and hasattr(cube._home, "apply_theme"):
+                cube._home.apply_theme()
+        except Exception:
+            pass
+        # Recharger styles cartes sur le panneau actif
+        w = self.panels.currentWidget()
+        if w is not None and hasattr(w, "setStyleSheet"):
+            try:
+                from ui.card_styles import CARD_QSS
+
+                w.setStyleSheet(CARD_QSS)
+            except Exception:
+                pass
 
     def _pulse_autopilot(self):
         """Pulse léger du badge Autopilot."""

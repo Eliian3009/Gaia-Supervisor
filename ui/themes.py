@@ -149,6 +149,39 @@ THEMES = {
         "mono":     True,
         "leather":  True,
     },
+    "Orange Rouille": {
+        "name": "Orange Rouille",
+        "desc": "Cuivre brûlé, ambre et rouille — chaleur industrielle",
+        "bg":       "#120a06",
+        "panel":    "#1c100a",
+        "panel2":   "#2a1810",
+        "line":     "#5c3820",
+        "accent":   "#e87830",
+        "accent2":  "#f59a42",
+        "ink":      "#f5e6d0",
+        "muted":    "#c49a72",
+        "dim":      "#9a7050",
+        "sel":      "#3a2010",
+        "green":    "#c9a84a",
+        "red":      "#d94a28",
+        "gold":     "#e8a838",
+        "purple":   "#c07858",
+        "bar":      "#0c0604",
+        "on_accent": "#1a0c06",
+        "crt_phos":    "#a85a20",
+        "crt_phos_hi": "#f09030",
+        "crt_plastic": "#6a3a18",
+        "crt_off":     "#140a04",
+        "crt_on":      "#241408",
+        "crt_scan":    "#5F000000",
+        "crt_burn":    "#28000000",
+        "vignette":    "#78000000",
+        "monitor_bg":    "rgba(18,10,6,0.94)",
+        "monitor_border": "#5c3820",
+        "cat": {"travail": "#e87830", "perso": "#c9a84a", "urgent": "#d94a28"},
+        "mono":     False,
+        "leather":  True,
+    },
     "Gaia Friendly": {
         "name": "Gaia Friendly",
         "desc": "Clair, contraste élevé (WCAG AA) — confort maximal",
@@ -251,7 +284,7 @@ THEMES = {
 }
 
 THEME_NAMES = list(THEMES.keys())
-THEME_DEFAULT = "Gaia Retro 70"
+THEME_DEFAULT = "Orange Rouille"
 
 _current_theme_name = THEME_DEFAULT
 
@@ -385,4 +418,10 @@ def apply_theme_opal(app_or_widget, theme_name=None):
         p.setColor(QPalette.ColorRole.ToolTipText, QColor(t['ink']))
         app_or_widget.setPalette(p)
     app_or_widget.setStyleSheet(qss)
+    try:
+        from ui.card_styles import sync_from_theme
+
+        sync_from_theme(t)
+    except Exception:
+        pass
     return t

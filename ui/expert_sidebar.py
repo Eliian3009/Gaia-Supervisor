@@ -248,7 +248,12 @@ class ExpertSidebar(QFrame):
         )
 
     def apply_theme(self, panel: str, line: str) -> None:
+        from ui.card_styles import C_MUTED, shell_qss, sync_from_theme
+
+        sync_from_theme()
         self.setStyleSheet(shell_qss(panel, line, border_side="right"))
+        if hasattr(self, "identity"):
+            self.identity.setStyleSheet(f"color:{C_MUTED}; font-size:10px;")
 
     @property
     def mode_switch(self) -> ModeSwitch:
