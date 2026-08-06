@@ -27,9 +27,9 @@ def novice_interactive_qss() -> str:
             from ui.widgets.wasteland_textures import ensure_textures, glass_tint, qss_surface
 
             paths = ensure_textures(t)
-            hell = paths.get("hell") or paths.get("master")
-            if hell:
-                tex_bg = qss_surface(hell, glass_tint(bg, 0.52))
+            master = paths.get("master")
+            if master:
+                tex_bg = qss_surface(master, glass_tint(bg, 0.64))
         except Exception:
             tex_bg = f"background: {bg};"
     else:
