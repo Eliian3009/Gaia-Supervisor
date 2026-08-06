@@ -88,7 +88,7 @@ _MODULES: tuple[ModuleErgonomics, ...] = (
     ),
     ModuleErgonomics(
         "studio3d", "creer", "🎨 Créer", 3, True, 2,
-        "Décrivez l'objet → fichier STL.",
+        "Décrivez l'objet → STL ou code Unreal via Hermes.",
         (
             SimpleAction("Générer STL", "Objet 3D : une tasse"),
         ),

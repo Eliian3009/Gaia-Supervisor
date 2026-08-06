@@ -144,6 +144,27 @@ def evaluate_answer(question: str, answer: str) -> dict:
 
 
 @mcp.tool()
+def unreal_status_mcp() -> dict:
+    """Statut pont Unreal Engine (projet + Remote Control)."""
+    from modules.unreal_bridge import unreal_status
+    return unreal_status()
+
+
+@mcp.tool()
+def unreal_generate_cpp_mcp(prompt: str, class_name: str = "") -> dict:
+    """Génère du C++ UE5 via Ollama (workflow Hermes)."""
+    from modules.unreal_bridge import unreal_generate_cpp
+    return unreal_generate_cpp(prompt, class_name=class_name)
+
+
+@mcp.tool()
+def hermes_review_unreal_mcp(code: str, context: str = "") -> dict:
+    """Revue C++ Unreal via portail Hermes."""
+    from modules.unreal_bridge import hermes_review_unreal
+    return hermes_review_unreal(code, context=context)
+
+
+@mcp.tool()
 def face_recognize(image_base64: str, threshold: float = 0.7) -> dict:
     """Reconnaissance faciale via face_engine."""
     if not FACE_OK or fe is None:

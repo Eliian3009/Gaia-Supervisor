@@ -144,6 +144,18 @@ _INTEGRATIONS: tuple[Integration, ...] = (
         tags=("intel", "feeds"),
     ),
     Integration(
+        id="unreal-hermes",
+        title="Unreal Engine 5 × Hermes",
+        source="https://docs.unrealengine.com/5.0/en-US/remote-control-for-unreal-engine/",
+        kind="bridge",
+        status="wired",
+        trust="manual_trust0",
+        skill="unreal-hermes",
+        module="unreal_bridge",
+        notes="Remote Control + codegen Ollama + revue Hermes cloud; write confirm=True",
+        tags=("unreal", "gamedev", "hermes"),
+    ),
+    Integration(
         id="ai-agent-book",
         title="AI Agent Book formula",
         source="https://github.com/bojieli/ai-agent-book",

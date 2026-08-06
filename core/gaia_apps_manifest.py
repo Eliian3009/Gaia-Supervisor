@@ -45,7 +45,7 @@ _APP_INTEGRATIONS: Dict[str, List[str]] = {
     "mail": [],
     "agenda": [],
     "cube": [],
-    "studio3d": [],
+    "studio3d": ["unreal-hermes"],
     "dreams": [],
     "health": [],
     "github": [],
@@ -69,6 +69,8 @@ _AGENT_LAYERS: Dict[str, Any] = {
             "crg_impact", "crg_build",
             "worldmonitor_brief", "orca_spawn",
             "omniroute", "integrations_status",
+            "unreal_status", "unreal_generate_cpp", "hermes_review_unreal",
+            "hermes_unreal_workflow", "unreal_build",
         ],
     },
     "gaia_agents": {

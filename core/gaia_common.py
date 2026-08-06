@@ -146,6 +146,13 @@ DEFAULTS = {
     "skills_registry_path": "config/skills.json",
     # Interface Gaia-Opal : novice (Cube chat seul) | expert (21 modules groupés)
     "ui_mode": "novice",
+    # Unreal Engine 5 (pont Hermes — voir docs/UNREAL-HERMES.md)
+    "unreal_project_path": "",
+    "unreal_engine_root": "",
+    "unreal_editor_path": "",
+    "unreal_remote_control_host": "127.0.0.1",
+    "unreal_remote_control_port": 30010,
+    "hermes_base": "",
 }
 
 CHAT_MODEL_DEFAULT = DEFAULTS["chat_model"]

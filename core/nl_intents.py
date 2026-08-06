@@ -142,8 +142,30 @@ def _build_specs() -> list[IntentSpec]:
               r"(?:stl|3d)\s+(?:de|d'|du|des)\s+(.+)",
           ),
           param_key="prompt", label="Générer STL"),
-
-        # ── Dev & Déploiement ────────────────────────────────────
+        P("unreal_status", "studio3d", "unreal_status",
+          ("statut unreal", "état unreal", "unreal status", "projet unreal"),
+          priority=35, label="Statut Unreal"),
+        P("unreal_list", "studio3d", "unreal_list_source",
+          ("liste sources unreal", "fichiers unreal", "sources c++ unreal"),
+          priority=34, label="Sources Unreal"),
+        P("unreal_build", "studio3d", "unreal_build",
+          ("compile unreal", "build unreal", "compilation unreal"),
+          verbs=("compile", "build"), priority=40, trust_blocked=True, label="Build Unreal"),
+        P("unreal_generate", "studio3d", "unreal_generate_cpp",
+          ("code unreal", "génère c++ unreal", "genere c++ unreal", "actor unreal", "blueprint c++"),
+          verbs=("code", "genere", "génère", "cree", "crée"),
+          priority=46,
+          param_patterns=(
+              r"(?:code|genere|génère|cree|crée)\s+(?:un\s+)?(?:actor|component|classe)?\s*(?:unreal)?\s*(?:qui\s+)?(.+)",
+              r"unreal\s+(.+)",
+          ),
+          param_key="prompt", label="Générer C++ Unreal"),
+        P("hermes_unreal", "studio3d", "hermes_unreal_workflow",
+          ("hermes unreal", "workflow unreal", "revue unreal hermes"),
+          verbs=("hermes", "revue", "workflow"),
+          priority=48,
+          param_patterns=(r"(?:hermes|workflow)\s+unreal\s+(.+)", r"unreal\s+hermes\s+(.+)"),
+          param_key="prompt", label="Workflow Hermes × Unreal"),
         P("codegraph_build", "codegraph", "crg_build",
           ("construis le graphe", "build graphe", "indexe le code", "code graph build",
            "code graph", "graphe de code", "impact radius"),
@@ -547,6 +569,11 @@ def execute_intent(match: IntentMatch) -> IntentResult:
         "worldmonitor_brief": ("modules.worldmonitor_feed", "brief"),
         "openship_status": ("modules.openship_deploy", "openship_status"),
         "openship_list": ("modules.openship_deploy", "openship_list"),
+        "unreal_status": ("modules.unreal_bridge", "unreal_status"),
+        "unreal_list_source": ("modules.unreal_bridge", "unreal_list_source"),
+        "unreal_generate_cpp": ("modules.unreal_bridge", "unreal_generate_cpp"),
+        "hermes_unreal_workflow": ("modules.unreal_bridge", "hermes_unreal_workflow"),
+        "unreal_build": ("modules.unreal_bridge", "unreal_build"),
     }
     if tool in bridge_calls:
         mod_name, fn_name = bridge_calls[tool]
@@ -563,6 +590,12 @@ def execute_intent(match: IntentMatch) -> IntentResult:
                 res = fn(category=kwargs.get("category", "world"), country=kwargs.get("country", ""))
             elif tool == "openship_status":
                 res = fn(project_id=kwargs.get("project_id", "gaia-opal"))
+            elif tool == "unreal_generate_cpp":
+                res = fn(prompt=kwargs.get("prompt", ""), class_name=kwargs.get("class_name", ""))
+            elif tool == "hermes_unreal_workflow":
+                res = fn(prompt=kwargs.get("prompt", ""), relative_path=kwargs.get("relative_path", ""))
+            elif tool in ("unreal_status", "unreal_list_source", "unreal_build"):
+                res = fn()
             else:
                 res = fn()
             if isinstance(res, dict) and "ok" in res:

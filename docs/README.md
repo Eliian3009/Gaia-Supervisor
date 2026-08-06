@@ -75,6 +75,7 @@ Design system : [DESIGN.md](presentation/DESIGN.md) · données : `modules_tutor
 | [INTEGRATIONS.md](INTEGRATIONS.md) | 10 intégrations offline |
 | [BUILD-AND-INSTALL.md](BUILD-AND-INSTALL.md) | EXE, MSI, installateur complet |
 | [../installer/README-INSTALLATION.md](../installer/README-INSTALLATION.md) | **Installateur Ga-ia** — prérequis, Ollama, FFmpeg |
+| [**UNREAL-HERMES.md**](UNREAL-HERMES.md) | **Unreal Engine 5 × Hermes** — coder UE via Gaia |
 | [ROADMAP-UI-NOVICE-EXPERT.md](ROADMAP-UI-NOVICE-EXPERT.md) | Feuille de route UI v1.2 |
 | [OAUTH-V1.1.md](OAUTH-V1.1.md) | OAuth Microsoft Graph |
 | [V2-LLM-PIPELINES.md](V2-LLM-PIPELINES.md) | Squelettes LiteLLM / DSPy / Qdrant |
