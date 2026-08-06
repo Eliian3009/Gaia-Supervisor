@@ -525,6 +525,198 @@ def css_tuto_friendly() -> str:
 }}
 .page-end strong {{ display: block; font-size: 0.95rem; color: var(--accent-dark); margin-bottom: 0.25rem; }}
 .page-end span {{ font-size: 0.75rem; color: var(--muted); }}
+
+/* ── Cartographie modules & outils ── */
+.stat-band {{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.45rem;
+  margin: 1rem 0 0.75rem;
+}}
+.stat-box {{
+  text-align: center;
+  padding: 0.55rem 0.4rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--paper);
+}}
+.stat-box strong {{ display: block; font-size: 1.35rem; color: var(--accent-dark); font-weight: 700; line-height: 1.1; }}
+.stat-box span {{ font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }}
+.layout-map {{
+  display: grid;
+  grid-template-columns: 1.5fr 0.75fr 0.55fr;
+  gap: 0.5rem;
+  margin: 0.65rem 0;
+  min-height: 118mm;
+}}
+.layout-zone {{
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}}
+.layout-zone .lz-head {{
+  padding: 0.45rem 0.6rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--line);
+}}
+.layout-zone.chat {{ background: {t['bg_app']}; color: #fff; }}
+.layout-zone.chat .lz-head {{ background: {t['panel']}; color: {t['accent']}; border-color: {t['line']}; }}
+.layout-zone.media {{ background: {t['panel']}; }}
+.layout-zone.media .lz-head {{ background: var(--panel); color: var(--accent-dark); }}
+.layout-zone.side {{ background: var(--panel); }}
+.layout-zone.side .lz-head {{ background: var(--accent-soft); color: var(--accent-dark); }}
+.layout-zone .lz-body {{ padding: 0.55rem; flex: 1; font-size: 0.72rem; color: var(--muted); line-height: 1.45; }}
+.layout-zone.chat .lz-body {{ color: {t['muted_on_dark']}; }}
+.lz-item {{
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.35rem;
+  margin: 0.15rem 0;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.04);
+  font-size: 0.68rem;
+}}
+.layout-zone.side .lz-item {{ background: var(--paper); border: 1px solid var(--line); }}
+.lz-item em {{ font-style: normal; color: var(--accent-dark); font-weight: 600; }}
+.mod-matrix {{
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.4rem;
+  margin: 0.55rem 0;
+}}
+.mod-col {{
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+}}
+.mod-col-head {{
+  padding: 0.42rem 0.45rem;
+  font-size: 0.58rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.25;
+  border-bottom: 1px solid var(--line);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  min-height: 2.4em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}}
+.mod-col:nth-child(1) .mod-col-head {{ background: #ecfdf5; color: #047857; }}
+.mod-col:nth-child(2) .mod-col-head {{ background: #eff6ff; color: #1d4ed8; }}
+.mod-col:nth-child(3) .mod-col-head {{ background: #fff7ed; color: #c2410c; }}
+.mod-col:nth-child(4) .mod-col-head {{ background: #f5f3ff; color: #6d28d9; }}
+.mod-col:nth-child(5) .mod-col-head {{ background: #f8fafc; color: #334155; }}
+.mod-tile {{
+  padding: 0.38rem 0.42rem;
+  border-bottom: 1px solid var(--line);
+  flex: 1;
+}}
+.mod-tile:last-child {{ border-bottom: none; }}
+.mod-tile .mt-top {{ display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.12rem; }}
+.mod-tile .mt-icon {{ font-size: 0.95rem; line-height: 1; }}
+.mod-tile .mt-name {{ font-size: 0.72rem; font-weight: 700; color: var(--ink); }}
+.mod-tile .mt-desc {{ font-size: 0.6rem; color: var(--muted); line-height: 1.35; margin-bottom: 0.2rem; }}
+.mod-tile .mt-nl {{
+  font-size: 0.58rem;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-radius: 4px;
+  padding: 0.15rem 0.3rem;
+  display: inline-block;
+  line-height: 1.3;
+}}
+.mod-banner {{
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid {t['line']};
+  background: {t['bg_app']};
+  color: #fff;
+  margin-bottom: 0.55rem;
+}}
+.mod-banner .mb-icon {{ font-size: 1.6rem; }}
+.mod-banner strong {{ display: block; font-size: 0.85rem; color: {t['accent']}; }}
+.mod-banner span {{ font-size: 0.72rem; color: {t['muted_on_dark']}; }}
+.group-pair {{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+  flex: 1;
+}}
+.group-panel {{
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}}
+.group-panel .gp-head {{
+  padding: 0.45rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--accent-dark);
+}}
+.group-panel .gp-body {{ padding: 0.4rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }}
+.tool-row {{
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 0.4rem;
+  align-items: start;
+  padding: 0.4rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}}
+.tool-row .tr-icon {{ font-size: 1rem; text-align: center; }}
+.tool-row .tr-body strong {{ display: block; font-size: 0.76rem; color: var(--ink); }}
+.tool-row .tr-body p {{ font-size: 0.66rem; color: var(--muted); margin: 0; line-height: 1.35; }}
+.tool-row .tr-nl {{
+  font-size: 0.58rem;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-radius: 4px;
+  padding: 0.2rem 0.35rem;
+  white-space: nowrap;
+  align-self: center;
+}}
+.tools-cat {{
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin: 0.55rem 0 0.35rem;
+}}
+.launcher-grid {{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}}
+.launcher {{
+  padding: 0.45rem 0.55rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 0.72rem;
+}}
+.launcher code {{ font-size: 0.68rem; color: var(--accent-dark); font-family: {t['mono']}; }}
+.recap-row.cols-6 {{ grid-template-columns: repeat(6, 1fr); }}
 """
 
 

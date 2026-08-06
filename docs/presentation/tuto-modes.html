@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Gaia-Opal — Guide utilisateur friendly</title>
+  <title>Gaia-Opal — Guide utilisateur complet</title>
   <style>
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@400;500;600;700&display=swap');
 
@@ -458,6 +458,198 @@ ol.steps > li::marker { color: var(--accent); font-weight: 700; }
 .page-end strong { display: block; font-size: 0.95rem; color: var(--accent-dark); margin-bottom: 0.25rem; }
 .page-end span { font-size: 0.75rem; color: var(--muted); }
 
+/* ── Cartographie modules & outils ── */
+.stat-band {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.45rem;
+  margin: 1rem 0 0.75rem;
+}
+.stat-box {
+  text-align: center;
+  padding: 0.55rem 0.4rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.stat-box strong { display: block; font-size: 1.35rem; color: var(--accent-dark); font-weight: 700; line-height: 1.1; }
+.stat-box span { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.layout-map {
+  display: grid;
+  grid-template-columns: 1.5fr 0.75fr 0.55fr;
+  gap: 0.5rem;
+  margin: 0.65rem 0;
+  min-height: 118mm;
+}
+.layout-zone {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.layout-zone .lz-head {
+  padding: 0.45rem 0.6rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--line);
+}
+.layout-zone.chat { background: #0a0e12; color: #fff; }
+.layout-zone.chat .lz-head { background: #141a20; color: #5eead4; border-color: #2a3548; }
+.layout-zone.media { background: #141a20; }
+.layout-zone.media .lz-head { background: var(--panel); color: var(--accent-dark); }
+.layout-zone.side { background: var(--panel); }
+.layout-zone.side .lz-head { background: var(--accent-soft); color: var(--accent-dark); }
+.layout-zone .lz-body { padding: 0.55rem; flex: 1; font-size: 0.72rem; color: var(--muted); line-height: 1.45; }
+.layout-zone.chat .lz-body { color: #8896a8; }
+.lz-item {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.35rem;
+  margin: 0.15rem 0;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.04);
+  font-size: 0.68rem;
+}
+.layout-zone.side .lz-item { background: var(--paper); border: 1px solid var(--line); }
+.lz-item em { font-style: normal; color: var(--accent-dark); font-weight: 600; }
+.mod-matrix {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.4rem;
+  margin: 0.55rem 0;
+}
+.mod-col {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+}
+.mod-col-head {
+  padding: 0.42rem 0.45rem;
+  font-size: 0.58rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.25;
+  border-bottom: 1px solid var(--line);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  min-height: 2.4em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mod-col:nth-child(1) .mod-col-head { background: #ecfdf5; color: #047857; }
+.mod-col:nth-child(2) .mod-col-head { background: #eff6ff; color: #1d4ed8; }
+.mod-col:nth-child(3) .mod-col-head { background: #fff7ed; color: #c2410c; }
+.mod-col:nth-child(4) .mod-col-head { background: #f5f3ff; color: #6d28d9; }
+.mod-col:nth-child(5) .mod-col-head { background: #f8fafc; color: #334155; }
+.mod-tile {
+  padding: 0.38rem 0.42rem;
+  border-bottom: 1px solid var(--line);
+  flex: 1;
+}
+.mod-tile:last-child { border-bottom: none; }
+.mod-tile .mt-top { display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.12rem; }
+.mod-tile .mt-icon { font-size: 0.95rem; line-height: 1; }
+.mod-tile .mt-name { font-size: 0.72rem; font-weight: 700; color: var(--ink); }
+.mod-tile .mt-desc { font-size: 0.6rem; color: var(--muted); line-height: 1.35; margin-bottom: 0.2rem; }
+.mod-tile .mt-nl {
+  font-size: 0.58rem;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-radius: 4px;
+  padding: 0.15rem 0.3rem;
+  display: inline-block;
+  line-height: 1.3;
+}
+.mod-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid #2a3548;
+  background: #0a0e12;
+  color: #fff;
+  margin-bottom: 0.55rem;
+}
+.mod-banner .mb-icon { font-size: 1.6rem; }
+.mod-banner strong { display: block; font-size: 0.85rem; color: #5eead4; }
+.mod-banner span { font-size: 0.72rem; color: #8896a8; }
+.group-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+  flex: 1;
+}
+.group-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.group-panel .gp-head {
+  padding: 0.45rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--accent-dark);
+}
+.group-panel .gp-body { padding: 0.4rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
+.tool-row {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 0.4rem;
+  align-items: start;
+  padding: 0.4rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.tool-row .tr-icon { font-size: 1rem; text-align: center; }
+.tool-row .tr-body strong { display: block; font-size: 0.76rem; color: var(--ink); }
+.tool-row .tr-body p { font-size: 0.66rem; color: var(--muted); margin: 0; line-height: 1.35; }
+.tool-row .tr-nl {
+  font-size: 0.58rem;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-radius: 4px;
+  padding: 0.2rem 0.35rem;
+  white-space: nowrap;
+  align-self: center;
+}
+.tools-cat {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin: 0.55rem 0 0.35rem;
+}
+.launcher-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+.launcher {
+  padding: 0.45rem 0.55rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 0.72rem;
+}
+.launcher code { font-size: 0.68rem; color: var(--accent-dark); font-family: 'JetBrains Mono', 'Cascadia Code', monospace; }
+.recap-row.cols-6 { grid-template-columns: repeat(6, 1fr); }
+
 
 @media print {
   body { background: #fff; }
@@ -469,24 +661,31 @@ ol.steps > li::marker { color: var(--accent); font-weight: 700; }
 </head>
 <body>
 
-<!-- 1 · Couverture friendly -->
+<!-- 1 · Couverture -->
 <div class="page hero-cover">
   <div class="hero-brand">
     <div class="hero-logo">🧊</div>
-    <span>Gaia-Opal · Guide utilisateur</span>
+    <span>Gaia-Opal · Guide complet</span>
   </div>
   <h1>Bienvenue dans<br>Ga-ia</h1>
   <p class="hero-sub">
-    Votre compagnon local en français — sans code, sans jargon.
-    Parlez naturellement, créez des images, gérez votre agenda,
-    activez caméra et micro. Ce guide vous accompagne pas à pas.
+    Votre compagnon local en français — 21 modules, 5 domaines, une interface
+    simple par défaut. Parlez, créez, gérez votre quotidien et vos outils
+    techniques sans code ni jargon.
   </p>
+  <div class="stat-band" style="max-width:100%">
+    <div class="stat-box"><strong>21</strong><span>Modules</span></div>
+    <div class="stat-box"><strong>5</strong><span>Groupes</span></div>
+    <div class="stat-box"><strong>2</strong><span>Modes UI</span></div>
+    <div class="stat-box"><strong>0</strong><span>Trust défaut</span></div>
+  </div>
   <div class="hero-pills">
     <span class="pill accent">🌱 Mode simple par défaut</span>
     <span class="pill">💬 Chat en français</span>
     <span class="pill">📷 Caméra &amp; micro</span>
-    <span class="pill">⚙ Mode expert optionnel</span>
-    <span class="pill">🔒 Trust=0</span>
+    <span class="pill">🤖 Autopilot</span>
+    <span class="pill">⚙ 21 outils experts</span>
+    <span class="pill">🔒 Confirmations sécurisées</span>
   </div>
   <div class="hero-footer">
     <div>v1.2 · Août 2026 · Offline-first</div>
@@ -494,67 +693,200 @@ ol.steps > li::marker { color: var(--accent); font-weight: 700; }
   </div>
 </div>
 
-<!-- 2 · Parcours en 5 étapes -->
+<!-- 2 · Parcours -->
 <div class="page page-tuto">
   <div class="eyebrow">Vue d'ensemble</div>
   <h2>Votre parcours en 5 étapes</h2>
-  <p class="lead">Pas besoin de tout lire d'un coup — suivez ces étapes dans l'ordre, à votre rythme.</p>
+  <p class="lead">Suivez ces étapes dans l'ordre — chaque section de ce guide correspond à une étape concrète dans l'application.</p>
   <div class="journey">
-    <div class="journey-item">
-      <div class="ji-num">1</div>
-      <span class="ji-icon">🚀</span>
-      <strong>Lancer</strong>
-      <span>Double-clic sur le .bat</span>
-    </div>
-    <div class="journey-item">
-      <div class="ji-num">2</div>
-      <span class="ji-icon">💬</span>
-      <strong>Parler</strong>
-      <span>Écrivez comme à un ami</span>
-    </div>
-    <div class="journey-item">
-      <div class="ji-num">3</div>
-      <span class="ji-icon">📷</span>
-      <strong>Média</strong>
-      <span>Caméra &amp; micro intégrés</span>
-    </div>
-    <div class="journey-item">
-      <div class="ji-num">4</div>
-      <span class="ji-icon">🤖</span>
-      <strong>Autonome</strong>
-      <span>Mode autopilot optionnel</span>
-    </div>
-    <div class="journey-item">
-      <div class="ji-num">5</div>
-      <span class="ji-icon">⚙</span>
-      <strong>Expert</strong>
-      <span>21 modules si besoin</span>
-    </div>
+    <div class="journey-item"><div class="ji-num">1</div><span class="ji-icon">🚀</span><strong>Lancer</strong><span>Double-clic .bat</span></div>
+    <div class="journey-item"><div class="ji-num">2</div><span class="ji-icon">💬</span><strong>Parler</strong><span>Chat naturel</span></div>
+    <div class="journey-item"><div class="ji-num">3</div><span class="ji-icon">📷</span><strong>Média</strong><span>Caméra &amp; micro</span></div>
+    <div class="journey-item"><div class="ji-num">4</div><span class="ji-icon">🤖</span><strong>Autonome</strong><span>Autopilot</span></div>
+    <div class="journey-item"><div class="ji-num">5</div><span class="ji-icon">⚙</span><strong>Modules</strong><span>21 outils experts</span></div>
   </div>
   <div class="mode-compare">
     <div class="mode-box simple">
       <h3>🧊 Mode simple (défaut)</h3>
       <ul>
-        <li>Une seule page : le chat Ga-ia</li>
-        <li>Pas de sidebar, pas de code</li>
-        <li>Suggestions cliquables en bas</li>
-        <li>Idéal pour débuter</li>
+        <li>Une page : chat Ga-ia + panneau média</li>
+        <li>Pas de sidebar — zéro liste intimidante</li>
+        <li>Toutes les capacités via langage naturel</li>
+        <li>Suggestions cliquables sous le chat</li>
+        <li>Idéal pour débuter et l'usage quotidien</li>
       </ul>
     </div>
     <div class="mode-box expert">
       <h3>⚙ Mode expert</h3>
       <ul>
-        <li>21 modules en 5 groupes</li>
-        <li>Réseau, agenda, terminal…</li>
-        <li>Colonne d'état système</li>
-        <li>Bouton « Interface simple » pour revenir</li>
+        <li>Sidebar avec 5 groupes thématiques</li>
+        <li>20 modules accessibles individuellement</li>
+        <li>Contrôles fins (Wi-Fi, mail, terminal…)</li>
+        <li>Colonne statut système visible</li>
+        <li>Retour « Interface simple » en 1 clic</li>
       </ul>
     </div>
   </div>
-  <div class="tip">💡 <strong>Astuce :</strong> restez en mode simple le temps d'apprendre. Passez en expert seulement quand vous en avez besoin.</div>
+  <div class="tip">💡 <strong>Astuce :</strong> 80 % des besoins se règlent en mode simple. Le mode expert sert aux réglages précis et aux workflows avancés.</div>
 </div>
 
-<!-- 3 · Démarrer -->
+<!-- 3 · Architecture interface -->
+<div class="page page-tuto">
+  <div class="eyebrow">Anatomie de l'interface</div>
+  <h2>3 zones — une expérience claire</h2>
+  <p class="lead">En mode simple, l'écran se divise en zones logiques. En mode expert, la sidebar remplace la simplicité par un accès direct aux modules.</p>
+  <div class="layout-map">
+    <div class="layout-zone chat">
+      <div class="lz-head">💬 Zone conversation</div>
+      <div class="lz-body">
+        <div class="lz-item">🧊 <em>Ga-ia</em> — en-tête + mode autonome</div>
+        <div class="lz-item">💙 Bulle <em>Vous</em> — votre message</div>
+        <div class="lz-item">💭 Bulle <em>Réflexion</em> — ce que Ga-ia comprend</div>
+        <div class="lz-item">💚 Bulle <em>Ga-ia</em> — réponse en français simple</div>
+        <div class="lz-item">✨ <em>Suggestions</em> — phrases prêtes à cliquer</div>
+        <div class="lz-item">✎ Champ + bouton <em>Envoyer</em></div>
+      </div>
+    </div>
+    <div class="layout-zone media">
+      <div class="lz-head">📷 Zone média</div>
+      <div class="lz-body">
+        <div class="lz-item">📷 Aperçu caméra live</div>
+        <div class="lz-item">🎤 Barres niveau micro</div>
+        <div class="lz-item">↔ Switch caméra / micro</div>
+        <div class="lz-item">🔇 Couper le son</div>
+        <div class="lz-item">👁 Masquer le panneau</div>
+        <p style="margin-top:0.5rem;font-size:0.65rem">Accessible sans quitter le chat — ou via « Montre ma caméra ».</p>
+      </div>
+    </div>
+    <div class="layout-zone side">
+      <div class="lz-head">⚙ Sidebar expert</div>
+      <div class="lz-body">
+        <div class="lz-item">💬 Parler &amp; Créer</div>
+        <div class="lz-item">📅 Quotidien</div>
+        <div class="lz-item">🏠 Environnement</div>
+        <div class="lz-item">🚀 Agent &amp; Ops</div>
+        <div class="lz-item">🔧 Technique</div>
+        <div class="lz-item" style="margin-top:0.35rem;border-color:var(--accent)">🧊 Interface simple</div>
+        <p style="margin-top:0.45rem;font-size:0.62rem">Visible uniquement en mode expert. Chaque groupe ouvre 4 modules.</p>
+      </div>
+    </div>
+  </div>
+  <div class="result"><strong>À retenir :</strong> le mode simple cache la sidebar — Ga-ia route automatiquement vers le bon module quand vous parlez.</div>
+</div>
+
+<!-- 4 · Cartographie 21 modules -->
+<div class="page page-tuto">
+  <div class="eyebrow">Référence · 21 modules</div>
+  <h2>Cartographie complète des outils</h2>
+  <p class="lead">Vue alignée sur la sidebar mode expert — chaque tuile indique une phrase à dire en mode simple.</p>
+  
+  <div class="mod-banner">
+    <div class="mb-icon">🧊</div>
+    <div>
+      <strong>Mode simple — Ga-ia intégrée</strong>
+      <span>Le chat regroupe toutes les capacités. Passez en expert pour ouvrir chaque module individuellement.</span>
+    </div>
+  </div>
+  <div class="mod-matrix"><div class="mod-col">
+        <div class="mod-col-head">💬 Parler & Créer</div>
+        <div class="mod-tile">
+          <div class="mt-top"><span class="mt-icon">💬</span><span class="mt-name">Chat</span></div>
+          <div class="mt-desc">Parler à Ga-ia en langage naturel. Route automatiquement vers les 21 mod</div>
+          <span class="mt-nl">« génère une image d'un chat sur la lune »</span>
+        </div><div class="mod-tile">
+          <div class="mt-top"><span class="mt-icon">💭</span><span class="mt-name">Rêves</span></div>
+          <div class="mt-desc">Cycles oniriques de Gaia et illustrations.</div>
+          <span class="mt-nl">« génère une image d'un paysage onirique »</span>
+        </div><div class="mod-tile">
+          <div class="mt-top"><span class="mt-icon">🧊</span><span class="mt-name">3D</span></div>
+          <div class="mt-desc">Créer des pièces 3D imprimables depuis un prompt texte.</div>
+          <span class="mt-nl">« génère un stl d'une vis M6 »</span>
+        </div><div class="mod-tile">
+          <div class="mt-top"><span class="mt-icon">🔊</span><span class="mt-name">Voix</span></div>
+          <div class="mt-desc">Synthèse vocale et périphériques audio.</div>
+          <span class="mt-nl">« dis bonjour Gaia »</span>
+        </div>
+      </div><div class="mod-col">
+        <div class="mod-col-head">📅 Quotidien</div>
+        <div class="mod-tile">
+          <div class="mt-top"><span class="mt-icon">📋</span><span class="mt-name">Agenda</span></div>
+          <div class="mt-desc">Gérer tâches et rappels du jour.</div>
+          <span class="mt-nl">« montre mon agenda »</span>
+        </div><div class="mod-tile">
+          <div class="mt-top"><span class="mt-icon">✉</span><span class="mt-name">Courriel</span></div>
+          <div class="mt-desc">Rédiger et envoyer des emails en toute sécurité.</div>
+          <span class="mt-nl">« mes emails »</span>
+        </div><div class="mod-tile">
+          <div class="mt-top"><span class="mt-icon">📁</span><span class="mt-name">Fichiers</span></div>
+          <div class="mt-desc">Interroger vos documents locaux.</div>
+          <span class="mt-nl">« cherche dans mes documents budget 2026 »</span>
+        </div><div class="mod-tile">
+          <div class="mt-top"><span class="mt-icon">🌐</span><span class="mt-name">Réseau</span></div>
+          <div class="mt-desc">Gérer connexions réseau (backends réels Windows/netsh).</div>
+          <span class="mt-nl">« scan wifi »</span>
+        </div>
+      </div><div class="mod-col">
+        <div class="mod-col-head">🏠 Environnement</div>
+        <div class="mod-tile">
+          <div class="mt-top"><span class="mt-icon">🏠</span><span class="mt-name">Maison</span></div>
+          <div class="mt-desc">Contrôler appareils domotiques connectés.</div>
+          <span class="mt-nl">« liste domotique »</span>
+        </div><div class="mod-tile">
+          <div class="mt-top"><span class="mt-icon">📡</span><span class="mt-name">Sense</span></div>
+          <div class="mt-desc">Détecter la présence dans une pièce via Wi-Fi CSI (ESP32).</div>
+          <span class="mt-nl">« présence salon »</span>
+        </div><div class="mod-tile">
+          <div class="mt-top"><span class="mt-icon">🌍</span><span class="mt-name">World</span></div>
+          <div class="mt-desc">Briefs géopolitiques, tech et énergie (RSS réels).</div>
+          <span class="mt-nl">« brief monde »</span>
+        </div><div class="mod-tile">
+          <div class="mt-top"><span class="mt-icon">👁</span><span class="mt-name">Vision</span></div>
+          <div class="mt-desc">Caméras locales et détection de présence.</div>
+          <span class="mt-nl">« liste les caméras »</span>
+        </div>
+      </div><div class="mod-col">
+        <div class="mod-col-head">🚀 Agent & Ops</div>
+        <div class="mod-tile">
+          <div class="mt-top"><span class="mt-icon">🚀</span><span class="mt-name">Autopilot</span></div>
+          <div class="mt-desc">Déléguer des tâches autonomes (deploy, fleet). Désactivé par défaut.</div>
+          <span class="mt-nl">« active l'autopilot »</span>
+        </div><div class="mod-tile">
+          <div class="mt-top"><span class="mt-icon">🧩</span><span class="mt-name">Skills</span></div>
+          <div class="mt-desc">Parcourir les compétences SKILL.md de Ga-ia.</div>
+          <span class="mt-nl">« liste les skills »</span>
+        </div><div class="mod-tile">
+          <div class="mt-top"><span class="mt-icon">🐋</span><span class="mt-name">Fleet</span></div>
+          <div class="mt-desc">Lancer plusieurs agents en parallèle sur des objectifs distincts.</div>
+          <span class="mt-nl">« lance la fleet »</span>
+        </div><div class="mod-tile">
+          <div class="mt-top"><span class="mt-icon">📦</span><span class="mt-name">Deploy</span></div>
+          <div class="mt-desc">Déployer vers une cible distante (SSH/rsync réel).</div>
+          <span class="mt-nl">« statut deploy »</span>
+        </div>
+      </div><div class="mod-col">
+        <div class="mod-col-head">🔧 Technique</div>
+        <div class="mod-tile">
+          <div class="mt-top"><span class="mt-icon">⚙</span><span class="mt-name">Terminal</span></div>
+          <div class="mt-desc">Appeler n'importe quel outil du registre en JSON brut.</div>
+          
+        </div><div class="mod-tile">
+          <div class="mt-top"><span class="mt-icon">🕸</span><span class="mt-name">Code Graph</span></div>
+          <div class="mt-desc">Analyser l'impact d'un changement de code avant modification.</div>
+          <span class="mt-nl">« construis le graphe de code »</span>
+        </div><div class="mod-tile">
+          <div class="mt-top"><span class="mt-icon">💚</span><span class="mt-name">Santé</span></div>
+          <div class="mt-desc">Surveiller le cluster et l'état de Gaia-OS.</div>
+          <span class="mt-nl">« diagnostic système »</span>
+        </div><div class="mod-tile">
+          <div class="mt-top"><span class="mt-icon">🐙</span><span class="mt-name">GitHub</span></div>
+          <div class="mt-desc">Rechercher des dépôts et lire les métadonnées.</div>
+          <span class="mt-nl">« cherche repo gaia sur github »</span>
+        </div>
+      </div></div>
+  <div class="tip" style="margin-top:0.55rem">Les actions sensibles (Wi-Fi, mail, deploy) demandent toujours votre confirmation — Trust=0 par défaut.</div>
+</div>
+
+<!-- 5 · Lancement -->
 <div class="page page-tuto">
   <div class="eyebrow">Étape 1 · Lancement</div>
   <h2>Ouvrir Gaia-Opal</h2>
@@ -566,43 +898,22 @@ ol.steps > li::marker { color: var(--accent); font-weight: 700; }
       </div>
     </div>
     <div class="step-cards">
-      <div class="step-card">
-        <div class="sc-num">1</div>
-        <div>
-          <strong>Ouvrez le dossier Gaia-Supervisor</strong>
-          <p>Chemin habituel : <code>Documents\Gaia-Supervisor</code></p>
-        </div>
-      </div>
-      <div class="step-card">
-        <div class="sc-num">2</div>
-        <div>
-          <strong>Double-cliquez le lanceur</strong>
-          <p><code>Lancer-GaiaOpal-Mode-Simple.bat</code></p>
-        </div>
-      </div>
-      <div class="step-card">
-        <div class="sc-num">3</div>
-        <div>
-          <strong>Lisez le message de Ga-ia</strong>
-          <p>Ga-ia vous explique ce qu'elle peut faire pour vous.</p>
-        </div>
-      </div>
-      <div class="step-card">
-        <div class="sc-num">4</div>
-        <div>
-          <strong>Cliquez une suggestion</strong>
-          <p>Ex. « Que peux-tu faire pour moi ? » sous le chat.</p>
-        </div>
-      </div>
-      <div class="say-box">
-        <div class="say-label">✨ Résultat attendu</div>
-        <p>Une fenêtre sombre avec Ga-ia au centre — pas de liste de 21 apps sur le côté.</p>
+      <div class="step-card"><div class="sc-num">1</div><div><strong>Ouvrez le dossier</strong><p><code>Documents\Gaia-Supervisor</code></p></div></div>
+      <div class="step-card"><div class="sc-num">2</div><div><strong>Lancez le mode simple</strong><p><code>Lancer-GaiaOpal-Mode-Simple.bat</code></p></div></div>
+      <div class="step-card"><div class="sc-num">3</div><div><strong>Lisez l'accueil Ga-ia</strong><p>Message de bienvenue + capacités principales.</p></div></div>
+      <div class="step-card"><div class="sc-num">4</div><div><strong>Cliquez une suggestion</strong><p>Ex. « Que peux-tu faire pour moi ? »</p></div></div>
+      <div class="say-box"><div class="say-label">✨ Résultat attendu</div><p>Fenêtre sombre avec chat Ga-ia — pas de liste de 21 apps sur le côté.</p></div>
+      <div class="launcher-grid">
+        <div class="launcher"><strong>Mode expert</strong><br><code>Lancer-GaiaOpal-Mode-Expert.bat</code></div>
+        <div class="launcher"><strong>Avec Ollama</strong><br><code>Lancer-GaiaOpal-Avec-Ollama.bat</code></div>
+        <div class="launcher"><strong>Reset UI simple</strong><br><code>Reset-UI-Mode-Simple.bat</code></div>
+        <div class="launcher"><strong>Mise à jour</strong><br><code>git pull</code> dans le dossier</div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- 4 · Conversation -->
+<!-- 6 · Conversation -->
 <div class="page page-tuto">
   <div class="eyebrow">Étape 2 · Conversation</div>
   <h2>Parler à Ga-ia naturellement</h2>
@@ -615,50 +926,47 @@ ol.steps > li::marker { color: var(--accent); font-weight: 700; }
       <div class="bubble-legend" style="margin-bottom:0.65rem">
         <div class="bl bl-user"><strong>Vous</strong><br>Votre message</div>
         <div class="bl bl-thought"><strong>Réflexion</strong><br>Ce que Ga-ia comprend</div>
-        <div class="bl bl-agent"><strong>Ga-ia</strong><br>La réponse simple</div>
+        <div class="bl bl-agent"><strong>Ga-ia</strong><br>Réponse simple</div>
       </div>
-      <div class="step-card" style="margin-bottom:0.4rem">
-        <div class="sc-num">✎</div>
-        <div>
-          <strong>Tapez en bas du chat</strong>
-          <p>Champ « Décrivez ce que vous voulez… » puis Entrée ou Envoyer.</p>
-        </div>
-      </div>
-      <div class="say-box">
-        <div class="say-label">💬 Essayez ces phrases</div>
-        <p>« Crée une image d'un coucher de soleil »<br>
-        « Génère un objet 3D : une tasse »<br>
-        « Montre mon agenda »</p>
-      </div>
+      <div class="step-card" style="margin-bottom:0.4rem"><div class="sc-num">✎</div><div><strong>Tapez en bas</strong><p>« Décrivez ce que vous voulez… » puis Entrée ou Envoyer.</p></div></div>
+      <div class="say-box"><div class="say-label">💬 Essayez</div><p>« Crée une image d'un coucher de soleil »<br>« Génère un objet 3D : une tasse »<br>« Montre mon agenda »</p></div>
     </div>
   </div>
 </div>
 
-<!-- 5 · Phrases magiques -->
+<!-- 7 · Phrases par catégorie -->
 <div class="page page-tuto">
   <div class="eyebrow">Référence rapide</div>
-  <h2>Ce que vous pouvez dire</h2>
-  <p class="lead">Pas de commandes à mémoriser — parlez comme à un collègue bienveillant.</p>
+  <h2>Ce que vous pouvez dire — par domaine</h2>
+  <div class="tools-cat">💬 Parler &amp; Créer</div>
   <div class="chips-friendly">
     <div class="chip-f"><em>« Que peux-tu faire ? »</em> — découvrir les capacités</div>
-    <div class="chip-f"><em>« Crée une image de… »</em> — génération d'image</div>
-    <div class="chip-f"><em>« Objet 3D : une lampe »</em> — export fichier STL</div>
-    <div class="chip-f"><em>« Montre ma caméra »</em> — active la webcam</div>
-    <div class="chip-f"><em>« Active le micro »</em> — niveau audio à droite</div>
-    <div class="chip-f"><em>« Mon agenda »</em> — synthèse de votre journée</div>
-    <div class="chip-f"><em>« Scanne le Wi-Fi »</em> — liste des réseaux</div>
-    <div class="chip-f"><em>« Mode autonome »</em> — lance l'Autopilot</div>
+    <div class="chip-f"><em>« Crée une image de… »</em> — illustration locale</div>
+    <div class="chip-f"><em>« Génère un rêve »</em> — cycle onirique Gaia</div>
+    <div class="chip-f"><em>« Objet 3D : une lampe »</em> — export STL</div>
   </div>
-  <h3 style="margin-top:1rem;font-size:0.9rem;color:var(--accent-dark)">Scénario : une matinée type</h3>
-  <div class="flow">
-    <div class="step"><div class="num">☀</div><p><strong>Matin</strong><br>Lancer Gaia-Opal</p></div>
-    <div class="step"><div class="num">📋</div><p><strong>Agenda</strong><br>« Qu'ai-je prévu ? »</p></div>
-    <div class="step"><div class="num">🎨</div><p><strong>Créer</strong><br>« Une illustration… »</p></div>
+  <div class="tools-cat">📅 Quotidien</div>
+  <div class="chips-friendly">
+    <div class="chip-f"><em>« Montre mon agenda »</em> — synthèse du jour</div>
+    <div class="chip-f"><em>« Rédige un mail à… »</em> — brouillon courriel</div>
+    <div class="chip-f"><em>« Cherche dans mes documents »</em> — RAG fichiers</div>
+    <div class="chip-f"><em>« Scanne le Wi-Fi »</em> — réseaux disponibles</div>
   </div>
-  <div class="result"><strong>Bon à savoir :</strong> si une action est sensible (réseau, mail), Gaia demande votre confirmation — c'est normal (Trust=0).</div>
+  <div class="tools-cat">🏠 Environnement &amp; 🚀 Agent</div>
+  <div class="chips-friendly">
+    <div class="chip-f"><em>« Liste domotique »</em> — appareils maison</div>
+    <div class="chip-f"><em>« Brief monde »</em> — actualités WorldMonitor</div>
+    <div class="chip-f"><em>« Active l'autopilot »</em> — mode autonome</div>
+    <div class="chip-f"><em>« Liste les skills »</em> — compétences agent</div>
+  </div>
+  <div class="flow" style="margin-top:0.75rem">
+    <div class="step"><div class="num">☀</div><p><strong>Matin</strong><br>Lancer + agenda</p></div>
+    <div class="step"><div class="num">🎨</div><p><strong>Créer</strong><br>Image ou 3D</p></div>
+    <div class="step"><div class="num">🌐</div><p><strong>Connecter</strong><br>Wi-Fi si besoin</p></div>
+  </div>
 </div>
 
-<!-- 6 · Caméra & micro -->
+<!-- 8 · Média -->
 <div class="page page-tuto">
   <div class="eyebrow">Étape 3 · Média</div>
   <h2>Caméra &amp; micro intégrés</h2>
@@ -668,145 +976,217 @@ ol.steps > li::marker { color: var(--accent); font-weight: 700; }
       <div class="shot-caption">Panneau à droite — sans quitter le chat</div>
     </div>
     <div class="step-cards">
-      <div class="step-card">
-        <div class="sc-num">📷</div>
-        <div><strong>Activer la caméra</strong><p>Bouton « Activer la caméra » ou dites « Montre ma caméra ».</p></div>
-      </div>
-      <div class="step-card">
-        <div class="sc-num">🎤</div>
-        <div><strong>Activer le micro</strong><p>Barres vertes quand vous parlez — ou « Active le micro ».</p></div>
-      </div>
-      <div class="step-card">
-        <div class="sc-num">↔</div>
-        <div><strong>Basculer la vue</strong><p>Bouton Caméra / Micro pour changer d'aperçu.</p></div>
-      </div>
-      <div class="step-card">
-        <div class="sc-num">👁</div>
-        <div><strong>Masquer le panneau</strong><p>Bouton Masquer — le chat prend plus de place.</p></div>
-      </div>
+      <div class="step-card"><div class="sc-num">📷</div><div><strong>Caméra</strong><p>Bouton ou « Montre ma caméra » — aperçu live.</p></div></div>
+      <div class="step-card"><div class="sc-num">🎤</div><div><strong>Micro</strong><p>Barres vertes quand vous parlez — « Active le micro ».</p></div></div>
+      <div class="step-card"><div class="sc-num">↔</div><div><strong>Switch</strong><p>Basculez caméra ↔ micro d'un clic.</p></div></div>
+      <div class="step-card"><div class="sc-num">👁</div><div><strong>Masquer</strong><p>Le chat prend toute la largeur.</p></div></div>
+      <div class="say-box"><div class="say-label">👁 Module Vision (expert)</div><p>Pour détection de présence avancée : groupe Environnement → Vision.</p></div>
     </div>
   </div>
 </div>
 
-<!-- 7 · Autopilot -->
+<!-- 9 · Autopilot -->
 <div class="page page-tuto">
   <div class="eyebrow">Étape 4 · Autonomie</div>
   <h2>Mode autonome (Autopilot)</h2>
   <div class="split split-wide">
     <div class="shot-frame">
       <img src="../tuto/screenshots/03-mode-simple-autopilot.png" alt="Mode autonome"/>
-      <div class="shot-caption">Cochez « Mode autonome » en haut du chat</div>
+      <div class="shot-caption">Case « Mode autonome » en haut du chat</div>
     </div>
     <div class="step-cards">
-      <div class="step-card">
-        <div class="sc-num">☑</div>
-        <div><strong>Activer</strong><p>Case « Mode autonome » ou dites « Active le mode autonome ».</p></div>
-      </div>
-      <div class="step-card">
-        <div class="sc-num">🎯</div>
-        <div><strong>Donner un objectif</strong><p>« Génère une image d'un dragon et enregistre-la »</p></div>
-      </div>
-      <div class="step-card">
-        <div class="sc-num">⏹</div>
-        <div><strong>Arrêter</strong><p>Décochez la case ou « Arrête l'autopilot ».</p></div>
-      </div>
-      <div class="tip">Certaines actions (réseau, mail) demandent encore votre accord — c'est voulu pour votre sécurité.</div>
+      <div class="step-card"><div class="sc-num">☑</div><div><strong>Activer</strong><p>Case à cocher ou « Active le mode autonome ».</p></div></div>
+      <div class="step-card"><div class="sc-num">🎯</div><div><strong>Objectif</strong><p>« Génère une image d'un dragon et enregistre-la »</p></div></div>
+      <div class="step-card"><div class="sc-num">🐋</div><div><strong>Fleet</strong><p>Module Fleet — plusieurs agents en parallèle (expert).</p></div></div>
+      <div class="step-card"><div class="sc-num">⏹</div><div><strong>Arrêter</strong><p>Décochez ou « Arrête l'autopilot » — Kill d'urgence en expert.</p></div></div>
+      <div class="tip">Deploy, fleet et actions réseau demandent confirmation — sécurité Trust=0.</div>
     </div>
   </div>
 </div>
 
-<!-- 8 · Mode expert -->
+<!-- 10 · Modules Parler & Quotidien -->
 <div class="page page-tuto">
-  <div class="eyebrow">Étape 5 · Modules avancés</div>
-  <h2>Passer en mode expert</h2>
+  <div class="eyebrow">Modules détaillés · 1/3</div>
+  <h2>Parler &amp; Créer · Quotidien</h2>
+  <p class="lead">8 outils pour converser, créer et gérer votre journée — accessibles en expert ou via le chat.</p>
+  <div class="group-pair"><div class="group-panel">
+    <div class="gp-head">💬 Parler & Créer</div>
+    <div class="gp-body"><div class="tool-row">
+        <div class="tr-icon">💬</div>
+        <div class="tr-body"><strong>Chat</strong><p>Parler à Ga-ia en langage naturel. Route automatiquement vers les 21 mod</p></div>
+        <div class="tr-nl">« génère une image d'un chat sur la lune »</div>
+      </div><div class="tool-row">
+        <div class="tr-icon">💭</div>
+        <div class="tr-body"><strong>Rêves</strong><p>Cycles oniriques de Gaia et illustrations.</p></div>
+        <div class="tr-nl">« génère une image d'un paysage onirique »</div>
+      </div><div class="tool-row">
+        <div class="tr-icon">🧊</div>
+        <div class="tr-body"><strong>3D</strong><p>Créer des pièces 3D imprimables depuis un prompt texte.</p></div>
+        <div class="tr-nl">« génère un stl d'une vis M6 »</div>
+      </div><div class="tool-row">
+        <div class="tr-icon">🔊</div>
+        <div class="tr-body"><strong>Voix</strong><p>Synthèse vocale et périphériques audio.</p></div>
+        <div class="tr-nl">« dis bonjour Gaia »</div>
+      </div></div>
+  </div><div class="group-panel">
+    <div class="gp-head">📅 Quotidien</div>
+    <div class="gp-body"><div class="tool-row">
+        <div class="tr-icon">📋</div>
+        <div class="tr-body"><strong>Agenda</strong><p>Gérer tâches et rappels du jour.</p></div>
+        <div class="tr-nl">« montre mon agenda »</div>
+      </div><div class="tool-row">
+        <div class="tr-icon">✉</div>
+        <div class="tr-body"><strong>Courriel</strong><p>Rédiger et envoyer des emails en toute sécurité.</p></div>
+        <div class="tr-nl">« mes emails »</div>
+      </div><div class="tool-row">
+        <div class="tr-icon">📁</div>
+        <div class="tr-body"><strong>Fichiers</strong><p>Interroger vos documents locaux.</p></div>
+        <div class="tr-nl">« cherche dans mes documents budget 2026 »</div>
+      </div><div class="tool-row">
+        <div class="tr-icon">🌐</div>
+        <div class="tr-body"><strong>Réseau</strong><p>Gérer connexions réseau (backends réels Windows/netsh).</p></div>
+        <div class="tr-nl">« scan wifi »</div>
+      </div></div>
+  </div></div>
+</div>
+
+<!-- 11 · Modules Env & Agent -->
+<div class="page page-tuto">
+  <div class="eyebrow">Modules détaillés · 2/3</div>
+  <h2>Environnement · Agent &amp; Ops</h2>
+  <p class="lead">8 outils pour la maison connectée, la veille et l'automatisation avancée.</p>
+  <div class="group-pair"><div class="group-panel">
+    <div class="gp-head">🏠 Environnement</div>
+    <div class="gp-body"><div class="tool-row">
+        <div class="tr-icon">🏠</div>
+        <div class="tr-body"><strong>Maison</strong><p>Contrôler appareils domotiques connectés.</p></div>
+        <div class="tr-nl">« liste domotique »</div>
+      </div><div class="tool-row">
+        <div class="tr-icon">📡</div>
+        <div class="tr-body"><strong>Sense</strong><p>Détecter la présence dans une pièce via Wi-Fi CSI (ESP32).</p></div>
+        <div class="tr-nl">« présence salon »</div>
+      </div><div class="tool-row">
+        <div class="tr-icon">🌍</div>
+        <div class="tr-body"><strong>World</strong><p>Briefs géopolitiques, tech et énergie (RSS réels).</p></div>
+        <div class="tr-nl">« brief monde »</div>
+      </div><div class="tool-row">
+        <div class="tr-icon">👁</div>
+        <div class="tr-body"><strong>Vision</strong><p>Caméras locales et détection de présence.</p></div>
+        <div class="tr-nl">« liste les caméras »</div>
+      </div></div>
+  </div><div class="group-panel">
+    <div class="gp-head">🚀 Agent & Ops</div>
+    <div class="gp-body"><div class="tool-row">
+        <div class="tr-icon">🚀</div>
+        <div class="tr-body"><strong>Autopilot</strong><p>Déléguer des tâches autonomes (deploy, fleet). Désactivé par défaut.</p></div>
+        <div class="tr-nl">« active l'autopilot »</div>
+      </div><div class="tool-row">
+        <div class="tr-icon">🧩</div>
+        <div class="tr-body"><strong>Skills</strong><p>Parcourir les compétences SKILL.md de Ga-ia.</p></div>
+        <div class="tr-nl">« liste les skills »</div>
+      </div><div class="tool-row">
+        <div class="tr-icon">🐋</div>
+        <div class="tr-body"><strong>Fleet</strong><p>Lancer plusieurs agents en parallèle sur des objectifs distincts.</p></div>
+        <div class="tr-nl">« lance la fleet »</div>
+      </div><div class="tool-row">
+        <div class="tr-icon">📦</div>
+        <div class="tr-body"><strong>Deploy</strong><p>Déployer vers une cible distante (SSH/rsync réel).</p></div>
+        <div class="tr-nl">« statut deploy »</div>
+      </div></div>
+  </div></div>
+</div>
+
+<!-- 12 · Modules Technique -->
+<div class="page page-tuto">
+  <div class="eyebrow">Modules détaillés · 3/3</div>
+  <h2>Technique · Outils avancés</h2>
+  <p class="lead">4 modules pour développeurs et diagnostics — terminal JSON, graphe de code, santé cluster, GitHub.</p>
+  <div class="group-pair" style="grid-template-columns:1fr">
+    <div class="group-panel">
+    <div class="gp-head">🔧 Technique</div>
+    <div class="gp-body"><div class="tool-row">
+        <div class="tr-icon">⚙</div>
+        <div class="tr-body"><strong>Terminal</strong><p>Appeler n'importe quel outil du registre en JSON brut.</p></div>
+        <div></div>
+      </div><div class="tool-row">
+        <div class="tr-icon">🕸</div>
+        <div class="tr-body"><strong>Code Graph</strong><p>Analyser l'impact d'un changement de code avant modification.</p></div>
+        <div class="tr-nl">« construis le graphe de code »</div>
+      </div><div class="tool-row">
+        <div class="tr-icon">💚</div>
+        <div class="tr-body"><strong>Santé</strong><p>Surveiller le cluster et l'état de Gaia-OS.</p></div>
+        <div class="tr-nl">« diagnostic système »</div>
+      </div><div class="tool-row">
+        <div class="tr-icon">🐙</div>
+        <div class="tr-body"><strong>GitHub</strong><p>Rechercher des dépôts et lire les métadonnées.</p></div>
+        <div class="tr-nl">« cherche repo gaia sur github »</div>
+      </div></div>
+  </div>
+  </div>
+  <div class="tools-cat">🔧 Raccourcis lanceurs Windows</div>
+  <div class="launcher-grid">
+    <div class="launcher"><code>Lancer-GaiaOpal-Mode-Simple.bat</code> — chat par défaut</div>
+    <div class="launcher"><code>Lancer-GaiaOpal-Mode-Expert.bat</code> — sidebar complète</div>
+    <div class="launcher"><code>Lancer-GaiaOpal-Avec-Ollama.bat</code> — IA locale</div>
+    <div class="launcher"><code>Reset-UI-Mode-Simple.bat</code> — réinitialiser l'UI</div>
+  </div>
+</div>
+
+<!-- 13 · Mode expert + Wi-Fi -->
+<div class="page page-tuto">
+  <div class="eyebrow">Étape 5 · Mode expert</div>
+  <h2>Passer en expert &amp; exemple Wi-Fi</h2>
   <div class="split">
-    <div class="shot-frame">
-      <img src="../tuto/screenshots/04-fenetre-mode-expert.png" alt="Mode expert"/>
-      <div class="shot-caption">5 groupes dans la sidebar · retour via « Interface simple »</div>
-    </div>
     <div>
-      <div class="step-card" style="margin-bottom:0.5rem">
-        <div class="sc-num">⚙</div>
-        <div><strong>Cliquez « Mode expert »</strong><p>En haut à droite du chat — la sidebar réapparaît.</p></div>
+      <div class="shot-frame" style="margin-bottom:0.5rem">
+        <img src="../tuto/screenshots/04-fenetre-mode-expert.png" alt="Mode expert"/>
+        <div class="shot-caption">Sidebar 5 groupes · bouton « Interface simple »</div>
       </div>
-      <table>
-        <tr><th>Groupe</th><th>Exemples</th></tr>
-        <tr><td>💬 Parler &amp; Créer</td><td>Chat, Rêves, 3D, Voix</td></tr>
-        <tr><td>📅 Quotidien</td><td>Agenda, Mail, Fichiers, Réseau</td></tr>
-        <tr><td>🏠 Environnement</td><td>Maison, Sense, Vision</td></tr>
-        <tr><td>🚀 Agent &amp; Ops</td><td>Autopilot, Skills, Deploy</td></tr>
-        <tr><td>🔧 Technique</td><td>Terminal, Santé, GitHub</td></tr>
-      </table>
-      <div class="say-box" style="margin-top:0.5rem">
-        <div class="say-label">🧊 Retour au mode simple</div>
-        <p>Bouton « Interface simple » en bas de la sidebar — votre choix est mémorisé.</p>
+      <div class="shot-frame">
+        <img src="../tuto/screenshots/05-mode-expert-reseau.png" alt="Module Réseau" style="max-height:70mm;object-fit:contain"/>
+        <div class="shot-caption">Module Réseau — Wi-Fi → Scanner → Connecter</div>
       </div>
+    </div>
+    <div class="step-cards">
+      <div class="step-card"><div class="sc-num">⚙</div><div><strong>Mode expert</strong><p>Bouton en haut à droite — la sidebar réapparaît.</p></div></div>
+      <div class="step-card"><div class="sc-num">🌐</div><div><strong>Wi-Fi</strong><p>Quotidien → Réseau → Scanner → Connecter.</p></div></div>
+      <div class="step-card"><div class="sc-num">💬</div><div><strong>En mode simple</strong><p>« Scanne le Wi-Fi » fait la même chose via le chat.</p></div></div>
+      <div class="say-box"><div class="say-label">🧊 Retour simple</div><p>« Interface simple » en bas de sidebar — choix mémorisé.</p></div>
+      <div class="result"><strong>Expert ≠ compliqué :</strong> même logique, mais chaque outil a son panneau dédié avec boutons explicites.</div>
     </div>
   </div>
 </div>
 
-<!-- 9 · Exemple Wi-Fi -->
-<div class="page page-tuto">
-  <div class="eyebrow">Exemple pratique</div>
-  <h2>Connecter le Wi-Fi (mode expert)</h2>
-  <div class="shot-frame" style="margin-bottom:0.65rem">
-    <img src="../tuto/screenshots/05-mode-expert-reseau.png" alt="Module Réseau" style="max-height:95mm;object-fit:contain"/>
-    <div class="shot-caption">Module Réseau → Wi-Fi → Scanner → Connecter</div>
-  </div>
-  <div class="step-cards" style="flex-direction:row;flex-wrap:wrap">
-    <div class="step-card" style="flex:1;min-width:45%"><div class="sc-num">1</div><div><strong>Réseau</strong><p>Groupe Quotidien → 🌐 Réseau</p></div></div>
-    <div class="step-card" style="flex:1;min-width:45%"><div class="sc-num">2</div><div><strong>Scanner</strong><p>Onglet Wi-Fi → bouton Scanner</p></div></div>
-    <div class="step-card" style="flex:1;min-width:45%"><div class="sc-num">3</div><div><strong>Connecter</strong><p>Sélectionnez un réseau + mot de passe</p></div></div>
-    <div class="step-card" style="flex:1;min-width:45%"><div class="sc-num">💬</div><div><strong>Ou en mode simple</strong><p>Dites simplement « Scanne le Wi-Fi » dans le chat</p></div></div>
-  </div>
-</div>
-
-<!-- 10 · Aide & dépannage -->
+<!-- 14 · Dépannage -->
 <div class="page page-tuto">
   <div class="eyebrow">Besoin d'aide ?</div>
-  <h2>Dépannage rapide</h2>
+  <h2>Dépannage &amp; récapitulatif</h2>
   <div class="help-grid">
-    <div class="help-item">
-      <strong>😕 L'app ne ressemble pas au guide</strong>
-      <span>git pull · Reset-UI-Mode-Simple.bat · Lancer-GaiaOpal-Mode-Simple.bat</span>
-    </div>
-    <div class="help-item">
-      <strong>🪟 La fenêtre ne s'ouvre pas</strong>
-      <span>Python 3.11 + PyQt6 · relancez le .bat</span>
-    </div>
-    <div class="help-item">
-      <strong>🧠 Réponses limitées</strong>
-      <span>Installez Ollama · Lancer-GaiaOpal-Avec-Ollama.bat</span>
-    </div>
-    <div class="help-item">
-      <strong>📷 Caméra absente</strong>
-      <span>Fermez les autres apps · changez de caméra dans la liste</span>
-    </div>
-    <div class="help-item">
-      <strong>🔒 Action bloquée</strong>
-      <span>Confirmez la boîte de dialogue — Trust=0 protège vos données</span>
-    </div>
-    <div class="help-item">
-      <strong>😌 Trop compliqué</strong>
-      <span>Cliquez « Interface simple » ou le lanceur Mode-Simple</span>
-    </div>
+    <div class="help-item"><strong>😕 L'app ne ressemble pas au guide</strong><span>git pull · Reset-UI-Mode-Simple.bat · Lancer-GaiaOpal-Mode-Simple.bat</span></div>
+    <div class="help-item"><strong>🪟 Fenêtre ne s'ouvre pas</strong><span>Python 3.11 + PyQt6 · relancez le .bat</span></div>
+    <div class="help-item"><strong>🧠 Réponses limitées</strong><span>Ollama installé · Lancer-GaiaOpal-Avec-Ollama.bat</span></div>
+    <div class="help-item"><strong>📷 Caméra absente</strong><span>Fermez autres apps · changez de caméra dans la liste</span></div>
+    <div class="help-item"><strong>🔒 Action bloquée</strong><span>Confirmez la boîte de dialogue — Trust=0 protège vos données</span></div>
+    <div class="help-item"><strong>😌 Trop compliqué</strong><span>« Interface simple » ou le lanceur Mode-Simple</span></div>
   </div>
-  <h3 style="margin-top:1rem;font-size:0.9rem">Récapitulatif — 10 gestes à retenir</h3>
-  <div class="recap-row">
+  <h3 style="margin-top:0.85rem;font-size:0.9rem">Récap — 12 gestes essentiels</h3>
+  <div class="recap-row cols-6">
     <div class="recap-cell">1<br>Lancer</div>
-    <div class="recap-cell">2<br>Bienvenue</div>
-    <div class="recap-cell">3<br>Question</div>
-    <div class="recap-cell">4<br>Réflexion</div>
-    <div class="recap-cell">5<br>Média</div>
-    <div class="recap-cell">6<br>Autonome</div>
-    <div class="recap-cell">7<br>Objectif</div>
-    <div class="recap-cell">8<br>Expert</div>
-    <div class="recap-cell">9<br>Groupes</div>
-    <div class="recap-cell">10<br>Retour simple</div>
+    <div class="recap-cell">2<br>Parler</div>
+    <div class="recap-cell">3<br>Média</div>
+    <div class="recap-cell">4<br>Autonome</div>
+    <div class="recap-cell">5<br>21 modules</div>
+    <div class="recap-cell">6<br>Expert</div>
+    <div class="recap-cell">7<br>Wi-Fi</div>
+    <div class="recap-cell">8<br>Agenda</div>
+    <div class="recap-cell">9<br>Créer</div>
+    <div class="recap-cell">10<br>Mail</div>
+    <div class="recap-cell">11<br>Trust</div>
+    <div class="recap-cell">12<br>Retour</div>
   </div>
   <div class="page-end">
-    <strong>Vous êtes prêt — parlez à Ga-ia 🧊</strong>
-    <span>docs/tuto/MODE-NOVICE.md · github.com/Eliian3009/Gaia-Supervisor</span>
+    <strong>Vous maîtrisez Ga-ia — parlez, créez, explorez 🧊</strong>
+    <span>docs/tuto/MODE-NOVICE.md · Gaia-Opal-Interfaces-21-modules.pdf · github.com/Eliian3009/Gaia-Supervisor</span>
   </div>
 </div>
 

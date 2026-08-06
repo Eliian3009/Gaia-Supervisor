@@ -135,7 +135,7 @@ def main() -> int:
             if prefix in ("Gaia-Opal-Interfaces", "Gaia-Opal-Modes", "Gaia-Opal-Tuto"):
                 label = {
                     "Gaia-Opal-Modes": "Gaia-Opal · Mode simple & expert · v1.2",
-                    "Gaia-Opal-Tuto": "Gaia-Opal · Tutoriel pas à pas · v1.2",
+                    "Gaia-Opal-Tuto": "Gaia-Opal · Tutoriel complet · v1.2",
                 }.get(prefix, "Gaia-Opal · Document de présentation · Confidentiel")
                 stamp_pdf_footer(pdf, label=label, skip_first=1)
             print(f"PDF OK: {pdf.name}")
