@@ -164,7 +164,7 @@ BODY = """
     <div class="wf-main">Module actif — panneau PyQt6</div>
   </div>
   <table style="width:100%;margin-top:1rem;border-collapse:collapse;font-size:.82rem">
-    <tr style="background:#f1f5f9"><th style="text-align:left;padding:8px;border:1px solid var(--line)">Groupe</th><th style="text-align:left;padding:8px;border:1px solid var(--line)">Modules</th></tr>
+    <tr><th style="text-align:left;padding:8px;border:1px solid var(--line)">Groupe</th><th style="text-align:left;padding:8px;border:1px solid var(--line)">Modules</th></tr>
     <tr><td style="padding:8px;border:1px solid var(--line)">💬 Parler &amp; Créer</td><td style="padding:8px;border:1px solid var(--line)">Chat, Rêves, 3D, Voix</td></tr>
     <tr><td style="padding:8px;border:1px solid var(--line)">📅 Quotidien</td><td style="padding:8px;border:1px solid var(--line)">Agenda, Courriel, Fichiers, Réseau</td></tr>
     <tr><td style="padding:8px;border:1px solid var(--line)">🏠 Environnement</td><td style="padding:8px;border:1px solid var(--line)">Maison, Sense, World, Vision</td></tr>

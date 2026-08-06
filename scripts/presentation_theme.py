@@ -40,7 +40,7 @@ FONT_IMPORT = (
 
 PRINT_RULES = r"""
 @media print {
-  body { background: #fff; }
+  body { background: #0a0e12; }
   .page { box-shadow: none !important; margin: 0; max-width: none; }
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 }
@@ -49,27 +49,39 @@ PRINT_RULES = r"""
 
 
 def css_root_pdf() -> str:
+    """Tokens PDF — thème sombre Gaia Crystal (aligné PyQt6)."""
     t = TOKENS
     return f"""
 :root {{
-  --bg: {t['paper_bg']};
-  --paper: {t['paper']};
-  --panel: #f8fafb;
-  --line: {t['line_light']};
-  --ink: {t['ink']};
-  --muted: {t['muted']};
-  --accent: {t['accent_ink']};
-  --accent-dark: {t['accent_dark']};
-  --accent-soft: #ccfbf1;
-  --success-bg: {t['success_bg']};
-  --success-border: {t['success_border']};
-  --success-ink: {t['success_ink']};
-  --warn-bg: {t['warn_bg']};
-  --warn-border: {t['warn_border']};
-  --warn-ink: {t['warn_ink']};
+  --bg: {t['bg_app']};
+  --bg-page: {t['bg_app']};
+  --paper: {t['panel2']};
+  --panel: {t['panel']};
+  --panel2: {t['panel2']};
+  --surface: {t['panel2']};
+  --line: {t['line']};
+  --line-soft: {t['line']};
+  --ink: {t['ink_on_dark']};
+  --muted: {t['muted_on_dark']};
+  --accent: {t['accent']};
+  --accent-dark: {t['accent']};
+  --accent-ink: {t['accent_ink']};
+  --accent-light: rgba(94, 234, 212, 0.35);
+  --accent-soft: rgba(94, 234, 212, 0.12);
+  --blue: #93c5fd;
+  --green: #5fd38a;
+  --gold: #d4a853;
+  --red: #cf6b5a;
+  --success-bg: rgba(15, 41, 34, 0.9);
+  --success-border: {t['accent_ink']};
+  --success-ink: {t['accent']};
+  --warn-bg: rgba(212, 168, 83, 0.12);
+  --warn-border: #d4a853;
+  --warn-ink: #fcd34d;
   --radius: {t['radius']};
+  --radius-sm: 6px;
   --radius-lg: {t['radius_lg']};
-  --shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
 }}
 """
 
@@ -89,7 +101,8 @@ body {{
   -webkit-font-smoothing: antialiased;
 }}
 .page {{
-  background: var(--paper);
+  background: var(--bg-page);
+  color: var(--ink);
   max-width: 210mm;
   margin: 0 auto 1rem;
   page-break-after: always;
@@ -98,18 +111,30 @@ body {{
 }}
 .page-body {{ padding: 16mm 18mm; min-height: 277mm; }}
 h2 {{
-  color: var(--accent-dark);
+  color: var(--accent);
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   margin-bottom: 0.4rem;
   padding-bottom: 0.35rem;
-  border-bottom: 2px solid var(--accent-soft);
+  border-bottom: 2px solid var(--line);
 }}
+h3 {{ color: var(--ink); }}
 .lead {{ color: var(--muted); margin-bottom: 0.85rem; line-height: 1.55; max-width: 42em; }}
+.lead strong {{ color: var(--ink); }}
+code {{
+  font-family: {t['mono']};
+  background: var(--panel2);
+  color: var(--accent);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.85em;
+  border: 1px solid var(--line);
+}}
 table {{ width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 0.5rem 0; }}
 th, td {{ border: 1px solid var(--line); padding: 0.4rem 0.5rem; text-align: left; vertical-align: top; }}
-th {{ background: var(--panel); color: var(--accent-dark); font-weight: 600; }}
+th {{ background: var(--panel); color: var(--accent); font-weight: 600; }}
+td {{ color: var(--muted); }}
 """
 
 
@@ -118,7 +143,7 @@ def css_cover_pdf() -> str:
     return f"""
 .page-cover {{
   min-height: 277mm;
-  background: {t['accent_dark']};
+  background: {t['bg_app']};
   color: #fff;
   padding: 22mm 20mm;
   display: flex;
@@ -131,6 +156,15 @@ def css_cover_pdf() -> str:
   top: 0; right: 0;
   width: 45%; height: 100%;
   background: linear-gradient(90deg, transparent, rgba(94, 234, 212, 0.08));
+  pointer-events: none;
+}}
+.page-cover::before {{
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 100% 0%, rgba(94,234,212,0.12), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 0% 100%, rgba(13,148,136,0.15), transparent 50%);
   pointer-events: none;
 }}
 .page-cover > * {{ position: relative; z-index: 1; }}
@@ -194,7 +228,7 @@ def css_components_pdf() -> str:
 .card ul { margin-left: 1.1rem; color: var(--muted); font-size: 0.86rem; }
 .card li { margin: 0.22rem 0; }
 .phrase, .phrases .phrase {
-  background: var(--paper);
+  background: var(--panel2);
   border: 1px solid var(--line);
   border-left: 3px solid var(--accent);
   border-radius: var(--radius);
@@ -228,11 +262,11 @@ def css_components_pdf() -> str:
   padding: 0.7rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  background: var(--paper);
+  background: var(--panel2);
 }
 .step .num {
   width: 28px; height: 28px;
-  background: var(--accent);
+  background: var(--accent-ink);
   color: #fff;
   border-radius: 50%;
   display: inline-flex;
@@ -259,9 +293,9 @@ ol.steps > li { margin: 0.32rem 0; }
 ol.steps > li::marker { color: var(--accent); font-weight: 700; }
 .bubble-legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
 .bl { border-radius: var(--radius); padding: 0.35rem 0.5rem; font-size: 0.72rem; text-align: center; border: 1px solid var(--line); }
-.bl-user { background: #eff6ff; color: #1e40af; }
-.bl-thought { background: #f8fafc; color: #475569; }
-.bl-agent { background: var(--success-bg); color: var(--success-ink); }
+.bl-user { background: #1e3a5f; color: #93c5fd; border-color: #334155; }
+.bl-thought { background: var(--panel2); color: var(--muted); }
+.bl-agent { background: var(--success-bg); color: var(--success-ink); border-color: var(--accent-ink); }
 """
 
 
@@ -302,9 +336,28 @@ def css_tuto_friendly() -> str:
     """Composants tutoriel friendly — PDF pas à pas."""
     t = TOKENS
     return f"""
-/* ── Tutoriel friendly ── */
-.page-tuto {{ padding: 14mm 16mm; min-height: 277mm; display: flex; flex-direction: column; }}
-.page-tuto h2 {{ margin-bottom: 0.25rem; }}
+/* ── Tutoriel friendly — thème sombre Gaia Crystal ── */
+.page-tuto {{
+  padding: 14mm 16mm;
+  min-height: 277mm;
+  display: flex;
+  flex-direction: column;
+  background: {t['bg_app']};
+  color: {t['ink_on_dark']};
+  position: relative;
+}}
+.page-tuto::before {{
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 55% 40% at 100% 0%, rgba(94,234,212,0.07), transparent 50%),
+    radial-gradient(ellipse 45% 35% at 0% 100%, rgba(13,148,136,0.1), transparent 45%);
+  pointer-events: none;
+}}
+.page-tuto > * {{ position: relative; z-index: 1; }}
+.page-tuto h2 {{ margin-bottom: 0.25rem; color: {t['accent']}; border-bottom-color: {t['line']}; }}
+.page-tuto h3 {{ color: {t['ink_on_dark']}; }}
 .eyebrow {{
   font-size: 0.65rem;
   font-weight: 700;
@@ -380,11 +433,11 @@ def css_tuto_friendly() -> str:
   padding: 0.65rem 0.4rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  background: var(--paper);
+  background: var(--panel2);
 }}
 .journey-item .ji-num {{
   width: 26px; height: 26px;
-  background: var(--accent);
+  background: var(--accent-ink);
   color: #fff;
   border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
@@ -425,13 +478,13 @@ def css_tuto_friendly() -> str:
   padding: 0.55rem 0.65rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--panel2);
 }}
 .step-card .sc-num {{
   flex-shrink: 0;
   width: 24px; height: 24px;
-  background: var(--accent-soft);
-  color: var(--accent-dark);
+  background: rgba(94, 234, 212, 0.15);
+  color: var(--accent);
   border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   font-weight: 700; font-size: 0.72rem;
@@ -463,14 +516,14 @@ def css_tuto_friendly() -> str:
 .chip-f {{
   padding: 0.45rem 0.6rem;
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--panel2);
   border: 1px solid var(--line);
   border-left: 3px solid var(--accent);
   font-size: 0.78rem;
   color: var(--ink);
   line-height: 1.35;
 }}
-.chip-f em {{ color: var(--accent-dark); font-style: normal; font-weight: 600; }}
+.chip-f em {{ color: var(--accent); font-style: normal; font-weight: 600; }}
 .mode-compare {{
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -485,19 +538,14 @@ def css_tuto_friendly() -> str:
 .mode-box.simple {{ background: {t['bg_app']}; color: #fff; border-color: {t['line']}; }}
 .mode-box.simple h3 {{ color: {t['accent']}; font-size: 0.85rem; margin-bottom: 0.35rem; }}
 .mode-box.simple li {{ color: {t['muted_on_dark']}; font-size: 0.75rem; margin: 0.2rem 0 0.2rem 1rem; }}
-.mode-box.expert {{ background: var(--panel); }}
-.mode-box.expert h3 {{ color: var(--accent-dark); font-size: 0.85rem; margin-bottom: 0.35rem; }}
+.mode-box.expert {{ background: var(--panel2); border-color: var(--line); }}
+.mode-box.expert h3 {{ color: var(--accent); font-size: 0.85rem; margin-bottom: 0.35rem; }}
 .mode-box.expert li {{ color: var(--muted); font-size: 0.75rem; margin: 0.2rem 0 0.2rem 1rem; }}
-.help-grid {{
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.45rem;
-}}
 .help-item {{
   padding: 0.5rem 0.6rem;
   border-radius: var(--radius);
   border: 1px solid var(--line);
-  background: var(--paper);
+  background: var(--panel2);
 }}
 .help-item strong {{ display: block; font-size: 0.78rem; color: var(--ink); margin-bottom: 0.15rem; }}
 .help-item span {{ font-size: 0.72rem; color: var(--muted); }}
@@ -511,19 +559,14 @@ def css_tuto_friendly() -> str:
   text-align: center;
   padding: 0.45rem 0.3rem;
   border-radius: var(--radius);
-  background: var(--accent-soft);
+  background: rgba(94, 234, 212, 0.1);
+  border: 1px solid rgba(94, 234, 212, 0.2);
   font-size: 0.62rem;
-  color: var(--accent-dark);
+  color: var(--accent);
   font-weight: 600;
   line-height: 1.3;
 }}
-.page-end {{
-  margin-top: auto;
-  text-align: center;
-  padding: 1rem;
-  border-top: 1px solid var(--line);
-}}
-.page-end strong {{ display: block; font-size: 0.95rem; color: var(--accent-dark); margin-bottom: 0.25rem; }}
+.page-end strong {{ display: block; font-size: 0.95rem; color: var(--accent); margin-bottom: 0.25rem; }}
 .page-end span {{ font-size: 0.75rem; color: var(--muted); }}
 
 /* ── Cartographie modules & outils ── */
@@ -533,14 +576,25 @@ def css_tuto_friendly() -> str:
   gap: 0.45rem;
   margin: 1rem 0 0.75rem;
 }}
+.page-end {{
+  margin-top: auto;
+  text-align: center;
+  padding: 1rem;
+  border-top: 1px solid var(--line);
+}}
+.help-grid {{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}}
 .stat-box {{
   text-align: center;
   padding: 0.55rem 0.4rem;
   border-radius: var(--radius-lg);
   border: 1px solid var(--line);
-  background: var(--paper);
+  background: var(--panel2);
 }}
-.stat-box strong {{ display: block; font-size: 1.35rem; color: var(--accent-dark); font-weight: 700; line-height: 1.1; }}
+.stat-box strong {{ display: block; font-size: 1.35rem; color: var(--accent); font-weight: 700; line-height: 1.1; }}
 .stat-box span {{ font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }}
 .layout-map {{
   display: grid;
@@ -567,9 +621,10 @@ def css_tuto_friendly() -> str:
 .layout-zone.chat {{ background: {t['bg_app']}; color: #fff; }}
 .layout-zone.chat .lz-head {{ background: {t['panel']}; color: {t['accent']}; border-color: {t['line']}; }}
 .layout-zone.media {{ background: {t['panel']}; }}
-.layout-zone.media .lz-head {{ background: var(--panel); color: var(--accent-dark); }}
+.layout-zone.media .lz-head {{ background: var(--panel); color: var(--accent); }}
 .layout-zone.side {{ background: var(--panel); }}
-.layout-zone.side .lz-head {{ background: var(--accent-soft); color: var(--accent-dark); }}
+.layout-zone.side .lz-head {{ background: rgba(94, 234, 212, 0.1); color: var(--accent); }}
+.layout-zone.side .lz-item {{ background: var(--panel2); border: 1px solid var(--line); }}
 .layout-zone .lz-body {{ padding: 0.55rem; flex: 1; font-size: 0.72rem; color: var(--muted); line-height: 1.45; }}
 .layout-zone.chat .lz-body {{ color: {t['muted_on_dark']}; }}
 .lz-item {{
@@ -582,8 +637,7 @@ def css_tuto_friendly() -> str:
   background: rgba(255,255,255,0.04);
   font-size: 0.68rem;
 }}
-.layout-zone.side .lz-item {{ background: var(--paper); border: 1px solid var(--line); }}
-.lz-item em {{ font-style: normal; color: var(--accent-dark); font-weight: 600; }}
+.lz-item em {{ font-style: normal; color: var(--accent); font-weight: 600; }}
 .mod-matrix {{
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -594,7 +648,7 @@ def css_tuto_friendly() -> str:
   border-radius: var(--radius-lg);
   border: 1px solid var(--line);
   overflow: hidden;
-  background: var(--paper);
+  background: var(--panel);
   display: flex;
   flex-direction: column;
 }}
@@ -605,18 +659,18 @@ def css_tuto_friendly() -> str:
   text-align: center;
   line-height: 1.25;
   border-bottom: 1px solid var(--line);
-  background: var(--accent-soft);
-  color: var(--accent-dark);
+  background: rgba(94, 234, 212, 0.1);
+  color: var(--accent);
   min-height: 2.4em;
   display: flex;
   align-items: center;
   justify-content: center;
 }}
-.mod-col:nth-child(1) .mod-col-head {{ background: #ecfdf5; color: #047857; }}
-.mod-col:nth-child(2) .mod-col-head {{ background: #eff6ff; color: #1d4ed8; }}
-.mod-col:nth-child(3) .mod-col-head {{ background: #fff7ed; color: #c2410c; }}
-.mod-col:nth-child(4) .mod-col-head {{ background: #f5f3ff; color: #6d28d9; }}
-.mod-col:nth-child(5) .mod-col-head {{ background: #f8fafc; color: #334155; }}
+.mod-col:nth-child(1) .mod-col-head {{ background: rgba(5, 150, 105, 0.2); color: #5eead4; }}
+.mod-col:nth-child(2) .mod-col-head {{ background: rgba(59, 130, 246, 0.15); color: #93c5fd; }}
+.mod-col:nth-child(3) .mod-col-head {{ background: rgba(234, 88, 12, 0.15); color: #fdba74; }}
+.mod-col:nth-child(4) .mod-col-head {{ background: rgba(139, 92, 246, 0.15); color: #c4b5fd; }}
+.mod-col:nth-child(5) .mod-col-head {{ background: rgba(148, 163, 184, 0.12); color: #cbd5e1; }}
 .mod-tile {{
   padding: 0.38rem 0.42rem;
   border-bottom: 1px solid var(--line);
@@ -629,8 +683,9 @@ def css_tuto_friendly() -> str:
 .mod-tile .mt-desc {{ font-size: 0.6rem; color: var(--muted); line-height: 1.35; margin-bottom: 0.2rem; }}
 .mod-tile .mt-nl {{
   font-size: 0.58rem;
-  color: var(--accent-dark);
-  background: var(--accent-soft);
+  color: var(--accent);
+  background: rgba(94, 234, 212, 0.1);
+  border: 1px solid rgba(94, 234, 212, 0.15);
   border-radius: 4px;
   padding: 0.15rem 0.3rem;
   display: inline-block;
@@ -668,10 +723,10 @@ def css_tuto_friendly() -> str:
   font-size: 0.72rem;
   font-weight: 700;
   border-bottom: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--accent-dark);
+  background: var(--panel2);
+  color: var(--accent);
 }}
-.group-panel .gp-body {{ padding: 0.4rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }}
+.group-panel .gp-body {{ padding: 0.4rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; background: var(--panel); }}
 .tool-row {{
   display: grid;
   grid-template-columns: 28px 1fr auto;
@@ -680,20 +735,31 @@ def css_tuto_friendly() -> str:
   padding: 0.4rem 0.45rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--panel2);
 }}
 .tool-row .tr-icon {{ font-size: 1rem; text-align: center; }}
 .tool-row .tr-body strong {{ display: block; font-size: 0.76rem; color: var(--ink); }}
 .tool-row .tr-body p {{ font-size: 0.66rem; color: var(--muted); margin: 0; line-height: 1.35; }}
 .tool-row .tr-nl {{
   font-size: 0.58rem;
-  color: var(--accent-dark);
-  background: var(--accent-soft);
+  color: var(--accent);
+  background: rgba(94, 234, 212, 0.1);
+  border: 1px solid rgba(94, 234, 212, 0.15);
   border-radius: 4px;
   padding: 0.2rem 0.35rem;
   white-space: nowrap;
   align-self: center;
 }}
+.launcher {{
+  padding: 0.45rem 0.55rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  font-size: 0.72rem;
+  color: var(--muted);
+}}
+.launcher strong {{ color: var(--ink); }}
+.launcher code {{ font-size: 0.68rem; color: var(--accent); font-family: {t['mono']}; }}
 .tools-cat {{
   font-size: 0.65rem;
   font-weight: 700;
@@ -708,14 +774,6 @@ def css_tuto_friendly() -> str:
   gap: 0.4rem;
   margin-top: 0.45rem;
 }}
-.launcher {{
-  padding: 0.45rem 0.55rem;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  background: var(--panel);
-  font-size: 0.72rem;
-}}
-.launcher code {{ font-size: 0.68rem; color: var(--accent-dark); font-family: {t['mono']}; }}
 .recap-row.cols-6 {{ grid-template-columns: repeat(6, 1fr); }}
 """
 

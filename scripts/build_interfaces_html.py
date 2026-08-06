@@ -387,7 +387,7 @@ CSS = css_pdf_bundle() + css_wireframe_app() + r"""
 .module-trust {
   padding: 6mm 16mm 10mm;
   border-top: 1px solid var(--line-soft);
-  background: linear-gradient(180deg, #fef7f6 0%, var(--paper) 100%);
+  background: linear-gradient(180deg, rgba(207, 107, 90, 0.08) 0%, var(--panel) 100%);
 }
 .module-trust h4 {
   font-size: 0.62rem;
@@ -531,7 +531,7 @@ CSS = css_pdf_bundle() + css_wireframe_app() + r"""
 }
 
 @media print {
-  body { background: #fff; }
+  body { background: #0a0e12; }
   .page { box-shadow: none; margin: 0; max-width: none; }
   .screen-only-footer { display: none; }
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }

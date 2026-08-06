@@ -75,13 +75,13 @@ def stamp_pdf_footer(pdf: Path, *, label: str, skip_first: int = 1) -> None:
             continue
         rect = page.rect
         y = rect.height - 28
-        page.draw_line((48, y - 4), (rect.width - 48, y - 4), color=(0.82, 0.86, 0.90), width=0.5)
+        page.draw_line((48, y - 4), (rect.width - 48, y - 4), color=(0.16, 0.21, 0.28), width=0.5)
         page.insert_text(
             (48, y + 10),
             label,
             fontsize=7,
             fontname="helv",
-            color=(0.45, 0.52, 0.58),
+            color=(0.53, 0.59, 0.66),
         )
         page_num = f"{i + 1} / {total}"
         tw = fitz.get_text_length(page_num, fontname="helv", fontsize=7)
@@ -90,7 +90,7 @@ def stamp_pdf_footer(pdf: Path, *, label: str, skip_first: int = 1) -> None:
             page_num,
             fontsize=7,
             fontname="helv",
-            color=(0.45, 0.52, 0.58),
+            color=(0.53, 0.59, 0.66),
         )
     doc.save(pdf, incremental=True, encryption=fitz.PDF_ENCRYPT_KEEP)
     doc.close()
