@@ -10,41 +10,55 @@
 | **Ollama** | Local `http://127.0.0.1:11434` — modèles : `nemotron-nano:9b`, `gemma4:12b`, etc. |
 | **FFmpeg** | Vision / caméra (optionnel selon apps) |
 
-> **PYTHONPATH** : laisser vide. `bootstrap.py` et `core/env_guard.py` gèrent les chemins. Ne pas lancer depuis un venv Hermes (cv2 5.x incompatible).
+> **PYTHONPATH** : laisser vide. `bootstrap.py` et `core/env_guard.py` gèrent les chemins.
 
 ---
 
 ## Lancement utilisateur
 
-**Mode simple (recommandé — comme le PDF tutoriel)** :
+### Mode simple (recommandé — famille)
 
 ```bat
 Lancer-GaiaOpal-Mode-Simple.bat
 ```
 
-Équivalent :
+- Chat Ga-ia en une fenêtre — pas besoin de choisir parmi 21 apps
+- **Ambiances** compagnon vivant (suggestions adaptées)
+- **Accès rapide** : 5 groupes pour ouvrir un module expert en un clic
+- Caméra et micro à droite
 
-```bat
-Lancer-GaiaOpal.bat
-```
-
-**Mode expert** (21 modules, sidebar groupée) :
+### Mode expert (21 modules)
 
 ```bat
 Lancer-GaiaOpal-Mode-Expert.bat
 ```
 
-Équivalent manuel :
+Sidebar avec 5 groupes · panneaux simplifiés (`GAIA_SIMPLE_UI=1` par défaut).
+
+### Équivalent générique
 
 ```bat
-set GAIA_BASE=C:\chemin\vers\Gaia-Supervisor
-pythonw os.py native
+Lancer-GaiaOpal.bat
 ```
 
-L'installateur MSI place `Gaia-Opal.exe` dans `Program Files` :
+L'installateur MSI place `Gaia-Opal.exe` dans `Program Files`.
+
+---
+
+## Quel guide lire ?
+
+| Besoin | Document | PDF |
+|--------|----------|-----|
+| Comprendre les 21 modules rapidement | — | [**Ergonomie**](presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf) |
+| Tutoriel pas à pas illustré | [TUTO-FONCTIONNEMENT.md](tuto/TUTO-FONCTIONNEMENT.md) | [Tuto fonctionnement](presentation/exports/Gaia-Opal-Tuto-Fonctionnement.pdf) |
+| Premiers pas mode simple | [MODE-NOVICE.md](tuto/MODE-NOVICE.md) | [Modes novice/expert](presentation/exports/Gaia-Opal-Modes-Novice-Expert.pdf) |
+| Ambiances & compagnon vivant | [COMPAGNON-VIVANT.md](COMPAGNON-VIVANT.md) | [Guide famille](presentation/exports/Gaia-Opal-Presentation-Famille.pdf) |
+
+Générer les PDF localement :
 
 ```bat
-dist\Gaia-Opal\Gaia-Opal.exe
+Creer-Presentation-Ergonomie.bat
+Creer-Tuto-Fonctionnement.bat
 ```
 
 ---
@@ -57,39 +71,60 @@ set GAIA_BASE=%CD%
 python gaia_opal.py
 ```
 
-Avec Ollama préchauffé :
-
-```bat
-Lancer-GaiaOpal-Avec-Ollama.bat
-```
+Avec Ollama préchauffé : `Lancer-GaiaOpal-Avec-Ollama.bat`
 
 ---
 
-## Séquence de boot (chemin recommandé)
+## Séquence de boot
 
 ```
 Lancer-GaiaOpal.bat
   → GAIA_BASE = racine du dépôt
   → os.py native
-      → kernel.boot_os()          # ToolRegistry, services
-      → subprocess gaia_opal.py
-          → error_log
-          → réseau SIM auto si pas de matériel
-          → kernel.boot_os()      # idempotent si kernel déjà actif
-          → GaiaOpalWindow (PyQt6)
+      → kernel.boot_os()
+      → GaiaOpalWindow (PyQt6)
+          → ui_mode = novice → NoviceHome (chat)
+          → ui_mode = expert → sidebar 21 modules
 ```
-
-> **Note :** `gaia_opal.py` peut aussi être lancé directement (dev) ; il appelle `_boot_kernel()` lui-même.
 
 ---
 
-## Interface — 3 colonnes
+## Interface — deux expériences
+
+### Mode simple
+
+| Zone | Rôle |
+|------|------|
+| **En-tête** | Ga-ia · Mode autonome · Mode expert |
+| **Ambiances** | Barre scrollable — change les suggestions |
+| **Accès rapide** | 5 groupes → module expert |
+| **Chat** | Bulles Vous / Réflexion / Ga-ia |
+| **Média** | Caméra + micro |
+
+### Mode expert (3 colonnes)
 
 | Colonne | Contenu |
 |---------|---------|
-| **Gauche** | 21 modules (sidebar) |
-| **Centre** | Panneau actif (`apps/*/panel.py`) |
-| **Droite** | État permanent (`ui/status_column.py`) : CPU/RAM/GPU, cluster, Wi‑Fi/BT, périphériques |
+| **Gauche** | 5 groupes · 21 modules |
+| **Centre** | Panneau actif — vue simple ou complète |
+| **Droite** | `ui/status_column.py` : CPU, cluster, Wi‑Fi/BT |
+
+---
+
+## Ergonomie des modules
+
+Variable `GAIA_SIMPLE_UI=1` (défaut) : gros boutons, résultat en français, JSON repliable.
+
+| Tier | Exemples |
+|------|----------|
+| 🟢 Quotidien | Chat, Agenda, Fichiers, Voix |
+| 🎨 Créer | Rêves, 3D |
+| 📬 Communication | Courriel, Réseau (confirmation Trust) |
+| 🏠 Maison | Domotique, Sense, Vision |
+| 🚀 Avancé | Autopilot, Skills, Fleet |
+| 🔧 Technique | Terminal, Santé, GitHub |
+
+Référence code : `core/module_ergonomics.py` · PDF : `Gaia-Opal-Presentation-Ergonomie.pdf`
 
 ---
 
@@ -99,51 +134,23 @@ Toutes les données vivent sous **`GAIA_BASE`** (voir [CONFIG.md](CONFIG.md)) :
 
 ```text
 {GAIA_BASE}/
-├── config/gaia.json       # config unique (cfg/set_cfg)
+├── config/gaia.json       # config unique (ui_mode, oauth, etc.)
 ├── config/email.json      # identifiants chiffrés (optionnel)
-├── state/network_sim.json # état SIM réseau
+├── state/network_sim.json
 ├── faces/, models/, memory/, logs/, agenda/
 ```
-
-Exemple installation classique : `C:\Gaia` ou `%SystemDrive%\Gaia` si le dossier existe.
 
 ---
 
 ## Tests
 
-### Headless (Linux / CI)
-
-```bash
-python scripts/review_loop.py
-python tests/test_network_bt_sim.py
-```
-
-### GUI (Windows + PyQt6)
-
 ```bat
 Lancer-Tests-GUI.bat
-```
-
-Ou :
-
-```bat
-set GAIA_BASE=%CD%
-set PYTHONPATH=.;core;modules;kernel;tests
-pytest tests/test_apps_smoke.py -v
+Lancer-Phase-Correction.bat
+pytest tests/test_module_ergonomics.py -v
 ```
 
 Skip forcé : `set GAIA_SKIP_GUI_TESTS=1`
-
----
-
-## Mode web legacy (déconseillé)
-
-```bat
-set GAIA_ALLOW_WEB=1
-python supervisor.py
-```
-
-Par défaut `supervisor.py` **refuse** de démarrer sans cette variable.
 
 ---
 
@@ -151,4 +158,5 @@ Par défaut `supervisor.py` **refuse** de démarrer sans cette variable.
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — couches système
 - [APPS.md](APPS.md) — les 21 applications
-- [tuto/TUTO-GAIA-OS-OPAL.md](tuto/TUTO-GAIA-OS-OPAL.md) — tutoriel illustré
+- [tuto/TUTO-FONCTIONNEMENT.md](tuto/TUTO-FONCTIONNEMENT.md) — tutoriel illustré v1.2
+- [COMPAGNON-VIVANT.md](COMPAGNON-VIVANT.md) — ambiances compagnon vivant

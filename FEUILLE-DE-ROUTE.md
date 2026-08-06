@@ -1,6 +1,6 @@
 # Feuille de route — Gaia-OS / Gaia-Opal
 
-*MAJ 2026-08-05 · version dev `v1.1.1-opal` (DRAFT) · source de vérité : `ETAT-PROJET.md`*
+*MAJ 2026-08-06 · version dev `v1.2.0-opal` · source de vérité : `ETAT-PROJET.md`*
 
 ---
 
@@ -23,7 +23,7 @@
 | **v1.0.1** | Validation terrain Windows | ⏳ En cours | Tests GUI 21/21, Mini-PC RJ45 réel |
 | **v1.1** | Courriel OAuth + nettoyage legacy | ⏳ En cours | Graph complet + stubs legacy |
 | **v1.1.1-opal** | Graph courriel complet | 🟡 **DRAFT** | Gate terrain → tag · `RELEASE-V1.1.1-DRAFT.md` |
-| **v1.2.0-opal** | **UI friendly · Mode Novice / Expert** | 🟡 **En cours** | Cube chat · caméra/micro · sidebar réorganisée · [`docs/ROADMAP-UI-NOVICE-EXPERT.md`](docs/ROADMAP-UI-NOVICE-EXPERT.md) |
+| **v1.2.0-opal** | **UI friendly · Mode Novice / Expert** | ✅ **Livré** | Chat · ambiances · ergonomie · PDF ergonomie/tuto · [`ROADMAP-UI-NOVICE-EXPERT.md`](docs/ROADMAP-UI-NOVICE-EXPERT.md) |
 | **v1.2** | Cluster 3 nœuds opérationnel | 📋 Planifié | Caméra Mini-PC live, failover Ollama |
 | **v2.0** | Pipelines LLM avancés | 📋 Squelette | LiteLLM, DSPy, Qdrant (`docs/V2-LLM-PIPELINES.md`) |
 | **v2.0** | Backend **LocalAI** (optionnel) | 📋 Planifié | Inférence multi-modale Puissance via LiteLLM (`docs/LOCALAI-BACKEND.md`) |
@@ -71,7 +71,7 @@
 | **Intégrations** | 10 adapters offline | `docs/INTEGRATIONS.md` |
 | **Build** | EXE + MSI + sources | `build_opal.spec`, `installer/gaia_opal.iss` |
 | **Qualité** | Boucles review + benchmark | `review_loop.py`, `benchmark_loop.py` — **0 FAIL** SIM |
-| **Doc** | Hub `docs/` + tuto | `docs/README.md`, `TUTO-GAIA-OS-OPAL.md` |
+| **Doc** | Hub `docs/` + tuto v1.2 | `docs/README.md`, `TUTO-FONCTIONNEMENT.md`, PDF ergonomie |
 | **i18n** | UI française | Accents BT, chat, network corrigés |
 
 ---
@@ -231,9 +231,13 @@ Flag : `task_canvas_enabled` · doc : `docs/AGENT-MEMORY-LAYERS.md`
 | `config/gaia_apps_manifest.json` | Manifest unifié 21 apps (généré) |
 | `skills/gaia-reorg/SKILL.md` | Procédure réorg assistée par agents |
 | `AGENT-REORG-latest.md` | Dernier audit réorganisation |
-| `docs/ROADMAP-UI-NOVICE-EXPERT.md` | **Feuille de route UI friendly · Novice / Expert (v1.2.0)** |
+| `docs/ROADMAP-UI-NOVICE-EXPERT.md` | **Feuille de route UI friendly · Novice / Expert (v1.2.0 — livré)** |
+| `docs/tuto/TUTO-FONCTIONNEMENT.md` | **Tutoriel illustré v1.2** |
+| `docs/COMPAGNON-VIVANT.md` | Ambiances compagnon vivant |
+| `core/module_ergonomics.py` | Matrice ergonomie 21 modules |
+| `docs/presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf` | **PDF comparaison ergonomique** |
 | `docs/archive/` | Roadmaps et dumps historiques (R2) |
 
 ---
 
-*Gaia-OS v1.0.0-opal → v1.1.1-opal (gates) → v1.2 (cluster) → v2.0 (LLM+traces+Spaces) → v2.1 (task_canvas L7)*
+*Gaia-OS v1.0.0-opal → v1.1.1-opal (gates) → **v1.2.0-opal (UI friendly livré)** → v2.0 (LLM+traces+Spaces) → v2.1 (task_canvas L7)*

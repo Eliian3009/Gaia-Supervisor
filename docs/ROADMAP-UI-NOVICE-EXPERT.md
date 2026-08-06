@@ -1,9 +1,9 @@
 # Feuille de route — Interface friendly · Mode Novice / Expert
 
 **Version cible :** `v1.2.0-opal`  
-**Dernière MAJ :** 2026-08-05  
-**Statut global :** 🟡 **En cours** (fondations posées, intégration UI à faire)  
-**Début prévu :** 2026-08-06 · **Livraison cible :** 2026-09-02 · **Durée totale :** **27 jours ouvrés** (~5,5 semaines)  
+**Dernière MAJ :** 2026-08-06  
+**Statut global :** 🟢 **Livré** (mode simple + expert + PDF ergonomie/tuto)  
+**Livraison :** 2026-08-06 · tag terrain en attente  
 **Source de vérité produit :** [`FEUILLE-DE-ROUTE.md`](../FEUILLE-DE-ROUTE.md) · [`ETAT-PROJET.md`](../ETAT-PROJET.md)
 
 ---
@@ -59,14 +59,20 @@ Rendre Gaia-Opal utilisable par **n'importe qui**, sans jargon technique :
 | Composant | Fichier | Statut | Note |
 |-----------|---------|--------|------|
 | Config mode novice/expert | `core/ui_mode.py` | ✅ Fait | `ui_mode` dans `gaia.json` |
-| Réponses friendly (sans code) | `core/friendly_reply.py` | ✅ Fait | Non branché au chat |
-| Barre caméra / micro | `ui/media_bar.py` | 🟡 Partiel | Widget prêt, pas intégré au Cube |
+| Interface mode simple | `ui/novice_home.py` | ✅ Fait | Chat + ambiances + accès rapide |
+| Réponses friendly | `core/friendly_reply.py` | ✅ Fait | Branché au chat novice |
+| Barre caméra / micro | `ui/media_bar.py` | ✅ Fait | Intégré NoviceHome |
+| Ambiances compagnon | `core/companion_vibes.py` | ✅ Fait | 11 profils + suggestions |
+| Ergonomie modules | `core/module_ergonomics.py` | ✅ Fait | Matrice + `nav_groups_simple()` |
+| Vue simple panneaux | `apps/base.py` | ✅ Fait | `GAIA_SIMPLE_UI=1` défaut |
 | Intents NL 21 modules | `core/nl_intents.py` | ✅ Fait | Routeur existant |
-| Chat Ga-ia | `gaia_chat.py` | ✅ Fait | Style technique, pas novice |
-| Cube actuel | `ui_cube.py` | ⏳ À refondre | Cube 3D + dock modules |
-| Shell principal | `gaia_opal.py` | ⏳ À adapter | Pas de filtre novice/expert |
-| Registre apps | `apps/registry.py` | ⏳ À adapter | Pas de groupes expert |
-| Présentation PDF | `docs/presentation/` | ✅ Fait | Guide entreprise 32 p. |
+| Chat Ga-ia | `gaia_chat.py` | ✅ Fait | Mode expert technique |
+| Shell principal | `gaia_opal.py` | ✅ Fait | Bascule novice/expert |
+| Registre apps | `apps/registry.py` | ✅ Fait | `EXPERT_NAV_GROUPS` (5 groupes) |
+| PDF ergonomie | `presentation-ergonomie.html` | ✅ Fait | 15 p. · `Creer-Presentation-Ergonomie.bat` |
+| PDF tuto fonctionnement | `tuto-fonctionnement.html` | ✅ Fait | 32 p. · `Creer-Tuto-Fonctionnement.bat` |
+| PDF famille / entreprise | `build_audience_presentation.py` | ✅ Fait | 29 + 30 p. |
+| Captures validation | `docs/validation/screenshots/` | ✅ Fait | 21 modules + index HTML |
 
 **Légende :** ✅ Livré · 🟡 En cours · ⏳ Planifié · ❌ Bloqué
 

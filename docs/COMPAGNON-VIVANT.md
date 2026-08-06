@@ -37,12 +37,21 @@ Cliquez une ambiance → les **suggestions** sous le chat changent. Aucun servic
 | Fichier | Rôle |
 |---------|------|
 | `core/companion_vibes.py` | Profils, suggestions, mapping modules |
-| `ui/novice_home.py` | Sélecteur d'ambiances + chips dynamiques |
-| `docs/presentation/` | Slides famille / entreprise |
+| `core/module_ergonomics.py` | Comparaison ergonomique 21 modules |
+| `ui/novice_home.py` | Sélecteur d'ambiances + chips + accès rapide |
+| `docs/presentation/presentation-ergonomie.html` | PDF ergonomie (source) |
 | `docs/COMPAGNON-VIVANT.md` | Tableau usages marché → Gaia local |
 
 ## Régénérer les PDF
 
 ```bat
-scripts\Build-Audience-Presentations.bat
+Creer-Presentation-Ergonomie.bat     REM matrice ergonomie 21 modules
+Creer-Tuto-Fonctionnement.bat        REM tutoriel illustré complet
+scripts\Build-Audience-Presentations.bat   REM famille + entreprise
 ```
+
+| PDF | Contenu |
+|-----|---------|
+| `Gaia-Opal-Presentation-Ergonomie.pdf` | Matrice + fiches tier + screenshots |
+| `Gaia-Opal-Tuto-Fonctionnement.pdf` | Mode simple, ambiances, 21 modules |
+| `Gaia-Opal-Presentation-Famille.pdf` | Slide compagnon vivant + modules famille |

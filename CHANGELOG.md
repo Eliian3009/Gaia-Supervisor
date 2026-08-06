@@ -1,5 +1,38 @@
 # CHANGELOG — Gaia-Supervisor / Gaia-OS
 
+## [1.2.0-opal] — 2026-08-06 · **En cours** (UI friendly livrée)
+
+### Mode simple & expert
+- **`ui/novice_home.py`** — chat type ChatGPT, bulles Vous / Réflexion / Ga-ia / Action
+- **11 ambiances** compagnon vivant (`core/companion_vibes.py`) — suggestions dynamiques
+- **Accès rapide** 5 groupes → ouverture module en mode expert
+- **Bascule** `Lancer-GaiaOpal-Mode-Simple.bat` / `Mode-Expert.bat` · `core/ui_mode.py`
+- **Barre média** caméra + micro (`ui/media_bar.py`)
+
+### Ergonomie des 21 modules
+- **`core/module_ergonomics.py`** — matrice tier, complexité 1–5, actions simples, `nav_groups_simple()`
+- **`GAIA_SIMPLE_UI=1`** (défaut) — `BaseAppPanel` : `friendly_result`, `add_action_row`, `present_result`
+- Panneaux simplifiés : agenda, autopilot, health, network, dreams, files, voice, vision, home, world, sense, skills, studio3d, github
+- Tests : `tests/test_module_ergonomics.py` · contrats `module_validation.py` mis à jour
+
+### Présentations PDF (thème sombre Gaia Crystal)
+- **`Gaia-Opal-Presentation-Ergonomie.pdf`** (15 p.) — matrice + fiches par tier + screenshots
+- **`Gaia-Opal-Tuto-Fonctionnement.pdf`** (32 p.) — tutoriel illustré complet
+- **`Gaia-Opal-Presentation-Famille.pdf`** (29 p.) · **`Entreprise.pdf`** (30 p.)
+- Scripts : `Creer-Presentation-Ergonomie.bat` · `Creer-Tuto-Fonctionnement.bat`
+- Captures : `docs/validation/screenshots/` (21 modules) · `docs/tuto/screenshots/`
+
+### Agents & validation
+- **`core/phase_correction_agents.py`** — phases correction limites
+- **`Lancer-Phase-Correction.bat`** — pipeline validation 0 échec
+- **`docs/PHASES-CORRECTION-LIMITES.md`** — plan v1.2→v2.5
+
+### Doc
+- README, `docs/README.md`, `ETAT-PROJET.md`, `GETTING-STARTED.md` alignés v1.2
+- `docs/COMPAGNON-VIVANT.md` · `docs/tuto/TUTO-FONCTIONNEMENT.md`
+
+---
+
 ## [1.1.1-opal] — 2026-08-04 · **DRAFT** (tag après validation terrain)
 
 > Guide de release : [`docs/RELEASE-V1.1.1-DRAFT.md`](docs/RELEASE-V1.1.1-DRAFT.md)  

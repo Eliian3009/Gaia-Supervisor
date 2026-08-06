@@ -1,34 +1,50 @@
 # Applications Gaia-Opal — 21 apps
 
-Registre : `apps/registry.py` · Factory : `build_panel(app_id)` · Base : `apps/base.py`
+**Version :** v1.2.0-opal · Registre : `apps/registry.py` · Ergonomie : `core/module_ergonomics.py`
 
-| # | ID | Titre | Description | Icône |
-|---|-----|-------|-------------|-------|
-| 1 | `cube` | Cube | Dashboard central | 🧊 |
-| 2 | `chat` | Chat | Conversation avec Ga-ia | 💬 |
-| 3 | `autopilot` | Autopilot | File d'objectifs autonome | 🚀 |
-| 4 | `skills` | Skills | Hub Agent Skills | 🧩 |
-| 5 | `codegraph` | Code Graph | Impact radius code | 🕸 |
-| 6 | `deploy` | Deploy | Openship SIM | 📦 |
-| 7 | `sense` | Sense | RuView présence SIM | 📡 |
-| 8 | `world` | World | Briefs WorldMonitor SIM | 🌍 |
-| 9 | `fleet` | Fleet | Orca multi-goals | 🐋 |
-| 10 | `files` | Fichiers | RAG documents et snapshots | 📁 |
-| 11 | `terminal` | Terminal | Appel direct ToolRegistry | ⚙ |
-| 12 | `agenda` | Agenda | Planification quotidienne | 📋 |
-| 13 | `network` | Réseau | Wi‑Fi et Bluetooth | 🌐 |
-| 14 | `mail` | Courriel | Brouillons et envoi confirmé | ✉ |
-| 15 | `studio3d` | 3D | Génération STL | 🧊 |
-| 16 | `dreams` | Rêves | Rêves de Gaia et illustration | 💭 |
-| 17 | `health` | Santé | Diagnostic système | 💚 |
-| 18 | `github` | GitHub | Recherche et métadonnées repo | 🐙 |
-| 19 | `vision` | Vision | Caméras et seuil facial | 👁 |
-| 20 | `voice` | Voix | Audio local et synthèse vocale | 🔊 |
-| 21 | `home` | Maison | Domotique locale | 🏠 |
+| # | ID | Titre | Tier ergonomie | Mode simple |
+|---|-----|-------|----------------|-------------|
+| 1 | `cube` | Cube | 🟢 Quotidien | Accueil chat Ga-ia |
+| 2 | `chat` | Chat | 🟢 Quotidien | ✓ chat-first |
+| 3 | `agenda` | Agenda | 🟢 Quotidien | ✓ 2 clics |
+| 4 | `files` | Fichiers | 🟢 Quotidien | ✓ chercher/indexer |
+| 5 | `voice` | Voix | 🟢 Quotidien | ✓ parler |
+| 6 | `world` | World | 🟢 Quotidien | ✓ brief |
+| 7 | `dreams` | Rêves | 🎨 Créer | ✓ rêver/illustrer |
+| 8 | `studio3d` | 3D | 🎨 Créer | ✓ générer STL |
+| 9 | `mail` | Courriel | 📬 Communication | confirmation Trust |
+| 10 | `network` | Réseau | 📬 Communication | scanner/connecter |
+| 11 | `home` | Maison | 🏠 Maison | ✓ lister/basculer |
+| 12 | `sense` | Sense | 🏠 Maison | ✓ présence |
+| 13 | `vision` | Vision | 🏠 Maison | ✓ caméras |
+| 14 | `autopilot` | Autopilot | 🚀 Avancé | activer consciemment |
+| 15 | `skills` | Skills | 🚀 Avancé | ✓ catalogue |
+| 16 | `fleet` | Fleet | 🚀 Avancé | Autopilot requis |
+| 17 | `deploy` | Deploy | 🚀 Avancé | IT uniquement |
+| 18 | `terminal` | Terminal | 🔧 Technique | outils bruts |
+| 19 | `codegraph` | Code Graph | 🔧 Technique | impact code |
+| 20 | `health` | Santé | 🔧 Technique | ✓ diagnostiquer |
+| 21 | `github` | GitHub | 🔧 Technique | ✓ chercher repos |
+
+> PDF comparaison : [`Gaia-Opal-Presentation-Ergonomie.pdf`](presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf)
 
 ---
 
-## Groupes fonctionnels
+## Groupes sidebar (mode expert — 5 groupes)
+
+| Groupe | Apps |
+|--------|------|
+| 💬 **Parler & Créer** | chat, dreams, studio3d, voice |
+| 📅 **Quotidien** | agenda, mail, files, network |
+| 🏠 **Environnement** | home, sense, world, vision |
+| 🚀 **Agent & Ops** | autopilot, skills, fleet, deploy |
+| 🔧 **Technique** | terminal, codegraph, health, github |
+
+Source : `EXPERT_NAV_GROUPS` dans `apps/registry.py` · accès rapide mode simple : `nav_groups_simple()` dans `core/module_ergonomics.py`
+
+---
+
+## Groupes fonctionnels (legacy)
 
 | Groupe | Apps |
 |--------|------|
@@ -62,8 +78,9 @@ Catalogue détaillé : `apps/tool_catalog.py`, `REGISTRE.md`
 
 1. Créer `apps/monapp/panel.py` héritant de `BaseAppPanel`
 2. Ajouter un `AppSpec` dans `apps/registry.py`
-3. Optionnel : outils dans `modules/` (auto-découverts)
-4. Test : `Lancer-Tests-GUI.bat` ou `pytest tests/test_apps_smoke.py`
+3. Entrée dans `core/module_ergonomics.py` (tier, actions simples)
+4. Optionnel : outils dans `modules/` (auto-découverts)
+5. Test : `Lancer-Tests-GUI.bat` ou `pytest tests/test_apps_smoke.py`
 
 ---
 
@@ -71,5 +88,6 @@ Catalogue détaillé : `apps/tool_catalog.py`, `REGISTRE.md`
 
 | Module | Classe | Rôle |
 |--------|--------|------|
-| `ui_cube.py` | `CubeHome` | Cube 3D — navigation vers les apps |
-| `gaia_chat.py` | `GaiaChatPanel` | Chat Ga-ia + tools |
+| `ui/novice_home.py` | `NoviceHome` | **Mode simple** — chat Ga-ia |
+| `ui_cube.py` | `CubeHome` | Cube 3D expert — navigation |
+| `gaia_chat.py` | `GaiaChatPanel` | Chat Ga-ia + tools (mode expert) |

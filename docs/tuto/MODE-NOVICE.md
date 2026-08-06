@@ -393,14 +393,18 @@ Si vous voyez l'**ancien Cube** (schéma « Quelle sera votre création », side
 | Document | Contenu |
 |----------|---------|
 | [GETTING-STARTED.md](../GETTING-STARTED.md) | Installation détaillée |
-| [ROADMAP-UI-NOVICE-EXPERT.md](../ROADMAP-UI-NOVICE-EXPERT.md) | Feuille de route UI v1.2 |
-| [presentation/modes-novice-expert.html](../presentation/modes-novice-expert.html) | Présentation visuelle des modes |
-| [presentation/interfaces.html](../presentation/interfaces.html) | Tutoriels des 21 modules |
-| [exports/Gaia-Opal-Tuto-Modes.pdf](../presentation/exports/Gaia-Opal-Tuto-Modes.pdf) | **Ce tutoriel en PDF** (avec captures d'écran) |
+| [TUTO-FONCTIONNEMENT.md](TUTO-FONCTIONNEMENT.md) | Tutoriel illustré complet v1.2 |
+| [COMPAGNON-VIVANT.md](../COMPAGNON-VIVANT.md) | Ambiances compagnon vivant |
+| [ROADMAP-UI-NOVICE-EXPERT.md](../ROADMAP-UI-NOVICE-EXPERT.md) | Feuille de route UI v1.2 (livré) |
+| [exports/Gaia-Opal-Presentation-Ergonomie.pdf](../presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf) | **Comparaison 21 modules** (recommandé) |
+| [exports/Gaia-Opal-Tuto-Fonctionnement.pdf](../presentation/exports/Gaia-Opal-Tuto-Fonctionnement.pdf) | Tutoriel illustré PDF |
+| [exports/Gaia-Opal-Tuto-Modes.pdf](../presentation/exports/Gaia-Opal-Tuto-Modes.pdf) | Cartographie modules PDF |
 
-### Régénérer les captures
+### Régénérer les captures et PDF
 
 ```bat
+Creer-Presentation-Ergonomie.bat
+Creer-Tuto-Fonctionnement.bat
 scripts\Capture-Tuto-Screenshots.bat
 ```
 

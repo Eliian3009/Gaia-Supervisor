@@ -679,7 +679,15 @@ Lancer-Phase-Correction.bat        REM validation complète
 ```
 
 **PDF associés :**
-- `docs/presentation/exports/Gaia-Opal-Tuto-Modes.pdf`
-- `docs/presentation/exports/Gaia-Opal-Presentation-Famille.pdf`
+- `docs/presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf` — **comparaison 21 modules**
+- `docs/presentation/exports/Gaia-Opal-Tuto-Fonctionnement.pdf` — tutoriel illustré
+- `docs/presentation/exports/Gaia-Opal-Presentation-Famille.pdf` — guide maison
+- `docs/presentation/exports/Gaia-Opal-Tuto-Modes.pdf` — cartographie modules
+
+**Générer :**
+```bat
+Creer-Presentation-Ergonomie.bat
+Creer-Tuto-Fonctionnement.bat
+```
 
 *Gaia-Opal v1.2 · Trust=0 · Offline-first · Août 2026*

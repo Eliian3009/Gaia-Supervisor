@@ -1,12 +1,54 @@
 # Gaia-Opal — Guide utilisateur par module
 
-**Version :** 1.1.1-opal · **21 applications** · **Offline-first** · **Trust=0 par défaut**
+**Version :** 1.2.0-opal · **21 applications** · **Offline-first** · **Trust=0 par défaut**
 
 Ce guide décrit ce que vous voyez, ce que vous pouvez faire, et la logique de fonctionnement de chaque module — du point de vue utilisateur.
 
+> **Nouveau v1.2 :** deux modes d'usage · ergonomie simplifiée · compagnon vivant.  
+> **PDF recommandé :** [`Gaia-Opal-Presentation-Ergonomie.pdf`](exports/Gaia-Opal-Presentation-Ergonomie.pdf) — matrice + fiches par tier.  
+> **Tutoriel illustré :** [`TUTO-FONCTIONNEMENT.md`](../tuto/TUTO-FONCTIONNEMENT.md)
+
 ---
 
-## Vue d'ensemble
+## Deux modes d'interface
+
+| Mode | Lancement | Expérience |
+|------|-----------|------------|
+| **Simple** (défaut) | `Lancer-GaiaOpal-Mode-Simple.bat` | Chat Ga-ia · ambiances · accès rapide 5 groupes |
+| **Expert** | `Lancer-GaiaOpal-Mode-Expert.bat` | 21 modules · sidebar groupée · panneaux simplifiés |
+
+```mermaid
+flowchart LR
+    subgraph Simple["Mode simple"]
+        CH[Chat Ga-ia]
+        VIB[Ambiances]
+        QR[Accès rapide]
+    end
+    subgraph Expert["Mode expert"]
+        SB[Sidebar 5 groupes]
+        PN[Panneau module]
+        ST[Status column]
+    end
+    CH -->|Mode expert| SB
+    QR -->|1 clic| PN
+```
+
+### Niveaux ergonomiques (v1.2)
+
+| Tier | Modules | Usage typique |
+|------|---------|---------------|
+| 🟢 Quotidien | Chat, Agenda, Fichiers, Voix, World, Cube | Chat ou 1–2 clics |
+| 🎨 Créer | Rêves, 3D | Créativité |
+| 📬 Communication | Courriel, Réseau | Confirmation Trust |
+| 🏠 Maison | Domotique, Sense, Vision | Environnement |
+| 🚀 Avancé | Autopilot, Skills, Fleet, Deploy | Autopilot conseillé |
+| 🔧 Technique | Terminal, Code Graph, Santé, GitHub | IT / dev |
+
+Source : `core/module_ergonomics.py` · PDF : `presentation-ergonomie.html`
+
+---
+
+## Vue d'ensemble (mode expert)
 
 ![Interface 3 colonnes](assets/gaia-opal-shell-3-colonnes.png)
 
@@ -43,9 +85,28 @@ flowchart LR
 
 ## Groupe 1 — Hub & Agent
 
-### 🧊 Cube — Dashboard central
+### 🧊 Cube — Accueil mode simple
 
-**À quoi ça sert :** Point d'entrée visuel. Vue synthétique de votre environnement Gaia.
+**À quoi ça sert :** Point d'entrée en **mode simple** — chat Ga-ia sans ouvrir les 21 modules.
+
+**Ce que vous voyez :**
+- Chat avec bulles Vous / Réflexion / Ga-ia / Action
+- Barre d'**ambiances** compagnon vivant (11 styles)
+- **Accès rapide** : 5 groupes pour ouvrir un module expert
+- Panneau **caméra + micro** à droite
+
+**Actions principales :**
+- Parler naturellement à Ga-ia
+- Choisir une ambiance → suggestions adaptées
+- Cliquer un groupe rapide → bascule mode expert sur le module
+
+**En mode expert :** le Cube affiche le dashboard 3D classique (6 faces, dock raccourcis).
+
+---
+
+### 🧊 Cube — Dashboard expert (mode expert uniquement)
+
+**À quoi ça sert :** Point d'entrée visuel expert. Vue synthétique de votre environnement Gaia.
 
 **Ce que vous voyez :**
 - Cube cristallin 2.5D avec 6 faces (agenda, réseau, 3D, docs, santé, autopilot)

@@ -47,18 +47,23 @@
 
 | Fichier | Rôle |
 |---------|------|
-| `scripts/presentation_theme.py` | Tokens + CSS partagé |
+| `scripts/presentation_theme.py` | Tokens + CSS partagé (`css_ergonomie_slides`) |
+| `scripts/build_ergonomie_presentation.py` | **PDF ergonomie 15 p.** |
+| `scripts/export_ergonomie_pdf.py` | Export PDF ergonomie |
+| `scripts/build_tuto_fonctionnement.py` | Tutoriel fonctionnement MD + HTML |
 | `scripts/build_interfaces_html.py` | PDF 32 p. modules |
 | `scripts/build_modes_html.py` | PDF modes |
 | `scripts/build_audience_presentation.py` | PDF famille + entreprise |
-| `scripts/build_tuto_modes_html.py` | PDF tutoriel |
+| `docs/presentation/presentation-ergonomie.html` | Comparaison ergonomique |
 | `docs/presentation/index.html` | Présentation navigateur |
 
 ## Régénérer
 
 ```bat
+Creer-Presentation-Ergonomie.bat
+Creer-Tuto-Fonctionnement.bat
 scripts\Build-Interfaces-HTML.bat
 scripts\Build-Modes-HTML.bat
-scripts\Build-Tuto-Modes-HTML.bat
+scripts\Build-Audience-Presentations.bat
 scripts\Export-Presentation-PDF-JPEG.bat
 ```

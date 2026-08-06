@@ -1,6 +1,12 @@
 # Tutoriel — Gaia-OS / Gaia-Opal
 
-*Validé SIM 2026-07-30 · MAJ 2026-08-04 — **21 apps**, `status_column`, v1.0.0-opal.*
+> ⚠ **Document obsolète (v1.0.0-opal).**  
+> Utilisez plutôt :  
+> - [**TUTO-FONCTIONNEMENT.md**](TUTO-FONCTIONNEMENT.md) — tutoriel illustré v1.2  
+> - [**MODE-NOVICE.md**](MODE-NOVICE.md) — pas à pas mode simple  
+> - PDF : `docs/presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf`
+
+*Archivé — validé SIM 2026-07-30 · MAJ 2026-08-04 — 21 apps, v1.0.0-opal.*
 
 **Gaia-OS** = noyau (boot, ToolRegistry, cluster). **Gaia-Opal** = interface native 21 apps, **sans web** par défaut.
 

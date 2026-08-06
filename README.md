@@ -1,8 +1,8 @@
-# ▌GAIA-OS / Gaia-Opal — v1.1.1-opal (DRAFT)
+# ▌GAIA-OS / Gaia-Opal — v1.2.0-opal
 
 **Gaia-OS** est le noyau local (kernel, services, ToolRegistry). **Gaia-Opal** est l'interface bureau native — compagnon IA **offline**, **Trust=0**, **100 % français**, **sans page web** par défaut.
 
-> **Version dev :** `v1.1.1-opal` (DRAFT — tag après validation terrain)  
+> **Version dev :** `v1.2.0-opal` (UI friendly livrée — tag après validation terrain)  
 > **EXE :** `Gaia-Opal.exe` · **Entry UI :** `gaia_opal.py`  
 > **Doc complète :** [`docs/README.md`](docs/README.md) · **Statut :** [`ETAT-PROJET.md`](ETAT-PROJET.md)
 
@@ -14,23 +14,59 @@
 |----------|--------|
 | **Offline-first** | Modèles et données sous `GAIA_BASE` — aucun cloud obligatoire |
 | **Trust=0** | Aucune action réseau/mail/deploy sans confirmation humaine ou Autopilot explicite |
-| **UI native** | PyQt6 — 21 apps, 3 colonnes — pas de `:8001` en usage normal |
+| **Deux modes** | **Simple** (chat Ga-ia) · **Expert** (21 modules groupés) |
+| **Ergonomie** | Actions en 1–2 clics · résultat en français · JSON repliable (`GAIA_SIMPLE_UI=1`) |
+| **Compagnon vivant** | 11 ambiances — suggestions adaptées au style d'usage |
 | **Langage courant** | Chat NL → outils via `core/nl_intents.py` (21 modules) |
 | **Robustesse** | Mode SIM auto si matériel absent |
 | **Langue** | Interface 100 % française |
 
 ---
 
-## 🖥️ Interface — 3 colonnes
+## 🧊 Mode simple — recommandé (famille)
+
+```
+┌────────────────────────────────────────────┬──────────────────┐
+│  Ga-ia · Ambiances · Accès rapide (5 grp)  │  Caméra · Micro  │
+│  Chat (bulles Vous / Réflexion / Ga-ia)    │  (panneau média) │
+│  Suggestions cliquables                    │                  │
+└────────────────────────────────────────────┴──────────────────┘
+```
+
+```bat
+Lancer-GaiaOpal-Mode-Simple.bat
+```
+
+- **Ambiances** : Romance · Créatif · Productif · Maison… → [`docs/COMPAGNON-VIVANT.md`](docs/COMPAGNON-VIVANT.md)
+- **Accès rapide** : 5 groupes ouvrent un module en mode expert en un clic
+- **Autopilot** : case « Mode autonome » dans l'en-tête (activation consciente)
+
+---
+
+## ⚙ Mode expert — 21 modules · 5 groupes
 
 ```
 ┌──────────────┬─────────────────────────┬──────────────────┐
 │   GAUCHE     │        CENTRE           │     DROITE       │
-│   21 apps    │   apps/*/panel.py       │  status_column   │
-│   (sidebar)  │   contenu du module     │  CPU · réseau ·  │
+│   5 groupes  │   apps/*/panel.py       │  status_column   │
+│   21 apps    │   vue simple ou complète│  CPU · réseau ·  │
 │              │                         │  cluster · USB   │
 └──────────────┴─────────────────────────┴──────────────────┘
 ```
+
+```bat
+Lancer-GaiaOpal-Mode-Expert.bat
+```
+
+| Groupe | Modules |
+|--------|---------|
+| 💬 Parler & Créer | Chat, Rêves, 3D, Voix |
+| 📅 Quotidien | Agenda, Courriel, Fichiers, Réseau |
+| 🏠 Environnement | Maison, Sense, World, Vision |
+| 🚀 Agent & Ops | Autopilot, Skills, Fleet, Deploy |
+| 🔧 Technique | Terminal, Code Graph, Santé, GitHub |
+
+**Comparaison ergonomique** (tier, complexité, actions simples) : [`core/module_ergonomics.py`](core/module_ergonomics.py)
 
 ---
 
@@ -38,9 +74,10 @@
 
 | Utilisateur | Développeur |
 |-------------|-------------|
-| `Lancer-GaiaOpal.bat` | `set GAIA_BASE=%CD%` puis `python gaia_opal.py` |
-| `Gaia-Opal.exe` (après build) | `python os.py native` |
-| `Lancer-GaiaOpal-Avec-Ollama.bat` | `Lancer-Tests-GUI.bat` (tests PyQt6) |
+| `Lancer-GaiaOpal-Mode-Simple.bat` | `set GAIA_BASE=%CD%` puis `python gaia_opal.py` |
+| `Lancer-GaiaOpal.bat` (même défaut) | `python os.py native` |
+| `Gaia-Opal.exe` (après build) | `Lancer-Tests-GUI.bat` (tests PyQt6) |
+| `Lancer-GaiaOpal-Avec-Ollama.bat` | `Lancer-Phase-Correction.bat` |
 
 **Boot :** `bootstrap` → `error_log` → réseau (SIM auto) → `kernel.boot_os()` → PyQt6
 
@@ -60,16 +97,24 @@ Registre : `apps/registry.py` — liste complète : [`docs/APPS.md`](docs/APPS.m
 
 cube · chat · autopilot · skills · codegraph · deploy · sense · world · fleet · files · terminal · agenda · **network** · **mail** · studio3d · dreams · health · github · vision · voice · home
 
+### Niveaux d'usage (ergonomie)
+
+| Tier | Exemples | Usage |
+|------|----------|-------|
+| 🟢 **Quotidien** | Chat, Agenda, Fichiers, Voix, World | Chat ou 1–2 clics |
+| 🎨 **Créer** | Rêves, 3D | Créativité — 2–3 clics |
+| 📬 **Communication** | Courriel, Réseau | Confirmation Trust requise |
+| 🏠 **Maison** | Domotique, Sense, Vision | Environnement & capteurs |
+| 🚀 **Avancé** | Autopilot, Skills, Fleet, Deploy | Autopilot recommandé |
+| 🔧 **Technique** | Terminal, Code Graph, Santé, GitHub | IT / développeurs |
+
 ### Chat en langage courant
 
-Phrases du type *« scan wifi »*, *« ouvre le courriel »*, *« déploie sur prod »* sont routées vers les outils correspondants :
+Phrases du type *« scan wifi »*, *« ouvre le courriel »*, *« montre mon agenda »* sont routées vers les outils correspondants :
 
-- Routeur : [`core/nl_intents.py`](core/nl_intents.py) — 21 modules, extraction de paramètres
-- Intégration chat : [`gaia_chat.py`](gaia_chat.py) (`try_nl_intent()` avant Ollama)
-- Autopilot : [`modules/agent_loop.py`](modules/agent_loop.py) (`resolve_goal()`)
-- Tests : [`tests/test_nl_intents.py`](tests/test_nl_intents.py)
-
-> Les outils mutatifs (mail, deploy, Wi-Fi force…) restent bloqués en chat Trust=0 — voir Trust ci-dessous.
+- Routeur : [`core/nl_intents.py`](core/nl_intents.py)
+- Intégration chat : [`gaia_chat.py`](gaia_chat.py)
+- Autopilot : [`modules/agent_loop.py`](modules/agent_loop.py)
 
 ---
 
@@ -78,39 +123,42 @@ Phrases du type *« scan wifi »*, *« ouvre le courriel »*, *« déploie sur p
 | Mode | Comportement |
 |------|--------------|
 | **Trust=0** (défaut) | Chat, Terminal et UI interactifs — pas de mutation silencieuse |
-| **confirm_token** | Mail, réseau (forcer) — `QMessageBox` + jeton HMAC (`core/confirm_tokens.py`) |
-| **Autopilot ON** | Trust=1 — mutations via `agent_loop` uniquement (`core/autopilot.py`) |
+| **confirm_token** | Mail, réseau (forcer) — `QMessageBox` + jeton HMAC |
+| **Autopilot ON** | Trust=1 — mutations via `agent_loop` uniquement |
 
-Détails : [`docs/TRUST-AND-SECURITY.md`](docs/TRUST-AND-SECURITY.md)
-
-**Par module (code + alternatives)** : [`docs/presentation/trust_by_module.json`](docs/presentation/trust_by_module.json)
+Détails : [`docs/TRUST-AND-SECURITY.md`](docs/TRUST-AND-SECURITY.md) · [`docs/presentation/trust_by_module.json`](docs/presentation/trust_by_module.json)
 
 ---
 
-## 📖 Présentation & guides utilisateur
+## 📖 Présentations & guides (PDF)
+
+| PDF | Pages | Contenu |
+|-----|-------|---------|
+| [**Ergonomie**](docs/presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf) | **15** | **Matrice 21 modules · fiches par tier · screenshots** |
+| [**Tuto fonctionnement**](docs/presentation/exports/Gaia-Opal-Tuto-Fonctionnement.pdf) | **32** | Mode simple, ambiances, 21 modules illustrés |
+| [**Guide famille**](docs/presentation/exports/Gaia-Opal-Presentation-Famille.pdf) | 29 | Compagnon vivant, démo, limites réelles |
+| [**Guide entreprise**](docs/presentation/exports/Gaia-Opal-Presentation-Entreprise.pdf) | 30 | Trust, ops, 21 modules métier |
+| [**Modes novice/expert**](docs/presentation/exports/Gaia-Opal-Modes-Novice-Expert.pdf) | 6 | Bascule simple ↔ expert |
+| [**Interfaces**](docs/presentation/exports/Gaia-Opal-Interfaces-21-modules.pdf) | 32 | Wireframes + tutoriels + Trust code |
+
+### Générer en un clic
+
+```bat
+Creer-Presentation-Ergonomie.bat      REM PDF comparaison ergonomique
+Creer-Tuto-Fonctionnement.bat         REM tutoriel illustré complet
+Creer-Bureau-Presentation.bat         REM raccourcis + copies Bureau
+```
+
+### Guides Markdown / HTML
 
 | Ressource | Description |
 |-----------|-------------|
-| [`docs/presentation/index.html`](docs/presentation/index.html) | Visuels + logique des 21 modules |
-| [`docs/presentation/interfaces.html`](docs/presentation/interfaces.html) | Wireframes + tutoriels + Trust enrichi |
-| [**PDF interfaces (32 p.)**](docs/presentation/exports/Gaia-Opal-Interfaces-21-modules.pdf) | Présentation entreprise A4 |
-| [`docs/presentation/MODULES-UTILISATEUR.md`](docs/presentation/MODULES-UTILISATEUR.md) | Guide Markdown (Mermaid) |
-
-**Bureau Windows** : `Creer-Bureau-Presentation.bat` — raccourcis + copie PDF sur le Bureau
-
-```bat
-Lancer-Presentation-Interfaces.bat    rem wireframes + tutoriels
-Lancer-Presentation-Modules.bat       rem guide utilisateur
-```
-
-Régénérer HTML/PDF :
-
-```bat
-scripts\Build-Interfaces-HTML.bat
-scripts\Export-Presentation-PDF-JPEG.bat
-```
-
-Données éditables : `docs/presentation/modules_tutorials.json` · `docs/presentation/trust_by_module.json`
+| [`docs/tuto/TUTO-FONCTIONNEMENT.md`](docs/tuto/TUTO-FONCTIONNEMENT.md) | Tutoriel illustré v1.2 (source) |
+| [`docs/tuto/MODE-NOVICE.md`](docs/tuto/MODE-NOVICE.md) | Pas à pas mode simple & expert |
+| [`docs/COMPAGNON-VIVANT.md`](docs/COMPAGNON-VIVANT.md) | Ambiances compagnon vivant |
+| [`docs/presentation/MODULES-UTILISATEUR.md`](docs/presentation/MODULES-UTILISATEUR.md) | Guide par module (Mermaid) |
+| [`docs/presentation/index.html`](docs/presentation/index.html) | Présentation navigateur |
+| [`docs/validation/screenshots/`](docs/validation/screenshots/index.html) | Galerie captures 21 modules |
 
 ---
 
@@ -123,8 +171,8 @@ Données éditables : `docs/presentation/modules_tutorials.json` · `docs/presen
 ## 🌐 Réseau · Courriel · Cluster
 
 - **Réseau** : SIM / matériel réel / Forcer (Trust=0) — `apps/network/panel.py`
-- **Courriel** : brouillons + SMTP · **Microsoft Graph** (OAuth v1.1.1 — boîte, lu/non-lu, reply/forward)
-- **Cluster RJ45** : `10.0.0.1` ↔ `10.0.0.2` — scripts `Link-MiniPC.ps1`, etc.
+- **Courriel** : brouillons + SMTP · **Microsoft Graph** (OAuth v1.1.1)
+- **Cluster RJ45** : `10.0.0.1` ↔ `10.0.0.2`
 
 Détails : [`docs/CONFIG.md`](docs/CONFIG.md), [`docs/OAUTH-V1.1.md`](docs/OAUTH-V1.1.md)
 
@@ -134,32 +182,25 @@ Détails : [`docs/CONFIG.md`](docs/CONFIG.md), [`docs/OAUTH-V1.1.md`](docs/OAUTH
 
 ```text
 Gaia-Supervisor/
-├── gaia_opal.py          ★ UI native
-├── os.py                 ★ Boot Gaia-OS
-├── gaia_chat.py          ★ Chat Ga-ia + intents NL
-├── apps/                 21 panneaux (registry.py)
-├── ui/status_column.py   Colonne droite
-├── kernel/               boot, ToolRegistry, node
-├── core/                 autopilot, confirm_tokens, nl_intents
-├── modules/              ~70 modules métier
-├── docs/presentation/    Guides HTML, PDF, trust_by_module.json
-├── installer/            MSI Inno Setup
-└── build_opal.spec       → dist/Gaia-Opal/Gaia-Opal.exe
+├── gaia_opal.py              ★ UI native (modes simple/expert)
+├── ui/novice_home.py         ★ Mode simple — chat + ambiances
+├── core/module_ergonomics.py ★ Comparaison 21 modules
+├── core/companion_vibes.py   ★ Ambiances compagnon vivant
+├── apps/                     21 panneaux (vue simple GAIA_SIMPLE_UI)
+├── docs/presentation/        Guides HTML + PDF exports
+├── docs/tuto/                Tutoriels illustrés + screenshots
+└── build_opal.spec           → dist/Gaia-Opal/Gaia-Opal.exe
 ```
-
-Données runtime : `{GAIA_BASE}/config/gaia.json` — voir [docs/CONFIG.md](docs/CONFIG.md)
 
 ---
 
 ## 🧪 Tests
 
 ```bat
-Lancer-Benchmark.bat              rem boucle complète (review + bench + tests)
-Lancer-Tests-GUI.bat              rem Windows + PyQt6 (21 panneaux)
-Lancer-Checklist-V1.0.1.bat       rem validation terrain v1.0.1 / v1.1.1
-python scripts/benchmark_loop.py  rem idem benchmark (Linux/CI)
-python scripts/review_loop.py     rem relecture seule
-python os.py audit                rem Gaialyzer
+Lancer-Tests-GUI.bat              rem 21 panneaux PyQt6
+Lancer-Phase-Correction.bat       rem validation phases + modules
+Lancer-Benchmark.bat              rem boucle complète
+pytest tests/test_module_ergonomics.py
 ```
 
 ---
@@ -168,15 +209,12 @@ python os.py audit                rem Gaialyzer
 
 | Document | Contenu |
 |----------|---------|
-| [**docs/README.md**](docs/README.md) | Index documentation Gaia-OS |
+| [**docs/README.md**](docs/README.md) | Index documentation |
 | [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md) | Installation et lancement |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Couches et boot |
-| [docs/TRUST-AND-SECURITY.md](docs/TRUST-AND-SECURITY.md) | Trust=0, jetons, Autopilot |
-| [docs/RELEASE-V1.1.1-DRAFT.md](docs/RELEASE-V1.1.1-DRAFT.md) | Gates tag v1.1.1-opal |
-| [**docs/ROADMAP-UI-NOVICE-EXPERT.md**](docs/ROADMAP-UI-NOVICE-EXPERT.md) | **Feuille de route UI friendly (Novice / Expert)** |
+| [docs/ROADMAP-UI-NOVICE-EXPERT.md](docs/ROADMAP-UI-NOVICE-EXPERT.md) | Feuille de route UI v1.2 |
+| [docs/PHASES-CORRECTION-LIMITES.md](docs/PHASES-CORRECTION-LIMITES.md) | Plan correction limites |
 | [CHANGELOG.md](CHANGELOG.md) | Historique des versions |
-| [REVIEW-BOUCLE-latest.md](REVIEW-BOUCLE-latest.md) | Dernière relecture |
 
 ---
 
-*Gaia-OS v1.1.1-opal (DRAFT) · 21 apps · ~151 outils · NL intents · UI française · native-first*
+*Gaia-OS v1.2.0-opal · 21 apps · mode simple + expert · ergonomie · compagnon vivant · offline-first*
