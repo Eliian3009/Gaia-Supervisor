@@ -74,13 +74,13 @@ class ChatBubble(QFrame):
         t = get_t()
         accent, panel2, line = t["accent"], t["panel2"], t["line"]
         styles = {
-            "user": "QFrame#bubble_inner_user { background:#3d2818; border-radius:14px; border:1px solid #8b4513; }",
-            "thought": f"QFrame#bubble_inner_thought {{ background:{panel2}; border-radius:14px; border-left:3px solid {t.get('muted', '#c49a72')}; }}",
-            "agent": f"QFrame#bubble_inner_agent {{ background:#2a1808; border-radius:14px; border:1px solid {accent}; }}",
-            "action": f"QFrame#bubble_inner_action {{ background:#2a1a08; border-radius:14px; border:1px solid {t.get('gold', '#e8a838')}; }}",
-            "error": f"QFrame#bubble_inner_error {{ background:#2a1008; border-radius:14px; border:1px solid {t.get('red', '#d94a28')}; }}",
+            "user": "",  # défini dans novice_interactive_qss
+            "thought": "",
+            "agent": "",
+            "action": f"QFrame#bubble_inner_action {{ background:{panel2}; border-radius:14px; border:1px solid {t.get('gold', '#e8a838')}; }}",
+            "error": f"QFrame#bubble_inner_error {{ background:{panel2}; border-radius:14px; border:1px solid {t.get('red', '#d94a28')}; }}",
         }
-        box.setStyleSheet(styles.get(role, ""))
+        box.setStyleSheet(styles.get(role, styles.get("agent", "")))
 
 
 class NoviceHome(QWidget):
@@ -107,6 +107,7 @@ class NoviceHome(QWidget):
         QTimer.singleShot(500, self._sync_autopilot_badge)
 
     def _build_ui(self) -> None:
+        self.setObjectName("novice_root")
         root = QHBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
@@ -146,11 +147,11 @@ class NoviceHome(QWidget):
 
         # ── Ambiances « compagnon vivant » ──
         vibe_scroll = QScrollArea()
+        vibe_scroll.setObjectName("novice_vibe_scroll")
         vibe_scroll.setFixedHeight(36)
         vibe_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         vibe_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         vibe_scroll.setFrameShape(QFrame.Shape.NoFrame)
-        vibe_scroll.setStyleSheet("background: #0a0e12; border-bottom: 1px solid #2a3548;")
         vibe_host = QWidget()
         vibe_row = QHBoxLayout(vibe_host)
         vibe_row.setContentsMargins(8, 4, 8, 4)
@@ -175,8 +176,8 @@ class NoviceHome(QWidget):
 
         # ── Accès rapide modules (5 groupes) ──
         quick = QFrame()
+        quick.setObjectName("novice_quick_bar")
         quick.setFixedHeight(32)
-        quick.setStyleSheet(f"background:{get_t()['bg']}; border-bottom:1px solid {get_t()['line']};")
         ql = QHBoxLayout(quick)
         ql.setContentsMargins(8, 2, 8, 2)
         ql.setSpacing(4)

@@ -324,34 +324,24 @@ def apply_theme_opal(app_or_widget, theme_name=None):
     bs = border_style.format(line=t['line'])
     sb = soft_border.format(line=t['line'])
 
-    # Textures Wasteland (Mad Max × Doom)
-    wasteland_bg = ""
-    leather_bg = ""
-    panel_stack_bg = ""
+    # Textures Wasteland — une seule couche sur #gaia_canvas
+    canvas_bg = ""
     if t.get("wasteland") or t.get("leather"):
         try:
-            from ui.widgets.wasteland_textures import ensure_textures, glass_tint, qss_surface
+            from ui.card_styles import canvas_background_qss
 
-            paths = ensure_textures(t)
-            master = paths.get("master")
-            if master:
-                wasteland_bg = qss_surface(master, glass_tint(t["bg"], 0.58))
-                leather_bg = qss_surface(master, glass_tint(t["panel"], 0.66))
-                panel_stack_bg = qss_surface(master, glass_tint(t["bg"], 0.52))
+            canvas_bg = canvas_background_qss(t)
         except Exception:
-            leather_bg = ""
-            wasteland_bg = ""
-            panel_stack_bg = ""
+            canvas_bg = f"background:{t['bg']};"
 
     qss = f"""
-    QMainWindow {{ {wasteland_bg or f"background:{t['bg']};"} }}
+    QMainWindow {{ background:{t['bg']}; }}
     QDialog, QMessageBox {{ background:{t['bg']}; }}
     QWidget {{ background:transparent; color:{t['ink']}; font-family:{font_fam}; font-size:12px; }}
-    QStackedWidget#panels {{
-        {panel_stack_bg or wasteland_bg or f"background:{t['bg']};"}
-    }}
+    QWidget#gaia_canvas {{ {canvas_bg or f"background:{t['bg']};"} }}
+    QStackedWidget#panels {{ background: transparent; }}
+    QSplitter {{ background: transparent; }}
     QFrame, QSplitter::handle {{ background:transparent; }}
-    QFrame#sidepane {{ background:{t['panel']}; {leather_bg} border-right:2px inset {t['line']}; }}
     QFrame#activitybar {{ background:{t['bar']}; border-right:1px solid {t['line']}; }}
     QFrame#preview {{ background:{t['panel']}; border-left:2px inset {t['line']}; }}
     QFrame#monitorstack {{ background:{t['monitor_bg']}; border:2px inset {t['monitor_border']}; border-radius:6px; }}

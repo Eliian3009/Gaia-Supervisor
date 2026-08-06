@@ -216,7 +216,6 @@ class StatusColumn(QFrame):
         self.setObjectName("status_column")
         self.setFixedWidth(self.WIDTH)
         self._ping = ping_fn or self._default_ping
-        self.setStyleSheet(CARD_QSS)
 
         self._sig_resources.connect(self._apply_resources)
         self._sig_nodes.connect(self._apply_nodes)

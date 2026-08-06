@@ -32,6 +32,17 @@ _tex_master: str | None = None
 _tex_hell: str | None = None
 _wasteland_mode = False
 
+# Pile de surfaces Wasteland — texture unique sur #gaia_canvas, reste en verre
+WASTELAND_LAYERS: dict[str, tuple[str, float]] = {
+    "canvas": ("bg", 0.76),       # texture + teinte (racine uniquement)
+    "shell": ("panel", 0.58),     # colonnes latérales
+    "bar": ("panel", 0.64),       # barres novice (header, input, média)
+    "card": ("panel2", 0.78),     # cartes modules / état
+    "header": ("panel2", 0.82),   # en-têtes module
+    "input": ("panel2", 0.86),    # champs, zones résultat
+    "bubble": ("panel2", 0.80),   # bulles chat
+}
+
 
 def _surface_qss(tint: str, path: str | None, *, glass: bool = False) -> str:
     if not path:
@@ -42,6 +53,48 @@ def _surface_qss(tint: str, path: str | None, *, glass: bool = False) -> str:
         f"background-repeat: repeat; "
         f"background-attachment: fixed;"
     )
+
+
+def wasteland_active() -> bool:
+    return _wasteland_mode
+
+
+def glass_layer(layer: str, *, color: str | None = None) -> str:
+    """Fond verre homogène (sans texture) — laisse voir le canvas parent."""
+    if color is not None:
+        key_alpha = WASTELAND_LAYERS.get(layer, ("panel2", 0.78))
+        return _glass_rgba(color, key_alpha[1])
+    key, alpha = WASTELAND_LAYERS.get(layer, ("panel2", 0.78))
+    hex_map = {
+        "bg": C_BG,
+        "panel": C_PANEL,
+        "panel2": C_PANEL2,
+    }
+    return _glass_rgba(hex_map.get(key, C_PANEL2), alpha)
+
+
+def canvas_background_qss(t: dict[str, Any] | None = None) -> str:
+    """Texture unique sur le widget racine #gaia_canvas."""
+    if t is None:
+        try:
+            from ui.themes import get_t
+
+            t = get_t()
+        except Exception:
+            t = {}
+    if not (t.get("wasteland") or t.get("leather")):
+        return f"background: {t.get('bg', C_BG)};"
+    try:
+        from ui.widgets.wasteland_textures import ensure_textures, glass_tint, qss_surface
+
+        paths = ensure_textures(t)
+        master = paths.get("master")
+        if master:
+            _, alpha = WASTELAND_LAYERS["canvas"]
+            return qss_surface(master, glass_tint(t.get("bg", C_BG), alpha))
+    except Exception:
+        pass
+    return f"background: {t.get('bg', C_BG)};"
 
 
 def _glass_rgba(hex_color: str, alpha: float = 0.72) -> str:
@@ -61,10 +114,8 @@ def _rebuild_card_qss() -> None:
     radius = "10px" if _wasteland_mode else "10px"
     hdr_radius = "12px" if _wasteland_mode else "12px"
     if _wasteland_mode and _tex_master:
-        card_tint = _glass_rgba(C_PANEL2, 0.76)
-        header_tint = _glass_rgba(C_PANEL2, 0.82)
-        card_bg = _surface_qss(card_tint, _tex_master)
-        header_bg = _surface_qss(header_tint, _tex_master)
+        card_bg = f"background: {glass_layer('card')};"
+        header_bg = f"background: {glass_layer('header')};"
         border_outer = f"1px solid {_hex_to_rgba(C_ACCENT, 0.22)}"
         border_inner = f"1px solid {_hex_to_rgba(C_LINE, 0.9)}"
         card_border = f"border: {border_inner}; border-top: {border_outer};"
@@ -166,7 +217,7 @@ QProgressBar::chunk {{
         stop:0 {C_ACCENT_DIM}, stop:0.5 {C_ACCENT}, stop:1 {C_ACCENT2});
 }}
 QTextEdit#preview_box, QLabel#friendly_result {{
-    {_surface_qss(C_PANEL, _tex_master) if _tex_master else f"background: {C_PANEL};"}
+    background: {glass_layer("input") if _wasteland_mode else C_PANEL};
     color: {C_INK};
     border: 1px solid {C_LINE};
     border-radius: 8px;
@@ -211,7 +262,7 @@ QFrame#accent_sep {{
     border: none;
 }}
 QPushButton#theme_btn {{
-    background: {_glass_rgba(C_PANEL2, 0.72) if _wasteland_mode else C_PANEL2};
+    background: {glass_layer("card") if _wasteland_mode else C_PANEL2};
     color: {C_INK};
     border: 1px solid {_hex_to_rgba(C_ACCENT, 0.2) if _wasteland_mode else C_LINE};
     border-radius: 8px;
@@ -228,12 +279,12 @@ QLabel#chip_badge {{
     color: {C_MUTED};
     font-size: 9px;
     padding: 3px 10px;
-    background: {_glass_rgba(C_PANEL2, 0.7) if _wasteland_mode else C_PANEL2};
+    background: {glass_layer("card") if _wasteland_mode else C_PANEL2};
     border: 1px solid {_hex_to_rgba(C_ACCENT, 0.16) if _wasteland_mode else C_LINE};
     border-radius: 10px;
 }}
 QFrame#mode_switch {{
-    background: {_glass_rgba(C_PANEL, 0.65) if _wasteland_mode else C_PANEL2};
+    background: {glass_layer("bar") if _wasteland_mode else C_PANEL2};
     border: 1px solid {_hex_to_rgba(C_ACCENT, 0.22) if _wasteland_mode else C_LINE};
     border-radius: 19px;
 }}
@@ -293,12 +344,12 @@ def sync_from_theme(t: dict[str, Any] | None = None) -> None:
 
 
 def shell_qss(panel: str, line: str, *, border_side: str = "left") -> str:
-    """QSS de coque (sidebar ou colonne état)."""
-    if _wasteland_mode and _tex_master:
-        bg = _surface_qss(_glass_rgba(panel, 0.68), _tex_master)
+    """QSS de coque (sidebar ou colonne état) — verre sur canvas unique."""
+    if _wasteland_mode:
+        bg = f"background: {glass_layer('shell', color=panel)};"
         border = f"border-{border_side}: 1px solid {_hex_to_rgba(C_ACCENT, 0.18)};"
     else:
-        bg = _surface_qss(panel, _tex_master)
+        bg = f"background: {panel};"
         border = f"border-{border_side}:1px solid {line};"
     polish = ""
     if _wasteland_mode:
@@ -336,7 +387,7 @@ def chip_badge_style(level: str = "idle", *, on: bool = False) -> str:
         border = _hex_to_rgba(C_OK, 0.55)
     else:
         color = STATUS_COLORS.get(level, C_MUTED)
-        bg = _glass_rgba(C_PANEL2, 0.7) if _wasteland_mode else C_PANEL2
+        bg = _glass_rgba(C_PANEL2, WASTELAND_LAYERS["card"][1]) if _wasteland_mode else C_PANEL2
         border = _hex_to_rgba(C_ACCENT, 0.16) if _wasteland_mode else C_LINE
     return (
         f"color:{color}; font-size:9px; padding:3px 10px; "

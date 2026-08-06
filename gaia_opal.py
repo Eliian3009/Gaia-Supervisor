@@ -191,6 +191,7 @@ class GaiaOpalWindow(QMainWindow):
 
         # Widget central
         central = QWidget()
+        central.setObjectName("gaia_canvas")
         self.setCentralWidget(central)
         main_layout = QHBoxLayout(central)
         main_layout.setContentsMargins(0, 0, 0, 0)

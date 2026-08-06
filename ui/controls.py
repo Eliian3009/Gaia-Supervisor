@@ -15,41 +15,61 @@ def _tokens() -> dict:
 
 
 def novice_interactive_qss() -> str:
-    """Styles boutons mode simple — chips, vibes, envoi, input."""
+    """Styles boutons mode simple — alignés sur la pile de surfaces Wasteland."""
     t = _tokens()
     bg, panel, panel2 = t["bg"], t["panel"], t["panel2"]
     line, accent, accent2 = t["line"], t["accent"], t["accent2"]
     ink, muted, on_accent = t["ink"], t["muted"], t.get("on_accent", "#1a0c06")
+    sel = t.get("sel", panel2)
     wasteland = bool(t.get("wasteland") or t.get("leather"))
-    tex_bg = ""
-    if wasteland:
-        try:
-            from ui.widgets.wasteland_textures import ensure_textures, glass_tint, qss_surface
 
-            paths = ensure_textures(t)
-            master = paths.get("master")
-            if master:
-                tex_bg = qss_surface(master, glass_tint(bg, 0.64))
-        except Exception:
-            tex_bg = f"background: {bg};"
+    if wasteland:
+        from ui.card_styles import glass_layer
+
+        bar_bg = glass_layer("bar")
+        input_bg = glass_layer("input")
+        chip_bg = glass_layer("card")
+        media_bg = glass_layer("shell")
+        col_bg = "background: transparent;"
+        line_soft = f"rgba({int(line[1:3],16)},{int(line[3:5],16)},{int(line[5:7],16)},0.85)"
     else:
-        tex_bg = f"background: {bg};"
+        bar_bg = panel
+        input_bg = panel2
+        chip_bg = panel2
+        media_bg = panel
+        col_bg = f"background: {bg};"
+        line_soft = line
+
     radius = "6px" if wasteland else "20px"
     send_radius = "8px" if wasteland else "18px"
+    border = f"2px inset {line}" if wasteland else f"1px solid {line}"
+
+    bubble_agent = glass_layer("bubble") if wasteland else "#2a1808"
+    bubble_user = glass_layer("card") if wasteland else "#3d2818"
+    bubble_thought = glass_layer("card") if wasteland else panel2
+
     return f"""
-        QWidget#novice_chat_col {{ {tex_bg} }}
+        QWidget#novice_root, QWidget#novice_chat_col {{ {col_bg} }}
         QFrame#novice_header {{
-            background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 {panel2}, stop:1 {panel});
-            border-bottom: 1px solid {line};
+            background: {bar_bg};
+            border-bottom: 1px solid {line_soft};
+        }}
+        QFrame#novice_quick_bar {{
+            background: {bar_bg};
+            border-bottom: 1px solid {line_soft};
         }}
         QFrame#novice_input {{
-            background: {panel};
-            border-top: 1px solid {line};
+            background: {bar_bg};
+            border-top: 1px solid {line_soft};
+        }}
+        QScrollArea#novice_vibe_scroll {{
+            background: transparent;
+            border-bottom: 1px solid {line_soft};
         }}
         QLineEdit {{
-            background: {panel2};
+            background: {input_bg};
             color: {ink};
-            border: 2px inset {line};
+            border: {border};
             border-radius: {radius};
             padding: 8px 16px;
             font-size: 13px;
@@ -57,13 +77,12 @@ def novice_interactive_qss() -> str:
         }}
         QLineEdit:focus {{
             border-color: {accent};
-            background: {panel2};
         }}
         QPushButton#send_btn {{
             background: qlineargradient(x1:0,y1:0,x2:1,y2:1,
                 stop:0 {accent}, stop:1 {t.get('red', accent2)});
             color: {on_accent};
-            border: 2px inset {line};
+            border: {border};
             border-radius: {send_radius};
             padding: 8px 18px;
             font-size: 13px;
@@ -75,13 +94,13 @@ def novice_interactive_qss() -> str:
         }}
         QPushButton#send_btn:pressed {{ padding-top: 9px; padding-bottom: 7px; }}
         QPushButton#send_btn:disabled {{
-            background: {panel2};
+            background: {chip_bg};
             color: {muted};
         }}
         QPushButton#chip {{
-            background: {panel2};
+            background: {chip_bg};
             color: {muted};
-            border: 1px solid {line};
+            border: 1px solid {line_soft};
             border-radius: 18px;
             padding: 6px 14px;
             font-size: 11px;
@@ -91,9 +110,9 @@ def novice_interactive_qss() -> str:
             color: {accent};
         }}
         QPushButton#vibe {{
-            background: {panel};
+            background: {chip_bg};
             color: {muted};
-            border: 1px solid {line};
+            border: 1px solid {line_soft};
             border-radius: 16px;
             padding: 4px 10px;
             font-size: 10px;
@@ -103,7 +122,7 @@ def novice_interactive_qss() -> str:
             color: {accent};
         }}
         QPushButton#vibe:checked {{
-            background: {t.get('sel', panel2)};
+            background: {sel};
             color: {accent};
             border-color: {accent2};
             font-weight: 600;
@@ -120,7 +139,22 @@ def novice_interactive_qss() -> str:
             border-color: {line};
             color: {accent};
         }}
-        QFrame#media_bar {{ background: {panel}; border-left: 1px solid {line}; }}
+        QFrame#media_bar {{ background: {media_bg}; border-left: 1px solid {line_soft}; }}
+        QFrame#bubble_inner_agent {{
+            background: {bubble_agent};
+            border-radius: 14px;
+            border: 1px solid {accent};
+        }}
+        QFrame#bubble_inner_user {{
+            background: {bubble_user};
+            border-radius: 14px;
+            border: 1px solid {line_soft};
+        }}
+        QFrame#bubble_inner_thought {{
+            background: {bubble_thought};
+            border-radius: 14px;
+            border-left: 3px solid {muted};
+        }}
     """
 
 
