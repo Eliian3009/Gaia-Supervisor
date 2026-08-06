@@ -3,13 +3,13 @@
 
 .. deprecated:: v1.0.0-opal
    Le shell actif utilise ``apps/*/panel.py`` via ``apps.registry.AppSpec``.
-   Contenu migré vers ``ui/panels/`` et ``apps/``. Suppression prévue en v1.1
+   Contenu migré vers ``apps/*/panel.py``. Suppression prévue en v1.1
    — voir ``legacy/README.md``.
 """
 import sys, os, json, subprocess, threading, time, socket, warnings
 
 warnings.warn(
-    "gaia_opal_panels.py est déprécié — utiliser apps.registry + ui/panels/",
+    "gaia_opal_panels.py est déprécié — utiliser apps.registry",
     DeprecationWarning,
     stacklevel=2,
 )

@@ -1,6 +1,6 @@
 """modules/files.py — Backend pur de l'explorateur de fichiers Gaia-Opal.
 
-API testable (sans PyQt) utilisée par ui/panels/files.py :
+API testable (sans PyQt) utilisée par apps/files/panel.py :
   - gaia_vault_shortcuts() -> liste de {name, path} (raccourcis Gaia-Vault)
   - delete(rel_path)       -> bool (suppression relative a gc.cfg('base'))
 

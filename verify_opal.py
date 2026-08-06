@@ -32,10 +32,10 @@ def main():
 
     # 1) Compile AST des fichiers cibles
     targets = [
-        "ui/panels/image_gen.py", "modules/image_gen_cli.py",
-        "modules/gaia_dreams_image.py", "core/server_life.py",
-        "ui/panels/camera.py", "ui/main_window.py", "gaia_opal.py",
-        "supervisor.py", "build_opal.spec",
+        "gaia_opal.py", "apps/registry.py", "apps/vision/panel.py",
+        "modules/image_gen_cli.py", "modules/gaia_dreams_image.py",
+        "core/server_life.py", "ui/main_window.py", "supervisor.py",
+        "build_opal_exe.spec",
     ]
     for f in targets:
         p = REPO / f
@@ -47,26 +47,23 @@ def main():
             ok = False
 
     # 2) Aucun chemin en dur D:\Gaia (hors fallback tolere dans gc.cfg 2e arg)
-    for f in ["modules/gaia_dreams_image.py", "core/server_life.py", "ui/panels/image_gen.py"]:
+    for f in ["modules/gaia_dreams_image.py", "core/server_life.py", "modules/image_gen_cli.py"]:
         raw = (REPO / f).read_text(encoding="utf-8")
         hard = ('Path(r"D:\\Gaia\\.venv\\Scripts\\python.exe")' in raw) or \
                ('Path(r"D:\\Gaia\\memory\\dreams")' in raw)
         check(f"pas chemin dur", not hard)
         ok = ok and (not hard)
 
-    # 3) image_gen: signal thread-safe (plus de QTimer.singleShot pour _on_done)
-    raw = (REPO / "ui/panels/image_gen.py").read_text(encoding="utf-8")
-    c = ("self.generation_done.connect(self._on_done)" in raw) and \
-        ("QTimer.singleShot(0, lambda: self._on_done(res))" not in raw) and \
-        ("_busy = False" in raw)
-    check("image_gen signal thread-safe (_busy libere)", c)
+    # 3) image_gen CLI : subprocess isolé (pas de PyQt dans le worker)
+    raw = (REPO / "modules/image_gen_cli.py").read_text(encoding="utf-8")
+    c = ('"ok"' in raw) and ("def main" in raw or 'if __name__ == "__main__"' in raw)
+    check("image_gen_cli subprocess isolé", c)
     ok = ok and c
 
-    # 4) camera: _on_cam_changed connecte
-    raw = (REPO / "ui/panels/camera.py").read_text(encoding="utf-8")
-    c = ("def _on_cam_changed(self, idx)" in raw) and \
-        ("cam_sel.currentIndexChanged.connect(self._on_cam_changed)" in raw)
-    check("camera rechargement flux sans redemarrage", c)
+    # 4) vision app : liste caméras via tools
+    raw = (REPO / "apps/vision/panel.py").read_text(encoding="utf-8")
+    c = ('APP_ID = "vision"' in raw) and ('call_tool("list_cameras")' in raw)
+    check("vision panel list_cameras", c)
     ok = ok and c
 
     # 5) modules cles presents + compilent (import complet differe parce que

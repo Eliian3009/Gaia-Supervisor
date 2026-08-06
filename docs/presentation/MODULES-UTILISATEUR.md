@@ -50,7 +50,7 @@ Source : `core/module_ergonomics.py` · PDF : `presentation-ergonomie.html`
 
 ## Vue d'ensemble (mode expert)
 
-![Interface 3 colonnes](assets/gaia-opal-shell-3-colonnes.png)
+![Interface 3 colonnes](../tuto/screenshots/04-fenetre-mode-expert.png)
 
 | Zone | Rôle |
 |------|------|

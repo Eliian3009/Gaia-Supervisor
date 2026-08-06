@@ -29,7 +29,6 @@ STATUS_COLORS = {
 
 CARD_QSS = ""
 _tex_master: str | None = None
-_tex_hell: str | None = None
 _wasteland_mode = False
 
 # Pile de surfaces Wasteland — texture unique sur #gaia_canvas, reste en verre
@@ -302,7 +301,7 @@ def sync_from_theme(t: dict[str, Any] | None = None) -> None:
     global C_BG, C_PANEL, C_PANEL2, C_LINE, C_ACCENT, C_ACCENT_DIM
     global C_MUTED, C_INK, C_OK, C_WARN, C_ERR, C_ON_ACCENT, C_ACCENT2
     global C_HOVER_RGBA, C_HOVER_SOFT, STATUS_COLORS, CARD_QSS
-    global _tex_master, _tex_hell, _wasteland_mode
+    global _tex_master, _wasteland_mode
 
     if t is None:
         try:
@@ -330,14 +329,13 @@ def sync_from_theme(t: dict[str, Any] | None = None) -> None:
     STATUS_COLORS = {"ok": C_OK, "warn": C_WARN, "err": C_ERR, "idle": C_MUTED}
 
     _wasteland_mode = bool(t.get("wasteland") or t.get("leather"))
-    _tex_master = _tex_hell = None
+    _tex_master = None
     if _wasteland_mode:
         try:
             from ui.widgets.wasteland_textures import ensure_textures
 
             paths = ensure_textures(t)
             _tex_master = paths.get("master")
-            _tex_hell = paths.get("hell")
         except Exception:
             pass
     _rebuild_card_qss()

@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE_DIR = ROOT / "resources" / "textures" / "wasteland"
-TEXTURE_VERSION = "v4b-subtle-forge"
+TEXTURE_VERSION = "v4c-canvas-only"
 TILE_SIZE = 512
 GEN_SIZE = 256  # génération interne → upscale (plus lisse, plus rapide)
 
@@ -288,32 +288,12 @@ def generate_wasteland_set(
         master = master.resize((size, size), Image.Resampling.LANCZOS)
     path_master = _save("surface_master", master)
 
-    hell_img = _build_surface_rgba(
-        GEN_SIZE,
-        bg=c_bg,
-        mid=c_panel,
-        panel2=c_panel2,
-        hi=c_hi,
-        copper=c_copper,
-        accent=c_accent,
-        hell=c_hell,
-        rust=c_rust,
-        vein_strength=0.28,
-    )
-    hell_img = _soften(hell_img, 0.48)
-    if GEN_SIZE != size:
-        from PIL import Image
-
-        hell_img = hell_img.resize((size, size), Image.Resampling.LANCZOS)
-    path_hell = _save("surface_hell", hell_img)
-
     return {
         "master": path_master,
         "bg": path_master,
         "metal": path_master,
         "panel": path_master,
         "card": path_master,
-        "hell": path_hell,
     }
 
 
@@ -367,13 +347,3 @@ def qss_surface(path: str, tint: str, *, fixed: bool = True) -> str:
         f"{attach}"
     )
 
-
-def qss_bg(path: str, fallback: str, *, opacity_layer: str | None = None) -> str:
-    return qss_surface(path, opacity_layer or fallback)
-
-
-def leather_path() -> str | None:
-    try:
-        return ensure_textures().get("master")
-    except Exception:
-        return None

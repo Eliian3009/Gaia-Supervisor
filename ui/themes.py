@@ -1,7 +1,6 @@
 """ui/themes.py — Source UNIQUE des thèmes Gaia-Opal.
 
-5 thèmes commutable à chaud : Claude Sepia, Gaia Crystal, Ga-ia Violet,
-Gaia Retro 70 (défaut) et Gaia Friendly (clair, contraste élevé).
+Thèmes commutable à chaud. Défaut : **Orange Rouille** (Wasteland).
 Norme : aucun autre fichier ne redéfinit THEMES ; tout importe depuis ici.
 Norme couleur : TOUTE couleur de l'UI vit dans ce fichier (les panels ne
 hardcodent jamais de hex — ils passent par get_t() ou par objectName + QSS).
@@ -342,8 +341,6 @@ def apply_theme_opal(app_or_widget, theme_name=None):
     QStackedWidget#panels {{ background: transparent; }}
     QSplitter {{ background: transparent; }}
     QFrame, QSplitter::handle {{ background:transparent; }}
-    QFrame#activitybar {{ background:{t['bar']}; border-right:1px solid {t['line']}; }}
-    QFrame#preview {{ background:{t['panel']}; border-left:2px inset {t['line']}; }}
     QFrame#monitorstack {{ background:{t['monitor_bg']}; border:2px inset {t['monitor_border']}; border-radius:6px; }}
     QLabel {{ color:{t['ink']}; background:transparent; }}
     QLabel#title {{ font-size:15px; font-weight:600; color:{t['ink']}; }}

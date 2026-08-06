@@ -1,29 +1,36 @@
-# UI legacy — dépréciation v1.0.0-opal
+# UI legacy — dépréciation v1.2
 
 ## Entry point actif
 
 | Fichier | Rôle |
 |---------|------|
-| **`gaia_opal.py`** | Fenêtre principale `GaiaOpalWindow` — sidebar 21 apps, zone centrale, colonne état |
+| **`gaia_opal.py`** | Fenêtre principale — `ExpertSidebar` + `panels` + `StatusColumn` |
 | **`apps/registry.py`** | Catalogue `AppSpec` + `build_panel()` |
-| **`ui/status_column.py`** | Colonne droite permanente (CPU, réseau, périphériques) |
+| **`ui/novice_home.py`** | Mode simple (chat Ga-ia) |
+| **`ui/expert_sidebar.py`** | Sidebar expert groupée |
+| **`ui/status_column.py`** | Colonne état live |
 
-Lancement : `python gaia_opal.py` ou `Gaia-Opal.exe` (PyInstaller `build_opal.spec`).
+Lancement : `python gaia_opal.py` ou `Lancer-GaiaOpal.bat`.
 
-## Modules dépréciés (conservés pour référence)
+## Supprimé (v1.2 — Orange Rouille)
 
-| Fichier | Remplacement | Suppression |
-|---------|--------------|-------------|
-| **`ui/main_window.py`** | `gaia_opal.py` + `apps/registry.py` | v1.1 |
-| **`ui/preview.py`** | `ui/status_column.py` | v1.1 (si plus importé) |
+| Ancien module | Remplacement |
+|---------------|--------------|
+| `ui/sidebar.py` | `ui/expert_sidebar.py` |
+| `ui/activity_bar.py` | intégré dans `ExpertSidebar` |
+| `ui/preview.py` | `ui/status_column.py` |
+| `ui/panels/*` | `apps/*/panel.py` via `apps/registry.py` |
+| `ui/widgets/leather.py` | `ui/widgets/wasteland_textures.py` |
+| `ui/widgets/crt.py`, `viewer3d.py` | retirés (panels legacy) |
+| Texture `surface_hell` | canvas unique `surface_master` |
 
-`ui/main_window.py` expose encore 6 panneaux via `ui/panels/*` (dashboard, camera, files, creator3d, image_gen, placeholder). Ces panneaux restent utilisables en isolation mais ne sont **plus** montés par le shell Opal.
+Archive complète : `legacy/archived/main_window_full.py`.
 
-## Ce qui reste partagé
+## Stub conservé
 
-- **`ui/themes.py`** — palettes (importées par `gaia_opal.py`)
-- **`ui/panels/*`** — widgets réutilisables (certains migrés depuis `gaia_opal_panels.py`)
-- **`ui/widgets/*`** — CRT, barres, etc.
+| Fichier | Rôle |
+|---------|------|
+| **`ui/main_window.py`** | Stub qui lève une erreur si importé |
 
 ## Migration développeur
 
@@ -31,9 +38,7 @@ Lancement : `python gaia_opal.py` ou `Gaia-Opal.exe` (PyInstaller `build_opal.sp
 # Avant (legacy)
 from ui.main_window import GaiaOpalWindow
 
-# Après (v1.0+)
-from gaia_opal import GaiaOpalWindow  # ou python gaia_opal.py
+# Après
+from gaia_opal import GaiaOpalWindow
 from apps.registry import build_panel, list_apps
 ```
-
-Ne pas réintroduire d'import de `ui.main_window` dans `gaia_opal.py`.

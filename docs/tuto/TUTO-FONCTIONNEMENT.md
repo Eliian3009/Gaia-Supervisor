@@ -29,7 +29,7 @@
 | **Hors ligne** | Agenda, fichiers, 3D, voix — sans Internet |
 | **Ollama** | Optionnel — améliore le chat (`Lancer-GaiaOpal-Avec-Ollama.bat`) |
 
-**Résultat attendu :** fenêtre sombre Gaia Crystal, chat à gauche, média à droite.
+**Résultat attendu :** fenêtre sombre **Orange Rouille**, chat à gauche, média à droite.
 
 ![Mode simple — fenêtre principale](screenshots/01-fenetre-mode-simple.png)
 

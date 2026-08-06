@@ -89,5 +89,5 @@ Catalogue détaillé : `apps/tool_catalog.py`, `REGISTRE.md`
 | Module | Classe | Rôle |
 |--------|--------|------|
 | `ui/novice_home.py` | `NoviceHome` | **Mode simple** — chat Ga-ia |
-| `ui_cube.py` | `CubeHome` | Cube 3D expert — navigation |
+| `ui_cube.py` | `CubeHome` | Accueil mode simple (wrapper `NoviceHome`) |
 | `gaia_chat.py` | `GaiaChatPanel` | Chat Ga-ia + tools (mode expert) |

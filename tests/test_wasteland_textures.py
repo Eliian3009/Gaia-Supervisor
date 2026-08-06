@@ -13,7 +13,7 @@ def test_generate_wasteland_textures():
     from ui.widgets.wasteland_textures import ensure_textures, generate_wasteland_set
 
     paths = generate_wasteland_set(size=128)
-    for key in ("master", "bg", "hell"):
+    for key in ("master", "bg"):
         assert key in paths
         assert Path(paths[key]).is_file()
         assert Path(paths[key]).stat().st_size > 100

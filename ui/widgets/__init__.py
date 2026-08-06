@@ -1,1 +1,1 @@
-"""ui/widgets/ — Widgets réutilisables (CRT cathodique, etc.)."""
+"""ui/widgets/ — textures et helpers visuels Wasteland."""

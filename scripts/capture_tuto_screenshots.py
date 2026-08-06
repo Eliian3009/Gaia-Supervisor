@@ -50,7 +50,7 @@ def capture_full_window(app) -> None:
 
     set_ui_mode(MODE_NOVICE)
     win = GaiaOpalWindow(app)
-    win.resize(1280, 800)
+    win.resize(1400, 860)
     win.show()
     app.processEvents()
     _save(win, "01-fenetre-mode-simple.png")

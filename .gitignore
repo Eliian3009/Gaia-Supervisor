@@ -91,3 +91,5 @@ voix/
 # Runtime sim state (WiFi/BT)
 state/*_sim.json
 
+resources/textures/wasteland/.palette
+resources/textures/wasteland/surface_master.png

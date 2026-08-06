@@ -1,9 +1,10 @@
 # Tutoriel — Gaia-OS / Gaia-Opal
 
-> ⚠ **Document obsolète (v1.0.0-opal).**  
+> ⚠ **Document obsolète (v1.0.0-opal).** Captures pré-v4 supprimées du dépôt.  
 > Utilisez plutôt :  
 > - [**TUTO-FONCTIONNEMENT.md**](TUTO-FONCTIONNEMENT.md) — tutoriel illustré v1.2  
 > - [**MODE-NOVICE.md**](MODE-NOVICE.md) — pas à pas mode simple  
+> - Captures actuelles : [`screenshots/`](screenshots/) · [`validation/screenshots/`](../validation/screenshots/)  
 > - PDF : `docs/presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf`
 
 *Archivé — validé SIM 2026-07-30 · MAJ 2026-08-04 — 21 apps, v1.0.0-opal.*
@@ -45,10 +46,10 @@ Chat : `scan wifi`, `cluster`, `skills`, `adhd on`, `autopilot on`, ou NL via Ol
 
 ## 1. Hub Gaia-Opal (Cube)
 
-<img alt="Hub Gaia-Opal Cube" src="01-opal-hub.png" />
+*Capture archivée — voir [`screenshots/04-fenetre-mode-expert.png`](screenshots/04-fenetre-mode-expert.png) (Orange Rouille v1.2).*
 
 - Sidebar = **21 apps** : Cube, Chat, Autopilot, Skills, Code Graph, Deploy, Sense, World, Fleet, Fichiers, Terminal, Agenda, **Réseau**, Courriel, 3D, Rêves, Santé, GitHub, Vision, Voix, Maison.
-- Thèmes : Claude Sepia · Gaia Crystal · Ga-ia Violet.
+- Thème par défaut : **Orange Rouille** (7 thèmes commutables via la sidebar).
 - Colonne droite = **état permanent** (`status_column`) : CPU, cluster, Wi‑Fi/BT, périphériques.
 
 **Validé** : 21/21 panneaux construits (tests : `Lancer-Tests-GUI.bat`).
@@ -57,7 +58,7 @@ Chat : `scan wifi`, `cluster`, `skills`, `adhd on`, `autopilot on`, ou NL via Ol
 
 ## 2. App Réseau — Wi‑Fi
 
-<img alt="Réseau Wi-Fi" src="02-network-wifi.png" />
+*Capture : [`../validation/screenshots/network.png`](../validation/screenshots/network.png)*
 
 | Action | Comportement validé |
 |--------|---------------------|
@@ -72,7 +73,7 @@ Trust=0 : pas d’action silencieuse. Sans force, WPA sans mdp → `needs_confir
 
 ## 3. App Réseau — Bluetooth
 
-<img alt="Réseau Bluetooth" src="02b-network-bluetooth.png" />
+*Capture : [`../validation/screenshots/network.png`](../validation/screenshots/network.png)*
 
 | Action | Comportement validé |
 |--------|---------------------|
@@ -86,7 +87,7 @@ Trust=0 : pas d’action silencieuse. Sans force, WPA sans mdp → `needs_confir
 
 ## 4. Agenda
 
-<img alt="Agenda" src="03-agenda.png" />
+*Capture : [`../validation/screenshots/agenda.png`](../validation/screenshots/agenda.png)*
 
 - Liste / ajout / toggle / suppression via `daily_agent` + overview `smart_agenda`.
 - Données locales Trust=0.
@@ -95,7 +96,7 @@ Trust=0 : pas d’action silencieuse. Sans force, WPA sans mdp → `needs_confir
 
 ## 5. Terminal (outils)
 
-<img alt="Terminal" src="04-terminal.png" />
+*Capture : [`../validation/screenshots/terminal.png`](../validation/screenshots/terminal.png)*
 
 - Appel direct de n’importe quel outil du ToolRegistry (nom + args JSON).
 - Utile pour tester une API avant d’en faire une app dédiée.
@@ -104,7 +105,7 @@ Trust=0 : pas d’action silencieuse. Sans force, WPA sans mdp → `needs_confir
 
 ## 6. Santé
 
-<img alt="Santé" src="05-health.png" />
+*Capture : [`../validation/screenshots/health.png`](../validation/screenshots/health.png)*
 
 - Diagnostic matériel (`diagnose`) + présence + télémétrie si dispo.
 - Mode dégradé OK si un module manque.
@@ -113,9 +114,7 @@ Trust=0 : pas d’action silencieuse. Sans force, WPA sans mdp → `needs_confir
 
 ## 7. Voix / Vision / Maison
 
-<img alt="Voix" src="06-voice.png" />
-<img alt="Vision" src="07-vision.png" />
-<img alt="Maison" src="08-home.png" />
+*Captures : [`voice`](../validation/screenshots/voice.png) · [`vision`](../validation/screenshots/vision.png) · [`home`](../validation/screenshots/home.png)*
 
 - **Voix** : micros/enceintes + TTS (`speak`).
 - **Vision** : caméras + seuil facial + statut présence.
@@ -127,12 +126,12 @@ Trust=0 : pas d’action silencieuse. Sans force, WPA sans mdp → `needs_confir
 
 | App | Capture | Outils clés |
 |-----|---------|-------------|
-| Rêves | `09-dreams.png` | `dream_cycle`, `illustrate` |
-| 3D | `10-studio3d.png` | `generate` (CadQuery optionnel) |
-| Courriel | `11-mail.png` | `draft` + `confirm_send` (confirmation humaine) |
-| Fichiers | `12-files.png` | RAG `query` + snapshots |
-| GitHub | `13-github.png` | `search_repos` / `repo_info` |
-| Chat | `14-chat.png` | ToolRegistry conversationnel |
+| Rêves | [`dreams.png`](../validation/screenshots/dreams.png) | `dream_cycle`, `illustrate` |
+| 3D | [`studio3d.png`](../validation/screenshots/studio3d.png) | `generate` (CadQuery optionnel) |
+| Courriel | [`mail.png`](../validation/screenshots/mail.png) | `draft` + `confirm_send` (confirmation humaine) |
+| Fichiers | [`files.png`](../validation/screenshots/files.png) | RAG `query` + snapshots |
+| GitHub | [`github.png`](../validation/screenshots/github.png) | `search_repos` / `repo_info` |
+| Chat | [`chat.png`](../validation/screenshots/chat.png) | ToolRegistry conversationnel |
 
 ---
 

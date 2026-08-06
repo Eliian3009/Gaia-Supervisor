@@ -146,12 +146,12 @@ def main() -> int:
             print(f"PDF OK: {pdf.name}")
             n = pdf_to_jpegs(pdf, prefix)
             print(f"  → {n} JPEG")
+    tuto = ROOT / "docs" / "tuto" / "screenshots"
     assets = PRES / "assets"
-    for name, out in [
-        ("gaia-opal-shell-3-colonnes.png", "Gaia-Opal-Shell-3-colonnes.jpg"),
-        ("gaia-opal-cartographie-21-modules.png", "Gaia-Opal-Cartographie-21-modules.jpg"),
+    for src, out in [
+        (tuto / "04-fenetre-mode-expert.png", "Gaia-Opal-Shell-3-colonnes.jpg"),
+        (assets / "gaia-opal-cartographie-21-modules.png", "Gaia-Opal-Cartographie-21-modules.jpg"),
     ]:
-        src = assets / name
         if src.is_file():
             png_to_jpg(src, EXP / out)
             print(f"JPG OK: {out}")
