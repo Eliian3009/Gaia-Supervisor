@@ -1,0 +1,163 @@
+"""Contrats de validation — 21 modules Gaia-Opal (UI + outils)."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+
+@dataclass(frozen=True)
+class ModuleContract:
+    """Attributs UI requis + outils optionnels à smoke-tester."""
+
+    app_id: str
+    title: str
+    required_attrs: tuple[str, ...] = ()
+    callable_attrs: tuple[str, ...] = ()
+    smoke_tools: tuple[str, ...] = ()
+    notes: str = ""
+
+
+# cube + chat ont des panneaux hors apps/*/panel.py
+MODULE_CONTRACTS: tuple[ModuleContract, ...] = (
+    ModuleContract("cube", "Cube", notes="Mode simple — NoviceHome"),
+    ModuleContract(
+        "chat",
+        "Chat",
+        required_attrs=("_input", "_send_btn"),
+        notes="GaiaChatPanel",
+    ),
+    ModuleContract(
+        "autopilot",
+        "Autopilot",
+        required_attrs=("summary", "goal_edit", "output"),
+        callable_attrs=("refresh", "_on", "_off"),
+        smoke_tools=("autopilot_status",),
+    ),
+    ModuleContract(
+        "skills",
+        "Skills",
+        required_attrs=("list", "body", "query"),
+        callable_attrs=("refresh",),
+        smoke_tools=("skills_list",),
+    ),
+    ModuleContract(
+        "codegraph",
+        "Code Graph",
+        required_attrs=("output",),
+        callable_attrs=("refresh",),
+        smoke_tools=("crg_build",),
+    ),
+    ModuleContract(
+        "deploy",
+        "Deploy",
+        required_attrs=("output",),
+        callable_attrs=("refresh",),
+        smoke_tools=("openship_status", "openship_list"),
+    ),
+    ModuleContract(
+        "sense",
+        "Sense",
+        required_attrs=("output",),
+        callable_attrs=("refresh",),
+        smoke_tools=("ruview_presence",),
+    ),
+    ModuleContract(
+        "world",
+        "World",
+        required_attrs=("output",),
+        callable_attrs=("refresh",),
+        smoke_tools=("worldmonitor_brief",),
+    ),
+    ModuleContract(
+        "fleet",
+        "Fleet",
+        required_attrs=("output",),
+        callable_attrs=("refresh",),
+        smoke_tools=("orca_spawn",),
+    ),
+    ModuleContract(
+        "files",
+        "Fichiers",
+        required_attrs=("query_edit", "output"),
+        callable_attrs=("_query", "_index"),
+        smoke_tools=("list_snapshots",),
+    ),
+    ModuleContract(
+        "terminal",
+        "Terminal",
+        required_attrs=("tool_name", "args", "output"),
+    ),
+    ModuleContract(
+        "agenda",
+        "Agenda",
+        required_attrs=("agenda_list", "text_edit", "output"),
+        callable_attrs=("refresh",),
+        smoke_tools=("agenda_list",),
+    ),
+    ModuleContract(
+        "network",
+        "Réseau",
+        required_attrs=("wifi_list", "bt_list", "wifi_status"),
+        callable_attrs=("_wifi_scan", "_wifi_status"),
+        smoke_tools=("wifi_status", "bt_status"),
+    ),
+    ModuleContract(
+        "mail",
+        "Courriel",
+        required_attrs=("to_edit", "body_edit", "output"),
+        callable_attrs=("refresh",),
+        smoke_tools=("list_messages",),
+    ),
+    ModuleContract(
+        "studio3d",
+        "3D",
+        required_attrs=("prompt", "output"),
+    ),
+    ModuleContract(
+        "dreams",
+        "Rêves",
+        required_attrs=("output",),
+        callable_attrs=("refresh",),
+    ),
+    ModuleContract(
+        "health",
+        "Santé",
+        required_attrs=("output", "summary"),
+        callable_attrs=("refresh",),
+        smoke_tools=("diagnose",),
+    ),
+    ModuleContract(
+        "github",
+        "GitHub",
+        required_attrs=("output", "query"),
+    ),
+    ModuleContract(
+        "vision",
+        "Vision",
+        required_attrs=("camera_list", "output"),
+        callable_attrs=("refresh",),
+        smoke_tools=("list_cameras",),
+    ),
+    ModuleContract(
+        "voice",
+        "Voix",
+        required_attrs=("device_list", "output"),
+        callable_attrs=("refresh",),
+    ),
+    ModuleContract(
+        "home",
+        "Maison",
+        required_attrs=("output", "device_list"),
+        callable_attrs=("refresh",),
+        smoke_tools=("list_devices",),
+    ),
+)
+
+_CONTRACT_BY_ID: dict[str, ModuleContract] = {c.app_id: c for c in MODULE_CONTRACTS}
+
+
+def get_contract(app_id: str) -> ModuleContract | None:
+    return _CONTRACT_BY_ID.get((app_id or "").strip().lower())
+
+
+def all_app_ids() -> tuple[str, ...]:
+    return tuple(c.app_id for c in MODULE_CONTRACTS)

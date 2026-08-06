@@ -84,8 +84,13 @@ def test_list_intents_summary():
 def test_gaia_chat_intent_integration():
     try:
         import PyQt6  # noqa: F401
+        from PyQt6.QtWidgets import QApplication
     except ImportError:
         return
+    import os
+
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    _app = QApplication.instance() or QApplication([])
     from gaia_chat import GaiaAgent
 
     agent = GaiaAgent()

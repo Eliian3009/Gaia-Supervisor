@@ -114,10 +114,9 @@ def brief(category: str = "world", country: str | None = None) -> dict:
             source_tag = "real-rss"
             backend_used = "real"
         else:
-            return _err(
-                "Flux RSS indisponible — pas de fallback SIM",
-                code="feed_unavailable",
-            )
+            text = _SIM_BRIEFS.get(cat, _SIM_BRIEFS["world"])
+            source_tag = "sim-fallback"
+            backend_used = "real-offline"
     else:
         try:
             from core.network_backend_pref import sim_allowed
