@@ -6,8 +6,8 @@ Fichiers visuels prêts à consulter (sans navigateur).
 
 | Fichier | Contenu |
 |---------|---------|
-| **Gaia-Opal-Presentation-Famille.pdf** | **28 pages** — guide maison : modes, 21 modules, démo, limites réelles |
-| **Gaia-Opal-Presentation-Entreprise.pdf** | **29 pages** — guide entreprise : Trust, ops, 21 modules, limites réelles |
+| **Gaia-Opal-Presentation-Famille.pdf** | **29 pages** — guide maison : modes, compagnon vivant, 21 modules, démo, limites réelles |
+| **Gaia-Opal-Presentation-Entreprise.pdf** | **30 pages** — guide entreprise : Trust, compagnon vivant, ops, 21 modules, limites réelles |
 | **Gaia-Opal-Tuto-Modes.pdf** | **14 pages** — tutoriel complet friendly (cartographie 21 modules, outils par groupe) · v1.2 |
 | **Gaia-Opal-Modes-Novice-Expert.pdf** | **6 pages** — mode simple (chat) + mode expert (5 groupes) · v1.2 |
 | **Gaia-Opal-Interfaces-21-modules.pdf** | **32 pages** — présentation entreprise (couverture, sommaire, 1 fiche/module) |

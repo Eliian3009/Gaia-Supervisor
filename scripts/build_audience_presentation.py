@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from apps.registry import EXPERT_NAV_GROUPS, get_app  # noqa: E402
 from audience_content import META, MODULE_ORDER, MODULES  # noqa: E402
+from core.companion_vibes import list_vibes, market_comparison_rows  # noqa: E402
 from presentation_theme import css_pdf_audience_bundle  # noqa: E402
 
 PRES = ROOT / "docs" / "presentation"
@@ -213,6 +214,30 @@ def _trust_slide(m: dict) -> str:
 </div>"""
 
 
+def _companion_slide() -> str:
+    rows = market_comparison_rows()
+    table_rows = "".join(
+        f"<tr><td>{_esc(r[0])}</td><td style='color:var(--muted);font-size:0.68rem'>"
+        f"{_esc(r[1])}</td><td style='color:var(--accent);font-size:0.68rem'>{_esc(r[2])}</td></tr>"
+        for r in rows
+    )
+    vibes = "".join(
+        f'<span class="pill">{v.emoji} {v.label}</span>' for v in list_vibes() if v.id != "discover"
+    )
+    return f"""
+<div class="page slide">
+  <div class="slide-eyebrow">Compagnon vivant</div>
+  <h2>Usages populaires → Gaia en local</h2>
+  <p class="slide-lead">Les assistants IA du marché inspirent nos <strong>ambiances</strong> dans le chat — tout s'exécute sur votre PC, sans abonnement cloud.</p>
+  <div class="hero-pills" style="margin-bottom:0.65rem">{vibes}</div>
+  <table style="font-size:0.7rem">
+    <tr><th>Usage</th><th>Inspiration marché</th><th>Gaia-Opal</th></tr>
+    {table_rows}
+  </table>
+  <div class="tip">Mode simple : barre d'ambiances sous l'en-tête · suggestions adaptées · docs/COMPAGNON-VIVANT.md</div>
+</div>"""
+
+
 def _map_slide(audience: str) -> str:
     chips: list[str] = []
     for title, ids in EXPERT_NAV_GROUPS:
@@ -268,6 +293,7 @@ def build_html(audience: str) -> str:
     ]
     if audience == "enterprise":
         parts.append(_trust_slide(m))
+    parts.append(_companion_slide())
     parts.append(_map_slide(audience))
     for app_id in MODULE_ORDER[audience]:
         slide = _module_slide(app_id, audience, meta, trust)

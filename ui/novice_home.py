@@ -5,6 +5,7 @@ from datetime import datetime
 
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import (
+    QButtonGroup,
     QCheckBox,
     QFrame,
     QHBoxLayout,
@@ -18,17 +19,10 @@ from PyQt6.QtWidgets import (
 )
 
 from gaia_chat import GaiaAgent
+from core.companion_vibes import COMPANION_VIBES, CompanionVibe, default_vibe
 from ui.media_bar import MediaBar
 
-SUGGESTIONS = [
-    "Que peux-tu faire pour moi ?",
-    "Crée une image d'un coucher de soleil",
-    "Génère un objet 3D : une tasse",
-    "Montre ma caméra",
-    "Active le micro",
-    "Scanne le Wi-Fi",
-    "Montre mon agenda",
-]
+SUGGESTIONS = list(default_vibe().suggestions)
 
 
 class ChatBubble(QFrame):
@@ -96,13 +90,14 @@ class NoviceHome(QWidget):
         super().__init__(parent)
         self._agent = GaiaAgent()
         self._busy = False
+        self._current_vibe: CompanionVibe = default_vibe()
         self._build_ui()
         self._add_bubble(
             "agent",
             "Bonjour, je suis **Ga-ia** — votre compagnon local.\n\n"
-            "Parlez-moi naturellement : créer une image, un objet 3D, consulter votre agenda, "
-            "activer la caméra ou le micro, lancer le mode autonome…\n\n"
-            "Aucun code requis — décrivez simplement ce que vous voulez.",
+            "Parlez-moi naturellement : voix, images, scénarios, agenda, caméra, domotique…\n\n"
+            f"{self._current_vibe.greeting_hint}\n\n"
+            "Choisissez une **ambiance** ci-dessous — les suggestions s'adaptent.",
         )
         self._refresh_autopilot_ui()
         QTimer.singleShot(500, self._sync_autopilot_badge)
@@ -140,6 +135,35 @@ class NoviceHome(QWidget):
         hl.addWidget(self._expert_btn)
         chat_lay.addWidget(header)
 
+        # ── Ambiances « compagnon vivant » ──
+        vibe_scroll = QScrollArea()
+        vibe_scroll.setFixedHeight(36)
+        vibe_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        vibe_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        vibe_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        vibe_scroll.setStyleSheet("background: #0a0e12; border-bottom: 1px solid #2a3548;")
+        vibe_host = QWidget()
+        vibe_row = QHBoxLayout(vibe_host)
+        vibe_row.setContentsMargins(8, 4, 8, 4)
+        vibe_row.setSpacing(4)
+        self._vibe_group = QButtonGroup(self)
+        self._vibe_group.setExclusive(True)
+        for vibe in COMPANION_VIBES:
+            btn = QPushButton(f"{vibe.emoji} {vibe.label}")
+            btn.setObjectName("vibe")
+            btn.setCheckable(True)
+            btn.setCursor(Qt.CursorShape.PointingHandCursor)
+            btn.setToolTip(f"{vibe.tagline}\nModules : {', '.join(vibe.gaia_modules)}")
+            self._vibe_group.addButton(btn)
+            vibe_row.addWidget(btn)
+            btn.clicked.connect(lambda _=False, v=vibe: self._set_vibe(v))
+            if vibe.id == self._current_vibe.id:
+                btn.setChecked(True)
+        vibe_row.addStretch()
+        vibe_scroll.setWidget(vibe_host)
+        vibe_scroll.setWidgetResizable(True)
+        chat_lay.addWidget(vibe_scroll)
+
         self.setStyleSheet("""
             QWidget#novice_chat_col { background: #0a0e12; }
             QFrame#novice_header { background: #141a20; border-bottom: 1px solid #2a3548; }
@@ -149,6 +173,14 @@ class NoviceHome(QWidget):
                 border-radius: 16px; padding: 4px 10px; font-size: 11px;
             }
             QPushButton#chip:hover { border-color: #5eead4; color: #5eead4; }
+            QPushButton#vibe {
+                background: #141a20; color: #8896a8; border: 1px solid #2a3548;
+                border-radius: 14px; padding: 3px 8px; font-size: 10px;
+            }
+            QPushButton#vibe:hover { border-color: #5eead4; color: #5eead4; }
+            QPushButton#vibe:checked {
+                background: #0f2922; color: #5eead4; border-color: #0d9488; font-weight: 600;
+            }
             QCheckBox { color: #94a3b8; font-size: 12px; }
             QFrame#media_bar { background: #141a20; border-left: 1px solid #2a3548; }
         """)
@@ -164,17 +196,12 @@ class NoviceHome(QWidget):
         self._scroll.setWidget(self._msg_host)
         chat_lay.addWidget(self._scroll, 1)
 
-        chips = QHBoxLayout()
-        chips.setContentsMargins(12, 0, 12, 4)
-        for s in SUGGESTIONS[:4]:
-            b = QPushButton(s)
-            b.setObjectName("chip")
-            b.setCursor(Qt.CursorShape.PointingHandCursor)
-            b.clicked.connect(lambda _=False, t=s: self._send_text(t))
-            chips.addWidget(b)
-        chip_wrap = QWidget()
-        chip_wrap.setLayout(chips)
-        chat_lay.addWidget(chip_wrap)
+        self._chips_host = QWidget()
+        self._chips_layout = QHBoxLayout(self._chips_host)
+        self._chips_layout.setContentsMargins(12, 0, 12, 4)
+        self._chips_layout.setSpacing(4)
+        chat_lay.addWidget(self._chips_host)
+        self._rebuild_suggestion_chips()
 
         input_bar = QFrame()
         input_bar.setObjectName("novice_input")
@@ -199,6 +226,30 @@ class NoviceHome(QWidget):
         self._media.setMinimumWidth(280)
         self._media.setMaximumWidth(360)
         root.addWidget(self._media, 1)
+
+    def _set_vibe(self, vibe: CompanionVibe) -> None:
+        changed = vibe.id != self._current_vibe.id
+        self._current_vibe = vibe
+        self._rebuild_suggestion_chips()
+        if changed:
+            self._add_bubble(
+                "action",
+                f"{vibe.emoji} Ambiance {vibe.label} — {vibe.tagline}. "
+                "Essayez une suggestion ci-dessous.",
+            )
+
+    def _rebuild_suggestion_chips(self) -> None:
+        while self._chips_layout.count():
+            item = self._chips_layout.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+        for s in self._current_vibe.suggestions[:4]:
+            b = QPushButton(s)
+            b.setObjectName("chip")
+            b.setCursor(Qt.CursorShape.PointingHandCursor)
+            b.clicked.connect(lambda _=False, t=s: self._send_text(t))
+            self._chips_layout.addWidget(b)
+        self._chips_layout.addStretch()
 
     def _add_bubble(self, role: str, text: str) -> None:
         clean = text.replace("**", "")
