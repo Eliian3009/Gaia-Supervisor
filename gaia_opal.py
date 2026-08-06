@@ -22,6 +22,7 @@ from apps.registry import (
 )
 from core.ui_mode import MODE_NOVICE, get_ui_mode, set_ui_mode
 from ui.status_column import StatusColumn
+from ui.expert_sidebar import ExpertSidebar
 from ui.controls import ModeSwitch
 
 try:
@@ -325,70 +326,20 @@ class GaiaOpalWindow(QMainWindow):
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
 
-        # === SIDEBAR ===
-        self.sidebar = QFrame()
-        self.sidebar.setObjectName("sidebar")
-        self.sidebar.setFixedWidth(200)
-        sidebar_layout = QVBoxLayout(self.sidebar)
-        sidebar_layout.setContentsMargins(8, 12, 8, 8)
-        sidebar_layout.setSpacing(0)
+        # === SIDEBAR EXPERT ===
+        self.expert_sidebar = ExpertSidebar(get_ui_mode(), THEME_DEFAULT)
+        self.expert_sidebar.module_requested.connect(self._switch_panel)
+        self.expert_sidebar.mode_changed.connect(self.set_ui_mode)
+        self.expert_sidebar.theme_cycle_requested.connect(self._cycle_theme)
+        self.sidebar = self.expert_sidebar  # alias compat
+        self.nav_buttons = self.expert_sidebar.nav_buttons
+        self._mode_switch = self.expert_sidebar.mode_switch
+        self.theme_btn = self.expert_sidebar.theme_btn
+        self.auto_badge = self.expert_sidebar.auto_badge
+        self.cluster_indicator = None  # legacy — chip RJ45 dans sidebar
 
-        # Logo / identité hero
-        self.logo = QLabel("Gaia")
-        self.logo.setObjectName("brand")
-        self.logo.setStyleSheet("font-size:28px; font-weight:700; letter-spacing:1px;")
-        sidebar_layout.addWidget(self.logo)
-        self.logo_sub = QLabel("Ga-ia · Opal")
-        self.logo_sub.setObjectName("title")
-        sidebar_layout.addWidget(self.logo_sub)
-        self.identity = QLabel("Ga-ia · compagnon local")
-        self.identity.setObjectName("muted")
-        self.identity.setWordWrap(True)
-        sidebar_layout.addWidget(self.identity)
-        self.auto_badge = QLabel("Autopilot OFF")
-        self.auto_badge.setObjectName("status")
-        sidebar_layout.addWidget(self.auto_badge)
-        sidebar_layout.addSpacing(8)
-
-        # Bascule Simple ↔ Expert (curseur animé)
-        mode_row = QHBoxLayout()
-        mode_lbl = QLabel("Interface")
-        mode_lbl.setObjectName("muted")
-        mode_row.addWidget(mode_lbl)
-        self._mode_switch = ModeSwitch(get_ui_mode())
-        self._mode_switch.mode_changed.connect(self.set_ui_mode)
-        mode_row.addWidget(self._mode_switch, 1, Qt.AlignmentFlag.AlignRight)
-        sidebar_layout.addLayout(mode_row)
-        sidebar_layout.addSpacing(8)
-
-        # Thème selector
-        theme_row = QHBoxLayout()
-        self.theme_label = QLabel("Thème:")
-        self.theme_label.setObjectName("muted")
-        theme_row.addWidget(self.theme_label)
-        self.theme_btn = QPushButton(THEME_DEFAULT)
-        self.theme_btn.setObjectName("theme")
-        self.theme_btn.clicked.connect(self._cycle_theme)
-        theme_row.addWidget(self.theme_btn, 1)
-        sidebar_layout.addLayout(theme_row)
-        sidebar_layout.addSpacing(12)
-
-        # Navigation
-        self.nav_buttons = []
         self.all_app_specs = list_apps()
         self.app_specs = list(self.all_app_specs)
-        self._nav_widget = QWidget()
-        self._nav_layout = QVBoxLayout(self._nav_widget)
-        self._nav_layout.setContentsMargins(0, 0, 0, 0)
-        self._nav_layout.setSpacing(2)
-        sidebar_layout.addWidget(self._nav_widget, 1)
-
-        # Cluster indicator
-        sidebar_layout.addSpacing(8)
-        self.cluster_indicator = ClusterIndicator()
-        sidebar_layout.addWidget(self.cluster_indicator)
-
-        self.sidebar.setLayout(sidebar_layout)
 
         # === SPLITTER (Main + Preview) ===
         self.splitter = QSplitter(Qt.Orientation.Horizontal)
@@ -409,7 +360,7 @@ class GaiaOpalWindow(QMainWindow):
         self.splitter.setStretchFactor(1, 1)
         self.splitter.setSizes([720, StatusColumn.WIDTH])
 
-        main_layout.addWidget(self.sidebar)
+        main_layout.addWidget(self.expert_sidebar)
         main_layout.addWidget(self.splitter, 1)
 
         # Barre de statut
@@ -453,34 +404,10 @@ class GaiaOpalWindow(QMainWindow):
             self.panels.addWidget(panel)
 
     def _rebuild_sidebar(self) -> None:
-        """Reconstruit la navigation (groupes en mode expert)."""
-        while self._nav_layout.count():
-            item = self._nav_layout.takeAt(0)
-            w = item.widget()
-            if w:
-                w.deleteLater()
-        self.nav_buttons.clear()
-
-        mode = get_ui_mode()
-        if mode == MODE_NOVICE:
-            self._nav_layout.addStretch()
-            return
-
-        for group_title, specs in expert_nav_groups():
-            sep = QLabel(group_title)
-            sep.setObjectName("muted")
-            sep.setStyleSheet(
-                "font-size:9px; font-weight:700; text-transform:uppercase; "
-                "letter-spacing:0.06em; padding:8px 4px 2px; color:#8896a8;"
-            )
-            self._nav_layout.addWidget(sep)
-            for spec in specs:
-                idx = panel_index(spec.app_id)
-                btn = SidebarButton(spec.icon, spec.title)
-                btn.clicked.connect(lambda checked, i=idx: self._switch_panel(i))
-                self._nav_layout.addWidget(btn)
-                self.nav_buttons.append(btn)
-        self._nav_layout.addStretch()
+        """Reconstruit la navigation expert (groupes repliables)."""
+        if hasattr(self, "expert_sidebar"):
+            self.expert_sidebar.rebuild()
+            self.nav_buttons = self.expert_sidebar.nav_buttons
 
     def _sync_mode_switches(self, mode: str) -> None:
         if hasattr(self, "_mode_switch"):
@@ -502,7 +429,7 @@ class GaiaOpalWindow(QMainWindow):
     def _apply_ui_mode(self, mode: str) -> None:
         self._rebuild_sidebar()
         novice = mode == MODE_NOVICE
-        self.sidebar.setVisible(not novice)
+        self.expert_sidebar.setVisible(not novice)
         self.status_column.setVisible(not novice)
         if novice:
             self.switch_app_by_id("cube")
@@ -510,7 +437,7 @@ class GaiaOpalWindow(QMainWindow):
             self.statusBar().showMessage("🌱 Mode simple — parlez à Ga-ia")
             self._verify_novice_ui()
         else:
-            self.sidebar.setFixedWidth(200)
+            self.expert_sidebar.setFixedWidth(ExpertSidebar.WIDTH)
             self.status_column.setVisible(True)
             self.status_column.setFixedWidth(StatusColumn.WIDTH)
             self.status_column.setMaximumWidth(StatusColumn.WIDTH)
@@ -578,8 +505,8 @@ class GaiaOpalWindow(QMainWindow):
     def _switch_panel(self, index):
         """Change le panneau actif."""
         self.panels.setCurrentIndex(index)
-        for i, btn in enumerate(self.nav_buttons):
-            btn.setChecked(i == index)
+        if hasattr(self, "expert_sidebar"):
+            self.expert_sidebar.set_active_panel(index)
 
     def _toggle_preview(self):
         """Affiche ou cache le panneau preview."""
@@ -594,22 +521,17 @@ class GaiaOpalWindow(QMainWindow):
         apply_theme_opal(self._app, theme_name)
         self._apply_widget_theme()
         self.theme_btn.setText(theme_name)
+        if hasattr(self, "expert_sidebar"):
+            self.expert_sidebar.set_theme_label(theme_name)
         self.statusBar().showMessage(f"🎨 Thème: {theme_name}")
 
     def _apply_widget_theme(self):
         """Réapplique le style aux widgets enfants."""
         t = THEMES.get(current_theme(), THEMES[THEME_DEFAULT])
-        self.sidebar.setStyleSheet(f"""
-            QFrame#sidebar {{ background:{t['panel']}; border-right:1px solid {t['line']}; }}
-            QWidget {{ background:transparent; color:{t['ink']}; }}
-        """)
+        if hasattr(self, "expert_sidebar"):
+            self.expert_sidebar.apply_theme(t["panel"], t["line"])
         if hasattr(self.status_column, "apply_theme"):
             self.status_column.apply_theme(t["panel"], t["line"])
-        elif hasattr(self.preview, "setStyleSheet"):
-            self.preview.setStyleSheet(f"""
-                QFrame#status_column {{ background:{t['panel']}; border-left:1px solid {t['line']}; }}
-            """)
-        self.cluster_indicator.update()
 
     def _pulse_autopilot(self):
         """Pulse léger du badge Autopilot."""
@@ -618,15 +540,15 @@ class GaiaOpalWindow(QMainWindow):
             on = ap.is_enabled()
         except Exception:
             on = False
-        self._auto_pulse = (self._auto_pulse + 1) % 2
-        if on:
-            mark = "●" if self._auto_pulse else "○"
-            self.auto_badge.setText(f"{mark} Autopilot ON")
-            t = THEMES.get(current_theme(), THEMES[THEME_DEFAULT])
-            self.auto_badge.setStyleSheet(f"color:{t['green']}; font-size:10px;")
-        else:
-            self.auto_badge.setText("Autopilot OFF")
-            self.auto_badge.setStyleSheet("")
+        if hasattr(self, "expert_sidebar"):
+            self.expert_sidebar.set_autopilot_badge(on)
+        elif hasattr(self, "auto_badge"):
+            self._auto_pulse = (getattr(self, "_auto_pulse", 0) + 1) % 2
+            if on:
+                mark = "●" if self._auto_pulse else "○"
+                self.auto_badge.setText(f"{mark} Autopilot ON")
+            else:
+                self.auto_badge.setText("Autopilot OFF")
 
     def _update_status(self):
         """Met à jour la barre de statut (native — pas de :8001)."""
@@ -641,6 +563,9 @@ class GaiaOpalWindow(QMainWindow):
         self.statusBar().showMessage(
             f"Native · apps locales  |  RJ45 {rj45}  |  {auto}  |  {current_theme()}"
         )
+        if hasattr(self, "expert_sidebar"):
+            level = "ok" if rj45 == "OK" else "warn" if rj45 == "partiel" else "err"
+            self.expert_sidebar.set_cluster_status(f"RJ45 · {rj45}", level)
 
     def closeEvent(self, ev):
         """Arrêt propre."""
@@ -648,10 +573,6 @@ class GaiaOpalWindow(QMainWindow):
             cube = self.panels.widget(panel_index("cube"))
             if cube and hasattr(cube, "stop"):
                 cube.stop()
-        except Exception:
-            pass
-        try:
-            self.cluster_indicator._timer.stop()
         except Exception:
             pass
         try:

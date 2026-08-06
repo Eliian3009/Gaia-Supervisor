@@ -14,9 +14,12 @@ from PyQt6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QPushButton,
+    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
+
+from ui.card_styles import CARD_QSS, C_ACCENT, C_LINE, C_MUTED, C_PANEL2, status_dot_style
 
 try:
     from PyQt6.QtWidgets import QPlainTextEdit
@@ -262,68 +265,146 @@ class BaseAppPanel(QWidget):
 
     def _build_shell(self) -> None:
         root = QVBoxLayout(self)
-        root.setContentsMargins(16, 12, 16, 12)
+        root.setContentsMargins(14, 12, 14, 12)
         root.setSpacing(10)
+        self.setStyleSheet(CARD_QSS)
 
         header = QFrame()
+        header.setObjectName("module_header")
         header_layout = QVBoxLayout(header)
-        header_layout.setContentsMargins(0, 0, 0, 0)
-        header_layout.setSpacing(4)
+        header_layout.setContentsMargins(14, 10, 14, 10)
+        header_layout.setSpacing(6)
 
         title_row = QHBoxLayout()
+        self._status_dot = QLabel("●")
+        self._status_dot.setFixedWidth(12)
+        self._status_dot.setStyleSheet(status_dot_style("idle"))
+        title_row.addWidget(self._status_dot)
         self.title_label = QLabel(f"{self.ICON} {self.TITLE}")
-        self.title_label.setObjectName("title")
-        title_row.addWidget(self.title_label)
-        title_row.addStretch()
-        self.refresh_btn = QPushButton("Rafraîchir")
+        self.title_label.setObjectName("module_title")
+        title_row.addWidget(self.title_label, 1)
+        self.tier_badge = QLabel("")
+        self.tier_badge.setObjectName("tier_badge")
+        self.tier_badge.setVisible(False)
+        title_row.addWidget(self.tier_badge)
+        self.refresh_btn = QPushButton("↻")
+        self.refresh_btn.setObjectName("refresh_btn")
+        self.refresh_btn.setFixedSize(28, 28)
+        self.refresh_btn.setToolTip("Rafraîchir")
         self.refresh_btn.clicked.connect(self.refresh)
         title_row.addWidget(self.refresh_btn)
         header_layout.addLayout(title_row)
 
         self.description_label = QLabel(self.DESCRIPTION)
-        self.description_label.setObjectName("muted")
+        self.description_label.setObjectName("module_subtitle")
         self.description_label.setWordWrap(True)
         header_layout.addWidget(self.description_label)
 
+        erg = self._ergonomics()
+        if erg:
+            self.tier_badge.setText(erg.tier_label)
+            self.tier_badge.setVisible(True)
+            if erg.simple_summary and not self.DESCRIPTION:
+                self.description_label.setText(erg.simple_summary)
+
         self.status_label = QLabel("Prêt.")
-        self.status_label.setObjectName("status")
+        self.status_label.setStyleSheet(f"color:{C_MUTED}; font-size:10px;")
         header_layout.addWidget(self.status_label)
         root.addWidget(header)
 
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+
         self.body = QWidget()
         self.body_layout = QVBoxLayout(self.body)
-        self.body_layout.setContentsMargins(0, 0, 0, 0)
-        self.body_layout.setSpacing(8)
-        root.addWidget(self.body, 1)
+        self.body_layout.setContentsMargins(0, 0, 4, 0)
+        self.body_layout.setSpacing(10)
+        scroll.setWidget(self.body)
+        root.addWidget(scroll, 1)
+
+    def _ergonomics(self):
+        try:
+            from core.module_ergonomics import get_ergonomics
+
+            return get_ergonomics(self.APP_ID)
+        except Exception:
+            return None
+
+    def add_body_card(self, title: str, widget: QWidget, *, expanded: bool = True) -> QFrame:
+        """Section repliable dans le corps du module."""
+        card = QFrame()
+        card.setObjectName("module_card")
+        lay = QVBoxLayout(card)
+        lay.setContentsMargins(10, 8, 10, 8)
+        lay.setSpacing(6)
+        head = QLabel(title)
+        head.setObjectName("card_title")
+        head.setStyleSheet(f"color:{C_ACCENT}; font-size:11px; font-weight:600;")
+        lay.addWidget(head)
+        body_host = QWidget()
+        body_lay = QVBoxLayout(body_host)
+        body_lay.setContentsMargins(0, 0, 0, 0)
+        body_lay.addWidget(widget)
+        lay.addWidget(body_host)
+        if not expanded:
+            body_host.setVisible(False)
+        self.body_layout.addWidget(card)
+        return card
+
+    def add_expert_section(self, widget: QWidget, label: str = "Options avancées") -> QWidget:
+        """Masque un bloc expert derrière un toggle (mode simple)."""
+        wrap = QWidget()
+        wrap.setLayout(QVBoxLayout())
+        wrap.layout().setContentsMargins(0, 0, 0, 0)
+        wrap.layout().addWidget(widget)
+        if simple_ui_enabled():
+            wrap.setVisible(False)
+            toggle = QPushButton(f"＋ {label}")
+            toggle.setFlat(True)
+            toggle.setStyleSheet(f"color:{C_ACCENT}; font-size:11px; text-align:left;")
+            toggle.clicked.connect(lambda: wrap.setVisible(not wrap.isVisible()))
+            self.body_layout.addWidget(toggle)
+        self.body_layout.addWidget(wrap)
+        return wrap
 
     def install_simple_result_area(self, placeholder: str = "Le résultat s'affichera ici en français simple.") -> None:
         """Zone résultat lisible + détails techniques repliables."""
+        card = QFrame()
+        card.setObjectName("module_card")
+        card_lay = QVBoxLayout(card)
+        card_lay.setContentsMargins(10, 8, 10, 8)
+        card_lay.setSpacing(4)
+        res_title = QLabel("📋 Résultat")
+        res_title.setObjectName("card_title")
+        res_title.setStyleSheet(f"color:{C_ACCENT}; font-size:11px; font-weight:600;")
+        card_lay.addWidget(res_title)
+
         self.friendly_result = QLabel(placeholder)
         self.friendly_result.setObjectName("friendly_result")
         self.friendly_result.setWordWrap(True)
         self.friendly_result.setMinimumHeight(48)
-        self.friendly_result.setStyleSheet(
-            "QLabel#friendly_result { background:#141a20; border:1px solid #2a3548; "
-            "border-radius:8px; padding:12px; color:#e2e8f0; font-size:13px; }"
-        )
-        self.body_layout.addWidget(self.friendly_result, 1)
+        card_lay.addWidget(self.friendly_result)
 
         toggle_row = QHBoxLayout()
         self.details_btn = QPushButton("▸ Détails techniques")
         self.details_btn.setCheckable(True)
         self.details_btn.setFlat(True)
-        self.details_btn.setStyleSheet("color:#64748b; font-size:11px; text-align:left;")
+        self.details_btn.setStyleSheet(f"color:{C_MUTED}; font-size:10px; text-align:left;")
         self.details_btn.toggled.connect(self._toggle_details)
         toggle_row.addWidget(self.details_btn)
         toggle_row.addStretch()
-        self.body_layout.addLayout(toggle_row)
+        card_lay.addLayout(toggle_row)
 
         self.detail_output = QPlainTextEdit()
         self.detail_output.setReadOnly(True)
         self.detail_output.setVisible(False)
         self.detail_output.setMaximumHeight(140)
         self.detail_output.setStyleSheet("font-family:monospace; font-size:10px;")
-        self.body_layout.addWidget(self.detail_output)
+        card_lay.addWidget(self.detail_output)
+        self.output = self.detail_output  # compat MODULE_CONTRACTS
+        self.body_layout.addWidget(card, 1)
 
     def _toggle_details(self, visible: bool) -> None:
         self.detail_output.setVisible(visible)
@@ -346,6 +427,16 @@ class BaseAppPanel(QWidget):
         advanced: list[tuple[str, Callable[[], None]]] | None = None,
     ) -> None:
         """Barre d'actions : primaires visibles, avancées en second rang."""
+        card = QFrame()
+        card.setObjectName("module_card")
+        card_lay = QVBoxLayout(card)
+        card_lay.setContentsMargins(10, 8, 10, 8)
+        card_lay.setSpacing(6)
+        act_title = QLabel("⚡ Actions")
+        act_title.setObjectName("card_title")
+        act_title.setStyleSheet(f"color:{C_ACCENT}; font-size:11px; font-weight:600;")
+        card_lay.addWidget(act_title)
+
         row = QHBoxLayout()
         for i, (label, handler) in enumerate(primary):
             btn = QPushButton(label)
@@ -354,41 +445,53 @@ class BaseAppPanel(QWidget):
             btn.clicked.connect(handler)
             row.addWidget(btn)
         row.addStretch()
-        self.body_layout.addLayout(row)
+        card_lay.addLayout(row)
 
         adv = advanced or []
-        if not adv:
-            return
-        adv_row = QHBoxLayout()
-        adv_lbl = QLabel("Plus d'options")
-        adv_lbl.setStyleSheet("color:#64748b; font-size:10px;")
-        adv_row.addWidget(adv_lbl)
-        for label, handler in adv:
-            btn = QPushButton(label)
-            btn.setObjectName("secondary")
-            btn.setStyleSheet(
-                "QPushButton#secondary { background:#1c2430; color:#8896a8; "
-                "border:1px solid #2a3548; border-radius:6px; padding:4px 8px; font-size:11px; }"
-            )
-            btn.clicked.connect(handler)
-            adv_row.addWidget(btn)
-        adv_row.addStretch()
-        wrap = QWidget()
-        wrap.setLayout(adv_row)
-        wrap.setVisible(not simple_ui_enabled() or len(adv) <= 2)
-        if simple_ui_enabled() and len(adv) > 2:
-            wrap.setVisible(False)
-            self._advanced_wrap = wrap
-            toggle = QPushButton("＋ Options avancées")
-            toggle.setFlat(True)
-            toggle.setStyleSheet("color:#5eead4; font-size:11px;")
-            toggle.clicked.connect(lambda: wrap.setVisible(not wrap.isVisible()))
-            self.body_layout.addWidget(toggle)
-        self.body_layout.addWidget(wrap)
+        if adv:
+            adv_row = QHBoxLayout()
+            adv_lbl = QLabel("Plus d'options")
+            adv_lbl.setStyleSheet(f"color:{C_MUTED}; font-size:10px;")
+            adv_row.addWidget(adv_lbl)
+            for label, handler in adv:
+                btn = QPushButton(label)
+                btn.setObjectName("secondary")
+                btn.setStyleSheet(
+                    f"QPushButton#secondary {{ background:{C_PANEL2}; color:{C_MUTED}; "
+                    f"border:1px solid {C_LINE}; border-radius:6px; padding:4px 8px; font-size:11px; }}"
+                )
+                btn.clicked.connect(handler)
+                adv_row.addWidget(btn)
+            adv_row.addStretch()
+            wrap = QWidget()
+            wrap.setLayout(adv_row)
+            wrap.setVisible(not simple_ui_enabled() or len(adv) <= 2)
+            if simple_ui_enabled() and len(adv) > 2:
+                wrap.setVisible(False)
+                self._advanced_wrap = wrap
+                toggle = QPushButton("＋ Options avancées")
+                toggle.setFlat(True)
+                toggle.setStyleSheet(f"color:{C_ACCENT}; font-size:11px;")
+                toggle.clicked.connect(lambda: wrap.setVisible(not wrap.isVisible()))
+                card_lay.addWidget(toggle)
+            card_lay.addWidget(wrap)
+        self.body_layout.addWidget(card)
 
     def set_status(self, text: str, ok: bool | None = None) -> None:
-        prefix = "OK" if ok is True else "ERR" if ok is False else "Info"
-        self.status_label.setText(f"{prefix}: {text}")
+        prefix = "✓" if ok is True else "✗" if ok is False else "·"
+        self.status_label.setText(f"{prefix} {text}")
+        if ok is True:
+            self._status_dot.setStyleSheet(status_dot_style("ok"))
+        elif ok is False:
+            self._status_dot.setStyleSheet(status_dot_style("err"))
+        else:
+            self._status_dot.setStyleSheet(status_dot_style("idle"))
+        try:
+            from core.action_log import log_action
+
+            log_action(self.APP_ID, "set_status", ok=ok, detail=text)
+        except Exception:
+            pass
         try:
             from core.action_log import log_action
 

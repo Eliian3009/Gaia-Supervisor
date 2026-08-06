@@ -19,7 +19,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from apps.base import BaseAppPanel, json_dumps
+from apps.base import BaseAppPanel, json_dumps, simple_ui_enabled
 from modules.email_client import extract_draft_id as _extract_draft_id
 
 
@@ -61,7 +61,18 @@ class MailPanel(BaseAppPanel):
         tabs.addTab(self._build_inbox_tab(), "Boîte")
         tabs.addTab(self._build_config_tab(), "Configuration SMTP")
         tabs.addTab(self._build_oauth_tab(), "Microsoft (v1.1)")
-        self.body_layout.addWidget(tabs)
+        if simple_ui_enabled():
+            self.add_action_row(
+                [("📬 Actualiser", self.refresh), ("✉ Nouveau brouillon", self._focus_draft)],
+                [("OAuth status", self._oauth_quick_status)],
+            )
+            self.install_simple_result_area(
+                "Courriel local — brouillons Trust=0. OAuth Microsoft dans les options avancées."
+            )
+            self.add_expert_section(tabs, "Onglets Courriel complets")
+        else:
+            self.body_layout.addWidget(tabs)
+        self._tabs = tabs
 
     def _build_draft_tab(self) -> QWidget:
         page = QWidget()
@@ -372,6 +383,30 @@ class MailPanel(BaseAppPanel):
         self._update_cfg_status()
         self._refresh_oauth_tab()
         self._refresh_inbox()
+        if hasattr(self, "friendly_result"):
+            try:
+                from oauth_graph import graph_enabled, unread_count
+                from oauth_qr import has_token
+
+                if graph_enabled() and has_token("microsoft"):
+                    res = unread_count(folder="INBOX")
+                    self.present_result("Boîte", res)
+                else:
+                    self.present_result(
+                        "Courriel",
+                        {"ok": True, "preview": "Non connecté — ouvrez OAuth dans les options avancées."},
+                    )
+            except Exception as exc:
+                self.present_result("Courriel", {"ok": False, "error": str(exc)})
+
+    def _focus_draft(self) -> None:
+        if hasattr(self, "_tabs"):
+            self._tabs.setCurrentIndex(0)
+        self.set_status("Onglet brouillon", True)
+
+    def _oauth_quick_status(self) -> None:
+        res = self.call_tool("oauth_status", provider="microsoft")
+        self.present_result("OAuth Microsoft", res)
 
     def _refresh_inbox(self) -> None:
         if not hasattr(self, "inbox_list"):

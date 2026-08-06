@@ -1,7 +1,7 @@
 """Skills hub — vue simple."""
 from __future__ import annotations
 
-from PyQt6.QtWidgets import QHBoxLayout, QLineEdit, QListWidget, QPlainTextEdit
+from PyQt6.QtWidgets import QHBoxLayout, QLineEdit, QListWidget
 
 from apps.base import BaseAppPanel, json_dumps
 
@@ -34,10 +34,7 @@ class SkillsPanel(BaseAppPanel):
         self.list.currentItemChanged.connect(self._on_select)
         self.body_layout.addWidget(self.list, 1)
 
-        self.body = QPlainTextEdit()
-        self.body.setReadOnly(True)
-        self.body.setMaximumHeight(120)
-        self.body_layout.addWidget(self.body)
+        self.install_simple_result_area("Sélectionnez une compétence pour voir le détail.")
 
     def refresh(self) -> None:
         res = self.call_tool("skills_list")
@@ -49,7 +46,7 @@ class SkillsPanel(BaseAppPanel):
             for s in items:
                 name = s if isinstance(s, str) else s.get("name", str(s))
                 self.list.addItem(name)
-        self.set_status("Skills", bool(res.get("ok")))
+        self.present_result("Liste skills", res)
 
     def _search(self) -> None:
         q = self.query.text().strip()
@@ -62,18 +59,14 @@ class SkillsPanel(BaseAppPanel):
             for s in items:
                 name = s if isinstance(s, str) else s.get("name", str(s))
                 self.list.addItem(name)
-        self.set_status("Recherche skills", bool(res.get("ok")))
+        self.present_result("Recherche skills", res)
 
     def _on_select(self) -> None:
         item = self.list.currentItem()
         if not item:
             return
         res = self.call_tool("skills_get", name=item.text())
-        if res.get("ok"):
-            body = res.get("result") or res.get("body") or ""
-            self.body.setPlainText(body if isinstance(body, str) else json_dumps(body))
-        else:
-            self.body.setPlainText(self.format_user_result(res))
+        self.present_result(item.text(), res)
 
     def _toggle_adhd(self) -> None:
         self._adhd = not self._adhd

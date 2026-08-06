@@ -151,7 +151,10 @@ class NetworkPanel(BaseAppPanel):
         tabs = QTabWidget()
         tabs.addTab(self._wifi_tab(), "Wi-Fi")
         tabs.addTab(self._bt_tab(), "Bluetooth")
-        self.body_layout.addWidget(tabs, 1)
+        if simple_ui_enabled():
+            self.add_expert_section(tabs, "Détails Wi-Fi / Bluetooth")
+        else:
+            self.body_layout.addWidget(tabs, 1)
 
     def _wifi_tab(self) -> QWidget:
         page = QWidget()
