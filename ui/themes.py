@@ -324,34 +324,31 @@ def apply_theme_opal(app_or_widget, theme_name=None):
     bs = border_style.format(line=t['line'])
     sb = soft_border.format(line=t['line'])
 
-    # Textures Wasteland (Mad Max × Doom)
+  # Textures Wasteland (Mad Max × Doom)
     wasteland_bg = ""
     leather_bg = ""
+    panel_stack_bg = ""
     if t.get("wasteland") or t.get("leather"):
         try:
-            from ui.widgets.wasteland_textures import ensure_textures, qss_bg
+            from ui.widgets.wasteland_textures import ensure_textures, qss_surface
 
             paths = ensure_textures(t)
-            if paths.get("bg"):
-                wasteland_bg = qss_bg(paths["bg"], t["bg"])
-            if paths.get("metal"):
-                leather_bg = (
-                    f"background-color: {t['panel2']}; "
-                    f"background-image: url({paths['metal']}); "
-                    f"background-repeat: repeat;"
-                )
-            elif paths.get("panel"):
-                leather_bg = qss_bg(paths["panel"], t["panel"])
+            master = paths.get("master")
+            if master:
+                wasteland_bg = qss_surface(master, t["bg"])
+                leather_bg = qss_surface(master, t["panel"])
+                panel_stack_bg = qss_surface(master, t["bg"])
         except Exception:
             leather_bg = ""
             wasteland_bg = ""
+            panel_stack_bg = ""
 
     qss = f"""
     QMainWindow {{ {wasteland_bg or f"background:{t['bg']};"} }}
     QDialog, QMessageBox {{ background:{t['bg']}; }}
-    QWidget {{ background:{t['bg']}; color:{t['ink']}; font-family:{font_fam}; font-size:12px; }}
-    QStackedWidget#panels, QWidget#panels {{
-        {wasteland_bg or f"background:{t['bg']};"}
+    QWidget {{ background:transparent; color:{t['ink']}; font-family:{font_fam}; font-size:12px; }}
+    QStackedWidget#panels {{
+        {panel_stack_bg or wasteland_bg or f"background:{t['bg']};"}
     }}
     QFrame, QSplitter::handle {{ background:transparent; }}
     QFrame#sidepane {{ background:{t['panel']}; {leather_bg} border-right:2px inset {t['line']}; }}

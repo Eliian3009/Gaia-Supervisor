@@ -24,14 +24,12 @@ def novice_interactive_qss() -> str:
     tex_bg = ""
     if wasteland:
         try:
-            from ui.widgets.wasteland_textures import ensure_textures
+            from ui.widgets.wasteland_textures import ensure_textures, qss_surface
 
-            p = ensure_textures(t).get("hell") or ensure_textures(t).get("bg")
-            if p:
-                tex_bg = (
-                    f"background-color: {bg}; background-image: url({p}); "
-                    f"background-repeat: repeat;"
-                )
+            paths = ensure_textures(t)
+            hell = paths.get("hell") or paths.get("master")
+            if hell:
+                tex_bg = qss_surface(hell, bg)
         except Exception:
             tex_bg = f"background: {bg};"
     else:

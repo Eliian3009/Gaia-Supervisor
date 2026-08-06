@@ -1,16 +1,17 @@
-"""Textures procédurales Wasteland — Mad Max × Doom (rouille, métal, enfer).
+"""Textures Wasteland — surfaces continues, sans bruit (Mad Max × Doom).
 
-Génère des tuiles PNG cacheées pour QSS background-image.
+Une tuile maîtresse seamless 512px, alignée sur toute la fenêtre via
+background-attachment: fixed pour la continuité visuelle.
 """
 from __future__ import annotations
 
-import random
+import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE_DIR = ROOT / "resources" / "textures" / "wasteland"
-
-_rng = random.Random(0xD00D_FADE)
+TEXTURE_VERSION = "v2-smooth-seamless"
+TILE_SIZE = 512
 
 
 def _hex_rgb(h: str) -> tuple[int, int, int]:
@@ -18,89 +19,105 @@ def _hex_rgb(h: str) -> tuple[int, int, int]:
     return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
 
 
-def _lerp(a: int, b: int, t: float) -> int:
-    return int(a + (b - a) * t)
+def _lerp(a: float, b: float, t: float) -> float:
+    return a + (b - a) * t
 
 
-def _mix(c1: tuple[int, int, int], c2: tuple[int, int, int], t: float) -> tuple[int, int, int]:
-    return (_lerp(c1[0], c2[0], t), _lerp(c1[1], c2[1], t), _lerp(c1[2], c2[2], t))
+def _lerp3(c1: tuple[int, int, int], c2: tuple[int, int, int], t: float) -> tuple[int, int, int]:
+    t = max(0.0, min(1.0, t))
+    return (
+        int(_lerp(c1[0], c2[0], t)),
+        int(_lerp(c1[1], c2[1], t)),
+        int(_lerp(c1[2], c2[2], t)),
+    )
 
 
-def _noise_layer(size: int, scale: float, base: tuple[int, int, int], var: tuple[int, int, int]) -> list[list[tuple[int, int, int]]]:
-    grid = [[base for _ in range(size)] for _ in range(size)]
-    for y in range(size):
-        for x in range(size):
-            n = (_rng.random() + _rng.random() + _rng.random()) / 3.0
-            t = 0.35 + 0.3 * n
-            grid[y][x] = _mix(base, var, t * scale)
-    return grid
+def _seamless_field(x: int, y: int, size: int) -> float:
+    """Champ périodique 0..1 — aucune couture aux bords de la tuile."""
+    fx = (x / size) * math.tau
+    fy = (y / size) * math.tau
+    v = 0.0
+    v += math.sin(fx) * math.cos(fy) * 0.40
+    v += math.sin(2 * fx + 0.9) * math.cos(2 * fy + 1.4) * 0.22
+    v += math.cos(3 * fx - 0.4) * math.sin(3 * fy + 0.6) * 0.14
+    v += math.sin(4 * fx + 1.8) * math.sin(4 * fy - 1.1) * 0.08
+    return (v + 0.84) / 1.68
 
 
-def _blit_grid(img, grid) -> None:
+def _brush_field(x: int, y: int, size: int) -> float:
+    """Stries métal brossé — continues horizontales + légère vague."""
+    fy = (y / size) * math.tau
+    fx = (x / size) * math.tau
+    stripe = (math.sin(fy * 28 + math.sin(fx * 2) * 0.15) + 1) * 0.5
+    wave = (math.sin(fx * 3 + math.cos(fy * 2) * 0.3) + 1) * 0.5
+    return stripe * 0.72 + wave * 0.28
+
+
+def _patina_field(x: int, y: int, size: int) -> float:
+    """Oxydation douce — grandes zones, pas de grain."""
+    return _seamless_field(x, y, size) ** 1.6
+
+
+def _vein_field(x: int, y: int, size: int) -> float:
+    """Veines lumineuses Doom — lignes larges et lisses."""
+    fx = (x / size) * math.tau
+    fy = (y / size) * math.tau
+    a = abs(math.sin(fx * 2.2 + math.sin(fy * 3.1) * 0.8))
+    b = abs(math.cos(fy * 1.7 + math.cos(fx * 2.4) * 0.6))
+    v = min(a, b)
+    return max(0.0, 1.0 - v * 6.0) ** 2.2
+
+
+def _plate_lines(x: int, y: int, size: int, step: int) -> float:
+    """Joints de tôle discrets — grille alignée, seamless."""
+    gx = x % step
+    gy = y % step
+    edge = min(gx, step - gx, gy, step - gy)
+    if edge <= 1:
+        return 1.0
+    if edge <= 3:
+        return (3 - edge) / 3.0 * 0.35
+    return 0.0
+
+
+def _build_master_rgba(
+    size: int,
+    *,
+    bg: tuple[int, int, int],
+    mid: tuple[int, int, int],
+    hi: tuple[int, int, int],
+    accent: tuple[int, int, int],
+    hell: tuple[int, int, int],
+    line: tuple[int, int, int],
+    vein_strength: float = 0.0,
+    plate_step: int = 128,
+) -> "Image.Image":
     from PIL import Image
 
+    img = Image.new("RGBA", (size, size))
     px = img.load()
-    for y, row in enumerate(grid):
-        for x, rgb in enumerate(row):
-            px[x, y] = rgb + (255,)
-
-
-def _scratches(img, color: tuple[int, int, int], count: int = 40) -> None:
-    from PIL import ImageDraw
-
-    draw = ImageDraw.Draw(img)
-    w, h = img.size
-    for _ in range(count):
-        x0, y0 = _rng.randint(0, w), _rng.randint(0, h)
-        x1 = x0 + _rng.randint(-60, 60)
-        y1 = y0 + _rng.randint(-8, 8)
-        alpha = _rng.randint(30, 90)
-        c = (*color, alpha)
-        draw.line((x0, y0, x1, y1), fill=c, width=_rng.randint(1, 2))
-
-
-def _rust_spots(img, colors: list[tuple[int, int, int]], count: int = 120) -> None:
-    from PIL import ImageDraw
-
-    draw = ImageDraw.Draw(img)
-    w, h = img.size
-    for _ in range(count):
-        x, y = _rng.randint(0, w - 1), _rng.randint(0, h - 1)
-        r = _rng.randint(2, 14)
-        c = _rng.choice(colors)
-        draw.ellipse((x - r, y - r, x + r, y + r), fill=(*c, _rng.randint(40, 140)))
-
-
-def _hell_cracks(img, glow: tuple[int, int, int], count: int = 18) -> None:
-    from PIL import ImageDraw
-
-    draw = ImageDraw.Draw(img)
-    w, h = img.size
-    for _ in range(count):
-        x, y = _rng.randint(0, w), _rng.randint(0, h)
-        pts = [(x, y)]
-        for _ in range(_rng.randint(4, 9)):
-            x += _rng.randint(-18, 18)
-            y += _rng.randint(-18, 18)
-            pts.append((max(0, min(w - 1, x)), max(0, min(h - 1, y))))
-        draw.line(pts, fill=(*glow, _rng.randint(80, 200)), width=_rng.randint(1, 3))
-
-
-def _rivets(img, color: tuple[int, int, int], step: int = 48) -> None:
-    from PIL import ImageDraw
-
-    draw = ImageDraw.Draw(img)
-    w, h = img.size
-    for y in range(step // 2, h, step):
-        for x in range(step // 2, w, step):
-            draw.ellipse((x - 2, y - 2, x + 2, y + 2), fill=(*color, 60))
-            draw.ellipse((x - 1, y - 1, x + 1, y + 1), fill=(*_mix(color, (255, 255, 255), 0.2), 40))
+    for y in range(size):
+        for x in range(size):
+            brush = _brush_field(x, y, size)
+            patina = _patina_field(x, y, size)
+            base = _lerp3(bg, mid, brush * 0.55 + patina * 0.25)
+            base = _lerp3(base, hi, brush * 0.18)
+            base = _lerp3(base, accent, patina * 0.22)
+            if vein_strength > 0:
+                vein = _vein_field(x, y, size)
+                base = _lerp3(base, hell, vein * vein_strength)
+                base = _lerp3(base, accent, vein * vein_strength * 0.45)
+            joint = _plate_lines(x, y, size, plate_step)
+            if joint > 0:
+                base = _lerp3(base, line, joint * 0.55)
+            px[x, y] = base + (255,)
+    return img
 
 
 def _save(name: str, img) -> str:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     path = CACHE_DIR / f"{name}.png"
-    img.save(path, "PNG")
+    img.save(path, "PNG", optimize=True)
     return str(path.resolve()).replace("\\", "/")
 
 
@@ -112,65 +129,50 @@ def generate_wasteland_set(
     accent: str = "#e87830",
     hell: str = "#d94a28",
     line: str = "#5c3820",
-    size: int = 256,
+    size: int = TILE_SIZE,
 ) -> dict[str, str]:
-    """Génère le pack textures et retourne les chemins absolus."""
-    from PIL import Image
-
+    """Génère le pack — une surface maîtresse + variante veines pour mode simple."""
     c_bg = _hex_rgb(bg)
     c_panel = _hex_rgb(panel)
     c_panel2 = _hex_rgb(panel2)
     c_accent = _hex_rgb(accent)
     c_hell = _hex_rgb(hell)
     c_line = _hex_rgb(line)
+    c_hi = _lerp3(c_panel2, c_accent, 0.12)
 
-    # ── Fond wasteland (poussière, sable, ciel bas) ──
-    img_bg = Image.new("RGBA", (size, size))
-    grid = _noise_layer(size, 1.0, c_bg, _mix(c_bg, c_panel, 0.5))
-    _blit_grid(img_bg, grid)
-    _rust_spots(img_bg, [c_accent, _mix(c_accent, c_hell, 0.4)], 80)
-    _scratches(img_bg, _mix(c_line, c_accent, 0.3), 25)
-    path_bg = _save("wasteland_bg", img_bg)
+    master = _build_master_rgba(
+        size,
+        bg=c_bg,
+        mid=c_panel,
+        hi=c_hi,
+        accent=c_accent,
+        hell=c_hell,
+        line=c_line,
+        vein_strength=0.0,
+        plate_step=128,
+    )
+    path_master = _save("surface_master", master)
 
-    # ── Plaque métal rouillée (Mad Max) ──
-    img_metal = Image.new("RGBA", (size, size))
-    grid = _noise_layer(size, 1.0, c_panel2, _mix(c_panel2, c_accent, 0.35))
-    _blit_grid(img_metal, grid)
-    _rust_spots(img_metal, [c_accent, c_hell, _mix(c_accent, (180, 90, 30), 0.5)], 160)
-    _scratches(img_metal, _mix(c_line, (220, 200, 180), 0.4), 55)
-    _rivets(img_metal, _mix(c_line, c_accent, 0.2))
-    path_metal = _save("rusted_metal", img_metal)
+    hell_img = _build_master_rgba(
+        size,
+        bg=c_bg,
+        mid=c_panel,
+        hi=c_hi,
+        accent=c_accent,
+        hell=c_hell,
+        line=c_line,
+        vein_strength=0.38,
+        plate_step=128,
+    )
+    path_hell = _save("surface_hell", hell_img)
 
-    # ── Panneau latéral (plus sombre, rivets) ──
-    img_panel = Image.new("RGBA", (size, size))
-    grid = _noise_layer(size, 1.0, c_panel, c_panel2)
-    _blit_grid(img_panel, grid)
-    _rivets(img_panel, c_line, 64)
-    _scratches(img_panel, _mix(c_line, c_accent, 0.25), 30)
-    path_panel = _save("panel_metal", img_panel)
-
-    # ── Carte UI (grain + rouille légère) ──
-    img_card = Image.new("RGBA", (size, size))
-    grid = _noise_layer(size, 1.0, _mix(c_panel2, c_bg, 0.15), c_panel2)
-    _blit_grid(img_card, grid)
-    _rust_spots(img_card, [c_accent, _mix(c_accent, c_hell, 0.3)], 70)
-    _scratches(img_card, c_line, 20)
-    path_card = _save("card_rust", img_card)
-
-    # ── Enfer Doom (fissures lumineuses) ──
-    img_hell = Image.new("RGBA", (size, size))
-    grid = _noise_layer(size, 1.0, _mix(c_bg, (20, 4, 2), 0.6), c_panel)
-    _blit_grid(img_hell, grid)
-    _hell_cracks(img_hell, c_hell, 22)
-    _hell_cracks(img_hell, c_accent, 12)
-    _rust_spots(img_hell, [c_hell, c_accent], 40)
-    path_hell = _save("hell_scorched", img_hell)
-
+    # Alias — même tuile partout pour continuité (teinte via background-color QSS)
     return {
-        "bg": path_bg,
-        "metal": path_metal,
-        "panel": path_panel,
-        "card": path_card,
+        "master": path_master,
+        "bg": path_master,
+        "metal": path_master,
+        "panel": path_master,
+        "card": path_master,
         "hell": path_hell,
     }
 
@@ -179,7 +181,7 @@ _cached: dict[str, str] | None = None
 
 
 def ensure_textures(theme: dict | None = None) -> dict[str, str]:
-    """Retourne les chemins textures (génère si absent ou thème changé)."""
+    """Retourne les chemins textures (régénère si palette ou version change)."""
     global _cached
     if theme is None:
         try:
@@ -189,15 +191,10 @@ def ensure_textures(theme: dict | None = None) -> dict[str, str]:
         except Exception:
             theme = {}
 
-    key = (
-        theme.get("bg"),
-        theme.get("panel"),
-        theme.get("panel2"),
-        theme.get("accent"),
-        theme.get("red"),
-    )
     marker = CACHE_DIR / ".palette"
-    marker_txt = "|".join(str(x) for x in key)
+    marker_txt = TEXTURE_VERSION + "|" + "|".join(
+        str(theme.get(k, "")) for k in ("bg", "panel", "panel2", "accent", "red", "line")
+    )
     if _cached and marker.exists() and marker.read_text(encoding="utf-8") == marker_txt:
         return _cached
 
@@ -214,24 +211,24 @@ def ensure_textures(theme: dict | None = None) -> dict[str, str]:
     return _cached
 
 
-def qss_bg(path: str, fallback: str, *, opacity_layer: str | None = None) -> str:
-    """Fragment QSS background-image avec couleur de repli."""
-    if opacity_layer:
-        return (
-            f"background-color: {opacity_layer}; "
-            f"background-image: url({path}); "
-            f"background-repeat: repeat; "
-        )
+def qss_surface(path: str, tint: str, *, fixed: bool = True) -> str:
+    """Fragment QSS — texture continue alignée sur la fenêtre."""
+    attach = "background-attachment: fixed;" if fixed else ""
     return (
-        f"background-color: {fallback}; "
+        f"background-color: {tint}; "
         f"background-image: url({path}); "
         f"background-repeat: repeat; "
+        f"{attach}"
     )
 
 
+def qss_bg(path: str, fallback: str, *, opacity_layer: str | None = None) -> str:
+    """Compat — utilise la surface continue."""
+    return qss_surface(path, opacity_layer or fallback)
+
+
 def leather_path() -> str | None:
-    """Compat ui/themes.py — texture métal rouillé."""
     try:
-        return ensure_textures().get("metal")
+        return ensure_textures().get("master")
     except Exception:
         return None

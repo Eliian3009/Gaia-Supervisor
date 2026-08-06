@@ -12,14 +12,24 @@ if str(ROOT) not in sys.path:
 def test_generate_wasteland_textures():
     from ui.widgets.wasteland_textures import ensure_textures, generate_wasteland_set
 
-    paths = generate_wasteland_set(size=64)
-    for key in ("bg", "metal", "panel", "card", "hell"):
+    paths = generate_wasteland_set(size=128)
+    for key in ("master", "bg", "hell"):
         assert key in paths
         assert Path(paths[key]).is_file()
         assert Path(paths[key]).stat().st_size > 100
 
-    paths2 = ensure_textures({"bg": "#120a06", "panel": "#1c100a", "panel2": "#2a1810", "accent": "#e87830", "red": "#d94a28", "line": "#5c3820"})
-    assert paths2["card"]
+    paths2 = ensure_textures(
+        {
+            "bg": "#120a06",
+            "panel": "#1c100a",
+            "panel2": "#2a1810",
+            "accent": "#e87830",
+            "red": "#d94a28",
+            "line": "#5c3820",
+        }
+    )
+    assert paths2["master"]
+    assert paths2["bg"] == paths2["master"]
 
 
 def test_orange_rouille_has_wasteland_flag():
