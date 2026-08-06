@@ -1,28 +1,118 @@
-"""ui/status_column.py — Colonne droite permanente : état système & équipements.
+"""Colonne droite — état système vivant, cartes interactives, aperçu module.
 
-Poll tiered (threads, ne bloque jamais l'UI) :
-  - ping nœuds : 8 s
-  - CPU/RAM/GPU : 5 s
-  - périphériques + réseau : 15 s
-  - USB PnP : 30 s
+Poll tiered (threads + signaux Qt thread-safe) :
+  - ressources : 5 s
+  - nœuds : 8 s
+  - réseau + périphériques : 15 s
+  - USB : 30 s
+  - courriel : 45 s
 """
 from __future__ import annotations
 
+import shutil
 import subprocess
 import threading
 from typing import Any, Callable, Optional
 
-from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import (
     QFrame,
+    QHBoxLayout,
     QLabel,
+    QProgressBar,
     QPushButton,
     QScrollArea,
+    QSizePolicy,
+    QTextEdit,
     QVBoxLayout,
     QWidget,
 )
 
 import gaia_common as gc
+
+# Tokens Gaia Crystal
+C_PANEL = "#141a20"
+C_PANEL2 = "#1c2430"
+C_LINE = "#2a3548"
+C_ACCENT = "#5eead4"
+C_ACCENT_DIM = "#0d9488"
+C_MUTED = "#8896a8"
+C_INK = "#e2e8f0"
+C_OK = "#5fd38a"
+C_WARN = "#fbbf24"
+C_ERR = "#f87171"
+
+CARD_QSS = f"""
+QFrame#status_card {{
+    background: {C_PANEL2};
+    border: 1px solid {C_LINE};
+    border-radius: 10px;
+}}
+QFrame#status_card:hover {{
+    border-color: rgba(94, 234, 212, 0.35);
+}}
+QLabel#card_title {{
+    color: {C_ACCENT};
+    font-size: 11px;
+    font-weight: 700;
+    background: transparent;
+}}
+QLabel#card_body {{
+    color: {C_MUTED};
+    font-size: 10px;
+    background: transparent;
+    line-height: 1.35;
+}}
+QLabel#status_dot_ok {{ color: {C_OK}; font-size: 10px; }}
+QLabel#status_dot_warn {{ color: {C_WARN}; font-size: 10px; }}
+QLabel#status_dot_err {{ color: {C_ERR}; font-size: 10px; }}
+QPushButton#card_action {{
+    background: transparent;
+    color: {C_MUTED};
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 2px 6px;
+    font-size: 9px;
+}}
+QPushButton#card_action:hover {{
+    color: {C_ACCENT};
+    border-color: {C_LINE};
+    background: rgba(94, 234, 212, 0.06);
+}}
+QPushButton#refresh_btn {{
+    background: {C_PANEL2};
+    color: {C_MUTED};
+    border: 1px solid {C_LINE};
+    border-radius: 14px;
+    padding: 4px 10px;
+    font-size: 10px;
+}}
+QPushButton#refresh_btn:hover {{
+    color: {C_ACCENT};
+    border-color: {C_ACCENT_DIM};
+}}
+QProgressBar {{
+    background: {C_PANEL};
+    border: none;
+    border-radius: 4px;
+    height: 6px;
+    text-align: center;
+    color: transparent;
+}}
+QProgressBar::chunk {{
+    border-radius: 4px;
+    background: qlineargradient(x1:0,y1:0,x2:1,y2:0,
+        stop:0 {C_ACCENT_DIM}, stop:1 {C_ACCENT});
+}}
+QTextEdit#preview_box {{
+    background: {C_PANEL};
+    color: {C_INK};
+    border: 1px solid {C_LINE};
+    border-radius: 8px;
+    padding: 8px;
+    font-size: 10px;
+}}
+"""
 
 
 def _safe_call(fn: Callable[..., Any], default: Any = None) -> Any:
@@ -32,24 +122,184 @@ def _safe_call(fn: Callable[..., Any], default: Any = None) -> Any:
         return default
 
 
-class StatusColumn(QFrame):
-    """Colonne droite fixe — état machine, nœuds, réseau, périphériques."""
+def _pct_bar_color(pct: Optional[int]) -> str:
+    if pct is None:
+        return C_MUTED
+    if pct >= 90:
+        return C_ERR
+    if pct >= 75:
+        return C_WARN
+    return C_ACCENT
 
-    WIDTH = 280
+
+class MetricRow(QWidget):
+    """Barre de charge CPU / RAM / GPU."""
+
+    def __init__(self, icon: str, label: str, parent=None):
+        super().__init__(parent)
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(6)
+        self._icon = QLabel(icon)
+        self._icon.setFixedWidth(18)
+        self._lbl = QLabel(label)
+        self._lbl.setStyleSheet(f"color:{C_MUTED}; font-size:10px; min-width:52px;")
+        self._bar = QProgressBar()
+        self._bar.setRange(0, 100)
+        self._bar.setValue(0)
+        self._bar.setTextVisible(False)
+        self._bar.setFixedHeight(6)
+        self._pct = QLabel("—")
+        self._pct.setFixedWidth(34)
+        self._pct.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        self._pct.setStyleSheet(f"color:{C_MUTED}; font-size:9px;")
+        lay.addWidget(self._icon)
+        lay.addWidget(self._lbl)
+        lay.addWidget(self._bar, 1)
+        lay.addWidget(self._pct)
+
+    def set_value(self, pct: Optional[int], extra: str = "") -> None:
+        if pct is None:
+            self._bar.setValue(0)
+            self._pct.setText(extra or "—")
+            self._pct.setStyleSheet(f"color:{C_MUTED}; font-size:9px;")
+            return
+        v = max(0, min(100, int(pct)))
+        self._bar.setValue(v)
+        color = _pct_bar_color(v)
+        self._bar.setStyleSheet(
+            f"QProgressBar::chunk {{ background: {color}; border-radius: 4px; }}"
+        )
+        self._pct.setText(f"{v}%")
+        self._pct.setStyleSheet(f"color:{color}; font-size:9px; font-weight:600;")
+
+
+class StatusCard(QFrame):
+    """Carte repliable avec en-tête, indicateur et action."""
+
+    open_requested = pyqtSignal()
+
+    def __init__(
+        self,
+        icon: str,
+        title: str,
+        module_id: str = "",
+        *,
+        show_summary: bool = True,
+        parent=None,
+    ):
+        super().__init__(parent)
+        self.setObjectName("status_card")
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._module_id = module_id
+        self._expanded = True
+
+        root = QVBoxLayout(self)
+        root.setContentsMargins(10, 8, 10, 8)
+        root.setSpacing(6)
+
+        self._head = QWidget()
+        head = QHBoxLayout(self._head)
+        head.setContentsMargins(0, 0, 0, 0)
+        head.setSpacing(6)
+        self._dot = QLabel("●")
+        self._dot.setFixedWidth(12)
+        self._dot.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        self.set_status("idle")
+        self._title = QLabel(f"{icon}  {title}")
+        self._title.setObjectName("card_title")
+        self._title.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        head.addWidget(self._dot)
+        head.addWidget(self._title, 1)
+        self._chevron = QPushButton("▾")
+        self._chevron.setFixedSize(22, 22)
+        self._chevron.setFlat(True)
+        self._chevron.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._chevron.setStyleSheet(f"color:{C_MUTED}; font-size:10px; border:none;")
+        self._chevron.clicked.connect(self._toggle)
+        head.addWidget(self._chevron)
+        if module_id:
+            open_btn = QPushButton("Ouvrir →")
+            open_btn.setObjectName("card_action")
+            open_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+            open_btn.setToolTip(f"Ouvrir le module {title}")
+            open_btn.clicked.connect(self.open_requested.emit)
+            head.addWidget(open_btn)
+        self._head.mousePressEvent = self._on_head_click  # type: ignore[method-assign]
+        root.addWidget(self._head)
+
+        self._body_host = QWidget()
+        self._body_layout = QVBoxLayout(self._body_host)
+        self._body_layout.setContentsMargins(0, 0, 0, 0)
+        self._body_layout.setSpacing(4)
+        root.addWidget(self._body_host)
+
+        self._summary: Optional[QLabel] = None
+        if show_summary:
+            self._summary = QLabel("…")
+            self._summary.setObjectName("card_body")
+            self._summary.setWordWrap(True)
+            self._body_layout.addWidget(self._summary)
+
+    def body_layout(self) -> QVBoxLayout:
+        return self._body_layout
+
+    def set_status(self, level: str) -> None:
+        """ok | warn | err | idle"""
+        colors = {"ok": C_OK, "warn": C_WARN, "err": C_ERR, "idle": C_MUTED}
+        self._dot.setStyleSheet(f"color:{colors.get(level, C_WARN)}; font-size:10px;")
+
+    def set_summary(self, text: str) -> None:
+        if self._summary is not None:
+            self._summary.setText(text)
+
+    def _toggle(self) -> None:
+        self._expanded = not self._expanded
+        self._body_host.setVisible(self._expanded)
+        self._chevron.setText("▾" if self._expanded else "▸")
+
+    def _on_head_click(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._toggle()
+
+
+class StatusColumn(QFrame):
+    """Colonne droite — état machine, nœuds, réseau, aperçu module."""
+
+    WIDTH = 300
+    module_requested = pyqtSignal(str)
+
+    _sig_resources = pyqtSignal(object)
+    _sig_nodes = pyqtSignal(str)
+    _sig_network = pyqtSignal(str)
+    _sig_devices = pyqtSignal(str)
+    _sig_usb = pyqtSignal(str)
+    _sig_mail = pyqtSignal(str)
+    _sig_autopilot = pyqtSignal(bool)
 
     def __init__(self, ping_fn: Optional[Callable[[str, float], bool]] = None, parent=None):
         super().__init__(parent)
         self.setObjectName("status_column")
         self.setFixedWidth(self.WIDTH)
         self._ping = ping_fn or self._default_ping
-        self._cache: dict[str, Any] = {}
+        self.setStyleSheet(CARD_QSS)
+
+        self._sig_resources.connect(self._apply_resources)
+        self._sig_nodes.connect(self._apply_nodes)
+        self._sig_network.connect(self._apply_network)
+        self._sig_devices.connect(self._apply_devices)
+        self._sig_usb.connect(self._apply_usb)
+        self._sig_mail.connect(self._apply_mail)
+        self._sig_autopilot.connect(self._apply_autopilot)
+
         self._build_ui()
         self._start_timers()
-        QTimer.singleShot(100, self.refresh_all)
+        QTimer.singleShot(150, self.refresh_all)
 
     def _default_ping(self, ip: str, timeout: float = 0.5) -> bool:
         try:
             from kernel.node import portable_ping
+
             return portable_ping(ip, timeout=timeout)
         except Exception:
             import platform
@@ -60,19 +310,37 @@ class StatusColumn(QFrame):
                     cmd = ["ping", "-n", "1", "-w", str(int(timeout * 1000)), ip]
                 else:
                     cmd = ["ping", "-c", "1", "-W", str(max(1, int(timeout))), ip]
-                r = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", timeout=timeout + 1)
+                r = subprocess.run(
+                    cmd, capture_output=True, encoding="utf-8", errors="replace", timeout=timeout + 1
+                )
                 return r.returncode == 0
             except Exception:
                 return False
 
     def _build_ui(self) -> None:
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(8, 10, 8, 10)
-        outer.setSpacing(6)
+        outer.setContentsMargins(10, 10, 10, 10)
+        outer.setSpacing(8)
 
-        title = QLabel("📊 État système")
-        title.setObjectName("title")
-        outer.addWidget(title)
+        # En-tête
+        head = QHBoxLayout()
+        brand = QLabel("📊 État live")
+        brand.setStyleSheet(f"color:{C_ACCENT}; font-size:13px; font-weight:700;")
+        head.addWidget(brand)
+        head.addStretch()
+        self._auto_chip = QLabel("Autopilot · …")
+        self._auto_chip.setStyleSheet(
+            f"color:{C_MUTED}; font-size:9px; padding:2px 8px; "
+            f"background:{C_PANEL2}; border:1px solid {C_LINE}; border-radius:10px;"
+        )
+        head.addWidget(self._auto_chip)
+        refresh = QPushButton("↻")
+        refresh.setObjectName("refresh_btn")
+        refresh.setFixedSize(28, 28)
+        refresh.setToolTip("Rafraîchir tout")
+        refresh.clicked.connect(self.refresh_all)
+        head.addWidget(refresh)
+        outer.addLayout(head)
 
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -80,79 +348,99 @@ class StatusColumn(QFrame):
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
         body = QWidget()
-        self._body_layout = QVBoxLayout(body)
-        self._body_layout.setContentsMargins(0, 0, 0, 0)
-        self._body_layout.setSpacing(10)
+        self._cards_layout = QVBoxLayout(body)
+        self._cards_layout.setContentsMargins(0, 0, 0, 0)
+        self._cards_layout.setSpacing(8)
 
-        self.lbl_resources = QLabel("Chargement ressources…")
-        self.lbl_resources.setObjectName("muted")
-        self.lbl_resources.setWordWrap(True)
-        self._body_layout.addWidget(self._section("Ressources", self.lbl_resources))
+        # ── Ressources ──
+        self._card_res = StatusCard("💻", "Ressources", "health", show_summary=False)
+        self._card_res.open_requested.connect(lambda: self.module_requested.emit("health"))
+        res_lay = self._card_res.body_layout()
+        self._cpu_row = MetricRow("⚡", "CPU")
+        self._ram_row = MetricRow("🧠", "RAM")
+        self._gpu_row = MetricRow("🎮", "GPU")
+        res_lay.addWidget(self._cpu_row)
+        res_lay.addWidget(self._ram_row)
+        res_lay.addWidget(self._gpu_row)
+        self._disk_lbl = QLabel("💾 Disque : …")
+        self._disk_lbl.setStyleSheet(f"color:{C_MUTED}; font-size:10px;")
+        res_lay.addWidget(self._disk_lbl)
+        self._cards_layout.addWidget(self._card_res)
 
-        self.lbl_nodes = QLabel("Chargement nœuds…")
-        self.lbl_nodes.setObjectName("muted")
-        self.lbl_nodes.setWordWrap(True)
-        self._body_layout.addWidget(self._section("Nœuds cluster", self.lbl_nodes))
+        # ── Cluster ──
+        self._card_nodes = StatusCard("🖧", "Cluster RJ45", "health")
+        self._card_nodes.open_requested.connect(lambda: self.module_requested.emit("health"))
+        self._cards_layout.addWidget(self._card_nodes)
 
-        self.lbl_network = QLabel("Chargement réseau…")
-        self.lbl_network.setObjectName("muted")
-        self.lbl_network.setWordWrap(True)
-        self._body_layout.addWidget(self._section("Réseau", self.lbl_network))
+        # ── Réseau ──
+        self._card_net = StatusCard("📶", "Réseau", "network")
+        self._card_net.open_requested.connect(lambda: self.module_requested.emit("network"))
+        self._cards_layout.addWidget(self._card_net)
 
-        self.lbl_devices = QLabel("Chargement périphériques…")
-        self.lbl_devices.setObjectName("muted")
-        self.lbl_devices.setWordWrap(True)
-        self._body_layout.addWidget(self._section("Périphériques", self.lbl_devices))
+        # ── Périphériques ──
+        self._card_dev = StatusCard("🎤", "Périphériques", "vision")
+        self._card_dev.open_requested.connect(lambda: self.module_requested.emit("vision"))
+        self._cards_layout.addWidget(self._card_dev)
 
-        self.lbl_usb = QLabel("USB : …")
-        self.lbl_usb.setObjectName("muted")
-        self.lbl_usb.setWordWrap(True)
-        self._body_layout.addWidget(self._section("USB", self.lbl_usb))
+        # ── USB ──
+        self._card_usb = StatusCard("🔌", "USB", "terminal")
+        self._card_usb.open_requested.connect(lambda: self.module_requested.emit("terminal"))
+        self._cards_layout.addWidget(self._card_usb)
 
-        self.lbl_mail = QLabel("Courriel : …")
-        self.lbl_mail.setObjectName("muted")
-        self.lbl_mail.setWordWrap(True)
-        self._body_layout.addWidget(self._section("Courriel", self.lbl_mail))
+        # ── Courriel ──
+        self._card_mail = StatusCard("✉", "Courriel", "mail")
+        self._card_mail.open_requested.connect(lambda: self.module_requested.emit("mail"))
+        self._cards_layout.addWidget(self._card_mail)
 
-        self._body_layout.addStretch()
-
+        self._cards_layout.addStretch()
         scroll.setWidget(body)
         outer.addWidget(scroll, 1)
 
-        self.lbl_preview_header = QLabel("Aperçu")
-        self.lbl_preview_header.setObjectName("muted")
-        outer.addWidget(self.lbl_preview_header)
+        # ── Aperçu module ──
+        preview_head = QHBoxLayout()
+        self._preview_title = QLabel("🔍 Aperçu module")
+        self._preview_title.setStyleSheet(f"color:{C_ACCENT}; font-size:11px; font-weight:600;")
+        preview_head.addWidget(self._preview_title)
+        preview_head.addStretch()
+        clear_btn = QPushButton("Effacer")
+        clear_btn.setObjectName("card_action")
+        clear_btn.clicked.connect(self._clear_preview)
+        preview_head.addWidget(clear_btn)
+        outer.addLayout(preview_head)
 
-        self.lbl_preview = QLabel("Sélectionnez un élément dans un module.")
-        self.lbl_preview.setObjectName("muted")
-        self.lbl_preview.setWordWrap(True)
-        self.lbl_preview.setAlignment(Qt.AlignmentFlag.AlignTop)
-        outer.addWidget(self.lbl_preview)
+        self._preview = QTextEdit()
+        self._preview.setObjectName("preview_box")
+        self._preview.setReadOnly(True)
+        self._preview.setMaximumHeight(110)
+        self._preview.setPlaceholderText("Sélectionnez un élément dans un module…")
+        self._preview.setText("Prêt — cliquez un élément ou lancez une action.")
+        outer.addWidget(self._preview)
 
-        btn = QPushButton("Rafraîchir")
-        btn.clicked.connect(self.refresh_all)
-        outer.addWidget(btn)
+        self._last_refresh = QLabel("Mise à jour : …")
+        self._last_refresh.setStyleSheet(f"color:{C_MUTED}; font-size:9px;")
+        self._last_refresh.setAlignment(Qt.AlignmentFlag.AlignRight)
+        outer.addWidget(self._last_refresh)
 
-    def _section(self, heading: str, widget: QLabel) -> QWidget:
-        wrap = QWidget()
-        lay = QVBoxLayout(wrap)
-        lay.setContentsMargins(0, 0, 0, 0)
-        lay.setSpacing(2)
-        h = QLabel(heading)
-        h.setObjectName("title")
-        h.setStyleSheet("font-size:11px;")
-        lay.addWidget(h)
-        lay.addWidget(widget)
-        return wrap
+    def apply_theme(self, panel: str, line: str) -> None:
+        """Fusionne le thème global avec les styles des cartes."""
+        self.setStyleSheet(
+            CARD_QSS
+            + f"\nQFrame#status_column {{ background:{panel}; border-left:1px solid {line}; }}"
+        )
+
+    def _clear_preview(self) -> None:
+        self._preview.clear()
+        self._preview.setPlaceholderText("Sélectionnez un élément dans un module…")
+        self._preview_title.setText("🔍 Aperçu module")
 
     def _start_timers(self) -> None:
-        self._t_ping = QTimer(self)
-        self._t_ping.timeout.connect(self._poll_nodes)
-        self._t_ping.start(8000)
-
         self._t_res = QTimer(self)
         self._t_res.timeout.connect(self._poll_resources)
         self._t_res.start(5000)
+
+        self._t_ping = QTimer(self)
+        self._t_ping.timeout.connect(self._poll_nodes)
+        self._t_ping.start(8000)
 
         self._t_dev = QTimer(self)
         self._t_dev.timeout.connect(self._poll_devices_network)
@@ -166,21 +454,25 @@ class StatusColumn(QFrame):
         self._t_mail.timeout.connect(self._poll_mail)
         self._t_mail.start(45000)
 
+        self._t_auto = QTimer(self)
+        self._t_auto.timeout.connect(self._poll_autopilot)
+        self._t_auto.start(3000)
+        self._poll_autopilot()
+
     def stop_timers(self) -> None:
-        for name in ("_t_ping", "_t_res", "_t_dev", "_t_usb", "_t_mail"):
+        for name in ("_t_ping", "_t_res", "_t_dev", "_t_usb", "_t_mail", "_t_auto"):
             t = getattr(self, name, None)
             if t is not None:
                 t.stop()
 
     def show_preview(self, text: str, kind: str = "text") -> None:
-        header = "Aperçu"
+        header = "🔍 Aperçu module"
         if kind and kind != "text":
-            header = f"Aperçu · {kind}"
-        self.lbl_preview_header.setText(header)
-        self.lbl_preview.setText(str(text))
+            header = f"🔍 Aperçu · {kind}"
+        self._preview_title.setText(header)
+        self._preview.setPlainText(str(text).strip())
 
     def show_content(self, text: str, kind: str = "text") -> None:
-        """Alias compat panels / gaia_opal.set_preview."""
         self.show_preview(text, kind)
 
     def refresh_all(self) -> None:
@@ -189,69 +481,225 @@ class StatusColumn(QFrame):
         self._poll_devices_network()
         self._poll_usb()
         self._poll_mail()
+        self._poll_autopilot()
+        from datetime import datetime
+
+        self._last_refresh.setText(f"Mise à jour : {datetime.now().strftime('%H:%M:%S')}")
 
     def _run_bg(self, work: Callable[[], None]) -> None:
         threading.Thread(target=work, daemon=True).start()
 
-    def _poll_resources(self) -> None:
+    # ── Polls ──
+
+    def _poll_autopilot(self) -> None:
         def work():
-            text = self._format_resources()
-            QTimer.singleShot(0, lambda: self.lbl_resources.setText(text))
+            on = False
+            try:
+                from core import autopilot as ap
+
+                on = bool(ap.is_enabled())
+            except Exception:
+                pass
+            self._sig_autopilot.emit(on)
 
         self._run_bg(work)
 
-    def _format_resources(self) -> str:
-        cpu_pct, ram_pct, gpu_pct = None, None, None
+    def _poll_resources(self) -> None:
+        def work():
+            self._sig_resources.emit(self._collect_resources())
+
+        self._run_bg(work)
+
+    def _poll_nodes(self) -> None:
+        def work():
+            self._sig_nodes.emit(self._format_nodes())
+
+        self._run_bg(work)
+
+    def _poll_devices_network(self) -> None:
+        def work():
+            self._sig_devices.emit(self._format_devices())
+            self._sig_network.emit(self._format_network())
+
+        self._run_bg(work)
+
+    def _poll_usb(self) -> None:
+        def work():
+            self._sig_usb.emit(self._format_usb())
+
+        self._run_bg(work)
+
+    def _poll_mail(self) -> None:
+        def work():
+            self._sig_mail.emit(self._format_mail())
+
+        self._run_bg(work)
+
+    # ── Apply UI ──
+
+    def _apply_autopilot(self, on: bool) -> None:
+        if on:
+            self._auto_chip.setText("Autopilot · ON")
+            self._auto_chip.setStyleSheet(
+                f"color:{C_OK}; font-size:9px; padding:2px 8px; "
+                f"background:rgba(95,211,138,0.12); border:1px solid {C_OK}; border-radius:10px;"
+            )
+        else:
+            self._auto_chip.setText("Autopilot · OFF")
+            self._auto_chip.setStyleSheet(
+                f"color:{C_MUTED}; font-size:9px; padding:2px 8px; "
+                f"background:{C_PANEL2}; border:1px solid {C_LINE}; border-radius:10px;"
+            )
+
+    def _apply_resources(self, data: dict) -> None:
+        self._cpu_row.set_value(data.get("cpu"))
+        self._ram_row.set_value(data.get("ram"))
+        gpu = data.get("gpu")
+        self._gpu_row.set_value(gpu, extra="N/A" if gpu is None else "")
+        disk = data.get("disk_text", "—")
+        self._disk_lbl.setText(f"💾 {disk}")
+        worst = max(
+            (x for x in (data.get("cpu"), data.get("ram"), data.get("gpu")) if x is not None),
+            default=0,
+        )
+        if worst >= 85:
+            self._card_res.set_status("warn")
+        elif data.get("cpu") is not None or data.get("ram") is not None:
+            self._card_res.set_status("ok")
+        else:
+            self._card_res.set_status("idle")
+
+    def _apply_nodes(self, text: str) -> None:
+        self._card_nodes.set_summary(text)
+        if "en ligne" in text and "hors ligne" not in text.split("\n")[0]:
+            self._card_nodes.set_status("ok")
+        elif "en ligne" in text:
+            self._card_nodes.set_status("warn")
+        else:
+            self._card_nodes.set_status("err")
+
+    def _apply_network(self, text: str) -> None:
+        self._card_net.set_summary(text)
+        low = text.lower()
+        if "connecté" in low or "connecte" in low:
+            self._card_net.set_status("ok")
+        elif "non connecté" in low or "sim" in low:
+            self._card_net.set_status("warn")
+        else:
+            self._card_net.set_status("idle")
+
+    def _apply_devices(self, text: str) -> None:
+        self._card_dev.set_summary(text)
+        if "✓" in text or "détectée" in text.lower():
+            self._card_dev.set_status("ok")
+        elif "aucune" in text.lower() or "erreur" in text.lower():
+            self._card_dev.set_status("warn")
+        else:
+            self._card_dev.set_status("idle")
+
+    def _apply_usb(self, text: str) -> None:
+        self._card_usb.set_summary(text)
+        self._card_usb.set_status("ok" if "PnP" in text else "idle")
+
+    def _apply_mail(self, text: str) -> None:
+        self._card_mail.set_summary(text)
+        if "non connecté" in text.lower() or "non connecte" in text.lower():
+            self._card_mail.set_status("idle")
+        elif "🔴" in text:
+            self._card_mail.set_status("warn")
+        else:
+            self._card_mail.set_status("ok")
+
+    # ── Collectors ──
+
+    def _collect_resources(self) -> dict:
+        cpu_pct = ram_pct = gpu_pct = None
+        disk_text = "Disque : —"
+        summary_parts: list[str] = []
+
         diag = _safe_call(lambda: __import__("hardware_diag", fromlist=["diagnose"]).diagnose())
         if isinstance(diag, dict):
-            cpu_pct = diag.get("cpu", {}).get("percent")
-            ram_pct = diag.get("ram", {}).get("percent")
+            cpu = diag.get("cpu") or {}
+            ram = diag.get("ram") or {}
+            cpu_pct = cpu.get("percent")
+            ram_pct = ram.get("percent")
+            plat = diag.get("platform") or {}
+            if plat.get("system"):
+                summary_parts.append(f"{plat.get('system')} {plat.get('release', '')}".strip())
+
+        if cpu_pct is None:
+            cpu_pct = _safe_call(lambda: self._cpu_fallback())
+
+        try:
+            root = "C:\\" if __import__("os").name == "nt" else "/"
+            usage = shutil.disk_usage(root)
+            free_gb = usage.free / (1024**3)
+            used_pct = int(100 * usage.used / usage.total) if usage.total else 0
+            disk_text = f"Disque : {free_gb:.0f} Go libres ({used_pct}% utilisé)"
+        except Exception:
+            pass
+
         try:
             out = subprocess.run(
                 ["nvidia-smi", "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits"],
-                capture_output=True, encoding="utf-8", errors="replace",
+                capture_output=True,
+                encoding="utf-8",
+                errors="replace",
                 text=True,
                 timeout=2,
             )
-            if out.returncode == 0 and out.stdout.strip().isdigit():
-                gpu_pct = int(out.stdout.strip().split("\n")[0].strip())
+            if out.returncode == 0 and out.stdout.strip():
+                first = out.stdout.strip().split("\n")[0].strip()
+                if first.isdigit():
+                    gpu_pct = int(first)
         except Exception:
             gpu_pct = None
 
-        def fmt(pct: Any, icon: str) -> str:
-            if pct is None:
-                return f"{icon} —"
-            return f"{icon} {int(pct)} %"
+        if cpu_pct is not None:
+            summary_parts.append(f"CPU {int(cpu_pct)}%")
+        if ram_pct is not None:
+            summary_parts.append(f"RAM {int(ram_pct)}%")
 
+        return {
+            "cpu": int(cpu_pct) if cpu_pct is not None else None,
+            "ram": int(ram_pct) if ram_pct is not None else None,
+            "gpu": int(gpu_pct) if gpu_pct is not None else None,
+            "disk_text": disk_text,
+            "summary": " · ".join(summary_parts) if summary_parts else "Métriques locales",
+        }
+
+    def _cpu_fallback(self) -> Optional[int]:
+        try:
+            import os
+
+            load = os.getloadavg()[0]
+            cores = os.cpu_count() or 1
+            return min(100, int(100 * load / cores))
+        except Exception:
+            return None
+
+    def _format_nodes(self) -> str:
+        pc_ip = str(gc.cfg("node_pc_ip", "10.0.0.1"))
+        mini_ip = str(gc.cfg("node_minipc_ip", "10.0.0.2"))
+        pc_ok = self._ping(pc_ip, 0.35)
+        mini_ok = self._ping(mini_ip, 0.35)
         lines = [
-            fmt(cpu_pct, "💻 CPU"),
-            fmt(ram_pct, "🧠 RAM"),
-            fmt(gpu_pct, "🎮 GPU"),
+            self._node_line("Puissance", pc_ip, pc_ok),
+            self._node_line("Mini-PC (tête)", mini_ip, mini_ok),
         ]
+        if mini_ok:
+            ollama_host = str(gc.cfg("ollama_host", "127.0.0.1:11434"))
+            if ":" in ollama_host:
+                host, port_s = ollama_host.rsplit(":", 1)
+                try:
+                    port = int(port_s)
+                    svc = self._socket_ok(host.strip(), port)
+                    lines.append(f"  {'●' if svc else '○'} Ollama {host}:{port} — {'en ligne' if svc else 'hors ligne'}")
+                except ValueError:
+                    pass
+        if not pc_ok and not mini_ok:
+            lines.append("  ℹ Mode local / SIM — cluster optionnel")
         return "\n".join(lines)
-
-    def _poll_nodes(self) -> None:
-        pc_ip = gc.cfg("node_pc_ip", "10.0.0.1")
-        mini_ip = gc.cfg("node_minipc_ip", "10.0.0.2")
-
-        def work():
-            pc_ok = self._ping(pc_ip, 0.35)
-            mini_ok = self._ping(mini_ip, 0.35)
-            lines = [
-                self._node_line("Puissance", pc_ip, pc_ok),
-                self._node_line("Mini-PC (tête)", mini_ip, mini_ok),
-            ]
-            # Services rapides si Mini-PC en ligne
-            if mini_ok:
-                ollama_host = gc.cfg("ollama_host", "127.0.0.1:11434")
-                if ":" in str(ollama_host):
-                    host, port = str(ollama_host).rsplit(":", 1)
-                    svc = self._socket_ok(host.strip(), int(port))
-                    lines.append(f"  Ollama ({host}): {'en ligne' if svc else 'hors ligne'}")
-            text = "\n".join(lines)
-            QTimer.singleShot(0, lambda: self.lbl_nodes.setText(text))
-
-        self._run_bg(work)
 
     def _node_line(self, name: str, ip: str, online: bool) -> str:
         mark = "●" if online else "○"
@@ -271,39 +719,29 @@ class StatusColumn(QFrame):
         finally:
             s.close()
 
-    def _poll_devices_network(self) -> None:
-        def work():
-            dev_text = self._format_devices()
-            net_text = self._format_network()
-            QTimer.singleShot(0, lambda: self.lbl_devices.setText(dev_text))
-            QTimer.singleShot(0, lambda: self.lbl_network.setText(net_text))
-
-        self._run_bg(work)
-
     def _format_devices(self) -> str:
         lines: list[str] = []
         try:
-            from devices import list_cameras, list_audio_devices
+            from devices import list_audio_devices, list_cameras
 
             cams = list_cameras()
-            for c in cams[:4]:
-                lines.append(f"📷 {c.get('name', 'Caméra')} ✓")
+            for c in cams[:3]:
+                name = (c.get("name") if isinstance(c, dict) else str(c))[:30]
+                lines.append(f"📷 {name} ✓")
             if not cams:
-                lines.append("📷 Aucune caméra détectée")
+                lines.append("📷 Aucune caméra")
 
             audio = list_audio_devices()
             if isinstance(audio, dict) and not audio.get("error"):
-                mics = audio.get("mics", [])[:2]
-                spk = audio.get("speakers", [])[:2]
-                for m in mics:
-                    lines.append(f"🎤 {m.get('name', 'Micro')[:28]} ✓")
-                for s in spk:
-                    lines.append(f"🔊 {s.get('name', 'Enceinte')[:28]} ✓")
+                for m in (audio.get("mics") or [])[:2]:
+                    lines.append(f"🎤 {(m.get('name') or 'Micro')[:26]} ✓")
+                for s in (audio.get("speakers") or [])[:1]:
+                    lines.append(f"🔊 {(s.get('name') or 'Sortie')[:26]} ✓")
             elif isinstance(audio, dict) and audio.get("error"):
-                lines.append(f"🎤 Audio : {audio['error'][:60]}")
+                lines.append(f"🎤 {str(audio['error'])[:40]}")
         except Exception as exc:
-            lines.append(f"Périphériques : {exc}")
-        return "\n".join(lines) if lines else "Aucun périphérique"
+            lines.append(f"Erreur : {exc}")
+        return "\n".join(lines) if lines else "Aucun périphérique détecté"
 
     def _format_network(self) -> str:
         lines: list[str] = []
@@ -312,49 +750,41 @@ class StatusColumn(QFrame):
 
             st = wifi_status()
             if isinstance(st, dict):
-                if st.get("ok"):
-                    data = st.get("result") if isinstance(st.get("result"), dict) else st
+                data = st.get("result") if isinstance(st.get("result"), dict) else st
+                if st.get("ok") or data.get("connected") is not None:
                     if data.get("connected") and data.get("ssid"):
                         sig = data.get("signal")
+                        sig_txt = f" · {sig}%" if sig is not None else ""
                         backend = data.get("backend", "")
-                        sig_txt = f" ({sig}%)" if sig is not None else ""
-                        lines.append(f"📶 Wi-Fi : {data['ssid']}{sig_txt} [{backend}]")
+                        lines.append(f"📶 {data['ssid']}{sig_txt} [{backend}]")
                     else:
-                        lines.append(f"📶 Wi-Fi : non connecté [{data.get('backend', '')}]")
+                        lines.append(f"📶 Non connecté [{data.get('backend', 'local')}]")
                 else:
-                    lines.append(f"📶 Wi-Fi : {st.get('error', 'erreur')[:50]}")
+                    lines.append(f"📶 {str(st.get('error', 'indisponible'))[:42]}")
         except Exception as exc:
-            lines.append(f"📶 Wi-Fi : {exc}")
+            lines.append(f"📶 {exc}")
 
         try:
             from bluetooth_devices import bt_status
 
             bt = bt_status()
-            if isinstance(bt, dict) and bt.get("ok"):
+            if isinstance(bt, dict):
                 data = bt.get("result") if isinstance(bt.get("result"), dict) else bt
-                connected = data.get("connected_devices") or []
-                paired = data.get("paired_count", 0)
-                if connected:
-                    names = ", ".join(
-                        d.get("name", str(d)) if isinstance(d, dict) else str(d)
-                        for d in connected[:2]
-                    )
-                    lines.append(f"📡 BT connecté : {names}")
+                if bt.get("ok") or data:
+                    connected = data.get("connected_devices") or []
+                    if connected:
+                        names = ", ".join(
+                            (d.get("name") if isinstance(d, dict) else str(d)) for d in connected[:2]
+                        )
+                        lines.append(f"📡 BT : {names[:40]}")
+                    else:
+                        lines.append(f"📡 BT : {data.get('paired_count', 0)} appairé(s)")
                 else:
-                    lines.append(f"📡 BT : {paired} appairé(s)")
-            elif isinstance(bt, dict):
-                lines.append(f"📡 BT : {bt.get('error', '—')[:40]}")
+                    lines.append(f"📡 BT : {str(bt.get('error', '—'))[:36]}")
         except Exception:
-            lines.append("📡 BT : module indisponible")
+            lines.append("📡 BT : module local")
 
-        return "\n".join(lines) if lines else "Réseau : —"
-
-    def _poll_usb(self) -> None:
-        def work():
-            text = self._format_usb()
-            QTimer.singleShot(0, lambda: self.lbl_usb.setText(text))
-
-        self._run_bg(work)
+        return "\n".join(lines) if lines else "Réseau local — scannez depuis le module Réseau"
 
     def _format_usb(self) -> str:
         try:
@@ -362,23 +792,15 @@ class StatusColumn(QFrame):
 
             data = scan()
             if not isinstance(data, dict):
-                return "USB : scan indisponible"
+                return "Scan USB indisponible"
             pnp = data.get("count_pnp", 0)
             open_c = data.get("count_open", 0)
-            lines = [f"🔌 PnP caméra/USB : {pnp}", f"📷 Flux ouverts : {open_c}"]
-            for d in (data.get("cameras_pnp") or [])[:3]:
-                name = (d.get("name") or "Périphérique")[:32]
-                lines.append(f"  · {name}")
+            lines = [f"PnP : {pnp} périphérique(s) · Flux : {open_c}"]
+            for d in (data.get("cameras_pnp") or [])[:2]:
+                lines.append(f"  · {(d.get('name') or 'USB')[:28]}")
             return "\n".join(lines)
         except Exception as exc:
-            return f"USB : {exc}"
-
-    def _poll_mail(self) -> None:
-        def work():
-            text = self._format_mail()
-            QTimer.singleShot(0, lambda: self.lbl_mail.setText(text))
-
-        self._run_bg(work)
+            return f"USB : {str(exc)[:48]}"
 
     def _format_mail(self) -> str:
         try:
@@ -386,10 +808,10 @@ class StatusColumn(QFrame):
             from oauth_qr import has_token
 
             if not graph_enabled() or not has_token("microsoft"):
-                return "✉ Graph : non connecté"
+                return "Microsoft Graph : non connecté\nConfigurez l'onglet Courriel → OAuth"
             res = unread_count(folder="INBOX")
             if not res.get("ok"):
-                return f"✉ Graph : {str(res.get('error', '—'))[:48]}"
+                return f"Graph : {str(res.get('error', '—'))[:48]}"
             unread = int(res.get("unread") or 0)
             total = int(res.get("total") or 0)
             try:
@@ -401,16 +823,15 @@ class StatusColumn(QFrame):
                         from gaia_notify import mail_unread_event
                         from oauth_graph import profile
 
-                        mailbox = ""
                         prof = profile()
-                        if prof.get("ok"):
-                            mailbox = prof.get("mail") or ""
+                        mailbox = prof.get("mail") or prof.get("user_principal_name") or ""
                         mail_unread_event(unread, mailbox)
                     except Exception:
                         pass
             except Exception:
                 pass
-            badge = f"🔴 {unread}" if unread else "✅ 0"
-            return f"✉ Boîte : {badge} non lu · {total} total"
+            if unread:
+                return f"🔴 {unread} non lu · {total} message(s) en boîte"
+            return f"✅ Boîte à jour · {total} message(s)"
         except Exception as exc:
-            return f"✉ Courriel : {str(exc)[:48]}"
+            return f"Courriel : {str(exc)[:48]}"

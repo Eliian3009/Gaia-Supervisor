@@ -56,7 +56,10 @@ def capture_full_window(app) -> None:
     _save(win, "01-fenetre-mode-simple.png")
 
     cube = win.panels.currentWidget()
-    if hasattr(cube, "_auto_toggle"):
+    if hasattr(cube, "_home") and hasattr(cube._home, "_auto_toggle"):
+        cube._home._auto_toggle.setChecked(True)
+        app.processEvents()
+    elif hasattr(cube, "_auto_toggle"):
         cube._auto_toggle.setChecked(True)
         app.processEvents()
     _save(win, "03-mode-simple-autopilot.png")

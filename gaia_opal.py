@@ -401,6 +401,7 @@ class GaiaOpalWindow(QMainWindow):
         # === COLONNE DROITE (état permanent) ===
         self.status_column = StatusColumn(ping_fn=portable_ping)
         self.preview = self.status_column  # alias compat panels
+        self.status_column.module_requested.connect(self._on_status_module_requested)
 
         self.splitter.addWidget(self.panels)
         self.splitter.addWidget(self.status_column)
@@ -510,7 +511,9 @@ class GaiaOpalWindow(QMainWindow):
             self._verify_novice_ui()
         else:
             self.sidebar.setFixedWidth(200)
-            self.status_column.setMaximumWidth(16777215)
+            self.status_column.setVisible(True)
+            self.status_column.setFixedWidth(StatusColumn.WIDTH)
+            self.status_column.setMaximumWidth(StatusColumn.WIDTH)
             self.splitter.setStretchFactor(0, 4)
             self.splitter.setStretchFactor(1, 1)
             self.splitter.setSizes([720, StatusColumn.WIDTH])
@@ -556,6 +559,18 @@ class GaiaOpalWindow(QMainWindow):
         idx = panel_index(app_id)
         self._switch_panel(idx)
 
+    def _on_status_module_requested(self, app_id: str) -> None:
+        """Ouvre un module depuis une carte de la colonne d'état."""
+        self.switch_app_by_id(app_id)
+        try:
+            from apps.registry import get_app
+
+            spec = get_app(app_id)
+            title = spec.title if spec else app_id
+        except Exception:
+            title = app_id
+        self.statusBar().showMessage(f"📊 État → {title}")
+
     def set_preview(self, text: str) -> None:
         """Affiche du contenu dans le panneau preview."""
         self.preview.show_content(text)
@@ -588,9 +603,12 @@ class GaiaOpalWindow(QMainWindow):
             QFrame#sidebar {{ background:{t['panel']}; border-right:1px solid {t['line']}; }}
             QWidget {{ background:transparent; color:{t['ink']}; }}
         """)
-        self.preview.setStyleSheet(f"""
-            QFrame#status_column {{ background:{t['panel']}; border-left:1px solid {t['line']}; }}
-        """)
+        if hasattr(self.status_column, "apply_theme"):
+            self.status_column.apply_theme(t["panel"], t["line"])
+        elif hasattr(self.preview, "setStyleSheet"):
+            self.preview.setStyleSheet(f"""
+                QFrame#status_column {{ background:{t['panel']}; border-left:1px solid {t['line']}; }}
+            """)
         self.cluster_indicator.update()
 
     def _pulse_autopilot(self):

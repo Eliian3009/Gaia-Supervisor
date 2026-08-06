@@ -1,7 +1,7 @@
 """Contrôles UI Gaia-Opal — switch mode, toggles, styles partagés."""
 from __future__ import annotations
 
-from PyQt6.QtCore import QEasingCurve, QPoint, QPropertyAnimation, QRect, Qt, pyqtProperty, pyqtSignal
+from PyQt6.QtCore import QEasingCurve, QPropertyAnimation, QRect, Qt, pyqtProperty, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QPainter, QPen
 from PyQt6.QtWidgets import QFrame, QLabel, QWidget
 
