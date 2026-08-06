@@ -21,7 +21,9 @@
 | Document | Contenu |
 |----------|---------|
 | [GETTING-STARTED.md](GETTING-STARTED.md) | Installation, lancement, prérequis |
-| [**MODE-NOVICE.md**](tuto/MODE-NOVICE.md) | **Tutoriel pas à pas — mode simple & expert (v1.2)** |
+| [**TUTO-FONCTIONNEMENT.md**](tuto/TUTO-FONCTIONNEMENT.md) | **Tutoriel illustré — 21 modules + screens** |
+| [**tuto-fonctionnement.html**](tuto/tuto-fonctionnement.html) | Version HTML navigateur |
+| [**MODE-NOVICE.md**](tuto/MODE-NOVICE.md) | Tutoriel pas à pas mode simple & expert |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Boot, couches, flux données |
 | [ENTRYPOINTS.md](ENTRYPOINTS.md) | Points d'entrée et règles d'import |
 | [CONFIG.md](CONFIG.md) | `GAIA_BASE`, `gaia.json`, variables d'environnement |
