@@ -16,8 +16,22 @@
 
 ## Lancement utilisateur
 
+**Mode simple (recommandé — comme le PDF tutoriel)** :
+
+```bat
+Lancer-GaiaOpal-Mode-Simple.bat
+```
+
+Équivalent :
+
 ```bat
 Lancer-GaiaOpal.bat
+```
+
+**Mode expert** (21 modules, sidebar groupée) :
+
+```bat
+Lancer-GaiaOpal-Mode-Expert.bat
 ```
 
 Équivalent manuel :

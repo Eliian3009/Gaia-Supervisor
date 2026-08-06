@@ -57,7 +57,9 @@
 | `Creer-Bureau-Presentation.bat` | **Raccourcis Bureau** — interfaces + présentation 21 modules |
 | `Lancer-Presentation-Interfaces.bat` | Ouvre `interfaces.html` (wireframes UI) |
 | `Lancer-Presentation-Modules.bat` | Ouvre `index.html` (guide utilisateur) |
-| `Lancer-Tuto-Modes.bat` | **Tutoriel pas à pas** — `tuto-modes.html` |
+| `Lancer-GaiaOpal-Mode-Simple.bat` | **Mode simple** — interface chat (comme le PDF) |
+| `Lancer-GaiaOpal-Mode-Expert.bat` | Mode expert — 21 modules groupés |
+| `Reset-UI-Mode-Simple.bat` | Réinitialise `ui_mode` → novice |
 | `scripts/Capture-Tuto-Screenshots.bat` | Régénère les captures `docs/tuto/screenshots/` |
 | `Lancer-GaiaOpal-Avec-Ollama.bat` | + warmup Ollama |
 | `Lancer-Tests-GUI.bat` | Tests PyQt6 des 21 panneaux |

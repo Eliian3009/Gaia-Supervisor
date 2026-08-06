@@ -482,12 +482,49 @@ class GaiaOpalWindow(QMainWindow):
         self.status_column.setVisible(not novice)
         if novice:
             self.switch_app_by_id("cube")
+            self._expand_novice_layout()
             self.statusBar().showMessage("🌱 Mode simple — parlez à Ga-ia")
+            self._verify_novice_ui()
         else:
             self.sidebar.setFixedWidth(200)
+            self.status_column.setMaximumWidth(16777215)
+            self.splitter.setStretchFactor(0, 4)
+            self.splitter.setStretchFactor(1, 1)
+            self.splitter.setSizes([720, StatusColumn.WIDTH])
             if self.panels.currentIndex() == panel_index("cube"):
                 self.switch_app_by_id("chat")
             self.statusBar().showMessage("⚙ Mode expert — modules organisés")
+
+    def _expand_novice_layout(self) -> None:
+        """Mode simple : chat plein écran sans colonne d'état."""
+        self.status_column.setMaximumWidth(0)
+        self.splitter.setStretchFactor(0, 1)
+        self.splitter.setStretchFactor(1, 0)
+        w = max(self.splitter.width(), self.width() - 40, 900)
+        self.splitter.setSizes([w, 0])
+
+    def _verify_novice_ui(self) -> None:
+        """Avertit si l'ancien Cube 2.5D est encore chargé (build obsolète)."""
+        try:
+            cube = self.panels.widget(panel_index("cube"))
+        except Exception:
+            return
+        if cube is None or hasattr(cube, "_home"):
+            return
+        QMessageBox.warning(
+            self,
+            "Gaia-Opal — mise à jour requise",
+            "Interface obsolète détectée (ancien Cube 2.5D).\n\n"
+            "Pour obtenir l'interface chat du tutoriel PDF :\n"
+            "1. git pull dans le dossier Gaia-Supervisor\n"
+            "2. Relancez Lancer-GaiaOpal-Mode-Simple.bat\n\n"
+            "Si vous utilisez Gaia-Opal.exe (MSI), recompilez l'installateur.",
+        )
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if get_ui_mode() == MODE_NOVICE:
+            self._expand_novice_layout()
 
     def switch_app_by_id(self, app_id: str) -> None:
         """Bascule vers le panneau correspondant à app_id."""

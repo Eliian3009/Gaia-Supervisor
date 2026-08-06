@@ -368,7 +368,23 @@ Votre choix de mode est **mémorisé** : au prochain lancement, Gaia-Opal rouvre
 | **Micro sans barres** | Autorisez le micro Windows ; testez un autre micro dans la liste |
 | **Action bloquée** | Normal (Trust=0) — lisez la boîte de dialogue et confirmez |
 | **Je veux tous les modules** | Cliquez **⚙ Mode expert** |
-| **Trop compliqué** | Cliquez **🧊 Interface simple** |
+| **Trop compliqué** | Cliquez **🧊 Interface simple** ou `Reset-UI-Mode-Simple.bat` |
+
+### L'app ne ressemble pas au PDF ?
+
+Si vous voyez l'**ancien Cube** (schéma « Quelle sera votre création », sidebar avec les 21 apps listées une par une) au lieu du **chat Ga-ia** :
+
+1. **Mettez à jour le code** : `git pull` dans `Gaia-Supervisor`
+2. **Réinitialisez le mode** : double-clic `Reset-UI-Mode-Simple.bat`
+3. **Relancez** : `Lancer-GaiaOpal-Mode-Simple.bat`
+
+| Écran attendu (PDF) | Ancien écran (à remplacer) |
+|---------------------|----------------------------|
+| Chat plein écran, bulles Vous / Ga-ia | Cube 2.5D avec 6 nœuds |
+| Pas de sidebar à gauche | Sidebar avec 21 apps |
+| Panneau Caméra & Micro à droite | Colonne « État système » |
+
+> Si vous lancez `Gaia-Opal.exe` (MSI), recompilez avec `BUILD-AND-INSTALL.md` — l'exe peut être une version antérieure à v1.2.
 
 ---
 
