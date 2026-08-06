@@ -61,8 +61,8 @@ def _rebuild_card_qss() -> None:
     radius = "10px" if _wasteland_mode else "10px"
     hdr_radius = "12px" if _wasteland_mode else "12px"
     if _wasteland_mode and _tex_master:
-        card_tint = _glass_rgba(C_PANEL2, 0.68)
-        header_tint = _glass_rgba(C_PANEL2, 0.74)
+        card_tint = _glass_rgba(C_PANEL2, 0.76)
+        header_tint = _glass_rgba(C_PANEL2, 0.82)
         card_bg = _surface_qss(card_tint, _tex_master)
         header_bg = _surface_qss(header_tint, _tex_master)
         border_outer = f"1px solid {_hex_to_rgba(C_ACCENT, 0.22)}"
@@ -295,7 +295,7 @@ def sync_from_theme(t: dict[str, Any] | None = None) -> None:
 def shell_qss(panel: str, line: str, *, border_side: str = "left") -> str:
     """QSS de coque (sidebar ou colonne état)."""
     if _wasteland_mode and _tex_master:
-        bg = _surface_qss(_glass_rgba(panel, 0.58), _tex_master)
+        bg = _surface_qss(_glass_rgba(panel, 0.68), _tex_master)
         border = f"border-{border_side}: 1px solid {_hex_to_rgba(C_ACCENT, 0.18)};"
     else:
         bg = _surface_qss(panel, _tex_master)

@@ -335,9 +335,9 @@ def apply_theme_opal(app_or_widget, theme_name=None):
             paths = ensure_textures(t)
             master = paths.get("master")
             if master:
-                wasteland_bg = qss_surface(master, glass_tint(t["bg"], 0.42))
-                leather_bg = qss_surface(master, glass_tint(t["panel"], 0.55))
-                panel_stack_bg = qss_surface(master, glass_tint(t["bg"], 0.38))
+                wasteland_bg = qss_surface(master, glass_tint(t["bg"], 0.58))
+                leather_bg = qss_surface(master, glass_tint(t["panel"], 0.66))
+                panel_stack_bg = qss_surface(master, glass_tint(t["bg"], 0.52))
         except Exception:
             leather_bg = ""
             wasteland_bg = ""

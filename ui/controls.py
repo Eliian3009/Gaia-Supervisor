@@ -29,7 +29,7 @@ def novice_interactive_qss() -> str:
             paths = ensure_textures(t)
             hell = paths.get("hell") or paths.get("master")
             if hell:
-                tex_bg = qss_surface(hell, glass_tint(bg, 0.4))
+                tex_bg = qss_surface(hell, glass_tint(bg, 0.52))
         except Exception:
             tex_bg = f"background: {bg};"
     else:
