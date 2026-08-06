@@ -151,7 +151,7 @@ THEMES = {
     },
     "Orange Rouille": {
         "name": "Orange Rouille",
-        "desc": "Cuivre brûlé, ambre et rouille — chaleur industrielle",
+        "desc": "Wasteland — cuivre, rouille Mad Max, fissures Doom",
         "bg":       "#120a06",
         "panel":    "#1c100a",
         "panel2":   "#2a1810",
@@ -175,12 +175,13 @@ THEMES = {
         "crt_on":      "#241408",
         "crt_scan":    "#5F000000",
         "crt_burn":    "#28000000",
-        "vignette":    "#78000000",
+        "vignette":    "#88000000",
         "monitor_bg":    "rgba(18,10,6,0.94)",
         "monitor_border": "#5c3820",
         "cat": {"travail": "#e87830", "perso": "#c9a84a", "urgent": "#d94a28"},
         "mono":     False,
         "leather":  True,
+        "wasteland": True,
     },
     "Gaia Friendly": {
         "name": "Gaia Friendly",
@@ -312,31 +313,46 @@ def apply_theme_opal(app_or_widget, theme_name=None):
     t = get_t()
 
     mono = t.get("mono", False)
+    wasteland = bool(t.get("wasteland") or t.get("leather"))
     font_fam = "'Consolas','Courier New',monospace" if mono else "'Segoe UI',sans-serif"
-    if mono:
-        border_style = "border:2px inset {line}; border-radius:2px;"
-        soft_border = "border:2px inset {line}; border-radius:2px;"
+    if mono or wasteland:
+        border_style = "border:2px inset {line}; border-radius:3px;"
+        soft_border = "border:2px inset {line}; border-radius:3px;"
     else:
         border_style = "border:1px solid {line}; border-radius:6px;"
         soft_border = "border:1px solid {line}; border-radius:6px;"
     bs = border_style.format(line=t['line'])
     sb = soft_border.format(line=t['line'])
 
-    # Texture vieux cuir (option thème)
+    # Textures Wasteland (Mad Max × Doom)
+    wasteland_bg = ""
     leather_bg = ""
-    if t.get("leather"):
+    if t.get("wasteland") or t.get("leather"):
         try:
-            from ui.widgets.leather import leather_path
-            lp = leather_path()
-            if lp:
-                leather_bg = f"background-image: url({lp}); background-repeat: repeat; background-attachment: fixed;"
+            from ui.widgets.wasteland_textures import ensure_textures, qss_bg
+
+            paths = ensure_textures(t)
+            if paths.get("bg"):
+                wasteland_bg = qss_bg(paths["bg"], t["bg"])
+            if paths.get("metal"):
+                leather_bg = (
+                    f"background-color: {t['panel2']}; "
+                    f"background-image: url({paths['metal']}); "
+                    f"background-repeat: repeat;"
+                )
+            elif paths.get("panel"):
+                leather_bg = qss_bg(paths["panel"], t["panel"])
         except Exception:
-            pass
+            leather_bg = ""
+            wasteland_bg = ""
 
     qss = f"""
-    QMainWindow {{ background:{t['bg']}; {leather_bg} }}
+    QMainWindow {{ {wasteland_bg or f"background:{t['bg']};"} }}
     QDialog, QMessageBox {{ background:{t['bg']}; }}
     QWidget {{ background:{t['bg']}; color:{t['ink']}; font-family:{font_fam}; font-size:12px; }}
+    QStackedWidget#panels, QWidget#panels {{
+        {wasteland_bg or f"background:{t['bg']};"}
+    }}
     QFrame, QSplitter::handle {{ background:transparent; }}
     QFrame#sidepane {{ background:{t['panel']}; {leather_bg} border-right:2px inset {t['line']}; }}
     QFrame#activitybar {{ background:{t['bar']}; border-right:1px solid {t['line']}; }}

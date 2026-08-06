@@ -20,8 +20,26 @@ def novice_interactive_qss() -> str:
     bg, panel, panel2 = t["bg"], t["panel"], t["panel2"]
     line, accent, accent2 = t["line"], t["accent"], t["accent2"]
     ink, muted, on_accent = t["ink"], t["muted"], t.get("on_accent", "#1a0c06")
+    wasteland = bool(t.get("wasteland") or t.get("leather"))
+    tex_bg = ""
+    if wasteland:
+        try:
+            from ui.widgets.wasteland_textures import ensure_textures
+
+            p = ensure_textures(t).get("hell") or ensure_textures(t).get("bg")
+            if p:
+                tex_bg = (
+                    f"background-color: {bg}; background-image: url({p}); "
+                    f"background-repeat: repeat;"
+                )
+        except Exception:
+            tex_bg = f"background: {bg};"
+    else:
+        tex_bg = f"background: {bg};"
+    radius = "6px" if wasteland else "20px"
+    send_radius = "8px" if wasteland else "18px"
     return f"""
-        QWidget#novice_chat_col {{ background: {bg}; }}
+        QWidget#novice_chat_col {{ {tex_bg} }}
         QFrame#novice_header {{
             background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 {panel2}, stop:1 {panel});
             border-bottom: 1px solid {line};
@@ -33,8 +51,8 @@ def novice_interactive_qss() -> str:
         QLineEdit {{
             background: {panel2};
             color: {ink};
-            border: 1px solid {line};
-            border-radius: 20px;
+            border: 2px inset {line};
+            border-radius: {radius};
             padding: 8px 16px;
             font-size: 13px;
             selection-background-color: {accent2};
@@ -45,10 +63,10 @@ def novice_interactive_qss() -> str:
         }}
         QPushButton#send_btn {{
             background: qlineargradient(x1:0,y1:0,x2:1,y2:1,
-                stop:0 {accent}, stop:1 {accent2});
+                stop:0 {accent}, stop:1 {t.get('red', accent2)});
             color: {on_accent};
-            border: none;
-            border-radius: 18px;
+            border: 2px inset {line};
+            border-radius: {send_radius};
             padding: 8px 18px;
             font-size: 13px;
             font-weight: 700;

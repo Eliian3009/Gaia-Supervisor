@@ -27,6 +27,9 @@ STATUS_COLORS = {
 }
 
 CARD_QSS = ""
+_tex_card: str | None = None
+_tex_panel: str | None = None
+_wasteland_mode = False
 
 
 def _hex_to_rgba(hex_color: str, alpha: float) -> str:
@@ -39,19 +42,34 @@ def _hex_to_rgba(hex_color: str, alpha: float) -> str:
 
 def _rebuild_card_qss() -> None:
     global CARD_QSS
+    radius = "4px" if _wasteland_mode else "10px"
+    hdr_radius = "6px" if _wasteland_mode else "12px"
+    card_bg = (
+        f"background-color: {C_PANEL2}; background-image: url({_tex_card}); "
+        f"background-repeat: repeat;"
+        if _tex_card
+        else f"background: {C_PANEL2};"
+    )
+    header_bg = (
+        f"background-color: {C_PANEL2}; background-image: url({_tex_card}); "
+        f"background-repeat: repeat;"
+        if _tex_card
+        else f"background: {C_PANEL2};"
+    )
+    border_style = "2px inset" if _wasteland_mode else "1px solid"
     CARD_QSS = f"""
 QFrame#status_card, QFrame#module_card, QFrame#nav_group {{
-    background: {C_PANEL2};
-    border: 1px solid {C_LINE};
-    border-radius: 10px;
+    {card_bg}
+    border: {border_style} {C_LINE};
+    border-radius: {radius};
 }}
 QFrame#status_card:hover, QFrame#module_card:hover, QFrame#nav_group:hover {{
     border-color: {C_HOVER_RGBA};
 }}
 QFrame#module_header {{
-    background: {C_PANEL2};
-    border: 1px solid {C_LINE};
-    border-radius: 12px;
+    {header_bg}
+    border: {border_style} {C_LINE};
+    border-radius: {hdr_radius};
 }}
 QLabel#card_title, QLabel#module_title {{
     color: {C_ACCENT};
@@ -152,6 +170,7 @@ def sync_from_theme(t: dict[str, Any] | None = None) -> None:
     global C_BG, C_PANEL, C_PANEL2, C_LINE, C_ACCENT, C_ACCENT_DIM
     global C_MUTED, C_INK, C_OK, C_WARN, C_ERR, C_ON_ACCENT
     global C_HOVER_RGBA, C_HOVER_SOFT, STATUS_COLORS, CARD_QSS
+    global _tex_card, _tex_panel, _wasteland_mode
 
     if t is None:
         try:
@@ -176,13 +195,52 @@ def sync_from_theme(t: dict[str, Any] | None = None) -> None:
     C_HOVER_RGBA = _hex_to_rgba(C_ACCENT, 0.35)
     C_HOVER_SOFT = _hex_to_rgba(C_ACCENT, 0.08)
     STATUS_COLORS = {"ok": C_OK, "warn": C_WARN, "err": C_ERR, "idle": C_MUTED}
+
+    _wasteland_mode = bool(t.get("wasteland") or t.get("leather"))
+    _tex_card = _tex_panel = None
+    if _wasteland_mode:
+        try:
+            from ui.widgets.wasteland_textures import ensure_textures
+
+            paths = ensure_textures(t)
+            _tex_card = paths.get("card")
+            _tex_panel = paths.get("panel")
+        except Exception:
+            pass
     _rebuild_card_qss()
 
 
 def shell_qss(panel: str, line: str, *, border_side: str = "left") -> str:
     """QSS de coque (sidebar ou colonne état)."""
-    border = f"border-{border_side}:1px solid {line};"
-    return CARD_QSS + f"\nQFrame#status_column, QFrame#expert_sidebar {{ background:{panel}; {border} }}"
+    border = f"border-{border_side}:2px inset {line};" if _wasteland_mode else f"border-{border_side}:1px solid {line};"
+    if _tex_panel:
+        bg = (
+            f"background-color: {panel}; background-image: url({_tex_panel}); "
+            f"background-repeat: repeat;"
+        )
+    else:
+        bg = f"background:{panel};"
+    hell_rule = ""
+    if _wasteland_mode and _tex_card:
+        try:
+            from ui.widgets.wasteland_textures import ensure_textures
+
+            hell = ensure_textures().get("hell")
+            if hell:
+                hell_rule = f"""
+QFrame#status_column::before, QFrame#expert_sidebar::before {{ }}
+QPushButton#primary {{
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 {C_ACCENT}, stop:1 {C_ERR});
+    border: 2px inset {C_LINE};
+}}
+"""
+        except Exception:
+            pass
+    return (
+        CARD_QSS
+        + f"\nQFrame#status_column, QFrame#expert_sidebar {{ {bg} {border} }}"
+        + hell_rule
+    )
 
 
 def status_dot_style(level: str) -> str:
