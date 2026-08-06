@@ -1,18 +1,54 @@
-# Build et installation — Gaia-Opal
+# Build et installation — Gaia-Opal / Ga-ia
+
+## Installateur complet (utilisateur final)
+
+```bat
+Install-Gaia.bat
+```
+
+Ou après build MSI : `dist\installer\Gaia-Opal-Setup-1.2.0-opal.exe`
+
+L'installateur configure automatiquement :
+- **Gaia-Opal.exe** (application PyQt6)
+- **Ollama** + modèle chat
+- **FFmpeg** portable (caméra)
+- **GAIA_BASE** (`%USERPROFILE%\Gaia`)
+
+Voir [`installer/README-INSTALLATION.md`](../installer/README-INSTALLATION.md).
+
+---
 
 ## Artefacts
 
 | Sortie | Commande | Chemin |
 |--------|----------|--------|
+| **Setup complet** | `installer\Build-Installer.ps1` | `dist/installer/Gaia-Opal-Setup-*.exe` |
 | **EXE one-folder** | PyInstaller | `dist/Gaia-Opal/Gaia-Opal.exe` |
-| **MSI / Setup** | Inno Setup | `dist/installer/Gaia-Opal-Setup.exe` |
 | **Sources lisibles** | inclus dans MSI | `GaiaOpal-Sources/` |
 
 > Nom exact de l'exécutable : **`Gaia-Opal.exe`** (avec tiret), dossier **`Gaia-Opal`**.
 
 ---
 
-## Build EXE (développeur)
+## Build installateur (développeur)
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File installer\Build-Installer.ps1
+```
+
+Étapes manuelles :
+
+```bat
+pip install -r requirements.txt pyinstaller
+pyinstaller build_opal.spec --noconfirm --clean
+iscc installer\gaia_opal.iss /DMyAppVersion=1.2.0-opal
+```
+
+Prérequis build : Python 3.11, PyInstaller, [Inno Setup 6](https://jrsoftware.org/isdl.php).
+
+---
+
+## Build EXE seul
 
 ```bat
 cd Gaia-Supervisor
@@ -28,23 +64,22 @@ Entry point PyInstaller : **`gaia_opal.py`** (pas `gaia_app.py`).
 
 ---
 
-## Build MSI (Inno Setup)
+## Installation utilisateur (MSI)
 
-```bat
-iscc installer\gaia_opal.iss
-```
-
-Voir aussi `installer/README-INSTALLATION.md`.
+1. Exécuter `Gaia-Opal-Setup-*.exe`
+2. Cocher **Installer Ollama + FFmpeg + configurer GAIA_BASE**
+3. Lancer **Ga-ia** depuis le Bureau ou le menu Démarrer
+4. Configurer `%USERPROFILE%\Gaia\config\gaia.json` si besoin (cluster, Ollama distant)
 
 ---
 
-## Installation utilisateur
+## Installation développeur (sources)
 
-1. Exécuter `Gaia-Opal-Setup.exe`
-2. Lancer `Gaia-Opal.exe` depuis le menu Démarrer ou le bureau
-3. Configurer `{GAIA_BASE}/config/gaia.json` si besoin (cluster, Ollama distant)
+```bat
+Install-Gaia.bat
+```
 
-Données par défaut : dossier d'installation ou `GAIA_BASE` défini par l'installateur.
+Installe Python 3.11, venv, `requirements.txt`, Ollama, FFmpeg, GAIA_BASE, raccourcis.
 
 ---
 

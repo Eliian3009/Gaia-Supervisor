@@ -98,10 +98,11 @@ Lancer-GaiaOpal-Mode-Expert.bat
 
 | Utilisateur | Développeur |
 |-------------|-------------|
+| **`Install-Gaia.bat`** — installateur complet | `pip install -r requirements.txt` |
 | `Lancer-GaiaOpal-Mode-Simple.bat` | `set GAIA_BASE=%CD%` puis `python gaia_opal.py` |
 | `Lancer-GaiaOpal.bat` (même défaut) | `python os.py native` |
-| `Gaia-Opal.exe` (après build) | `Lancer-Tests-GUI.bat` (tests PyQt6) |
-| `Lancer-GaiaOpal-Avec-Ollama.bat` | `Lancer-Phase-Correction.bat` |
+| `Gaia-Opal-Setup-*.exe` (MSI) | `installer\Build-Installer.ps1` |
+| `Lancer-GaiaOpal-Avec-Ollama.bat` | `Lancer-Tests-GUI.bat` (tests PyQt6) |
 
 **Boot :** `bootstrap` → `error_log` → réseau (SIM auto) → `kernel.boot_os()` → PyQt6
 
@@ -109,9 +110,16 @@ Lancer-GaiaOpal-Mode-Expert.bat
 
 ### Prérequis
 
-- Python 3.11 + PyQt6 + Ollama local
-- Venv : `.venv` dans le dépôt ou `%GAIA_BASE%\.venv`
-- FFmpeg (vision) · ne pas utiliser le venv Hermes (cv2 5.x)
+**Installation automatique :** `Install-Gaia.bat` installe Python 3.11, PyQt6, Ollama, FFmpeg et configure `GAIA_BASE`.
+
+| Composant | Détail |
+|-----------|--------|
+| Python 3.11 | Mode dev — inclus dans `Gaia-Opal.exe` (MSI) |
+| PyQt6 + deps | `requirements.txt` |
+| Ollama | LLM local — `nemotron-nano:9b` |
+| FFmpeg 8.1.2 | Caméra / vision (portable) |
+
+> Guide complet : [`installer/README-INSTALLATION.md`](installer/README-INSTALLATION.md)
 
 ---
 

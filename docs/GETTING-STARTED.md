@@ -5,10 +5,14 @@
 | Composant | Détail |
 |-----------|--------|
 | **OS** | Windows 10/11 (cible principale) |
-| **Python** | 3.11 — venv recommandé (`.venv` dans le dépôt ou `D:\Gaia\.venv`) |
-| **PyQt6** | Interface native (`pip install PyQt6`) |
-| **Ollama** | Local `http://127.0.0.1:11434` — modèles : `nemotron-nano:9b`, `gemma4:12b`, etc. |
-| **FFmpeg** | Vision / caméra (optionnel selon apps) |
+| **Installateur** | `Install-Gaia.bat` — installe tout automatiquement |
+| **Python** | 3.11 — venv (mode dev) ou inclus dans `Gaia-Opal.exe` (MSI) |
+| **PyQt6** | Interface native (`requirements.txt`) |
+| **Ollama** | Local `http://127.0.0.1:11434` — installé par l'installateur |
+| **FFmpeg** | Vision / caméra — téléchargé automatiquement |
+
+> **Installation en une commande :** `Install-Gaia.bat`  
+> **MSI complet :** voir [`installer/README-INSTALLATION.md`](../installer/README-INSTALLATION.md)
 
 > **PYTHONPATH** : laisser vide. `bootstrap.py` et `core/env_guard.py` gèrent les chemins.
 

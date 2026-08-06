@@ -73,7 +73,8 @@ Design system : [DESIGN.md](presentation/DESIGN.md) · données : `modules_tutor
 | [TRUST-AND-SECURITY.md](TRUST-AND-SECURITY.md) | Trust=0, jetons, Autopilot |
 | [**PHASES-CORRECTION-LIMITES.md**](PHASES-CORRECTION-LIMITES.md) | Plan phases correction limites v1.2→v2.5 |
 | [INTEGRATIONS.md](INTEGRATIONS.md) | 10 intégrations offline |
-| [BUILD-AND-INSTALL.md](BUILD-AND-INSTALL.md) | EXE, MSI, tests GUI |
+| [BUILD-AND-INSTALL.md](BUILD-AND-INSTALL.md) | EXE, MSI, installateur complet |
+| [../installer/README-INSTALLATION.md](../installer/README-INSTALLATION.md) | **Installateur Ga-ia** — prérequis, Ollama, FFmpeg |
 | [ROADMAP-UI-NOVICE-EXPERT.md](ROADMAP-UI-NOVICE-EXPERT.md) | Feuille de route UI v1.2 |
 | [OAUTH-V1.1.md](OAUTH-V1.1.md) | OAuth Microsoft Graph |
 | [V2-LLM-PIPELINES.md](V2-LLM-PIPELINES.md) | Squelettes LiteLLM / DSPy / Qdrant |
@@ -95,6 +96,7 @@ Design system : [DESIGN.md](presentation/DESIGN.md) · données : `modules_tutor
 
 | Script | Usage |
 |--------|--------|
+| **`Install-Gaia.bat`** | **Installateur complet** — Python, Ollama, FFmpeg, config |
 | `Lancer-GaiaOpal-Mode-Simple.bat` | **Mode simple** — chat Ga-ia (recommandé) |
 | `Lancer-GaiaOpal-Mode-Expert.bat` | Mode expert — 21 modules groupés |
 | `Reset-UI-Mode-Simple.bat` | Réinitialise `ui_mode` → novice |

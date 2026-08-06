@@ -1,0 +1,26 @@
+# Gaia-Opal / Ga-ia — dépendances runtime (Python 3.11)
+# Installer : installer\Install-Gaia.bat  ou  installer\Setup-Gaia.ps1
+
+# Interface native
+PyQt6>=6.6.0,<6.9
+
+# HTTP / API
+requests>=2.31.0,<3
+httpx>=0.27.0,<1
+
+# Serveur legacy (supervisor.py) + routers
+fastapi>=0.110.0,<1
+uvicorn>=0.29.0,<1
+
+# Données / config kernel
+numpy>=1.26.4,<2
+PyYAML>=6.0,<7
+
+# Audio (voix locale)
+sounddevice>=0.4.6,<1
+
+# Vision / caméra (cv2 4.9 — ne pas mélanger avec venv Hermes cv2 5.x)
+opencv-contrib-python==4.9.0.80
+
+# Build (développeur uniquement — ignoré si -SkipBuildTools)
+# pyinstaller>=6.0

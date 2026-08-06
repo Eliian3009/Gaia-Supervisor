@@ -1,0 +1,69 @@
+{
+  "version": "1.2.0-opal",
+  "product": "Ga-ia / Gaia-Opal",
+  "platform": "windows",
+  "min_os": "Windows 10 22H2",
+  "components": {
+    "python": {
+      "required": true,
+      "version": "3.11",
+      "winget_id": "Python.Python.3.11",
+      "min_version": "3.11.0",
+      "max_version": "3.12.0",
+      "note": "Requis en mode développeur ; inclus dans Gaia-Opal.exe (PyInstaller) en mode installé"
+    },
+    "pyqt6": {
+      "required": true,
+      "package": "PyQt6>=6.6.0",
+      "note": "Interface bureau native"
+    },
+    "ollama": {
+      "required": true,
+      "winget_id": "Ollama.Ollama",
+      "download_url": "https://ollama.com/download/OllamaSetup.exe",
+      "api_base": "http://127.0.0.1:11434",
+      "default_models": [
+        "nemotron-nano:9b",
+        "huihui_ai/huihui-4:8b",
+        "qwen2.5:3b"
+      ],
+      "note": "Moteur LLM local — chat, voix, vision"
+    },
+    "ffmpeg": {
+      "required": false,
+      "recommended": true,
+      "version": "8.1.2",
+      "relative_path": "ffmpeg/ffmpeg-8.1.2-essentials_build/bin/ffmpeg.exe",
+      "download_url": "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-8.1.2-essentials_build.zip",
+      "note": "Flux caméra MJPEG (vision, supervisor legacy)"
+    },
+    "opencv": {
+      "required": false,
+      "recommended": true,
+      "package": "opencv-contrib-python==4.9.0.80",
+      "note": "Détection visage / caméra — version 4.9.x obligatoire"
+    }
+  },
+  "gaia_base": {
+    "default_windows": "%USERPROFILE%\\Gaia",
+    "fallback_drive": "%SystemDrive%\\Gaia",
+    "directories": [
+      "config",
+      "state",
+      "faces",
+      "models",
+      "memory",
+      "logs",
+      "agenda",
+      "docs",
+      "assets",
+      "repos"
+    ]
+  },
+  "launchers": {
+    "simple": "Lancer-GaiaOpal-Mode-Simple.bat",
+    "expert": "Lancer-GaiaOpal-Mode-Expert.bat",
+    "default": "Lancer-GaiaOpal.bat",
+    "with_ollama": "Lancer-GaiaOpal-Avec-Ollama.bat"
+  }
+}
