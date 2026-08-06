@@ -298,12 +298,243 @@ def css_wireframe_app() -> str:
 """
 
 
+def css_tuto_friendly() -> str:
+    """Composants tutoriel friendly — PDF pas à pas."""
+    t = TOKENS
+    return f"""
+/* ── Tutoriel friendly ── */
+.page-tuto {{ padding: 14mm 16mm; min-height: 277mm; display: flex; flex-direction: column; }}
+.page-tuto h2 {{ margin-bottom: 0.25rem; }}
+.eyebrow {{
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  margin-bottom: 0.2rem;
+}}
+.hero-cover {{
+  min-height: 277mm;
+  background: {t['bg_app']};
+  color: #fff;
+  padding: 18mm 18mm 16mm;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}}
+.hero-cover::before {{
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 100% 0%, rgba(94,234,212,0.14), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 0% 100%, rgba(13,148,136,0.2), transparent 50%);
+  pointer-events: none;
+}}
+.hero-cover > * {{ position: relative; z-index: 1; }}
+.hero-brand {{ display: flex; align-items: center; gap: 0.65rem; margin-bottom: 1.5rem; }}
+.hero-logo {{
+  width: 48px; height: 48px;
+  background: rgba(94,234,212,0.15);
+  border: 1px solid rgba(94,234,212,0.35);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+}}
+.hero-brand span {{ font-size: 0.8rem; font-weight: 600; color: {t['accent']}; letter-spacing: 0.06em; text-transform: uppercase; }}
+.hero-cover h1 {{
+  font-size: 2.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  margin-bottom: 0.75rem;
+  max-width: 11em;
+}}
+.hero-cover .hero-sub {{
+  font-size: 1.05rem;
+  color: {t['muted_on_dark']};
+  line-height: 1.55;
+  max-width: 28em;
+  margin-bottom: 1.5rem;
+}}
+.hero-pills {{ display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: auto; }}
+.pill {{
+  background: {t['panel2']};
+  border: 1px solid {t['line']};
+  color: {t['ink_on_dark']};
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+}}
+.pill.accent {{ border-color: {t['accent_ink']}; color: {t['accent']}; background: rgba(13,148,136,0.15); }}
+.hero-footer {{ display: flex; justify-content: space-between; align-items: flex-end; font-size: 0.72rem; color: {t['muted_on_dark']}; padding-top: 1rem; border-top: 1px solid {t['line']}; }}
+.journey {{
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.45rem;
+  margin: 1rem 0;
+}}
+.journey-item {{
+  text-align: center;
+  padding: 0.65rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}}
+.journey-item .ji-num {{
+  width: 26px; height: 26px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.75rem;
+  margin-bottom: 0.3rem;
+}}
+.journey-item .ji-icon {{ font-size: 1.1rem; display: block; margin-bottom: 0.15rem; }}
+.journey-item strong {{ display: block; font-size: 0.72rem; color: var(--ink); margin-bottom: 0.1rem; }}
+.journey-item span {{ font-size: 0.62rem; color: var(--muted); line-height: 1.3; }}
+.split {{
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 0.85rem;
+  align-items: start;
+  flex: 1;
+}}
+.split-wide {{ grid-template-columns: 1fr 1fr; }}
+.shot-frame {{
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: {t['bg_app']};
+  box-shadow: var(--shadow);
+}}
+.shot-frame img {{ width: 100%; display: block; }}
+.shot-caption {{
+  padding: 0.4rem 0.55rem;
+  font-size: 0.68rem;
+  color: var(--muted);
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}}
+.step-cards {{ display: flex; flex-direction: column; gap: 0.45rem; }}
+.step-card {{
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}}
+.step-card .sc-num {{
+  flex-shrink: 0;
+  width: 24px; height: 24px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.72rem;
+}}
+.step-card strong {{ display: block; font-size: 0.82rem; color: var(--ink); margin-bottom: 0.1rem; }}
+.step-card p {{ font-size: 0.75rem; color: var(--muted); line-height: 1.4; margin: 0; }}
+.say-box {{
+  margin-top: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 1px dashed var(--accent);
+}}
+.say-box .say-label {{
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+}}
+.say-box p {{ font-size: 0.82rem; color: var(--ink); font-style: normal; margin: 0; }}
+.chips-friendly {{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  margin: 0.5rem 0;
+}}
+.chip-f {{
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  font-size: 0.78rem;
+  color: var(--ink);
+  line-height: 1.35;
+}}
+.chip-f em {{ color: var(--accent-dark); font-style: normal; font-weight: 600; }}
+.mode-compare {{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin: 0.65rem 0;
+}}
+.mode-box {{
+  border-radius: var(--radius-lg);
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+}}
+.mode-box.simple {{ background: {t['bg_app']}; color: #fff; border-color: {t['line']}; }}
+.mode-box.simple h3 {{ color: {t['accent']}; font-size: 0.85rem; margin-bottom: 0.35rem; }}
+.mode-box.simple li {{ color: {t['muted_on_dark']}; font-size: 0.75rem; margin: 0.2rem 0 0.2rem 1rem; }}
+.mode-box.expert {{ background: var(--panel); }}
+.mode-box.expert h3 {{ color: var(--accent-dark); font-size: 0.85rem; margin-bottom: 0.35rem; }}
+.mode-box.expert li {{ color: var(--muted); font-size: 0.75rem; margin: 0.2rem 0 0.2rem 1rem; }}
+.help-grid {{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}}
+.help-item {{
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--paper);
+}}
+.help-item strong {{ display: block; font-size: 0.78rem; color: var(--ink); margin-bottom: 0.15rem; }}
+.help-item span {{ font-size: 0.72rem; color: var(--muted); }}
+.recap-row {{
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.35rem;
+  margin: 0.65rem 0;
+}}
+.recap-cell {{
+  text-align: center;
+  padding: 0.45rem 0.3rem;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  font-size: 0.62rem;
+  color: var(--accent-dark);
+  font-weight: 600;
+  line-height: 1.3;
+}}
+.page-end {{
+  margin-top: auto;
+  text-align: center;
+  padding: 1rem;
+  border-top: 1px solid var(--line);
+}}
+.page-end strong {{ display: block; font-size: 0.95rem; color: var(--accent-dark); margin-bottom: 0.25rem; }}
+.page-end span {{ font-size: 0.75rem; color: var(--muted); }}
+"""
+
+
 def css_pdf_bundle() -> str:
     return "\n".join([
         css_base_pdf(),
         css_cover_pdf(),
         css_components_pdf(),
         css_wireframe_app(),
+        css_tuto_friendly(),
         PRINT_RULES,
     ])
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,15 +26,37 @@ def html_to_pdf(html: Path, pdf: Path) -> bool:
     if not chrome:
         print("Chrome/Chromium introuvable — PDF non généré", file=sys.stderr)
         return False
-    subprocess.run([
+    if pdf.is_file():
+        pdf.unlink()
+    proc = subprocess.Popen([
         *chrome,
         "--no-pdf-header-footer",
         "--disable-extensions",
         "--font-render-hinting=none",
+        "--no-first-run",
+        "--disable-background-networking",
         f"--print-to-pdf={pdf}",
         html.as_uri(),
-    ], check=False, timeout=600)
-    return pdf.is_file()
+    ])
+    try:
+        for _ in range(180):
+            if pdf.is_file() and pdf.stat().st_size > 1024:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait(timeout=5)
+                return True
+            if proc.poll() is not None:
+                break
+            time.sleep(1)
+        proc.kill()
+        proc.wait(timeout=5)
+    except Exception:
+        proc.kill()
+        proc.wait(timeout=5)
+    return pdf.is_file() and pdf.stat().st_size > 1024
 
 
 def stamp_pdf_footer(pdf: Path, *, label: str, skip_first: int = 1) -> None:
