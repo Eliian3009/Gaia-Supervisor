@@ -42,6 +42,7 @@ from ui.card_styles import (
     C_PANEL,
     C_PANEL2,
     C_WARN,
+    chip_badge_style,
     shell_qss,
     status_dot_style,
     sync_from_theme,
@@ -257,15 +258,13 @@ class StatusColumn(QFrame):
 
         # En-tête
         head = QHBoxLayout()
-        brand = QLabel("📊 État live")
-        brand.setStyleSheet(f"color:{C_ACCENT}; font-size:13px; font-weight:700;")
+        brand = QLabel("ÉTAT LIVE")
+        brand.setObjectName("section_title")
         head.addWidget(brand)
         head.addStretch()
         self._auto_chip = QLabel("Autopilot · …")
-        self._auto_chip.setStyleSheet(
-            f"color:{C_MUTED}; font-size:9px; padding:2px 8px; "
-            f"background:{C_PANEL2}; border:1px solid {C_LINE}; border-radius:10px;"
-        )
+        self._auto_chip.setObjectName("chip_badge")
+        self._auto_chip.setStyleSheet(chip_badge_style())
         head.addWidget(self._auto_chip)
         refresh = QPushButton("↻")
         refresh.setObjectName("refresh_btn")
@@ -471,16 +470,10 @@ class StatusColumn(QFrame):
     def _apply_autopilot(self, on: bool) -> None:
         if on:
             self._auto_chip.setText("Autopilot · ON")
-            self._auto_chip.setStyleSheet(
-                f"color:{C_OK}; font-size:9px; padding:2px 8px; "
-                f"background:rgba(95,211,138,0.12); border:1px solid {C_OK}; border-radius:10px;"
-            )
+            self._auto_chip.setStyleSheet(chip_badge_style(on=True))
         else:
             self._auto_chip.setText("Autopilot · OFF")
-            self._auto_chip.setStyleSheet(
-                f"color:{C_MUTED}; font-size:9px; padding:2px 8px; "
-                f"background:{C_PANEL2}; border:1px solid {C_LINE}; border-radius:10px;"
-            )
+            self._auto_chip.setStyleSheet(chip_badge_style())
 
     def _apply_resources(self, data: dict) -> None:
         self._cpu_row.set_value(data.get("cpu"))

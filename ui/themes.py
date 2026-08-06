@@ -151,22 +151,22 @@ THEMES = {
     },
     "Orange Rouille": {
         "name": "Orange Rouille",
-        "desc": "Wasteland — cuivre, rouille Mad Max, fissures Doom",
-        "bg":       "#120a06",
-        "panel":    "#1c100a",
-        "panel2":   "#2a1810",
-        "line":     "#5c3820",
-        "accent":   "#e87830",
-        "accent2":  "#f59a42",
-        "ink":      "#f5e6d0",
-        "muted":    "#c49a72",
-        "dim":      "#9a7050",
-        "sel":      "#3a2010",
-        "green":    "#c9a84a",
-        "red":      "#d94a28",
-        "gold":     "#e8a838",
-        "purple":   "#c07858",
-        "bar":      "#0c0604",
+        "desc": "Wasteland premium — cuivre poli, ambre et rouille",
+        "bg":       "#0e0805",
+        "panel":    "#181008",
+        "panel2":   "#261610",
+        "line":     "#6b4428",
+        "accent":   "#f09040",
+        "accent2":  "#ffc070",
+        "ink":      "#faf0e4",
+        "muted":    "#d4a882",
+        "dim":      "#a07858",
+        "sel":      "#3d2414",
+        "green":    "#d4b85a",
+        "red":      "#e85a30",
+        "gold":     "#f0b848",
+        "purple":   "#c88868",
+        "bar":      "#0a0604",
         "on_accent": "#1a0c06",
         "crt_phos":    "#a85a20",
         "crt_phos_hi": "#f09030",
@@ -324,20 +324,20 @@ def apply_theme_opal(app_or_widget, theme_name=None):
     bs = border_style.format(line=t['line'])
     sb = soft_border.format(line=t['line'])
 
-  # Textures Wasteland (Mad Max × Doom)
+    # Textures Wasteland (Mad Max × Doom)
     wasteland_bg = ""
     leather_bg = ""
     panel_stack_bg = ""
     if t.get("wasteland") or t.get("leather"):
         try:
-            from ui.widgets.wasteland_textures import ensure_textures, qss_surface
+            from ui.widgets.wasteland_textures import ensure_textures, glass_tint, qss_surface
 
             paths = ensure_textures(t)
             master = paths.get("master")
             if master:
-                wasteland_bg = qss_surface(master, t["bg"])
-                leather_bg = qss_surface(master, t["panel"])
-                panel_stack_bg = qss_surface(master, t["bg"])
+                wasteland_bg = qss_surface(master, glass_tint(t["bg"], 0.42))
+                leather_bg = qss_surface(master, glass_tint(t["panel"], 0.55))
+                panel_stack_bg = qss_surface(master, glass_tint(t["bg"], 0.38))
         except Exception:
             leather_bg = ""
             wasteland_bg = ""

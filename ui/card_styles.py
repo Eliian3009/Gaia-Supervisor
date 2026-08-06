@@ -10,6 +10,7 @@ C_PANEL2 = "#2d1a10"
 C_LINE = "#5a3820"
 C_ACCENT = "#e87830"
 C_ACCENT_DIM = "#b45309"
+C_ACCENT2 = "#ffc070"
 C_MUTED = "#c49a72"
 C_INK = "#f2e2cc"
 C_OK = "#c9a84a"
@@ -32,7 +33,7 @@ _tex_hell: str | None = None
 _wasteland_mode = False
 
 
-def _surface_qss(tint: str, path: str | None) -> str:
+def _surface_qss(tint: str, path: str | None, *, glass: bool = False) -> str:
     if not path:
         return f"background: {tint};"
     return (
@@ -41,6 +42,10 @@ def _surface_qss(tint: str, path: str | None) -> str:
         f"background-repeat: repeat; "
         f"background-attachment: fixed;"
     )
+
+
+def _glass_rgba(hex_color: str, alpha: float = 0.72) -> str:
+    return _hex_to_rgba(hex_color, alpha)
 
 
 def _hex_to_rgba(hex_color: str, alpha: float) -> str:
@@ -53,23 +58,34 @@ def _hex_to_rgba(hex_color: str, alpha: float) -> str:
 
 def _rebuild_card_qss() -> None:
     global CARD_QSS
-    radius = "4px" if _wasteland_mode else "10px"
-    hdr_radius = "6px" if _wasteland_mode else "12px"
-    card_bg = _surface_qss(C_PANEL2, _tex_master)
-    header_bg = _surface_qss(C_PANEL2, _tex_master)
-    border_style = "2px inset" if _wasteland_mode else "1px solid"
+    radius = "10px" if _wasteland_mode else "10px"
+    hdr_radius = "12px" if _wasteland_mode else "12px"
+    if _wasteland_mode and _tex_master:
+        card_tint = _glass_rgba(C_PANEL2, 0.68)
+        header_tint = _glass_rgba(C_PANEL2, 0.74)
+        card_bg = _surface_qss(card_tint, _tex_master)
+        header_bg = _surface_qss(header_tint, _tex_master)
+        border_outer = f"1px solid {_hex_to_rgba(C_ACCENT, 0.22)}"
+        border_inner = f"1px solid {_hex_to_rgba(C_LINE, 0.9)}"
+        card_border = f"border: {border_inner}; border-top: {border_outer};"
+        hover_glow = f"border-color: {_hex_to_rgba(C_ACCENT, 0.55)};"
+    else:
+        card_bg = _surface_qss(C_PANEL2, _tex_master)
+        header_bg = _surface_qss(C_PANEL2, _tex_master)
+        card_border = f"border: 1px solid {C_LINE};"
+        hover_glow = f"border-color: {C_HOVER_RGBA};"
     CARD_QSS = f"""
 QFrame#status_card, QFrame#module_card, QFrame#nav_group {{
     {card_bg}
-    border: {border_style} {C_LINE};
+    {card_border}
     border-radius: {radius};
 }}
 QFrame#status_card:hover, QFrame#module_card:hover, QFrame#nav_group:hover {{
-    border-color: {C_HOVER_RGBA};
+    {hover_glow}
 }}
 QFrame#module_header {{
     {header_bg}
-    border: {border_style} {C_LINE};
+    {card_border}
     border-radius: {hdr_radius};
 }}
 QLabel#card_title, QLabel#module_title {{
@@ -77,6 +93,7 @@ QLabel#card_title, QLabel#module_title {{
     font-size: 13px;
     font-weight: 700;
     background: transparent;
+    letter-spacing: 0.03em;
 }}
 QLabel#card_body, QLabel#module_subtitle {{
     color: {C_MUTED};
@@ -104,7 +121,8 @@ QPushButton#nav_module:hover {{
     color: {C_ACCENT};
 }}
 QPushButton#nav_module:checked {{
-    background: rgba(232, 120, 48, 0.14);
+    background: qlineargradient(x1:0,y1:0,x2:1,y2:0,
+        stop:0 {_hex_to_rgba(C_ACCENT, 0.22)}, stop:1 {_hex_to_rgba(C_ACCENT, 0.04)});
     border-left: 3px solid {C_ACCENT};
     color: {C_ACCENT};
     font-weight: 600;
@@ -145,7 +163,7 @@ QProgressBar {{
 QProgressBar::chunk {{
     border-radius: 4px;
     background: qlineargradient(x1:0,y1:0,x2:1,y2:0,
-        stop:0 {C_ACCENT_DIM}, stop:1 {C_ACCENT});
+        stop:0 {C_ACCENT_DIM}, stop:0.5 {C_ACCENT}, stop:1 {C_ACCENT2});
 }}
 QTextEdit#preview_box, QLabel#friendly_result {{
     {_surface_qss(C_PANEL, _tex_master) if _tex_master else f"background: {C_PANEL};"}
@@ -163,13 +181,75 @@ QLabel#tier_badge {{
     border: 1px solid {C_LINE};
     border-radius: 10px;
 }}
+QLabel#brand_title {{
+    color: {C_ACCENT2};
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    background: transparent;
+}}
+QLabel#brand_sub {{
+    color: {C_ACCENT};
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    background: transparent;
+}}
+QLabel#section_title {{
+    color: {C_ACCENT};
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    background: transparent;
+}}
+QFrame#accent_sep {{
+    background: qlineargradient(x1:0,y1:0,x2:1,y2:0,
+        stop:0 transparent, stop:0.15 {C_ACCENT_DIM},
+        stop:0.5 {C_ACCENT}, stop:0.85 {C_ACCENT_DIM}, stop:1 transparent);
+    max-height: 1px;
+    min-height: 1px;
+    border: none;
+}}
+QPushButton#theme_btn {{
+    background: {_glass_rgba(C_PANEL2, 0.72) if _wasteland_mode else C_PANEL2};
+    color: {C_INK};
+    border: 1px solid {_hex_to_rgba(C_ACCENT, 0.2) if _wasteland_mode else C_LINE};
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 10px;
+    text-align: left;
+}}
+QPushButton#theme_btn:hover {{
+    color: {C_ACCENT2};
+    border-color: {_hex_to_rgba(C_ACCENT, 0.45) if _wasteland_mode else C_ACCENT};
+    background: {_hex_to_rgba(C_ACCENT, 0.1) if _wasteland_mode else C_PANEL};
+}}
+QLabel#chip_badge {{
+    color: {C_MUTED};
+    font-size: 9px;
+    padding: 3px 10px;
+    background: {_glass_rgba(C_PANEL2, 0.7) if _wasteland_mode else C_PANEL2};
+    border: 1px solid {_hex_to_rgba(C_ACCENT, 0.16) if _wasteland_mode else C_LINE};
+    border-radius: 10px;
+}}
+QFrame#mode_switch {{
+    background: {_glass_rgba(C_PANEL, 0.65) if _wasteland_mode else C_PANEL2};
+    border: 1px solid {_hex_to_rgba(C_ACCENT, 0.22) if _wasteland_mode else C_LINE};
+    border-radius: 19px;
+}}
+QFrame#mode_switch_pill {{
+    background: qlineargradient(x1:0,y1:0,x2:1,y2:1,
+        stop:0 {C_ACCENT2}, stop:0.45 {C_ACCENT}, stop:1 {C_ERR});
+    border-radius: 15px;
+    border: 1px solid {_hex_to_rgba(C_ACCENT2, 0.55)};
+}}
 """
 
 
 def sync_from_theme(t: dict[str, Any] | None = None) -> None:
     """Synchronise les tokens cartes avec le thème actif."""
     global C_BG, C_PANEL, C_PANEL2, C_LINE, C_ACCENT, C_ACCENT_DIM
-    global C_MUTED, C_INK, C_OK, C_WARN, C_ERR, C_ON_ACCENT
+    global C_MUTED, C_INK, C_OK, C_WARN, C_ERR, C_ON_ACCENT, C_ACCENT2
     global C_HOVER_RGBA, C_HOVER_SOFT, STATUS_COLORS, CARD_QSS
     global _tex_master, _tex_hell, _wasteland_mode
 
@@ -186,7 +266,8 @@ def sync_from_theme(t: dict[str, Any] | None = None) -> None:
     C_PANEL2 = t.get("panel2", C_PANEL2)
     C_LINE = t.get("line", C_LINE)
     C_ACCENT = t.get("accent", C_ACCENT)
-    C_ACCENT_DIM = t.get("accent2", t.get("dim", C_ACCENT_DIM))
+    C_ACCENT2 = t.get("accent2", C_ACCENT2)
+    C_ACCENT_DIM = t.get("dim", C_ACCENT_DIM)
     C_MUTED = t.get("muted", C_MUTED)
     C_INK = t.get("ink", C_INK)
     C_OK = t.get("green", C_OK)
@@ -213,22 +294,54 @@ def sync_from_theme(t: dict[str, Any] | None = None) -> None:
 
 def shell_qss(panel: str, line: str, *, border_side: str = "left") -> str:
     """QSS de coque (sidebar ou colonne état)."""
-    border = f"border-{border_side}:2px inset {line};" if _wasteland_mode else f"border-{border_side}:1px solid {line};"
-    bg = _surface_qss(panel, _tex_master)
-    hell_rule = ""
+    if _wasteland_mode and _tex_master:
+        bg = _surface_qss(_glass_rgba(panel, 0.58), _tex_master)
+        border = f"border-{border_side}: 1px solid {_hex_to_rgba(C_ACCENT, 0.18)};"
+    else:
+        bg = _surface_qss(panel, _tex_master)
+        border = f"border-{border_side}:1px solid {line};"
+    polish = ""
     if _wasteland_mode:
-        hell_rule = f"""
+        polish = f"""
 QPushButton#primary {{
-    background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 {C_ACCENT}, stop:1 {C_ERR});
-    border: 2px inset {C_LINE};
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+        stop:0 {C_ACCENT2}, stop:0.45 {C_ACCENT}, stop:1 {C_ERR});
+    color: {C_ON_ACCENT};
+    border: 1px solid {_hex_to_rgba(C_ACCENT, 0.5)};
+    border-radius: 8px;
+    font-weight: 700;
+    padding: 8px 16px;
+}}
+QPushButton#primary:hover {{
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+        stop:0 {C_ACCENT}, stop:1 {C_ACCENT2});
+}}
+QPushButton#nav_module:checked {{
+    border-left: 3px solid {C_ACCENT2};
 }}
 """
-    return CARD_QSS + f"\nQFrame#status_column, QFrame#expert_sidebar {{ {bg} {border} }}" + hell_rule
+    return CARD_QSS + f"\nQFrame#status_column, QFrame#expert_sidebar {{ {bg} {border} }}" + polish
 
 
 def status_dot_style(level: str) -> str:
     color = STATUS_COLORS.get(level, C_WARN)
     return f"color:{color}; font-size:10px;"
+
+
+def chip_badge_style(level: str = "idle", *, on: bool = False) -> str:
+    """Style unifié pour chips Autopilot / cluster / RJ45."""
+    if on:
+        color = C_OK
+        bg = _hex_to_rgba(C_OK, 0.14)
+        border = _hex_to_rgba(C_OK, 0.55)
+    else:
+        color = STATUS_COLORS.get(level, C_MUTED)
+        bg = _glass_rgba(C_PANEL2, 0.7) if _wasteland_mode else C_PANEL2
+        border = _hex_to_rgba(C_ACCENT, 0.16) if _wasteland_mode else C_LINE
+    return (
+        f"color:{color}; font-size:9px; padding:3px 10px; "
+        f"background:{bg}; border:1px solid {border}; border-radius:10px;"
+    )
 
 
 # Init au chargement

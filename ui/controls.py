@@ -24,12 +24,12 @@ def novice_interactive_qss() -> str:
     tex_bg = ""
     if wasteland:
         try:
-            from ui.widgets.wasteland_textures import ensure_textures, qss_surface
+            from ui.widgets.wasteland_textures import ensure_textures, glass_tint, qss_surface
 
             paths = ensure_textures(t)
             hell = paths.get("hell") or paths.get("master")
             if hell:
-                tex_bg = qss_surface(hell, bg)
+                tex_bg = qss_surface(hell, glass_tint(bg, 0.4))
         except Exception:
             tex_bg = f"background: {bg};"
     else:
@@ -164,6 +164,16 @@ class ModeSwitch(QFrame):
 
     def apply_theme(self) -> None:
         t = _tokens()
+        wasteland = bool(t.get("wasteland") or t.get("leather"))
+        if wasteland:
+            try:
+                from ui.card_styles import CARD_QSS
+
+                self.setStyleSheet(CARD_QSS)
+                self._sync_labels()
+                return
+            except Exception:
+                pass
         panel2, line = t["panel2"], t["line"]
         accent, accent2 = t["accent"], t["accent2"]
         self.setStyleSheet(f"""

@@ -31,3 +31,7 @@ class CubeHome(QWidget):
 
     def sync_ui_mode(self, mode: str) -> None:
         self._home.sync_mode(mode)
+
+    def apply_theme(self) -> None:
+        if hasattr(self._home, "apply_theme"):
+            self._home.apply_theme()

@@ -16,7 +16,7 @@ from PyQt6.QtWidgets import (
 )
 
 from apps.registry import AppSpec, expert_nav_groups, panel_index
-from ui.card_styles import C_ACCENT, C_LINE, C_MUTED, C_PANEL2, shell_qss, status_dot_style
+from ui.card_styles import C_ACCENT, C_LINE, C_MUTED, C_PANEL2, chip_badge_style, shell_qss, status_dot_style
 from ui.controls import ModeSwitch
 
 
@@ -117,23 +117,23 @@ class ExpertSidebar(QFrame):
 
         # Identité
         brand = QLabel("Gaia")
-        brand.setObjectName("brand")
-        brand.setStyleSheet("font-size:26px; font-weight:700; letter-spacing:1px;")
+        brand.setObjectName("brand_title")
         outer.addWidget(brand)
         sub = QLabel("Ga-ia · Opal")
-        sub.setObjectName("title")
-        sub.setStyleSheet(f"color:{C_ACCENT}; font-size:12px; font-weight:600;")
+        sub.setObjectName("brand_sub")
         outer.addWidget(sub)
         self.identity = QLabel("Compagnon local")
         self.identity.setStyleSheet(f"color:{C_MUTED}; font-size:10px;")
         self.identity.setWordWrap(True)
         outer.addWidget(self.identity)
 
+        sep = QFrame()
+        sep.setObjectName("accent_sep")
+        outer.addWidget(sep)
+
         self.auto_badge = QLabel("Autopilot · OFF")
-        self.auto_badge.setStyleSheet(
-            f"color:{C_MUTED}; font-size:9px; padding:2px 8px; "
-            f"background:{C_PANEL2}; border:1px solid {C_LINE}; border-radius:10px;"
-        )
+        self.auto_badge.setObjectName("chip_badge")
+        self.auto_badge.setStyleSheet(chip_badge_style())
         outer.addWidget(self.auto_badge)
 
         # Mode
@@ -156,13 +156,13 @@ class ExpertSidebar(QFrame):
         theme_lbl.setStyleSheet(f"color:{C_MUTED}; font-size:9px;")
         theme_row.addWidget(theme_lbl)
         self.theme_btn = QPushButton(theme_name)
-        self.theme_btn.setObjectName("theme")
+        self.theme_btn.setObjectName("theme_btn")
         self.theme_btn.clicked.connect(self.theme_cycle_requested.emit)
         theme_row.addWidget(self.theme_btn, 1)
         outer.addLayout(theme_row)
 
-        nav_title = QLabel("📂 Modules")
-        nav_title.setStyleSheet(f"color:{C_ACCENT}; font-size:11px; font-weight:700;")
+        nav_title = QLabel("MODULES")
+        nav_title.setObjectName("section_title")
         outer.addWidget(nav_title)
 
         scroll = QScrollArea()
@@ -181,10 +181,8 @@ class ExpertSidebar(QFrame):
 
         # Cluster mini
         self.cluster_chip = QLabel("RJ45 · …")
-        self.cluster_chip.setStyleSheet(
-            f"color:{C_MUTED}; font-size:9px; padding:3px 8px; "
-            f"background:{C_PANEL2}; border:1px solid {C_LINE}; border-radius:8px;"
-        )
+        self.cluster_chip.setObjectName("chip_badge")
+        self.cluster_chip.setStyleSheet(chip_badge_style())
         outer.addWidget(self.cluster_chip)
 
     def _rebuild_groups(self) -> None:
@@ -226,26 +224,14 @@ class ExpertSidebar(QFrame):
     def set_autopilot_badge(self, on: bool) -> None:
         if on:
             self.auto_badge.setText("Autopilot · ON")
-            self.auto_badge.setStyleSheet(
-                "color:#5fd38a; font-size:9px; padding:2px 8px; "
-                "background:rgba(95,211,138,0.12); border:1px solid #5fd38a; border-radius:10px;"
-            )
+            self.auto_badge.setStyleSheet(chip_badge_style(on=True))
         else:
             self.auto_badge.setText("Autopilot · OFF")
-            self.auto_badge.setStyleSheet(
-                f"color:{C_MUTED}; font-size:9px; padding:2px 8px; "
-                f"background:{C_PANEL2}; border:1px solid {C_LINE}; border-radius:10px;"
-            )
+            self.auto_badge.setStyleSheet(chip_badge_style())
 
     def set_cluster_status(self, text: str, level: str = "idle") -> None:
-        from ui.card_styles import STATUS_COLORS
-
-        color = STATUS_COLORS.get(level, C_MUTED)
         self.cluster_chip.setText(text)
-        self.cluster_chip.setStyleSheet(
-            f"color:{color}; font-size:9px; padding:3px 8px; "
-            f"background:{C_PANEL2}; border:1px solid {C_LINE}; border-radius:8px;"
-        )
+        self.cluster_chip.setStyleSheet(chip_badge_style(level))
 
     def apply_theme(self, panel: str, line: str) -> None:
         from ui.card_styles import C_MUTED, shell_qss, sync_from_theme
