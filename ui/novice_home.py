@@ -6,7 +6,6 @@ from datetime import datetime
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import (
     QButtonGroup,
-    QCheckBox,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -20,6 +19,8 @@ from PyQt6.QtWidgets import (
 
 from gaia_chat import GaiaAgent
 from core.companion_vibes import COMPANION_VIBES, CompanionVibe, default_vibe
+from core.ui_mode import MODE_EXPERT, MODE_NOVICE
+from ui.controls import ModeSwitch, ToggleSwitch, novice_interactive_qss
 from ui.media_bar import MediaBar
 
 SUGGESTIONS = list(default_vibe().suggestions)
@@ -124,15 +125,20 @@ class NoviceHome(QWidget):
         hl.addWidget(brand)
         hl.addStretch()
 
-        self._auto_toggle = QCheckBox("Mode autonome")
-        self._auto_toggle.setToolTip("Autopilot — exécute des objectifs pour vous")
+        auto_row = QHBoxLayout()
+        auto_row.setSpacing(8)
+        auto_lbl = QLabel("Autonome")
+        auto_lbl.setStyleSheet("color:#94a3b8; font-size:11px; font-weight:600;")
+        auto_lbl.setToolTip("Autopilot — exécute des objectifs pour vous")
+        auto_row.addWidget(auto_lbl)
+        self._auto_toggle = ToggleSwitch(False)
         self._auto_toggle.toggled.connect(self._on_autopilot_toggle)
-        hl.addWidget(self._auto_toggle)
+        auto_row.addWidget(self._auto_toggle)
+        hl.addLayout(auto_row)
 
-        self._expert_btn = QPushButton("⚙ Mode expert")
-        self._expert_btn.setToolTip("Afficher tous les modules organisés")
-        self._expert_btn.clicked.connect(lambda: self.mode_change_requested.emit("expert"))
-        hl.addWidget(self._expert_btn)
+        self._mode_switch = ModeSwitch(MODE_NOVICE)
+        self._mode_switch.mode_changed.connect(self._on_mode_switch)
+        hl.addWidget(self._mode_switch)
         chat_lay.addWidget(header)
 
         # ── Ambiances « compagnon vivant » ──
@@ -184,31 +190,7 @@ class NoviceHome(QWidget):
         ql.addStretch()
         chat_lay.addWidget(quick)
 
-        self.setStyleSheet("""
-            QWidget#novice_chat_col { background: #0a0e12; }
-            QFrame#novice_header { background: #141a20; border-bottom: 1px solid #2a3548; }
-            QFrame#novice_input { background: #141a20; border-top: 1px solid #2a3548; }
-            QPushButton#chip {
-                background: #1c2430; color: #94a3b8; border: 1px solid #2a3548;
-                border-radius: 16px; padding: 4px 10px; font-size: 11px;
-            }
-            QPushButton#chip:hover { border-color: #5eead4; color: #5eead4; }
-            QPushButton#vibe {
-                background: #141a20; color: #8896a8; border: 1px solid #2a3548;
-                border-radius: 14px; padding: 3px 8px; font-size: 10px;
-            }
-            QPushButton#vibe:hover { border-color: #5eead4; color: #5eead4; }
-            QPushButton#vibe:checked {
-                background: #0f2922; color: #5eead4; border-color: #0d9488; font-weight: 600;
-            }
-            QPushButton#quick_mod {
-                background: #141a20; color: #94a3b8; border: 1px solid #2a3548;
-                border-radius: 12px; padding: 2px 8px; font-size: 10px;
-            }
-            QPushButton#quick_mod:hover { border-color: #5eead4; color: #5eead4; }
-            QCheckBox { color: #94a3b8; font-size: 12px; }
-            QFrame#media_bar { background: #141a20; border-left: 1px solid #2a3548; }
-        """)
+        self.setStyleSheet(novice_interactive_qss())
 
         self._scroll = QScrollArea()
         self._scroll.setWidgetResizable(True)
@@ -238,8 +220,8 @@ class NoviceHome(QWidget):
         self._input.returnPressed.connect(self._send_message)
         self._input.setMinimumHeight(36)
         il.addWidget(self._input, 1)
-        self._send_btn = QPushButton("Envoyer")
-        self._send_btn.setObjectName("primary")
+        self._send_btn = QPushButton("➤  Envoyer")
+        self._send_btn.setObjectName("send_btn")
         self._send_btn.clicked.connect(self._send_message)
         il.addWidget(self._send_btn)
         chat_lay.addWidget(input_bar)
@@ -339,10 +321,10 @@ class NoviceHome(QWidget):
 
             low = text.lower().strip()
             if low in ("autopilot on", "active l'autopilot", "mode autonome", "active autopilot"):
-                self._auto_toggle.setChecked(True)
+                self._auto_toggle.block_sync(True)
                 reply = to_friendly(self._agent.process("autopilot on"))
             elif low in ("autopilot off", "arrête l'autopilot", "desactive autopilot"):
-                self._auto_toggle.setChecked(False)
+                self._auto_toggle.block_sync(False)
                 reply = to_friendly(self._agent.process("autopilot off"))
             else:
                 raw = self._agent.process(text)
@@ -367,22 +349,26 @@ class NoviceHome(QWidget):
             self._add_bubble("action", msg)
         except Exception as exc:
             self._add_bubble("error", str(exc))
-            self._auto_toggle.blockSignals(True)
-            self._auto_toggle.setChecked(not on)
-            self._auto_toggle.blockSignals(False)
+            self._auto_toggle.block_sync(not on)
 
     def _refresh_autopilot_ui(self) -> None:
         try:
             from core import autopilot as ap
 
-            self._auto_toggle.blockSignals(True)
-            self._auto_toggle.setChecked(ap.is_enabled())
-            self._auto_toggle.blockSignals(False)
+            self._auto_toggle.block_sync(ap.is_enabled())
         except Exception:
             pass
 
     def _sync_autopilot_badge(self) -> None:
         self._refresh_autopilot_ui()
+
+    def _on_mode_switch(self, mode: str) -> None:
+        if mode == MODE_EXPERT:
+            self.mode_change_requested.emit("expert")
+
+    def sync_mode(self, mode: str) -> None:
+        """Synchronise le switch après bascule externe (ex. depuis la sidebar expert)."""
+        self._mode_switch.sync_mode(mode)
 
     def _open_module_quick(self, app_id: str) -> None:
         """Ouvre un module en mode expert depuis la barre d'accès rapide."""
@@ -391,6 +377,7 @@ class NoviceHome(QWidget):
         app = get_app(app_id)
         label = app.title if app else app_id
         self._add_bubble("action", f"Ouverture « {label} » en mode expert…")
+        self._mode_switch.sync_mode(MODE_EXPERT)
         self.mode_change_requested.emit("expert")
         self.open_app_requested.emit(app_id)
 

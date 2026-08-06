@@ -22,6 +22,7 @@ from apps.registry import (
 )
 from core.ui_mode import MODE_NOVICE, get_ui_mode, set_ui_mode
 from ui.status_column import StatusColumn
+from ui.controls import ModeSwitch
 
 try:
     from kernel.node import portable_ping
@@ -129,8 +130,15 @@ def apply_theme_opal(app_or_widget, theme_name=None):
     QPushButton {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['line']};
                   border-radius:6px; padding:6px 12px; font-size:12px; }}
     QPushButton:hover {{ background:{t['line']}; border-color:{t['accent']}; }}
-    QPushButton#primary {{ background:{t['accent']}; color:{t['bg']}; font-weight:600; border:none; }}
-    QPushButton#primary:hover {{ background:{t['accent2']}; }}
+    QPushButton#primary {{
+        background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 {t['accent']}, stop:1 {t['accent2']});
+        color: {t['bg']}; font-weight:600; border:none; border-radius:8px;
+        padding:7px 14px;
+    }}
+    QPushButton#primary:hover {{
+        background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 {t['accent2']}, stop:1 {t['accent']});
+    }}
+    QPushButton#primary:pressed {{ padding-top:8px; padding-bottom:6px; }}
     QPushButton#theme {{ background:transparent; border:1px solid {t['line']};
                         border-radius:14px; padding:4px 10px; font-size:10px; }}
     QPushButton#theme:hover {{ border-color:{t['accent']}; color:{t['accent']}; }}
@@ -340,7 +348,18 @@ class GaiaOpalWindow(QMainWindow):
         self.auto_badge = QLabel("Autopilot OFF")
         self.auto_badge.setObjectName("status")
         sidebar_layout.addWidget(self.auto_badge)
-        sidebar_layout.addSpacing(4)
+        sidebar_layout.addSpacing(8)
+
+        # Bascule Simple ↔ Expert (curseur animé)
+        mode_row = QHBoxLayout()
+        mode_lbl = QLabel("Interface")
+        mode_lbl.setObjectName("muted")
+        mode_row.addWidget(mode_lbl)
+        self._mode_switch = ModeSwitch(get_ui_mode())
+        self._mode_switch.mode_changed.connect(self.set_ui_mode)
+        mode_row.addWidget(self._mode_switch, 1, Qt.AlignmentFlag.AlignRight)
+        sidebar_layout.addLayout(mode_row)
+        sidebar_layout.addSpacing(8)
 
         # Thème selector
         theme_row = QHBoxLayout()
@@ -462,17 +481,21 @@ class GaiaOpalWindow(QMainWindow):
                 self.nav_buttons.append(btn)
         self._nav_layout.addStretch()
 
-        # Lien retour mode simple
-        novice_btn = QPushButton("🧊 Interface simple")
-        novice_btn.setObjectName("nav")
-        novice_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        novice_btn.clicked.connect(lambda: self.set_ui_mode(MODE_NOVICE))
-        self._nav_layout.addWidget(novice_btn)
+    def _sync_mode_switches(self, mode: str) -> None:
+        if hasattr(self, "_mode_switch"):
+            self._mode_switch.sync_mode(mode)
+        try:
+            cube = self.panels.widget(panel_index("cube"))
+            if cube is not None and hasattr(cube, "_home") and hasattr(cube._home, "sync_mode"):
+                cube._home.sync_mode(mode)
+        except Exception:
+            pass
 
     def set_ui_mode(self, mode: str) -> None:
         """Bascule novice ↔ expert."""
         mode = set_ui_mode(mode)
         self._apply_ui_mode(mode)
+        self._sync_mode_switches(mode)
         self.mode_changed.emit(mode)
 
     def _apply_ui_mode(self, mode: str) -> None:

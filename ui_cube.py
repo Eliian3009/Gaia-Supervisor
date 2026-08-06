@@ -28,3 +28,6 @@ class CubeHome(QWidget):
 
     def stop(self) -> None:
         self._home.stop()
+
+    def sync_ui_mode(self, mode: str) -> None:
+        self._home.sync_mode(mode)
