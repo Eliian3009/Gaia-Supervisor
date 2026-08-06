@@ -7,72 +7,270 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@400;500;600;700&display=swap');
 
 :root {
   --bg: #f4f6f8;
   --paper: #ffffff;
   --panel: #f8fafb;
-  --panel2: #eef2f6;
-  --line: #d8e0e8;
-  --line-soft: #e8edf2;
+  --line: #e2e8f0;
   --ink: #0f172a;
   --muted: #5b6b7c;
-  --accent: #0f766e;
-  --accent-light: #ccfbf1;
+  --accent: #0d9488;
   --accent-dark: #115e59;
-  --green: #059669;
-  --red: #dc2626;
-  --gold: #b45309;
-  --blue: #2563eb;
-  --shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
-  --shadow-sm: 0 1px 4px rgba(15, 23, 42, 0.06);
-  --radius: 12px;
-  --radius-sm: 8px;
+  --accent-soft: #ccfbf1;
+  --success-bg: #f0fdf9;
+  --success-border: #99f6e4;
+  --success-ink: #0f766e;
+  --warn-bg: #fffbeb;
+  --warn-border: #fcd34d;
+  --warn-ink: #92400e;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-
 body {
-  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  font-family: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
   background: var(--bg);
   color: var(--ink);
-  line-height: 1.5;
   font-size: 10pt;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
-
-/* ── Pages pleines (PDF) ── */
 .page {
   background: var(--paper);
   max-width: 210mm;
-  margin: 0 auto 1.5rem;
-  padding: 0;
-  box-shadow: var(--shadow);
+  margin: 0 auto 1rem;
   page-break-after: always;
-  break-after: page;
   overflow: hidden;
+  box-shadow: var(--shadow);
 }
-.page:last-child { page-break-after: auto; break-after: auto; }
+.page-body { padding: 16mm 18mm; min-height: 277mm; }
+h2 {
+  color: var(--accent-dark);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.4rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid var(--accent-soft);
+}
+.lead { color: var(--muted); margin-bottom: 0.85rem; line-height: 1.55; max-width: 42em; }
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 0.5rem 0; }
+th, td { border: 1px solid var(--line); padding: 0.4rem 0.5rem; text-align: left; vertical-align: top; }
+th { background: var(--panel); color: var(--accent-dark); font-weight: 600; }
 
-/* ── Couverture ── */
+
 .page-cover {
   min-height: 277mm;
+  background: #115e59;
+  color: #fff;
+  padding: 22mm 20mm;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(155deg, #0f766e 0%, #115e59 38%, #134e4a 100%);
-  color: #fff;
   position: relative;
 }
-.page-cover::before {
+.page-cover::after {
   content: '';
   position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 80% 50% at 100% 0%, rgba(255,255,255,0.12) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 40% at 0% 100%, rgba(0,0,0,0.15) 0%, transparent 50%);
+  top: 0; right: 0;
+  width: 45%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(94, 234, 212, 0.08));
   pointer-events: none;
 }
+.page-cover > * { position: relative; z-index: 1; }
+.page-cover .tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #5eead4;
+}
+.page-cover h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  margin: 1.25rem 0 0.65rem;
+}
+.page-cover .sub {
+  font-size: 1rem;
+  opacity: 0.92;
+  max-width: 34em;
+  line-height: 1.55;
+  font-weight: 400;
+}
+.kpis, .cover-kpis, .steps-preview {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1.75rem;
+}
+.kpis, .steps-preview { grid-template-columns: repeat(3, 1fr); }
+.cover-kpis { grid-template-columns: repeat(4, 1fr); }
+.kpi, .sp {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius);
+  padding: 0.7rem 0.75rem;
+  text-align: center;
+}
+.kpi strong, .sp strong { display: block; font-size: 1.15rem; font-weight: 700; }
+.kpi span, .sp { font-size: 0.65rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.06em; }
+
+
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; margin: 1rem 0; }
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 0.9rem 1rem;
+  background: var(--panel);
+}
+.card h3 {
+  font-size: 0.78rem;
+  color: var(--accent);
+  margin-bottom: 0.45rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.card ul { margin-left: 1.1rem; color: var(--muted); font-size: 0.86rem; }
+.card li { margin: 0.22rem 0; }
+.phrase, .phrases .phrase {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 0.38rem 0.55rem;
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+.phrases { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.result {
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.65rem;
+  font-size: 0.82rem;
+  color: var(--success-ink);
+  margin: 0.45rem 0;
+}
+.tip {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-left-width: 3px;
+  border-radius: var(--radius);
+  padding: 0.42rem 0.62rem;
+  font-size: 0.82rem;
+  color: var(--warn-ink);
+  margin: 0.45rem 0;
+}
+.flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem; margin: 1rem 0; }
+.step {
+  text-align: center;
+  padding: 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+.step .num {
+  width: 28px; height: 28px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  margin-bottom: 0.35rem;
+}
+.step p { font-size: 0.8rem; color: var(--muted); }
+.figure { margin: 0.55rem 0 0.75rem; text-align: center; }
+.figure img {
+  width: 100%;
+  max-height: 105mm;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.figure figcaption { font-size: 0.72rem; color: var(--muted); margin-top: 0.3rem; }
+.footer-note { margin-top: 1rem; font-size: 0.72rem; color: var(--muted); text-align: center; }
+ol.steps { margin: 0.45rem 0 0.7rem 1.2rem; }
+ol.steps > li { margin: 0.32rem 0; }
+ol.steps > li::marker { color: var(--accent); font-weight: 700; }
+.bubble-legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
+.bl { border-radius: var(--radius); padding: 0.35rem 0.5rem; font-size: 0.72rem; text-align: center; border: 1px solid var(--line); }
+.bl-user { background: #eff6ff; color: #1e40af; }
+.bl-thought { background: #f8fafc; color: #475569; }
+.bl-agent { background: var(--success-bg); color: var(--success-ink); }
+
+
+.wf-novice {
+  display: grid;
+  grid-template-columns: 1.4fr 0.9fr;
+  gap: 0;
+  border: 1px solid #2a3548;
+  border-radius: 12px;
+  overflow: hidden;
+  min-height: 200px;
+  background: #0a0e12;
+  font-size: 0.62rem;
+}
+.wf-chat { padding: 10px; display: flex; flex-direction: column; gap: 6px; border-right: 1px solid #2a3548; }
+.wf-head { display: flex; justify-content: space-between; align-items: center; color: #5eead4; font-weight: 700; font-size: 0.7rem; padding-bottom: 6px; border-bottom: 1px solid #2a3548; }
+.bubble { border-radius: 8px; padding: 6px 8px; max-width: 85%; font-size: 0.58rem; line-height: 1.4; }
+.b-user { background: #1e3a5f; color: #93c5fd; align-self: flex-end; margin-left: auto; }
+.b-thought { background: #1c2430; color: #8896a8; border-left: 2px solid #64748b; }
+.b-agent { background: #0f2922; color: #5eead4; border: 1px solid #0d9488; }
+.wf-media { padding: 8px; background: #141a20; display: flex; flex-direction: column; gap: 4px; }
+.wf-preview { flex: 1; background: #0a0e12; border: 1px solid #2a3548; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #8896a8; min-height: 80px; }
+.wf-expert { display: grid; grid-template-columns: 140px 1fr; border: 1px solid #2a3548; border-radius: 12px; overflow: hidden; min-height: 220px; background: #0a0e12; font-size: 0.58rem; }
+.wf-side { background: #141a20; border-right: 1px solid #2a3548; padding: 8px 6px; }
+.wf-grp { color: #8896a8; font-size: 0.48rem; font-weight: 700; text-transform: uppercase; margin: 6px 0 2px; }
+.wf-nav { background: #1c2430; color: #8896a8; padding: 3px 5px; margin: 2px 0; border-radius: 4px; font-size: 0.52rem; }
+.wf-nav.on { border-left: 2px solid #5eead4; color: #5eead4; }
+.chip { background: #1c2430; color: #8896a8; border: 1px solid #2a3548; border-radius: 12px; padding: 2px 6px; font-size: 0.52rem; }
+.wf-send { background: #0d9488; color: #fff; border-radius: 4px; padding: 4px 8px; font-weight: 600; }
+
+
+@media print {
+  body { background: #fff; }
+  .page { box-shadow: none !important; margin: 0; max-width: none; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}
+@page { size: A4; margin: 0; }
+
+.wf-novice {
+  display: grid;
+  grid-template-columns: 1.4fr 0.9fr;
+  gap: 0;
+  border: 1px solid #2a3548;
+  border-radius: 12px;
+  overflow: hidden;
+  min-height: 200px;
+  background: #0a0e12;
+  font-size: 0.62rem;
+}
+.wf-chat { padding: 10px; display: flex; flex-direction: column; gap: 6px; border-right: 1px solid #2a3548; }
+.wf-head { display: flex; justify-content: space-between; align-items: center; color: #5eead4; font-weight: 700; font-size: 0.7rem; padding-bottom: 6px; border-bottom: 1px solid #2a3548; }
+.bubble { border-radius: 8px; padding: 6px 8px; max-width: 85%; font-size: 0.58rem; line-height: 1.4; }
+.b-user { background: #1e3a5f; color: #93c5fd; align-self: flex-end; margin-left: auto; }
+.b-thought { background: #1c2430; color: #8896a8; border-left: 2px solid #64748b; }
+.b-agent { background: #0f2922; color: #5eead4; border: 1px solid #0d9488; }
+.wf-media { padding: 8px; background: #141a20; display: flex; flex-direction: column; gap: 4px; }
+.wf-preview { flex: 1; background: #0a0e12; border: 1px solid #2a3548; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #8896a8; min-height: 80px; }
+.wf-expert { display: grid; grid-template-columns: 140px 1fr; border: 1px solid #2a3548; border-radius: 12px; overflow: hidden; min-height: 220px; background: #0a0e12; font-size: 0.58rem; }
+.wf-side { background: #141a20; border-right: 1px solid #2a3548; padding: 8px 6px; }
+.wf-grp { color: #8896a8; font-size: 0.48rem; font-weight: 700; text-transform: uppercase; margin: 6px 0 2px; }
+.wf-nav { background: #1c2430; color: #8896a8; padding: 3px 5px; margin: 2px 0; border-radius: 4px; font-size: 0.52rem; }
+.wf-nav.on { border-left: 2px solid #5eead4; color: #5eead4; }
+.chip { background: #1c2430; color: #8896a8; border: 1px solid #2a3548; border-radius: 12px; padding: 2px 6px; font-size: 0.52rem; }
+.wf-send { background: #0d9488; color: #fff; border-radius: 4px; padding: 4px 8px; font-weight: 600; }
+
+.page-cover { display: flex; flex-direction: column; }
 .cover-inner {
   position: relative;
   z-index: 1;
@@ -89,12 +287,11 @@ body {
 }
 .cover-logo {
   width: 52px; height: 52px;
-  background: rgba(255,255,255,0.15);
-  border: 2px solid rgba(255,255,255,0.35);
-  border-radius: 14px;
+  background: rgba(255,255,255,0.12);
+  border: 2px solid rgba(255,255,255,0.28);
+  border-radius: 12px;
   display: flex; align-items: center; justify-content: center;
   font-size: 1.6rem;
-  backdrop-filter: blur(4px);
 }
 .cover-brand-text { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.9; }
 .cover-brand-sub { font-size: 0.72rem; opacity: 0.65; font-weight: 400; text-transform: none; letter-spacing: 0; }
@@ -120,12 +317,11 @@ body {
   margin-top: 2rem;
 }
 .kpi {
-  background: rgba(255,255,255,0.12);
-  border: 1px solid rgba(255,255,255,0.22);
-  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: var(--radius);
   padding: 0.75rem 0.85rem;
   text-align: center;
-  backdrop-filter: blur(4px);
 }
 .kpi strong { display: block; font-size: 1.35rem; font-weight: 700; }
 .kpi span { font-size: 0.68rem; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.05em; }
@@ -576,7 +772,7 @@ body {
   </div>
 </section>
 <section class="page page-section" id="hub">
-  <div class="section-band" style="background:#1d4ed8"></div>
+  <div class="section-band" style="background:#0d9488"></div>
   <div class="section-num">01</div>
   <h2>Hub &amp; Agent</h2>
   <p class="section-desc">5 modules — fiches détaillées ci-après</p>
@@ -586,7 +782,7 @@ body {
   <header class="module-top">
     <div class="icon-wrap">🧊</div>
     <div class="meta">
-      <span class="group-badge" style="background:#1d4ed8">Hub &amp; Agent</span>
+      <span class="group-badge" style="background:#0d9488">Hub &amp; Agent</span>
       <h3>Cube — Dashboard central</h3>
       <div class="file">ui_cube.py · CubeHome</div>
       <p class="purpose">Point d&#x27;entrée visuel. Vue synthétique de l&#x27;environnement Gaia en un coup d&#x27;œil.</p>
@@ -600,10 +796,14 @@ body {
     </div>
     <div class="col-wire">
       <div class="wire-label">Aperçu interface</div>
-      <div class="shell"><div class="shell-main" style="flex-direction:row;gap:6px">
-      <div class="wf-cube" style="flex:2">🧊 Cube 2.5D<br>6 faces</div>
-      <div class="wf-dock"><div class="wf-btn">1. Preparation</div><div class="wf-btn">2. Arborescence</div>
-      <div class="wf-btn">💬 Chat</div><div class="wf-btn">🚀 Autopilot</div></div></div></div>
+      <div class="wf-novice" style="min-height:140px;font-size:.55rem">
+      <div class="wf-chat">
+        <div class="wf-head"><span>🧊 Ga-ia</span><span class="wf-toggle">Mode autonome · Expert</span></div>
+        <div class="bubble b-agent">Bonjour — mode simple</div>
+        <div class="bubble b-user">Crée une image…</div>
+      </div>
+      <div class="wf-media"><div class="wf-media-title">📷 Caméra &amp; Micro</div><div class="wf-preview">Aperçu</div></div>
+    </div>
     </div>
   </div>
   <section class="module-trust">
@@ -619,7 +819,7 @@ body {
   <header class="module-top">
     <div class="icon-wrap">💬</div>
     <div class="meta">
-      <span class="group-badge" style="background:#1d4ed8">Hub &amp; Agent</span>
+      <span class="group-badge" style="background:#0d9488">Hub &amp; Agent</span>
       <h3>Chat — Ga-ia</h3>
       <div class="file">gaia_chat.py · GaiaChatPanel</div>
       <p class="purpose">Parler à Ga-ia en langage naturel. Route automatiquement vers les 21 modules.</p>
@@ -653,7 +853,7 @@ body {
   <header class="module-top">
     <div class="icon-wrap">🚀</div>
     <div class="meta">
-      <span class="group-badge" style="background:#1d4ed8">Hub &amp; Agent</span>
+      <span class="group-badge" style="background:#0d9488">Hub &amp; Agent</span>
       <h3>Autopilot</h3>
       <div class="file">apps/autopilot/panel.py</div>
       <p class="purpose">Déléguer des tâches autonomes (deploy, fleet). Désactivé par défaut.</p>
@@ -687,7 +887,7 @@ body {
   <header class="module-top">
     <div class="icon-wrap">🧩</div>
     <div class="meta">
-      <span class="group-badge" style="background:#1d4ed8">Hub &amp; Agent</span>
+      <span class="group-badge" style="background:#0d9488">Hub &amp; Agent</span>
       <h3>Skills — Hub Agent Skills</h3>
       <div class="file">apps/skills_hub/panel.py</div>
       <p class="purpose">Parcourir les compétences SKILL.md de Ga-ia.</p>
@@ -720,7 +920,7 @@ body {
   <header class="module-top">
     <div class="icon-wrap">⚙</div>
     <div class="meta">
-      <span class="group-badge" style="background:#1d4ed8">Hub &amp; Agent</span>
+      <span class="group-badge" style="background:#0d9488">Hub &amp; Agent</span>
       <h3>Terminal — ToolRegistry</h3>
       <div class="file">apps/terminal/panel.py</div>
       <p class="purpose">Appeler n&#x27;importe quel outil du registre en JSON brut.</p>
@@ -749,7 +949,7 @@ body {
 </section>
 </article>
 <section class="page page-section" id="dev">
-  <div class="section-band" style="background:#6d28d9"></div>
+  <div class="section-band" style="background:#115e59"></div>
   <div class="section-num">02</div>
   <h2>Dev &amp; Déploiement</h2>
   <p class="section-desc">3 modules — fiches détaillées ci-après</p>
@@ -759,7 +959,7 @@ body {
   <header class="module-top">
     <div class="icon-wrap">🕸</div>
     <div class="meta">
-      <span class="group-badge" style="background:#6d28d9">Dev &amp; Déploiement</span>
+      <span class="group-badge" style="background:#115e59">Dev &amp; Déploiement</span>
       <h3>Code Graph</h3>
       <div class="file">apps/codegraph/panel.py</div>
       <p class="purpose">Analyser l&#x27;impact d&#x27;un changement de code avant modification.</p>
@@ -792,7 +992,7 @@ body {
   <header class="module-top">
     <div class="icon-wrap">📦</div>
     <div class="meta">
-      <span class="group-badge" style="background:#6d28d9">Dev &amp; Déploiement</span>
+      <span class="group-badge" style="background:#115e59">Dev &amp; Déploiement</span>
       <h3>Deploy — Openship</h3>
       <div class="file">apps/deploy/panel.py</div>
       <p class="purpose">Déployer vers une cible distante (SSH/rsync réel).</p>
@@ -825,7 +1025,7 @@ body {
   <header class="module-top">
     <div class="icon-wrap">🐙</div>
     <div class="meta">
-      <span class="group-badge" style="background:#6d28d9">Dev &amp; Déploiement</span>
+      <span class="group-badge" style="background:#115e59">Dev &amp; Déploiement</span>
       <h3>GitHub</h3>
       <div class="file">apps/github/panel.py</div>
       <p class="purpose">Rechercher des dépôts et lire les métadonnées.</p>
@@ -1262,7 +1462,7 @@ body {
 </section>
 </article>
 <section class="page page-section" id="creation">
-  <div class="section-band" style="background:#be185d"></div>
+  <div class="section-band" style="background:#be123c"></div>
   <div class="section-num">06</div>
   <h2>Création</h2>
   <p class="section-desc">1 module — fiches détaillées ci-après</p>
@@ -1272,7 +1472,7 @@ body {
   <header class="module-top">
     <div class="icon-wrap">🧊</div>
     <div class="meta">
-      <span class="group-badge" style="background:#be185d">Création</span>
+      <span class="group-badge" style="background:#be123c">Création</span>
       <h3>Studio 3D — STL</h3>
       <div class="file">apps/studio3d/panel.py</div>
       <p class="purpose">Créer des pièces 3D imprimables depuis un prompt texte.</p>

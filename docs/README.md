@@ -29,6 +29,7 @@
 | [**Présentation modules**](presentation/index.html) | **Visuels + logique utilisateur des 21 modules** |
 | [**Interfaces 21 modules**](presentation/interfaces.html) | **Wireframes + tutoriels + Trust (code + alternatives)** |
 | [MODULES-UTILISATEUR.md](presentation/MODULES-UTILISATEUR.md) | Guide Markdown par module (diagrammes Mermaid) |
+| [DESIGN.md](presentation/DESIGN.md) | **Design system HTML/PDF** (tokens Gaia Crystal) |
 | [presentation/trust_by_module.json](presentation/trust_by_module.json) | Trust par module — références code + effets opposés |
 | [presentation/exports/](presentation/exports/README.md) | PDF (42 p.) + JPEG — exports imprimables |
 | [TRUST-AND-SECURITY.md](TRUST-AND-SECURITY.md) | Trust=0, jetons, Autopilot |

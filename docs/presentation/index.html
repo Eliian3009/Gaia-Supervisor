@@ -6,39 +6,43 @@
   <title>Gaia-Opal — Présentation des 21 modules</title>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@400;500;600;700&display=swap');
     :root {
       --bg: #0a0e12;
       --panel: #141a20;
       --panel2: #1c2430;
       --line: #2a3548;
-      --accent: #a8ffd0;
-      --accent2: #6eaa8a;
+      --accent: #5eead4;
+      --accent2: #0d9488;
       --ink: #e0e4e8;
       --muted: #8896a8;
       --green: #5fd38a;
       --red: #cf6b5a;
       --gold: #d4a853;
-      --purple: #9b6bff;
+      --radius: 8px;
+      --radius-lg: 12px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
       background: var(--bg);
       color: var(--ink);
       line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
     }
     header {
-      background: linear-gradient(135deg, var(--panel) 0%, var(--panel2) 100%);
+      background: var(--panel);
       border-bottom: 1px solid var(--line);
-      padding: 2rem 2rem 1.5rem;
+      padding: 1.75rem 2rem 1.25rem;
       position: sticky;
       top: 0;
       z-index: 100;
     }
     header h1 {
-      font-size: 1.8rem;
+      font-size: 1.65rem;
       color: var(--accent);
-      font-weight: 600;
+      font-weight: 700;
+      letter-spacing: -0.02em;
     }
     header p { color: var(--muted); margin-top: 0.3rem; }
     .badges { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.8rem; }
@@ -77,7 +81,7 @@
     nav button:hover, nav button.active {
       border-color: var(--accent);
       color: var(--accent);
-      background: rgba(168, 255, 208, 0.08);
+      background: rgba(94, 234, 212, 0.06);
     }
     main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
     section { display: none; animation: fadeIn 0.3s ease; }

@@ -4,27 +4,35 @@ from __future__ import annotations
 
 import html
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from presentation_theme import css_pdf_bundle, css_wireframe_app  # noqa: E402
+
 JSON_PATH = ROOT / "docs" / "presentation" / "modules_tutorials.json"
 TRUST_PATH = ROOT / "docs" / "presentation" / "trust_by_module.json"
 OUT_PATH = ROOT / "docs" / "presentation" / "interfaces.html"
 
 GROUP_COLORS: dict[str, str] = {
-    "hub": "#1d4ed8",
-    "dev": "#6d28d9",
+    "hub": "#0d9488",
+    "dev": "#115e59",
     "integ": "#0e7490",
     "quotidien": "#047857",
     "systeme": "#b45309",
-    "creation": "#be185d",
+    "creation": "#be123c",
 }
 
 WIREFRAMES: dict[str, str] = {
-    "cube": """<div class="shell"><div class="shell-main" style="flex-direction:row;gap:6px">
-      <div class="wf-cube" style="flex:2">🧊 Cube 2.5D<br>6 faces</div>
-      <div class="wf-dock"><div class="wf-btn">1. Preparation</div><div class="wf-btn">2. Arborescence</div>
-      <div class="wf-btn">💬 Chat</div><div class="wf-btn">🚀 Autopilot</div></div></div></div>""",
+    "cube": """<div class="wf-novice" style="min-height:140px;font-size:.55rem">
+      <div class="wf-chat">
+        <div class="wf-head"><span>🧊 Ga-ia</span><span class="wf-toggle">Mode autonome · Expert</span></div>
+        <div class="bubble b-agent">Bonjour — mode simple</div>
+        <div class="bubble b-user">Crée une image…</div>
+      </div>
+      <div class="wf-media"><div class="wf-media-title">📷 Caméra &amp; Micro</div><div class="wf-preview">Aperçu</div></div>
+    </div>""",
     "chat": """<div class="shell"><div class="shell-main">
       <div class="wf-row"><span class="wf-title">Chat Ga-ia</span><span class="wf-combo">Ollama ▾</span></div>
       <div class="wf-chat"><div class="wf-bubble user">scan wifi</div><div class="wf-bubble agent">✅ 12 réseaux</div></div>
@@ -97,73 +105,8 @@ WIREFRAMES: dict[str, str] = {
       <div class="wf-area">models/part.stl</div></div></div>""",
 }
 
-CSS = r"""
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-
-:root {
-  --bg: #f4f6f8;
-  --paper: #ffffff;
-  --panel: #f8fafb;
-  --panel2: #eef2f6;
-  --line: #d8e0e8;
-  --line-soft: #e8edf2;
-  --ink: #0f172a;
-  --muted: #5b6b7c;
-  --accent: #0f766e;
-  --accent-light: #ccfbf1;
-  --accent-dark: #115e59;
-  --green: #059669;
-  --red: #dc2626;
-  --gold: #b45309;
-  --blue: #2563eb;
-  --shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
-  --shadow-sm: 0 1px 4px rgba(15, 23, 42, 0.06);
-  --radius: 12px;
-  --radius-sm: 8px;
-}
-
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
-body {
-  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
-  background: var(--bg);
-  color: var(--ink);
-  line-height: 1.5;
-  font-size: 10pt;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* ── Pages pleines (PDF) ── */
-.page {
-  background: var(--paper);
-  max-width: 210mm;
-  margin: 0 auto 1.5rem;
-  padding: 0;
-  box-shadow: var(--shadow);
-  page-break-after: always;
-  break-after: page;
-  overflow: hidden;
-}
-.page:last-child { page-break-after: auto; break-after: auto; }
-
-/* ── Couverture ── */
-.page-cover {
-  min-height: 277mm;
-  display: flex;
-  flex-direction: column;
-  background: linear-gradient(155deg, #0f766e 0%, #115e59 38%, #134e4a 100%);
-  color: #fff;
-  position: relative;
-}
-.page-cover::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 80% 50% at 100% 0%, rgba(255,255,255,0.12) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 40% at 0% 100%, rgba(0,0,0,0.15) 0%, transparent 50%);
-  pointer-events: none;
-}
+CSS = css_pdf_bundle() + css_wireframe_app() + r"""
+.page-cover { display: flex; flex-direction: column; }
 .cover-inner {
   position: relative;
   z-index: 1;
@@ -180,12 +123,11 @@ body {
 }
 .cover-logo {
   width: 52px; height: 52px;
-  background: rgba(255,255,255,0.15);
-  border: 2px solid rgba(255,255,255,0.35);
-  border-radius: 14px;
+  background: rgba(255,255,255,0.12);
+  border: 2px solid rgba(255,255,255,0.28);
+  border-radius: 12px;
   display: flex; align-items: center; justify-content: center;
   font-size: 1.6rem;
-  backdrop-filter: blur(4px);
 }
 .cover-brand-text { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.9; }
 .cover-brand-sub { font-size: 0.72rem; opacity: 0.65; font-weight: 400; text-transform: none; letter-spacing: 0; }
@@ -211,12 +153,11 @@ body {
   margin-top: 2rem;
 }
 .kpi {
-  background: rgba(255,255,255,0.12);
-  border: 1px solid rgba(255,255,255,0.22);
-  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: var(--radius);
   padding: 0.75rem 0.85rem;
   text-align: center;
-  backdrop-filter: blur(4px);
 }
 .kpi strong { display: block; font-size: 1.35rem; font-weight: 700; }
 .kpi span { font-size: 0.68rem; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.05em; }
