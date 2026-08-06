@@ -27,30 +27,30 @@
   --green: #5fd38a;
   --gold: #d4a853;
   --red: #cf6b5a;
-  --success-bg: rgba(15, 41, 34, 0.9);
+  --success-bg: rgba(15, 41, 34, 0.92);
   --success-border: #0d9488;
   --success-ink: #5eead4;
-  --warn-bg: rgba(212, 168, 83, 0.12);
+  --warn-bg: rgba(212, 168, 83, 0.1);
   --warn-border: #d4a853;
   --warn-ink: #fcd34d;
   --radius: 8px;
   --radius-sm: 6px;
   --radius-lg: 12px;
-  --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   font-family: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
-  background: var(--bg);
-  color: var(--ink);
+  background: #0a0e12 !important;
+  color: #e0e4e8;
   font-size: 10pt;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 .page {
-  background: var(--bg-page);
-  color: var(--ink);
+  background: #0a0e12 !important;
+  color: #e0e4e8;
   max-width: 210mm;
   margin: 0 auto 1rem;
   page-break-after: always;
@@ -156,7 +156,7 @@ td { color: var(--muted); }
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   padding: 0.9rem 1rem;
-  background: var(--panel);
+  background: var(--panel2);
 }
 .card h3 {
   font-size: 0.78rem;
@@ -708,9 +708,22 @@ ol.steps > li::marker { color: var(--accent); font-weight: 700; }
 .recap-row.cols-6 { grid-template-columns: repeat(6, 1fr); }
 
 
+html, body {
+  background: #0a0e12 !important;
+  color: #e0e4e8 !important;
+}
+.page, .page-body, .page-cover, .page-tuto, .page-module, .page-toc, .page-guide, .page-section {
+  background: #0a0e12 !important;
+  color: #e0e4e8 !important;
+}
 @media print {
-  body { background: #0a0e12; }
-  .page { box-shadow: none !important; margin: 0; max-width: none; }
+  html, body { background: #0a0e12 !important; }
+  .page, .page-body, .page-cover, .page-tuto, .page-module, .page-toc, .page-guide, .page-section {
+    background: #0a0e12 !important;
+    box-shadow: none !important;
+    margin: 0;
+    max-width: none;
+  }
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 }
 @page { size: A4; margin: 0; }

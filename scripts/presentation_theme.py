@@ -39,9 +39,22 @@ FONT_IMPORT = (
 )
 
 PRINT_RULES = r"""
+html, body {
+  background: #0a0e12 !important;
+  color: #e0e4e8 !important;
+}
+.page, .page-body, .page-cover, .page-tuto, .page-module, .page-toc, .page-guide, .page-section {
+  background: #0a0e12 !important;
+  color: #e0e4e8 !important;
+}
 @media print {
-  body { background: #0a0e12; }
-  .page { box-shadow: none !important; margin: 0; max-width: none; }
+  html, body { background: #0a0e12 !important; }
+  .page, .page-body, .page-cover, .page-tuto, .page-module, .page-toc, .page-guide, .page-section {
+    background: #0a0e12 !important;
+    box-shadow: none !important;
+    margin: 0;
+    max-width: none;
+  }
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 }
 @page { size: A4; margin: 0; }
@@ -72,16 +85,16 @@ def css_root_pdf() -> str:
   --green: #5fd38a;
   --gold: #d4a853;
   --red: #cf6b5a;
-  --success-bg: rgba(15, 41, 34, 0.9);
+  --success-bg: rgba(15, 41, 34, 0.92);
   --success-border: {t['accent_ink']};
   --success-ink: {t['accent']};
-  --warn-bg: rgba(212, 168, 83, 0.12);
+  --warn-bg: rgba(212, 168, 83, 0.1);
   --warn-border: #d4a853;
   --warn-ink: #fcd34d;
   --radius: {t['radius']};
   --radius-sm: 6px;
   --radius-lg: {t['radius_lg']};
-  --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
 }}
 """
 
@@ -94,15 +107,15 @@ def css_base_pdf() -> str:
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
 body {{
   font-family: {t['font']};
-  background: var(--bg);
-  color: var(--ink);
+  background: {t['bg_app']} !important;
+  color: {t['ink_on_dark']};
   font-size: 10pt;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }}
 .page {{
-  background: var(--bg-page);
-  color: var(--ink);
+  background: {t['bg_app']} !important;
+  color: {t['ink_on_dark']};
   max-width: 210mm;
   margin: 0 auto 1rem;
   page-break-after: always;
@@ -215,7 +228,7 @@ def css_components_pdf() -> str:
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   padding: 0.9rem 1rem;
-  background: var(--panel);
+  background: var(--panel2);
 }
 .card h3 {
   font-size: 0.78rem;

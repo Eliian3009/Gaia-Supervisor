@@ -10,13 +10,14 @@
 
 | Token | Valeur | Usage |
 |-------|--------|--------|
-| `--bg-app` | `#0a0e12` | Wireframes (UI app) |
-| `--panel` | `#141a20` | Panneaux sombres |
-| `--accent` | `#5eead4` | Ga-ia, titres écran |
-| `--accent-ink` | `#0d9488` | Accents PDF, boutons |
-| `--accent-dark` | `#115e59` | Couvertures PDF |
-| `--ink` | `#0f172a` | Texte PDF |
-| `--muted` | `#5b6b7c` | Corps secondaire |
+| `--bg-app` | `#0a0e12` | Fond pages PDF + wireframes |
+| `--panel` | `#141a20` | Panneaux, cartes secondaires |
+| `--panel2` | `#1c2430` | Cartes surélevées, inputs |
+| `--line` | `#2a3548` | Bordures |
+| `--accent` | `#5eead4` | Titres, Ga-ia, highlights |
+| `--accent-ink` | `#0d9488` | Boutons, badges numérotés |
+| `--ink` | `#e0e4e8` | Texte principal PDF sombre |
+| `--muted` | `#8896a8` | Corps secondaire |
 
 ## Typographie
 
@@ -36,8 +37,8 @@
 
 | Composant | Règle |
 |-----------|--------|
-| Couverture PDF | Fond `--accent-dark` plat + léger dégradé latéral teal |
-| Cartes | Bordure 1px `--line`, radius 12px |
+| Couverture PDF | Fond `#0a0e12` + dégradé teal radial |
+| Pages contenu | Thème sombre Gaia Crystal (pas de fond blanc) |
 | Phrases NL | Bordure gauche accent, fond blanc |
 | Wireframes | Fond `#0a0e12` = même que `ui/novice_home.py` |
 | Tables | En-tête `--panel`, pas de zebra agressif |

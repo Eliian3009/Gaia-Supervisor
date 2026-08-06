@@ -184,7 +184,7 @@ CSS = css_pdf_bundle() + css_wireframe_app() + r"""
 .page-toc { padding: 18mm 20mm; min-height: 277mm; }
 .page-toc h2 {
   font-size: 1.5rem;
-  color: var(--accent-dark);
+  color: var(--accent);
   margin-bottom: 0.35rem;
   font-weight: 700;
 }
@@ -229,7 +229,7 @@ CSS = css_pdf_bundle() + css_wireframe_app() + r"""
   border-radius: var(--radius-sm);
   padding: 0.9rem 1rem;
 }
-.guide-block h3 { font-size: 0.78rem; font-weight: 700; color: var(--accent-dark); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.guide-block h3 { font-size: 0.78rem; font-weight: 700; color: var(--accent); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.04em; }
 .guide-block ul { margin-left: 1.1rem; color: var(--muted); font-size: 0.85rem; }
 .guide-block li { margin: 0.25rem 0; }
 .legend {
@@ -241,7 +241,7 @@ CSS = css_pdf_bundle() + css_wireframe_app() + r"""
   padding: 0.45rem 0.65rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--line-soft);
-  background: var(--paper);
+  background: var(--panel2);
   font-size: 0.78rem;
   font-weight: 500;
 }
@@ -298,7 +298,8 @@ CSS = css_pdf_bundle() + css_wireframe_app() + r"""
 }
 
 /* ── Fiche module (1 page) ── */
-.page-module { min-height: 277mm; display: flex; flex-direction: column; }
+.page-module { min-height: 277mm; display: flex; flex-direction: column; background: #0a0e12 !important; color: #e0e4e8; }
+.page-toc, .page-guide, .page-section { background: #0a0e12 !important; color: #e0e4e8; }
 .module-top {
   padding: 10mm 16mm 8mm;
   border-bottom: 1px solid var(--line-soft);
@@ -365,7 +366,7 @@ CSS = css_pdf_bundle() + css_wireframe_app() + r"""
   padding: 0.6rem 0.75rem;
   font-size: 0.82rem;
   border: 1px solid var(--line-soft);
-  background: var(--paper);
+  background: var(--panel2);
 }
 .box h4 {
   font-size: 0.62rem;
@@ -419,7 +420,7 @@ CSS = css_pdf_bundle() + css_wireframe_app() + r"""
 .trust-code li {
   margin: 0.28rem 0;
   padding: 0.3rem 0.45rem;
-  background: var(--paper);
+  background: var(--panel2);
   border-radius: 4px;
   border: 1px solid var(--line-soft);
   color: var(--muted);
@@ -435,7 +436,7 @@ CSS = css_pdf_bundle() + css_wireframe_app() + r"""
 .trust-alt li {
   margin: 0.28rem 0;
   padding: 0.3rem 0.45rem;
-  background: var(--paper);
+  background: var(--panel2);
   border-radius: 4px;
   border: 1px solid var(--line-soft);
 }
@@ -531,8 +532,13 @@ CSS = css_pdf_bundle() + css_wireframe_app() + r"""
 }
 
 @media print {
-  body { background: #0a0e12; }
-  .page { box-shadow: none; margin: 0; max-width: none; }
+  html, body { background: #0a0e12 !important; }
+  .page, .page-module, .page-cover, .page-toc, .page-guide, .page-section {
+    background: #0a0e12 !important;
+    box-shadow: none;
+    margin: 0;
+    max-width: none;
+  }
   .screen-only-footer { display: none; }
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   .page-module, .page-cover, .page-toc, .page-guide, .page-section {
