@@ -1,15 +1,13 @@
-"""Dreams app panel."""
+"""Dreams app panel — vue simple : Rêver · Dernier · Illustrer."""
 from __future__ import annotations
 
-from PyQt6.QtWidgets import QHBoxLayout, QPlainTextEdit, QPushButton
-
-from apps.base import BaseAppPanel, json_dumps
+from apps.base import BaseAppPanel
 
 
 class DreamsPanel(BaseAppPanel):
     APP_ID = "dreams"
     TITLE = "Rêves"
-    DESCRIPTION = "Cycle onirique de Gaia, historique et illustration locale."
+    DESCRIPTION = "Rêves de Gaia — texte onirique et illustration locale."
     ICON = "💭"
 
     def __init__(self, parent=None):
@@ -18,56 +16,44 @@ class DreamsPanel(BaseAppPanel):
         self._build_ui()
 
     def _build_ui(self) -> None:
-        row = QHBoxLayout()
-        for label, handler in [
-            ("Rêver", self._cycle),
-            ("Dernier", self._last),
-            ("Historique", self._all),
-            ("Illustrer", self._illustrate),
-            ("Image HF", self._image_hf),
-            ("Édit HF", self._edit_hf),
-        ]:
-            btn = QPushButton(label)
-            btn.clicked.connect(handler)
-            row.addWidget(btn)
-        self.body_layout.addLayout(row)
-        self.output = QPlainTextEdit()
-        self.output.setReadOnly(True)
-        self.body_layout.addWidget(self.output, 1)
+        self.add_action_row(
+            [("✨ Rêver", self._cycle), ("📖 Dernier", self._last), ("🖼 Illustrer", self._illustrate)],
+            [("Historique", self._all), ("Image HF", self._image_hf), ("Édit HF", self._edit_hf)],
+        )
+        self.install_simple_result_area("Cliquez « Rêver » pour lancer un cycle onirique.")
 
     def refresh(self) -> None:
         self._last()
 
-    def _show(self, title: str, res: dict) -> None:
+    def _capture_text(self, res: dict) -> None:
         data = res.get("result") if res.get("ok") else res
         if isinstance(data, dict):
             self._last_text = data.get("text", self._last_text)
-        self.output.setPlainText(json_dumps(res))
-        self.set_status(title, bool(res.get("ok")))
 
     def _cycle(self) -> None:
-        self._show("Cycle rêve", self.call_tool("dream_cycle"))
+        res = self.call_tool("dream_cycle")
+        self._capture_text(res)
+        self.present_result("Nouveau rêve", res)
 
     def _last(self) -> None:
-        self._show("Dernier rêve", self.call_tool("dream_last"))
+        res = self.call_tool("dream_last")
+        self._capture_text(res)
+        self.present_result("Dernier rêve", res)
 
     def _all(self) -> None:
-        self._show("Historique rêves", self.call_tool("dream_all", limit=10))
+        res = self.call_tool("dream_all", limit=10)
+        self.present_result("Historique", res)
 
     def _illustrate(self) -> None:
-        text = self._last_text or self.output.toPlainText()[:500]
-        self._show("Illustration rêve", self.call_tool("illustrate", text=text))
+        text = self._last_text or ""
+        res = self.call_tool("illustrate", text=text)
+        self.present_result("Illustration", res)
 
     def _image_hf(self) -> None:
-        text = self._last_text or self.output.toPlainText()[:500]
-        self._show(
-            "Image HF (opt-in)",
-            self.call_tool("hf_image_gen", prompt=text or "Illustration onirique Gaia"),
-        )
+        text = self._last_text or "Illustration onirique Gaia"
+        res = self.call_tool("hf_image_gen", prompt=text)
+        self.present_result("Image cloud (opt-in)", res)
 
     def _edit_hf(self) -> None:
-        self._show(
-            "Édit HF (opt-in)",
-            self.call_tool("hf_image_edit", image_path="", prompt="Améliorer l'illustration du rêve"),
-        )
-
+        res = self.call_tool("hf_image_edit", image_path="", prompt="Améliorer l'illustration")
+        self.present_result("Édition cloud (opt-in)", res)

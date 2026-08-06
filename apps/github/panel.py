@@ -1,15 +1,15 @@
-"""GitHub app panel."""
+"""GitHub app panel — vue simple."""
 from __future__ import annotations
 
-from PyQt6.QtWidgets import QFormLayout, QHBoxLayout, QLineEdit, QPlainTextEdit, QPushButton
+from PyQt6.QtWidgets import QFormLayout, QHBoxLayout, QLineEdit
 
-from apps.base import BaseAppPanel, json_dumps
+from apps.base import BaseAppPanel
 
 
 class GithubPanel(BaseAppPanel):
     APP_ID = "github"
     TITLE = "GitHub"
-    DESCRIPTION = "Recherche publique de repos et récupération de métadonnées."
+    DESCRIPTION = "Recherche de projets open source — lecture seule."
     ICON = "🐙"
 
     def __init__(self, parent=None):
@@ -22,29 +22,25 @@ class GithubPanel(BaseAppPanel):
         self.query.setPlaceholderText("local llm rag")
         self.owner = QLineEdit()
         self.repo = QLineEdit()
-        form.addRow("Recherche:", self.query)
-        form.addRow("Owner:", self.owner)
-        form.addRow("Repo:", self.repo)
+        form.addRow("Recherche :", self.query)
+        form.addRow("Owner :", self.owner)
+        form.addRow("Repo :", self.repo)
         self.body_layout.addLayout(form)
-        row = QHBoxLayout()
-        search = QPushButton("search_repos")
-        search.clicked.connect(self._search)
-        row.addWidget(search)
-        info = QPushButton("repo_info")
-        info.clicked.connect(self._info)
-        row.addWidget(info)
-        self.body_layout.addLayout(row)
-        self.output = QPlainTextEdit()
-        self.output.setReadOnly(True)
-        self.body_layout.addWidget(self.output, 1)
 
-    def _show(self, title: str, res: dict) -> None:
-        self.output.setPlainText(json_dumps(res))
-        self.set_status(title, bool(res.get("ok")))
+        self.add_action_row(
+            [("🔍 Chercher", self._search), ("ℹ Infos repo", self._info)],
+            [],
+        )
+        self.install_simple_result_area("Recherche publique — pas de clone depuis l'app.")
 
     def _search(self) -> None:
-        self._show("Recherche GitHub", self.call_tool("search_repos", query=self.query.text().strip(), limit=10))
+        self.present_result(
+            "Recherche",
+            self.call_tool("search_repos", query=self.query.text().strip(), limit=10),
+        )
 
     def _info(self) -> None:
-        self._show("Repo info", self.call_tool("repo_info", owner=self.owner.text().strip(), repo=self.repo.text().strip()))
-
+        self.present_result(
+            "Repo",
+            self.call_tool("repo_info", owner=self.owner.text().strip(), repo=self.repo.text().strip()),
+        )

@@ -1,7 +1,7 @@
-"""Skills hub — list/match/apply vendor skills + ADHD toggle."""
+"""Skills hub — vue simple."""
 from __future__ import annotations
 
-from PyQt6.QtWidgets import QHBoxLayout, QLabel, QLineEdit, QListWidget, QPlainTextEdit, QPushButton
+from PyQt6.QtWidgets import QHBoxLayout, QLineEdit, QListWidget, QPlainTextEdit
 
 from apps.base import BaseAppPanel, json_dumps
 
@@ -9,7 +9,7 @@ from apps.base import BaseAppPanel, json_dumps
 class SkillsPanel(BaseAppPanel):
     APP_ID = "skills"
     TITLE = "Skills"
-    DESCRIPTION = "Hub Agent Skills (vendors + Gaia)."
+    DESCRIPTION = "Compétences locales — le chat les utilise automatiquement."
     ICON = "🧩"
 
     def __init__(self, parent=None):
@@ -18,74 +18,69 @@ class SkillsPanel(BaseAppPanel):
         self._build_ui()
 
     def _build_ui(self) -> None:
-        self.summary = QLabel("Skills offline Trust-aware.")
-        self.summary.setObjectName("muted")
-        self.body_layout.addWidget(self.summary)
-
         row = QHBoxLayout()
         self.query = QLineEdit()
-        self.query.setPlaceholderText("match…")
+        self.query.setPlaceholderText("Rechercher une compétence…")
+        self.query.returnPressed.connect(self._search)
         row.addWidget(self.query, 1)
-        for label, handler in [("Lister", self.refresh), ("Match", self._match), ("Jarvis", self._jarvis), ("ADHD", self._toggle_adhd)]:
-            btn = QPushButton(label)
-            btn.clicked.connect(handler)
-            row.addWidget(btn)
         self.body_layout.addLayout(row)
 
+        self.add_action_row(
+            [("📋 Tout lister", self.refresh), ("🔍 Chercher", self._search)],
+            [("Mode ADHD", self._toggle_adhd)],
+        )
+
         self.list = QListWidget()
-        self.list.currentItemChanged.connect(self._on_sel)
+        self.list.currentItemChanged.connect(self._on_select)
         self.body_layout.addWidget(self.list, 1)
 
         self.body = QPlainTextEdit()
         self.body.setReadOnly(True)
-        self.body_layout.addWidget(self.body, 1)
+        self.body.setMaximumHeight(120)
+        self.body_layout.addWidget(self.body)
 
     def refresh(self) -> None:
-        from core.skills import list_skills
-        res = list_skills()
+        res = self.call_tool("skills_list")
         self.list.clear()
-        for s in res.get("skills") or []:
-            self.list.addItem(f"{s['name']} — {s.get('description', '')[:70]}")
-        self.summary.setText(f"{res.get('count', 0)} skills | ADHD={'ON' if self._adhd else 'OFF'}")
-        self.emit_preview(self.summary.text())
+        if res.get("ok"):
+            items = res.get("result") or res.get("skills") or []
+            if isinstance(items, dict):
+                items = items.get("skills", [])
+            for s in items:
+                name = s if isinstance(s, str) else s.get("name", str(s))
+                self.list.addItem(name)
+        self.set_status("Skills", bool(res.get("ok")))
 
-    def _match(self) -> None:
-        from core.skills import match_skills
-        res = match_skills(self.query.text().strip() or "agent", limit=8)
+    def _search(self) -> None:
+        q = self.query.text().strip()
+        res = self.call_tool("skills_match", query=q) if q else self.call_tool("skills_list")
         self.list.clear()
-        for h in res.get("hits") or []:
-            self.list.addItem(f"{h['name']} — {h.get('description', '')[:70]}")
-        self.body.setPlainText(json_dumps(res))
+        if res.get("ok"):
+            items = res.get("result") or res.get("matches") or []
+            if isinstance(items, dict):
+                items = items.get("matches", items.get("skills", []))
+            for s in items:
+                name = s if isinstance(s, str) else s.get("name", str(s))
+                self.list.addItem(name)
+        self.set_status("Recherche skills", bool(res.get("ok")))
 
-    def _jarvis(self) -> None:
-        from core.skills import registry_status
-        res = registry_status()
-        j = res
-        self.summary.setText(
-            f"Jarvis: enabled={j.get('jarvis_enabled')} · "
-            f"registre={j.get('jarvis_registry_count', 0)} · "
-            f"chargées={j.get('jarvis_loaded_count', 0)} · "
-            f"total={j.get('merged_count', 0)}"
-        )
-        self.body.setPlainText(json_dumps(res))
-        self.emit_preview(self.summary.text())
-        self.refresh()
+    def _on_select(self) -> None:
+        item = self.list.currentItem()
+        if not item:
+            return
+        res = self.call_tool("skills_get", name=item.text())
+        if res.get("ok"):
+            body = res.get("result") or res.get("body") or ""
+            self.body.setPlainText(body if isinstance(body, str) else json_dumps(body))
+        else:
+            self.body.setPlainText(self.format_user_result(res))
 
     def _toggle_adhd(self) -> None:
         self._adhd = not self._adhd
         try:
-            from gaia_chat import set_adhd_mode
-            set_adhd_mode(self._adhd)
+            from gaia_chat import GaiaAgent
+
+            GaiaAgent().set_adhd_mode(self._adhd)  # type: ignore[attr-defined]
         except Exception:
             pass
-        self.refresh()
-
-    def _on_sel(self) -> None:
-        row = self.list.currentRow()
-        if row < 0:
-            return
-        name = self.list.currentItem().text().split(" — ")[0].strip()
-        from core.skills import get_skill
-        one = get_skill(name)
-        self.body.setPlainText((one.get("body") or json_dumps(one))[:4000])
-        self.emit_preview(f"Skill {name}")
+        self.set_status(f"Mode ADHD {'ON' if self._adhd else 'OFF'}", True)

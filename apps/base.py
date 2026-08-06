@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib
+import os
 import sys
 from pathlib import Path
 from typing import Any, Callable
@@ -16,6 +17,16 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+
+try:
+    from PyQt6.QtWidgets import QPlainTextEdit
+except ImportError:  # pragma: no cover
+    QPlainTextEdit = None  # type: ignore
+
+
+def simple_ui_enabled() -> bool:
+    """Vue simplifiée des panneaux (défaut: activée)."""
+    return os.environ.get("GAIA_SIMPLE_UI", "1") != "0"
 
 
 HERE = Path(__file__).resolve().parent
@@ -284,6 +295,96 @@ class BaseAppPanel(QWidget):
         self.body_layout.setContentsMargins(0, 0, 0, 0)
         self.body_layout.setSpacing(8)
         root.addWidget(self.body, 1)
+
+    def install_simple_result_area(self, placeholder: str = "Le résultat s'affichera ici en français simple.") -> None:
+        """Zone résultat lisible + détails techniques repliables."""
+        self.friendly_result = QLabel(placeholder)
+        self.friendly_result.setObjectName("friendly_result")
+        self.friendly_result.setWordWrap(True)
+        self.friendly_result.setMinimumHeight(48)
+        self.friendly_result.setStyleSheet(
+            "QLabel#friendly_result { background:#141a20; border:1px solid #2a3548; "
+            "border-radius:8px; padding:12px; color:#e2e8f0; font-size:13px; }"
+        )
+        self.body_layout.addWidget(self.friendly_result, 1)
+
+        toggle_row = QHBoxLayout()
+        self.details_btn = QPushButton("▸ Détails techniques")
+        self.details_btn.setCheckable(True)
+        self.details_btn.setFlat(True)
+        self.details_btn.setStyleSheet("color:#64748b; font-size:11px; text-align:left;")
+        self.details_btn.toggled.connect(self._toggle_details)
+        toggle_row.addWidget(self.details_btn)
+        toggle_row.addStretch()
+        self.body_layout.addLayout(toggle_row)
+
+        self.detail_output = QPlainTextEdit()
+        self.detail_output.setReadOnly(True)
+        self.detail_output.setVisible(False)
+        self.detail_output.setMaximumHeight(140)
+        self.detail_output.setStyleSheet("font-family:monospace; font-size:10px;")
+        self.body_layout.addWidget(self.detail_output)
+
+    def _toggle_details(self, visible: bool) -> None:
+        self.detail_output.setVisible(visible)
+        self.details_btn.setText("▾ Détails techniques" if visible else "▸ Détails techniques")
+
+    def present_result(self, title: str, res: dict) -> None:
+        """Affiche un résultat lisible (vue simple) + JSON repliable."""
+        summary = self.format_user_result(res)
+        if hasattr(self, "friendly_result"):
+            self.friendly_result.setText(summary)
+        if hasattr(self, "detail_output"):
+            self.detail_output.setPlainText(json_dumps(res))
+        self.set_status(title, bool(res.get("ok")))
+        if summary:
+            self.emit_preview(f"{title}\n{summary}")
+
+    def add_action_row(
+        self,
+        primary: list[tuple[str, Callable[[], None]]],
+        advanced: list[tuple[str, Callable[[], None]]] | None = None,
+    ) -> None:
+        """Barre d'actions : primaires visibles, avancées en second rang."""
+        row = QHBoxLayout()
+        for i, (label, handler) in enumerate(primary):
+            btn = QPushButton(label)
+            if i == 0:
+                btn.setObjectName("primary")
+            btn.clicked.connect(handler)
+            row.addWidget(btn)
+        row.addStretch()
+        self.body_layout.addLayout(row)
+
+        adv = advanced or []
+        if not adv:
+            return
+        adv_row = QHBoxLayout()
+        adv_lbl = QLabel("Plus d'options")
+        adv_lbl.setStyleSheet("color:#64748b; font-size:10px;")
+        adv_row.addWidget(adv_lbl)
+        for label, handler in adv:
+            btn = QPushButton(label)
+            btn.setObjectName("secondary")
+            btn.setStyleSheet(
+                "QPushButton#secondary { background:#1c2430; color:#8896a8; "
+                "border:1px solid #2a3548; border-radius:6px; padding:4px 8px; font-size:11px; }"
+            )
+            btn.clicked.connect(handler)
+            adv_row.addWidget(btn)
+        adv_row.addStretch()
+        wrap = QWidget()
+        wrap.setLayout(adv_row)
+        wrap.setVisible(not simple_ui_enabled() or len(adv) <= 2)
+        if simple_ui_enabled() and len(adv) > 2:
+            wrap.setVisible(False)
+            self._advanced_wrap = wrap
+            toggle = QPushButton("＋ Options avancées")
+            toggle.setFlat(True)
+            toggle.setStyleSheet("color:#5eead4; font-size:11px;")
+            toggle.clicked.connect(lambda: wrap.setVisible(not wrap.isVisible()))
+            self.body_layout.addWidget(toggle)
+        self.body_layout.addWidget(wrap)
 
     def set_status(self, text: str, ok: bool | None = None) -> None:
         prefix = "OK" if ok is True else "ERR" if ok is False else "Info"

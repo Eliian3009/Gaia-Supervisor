@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <title>Gaia-Opal — Ergonomie des 21 modules</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #0a0e12;
+  --bg-page: #0a0e12;
+  --paper: #1c2430;
+  --panel: #141a20;
+  --panel2: #1c2430;
+  --surface: #1c2430;
+  --line: #2a3548;
+  --line-soft: #2a3548;
+  --ink: #e0e4e8;
+  --muted: #8896a8;
+  --accent: #5eead4;
+  --accent-dark: #5eead4;
+  --accent-ink: #0d9488;
+  --accent-light: rgba(94, 234, 212, 0.35);
+  --accent-soft: rgba(94, 234, 212, 0.12);
+  --blue: #93c5fd;
+  --green: #5fd38a;
+  --gold: #d4a853;
+  --red: #cf6b5a;
+  --success-bg: rgba(15, 41, 34, 0.92);
+  --success-border: #0d9488;
+  --success-ink: #5eead4;
+  --warn-bg: rgba(212, 168, 83, 0.1);
+  --warn-border: #d4a853;
+  --warn-ink: #fcd34d;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-lg: 12px;
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  background: #0a0e12 !important;
+  color: #e0e4e8;
+  font-size: 10pt;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.page {
+  background: #0a0e12 !important;
+  color: #e0e4e8;
+  max-width: 210mm;
+  margin: 0 auto 1rem;
+  page-break-after: always;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.page-body { padding: 16mm 18mm; min-height: 277mm; }
+h2 {
+  color: var(--accent);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.4rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid var(--line);
+}
+h3 { color: var(--ink); }
+.lead { color: var(--muted); margin-bottom: 0.85rem; line-height: 1.55; max-width: 42em; }
+.lead strong { color: var(--ink); }
+code {
+  font-family: 'JetBrains Mono', 'Cascadia Code', monospace;
+  background: var(--panel2);
+  color: var(--accent);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.85em;
+  border: 1px solid var(--line);
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 0.5rem 0; }
+th, td { border: 1px solid var(--line); padding: 0.4rem 0.5rem; text-align: left; vertical-align: top; }
+th { background: var(--panel); color: var(--accent); font-weight: 600; }
+td { color: var(--muted); }
+
+
+.page-cover {
+  min-height: 277mm;
+  background: #0a0e12;
+  color: #fff;
+  padding: 22mm 20mm;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.page-cover::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 45%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(94, 234, 212, 0.08));
+  pointer-events: none;
+}
+.page-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 100% 0%, rgba(94,234,212,0.12), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 0% 100%, rgba(13,148,136,0.15), transparent 50%);
+  pointer-events: none;
+}
+.page-cover > * { position: relative; z-index: 1; }
+.page-cover .tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #5eead4;
+}
+.page-cover h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  margin: 1.25rem 0 0.65rem;
+}
+.page-cover .sub {
+  font-size: 1rem;
+  opacity: 0.92;
+  max-width: 34em;
+  line-height: 1.55;
+  font-weight: 400;
+}
+.kpis, .cover-kpis, .steps-preview {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1.75rem;
+}
+.kpis, .steps-preview { grid-template-columns: repeat(3, 1fr); }
+.cover-kpis { grid-template-columns: repeat(4, 1fr); }
+.kpi, .sp {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius);
+  padding: 0.7rem 0.75rem;
+  text-align: center;
+}
+.kpi strong, .sp strong { display: block; font-size: 1.15rem; font-weight: 700; }
+.kpi span, .sp { font-size: 0.65rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.06em; }
+
+
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; margin: 1rem 0; }
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 0.9rem 1rem;
+  background: var(--panel2);
+}
+.card h3 {
+  font-size: 0.78rem;
+  color: var(--accent);
+  margin-bottom: 0.45rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.card ul { margin-left: 1.1rem; color: var(--muted); font-size: 0.86rem; }
+.card li { margin: 0.22rem 0; }
+.phrase, .phrases .phrase {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 0.38rem 0.55rem;
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+.phrases { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.result {
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.65rem;
+  font-size: 0.82rem;
+  color: var(--success-ink);
+  margin: 0.45rem 0;
+}
+.tip {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-left-width: 3px;
+  border-radius: var(--radius);
+  padding: 0.42rem 0.62rem;
+  font-size: 0.82rem;
+  color: var(--warn-ink);
+  margin: 0.45rem 0;
+}
+.flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem; margin: 1rem 0; }
+.step {
+  text-align: center;
+  padding: 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel2);
+}
+.step .num {
+  width: 28px; height: 28px;
+  background: var(--accent-ink);
+  color: #fff;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  margin-bottom: 0.35rem;
+}
+.step p { font-size: 0.8rem; color: var(--muted); }
+.figure { margin: 0.55rem 0 0.75rem; text-align: center; }
+.figure img {
+  width: 100%;
+  max-height: 105mm;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.figure figcaption { font-size: 0.72rem; color: var(--muted); margin-top: 0.3rem; }
+.footer-note { margin-top: 1rem; font-size: 0.72rem; color: var(--muted); text-align: center; }
+ol.steps { margin: 0.45rem 0 0.7rem 1.2rem; }
+ol.steps > li { margin: 0.32rem 0; }
+ol.steps > li::marker { color: var(--accent); font-weight: 700; }
+.bubble-legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
+.bl { border-radius: var(--radius); padding: 0.35rem 0.5rem; font-size: 0.72rem; text-align: center; border: 1px solid var(--line); }
+.bl-user { background: #1e3a5f; color: #93c5fd; border-color: #334155; }
+.bl-thought { background: var(--panel2); color: var(--muted); }
+.bl-agent { background: var(--success-bg); color: var(--success-ink); border-color: var(--accent-ink); }
+
+
+.wf-novice {
+  display: grid;
+  grid-template-columns: 1.4fr 0.9fr;
+  gap: 0;
+  border: 1px solid #2a3548;
+  border-radius: 12px;
+  overflow: hidden;
+  min-height: 200px;
+  background: #0a0e12;
+  font-size: 0.62rem;
+}
+.wf-chat { padding: 10px; display: flex; flex-direction: column; gap: 6px; border-right: 1px solid #2a3548; }
+.wf-head { display: flex; justify-content: space-between; align-items: center; color: #5eead4; font-weight: 700; font-size: 0.7rem; padding-bottom: 6px; border-bottom: 1px solid #2a3548; }
+.bubble { border-radius: 8px; padding: 6px 8px; max-width: 85%; font-size: 0.58rem; line-height: 1.4; }
+.b-user { background: #1e3a5f; color: #93c5fd; align-self: flex-end; margin-left: auto; }
+.b-thought { background: #1c2430; color: #8896a8; border-left: 2px solid #64748b; }
+.b-agent { background: #0f2922; color: #5eead4; border: 1px solid #0d9488; }
+.wf-media { padding: 8px; background: #141a20; display: flex; flex-direction: column; gap: 4px; }
+.wf-preview { flex: 1; background: #0a0e12; border: 1px solid #2a3548; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #8896a8; min-height: 80px; }
+.wf-expert { display: grid; grid-template-columns: 140px 1fr; border: 1px solid #2a3548; border-radius: 12px; overflow: hidden; min-height: 220px; background: #0a0e12; font-size: 0.58rem; }
+.wf-side { background: #141a20; border-right: 1px solid #2a3548; padding: 8px 6px; }
+.wf-grp { color: #8896a8; font-size: 0.48rem; font-weight: 700; text-transform: uppercase; margin: 6px 0 2px; }
+.wf-nav { background: #1c2430; color: #8896a8; padding: 3px 5px; margin: 2px 0; border-radius: 4px; font-size: 0.52rem; }
+.wf-nav.on { border-left: 2px solid #5eead4; color: #5eead4; }
+.chip { background: #1c2430; color: #8896a8; border: 1px solid #2a3548; border-radius: 12px; padding: 2px 6px; font-size: 0.52rem; }
+.wf-send { background: #0d9488; color: #fff; border-radius: 4px; padding: 4px 8px; font-weight: 600; }
+
+
+/* ── Présentations audience ── */
+.slide {
+  padding: 12mm 14mm;
+  min-height: 277mm;
+  display: flex;
+  flex-direction: column;
+  background: #0a0e12 !important;
+  color: #e0e4e8;
+  position: relative;
+}
+.slide::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 50% 40% at 100% 0%, rgba(94,234,212,0.06), transparent 50%),
+    radial-gradient(ellipse 40% 35% at 0% 100%, rgba(13,148,136,0.08), transparent 45%);
+  pointer-events: none;
+}
+.slide > * { position: relative; z-index: 1; }
+.slide-cover {
+  min-height: 277mm;
+  background: #0a0e12 !important;
+  color: #fff;
+  padding: 16mm 18mm;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.slide-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 100% 0%, rgba(94,234,212,0.14), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 0% 100%, rgba(13,148,136,0.2), transparent 50%);
+  pointer-events: none;
+}
+.slide-cover > * { position: relative; z-index: 1; }
+.slide-cover.family .aud-badge { border-color: #5fd38a; color: #5fd38a; background: rgba(95,211,138,0.1); }
+.slide-cover.enterprise .aud-badge { border-color: #93c5fd; color: #93c5fd; background: rgba(147,197,253,0.1); }
+.aud-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid #5eead4;
+  color: #5eead4;
+  background: rgba(94,234,212,0.1);
+  margin-bottom: 1rem;
+}
+.slide-cover h1 {
+  font-size: 2.4rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  margin-bottom: 0.75rem;
+  color: #fff;
+}
+.slide-cover .cover-sub {
+  font-size: 1.02rem;
+  color: #8896a8;
+  line-height: 1.55;
+  max-width: 30em;
+  margin-bottom: 1.5rem;
+}
+.slide-cover .cover-pill {
+  display: inline-block;
+  margin-top: auto;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid #2a3548;
+  background: #1c2430;
+  font-size: 0.78rem;
+  color: #e0e4e8;
+}
+.slide-cover .cover-foot {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #2a3548;
+  font-size: 0.72rem;
+  color: #8896a8;
+  display: flex;
+  justify-content: space-between;
+}
+.slide h2 {
+  color: #5eead4;
+  font-size: 1.2rem;
+  margin-bottom: 0.35rem;
+  border-bottom: 2px solid #2a3548;
+  padding-bottom: 0.3rem;
+}
+.slide .slide-lead { color: #8896a8; font-size: 0.88rem; margin-bottom: 0.65rem; line-height: 1.5; }
+.slide-eyebrow {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #5eead4;
+  margin-bottom: 0.15rem;
+}
+.slide-tag {
+  display: inline-block;
+  font-size: 0.58rem;
+  font-weight: 600;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  background: #1c2430;
+  border: 1px solid #2a3548;
+  color: #8896a8;
+  margin-bottom: 0.35rem;
+}
+.grid-4 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  margin: 0.55rem 0;
+}
+.point-card {
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel2);
+}
+.point-card .pc-icon { font-size: 1.1rem; margin-bottom: 0.2rem; }
+.point-card strong { display: block; font-size: 0.78rem; color: var(--ink); margin-bottom: 0.1rem; }
+.point-card span { font-size: 0.68rem; color: var(--muted); line-height: 1.35; }
+.bullet-list {
+  margin: 0.4rem 0 0.55rem 1.1rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.bullet-list li { margin: 0.22rem 0; }
+.slide-module h2 .mod-icon { margin-right: 0.35rem; }
+.slide-module .mod-headline {
+  font-size: 0.82rem;
+  color: var(--ink);
+  margin-bottom: 0.55rem;
+  font-weight: 500;
+}
+.slide-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.45rem;
+  flex: 1;
+}
+.slide-box {
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  padding: 0.5rem 0.55rem;
+  background: var(--panel2);
+  font-size: 0.72rem;
+}
+.slide-box h4 {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.35rem;
+}
+.slide-box.demo h4 { color: var(--blue); }
+.slide-box.can h4 { color: var(--green); }
+.slide-box.limit h4 { color: var(--gold); }
+.slide-box ol, .slide-box ul {
+  margin-left: 1rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.slide-box li { margin: 0.18rem 0; }
+.slide-phrase {
+  margin-top: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius);
+  background: rgba(94,234,212,0.08);
+  border: 1px solid rgba(94,234,212,0.2);
+  font-size: 0.78rem;
+  color: #5eead4;
+}
+.trust-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0.5rem 0;
+}
+.trust-item {
+  padding: 0.4rem 0.55rem;
+  border-left: 3px solid #0d9488;
+  background: var(--panel2);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.map-compact {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.35rem;
+  margin: 0.5rem 0;
+}
+.map-chip {
+  text-align: center;
+  padding: 0.35rem 0.25rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 0.58rem;
+  color: var(--muted);
+  line-height: 1.25;
+}
+.map-chip strong { display: block; font-size: 0.85rem; margin-bottom: 0.1rem; }
+.slide-end {
+  margin-top: auto;
+  text-align: center;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--line);
+}
+.slide-end strong { display: block; color: var(--accent); font-size: 1rem; margin-bottom: 0.3rem; }
+.slide-end span { font-size: 0.75rem; color: var(--muted); }
+
+
+.slide-ergo .page-body { padding: 14mm 16mm; min-height: 277mm; }
+.ergo-cover .stat-band { margin-top: 1.5rem; }
+.ergo-intro-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+.ergo-principle {
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.ergo-principle strong { display: block; color: var(--accent); margin-bottom: 0.2rem; }
+.matrix-wrap { overflow: hidden; border-radius: var(--radius-lg); border: 1px solid var(--line); }
+.matrix-wrap table { margin: 0; font-size: 0.62rem; }
+.matrix-wrap th { padding: 0.35rem 0.4rem; font-size: 0.58rem; }
+.matrix-wrap td { padding: 0.3rem 0.4rem; }
+.matrix-wrap tr:nth-child(even) td { background: rgba(20,26,32,0.55); }
+.cpx-1 { color: var(--green); }
+.cpx-2 { color: #7dd3a8; }
+.cpx-3 { color: var(--gold); }
+.cpx-4 { color: #f0a060; }
+.cpx-5 { color: var(--red); }
+.tier-badge {
+  display: inline-block;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.58rem;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ergo-tier-head {
+  margin: 0.35rem 0 0.55rem;
+  padding: 0.45rem 0.6rem;
+  border-left: 3px solid #0d9488;
+  background: rgba(94,234,212,0.06);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.ergo-tier-head strong { color: var(--accent); }
+.ergo-duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin-top: 0.5rem;
+}
+.ergo-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.ergo-card-head {
+  padding: 0.45rem 0.55rem 0.35rem;
+  border-bottom: 1px solid var(--line);
+}
+.ergo-card-head h3 {
+  font-size: 0.82rem;
+  color: var(--accent);
+  margin: 0;
+  border: none;
+  padding: 0;
+}
+.ergo-card-head .meta {
+  font-size: 0.58rem;
+  color: var(--muted);
+  margin-top: 0.15rem;
+}
+.ergo-shot {
+  width: 100%;
+  height: 88px;
+  object-fit: cover;
+  object-position: top left;
+  border-bottom: 1px solid var(--line);
+  background: #0a0e12;
+}
+.ergo-card-body {
+  padding: 0.45rem 0.55rem 0.55rem;
+  flex: 1;
+}
+.ergo-card-body p {
+  font-size: 0.66rem;
+  color: var(--muted);
+  line-height: 1.35;
+  margin-bottom: 0.35rem;
+}
+.ergo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.ergo-btn {
+  font-size: 0.56rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid rgba(94,234,212,0.35);
+  background: rgba(94,234,212,0.08);
+  color: #5eead4;
+}
+.ergo-chat {
+  font-size: 0.58rem;
+  color: var(--muted);
+  margin-top: 0.25rem;
+  font-style: italic;
+}
+.quick-bar-demo {
+  margin: 0.65rem 0;
+  padding: 0.45rem 0.55rem;
+  border-radius: var(--radius);
+  border: 1px dashed var(--line);
+  background: var(--panel2);
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+.quick-pills { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.35rem; }
+.quick-pill {
+  font-size: 0.58rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #141a20;
+  color: #94a3b8;
+}
+
+
+html, body {
+  background: #0a0e12 !important;
+  color: #e0e4e8 !important;
+}
+.page, .page-body, .page-cover, .page-tuto, .page-module, .page-toc, .page-guide, .page-section {
+  background: #0a0e12 !important;
+  color: #e0e4e8 !important;
+}
+@media print {
+  html, body { background: #0a0e12 !important; }
+  .page, .page-body, .page-cover, .page-tuto, .page-module, .page-toc, .page-guide, .page-section {
+    background: #0a0e12 !important;
+    box-shadow: none !important;
+    margin: 0;
+    max-width: none;
+  }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}
+@page { size: A4; margin: 0; }
+</style>
+</head>
+<body>
+
+<div class="page slide-cover ergo-cover">
+  <span class="tag">Guide ergonomie · v1.2</span>
+  <h1>21 modules — usage simple &amp; expert</h1>
+  <p class="sub">Comparaison visuelle · actions en 1–2 clics · chat d'abord · captures réelles</p>
+  <div class="stat-band">
+    <div class="stat-box"><strong>21</strong><span>Modules</span></div>
+    <div class="stat-box"><strong>6</strong><span>Niveaux</span></div>
+    <div class="stat-box"><strong>5</strong><span>Groupes rapides</span></div>
+    <div class="stat-box"><strong>GAIA_SIMPLE_UI</strong><span>Vue simplifiée</span></div>
+  </div>
+  <span class="cover-pill">Famille · télétravail · sans jargon technique</span>
+</div>
+<div class="page slide slide-ergo">
+  <div class="slide-eyebrow">Principes</div>
+  <h2>Ergonomie Gaia-Opal</h2>
+  <p class="slide-lead">Chaque module a été <strong>comparé et simplifié</strong> pour un usage familial : résultat en français, JSON repliable, barre d'accès rapide en mode simple.</p>
+  <div class="ergo-intro-grid"><div class="ergo-principle"><strong>💬 Chat d&#x27;abord</strong>Le mode simple route vers les bons outils — pas besoin d&#x27;ouvrir 21 apps.</div><div class="ergo-principle"><strong>🟢 Actions primaires</strong>Gros boutons visibles · options avancées masquées derrière « ＋ Options ».</div><div class="ergo-principle"><strong>🔒 Trust=0</strong>Mail, réseau, deploy — confirmation humaine avant toute action réseau.</div></div>
+  <img class="hero-img" src="../tuto/screenshots/01-fenetre-mode-simple.png" alt="Mode simple"/>
+  <div class="quick-bar-demo">
+    <strong>Mode simple — accès rapide (5 groupes)</strong>
+    <div class="quick-pills"><span class="quick-pill">💬 Parler &amp; Créer</span><span class="quick-pill">📅 Quotidien</span><span class="quick-pill">🏠 Environnement</span><span class="quick-pill">🚀 Agent &amp; Ops</span><span class="quick-pill">🔧 Technique</span></div>
+    <div style="margin-top:0.35rem;font-size:0.62rem">Un clic ouvre le module en mode expert.</div>
+  </div>
+</div>
+<div class="page slide slide-ergo">
+  <div class="slide-eyebrow">Comparaison</div>
+  <h2>Matrice des 21 modules</h2>
+  <p class="slide-lead">Tier · complexité (1=facile → 5=expert) · priorité chat · clics typiques · actions simplifiées.</p>
+  <div class="matrix-wrap">
+    <table>
+      <tr>
+        <th>Module</th><th>Tier</th><th>Cplx</th><th>Chat</th><th>Clics</th><th>Actions simples</th>
+      </tr>
+      <tr><td><strong>🧊 Cube</strong><br><code style='font-size:0.55rem'>cube</code></td><td><span class='tier-badge'>🟢 Quotidien</span></td><td><span class="cpx-1">●○○○○</span></td><td style='text-align:center'>✓</td><td style='text-align:center'>0</td><td>Parler · Ambiance</td></tr><tr><td><strong>💬 Chat</strong><br><code style='font-size:0.55rem'>chat</code></td><td><span class='tier-badge'>🟢 Quotidien</span></td><td><span class="cpx-1">●○○○○</span></td><td style='text-align:center'>✓</td><td style='text-align:center'>0</td><td>Envoyer</td></tr><tr><td><strong>📋 Agenda</strong><br><code style='font-size:0.55rem'>agenda</code></td><td><span class='tier-badge'>🟢 Quotidien</span></td><td><span class="cpx-2">●●○○○</span></td><td style='text-align:center'>✓</td><td style='text-align:center'>2</td><td>Ajouter · Lister · Résumé</td></tr><tr><td><strong>📁 Fichiers</strong><br><code style='font-size:0.55rem'>files</code></td><td><span class='tier-badge'>🟢 Quotidien</span></td><td><span class="cpx-2">●●○○○</span></td><td style='text-align:center'>✓</td><td style='text-align:center'>2</td><td>Chercher · Indexer</td></tr><tr><td><strong>💭 Rêves</strong><br><code style='font-size:0.55rem'>dreams</code></td><td><span class='tier-badge'>🎨 Créer</span></td><td><span class="cpx-2">●●○○○</span></td><td style='text-align:center'>✓</td><td style='text-align:center'>2</td><td>Rêver · Dernier · Illustrer</td></tr><tr><td><strong>🧊 3D</strong><br><code style='font-size:0.55rem'>studio3d</code></td><td><span class='tier-badge'>🎨 Créer</span></td><td><span class="cpx-3">●●●○○</span></td><td style='text-align:center'>✓</td><td style='text-align:center'>2</td><td>Générer STL</td></tr><tr><td><strong>🔊 Voix</strong><br><code style='font-size:0.55rem'>voice</code></td><td><span class='tier-badge'>🟢 Quotidien</span></td><td><span class="cpx-2">●●○○○</span></td><td style='text-align:center'>✓</td><td style='text-align:center'>1</td><td>Parler</td></tr><tr><td><strong>👁 Vision</strong><br><code style='font-size:0.55rem'>vision</code></td><td><span class='tier-badge'>🏠 Maison</span></td><td><span class="cpx-2">●●○○○</span></td><td style='text-align:center'>✓</td><td style='text-align:center'>1</td><td>Caméras · Présence</td></tr><tr><td><strong>✉ Courriel</strong><br><code style='font-size:0.55rem'>mail</code></td><td><span class='tier-badge'>📬 Communication</span></td><td><span class="cpx-3">●●●○○</span></td><td style='text-align:center'>—</td><td style='text-align:center'>4</td><td>Brouillon · Boîte</td></tr><tr><td><strong>🌐 Réseau</strong><br><code style='font-size:0.55rem'>network</code></td><td><span class='tier-badge'>📬 Communication</span></td><td><span class="cpx-3">●●●○○</span></td><td style='text-align:center'>—</td><td style='text-align:center'>3</td><td>Scanner · Connecter</td></tr><tr><td><strong>🏠 Maison</strong><br><code style='font-size:0.55rem'>home</code></td><td><span class='tier-badge'>🏠 Maison</span></td><td><span class="cpx-2">●●○○○</span></td><td style='text-align:center'>✓</td><td style='text-align:center'>2</td><td>Lister · Basculer</td></tr><tr><td><strong>📡 Sense</strong><br><code style='font-size:0.55rem'>sense</code></td><td><span class='tier-badge'>🏠 Maison</span></td><td><span class="cpx-3">●●●○○</span></td><td style='text-align:center'>✓</td><td style='text-align:center'>2</td><td>Présence</td></tr><tr><td><strong>🌍 World</strong><br><code style='font-size:0.55rem'>world</code></td><td><span class='tier-badge'>🟢 Quotidien</span></td><td><span class="cpx-1">●○○○○</span></td><td style='text-align:center'>✓</td><td style='text-align:center'>1</td><td>Brief</td></tr><tr><td><strong>🚀 Autopilot</strong><br><code style='font-size:0.55rem'>autopilot</code></td><td><span class='tier-badge'>🚀 Avancé</span></td><td><span class="cpx-4">●●●●○</span></td><td style='text-align:center'>—</td><td style='text-align:center'>3</td><td>Activer · Objectif</td></tr><tr><td><strong>🧩 Skills</strong><br><code style='font-size:0.55rem'>skills</code></td><td><span class='tier-badge'>🚀 Avancé</span></td><td><span class="cpx-2">●●○○○</span></td><td style='text-align:center'>✓</td><td style='text-align:center'>1</td><td>Lister</td></tr><tr><td><strong>🐋 Fleet</strong><br><code style='font-size:0.55rem'>fleet</code></td><td><span class='tier-badge'>🚀 Avancé</span></td><td><span class="cpx-5">●●●●●</span></td><td style='text-align:center'>—</td><td style='text-align:center'>4</td><td>Enqueue</td></tr><tr><td><strong>📦 Deploy</strong><br><code style='font-size:0.55rem'>deploy</code></td><td><span class='tier-badge'>🚀 Avancé</span></td><td><span class="cpx-5">●●●●●</span></td><td style='text-align:center'>—</td><td style='text-align:center'>4</td><td>Statut</td></tr><tr><td><strong>⚙ Terminal</strong><br><code style='font-size:0.55rem'>terminal</code></td><td><span class='tier-badge'>🔧 Technique</span></td><td><span class="cpx-5">●●●●●</span></td><td style='text-align:center'>—</td><td style='text-align:center'>2</td><td>Exécuter</td></tr><tr><td><strong>🕸 Code Graph</strong><br><code style='font-size:0.55rem'>codegraph</code></td><td><span class='tier-badge'>🔧 Technique</span></td><td><span class="cpx-4">●●●●○</span></td><td style='text-align:center'>—</td><td style='text-align:center'>2</td><td>Impact</td></tr><tr><td><strong>💚 Santé</strong><br><code style='font-size:0.55rem'>health</code></td><td><span class='tier-badge'>🔧 Technique</span></td><td><span class="cpx-2">●●○○○</span></td><td style='text-align:center'>✓</td><td style='text-align:center'>1</td><td>Diagnostiquer</td></tr><tr><td><strong>🐙 GitHub</strong><br><code style='font-size:0.55rem'>github</code></td><td><span class='tier-badge'>🔧 Technique</span></td><td><span class="cpx-2">●●○○○</span></td><td style='text-align:center'>✓</td><td style='text-align:center'>2</td><td>Chercher</td></tr>
+    </table>
+  </div>
+  <div class="tip">Variable <code>GAIA_SIMPLE_UI=1</code> (défaut) — mettre <code>0</code> pour la vue expert complète dans chaque panneau.</div>
+</div>
+<div class="page slide slide-ergo">
+  <div class="slide-eyebrow">Fiches modules</div>
+  <div class="ergo-tier-head"><strong>🟢 Quotidien</strong> — Chat ou 1–2 clics — idéal famille</div>
+  <div class="ergo-duo">
+<div class="ergo-card">
+  <img class="ergo-shot" src="../tuto/screenshots/01-fenetre-mode-simple.png" alt="Cube"/>
+  <div class="ergo-card-head">
+    <h3>🧊 Cube</h3>
+    <div class="meta">🟢 Quotidien · <span class="cpx-1">●○○○○</span> · 0 clic(s)</div>
+  </div>
+  <div class="ergo-card-body">
+    <p>Tout depuis le chat — pas de module à ouvrir.</p>
+    <div class="ergo-actions"><span class="ergo-btn">Parler</span><span class="ergo-btn">Ambiance</span></div>
+    <div class="ergo-chat">« Que peux-tu faire ? » · « Choisir une ambiance »</div>
+    
+  </div>
+</div>
+<div class="ergo-card">
+  <img class="ergo-shot" src="../validation/screenshots/chat.png" alt="Chat"/>
+  <div class="ergo-card-head">
+    <h3>💬 Chat</h3>
+    <div class="meta">🟢 Quotidien · <span class="cpx-1">●○○○○</span> · 0 clic(s)</div>
+  </div>
+  <div class="ergo-card-body">
+    <p>Langage naturel — Ga-ia route vers les bons outils.</p>
+    <div class="ergo-actions"><span class="ergo-btn">Envoyer</span></div>
+    <div class="ergo-chat">« Posez votre question »</div>
+    <div class='ergo-chat'>Masqué : Terminal, JSON brut</div>
+  </div>
+</div></div>
+</div>
+<div class="page slide slide-ergo">
+  <div class="slide-eyebrow">Fiches modules</div>
+  <div class="ergo-tier-head"><strong>🟢 Quotidien</strong> (suite)</div>
+  <div class="ergo-duo">
+<div class="ergo-card">
+  <img class="ergo-shot" src="../tuto/screenshots/06-mode-expert-agenda.png" alt="Agenda"/>
+  <div class="ergo-card-head">
+    <h3>📋 Agenda</h3>
+    <div class="meta">🟢 Quotidien · <span class="cpx-2">●●○○○</span> · 2 clic(s)</div>
+  </div>
+  <div class="ergo-card-body">
+    <p>Ajouter une tâche en 2 clics — ou via le chat.</p>
+    <div class="ergo-actions"><span class="ergo-btn">Ajouter</span><span class="ergo-btn">Lister</span><span class="ergo-btn">Résumé</span></div>
+    <div class="ergo-chat">« Ajoute rendez-vous 14h » · « Montre mon agenda »</div>
+    <div class='ergo-chat'>Masqué : Brut JSON</div>
+  </div>
+</div>
+<div class="ergo-card">
+  <img class="ergo-shot" src="../validation/screenshots/files.png" alt="Fichiers"/>
+  <div class="ergo-card-head">
+    <h3>📁 Fichiers</h3>
+    <div class="meta">🟢 Quotidien · <span class="cpx-2">●●○○○</span> · 2 clic(s)</div>
+  </div>
+  <div class="ergo-card-body">
+    <p>Posez une question sur vos documents indexés.</p>
+    <div class="ergo-actions"><span class="ergo-btn">Chercher</span><span class="ergo-btn">Indexer</span></div>
+    <div class="ergo-chat">« Cherche budget dans mes docs » · « Indexe mes fichiers »</div>
+    <div class='ergo-chat'>Masqué : OCR HF, Snapshots</div>
+  </div>
+</div></div>
+</div>
+<div class="page slide slide-ergo">
+  <div class="slide-eyebrow">Fiches modules</div>
+  <div class="ergo-tier-head"><strong>🟢 Quotidien</strong> (suite)</div>
+  <div class="ergo-duo">
+<div class="ergo-card">
+  <img class="ergo-shot" src="../validation/screenshots/voice.png" alt="Voix"/>
+  <div class="ergo-card-head">
+    <h3>🔊 Voix</h3>
+    <div class="meta">🟢 Quotidien · <span class="cpx-2">●●○○○</span> · 1 clic(s)</div>
+  </div>
+  <div class="ergo-card-body">
+    <p>Ga-ia parle — texte → voix.</p>
+    <div class="ergo-actions"><span class="ergo-btn">Parler</span></div>
+    <div class="ergo-chat">« Dis bonjour Gaia »</div>
+    <div class='ergo-chat'>Masqué : STT HF</div>
+  </div>
+</div>
+<div class="ergo-card">
+  <img class="ergo-shot" src="../validation/screenshots/world.png" alt="World"/>
+  <div class="ergo-card-head">
+    <h3>🌍 World</h3>
+    <div class="meta">🟢 Quotidien · <span class="cpx-1">●○○○○</span> · 1 clic(s)</div>
+  </div>
+  <div class="ergo-card-body">
+    <p>Brief actualités en un clic.</p>
+    <div class="ergo-actions"><span class="ergo-btn">Brief</span></div>
+    <div class="ergo-chat">« Brief monde »</div>
+    <div class='ergo-chat'>Masqué : Cache JSON</div>
+  </div>
+</div></div>
+</div>
+<div class="page slide slide-ergo">
+  <div class="slide-eyebrow">Fiches modules</div>
+  <div class="ergo-tier-head"><strong>🎨 Créer</strong> — Créativité — 2–3 clics</div>
+  <div class="ergo-duo">
+<div class="ergo-card">
+  <img class="ergo-shot" src="../validation/screenshots/dreams.png" alt="Rêves"/>
+  <div class="ergo-card-head">
+    <h3>💭 Rêves</h3>
+    <div class="meta">🎨 Créer · <span class="cpx-2">●●○○○</span> · 2 clic(s)</div>
+  </div>
+  <div class="ergo-card-body">
+    <p>Rêver puis illustrer — créatif et visuel.</p>
+    <div class="ergo-actions"><span class="ergo-btn">Rêver</span><span class="ergo-btn">Dernier</span><span class="ergo-btn">Illustrer</span></div>
+    <div class="ergo-chat">« Génère un rêve » · « Montre le dernier rêve »</div>
+    <div class='ergo-chat'>Masqué : Image HF, Édit HF, Historique long</div>
+  </div>
+</div>
+<div class="ergo-card">
+  <img class="ergo-shot" src="../validation/screenshots/studio3d.png" alt="3D"/>
+  <div class="ergo-card-head">
+    <h3>🧊 3D</h3>
+    <div class="meta">🎨 Créer · <span class="cpx-3">●●●○○</span> · 2 clic(s)</div>
+  </div>
+  <div class="ergo-card-body">
+    <p>Décrivez l&#x27;objet → fichier STL.</p>
+    <div class="ergo-actions"><span class="ergo-btn">Générer STL</span></div>
+    <div class="ergo-chat">« Objet 3D : une tasse »</div>
+    <div class='ergo-chat'>Masqué : Mesh HF</div>
+  </div>
+</div></div>
+</div>
+<div class="page slide slide-ergo">
+  <div class="slide-eyebrow">Fiches modules</div>
+  <div class="ergo-tier-head"><strong>📬 Communication</strong> — Confirmation requise (Trust)</div>
+  <div class="ergo-duo">
+<div class="ergo-card">
+  <img class="ergo-shot" src="../validation/screenshots/mail.png" alt="Courriel"/>
+  <div class="ergo-card-head">
+    <h3>✉ Courriel</h3>
+    <div class="meta">📬 Communication · <span class="cpx-3">●●●○○</span> · 4 clic(s)</div>
+  </div>
+  <div class="ergo-card-body">
+    <p>Brouillon puis confirmation obligatoire.</p>
+    <div class="ergo-actions"><span class="ergo-btn">Brouillon</span><span class="ergo-btn">Boîte</span></div>
+    <div class="ergo-chat">« Rédige un mail » · « Liste mes messages »</div>
+    <div class='ergo-chat'>Masqué : OAuth config, Graph avancé</div>
+  </div>
+</div>
+<div class="ergo-card">
+  <img class="ergo-shot" src="../tuto/screenshots/05-mode-expert-reseau.png" alt="Réseau"/>
+  <div class="ergo-card-head">
+    <h3>🌐 Réseau</h3>
+    <div class="meta">📬 Communication · <span class="cpx-3">●●●○○</span> · 3 clic(s)</div>
+  </div>
+  <div class="ergo-card-body">
+    <p>Scanner puis connecter — confirmation Wi-Fi.</p>
+    <div class="ergo-actions"><span class="ergo-btn">Scanner</span><span class="ergo-btn">Connecter</span></div>
+    <div class="ergo-chat">« Scanne le Wi-Fi » · « Connecte au réseau »</div>
+    <div class='ergo-chat'>Masqué : Forcer, Brut, Trust toggle</div>
+  </div>
+</div></div>
+</div>
+<div class="page slide slide-ergo">
+  <div class="slide-eyebrow">Fiches modules</div>
+  <div class="ergo-tier-head"><strong>🏠 Maison</strong> — Environnement &amp; capteurs</div>
+  <div class="ergo-duo">
+<div class="ergo-card">
+  <img class="ergo-shot" src="../validation/screenshots/vision.png" alt="Vision"/>
+  <div class="ergo-card-head">
+    <h3>👁 Vision</h3>
+    <div class="meta">🏠 Maison · <span class="cpx-2">●●○○○</span> · 1 clic(s)</div>
+  </div>
+  <div class="ergo-card-body">
+    <p>Caméra live — mode simple intégré.</p>
+    <div class="ergo-actions"><span class="ergo-btn">Caméras</span><span class="ergo-btn">Présence</span></div>
+    <div class="ergo-chat">« Liste les caméras » · « Statut présence »</div>
+    <div class='ergo-chat'>Masqué : Scène HF</div>
+  </div>
+</div>
+<div class="ergo-card">
+  <img class="ergo-shot" src="../validation/screenshots/home.png" alt="Maison"/>
+  <div class="ergo-card-head">
+    <h3>🏠 Maison</h3>
+    <div class="meta">🏠 Maison · <span class="cpx-2">●●○○○</span> · 2 clic(s)</div>
+  </div>
+  <div class="ergo-card-body">
+    <p>Lister puis allumer/éteindre explicitement.</p>
+    <div class="ergo-actions"><span class="ergo-btn">Lister</span><span class="ergo-btn">Basculer</span></div>
+    <div class="ergo-chat">« Liste domotique » · « Allume le salon »</div>
+    
+  </div>
+</div></div>
+</div>
+<div class="page slide slide-ergo">
+  <div class="slide-eyebrow">Fiches modules</div>
+  <div class="ergo-tier-head"><strong>🏠 Maison</strong> (suite)</div>
+  <div class="ergo-duo">
+<div class="ergo-card">
+  <img class="ergo-shot" src="../validation/screenshots/sense.png" alt="Sense"/>
+  <div class="ergo-card-head">
+    <h3>📡 Sense</h3>
+    <div class="meta">🏠 Maison · <span class="cpx-3">●●●○○</span> · 2 clic(s)</div>
+  </div>
+  <div class="ergo-card-body">
+    <p>Présence pièce sans caméra (ESP32).</p>
+    <div class="ergo-actions"><span class="ergo-btn">Présence</span></div>
+    <div class="ergo-chat">« Y a-t-il quelqu&#x27;un ? »</div>
+    <div class='ergo-chat'>Masqué : Claim check, Monitor</div>
+  </div>
+</div></div>
+</div>
+<div class="page slide slide-ergo">
+  <div class="slide-eyebrow">Fiches modules</div>
+  <div class="ergo-tier-head"><strong>🚀 Avancé</strong> — Autopilot recommandé</div>
+  <div class="ergo-duo">
+<div class="ergo-card">
+  <img class="ergo-shot" src="../tuto/screenshots/03-mode-simple-autopilot.png" alt="Autopilot"/>
+  <div class="ergo-card-head">
+    <h3>🚀 Autopilot</h3>
+    <div class="meta">🚀 Avancé · <span class="cpx-4">●●●●○</span> · 3 clic(s)</div>
+  </div>
+  <div class="ergo-card-body">
+    <p>File d&#x27;objectifs — activer consciemment.</p>
+    <div class="ergo-actions"><span class="ergo-btn">Activer</span><span class="ergo-btn">Objectif</span></div>
+    <div class="ergo-chat">« Mode autonome » · « Enqueue goal »</div>
+    <div class='ergo-chat'>Masqué : Kill, Audit JSON</div>
+  </div>
+</div>
+<div class="ergo-card">
+  <img class="ergo-shot" src="../validation/screenshots/skills.png" alt="Skills"/>
+  <div class="ergo-card-head">
+    <h3>🧩 Skills</h3>
+    <div class="meta">🚀 Avancé · <span class="cpx-2">●●○○○</span> · 1 clic(s)</div>
+  </div>
+  <div class="ergo-card-body">
+    <p>Catalogue local — le chat exécute.</p>
+    <div class="ergo-actions"><span class="ergo-btn">Lister</span></div>
+    <div class="ergo-chat">« Liste les skills »</div>
+    <div class='ergo-chat'>Masqué : ADHD mode</div>
+  </div>
+</div></div>
+</div>
+<div class="page slide slide-ergo">
+  <div class="slide-eyebrow">Fiches modules</div>
+  <div class="ergo-tier-head"><strong>🚀 Avancé</strong> (suite)</div>
+  <div class="ergo-duo">
+<div class="ergo-card">
+  <img class="ergo-shot" src="../validation/screenshots/fleet.png" alt="Fleet"/>
+  <div class="ergo-card-head">
+    <h3>🐋 Fleet</h3>
+    <div class="meta">🚀 Avancé · <span class="cpx-5">●●●●●</span> · 4 clic(s)</div>
+  </div>
+  <div class="ergo-card-body">
+    <p>Agents parallèles — Autopilot obligatoire.</p>
+    <div class="ergo-actions"><span class="ergo-btn">Enqueue</span></div>
+    <div class="ergo-chat">« Lance une flotte »</div>
+    <div class='ergo-chat'>Masqué : Try spawn</div>
+  </div>
+</div>
+<div class="ergo-card">
+  <img class="ergo-shot" src="../validation/screenshots/deploy.png" alt="Deploy"/>
+  <div class="ergo-card-head">
+    <h3>📦 Deploy</h3>
+    <div class="meta">🚀 Avancé · <span class="cpx-5">●●●●●</span> · 4 clic(s)</div>
+  </div>
+  <div class="ergo-card-body">
+    <p>Deploy SSH — IT uniquement.</p>
+    <div class="ergo-actions"><span class="ergo-btn">Statut</span></div>
+    <div class="ergo-chat">« Statut deploy »</div>
+    <div class='ergo-chat'>Masqué : Try deploy</div>
+  </div>
+</div></div>
+</div>
+<div class="page slide slide-ergo">
+  <div class="slide-eyebrow">Fiches modules</div>
+  <div class="ergo-tier-head"><strong>🔧 Technique</strong> — Réservé IT / développeurs</div>
+  <div class="ergo-duo">
+<div class="ergo-card">
+  <img class="ergo-shot" src="../validation/screenshots/terminal.png" alt="Terminal"/>
+  <div class="ergo-card-head">
+    <h3>⚙ Terminal</h3>
+    <div class="meta">🔧 Technique · <span class="cpx-5">●●●●●</span> · 2 clic(s)</div>
+  </div>
+  <div class="ergo-card-body">
+    <p>Outils bruts — JSON — anti-RCE.</p>
+    <div class="ergo-actions"><span class="ergo-btn">Exécuter</span></div>
+    <div class="ergo-chat">« !outil args »</div>
+    <div class='ergo-chat'>Masqué : Mutations</div>
+  </div>
+</div>
+<div class="ergo-card">
+  <img class="ergo-shot" src="../validation/screenshots/codegraph.png" alt="Code Graph"/>
+  <div class="ergo-card-head">
+    <h3>🕸 Code Graph</h3>
+    <div class="meta">🔧 Technique · <span class="cpx-4">●●●●○</span> · 2 clic(s)</div>
+  </div>
+  <div class="ergo-card-body">
+    <p>Impact code avant merge.</p>
+    <div class="ergo-actions"><span class="ergo-btn">Impact</span></div>
+    <div class="ergo-chat">« Impact radius »</div>
+    <div class='ergo-chat'>Masqué : Build graphe</div>
+  </div>
+</div></div>
+</div>
+<div class="page slide slide-ergo">
+  <div class="slide-eyebrow">Fiches modules</div>
+  <div class="ergo-tier-head"><strong>🔧 Technique</strong> (suite)</div>
+  <div class="ergo-duo">
+<div class="ergo-card">
+  <img class="ergo-shot" src="../validation/screenshots/health.png" alt="Santé"/>
+  <div class="ergo-card-head">
+    <h3>💚 Santé</h3>
+    <div class="meta">🔧 Technique · <span class="cpx-2">●●○○○</span> · 1 clic(s)</div>
+  </div>
+  <div class="ergo-card-body">
+    <p>Diagnostic PC en un clic.</p>
+    <div class="ergo-actions"><span class="ergo-btn">Diagnostiquer</span></div>
+    <div class="ergo-chat">« Diagnostique mon PC »</div>
+    <div class='ergo-chat'>Masqué : Telemetry, Stack OS</div>
+  </div>
+</div>
+<div class="ergo-card">
+  <img class="ergo-shot" src="../validation/screenshots/github.png" alt="GitHub"/>
+  <div class="ergo-card-head">
+    <h3>🐙 GitHub</h3>
+    <div class="meta">🔧 Technique · <span class="cpx-2">●●○○○</span> · 2 clic(s)</div>
+  </div>
+  <div class="ergo-card-body">
+    <p>Recherche repos publics.</p>
+    <div class="ergo-actions"><span class="ergo-btn">Chercher</span></div>
+    <div class="ergo-chat">« Cherche repos RAG »</div>
+    
+  </div>
+</div></div>
+</div>
+<div class="page slide">
+  <div class="slide-eyebrow">Conclusion</div>
+  <h2>Prêt pour un usage quotidien</h2>
+  <p class="slide-lead">Mode simple pour parler · mode expert pour affiner · chaque module garde ses options avancées sans encombrer l'écran.</p>
+  <div class="launcher-grid">
+    <div class="launcher"><strong>Mode simple</strong><br><code>Lancer-GaiaOpal-Mode-Simple.bat</code></div>
+    <div class="launcher"><strong>Captures modules</strong><br><code>scripts\Capture-All-Modules.bat</code></div>
+    <div class="launcher"><strong>Tutoriel PDF</strong><br><code>Gaia-Opal-Tuto-Fonctionnement.pdf</code></div>
+    <div class="launcher"><strong>Ce guide</strong><br><code>Gaia-Opal-Presentation-Ergonomie.pdf</code></div>
+  </div>
+  <div class="slide-end">
+    <strong>Ga-ia — compagnon local, ergonomique 🧊</strong>
+    <span>github.com/Eliian3009/Gaia-Supervisor</span>
+  </div>
+</div>
+</body>
+</html>

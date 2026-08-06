@@ -1018,6 +1018,158 @@ def css_audience_slides() -> str:
 """
 
 
+def css_ergonomie_slides() -> str:
+    """Slides comparaison ergonomique des 21 modules."""
+    t = TOKENS
+    return f"""
+.slide-ergo .page-body {{ padding: 14mm 16mm; min-height: 277mm; }}
+.ergo-cover .stat-band {{ margin-top: 1.5rem; }}
+.ergo-intro-grid {{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}}
+.ergo-principle {{
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.4;
+}}
+.ergo-principle strong {{ display: block; color: var(--accent); margin-bottom: 0.2rem; }}
+.matrix-wrap {{ overflow: hidden; border-radius: var(--radius-lg); border: 1px solid var(--line); }}
+.matrix-wrap table {{ margin: 0; font-size: 0.62rem; }}
+.matrix-wrap th {{ padding: 0.35rem 0.4rem; font-size: 0.58rem; }}
+.matrix-wrap td {{ padding: 0.3rem 0.4rem; }}
+.matrix-wrap tr:nth-child(even) td {{ background: rgba(20,26,32,0.55); }}
+.cpx-1 {{ color: var(--green); }}
+.cpx-2 {{ color: #7dd3a8; }}
+.cpx-3 {{ color: var(--gold); }}
+.cpx-4 {{ color: #f0a060; }}
+.cpx-5 {{ color: var(--red); }}
+.tier-badge {{
+  display: inline-block;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.58rem;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--muted);
+  white-space: nowrap;
+}}
+.ergo-tier-head {{
+  margin: 0.35rem 0 0.55rem;
+  padding: 0.45rem 0.6rem;
+  border-left: 3px solid {t['accent_ink']};
+  background: rgba(94,234,212,0.06);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}}
+.ergo-tier-head strong {{ color: var(--accent); }}
+.ergo-duo {{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin-top: 0.5rem;
+}}
+.ergo-card {{
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}}
+.ergo-card-head {{
+  padding: 0.45rem 0.55rem 0.35rem;
+  border-bottom: 1px solid var(--line);
+}}
+.ergo-card-head h3 {{
+  font-size: 0.82rem;
+  color: var(--accent);
+  margin: 0;
+  border: none;
+  padding: 0;
+}}
+.ergo-card-head .meta {{
+  font-size: 0.58rem;
+  color: var(--muted);
+  margin-top: 0.15rem;
+}}
+.ergo-shot {{
+  width: 100%;
+  height: 88px;
+  object-fit: cover;
+  object-position: top left;
+  border-bottom: 1px solid var(--line);
+  background: #0a0e12;
+}}
+.ergo-card-body {{
+  padding: 0.45rem 0.55rem 0.55rem;
+  flex: 1;
+}}
+.ergo-card-body p {{
+  font-size: 0.66rem;
+  color: var(--muted);
+  line-height: 1.35;
+  margin-bottom: 0.35rem;
+}}
+.ergo-actions {{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}}
+.ergo-btn {{
+  font-size: 0.56rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid rgba(94,234,212,0.35);
+  background: rgba(94,234,212,0.08);
+  color: {t['accent']};
+}}
+.ergo-chat {{
+  font-size: 0.58rem;
+  color: var(--muted);
+  margin-top: 0.25rem;
+  font-style: italic;
+}}
+.quick-bar-demo {{
+  margin: 0.65rem 0;
+  padding: 0.45rem 0.55rem;
+  border-radius: var(--radius);
+  border: 1px dashed var(--line);
+  background: var(--panel2);
+  font-size: 0.68rem;
+  color: var(--muted);
+}}
+.quick-pills {{ display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.35rem; }}
+.quick-pill {{
+  font-size: 0.58rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #141a20;
+  color: #94a3b8;
+}}
+"""
+
+
+def css_pdf_ergonomie_bundle() -> str:
+    return "\n".join([
+        css_base_pdf(),
+        css_cover_pdf(),
+        css_components_pdf(),
+        css_wireframe_app(),
+        css_audience_slides(),
+        css_ergonomie_slides(),
+        PRINT_RULES,
+    ])
+
+
 def css_pdf_audience_bundle() -> str:
     return "\n".join([
         css_base_pdf(),

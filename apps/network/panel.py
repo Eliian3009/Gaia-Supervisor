@@ -19,7 +19,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from apps.base import BaseAppPanel, json_dumps
+from apps.base import BaseAppPanel, json_dumps, simple_ui_enabled
 
 
 class NetworkPanel(BaseAppPanel):
@@ -138,11 +138,20 @@ class NetworkPanel(BaseAppPanel):
             self.backend_label.setText(f"Backend réseau : {exc}")
 
     def _build_ui(self) -> None:
-        self._build_backend_row(self.body_layout)
+        if not simple_ui_enabled():
+            self._build_backend_row(self.body_layout)
+
+        if simple_ui_enabled():
+            self.add_action_row(
+                [("📡 Scanner", self._wifi_scan), ("🔗 Connecter", self._wifi_connect)],
+                [("Déconnecter", self._wifi_disconnect)],
+            )
+            self.install_simple_result_area("Sélectionnez un réseau puis connectez-vous — confirmation Trust si besoin.")
+
         tabs = QTabWidget()
         tabs.addTab(self._wifi_tab(), "Wi-Fi")
         tabs.addTab(self._bt_tab(), "Bluetooth")
-        self.body_layout.addWidget(tabs)
+        self.body_layout.addWidget(tabs, 1)
 
     def _wifi_tab(self) -> QWidget:
         page = QWidget()
@@ -399,11 +408,18 @@ class NetworkPanel(BaseAppPanel):
                     net_data = net
                 self.wifi_list.addItem(label)
                 self.wifi_list.item(self.wifi_list.count() - 1).setData(32, net_data)
-            self.set_status(f"{self.wifi_list.count()} réseaux Wi-Fi.", True)
+            msg = f"{self.wifi_list.count()} réseau(x) Wi-Fi."
+            if hasattr(self, "friendly_result"):
+                self.present_result("Scan Wi-Fi", {**res, "preview": msg})
+            else:
+                self.set_status(msg, True)
             if self.wifi_list.count():
                 self.wifi_list.setCurrentRow(0)
         else:
-            self.set_status(res.get("error", "scan Wi-Fi impossible"), False)
+            if hasattr(self, "friendly_result"):
+                self.present_result("Scan Wi-Fi", res)
+            else:
+                self.set_status(res.get("error", "scan Wi-Fi impossible"), False)
         self._wifi_status()
 
     def _wifi_connect(self) -> None:
@@ -451,7 +467,10 @@ class NetworkPanel(BaseAppPanel):
             except Exception as exc:
                 res = {"ok": False, "error": f"Récupération impossible: {exc}"}
         self._store_wifi_result(res)
-        self.set_status(self.format_user_result(res), bool(res.get("ok")))
+        if hasattr(self, "friendly_result"):
+            self.present_result("Connexion Wi-Fi", res)
+        else:
+            self.set_status(self.format_user_result(res), bool(res.get("ok")))
         self._wifi_status()
 
     def _wifi_disconnect(self) -> None:
@@ -459,7 +478,10 @@ class NetworkPanel(BaseAppPanel):
             return
         res = self._call("network", "wifi_disconnect", force=self.wifi_force.isChecked())
         self._store_wifi_result(res)
-        self.set_status(self.format_user_result(res), bool(res.get("ok")))
+        if hasattr(self, "friendly_result"):
+            self.present_result("Déconnexion Wi-Fi", res)
+        else:
+            self.set_status(self.format_user_result(res), bool(res.get("ok")))
         self._wifi_status()
 
     def _bt_status(self) -> None:

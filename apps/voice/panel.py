@@ -1,15 +1,15 @@
-"""Voice app panel."""
+"""Voice app panel — vue simple."""
 from __future__ import annotations
 
-from PyQt6.QtWidgets import QHBoxLayout, QLineEdit, QListWidget, QPlainTextEdit, QPushButton
+from PyQt6.QtWidgets import QHBoxLayout, QLineEdit, QListWidget
 
-from apps.base import BaseAppPanel, json_dumps
+from apps.base import BaseAppPanel
 
 
 class VoicePanel(BaseAppPanel):
     APP_ID = "voice"
     TITLE = "Voix"
-    DESCRIPTION = "Périphériques audio et synthèse vocale locale."
+    DESCRIPTION = "Ga-ia vous parle — synthèse vocale locale."
     ICON = "🔊"
 
     def __init__(self, parent=None):
@@ -19,44 +19,41 @@ class VoicePanel(BaseAppPanel):
     def _build_ui(self) -> None:
         row = QHBoxLayout()
         self.text = QLineEdit()
-        self.text.setPlaceholderText("Texte à prononcer")
+        self.text.setPlaceholderText("Texte à dire à voix haute…")
+        self.text.returnPressed.connect(self._speak)
         row.addWidget(self.text, 1)
-        devices = QPushButton("Audio devices")
-        devices.clicked.connect(self._devices)
-        row.addWidget(devices)
-        speak = QPushButton("Speak")
-        speak.clicked.connect(self._speak)
-        row.addWidget(speak)
-        stt_hf = QPushButton("STT HF")
-        stt_hf.clicked.connect(self._stt_hf)
-        row.addWidget(stt_hf)
         self.body_layout.addLayout(row)
+
+        self.add_action_row(
+            [("🔊 Parler", self._speak), ("🎤 Périphériques", self._devices)],
+            [("Transcription cloud", self._stt_hf)],
+        )
+
         self.device_list = QListWidget()
+        self.device_list.setMaximumHeight(80)
+        self.device_list.setVisible(False)
         self.body_layout.addWidget(self.device_list)
-        self.output = QPlainTextEdit()
-        self.output.setReadOnly(True)
-        self.body_layout.addWidget(self.output, 1)
+
+        self.install_simple_result_area("Saisissez un texte puis cliquez « Parler ».")
 
     def refresh(self) -> None:
         self._devices()
 
+    def _speak(self) -> None:
+        t = self.text.text().strip() or "Bonjour, je suis Gaia."
+        self.present_result("Synthèse vocale", self.call_tool("speak", text=t))
+
     def _devices(self) -> None:
         res = self.call_tool("list_audio_devices")
         self.device_list.clear()
-        data = res.get("result") if res.get("ok") else {}
-        for group in ("mics", "speakers"):
-            for dev in (data or {}).get(group, []):
-                self.device_list.addItem(f"{group}: #{dev.get('index')} {dev.get('name')}")
-        self.output.setPlainText(json_dumps(res))
-        self.set_status("Audio devices", bool(res.get("ok")))
-
-    def _speak(self) -> None:
-        res = self.call_tool("speak", text=self.text.text())
-        self.output.setPlainText(json_dumps(res))
-        self.set_status("Synthèse vocale", bool(res.get("ok")))
+        if res.get("ok"):
+            devs = res.get("result") or res.get("devices") or []
+            if isinstance(devs, dict):
+                devs = devs.get("devices", [])
+            for d in devs[:8]:
+                self.device_list.addItem(str(d) if not isinstance(d, dict) else d.get("name", str(d)))
+            self.device_list.setVisible(bool(devs))
+        self.present_result("Périphériques audio", res)
 
     def _stt_hf(self) -> None:
-        res = self.call_tool("hf_transcribe", audio_path="")
-        self.output.setPlainText(json_dumps(res))
-        self.set_status("STT HF (opt-in)", bool(res.get("ok")))
-
+        self.present_result("Transcription cloud", self.call_tool("hf_transcribe", audio_path=""))

@@ -221,7 +221,7 @@
     {
       "app_id": "cube",
       "title": "Cube",
-      "description": "Dashboard central",
+      "description": "Accueil Ga-ia — mode simple",
       "icon": "🧊",
       "factory_path": "ui_cube",
       "class_name": "CubeHome",

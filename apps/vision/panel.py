@@ -1,15 +1,15 @@
-"""Vision app panel."""
+"""Vision app panel — vue simple."""
 from __future__ import annotations
 
-from PyQt6.QtWidgets import QHBoxLayout, QListWidget, QPlainTextEdit, QPushButton
+from PyQt6.QtWidgets import QListWidget
 
-from apps.base import BaseAppPanel, json_dumps
+from apps.base import BaseAppPanel
 
 
 class VisionPanel(BaseAppPanel):
     APP_ID = "vision"
     TITLE = "Vision"
-    DESCRIPTION = "Caméras locales, statut présence et seuil facial recommandé."
+    DESCRIPTION = "Caméras USB et détection de présence — locale."
     ICON = "👁"
 
     def __init__(self, parent=None):
@@ -17,50 +17,35 @@ class VisionPanel(BaseAppPanel):
         self._build_ui()
 
     def _build_ui(self) -> None:
-        row = QHBoxLayout()
-        for label, handler in [
-            ("Caméras", self._cameras),
-            ("Statut", self._status),
-            ("Seuil recommandé", self._threshold),
-            ("Scène HF", self._scene_hf),
-        ]:
-            btn = QPushButton(label)
-            btn.clicked.connect(handler)
-            row.addWidget(btn)
-        self.body_layout.addLayout(row)
         self.camera_list = QListWidget()
+        self.camera_list.setMaximumHeight(72)
         self.body_layout.addWidget(self.camera_list)
-        self.output = QPlainTextEdit()
-        self.output.setReadOnly(True)
-        self.body_layout.addWidget(self.output, 1)
+
+        self.add_action_row(
+            [("📷 Lister caméras", self.refresh), ("👤 Présence", self._presence)],
+            [("Seuil facial", self._threshold), ("Scène cloud", self._scene_hf)],
+        )
+        self.install_simple_result_area("Utilisez le panneau média en mode simple pour l'aperçu live.")
 
     def refresh(self) -> None:
-        # Differe pour ne pas bloquer l'affichage du panel (list_cameras fait
-        # 8 tentatives DSHOW qui peuvent etre lentes / lever une exception C++).
-        from PyQt6.QtCore import QTimer
-        QTimer.singleShot(0, self._cameras)
-
-    def _show(self, title: str, res: dict) -> None:
-        self.output.setPlainText(json_dumps(res))
-        self.set_status(title, bool(res.get("ok")))
-
-    def _cameras(self) -> None:
         res = self.call_tool("list_cameras")
         self.camera_list.clear()
-        cams = res.get("result") if res.get("ok") else []
-        for cam in cams or []:
-            if isinstance(cam, dict):
-                self.camera_list.addItem(f"#{cam.get('index')}  {cam.get('name')}")
-            else:
-                self.camera_list.addItem(str(cam))
-        self._show("Caméras", res)
+        if res.get("ok"):
+            cams = res.get("result") or res.get("cameras") or []
+            if isinstance(cams, dict):
+                cams = cams.get("cameras", [])
+            for c in cams:
+                self.camera_list.addItem(str(c) if not isinstance(c, dict) else c.get("name", str(c)))
+        self.present_result("Caméras", res)
 
-    def _status(self) -> None:
-        self._show("Statut présence", self.call_tool("get_status"))
+    def _presence(self) -> None:
+        self.present_result("Présence", self.call_tool("get_status"))
 
     def _threshold(self) -> None:
-        self._show("Seuil facial", self.call_tool("recommended_threshold"))
+        self.present_result("Seuil", self.call_tool("recommended_threshold"))
 
     def _scene_hf(self) -> None:
-        self._show("Scène HF (opt-in)", self.call_tool("hf_scene_describe", image_path="", question="Décris la scène"))
-
+        self.present_result(
+            "Description cloud (opt-in)",
+            self.call_tool("hf_scene_describe", image_path="", question="Décris la scène"),
+        )

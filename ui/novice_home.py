@@ -164,6 +164,26 @@ class NoviceHome(QWidget):
         vibe_scroll.setWidgetResizable(True)
         chat_lay.addWidget(vibe_scroll)
 
+        # ── Accès rapide modules (5 groupes) ──
+        quick = QFrame()
+        quick.setFixedHeight(32)
+        quick.setStyleSheet("background:#0a0e12; border-bottom:1px solid #2a3548;")
+        ql = QHBoxLayout(quick)
+        ql.setContentsMargins(8, 2, 8, 2)
+        ql.setSpacing(4)
+        from core.module_ergonomics import nav_groups_simple
+
+        for emoji, short, ids in nav_groups_simple():
+            btn = QPushButton(f"{emoji} {short}")
+            btn.setObjectName("quick_mod")
+            btn.setCursor(Qt.CursorShape.PointingHandCursor)
+            btn.setToolTip(f"Ouvrir {short} en mode expert")
+            tip = ids[0] if ids else "chat"
+            btn.clicked.connect(lambda _=False, a=tip: self._open_module_quick(a))
+            ql.addWidget(btn)
+        ql.addStretch()
+        chat_lay.addWidget(quick)
+
         self.setStyleSheet("""
             QWidget#novice_chat_col { background: #0a0e12; }
             QFrame#novice_header { background: #141a20; border-bottom: 1px solid #2a3548; }
@@ -181,6 +201,11 @@ class NoviceHome(QWidget):
             QPushButton#vibe:checked {
                 background: #0f2922; color: #5eead4; border-color: #0d9488; font-weight: 600;
             }
+            QPushButton#quick_mod {
+                background: #141a20; color: #94a3b8; border: 1px solid #2a3548;
+                border-radius: 12px; padding: 2px 8px; font-size: 10px;
+            }
+            QPushButton#quick_mod:hover { border-color: #5eead4; color: #5eead4; }
             QCheckBox { color: #94a3b8; font-size: 12px; }
             QFrame#media_bar { background: #141a20; border-left: 1px solid #2a3548; }
         """)
@@ -358,6 +383,16 @@ class NoviceHome(QWidget):
 
     def _sync_autopilot_badge(self) -> None:
         self._refresh_autopilot_ui()
+
+    def _open_module_quick(self, app_id: str) -> None:
+        """Ouvre un module en mode expert depuis la barre d'accès rapide."""
+        from apps.registry import get_app
+
+        app = get_app(app_id)
+        label = app.title if app else app_id
+        self._add_bubble("action", f"Ouverture « {label} » en mode expert…")
+        self.mode_change_requested.emit("expert")
+        self.open_app_requested.emit(app_id)
 
     def stop(self) -> None:
         self._media.stop_all()
