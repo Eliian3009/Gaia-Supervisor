@@ -791,6 +791,245 @@ def css_tuto_friendly() -> str:
 """
 
 
+def css_audience_slides() -> str:
+    """Slides présentation Famille / Entreprise."""
+    t = TOKENS
+    return f"""
+/* ── Présentations audience ── */
+.slide {{
+  padding: 12mm 14mm;
+  min-height: 277mm;
+  display: flex;
+  flex-direction: column;
+  background: {t['bg_app']} !important;
+  color: {t['ink_on_dark']};
+  position: relative;
+}}
+.slide::before {{
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 50% 40% at 100% 0%, rgba(94,234,212,0.06), transparent 50%),
+    radial-gradient(ellipse 40% 35% at 0% 100%, rgba(13,148,136,0.08), transparent 45%);
+  pointer-events: none;
+}}
+.slide > * {{ position: relative; z-index: 1; }}
+.slide-cover {{
+  min-height: 277mm;
+  background: {t['bg_app']} !important;
+  color: #fff;
+  padding: 16mm 18mm;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}}
+.slide-cover::before {{
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 100% 0%, rgba(94,234,212,0.14), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 0% 100%, rgba(13,148,136,0.2), transparent 50%);
+  pointer-events: none;
+}}
+.slide-cover > * {{ position: relative; z-index: 1; }}
+.slide-cover.family .aud-badge {{ border-color: #5fd38a; color: #5fd38a; background: rgba(95,211,138,0.1); }}
+.slide-cover.enterprise .aud-badge {{ border-color: #93c5fd; color: #93c5fd; background: rgba(147,197,253,0.1); }}
+.aud-badge {{
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid {t['accent']};
+  color: {t['accent']};
+  background: rgba(94,234,212,0.1);
+  margin-bottom: 1rem;
+}}
+.slide-cover h1 {{
+  font-size: 2.4rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  margin-bottom: 0.75rem;
+  color: #fff;
+}}
+.slide-cover .cover-sub {{
+  font-size: 1.02rem;
+  color: {t['muted_on_dark']};
+  line-height: 1.55;
+  max-width: 30em;
+  margin-bottom: 1.5rem;
+}}
+.slide-cover .cover-pill {{
+  display: inline-block;
+  margin-top: auto;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid {t['line']};
+  background: {t['panel2']};
+  font-size: 0.78rem;
+  color: {t['ink_on_dark']};
+}}
+.slide-cover .cover-foot {{
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid {t['line']};
+  font-size: 0.72rem;
+  color: {t['muted_on_dark']};
+  display: flex;
+  justify-content: space-between;
+}}
+.slide h2 {{
+  color: {t['accent']};
+  font-size: 1.2rem;
+  margin-bottom: 0.35rem;
+  border-bottom: 2px solid {t['line']};
+  padding-bottom: 0.3rem;
+}}
+.slide .slide-lead {{ color: {t['muted_on_dark']}; font-size: 0.88rem; margin-bottom: 0.65rem; line-height: 1.5; }}
+.slide-eyebrow {{
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: {t['accent']};
+  margin-bottom: 0.15rem;
+}}
+.slide-tag {{
+  display: inline-block;
+  font-size: 0.58rem;
+  font-weight: 600;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  background: {t['panel2']};
+  border: 1px solid {t['line']};
+  color: {t['muted_on_dark']};
+  margin-bottom: 0.35rem;
+}}
+.grid-4 {{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  margin: 0.55rem 0;
+}}
+.point-card {{
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel2);
+}}
+.point-card .pc-icon {{ font-size: 1.1rem; margin-bottom: 0.2rem; }}
+.point-card strong {{ display: block; font-size: 0.78rem; color: var(--ink); margin-bottom: 0.1rem; }}
+.point-card span {{ font-size: 0.68rem; color: var(--muted); line-height: 1.35; }}
+.bullet-list {{
+  margin: 0.4rem 0 0.55rem 1.1rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}}
+.bullet-list li {{ margin: 0.22rem 0; }}
+.slide-module h2 .mod-icon {{ margin-right: 0.35rem; }}
+.slide-module .mod-headline {{
+  font-size: 0.82rem;
+  color: var(--ink);
+  margin-bottom: 0.55rem;
+  font-weight: 500;
+}}
+.slide-grid-3 {{
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.45rem;
+  flex: 1;
+}}
+.slide-box {{
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  padding: 0.5rem 0.55rem;
+  background: var(--panel2);
+  font-size: 0.72rem;
+}}
+.slide-box h4 {{
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.35rem;
+}}
+.slide-box.demo h4 {{ color: var(--blue); }}
+.slide-box.can h4 {{ color: var(--green); }}
+.slide-box.limit h4 {{ color: var(--gold); }}
+.slide-box ol, .slide-box ul {{
+  margin-left: 1rem;
+  color: var(--muted);
+  line-height: 1.4;
+}}
+.slide-box li {{ margin: 0.18rem 0; }}
+.slide-phrase {{
+  margin-top: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius);
+  background: rgba(94,234,212,0.08);
+  border: 1px solid rgba(94,234,212,0.2);
+  font-size: 0.78rem;
+  color: {t['accent']};
+}}
+.trust-list {{
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0.5rem 0;
+}}
+.trust-item {{
+  padding: 0.4rem 0.55rem;
+  border-left: 3px solid {t['accent_ink']};
+  background: var(--panel2);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 0.74rem;
+  color: var(--muted);
+}}
+.map-compact {{
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.35rem;
+  margin: 0.5rem 0;
+}}
+.map-chip {{
+  text-align: center;
+  padding: 0.35rem 0.25rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 0.58rem;
+  color: var(--muted);
+  line-height: 1.25;
+}}
+.map-chip strong {{ display: block; font-size: 0.85rem; margin-bottom: 0.1rem; }}
+.slide-end {{
+  margin-top: auto;
+  text-align: center;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--line);
+}}
+.slide-end strong {{ display: block; color: var(--accent); font-size: 1rem; margin-bottom: 0.3rem; }}
+.slide-end span {{ font-size: 0.75rem; color: var(--muted); }}
+"""
+
+
+def css_pdf_audience_bundle() -> str:
+    return "\n".join([
+        css_base_pdf(),
+        css_cover_pdf(),
+        css_components_pdf(),
+        css_wireframe_app(),
+        css_tuto_friendly(),
+        css_audience_slides(),
+        PRINT_RULES,
+    ])
+
+
 def css_pdf_bundle() -> str:
     return "\n".join([
         css_base_pdf(),

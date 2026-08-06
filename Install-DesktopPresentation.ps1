@@ -73,6 +73,8 @@ if (Test-Path $SrcFolder) {
 $Exports = Join-Path $Here 'docs\presentation\exports'
 if (Test-Path $Exports) {
     foreach ($f in @(
+        'Gaia-Opal-Presentation-Famille.pdf',
+        'Gaia-Opal-Presentation-Entreprise.pdf',
         'Gaia-Opal-Tuto-Modes.pdf',
         'Gaia-Opal-Modes-Novice-Expert.pdf',
         'Gaia-Opal-Interfaces-21-modules.pdf',

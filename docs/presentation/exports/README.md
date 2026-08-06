@@ -6,6 +6,8 @@ Fichiers visuels prêts à consulter (sans navigateur).
 
 | Fichier | Contenu |
 |---------|---------|
+| **Gaia-Opal-Presentation-Famille.pdf** | **28 pages** — guide maison : modes, 21 modules, démo, limites réelles |
+| **Gaia-Opal-Presentation-Entreprise.pdf** | **29 pages** — guide entreprise : Trust, ops, 21 modules, limites réelles |
 | **Gaia-Opal-Tuto-Modes.pdf** | **14 pages** — tutoriel complet friendly (cartographie 21 modules, outils par groupe) · v1.2 |
 | **Gaia-Opal-Modes-Novice-Expert.pdf** | **6 pages** — mode simple (chat) + mode expert (5 groupes) · v1.2 |
 | **Gaia-Opal-Interfaces-21-modules.pdf** | **32 pages** — présentation entreprise (couverture, sommaire, 1 fiche/module) |
@@ -33,6 +35,7 @@ Chaque module du PDF interfaces contient :
 
 ```bat
 scripts\Capture-Tuto-Screenshots.bat
+scripts\Build-Audience-Presentations.bat
 scripts\Build-Tuto-Modes-HTML.bat
 scripts\Build-Modes-HTML.bat
 scripts\Build-Interfaces-HTML.bat
@@ -51,6 +54,8 @@ Puis rebuild HTML → PDF.
 
 ## GitHub (liens directs)
 
+- [Guide famille PDF](https://github.com/Eliian3009/Gaia-Supervisor/blob/main/docs/presentation/exports/Gaia-Opal-Presentation-Famille.pdf)
+- [Guide entreprise PDF](https://github.com/Eliian3009/Gaia-Supervisor/blob/main/docs/presentation/exports/Gaia-Opal-Presentation-Entreprise.pdf)
 - [Tutoriel pas à pas PDF](https://github.com/Eliian3009/Gaia-Supervisor/blob/main/docs/presentation/exports/Gaia-Opal-Tuto-Modes.pdf)
 - [Modes novice/expert PDF](https://github.com/Eliian3009/Gaia-Supervisor/blob/main/docs/presentation/exports/Gaia-Opal-Modes-Novice-Expert.pdf)
 - [Interfaces PDF](https://github.com/Eliian3009/Gaia-Supervisor/blob/main/docs/presentation/exports/Gaia-Opal-Interfaces-21-modules.pdf)

@@ -50,6 +50,7 @@
 | `scripts/presentation_theme.py` | Tokens + CSS partagé |
 | `scripts/build_interfaces_html.py` | PDF 32 p. modules |
 | `scripts/build_modes_html.py` | PDF modes |
+| `scripts/build_audience_presentation.py` | PDF famille + entreprise |
 | `scripts/build_tuto_modes_html.py` | PDF tutoriel |
 | `docs/presentation/index.html` | Présentation navigateur |
 

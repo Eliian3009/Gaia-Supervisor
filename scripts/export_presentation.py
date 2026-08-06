@@ -128,14 +128,19 @@ def main() -> int:
         (PRES / "interfaces.html", EXP / "Gaia-Opal-Interfaces-21-modules.pdf", "Gaia-Opal-Interfaces"),
         (PRES / "modes-novice-expert.html", EXP / "Gaia-Opal-Modes-Novice-Expert.pdf", "Gaia-Opal-Modes"),
         (PRES / "tuto-modes.html", EXP / "Gaia-Opal-Tuto-Modes.pdf", "Gaia-Opal-Tuto"),
+        (PRES / "presentation-famille.html", EXP / "Gaia-Opal-Presentation-Famille.pdf", "Gaia-Opal-Famille"),
+        (PRES / "presentation-entreprise.html", EXP / "Gaia-Opal-Presentation-Entreprise.pdf", "Gaia-Opal-Entreprise"),
         (PRES / "index.html", EXP / "Gaia-Opal-Presentation-Modules.pdf", "Gaia-Opal-Presentation"),
     ]
     for html, pdf, prefix in jobs:
         if html.is_file() and html_to_pdf(html, pdf):
-            if prefix in ("Gaia-Opal-Interfaces", "Gaia-Opal-Modes", "Gaia-Opal-Tuto"):
+            if prefix in ("Gaia-Opal-Interfaces", "Gaia-Opal-Modes", "Gaia-Opal-Tuto",
+                          "Gaia-Opal-Famille", "Gaia-Opal-Entreprise"):
                 label = {
                     "Gaia-Opal-Modes": "Gaia-Opal · Mode simple & expert · v1.2",
                     "Gaia-Opal-Tuto": "Gaia-Opal · Tutoriel complet · v1.2",
+                    "Gaia-Opal-Famille": "Gaia-Opal · Guide famille · v1.2",
+                    "Gaia-Opal-Entreprise": "Gaia-Opal · Guide entreprise · v1.2",
                 }.get(prefix, "Gaia-Opal · Document de présentation · Confidentiel")
                 stamp_pdf_footer(pdf, label=label, skip_first=1)
             print(f"PDF OK: {pdf.name}")
