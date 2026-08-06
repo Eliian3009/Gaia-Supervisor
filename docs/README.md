@@ -1,6 +1,6 @@
 # Documentation Gaia-OS
 
-**Version courante :** `v1.2.0-opal` (UI friendly · ergonomie modules)  
+**Version courante :** `v1.2.0-opal` (UI friendly · thème **Orange Rouille** · surfaces homogènes)  
 **Source de vérité statut :** [`ETAT-PROJET.md`](../ETAT-PROJET.md)
 
 ---
@@ -36,6 +36,8 @@
 | [**TUTO-FONCTIONNEMENT.md**](tuto/TUTO-FONCTIONNEMENT.md) | **Tutoriel illustré — 21 modules + screens** |
 | [**tuto-fonctionnement.html**](tuto/tuto-fonctionnement.html) | Version HTML navigateur |
 | [**MODE-NOVICE.md**](tuto/MODE-NOVICE.md) | Pas à pas mode simple & expert |
+| [**wasteland-premium.html**](tuto/wasteland-premium.html) | **Galerie visuelle — thème Orange Rouille** |
+| [**tuto/screenshots/**](tuto/screenshots/) | Captures 01–06 (modes simple & expert) |
 | [**COMPAGNON-VIVANT.md**](COMPAGNON-VIVANT.md) | **11 ambiances · usages marché → Gaia local** |
 | [**presentation-ergonomie.html**](presentation/presentation-ergonomie.html) | **Comparaison ergonomique 21 modules** |
 | [MODULES-UTILISATEUR.md](presentation/MODULES-UTILISATEUR.md) | Guide par module (Mermaid) |

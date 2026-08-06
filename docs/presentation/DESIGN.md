@@ -1,16 +1,33 @@
 # DESIGN.md — Gaia-Opal présentation HTML/PDF
 
-*Design system pour docs/presentation/ · aligné Impeccable + thème PyQt6 « Gaia Crystal »*
+*Design system pour docs/presentation/ · aligné thème PyQt6 **Orange Rouille** (défaut) + variantes dans `ui/themes.py`*
 
 ## Mode
 
 **Operate** — documents de formation et référence produit. Lisibles, imprimables, sans fioritures.
 
-## Palette
+## Palette UI (Orange Rouille — défaut Gaia-Opal)
 
 | Token | Valeur | Usage |
 |-------|--------|--------|
-| `--bg-app` | `#0a0e12` | Fond pages PDF + wireframes |
+| `--bg-app` | `#0e0805` | Fond canvas / fenêtre |
+| `--panel` | `#181008` | Sidebars (verre shell) |
+| `--panel2` | `#261610` | Cartes, champs |
+| `--line` | `#6b4428` | Bordures cuivre |
+| `--accent` | `#f09040` | Titres, boutons, highlights |
+| `--accent2` | `#ffc070` | Reflets, brand |
+| `--ink` | `#faf0e4` | Texte principal |
+| `--muted` | `#d4a882` | Corps secondaire |
+
+**Surfaces :** texture unique sur `#gaia_canvas` · cartes = `rgba` verre (`ui/card_styles.py` · `WASTELAND_LAYERS`).
+
+Captures à jour : [`docs/tuto/wasteland-premium.html`](../tuto/wasteland-premium.html)
+
+## Palette docs (Gaia Crystal — PDF legacy)
+
+| Token | Valeur | Usage |
+|-------|--------|--------|
+| `--bg-app` | `#0a0e12` | Fond pages PDF + wireframes Crystal |
 | `--panel` | `#141a20` | Panneaux, cartes secondaires |
 | `--panel2` | `#1c2430` | Cartes surélevées, inputs |
 | `--line` | `#2a3548` | Bordures |
@@ -40,7 +57,7 @@
 | Couverture PDF | Fond `#0a0e12` + dégradé teal radial |
 | Pages contenu | Thème sombre Gaia Crystal (pas de fond blanc) |
 | Phrases NL | Bordure gauche accent, fond blanc |
-| Wireframes | Fond `#0a0e12` = même que `ui/novice_home.py` |
+| Wireframes | Fond `#0e0805` = thème Orange Rouille · captures `docs/tuto/screenshots/` |
 | Tables | En-tête `--panel`, pas de zebra agressif |
 
 ## Fichiers

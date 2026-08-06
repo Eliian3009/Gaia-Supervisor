@@ -3,23 +3,72 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gaia-Opal — Wasteland v4</title>
+  <title>Gaia-Opal — Thème Orange Rouille</title>
   <style>
-    :root { --bg:#0e0805; --ink:#faf0e4; --accent:#f09040; --muted:#d4a882; }
-    body { margin:0; padding:2rem 1.5rem 3rem; font-family:"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
-    h1 { color:var(--accent); }
-    p.lead { color:var(--muted); max-width:52rem; }
-    figure { margin:0 0 1.5rem; padding:1rem; background:rgba(38,22,16,.75); border:1px solid rgba(240,144,64,.25); border-radius:12px; }
-    figcaption { color:var(--accent); font-weight:600; margin-bottom:.75rem; }
-    img { width:100%; border-radius:8px; }
+    :root { --bg:#0e0805; --ink:#faf0e4; --accent:#f09040; --muted:#d4a882; --line:#6b4428; }
+    body { margin:0; padding:2rem 1.5rem 3rem; font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+    h1 { color:var(--accent); font-size:1.75rem; }
+    h2 { color:var(--accent); font-size:1.1rem; margin-top:2rem; }
+    p.lead { color:var(--muted); max-width:54rem; }
+    .grid { display:grid; gap:1.25rem; max-width:1200px; }
+    figure { margin:0; padding:1rem; background:rgba(38,22,16,.8); border:1px solid rgba(240,144,64,.22); border-radius:12px; }
+    figcaption { color:var(--accent); font-weight:600; margin-bottom:.75rem; font-size:.95rem; }
+    img { width:100%; border-radius:8px; display:block; }
     a { color:var(--accent); }
+    ul { color:var(--muted); max-width:54rem; }
+    code { background:rgba(0,0,0,.35); padding:2px 6px; border-radius:4px; font-size:.9em; }
   </style>
 </head>
 <body>
-  <h1>Wasteland v4 — grain brossé subtil</h1>
-  <p class="lead">FBM seamless, grain anisotrope cuivre, fissures fines (hell). Commit <a href="https://github.com/Eliian3009/Gaia-Supervisor/commit/c657af0">c657af0</a>.</p>
-  <figure><figcaption>Tuile 3×3 (seamless)</figcaption><img src="screenshots/wasteland-v4b-tile3x3-master.png" alt="tuile"></figure>
-  <figure><figcaption>Mode expert</figcaption><img src="screenshots/wasteland-v4b-01-expert.png" alt="expert"></figure>
-  <figure><figcaption>Mode simple</figcaption><img src="screenshots/wasteland-v4b-03-simple.png" alt="simple"></figure>
+  <h1>Gaia-Opal — Orange Rouille · surfaces homogènes</h1>
+  <p class="lead">
+    Thème par défaut <strong>Orange Rouille</strong> : texture cuivre brossée (canvas unique
+    <code>#gaia_canvas</code>), colonnes et cartes en verre. Commit
+    <a href="https://github.com/Eliian3009/Gaia-Supervisor/commit/0dc34cd">0dc34cd</a>.
+  </p>
+  <ul>
+    <li><strong>Canvas</strong> — une seule texture sur la fenêtre racine</li>
+    <li><strong>Shell</strong> — sidebars gauche / droite (verre panel)</li>
+    <li><strong>Cartes</strong> — modules, état live, navigation (verre panel2)</li>
+  </ul>
+
+  <h2>Mode expert</h2>
+  <div class="grid">
+    <figure>
+      <figcaption>Vue générale — 3 colonnes</figcaption>
+      <img src="screenshots/04-fenetre-mode-expert.png" alt="Mode expert">
+    </figure>
+    <figure>
+      <figcaption>Module Réseau</figcaption>
+      <img src="screenshots/05-mode-expert-reseau.png" alt="Réseau">
+    </figure>
+    <figure>
+      <figcaption>Module Agenda</figcaption>
+      <img src="screenshots/06-mode-expert-agenda.png" alt="Agenda">
+    </figure>
+  </div>
+
+  <h2>Mode simple</h2>
+  <div class="grid">
+    <figure>
+      <figcaption>Accueil chat + média</figcaption>
+      <img src="screenshots/01-fenetre-mode-simple.png" alt="Mode simple">
+    </figure>
+    <figure>
+      <figcaption>Conversation</figcaption>
+      <img src="screenshots/02-mode-simple-conversation.png" alt="Conversation">
+    </figure>
+    <figure>
+      <figcaption>Autopilot activé</figcaption>
+      <img src="screenshots/03-mode-simple-autopilot.png" alt="Autopilot">
+    </figure>
+  </div>
+
+  <p class="lead" style="margin-top:2rem">
+    Galerie 21 modules :
+    <a href="../validation/screenshots/index.html">docs/validation/screenshots</a> ·
+    Régénérer : <code>python scripts/capture_tuto_screenshots.py</code> et
+    <code>python scripts/capture_all_modules_screenshots.py</code>
+  </p>
 </body>
 </html>

@@ -103,15 +103,17 @@ def write_gallery(captures: list[tuple[str, Path]]) -> Path:
 <meta charset="utf-8"/>
 <title>Gaia-Opal — Validation modules</title>
 <style>
-  body {{ background:#0a0e12; color:#e2e8f0; font-family:system-ui,sans-serif; margin:1rem; }}
-  h1 {{ color:#5eead4; }}
+  body {{ background:#0e0805; color:#faf0e4; font-family:system-ui,sans-serif; margin:1rem; }}
+  h1 {{ color:#f09040; }}
+  p.meta {{ color:#d4a882; }}
   .grid {{ display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1rem; }}
-  .card {{ background:#141a20; border:1px solid #2a3548; border-radius:8px; padding:0.5rem; }}
-  .card img {{ width:100%; border-radius:4px; }}
-  .card span {{ color:#94a3b8; font-size:0.75rem; display:block; }}
+  .card {{ background:rgba(38,22,16,.85); border:1px solid rgba(240,144,64,.22); border-radius:10px; padding:0.5rem; }}
+  .card img {{ width:100%; border-radius:6px; }}
+  .card span {{ color:#d4a882; font-size:0.75rem; display:block; }}
+  .card strong {{ color:#ffc070; }}
 </style></head><body>
 <h1>Validation modules — {len(captures)} captures</h1>
-<p>Généré {ts} · Gaia-Opal v1.2</p>
+<p class="meta">Généré {ts} · Gaia-Opal v1.2 · thème Orange Rouille</p>
 <div class="grid">{''.join(rows)}</div>
 </body></html>"""
     index = OUT / "index.html"

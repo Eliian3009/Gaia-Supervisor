@@ -2,7 +2,8 @@
 
 *Guide illustré · mode simple · mode expert · 21 modules · compagnon vivant*
 
-> **Pour qui ?** Famille, télétravail, curieux — sans connaître le code.
+> **Pour qui ?** Famille, télétravail, curieux — sans connaître le code.  
+> **Visuels :** captures **Orange Rouille** (août 2026) — [`wasteland-premium.html`](wasteland-premium.html)
 
 ---
 

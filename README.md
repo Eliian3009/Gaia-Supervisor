@@ -16,10 +16,34 @@
 | **Trust=0** | Aucune action réseau/mail/deploy sans confirmation humaine ou Autopilot explicite |
 | **Deux modes** | **Simple** (chat Ga-ia) · **Expert** (21 modules groupés) |
 | **Ergonomie** | Actions en 1–2 clics · résultat en français · JSON repliable (`GAIA_SIMPLE_UI=1`) |
+| **Thème UI** | **Orange Rouille** par défaut — texture cuivre homogène, cartes verre |
 | **Compagnon vivant** | 11 ambiances — suggestions adaptées au style d'usage |
 | **Langage courant** | Chat NL → outils via `core/nl_intents.py` (21 modules) |
 | **Robustesse** | Mode SIM auto si matériel absent |
 | **Langue** | Interface 100 % française |
+
+---
+
+## 🎨 Interface — Orange Rouille
+
+Thème par défaut **Wasteland** : grain cuivre brossé, colonnes et cartes en verre, une texture continue sur toute la fenêtre.
+
+| Capture | Description |
+|---------|-------------|
+| ![Mode simple](docs/tuto/screenshots/01-fenetre-mode-simple.png) | Mode simple — chat + média |
+| ![Mode expert](docs/tuto/screenshots/04-fenetre-mode-expert.png) | Mode expert — 3 colonnes |
+
+| Ressource | Lien |
+|-----------|------|
+| **Galerie thème** | [`docs/tuto/wasteland-premium.html`](docs/tuto/wasteland-premium.html) |
+| **Captures tutoriel** | [`docs/tuto/screenshots/`](docs/tuto/screenshots/) |
+| **21 modules** | [`docs/validation/screenshots/index.html`](docs/validation/screenshots/index.html) |
+| **Tokens UI** | [`ui/themes.py`](ui/themes.py) · [`ui/card_styles.py`](ui/card_styles.py) |
+
+```bat
+python scripts\capture_tuto_screenshots.py
+python scripts\capture_all_modules_screenshots.py
+```
 
 ---
 
@@ -155,6 +179,8 @@ Creer-Bureau-Presentation.bat         REM raccourcis + copies Bureau
 |-----------|-------------|
 | [`docs/tuto/TUTO-FONCTIONNEMENT.md`](docs/tuto/TUTO-FONCTIONNEMENT.md) | Tutoriel illustré v1.2 (source) |
 | [`docs/tuto/MODE-NOVICE.md`](docs/tuto/MODE-NOVICE.md) | Pas à pas mode simple & expert |
+| [**Galerie Orange Rouille**](tuto/wasteland-premium.html) | **Captures thème Wasteland homogène** |
+| [`docs/tuto/screenshots/`](tuto/screenshots/) | Screenshots tutoriel (01–06) |
 | [`docs/COMPAGNON-VIVANT.md`](docs/COMPAGNON-VIVANT.md) | Ambiances compagnon vivant |
 | [`docs/presentation/MODULES-UTILISATEUR.md`](docs/presentation/MODULES-UTILISATEUR.md) | Guide par module (Mermaid) |
 | [`docs/presentation/index.html`](docs/presentation/index.html) | Présentation navigateur |

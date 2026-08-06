@@ -2,6 +2,9 @@
 
 *Guide pas à pas · v1.2 · Août 2026*
 
+> **Interface :** thème **Orange Rouille** par défaut (texture cuivre, cartes verre, 3 colonnes en mode expert).  
+> Galerie : [`wasteland-premium.html`](wasteland-premium.html)
+
 Ce tutoriel vous accompagne **de l’installation à l’utilisation quotidienne** de Gaia-Opal avec l’interface **mode simple** (chat type ChatGPT) et le **mode expert** (21 modules organisés).
 
 > **Qui est ce guide pour ?** Toute personne qui veut utiliser Ga-ia **sans connaître le code**, en parlant naturellement en français.

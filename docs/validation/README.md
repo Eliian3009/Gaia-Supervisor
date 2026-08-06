@@ -3,6 +3,8 @@
 Galerie générée par `scripts/capture_all_modules_screenshots.py`.  
 Utilisée dans les PDF **Ergonomie** et **Tuto fonctionnement**.
 
+**Thème des captures :** Orange Rouille (Wasteland v4 · pile de surfaces homogène — commit `0dc34cd`).
+
 ## Fichiers
 
 | Fichier | Module |
@@ -13,7 +15,7 @@ Utilisée dans les PDF **Ergonomie** et **Tuto fonctionnement**.
 | `00-expert-chat.png` | Vue expert — Chat |
 | `index.html` | Galerie navigateur |
 
-Captures mode simple : `docs/tuto/screenshots/` (01-fenetre-mode-simple.png, etc.)
+Captures mode simple / expert : [`docs/tuto/screenshots/`](../tuto/screenshots/) · galerie [`wasteland-premium.html`](../tuto/wasteland-premium.html)
 
 ## Régénérer
 
