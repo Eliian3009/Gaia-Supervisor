@@ -87,6 +87,7 @@
   "ui_mode": "novice",
   "jarvis_skills_enabled": true,
   "openrouter_key": "",
+  "openrouter_fallback_model": "nemotron-3-nano-omni-30b-a3b-reasoning:free",
 
   "supervisor_max_iterations": 5,
   "supervisor_max_subtasks": 8

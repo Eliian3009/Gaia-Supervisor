@@ -77,6 +77,14 @@ OLLAMA_BASE_DEFAULT = "http://127.0.0.1:11434"
 OLLAMA_CHAT = f"{OLLAMA_BASE_DEFAULT}/v1/chat/completions"
 NEMOTRON = "nemotron-nano:9b"  # alias historique modules code/legacy
 
+# --- Fallback OpenRouter (Volume 25) ---
+# Si Ollama local échoue (exception / timeout / réponse vide) ET qu'une clé
+# OpenRouter est configurée (cfg 'openrouter_key' lu depuis GAIA_BASE/config/gaia.json),
+# on bascule automatiquement vers un modèle cloud de secours.
+# Désactivé par défaut si aucune clé -> comportement strictement local-only.
+OPENROUTER_FALLBACK_URL = "https://openrouter.ai/api/v1/chat/completions"
+OPENROUTER_FALLBACK_MODEL = "nemotron-3-nano-omni-30b-a3b-reasoning:free"
+
 # chemins dérivés (TOUS relatifs à GAIA_BASE -> plus aucun D:\Gaia en dur ailleurs)
 PATHS = {
     "base": str(GAIA_BASE),
@@ -382,7 +390,8 @@ def err(message, code=None):
 # On ne leve JAMAIS d'exception vers l'appelant (robustesse > perf).
 def ollama_chat(messages, model=None, timeout=None, ollama_base=None,
                 num_ctx=None, max_retries=None, temperature=0.7,
-                format=None, num_predict=None, stream=False, return_meta=False):
+                format=None, num_predict=None, stream=False, return_meta=False,
+                fallback=True, fallback_model=None):
     """Interroge Ollama (endpoint OpenAI-compatible) de facon resiliente.
 
     - num_ctx configurable (cfg 'ollama_num_ctx', defaut 2048) ; passe None pour
@@ -396,6 +405,12 @@ def ollama_chat(messages, model=None, timeout=None, ollama_base=None,
     - gestion d'erreur reseau : ConnectionError/Timeout/HTTP != 200 -> retry
       (max_retries, backoff 1s). Echec definitif -> "" (jamais d'exception).
     - compat arriere : signature identique pour les appelants existants.
+    - fallback (V25, defaut True) : si l'appel Ollama echoue (exception/timeout/
+      reponse vide) ET qu'une cle OpenRouter est configuree (cfg 'openrouter_key'),
+      bascule automatiquement vers un modele cloud de secours
+      (defaut nemotron-3-nano-omni-30b-a3b-reasoning:free via OpenRouter).
+      Si aucune cle -> reste local-only (aucun appel reseau externe).
+      fallback=False desactive la bascule (comportement strictement local).
     """
     import requests
     if timeout is None:
@@ -488,17 +503,137 @@ def ollama_chat(messages, model=None, timeout=None, ollama_base=None,
         # backoff avant retry
         if attempt < max_retries:
             time.sleep(min(attempt, 3))
-    # echec definitif : on log (tolerant) et on retourne "" (jamais d'exception)
+    # echec definitif Ollama : on log (tolerant)
     meta.update({"retries": attempts,
                  "latency_ms": int((time.monotonic() - t0) * 1000),
-                 "error": last_err})
+                 "error": last_err,
+                 "backend": "ollama"})
     try:
         import learning_log as ll
         ll.record_feedback(f"[ollama_chat] échec après {max_retries} essais: {last_err}",
                            kind="error", source="gaia_common")
     except Exception:
         pass
-    return ("", meta) if return_meta else ""
+    failed_result = ("", meta) if return_meta else ""
+    # --- V25 : bascule automatique OpenRouter si Ollama KO et clé présente ---
+    if fallback:
+        or_key = cfg("openrouter_key", "")
+        if or_key:
+            fb_model = fallback_model or cfg("openrouter_fallback_model", OPENROUTER_FALLBACK_MODEL)
+            log_event("ollama_chat",
+                      f"Ollama KO ({last_err}) -> bascule fallback OpenRouter ({fb_model})",
+                      kind="warning")
+            return _openrouter_fallback(
+                messages, model=fb_model, timeout=timeout, temperature=temperature,
+                format=format, num_predict=num_predict, stream=stream,
+                return_meta=return_meta, api_key=or_key)
+        else:
+            log_event("ollama_chat",
+                      "fallback OpenRouter désactivé (openrouter_key absente) -> local-only",
+                      kind="info")
+    return failed_result
+
+
+# --- Fallback OpenRouter (V25) : appel direct OpenRouter (OpenAI-compatible) ---
+def _openrouter_fallback(messages, model, timeout=None, temperature=0.7,
+                         format=None, num_predict=None, stream=False,
+                         return_meta=False, api_key=""):
+    """Appel direct OpenRouter (endpoint OpenAI-compatible) — fallback V25.
+
+    Utilise OPENROUTER_FALLBACK_URL avec header Authorization: Bearer <api_key>.
+    Ne lève JAMAIS d'exception : en échec retourne "" (ou ("", meta)).
+    """
+    import requests
+    # normalisation tolérante des messages (appelants historiques)
+    if isinstance(messages, str):
+        messages = [{"role": "user", "content": messages}]
+    elif not isinstance(messages, list):
+        messages = [{"role": "user", "content": str(messages)}]
+    url = OPENROUTER_FALLBACK_URL
+    payload = {
+        "model": model,
+        "messages": messages,
+        "stream": bool(stream),
+        "temperature": temperature,
+    }
+    if format:
+        payload["format"] = format
+    if num_predict is not None:
+        payload["max_tokens"] = int(num_predict)
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {api_key}",
+        "HTTP-Referer": "https://gaia.local",
+        "X-Title": "Gaia-Opal",
+    }
+    t0 = time.monotonic()
+    meta = {"model": model, "prompt_tokens": 0, "completion_tokens": 0,
+            "total_tokens": 0, "latency_ms": 0, "retries": 0, "error": "",
+            "backend": "openrouter"}
+    try:
+        r = requests.post(url, json=payload, headers=headers,
+                          timeout=timeout or 90, stream=bool(stream))
+        if r.status_code != 200:
+            meta["error"] = f"HTTP {r.status_code}"
+            log_event("ollama_chat", f"fallback OpenRouter échec: HTTP {r.status_code}",
+                      kind="error")
+            return ("", meta) if return_meta else ""
+        if stream:
+            content = []
+            for line in r.iter_lines(decode_unicode=True):
+                if not line:
+                    continue
+                line = line.strip()
+                if not line.startswith("data:"):
+                    continue
+                data = line[5:].strip()
+                if data == "[DONE]":
+                    break
+                try:
+                    obj = json.loads(data)
+                except Exception:
+                    continue
+                delta = (obj.get("choices") or [{}])[0].get("delta", {})
+                c = delta.get("content")
+                if c:
+                    content.append(c)
+                usage = obj.get("usage") or {}
+                if usage.get("total_tokens"):
+                    meta["prompt_tokens"] = usage.get("prompt_tokens", 0)
+                    meta["completion_tokens"] = usage.get("completion_tokens", 0)
+                    meta["total_tokens"] = usage.get("total_tokens", 0)
+            text = "".join(content)
+        else:
+            data = r.json()
+            usage = data.get("usage") or {}
+            meta["prompt_tokens"] = usage.get("prompt_tokens", 0)
+            meta["completion_tokens"] = usage.get("completion_tokens", 0)
+            meta["total_tokens"] = usage.get("total_tokens", 0)
+            text = data.get("choices", [{}])[0].get("message", {}).get("content", "")
+        meta["latency_ms"] = int((time.monotonic() - t0) * 1000)
+        log_event("ollama_chat", f"fallback OpenRouter OK ({model})", kind="info")
+        return (text, meta) if return_meta else text
+    except Exception as e:
+        meta["error"] = f"{type(e).__name__}: {e}"[:120]
+        log_event("ollama_chat", f"fallback OpenRouter exception: {meta['error']}",
+                  kind="error")
+        return ("", meta) if return_meta else ""
+
+
+def ollama_chat_with_fallback(messages, model=None, timeout=None, ollama_base=None,
+                              num_ctx=None, max_retries=None, temperature=0.7,
+                              format=None, num_predict=None, stream=False,
+                              return_meta=False, fallback_model=None):
+    """Wrapper explicite de ollama_chat avec fallback OpenRouter actif (V25).
+
+    Identique à ollama_chat(fallback=True). Fourni pour la lisibilité et les
+    appelants qui veulent nommer explicitement la bascule de secours cloud.
+    """
+    return ollama_chat(messages, model=model, timeout=timeout, ollama_base=ollama_base,
+                       num_ctx=num_ctx, max_retries=max_retries, temperature=temperature,
+                       format=format, num_predict=num_predict, stream=stream,
+                       return_meta=return_meta, fallback=True,
+                       fallback_model=fallback_model)
 
 
 # --- HTTP helpers ---
