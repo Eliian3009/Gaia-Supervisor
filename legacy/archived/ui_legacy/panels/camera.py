@@ -55,7 +55,7 @@ class CameraPanel(PanelBase):
         self.btn_stop.setObjectName("primary")
         self.btn_stop.setToolTip("Arrête le flux vidéo")
         self.btn_snap = QPushButton("📸 SNAPSHOT")
-        self.btn_snap.setToolTip("Capture une frame dans D:/Gaia/snapshots/")
+        self.btn_snap.setToolTip("Capture une frame dans <GAIA_BASE>/snapshots/")
         self.btn_desc = QPushButton("👁 DÉCRIRE (Vision)")
         self.btn_desc.setToolTip("Vision IA : décrit la scène (gemma4)")
         ctrl.addWidget(QLabel("Source :"))

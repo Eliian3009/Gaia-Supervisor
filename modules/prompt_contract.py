@@ -69,7 +69,7 @@ class PromptContract:
 
 
 # Répertoire des contrats
-PROMPTS_DIR = Path(gc.cfg("base_prompts", gc.cfg("base", "D:/Gaia") + "/prompts"))
+PROMPTS_DIR = Path(gc.cfg("base_prompts", str(gc.GAIA_BASE) + "/prompts"))
 CONTRACTS_DIR = PROMPTS_DIR / "contracts"
 TEMPLATES_DIR = PROMPTS_DIR / "templates"
 METRICS_DIR = PROMPTS_DIR / "metrics"

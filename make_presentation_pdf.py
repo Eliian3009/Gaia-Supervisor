@@ -4,11 +4,11 @@ Usage:
   python make_presentation_pdf.py teamA
   python make_presentation_pdf.py teamB
 
-Lit:
-  D:/Gaia/versions/<team>/RAPPORT-TEAM-<X>.md  (rapport d'evaluation)
-  D:/Gaia/versions/<team>/ui/themes.py         (themes pour echantillons couleurs)
+Lit (chemins derives de GAIA_BASE, jamais en dur):
+  <GAIA_BASE>/versions/<team>/RAPPORT-TEAM-<X>.md  (rapport d'evaluation)
+  <GAIA_BASE>/versions/<team>/ui/themes.py         (themes pour echantillons couleurs)
 Produit:
-  D:/Gaia/versions/<team>/PRESENTATION-<team>.pdf
+  <GAIA_BASE>/versions/<team>/PRESENTATION-<team>.pdf
 """
 import os
 import re
