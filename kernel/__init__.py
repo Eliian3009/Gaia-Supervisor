@@ -15,7 +15,7 @@ from .sysapi import SysAPI, get_sysapi
 from .router import Router
 from .audit import Gaialyzer
 from .node import Node, NodeRole, NodeState, NodeCapabilities, NodeRegistry, get_node_registry
-from .gaia import GaiaAgent, get_gaia_agent
+from .gaia import GaiaAgent, GaiaTask, get_gaia_agent
 from .tool import Tool, ToolRegistry, get_tool_registry
 
 __all__ = [
@@ -31,7 +31,7 @@ __all__ = [
     "SysAPI", "get_sysapi",
     "Router", "Gaialyzer",
     "Node", "NodeRole", "NodeState", "NodeCapabilities", "NodeRegistry", "get_node_registry",
-    "GaiaAgent", "get_gaia_agent",
+    "GaiaAgent", "GaiaTask", "get_gaia_agent",
     "Tool", "ToolRegistry", "get_tool_registry",
     "VERSION",
 ]
