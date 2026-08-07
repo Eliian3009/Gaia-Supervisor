@@ -6,7 +6,7 @@ Guide structuré et **gratuit** : Python, projets, Git, conception de systèmes.
 
 | Format | Fichier |
 |--------|---------|
-| **HTML (recommandé)** | [`parcours-developpeur-complet.html`](parcours-developpeur-complet.html) |
+| **HTML (recommandé)** | [`parcours-developpeur-complet.html`](parcours-developpeur-complet.html) — mise en page Gaia-Opal, navigation fixe, sommaire numéroté |
 | Navigateur local | double-clic sur le fichier, ou `start docs\formation\parcours-developpeur-complet.html` |
 
 ## Contenu (8 modules)
