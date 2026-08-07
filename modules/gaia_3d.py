@@ -235,6 +235,11 @@ def generate(prompt: str, name: str = None, model: str = None):
         stl = MODELS_DIR / f"{name}.stl"
         d = _run_cad(spec, stl)
         if d.get("ok"):
+            try:
+                from core.creations_bus import emit_creation
+                emit_creation(str(stl), kind="3d")
+            except Exception:
+                pass
             return gc.ok(
                 name=name, stl=str(stl), size_kb=round(stl.stat().st_size/1024, 1),
                 volume=d.get("volume"), verts=d.get("verts"),

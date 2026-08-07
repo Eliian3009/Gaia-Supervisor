@@ -135,6 +135,11 @@ def illustrate(text: str, name: str = None, model: str = None, timeout: int = 12
         name = name or ("dream_%d" % int(time.time()))
         out = _dreams_dir() / f"{name}.png"
         img.save(str(out))
+        try:
+            from core.creations_bus import emit_creation
+            emit_creation(str(out), kind="image")
+        except Exception:
+            pass
         return gc.ok(img=str(out), size_kb=round(out.stat().st_size/1024, 1),
                     model=model, seconds=round(time.time()-t0, 1))
     except Exception as e:
