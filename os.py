@@ -84,6 +84,14 @@ def _do_boot(args):
     print("═══ Gaia-OS Booting... ═══")
 
     try:
+        # Volume 8 : logging unifié (JSON rotatif gaia.log + console lisible).
+        # Appel unique — idempotent, ne casse jamais le boot.
+        from core.logger import setup_logging
+        setup_logging()
+    except Exception:
+        pass
+
+    try:
         result = boot_os(root=str(HERE), discover=True)
     except Exception as e:
         print(f"  Boot failed: {e}")

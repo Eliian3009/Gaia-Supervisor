@@ -13,13 +13,14 @@ from typing import Any, Dict, List, Optional
 
 HERE = Path(__file__).resolve().parent
 
-# Configuration du logger
-logger = logging.getLogger("gaia.boot")
-if not logger.handlers:
-    handler = logging.StreamHandler()
-    handler.setFormatter(logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s"))
-    logger.addHandler(handler)
-    logger.setLevel(logging.INFO)
+# Configuration du logger (Volume 8 : unifié via core.logger → gaia.log JSON)
+try:
+    from core.logger import get_logger
+except Exception:  # défensif : jamais d'ImportError au chargement du module
+    def get_logger(name: str) -> logging.Logger:
+        return logging.getLogger(f"gaia.{name}")
+
+logger = get_logger("boot")
 
 # ── Volume 1 : journal de boot horodaté (boot.log) ──────────────────────────
 _BOOT_LOG_HANDLER = None
@@ -179,6 +180,13 @@ def boot_os(root: Optional[str] = None, discover: bool = True) -> Dict[str, Any]
         Dict avec clés: kernel, audit, root, success, error, degraded, boot_log.
     """
     proj = Path(root) if root else HERE.parent
+    # Volume 8 : logging unifié (JSON rotatif + console) — idempotent,
+    # l'appel unique de os.py suffit, celui-ci couvre les autres entrées.
+    try:
+        from core.logger import setup_logging
+        setup_logging()
+    except Exception:
+        pass
     _init_boot_logger(proj)
     _boot_log(f"=== Boot Gaia-OS démarré (pid={os.getpid()}, root={proj}) ===")
 

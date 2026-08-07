@@ -6,12 +6,20 @@ Cycle de vie: CREATED → INIT → MOUNT → START → RUNNING → STOP → DEST
 import sys
 import enum
 import time
-import logging
 import threading
 import subprocess
 from typing import Any, Optional
 
 from .eventbus import get_bus
+
+# Volume 8 : logger unifié (gaia.log JSON + console) via core.logger
+try:
+    from core.logger import get_logger
+except Exception:  # défensif : jamais d'ImportError au chargement du module
+    import logging as _logging
+
+    def get_logger(name: str) -> _logging.Logger:
+        return _logging.getLogger(f"gaia.{name}")
 
 # ── Constantes de supervision (Volume 6) ──────────────────────
 DEFAULT_MAX_RESTARTS = 3     # redémarrages auto max par enfant/service
@@ -19,7 +27,7 @@ SHUTDOWN_BUDGET = 5.0        # budget total d'arrêt gracieux (s) — critère V
 SERVICE_STOP_TIMEOUT = 3.0   # timeout max stop()/join par service (s)
 SUPERVISOR_INTERVAL = 2.0    # période de la boucle de supervision (s)
 
-_log = logging.getLogger("gaia.supervisor")
+_log = get_logger("supervisor")
 
 
 class ServiceState(enum.Enum):

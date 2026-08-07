@@ -99,6 +99,7 @@ DEFAULTS = {
     "vision_model": "gemma4:12b",
     "embedding_model": "nomic-embed-text:latest",
     "rag_top_k": 4,
+    "log_level": "INFO",  # Volume 8 : niveau de log (DEBUG/INFO/WARNING/ERROR)
     "health_threshold": 50,
     "server_port": 8001,
     "server_host": "127.0.0.1",
