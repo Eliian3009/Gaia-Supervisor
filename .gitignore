@@ -19,6 +19,7 @@ data/
 *.env
 secrets.*
 credentials.*
+config/gaia.json
 
 # Temp / verifies
 hermes-verify-*
