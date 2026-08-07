@@ -133,19 +133,14 @@ QFrame#status_card, QFrame#module_card, QFrame#nav_group {{
 QFrame#status_card:hover, QFrame#module_card:hover, QFrame#nav_group:hover {{
     {hover_glow}
 }}
-QFrame#module_header {{
-    {header_bg}
-    {card_border}
-    border-radius: {hdr_radius};
-}}
-QLabel#card_title, QLabel#module_title {{
+QLabel#card_title {{
     color: {C_ACCENT};
     font-size: 13px;
     font-weight: 700;
     background: transparent;
     letter-spacing: 0.03em;
 }}
-QLabel#card_body, QLabel#module_subtitle {{
+QLabel#card_body {{
     color: {C_MUTED};
     font-size: 10px;
     background: transparent;
@@ -161,21 +156,147 @@ QPushButton#nav_module {{
     background: transparent;
     color: {C_INK};
     border: none;
-    border-radius: 8px;
-    padding: 6px 8px;
+    border-radius: 9px;
+    padding: 8px 10px 8px 12px;
     text-align: left;
-    font-size: 11px;
+    font-size: 12px;
+    font-weight: 500;
 }}
 QPushButton#nav_module:hover {{
     background: {C_HOVER_SOFT};
-    color: {C_ACCENT};
+    color: {C_ACCENT2};
 }}
 QPushButton#nav_module:checked {{
     background: qlineargradient(x1:0,y1:0,x2:1,y2:0,
-        stop:0 {_hex_to_rgba(C_ACCENT, 0.22)}, stop:1 {_hex_to_rgba(C_ACCENT, 0.04)});
-    border-left: 3px solid {C_ACCENT};
-    color: {C_ACCENT};
+        stop:0 {_hex_to_rgba(C_ACCENT, 0.28)}, stop:1 {_hex_to_rgba(C_ACCENT, 0.05)});
+    border-left: 3px solid {C_ACCENT2};
+    padding-left: 9px;
+    color: {C_ACCENT2};
+    font-weight: 700;
+}}
+QPushButton#nav_quick {{
+    background: {glass_layer("card") if _wasteland_mode else C_PANEL2};
+    color: {C_INK};
+    border: 1px solid {_hex_to_rgba(C_ACCENT, 0.14) if _wasteland_mode else C_LINE};
+    border-radius: 10px;
+    padding: 8px 4px;
+    font-size: 10px;
     font-weight: 600;
+    min-width: 58px;
+    max-width: 64px;
+}}
+QPushButton#nav_quick:hover {{
+    border-color: {_hex_to_rgba(C_ACCENT, 0.45)};
+    color: {C_ACCENT2};
+}}
+QPushButton#nav_quick:checked {{
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+        stop:0 {_hex_to_rgba(C_ACCENT, 0.35)}, stop:1 {_hex_to_rgba(C_ACCENT, 0.08)});
+    border-color: {C_ACCENT};
+    color: {C_ACCENT2};
+}}
+QFrame#nav_group_rail {{
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+        stop:0 transparent, stop:0.2 {C_ACCENT_DIM}, stop:0.8 {C_ACCENT}, stop:1 transparent);
+    border: none;
+    border-radius: 2px;
+    margin: 6px 0;
+}}
+QLabel#nav_group_count {{
+    color: {C_MUTED};
+    font-size: 9px;
+    padding: 1px 6px;
+    background: {_hex_to_rgba(C_PANEL2, 0.9) if not _wasteland_mode else glass_layer("card")};
+    border-radius: 8px;
+}}
+QPushButton#nav_chevron {{
+    color: {C_MUTED};
+    font-size: 10px;
+    border: none;
+    background: transparent;
+}}
+QLineEdit#nav_search {{
+    background: {glass_layer("input") if _wasteland_mode else C_PANEL};
+    color: {C_INK};
+    border: 1px solid {_hex_to_rgba(C_LINE, 0.85)};
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 11px;
+}}
+QLineEdit#nav_search:focus {{
+    border-color: {C_ACCENT};
+}}
+QFrame#sidebar_brand {{
+    background: {glass_layer("header") if _wasteland_mode else "transparent"};
+}}
+QFrame#sidebar_quick_zone, QFrame#sidebar_controls, QFrame#sidebar_footer {{
+    background: transparent;
+}}
+QLabel#brand_tagline {{
+    color: {C_MUTED};
+    font-size: 10px;
+    background: transparent;
+}}
+QLabel#ctrl_label {{
+    color: {C_MUTED};
+    font-size: 9px;
+    font-weight: 600;
+    min-width: 36px;
+}}
+QFrame#center_stage {{
+    background: transparent;
+}}
+QFrame#center_topbar {{
+    background: {glass_layer("header") if _wasteland_mode else "transparent"};
+}}
+QLabel#center_crumb {{
+    color: {C_MUTED};
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    background: transparent;
+}}
+QLabel#center_module_title {{
+    color: {C_ACCENT2};
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    background: transparent;
+}}
+QLabel#center_module_hint {{
+    color: {C_MUTED};
+    font-size: 11px;
+    background: transparent;
+    max-width: 280px;
+}}
+QFrame#center_accent_line {{
+    background: qlineargradient(x1:0,y1:0,x2:1,y2:0,
+        stop:0 transparent, stop:0.1 {C_ACCENT_DIM},
+        stop:0.5 {C_ACCENT}, stop:0.9 {C_ACCENT_DIM}, stop:1 transparent);
+    border: none;
+    max-height: 2px;
+}}
+QFrame#module_shell {{
+    background: {glass_layer("card") if _wasteland_mode else C_PANEL2};
+    border: 1px solid {_hex_to_rgba(C_ACCENT, 0.12) if _wasteland_mode else C_LINE};
+    border-radius: 14px;
+    margin: 0;
+}}
+QFrame#module_header {{
+    background: {glass_layer("header") if _wasteland_mode else C_PANEL};
+    border: none;
+    border-bottom: 1px solid {_hex_to_rgba(C_LINE, 0.6)};
+    border-radius: 14px 14px 0 0;
+}}
+QLabel#module_title {{
+    color: {C_ACCENT2};
+    font-size: 17px;
+    font-weight: 800;
+}}
+QLabel#module_subtitle {{
+    color: {C_MUTED};
+    font-size: 11px;
+    line-height: 1.4;
 }}
 QPushButton#card_action {{
     background: transparent;
@@ -339,6 +460,12 @@ def sync_from_theme(t: dict[str, Any] | None = None) -> None:
         except Exception:
             pass
     _rebuild_card_qss()
+
+
+def center_stage_qss(panel: str, line: str) -> str:
+    """QSS zone centrale (topbar + modules)."""
+    sync_from_theme()
+    return CARD_QSS + "\nQFrame#center_stage { background: transparent; }"
 
 
 def shell_qss(panel: str, line: str, *, border_side: str = "left") -> str:

@@ -23,6 +23,7 @@ from apps.registry import (
 from core.ui_mode import MODE_NOVICE, get_ui_mode, set_ui_mode
 from ui.status_column import StatusColumn
 from ui.expert_sidebar import ExpertSidebar
+from ui.center_stage import CenterStage
 from ui.controls import ModeSwitch
 from ui.themes import (
     THEMES,
@@ -216,8 +217,8 @@ class GaiaOpalWindow(QMainWindow):
         self.splitter = QSplitter(Qt.Orientation.Horizontal)
 
         # === ZONE CENTRALE ===
-        self.panels = QStackedWidget()
-        self.panels.setObjectName("panels")
+        self.center_stage = CenterStage()
+        self.panels = self.center_stage.stack
         self._create_panels()
 
         # === COLONNE DROITE (état permanent) ===
@@ -225,7 +226,7 @@ class GaiaOpalWindow(QMainWindow):
         self.preview = self.status_column  # alias compat panels
         self.status_column.module_requested.connect(self._on_status_module_requested)
 
-        self.splitter.addWidget(self.panels)
+        self.splitter.addWidget(self.center_stage)
         self.splitter.addWidget(self.status_column)
         self.splitter.setStretchFactor(0, 4)
         self.splitter.setStretchFactor(1, 1)
@@ -375,7 +376,7 @@ class GaiaOpalWindow(QMainWindow):
 
     def _switch_panel(self, index):
         """Change le panneau actif."""
-        self.panels.setCurrentIndex(index)
+        self.center_stage.set_current_index(index)
         if hasattr(self, "expert_sidebar"):
             self.expert_sidebar.set_active_panel(index)
 
@@ -403,6 +404,8 @@ class GaiaOpalWindow(QMainWindow):
             self.expert_sidebar.apply_theme(t["panel"], t["line"])
             if hasattr(self.expert_sidebar, "mode_switch"):
                 self.expert_sidebar.mode_switch.apply_theme()
+        if hasattr(self, "center_stage"):
+            self.center_stage.apply_theme(t["panel"], t["line"])
         if hasattr(self.status_column, "apply_theme"):
             self.status_column.apply_theme(t["panel"], t["line"])
         # Mode simple (cube) — rafraîchir QSS novice

@@ -40,7 +40,7 @@ def test_expert_sidebar_builds():
     sb = ExpertSidebar(MODE_EXPERT, "Gaia Crystal")
     sb.show()
     _APP.processEvents()
-    assert sb.WIDTH == 268
+    assert sb.WIDTH == 284
     assert len(sb.nav_buttons) == 20
 
 

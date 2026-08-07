@@ -264,41 +264,62 @@ class BaseAppPanel(QWidget):
         self._build_shell()
 
     def _build_shell(self) -> None:
-        root = QVBoxLayout(self)
-        root.setContentsMargins(14, 12, 14, 12)
-        root.setSpacing(10)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(12, 8, 12, 12)
+        outer.setSpacing(0)
         self.setStyleSheet(CARD_QSS)
+
+        shell = QFrame()
+        shell.setObjectName("module_shell")
+        root = QVBoxLayout(shell)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
 
         header = QFrame()
         header.setObjectName("module_header")
-        header_layout = QVBoxLayout(header)
-        header_layout.setContentsMargins(14, 10, 14, 10)
-        header_layout.setSpacing(6)
+        header_layout = QHBoxLayout(header)
+        header_layout.setContentsMargins(18, 14, 18, 12)
+        header_layout.setSpacing(12)
 
+        icon_lbl = QLabel(self.ICON)
+        icon_lbl.setObjectName("module_icon_large")
+        icon_lbl.setFixedWidth(36)
+        icon_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        icon_lbl.setStyleSheet("font-size: 26px; background: transparent;")
+        header_layout.addWidget(icon_lbl)
+
+        text_col = QVBoxLayout()
+        text_col.setSpacing(4)
         title_row = QHBoxLayout()
         self._status_dot = QLabel("●")
-        self._status_dot.setFixedWidth(12)
+        self._status_dot.setFixedWidth(10)
         self._status_dot.setStyleSheet(status_dot_style("idle"))
         title_row.addWidget(self._status_dot)
-        self.title_label = QLabel(f"{self.ICON} {self.TITLE}")
+        self.title_label = QLabel(self.TITLE)
         self.title_label.setObjectName("module_title")
         title_row.addWidget(self.title_label, 1)
         self.tier_badge = QLabel("")
         self.tier_badge.setObjectName("tier_badge")
         self.tier_badge.setVisible(False)
         title_row.addWidget(self.tier_badge)
-        self.refresh_btn = QPushButton("↻")
-        self.refresh_btn.setObjectName("refresh_btn")
-        self.refresh_btn.setFixedSize(28, 28)
-        self.refresh_btn.setToolTip("Rafraîchir")
-        self.refresh_btn.clicked.connect(self.refresh)
-        title_row.addWidget(self.refresh_btn)
-        header_layout.addLayout(title_row)
+        text_col.addLayout(title_row)
 
         self.description_label = QLabel(self.DESCRIPTION)
         self.description_label.setObjectName("module_subtitle")
         self.description_label.setWordWrap(True)
-        header_layout.addWidget(self.description_label)
+        text_col.addWidget(self.description_label)
+
+        self.status_label = QLabel("Prêt.")
+        self.status_label.setStyleSheet(f"color:{C_MUTED}; font-size:10px;")
+        text_col.addWidget(self.status_label)
+        header_layout.addLayout(text_col, 1)
+
+        self.refresh_btn = QPushButton("↻")
+        self.refresh_btn.setObjectName("refresh_btn")
+        self.refresh_btn.setFixedSize(32, 32)
+        self.refresh_btn.setToolTip("Rafraîchir")
+        self.refresh_btn.clicked.connect(self.refresh)
+        header_layout.addWidget(self.refresh_btn, 0, Qt.AlignmentFlag.AlignTop)
 
         erg = self._ergonomics()
         if erg:
@@ -307,10 +328,13 @@ class BaseAppPanel(QWidget):
             if erg.simple_summary and not self.DESCRIPTION:
                 self.description_label.setText(erg.simple_summary)
 
-        self.status_label = QLabel("Prêt.")
-        self.status_label.setStyleSheet(f"color:{C_MUTED}; font-size:10px;")
-        header_layout.addWidget(self.status_label)
         root.addWidget(header)
+
+        body_wrap = QFrame()
+        body_wrap.setObjectName("module_body_wrap")
+        body_outer = QVBoxLayout(body_wrap)
+        body_outer.setContentsMargins(14, 12, 14, 14)
+        body_outer.setSpacing(0)
 
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -319,10 +343,13 @@ class BaseAppPanel(QWidget):
 
         self.body = QWidget()
         self.body_layout = QVBoxLayout(self.body)
-        self.body_layout.setContentsMargins(0, 0, 4, 0)
-        self.body_layout.setSpacing(10)
+        self.body_layout.setContentsMargins(0, 0, 2, 0)
+        self.body_layout.setSpacing(12)
         scroll.setWidget(self.body)
-        root.addWidget(scroll, 1)
+        body_outer.addWidget(scroll, 1)
+        root.addWidget(body_wrap, 1)
+
+        outer.addWidget(shell, 1)
 
     def _ergonomics(self):
         try:

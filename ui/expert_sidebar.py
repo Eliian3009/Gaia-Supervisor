@@ -1,4 +1,4 @@
-"""Sidebar expert — groupes repliables, navigation par cartes."""
+"""Sidebar expert — navigation groupée, accès rapide, identité compacte."""
 from __future__ import annotations
 
 from typing import Optional
@@ -9,6 +9,7 @@ from PyQt6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QPushButton,
     QScrollArea,
     QVBoxLayout,
@@ -16,69 +17,97 @@ from PyQt6.QtWidgets import (
 )
 
 from apps.registry import AppSpec, expert_nav_groups, panel_index
-from ui.card_styles import C_ACCENT, C_LINE, C_MUTED, C_PANEL2, chip_badge_style, shell_qss, status_dot_style
+from ui.card_styles import C_ACCENT, C_LINE, C_MUTED, C_PANEL2, chip_badge_style, shell_qss, status_dot_style, sync_from_theme
 from ui.controls import ModeSwitch
+
+# Accès rapide — 4 modules les plus utilisés
+_QUICK_APPS = ("chat", "agenda", "files", "network")
 
 
 class NavModuleButton(QPushButton):
-    """Bouton module dans un groupe de navigation."""
+    """Entrée module — icône + titre, état actif marqué."""
 
     def __init__(self, spec: AppSpec, panel_idx: int, parent=None):
         super().__init__(parent)
         self.app_id = spec.app_id
         self.panel_index = panel_idx
-        self.setText(f"{spec.icon}  {spec.title}")
+        self.setText(f" {spec.icon}   {spec.title}")
         self.setObjectName("nav_module")
         self.setCheckable(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setMinimumHeight(36)
         if spec.description:
-            self.setToolTip(spec.description[:200])
+            self.setToolTip(spec.description[:220])
+
+
+class NavQuickButton(QPushButton):
+    """Pastille accès rapide (haut de sidebar)."""
+
+    def __init__(self, spec: AppSpec, panel_idx: int, parent=None):
+        super().__init__(parent)
+        self.app_id = spec.app_id
+        self.panel_index = panel_idx
+        self.setText(f"{spec.icon}\n{spec.title}")
+        self.setObjectName("nav_quick")
+        self.setCheckable(True)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setToolTip(spec.description or spec.title)
 
 
 class NavGroupCard(QFrame):
-    """Groupe de navigation repliable."""
+    """Groupe repliable avec rail accent à gauche."""
 
     def __init__(self, title: str, specs: list[AppSpec], parent=None):
         super().__init__(parent)
         self.setObjectName("nav_group")
         self._expanded = True
 
-        root = QVBoxLayout(self)
-        root.setContentsMargins(8, 6, 8, 6)
-        root.setSpacing(4)
+        root = QHBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
+
+        self._rail = QFrame()
+        self._rail.setObjectName("nav_group_rail")
+        self._rail.setFixedWidth(3)
+        root.addWidget(self._rail)
+
+        inner = QWidget()
+        inner_lay = QVBoxLayout(inner)
+        inner_lay.setContentsMargins(10, 8, 8, 8)
+        inner_lay.setSpacing(4)
 
         self._head = QWidget()
         head = QHBoxLayout(self._head)
         head.setContentsMargins(0, 0, 0, 0)
-        head.setSpacing(4)
+        head.setSpacing(6)
         self._title = QLabel(title)
         self._title.setObjectName("nav_group_title")
         self._title.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
         head.addWidget(self._title, 1)
         self._count = QLabel(str(len(specs)))
-        self._count.setStyleSheet(f"color:{C_MUTED}; font-size:9px;")
+        self._count.setObjectName("nav_group_count")
         self._count.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
         head.addWidget(self._count)
         self._chevron = QPushButton("▾")
-        self._chevron.setFixedSize(20, 20)
-        self._chevron.setFlat(True)
-        self._chevron.setStyleSheet(f"color:{C_MUTED}; font-size:9px; border:none;")
+        self._chevron.setObjectName("nav_chevron")
+        self._chevron.setFixedSize(22, 22)
         self._chevron.clicked.connect(self._toggle)
         head.addWidget(self._chevron)
         self._head.mousePressEvent = self._on_head_click  # type: ignore[method-assign]
-        root.addWidget(self._head)
+        inner_lay.addWidget(self._head)
 
         self._body = QWidget()
         self._body_layout = QVBoxLayout(self._body)
-        self._body_layout.setContentsMargins(0, 2, 0, 0)
-        self._body_layout.setSpacing(2)
+        self._body_layout.setContentsMargins(0, 4, 0, 0)
+        self._body_layout.setSpacing(3)
         self._buttons: list[NavModuleButton] = []
         for spec in specs:
             idx = panel_index(spec.app_id)
             btn = NavModuleButton(spec, idx, self._body)
             self._body_layout.addWidget(btn)
             self._buttons.append(btn)
-        root.addWidget(self._body)
+        inner_lay.addWidget(self._body)
+        root.addWidget(inner, 1)
 
     def buttons(self) -> list[NavModuleButton]:
         return self._buttons
@@ -94,10 +123,10 @@ class NavGroupCard(QFrame):
 
 
 class ExpertSidebar(QFrame):
-    """Colonne gauche — identité, mode, thème, navigation groupée."""
+    """Colonne gauche — identité, accès rapide, navigation filtrable."""
 
-    WIDTH = 268
-    module_requested = pyqtSignal(int)  # panel index
+    WIDTH = 284
+    module_requested = pyqtSignal(int)
     mode_changed = pyqtSignal(str)
     theme_cycle_requested = pyqtSignal()
 
@@ -106,84 +135,159 @@ class ExpertSidebar(QFrame):
         self.setObjectName("expert_sidebar")
         self.setFixedWidth(self.WIDTH)
         self._nav_buttons: list[NavModuleButton] = []
+        self._quick_buttons: list[NavQuickButton] = []
+        self._group_cards: list[NavGroupCard] = []
         self._button_group = QButtonGroup(self)
         self._button_group.setExclusive(True)
+        self._quick_group = QButtonGroup(self)
+        self._quick_group.setExclusive(True)
+        self._filter_text = ""
         self._build_ui(initial_mode, theme_name)
 
     def _build_ui(self, initial_mode: str, theme_name: str) -> None:
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(10, 12, 10, 10)
-        outer.setSpacing(8)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
 
-        # Identité
-        brand = QLabel("Gaia")
+        # ── En-tête marque ──
+        brand_block = QFrame()
+        brand_block.setObjectName("sidebar_brand")
+        brand_lay = QVBoxLayout(brand_block)
+        brand_lay.setContentsMargins(16, 16, 16, 12)
+        brand_lay.setSpacing(4)
+
+        row = QHBoxLayout()
+        brand = QLabel("GAIA")
         brand.setObjectName("brand_title")
-        outer.addWidget(brand)
-        sub = QLabel("Ga-ia · Opal")
+        row.addWidget(brand)
+        row.addStretch()
+        self.auto_badge = QLabel("AUTO · off")
+        self.auto_badge.setObjectName("chip_badge")
+        self.auto_badge.setStyleSheet(chip_badge_style())
+        row.addWidget(self.auto_badge)
+        brand_lay.addLayout(row)
+
+        sub = QLabel("Ga-ia · compagnon local")
         sub.setObjectName("brand_sub")
-        outer.addWidget(sub)
-        self.identity = QLabel("Compagnon local")
-        self.identity.setStyleSheet(f"color:{C_MUTED}; font-size:10px;")
-        self.identity.setWordWrap(True)
-        outer.addWidget(self.identity)
+        brand_lay.addWidget(sub)
+        self.identity = QLabel("Mode expert · 21 modules")
+        self.identity.setObjectName("brand_tagline")
+        brand_lay.addWidget(self.identity)
+        outer.addWidget(brand_block)
 
         sep = QFrame()
         sep.setObjectName("accent_sep")
         outer.addWidget(sep)
 
-        self.auto_badge = QLabel("Autopilot · OFF")
-        self.auto_badge.setObjectName("chip_badge")
-        self.auto_badge.setStyleSheet(chip_badge_style())
-        outer.addWidget(self.auto_badge)
+        # ── Accès rapide ──
+        quick_wrap = QFrame()
+        quick_wrap.setObjectName("sidebar_quick_zone")
+        quick_outer = QVBoxLayout(quick_wrap)
+        quick_outer.setContentsMargins(12, 10, 12, 8)
+        quick_outer.setSpacing(6)
+        qlbl = QLabel("ACCÈS RAPIDE")
+        qlbl.setObjectName("section_title")
+        quick_outer.addWidget(qlbl)
+        quick_row = QHBoxLayout()
+        quick_row.setSpacing(6)
+        self._quick_row_widget = QWidget()
+        self._quick_row_layout = QHBoxLayout(self._quick_row_widget)
+        self._quick_row_layout.setContentsMargins(0, 0, 0, 0)
+        self._quick_row_layout.setSpacing(6)
+        quick_row.addWidget(self._quick_row_widget)
+        quick_outer.addLayout(quick_row)
+        outer.addWidget(quick_wrap)
 
-        # Mode
-        mode_card = QFrame()
-        mode_card.setObjectName("nav_group")
-        mode_lay = QVBoxLayout(mode_card)
-        mode_lay.setContentsMargins(8, 6, 8, 6)
-        mode_lbl = QLabel("Interface")
-        mode_lbl.setStyleSheet(f"color:{C_MUTED}; font-size:9px; font-weight:600;")
-        mode_lay.addWidget(mode_lbl)
+        # ── Contrôles (mode + thème) ──
+        ctrl = QFrame()
+        ctrl.setObjectName("sidebar_controls")
+        ctrl_lay = QVBoxLayout(ctrl)
+        ctrl_lay.setContentsMargins(12, 8, 12, 10)
+        ctrl_lay.setSpacing(8)
         self._mode_switch = ModeSwitch(initial_mode)
-        self._mode_switch.setFixedWidth(self.WIDTH - 36)
+        self._mode_switch.setFixedWidth(self.WIDTH - 24)
         self._mode_switch.mode_changed.connect(self.mode_changed.emit)
-        mode_lay.addWidget(self._mode_switch, 0, Qt.AlignmentFlag.AlignHCenter)
-        outer.addWidget(mode_card)
-
-        # Thème
+        ctrl_lay.addWidget(self._mode_switch, 0, Qt.AlignmentFlag.AlignHCenter)
         theme_row = QHBoxLayout()
         theme_lbl = QLabel("Thème")
-        theme_lbl.setStyleSheet(f"color:{C_MUTED}; font-size:9px;")
+        theme_lbl.setObjectName("ctrl_label")
         theme_row.addWidget(theme_lbl)
         self.theme_btn = QPushButton(theme_name)
         self.theme_btn.setObjectName("theme_btn")
         self.theme_btn.clicked.connect(self.theme_cycle_requested.emit)
         theme_row.addWidget(self.theme_btn, 1)
-        outer.addLayout(theme_row)
+        ctrl_lay.addLayout(theme_row)
+        outer.addWidget(ctrl)
 
+        # ── Recherche modules ──
+        search_wrap = QFrame()
+        search_lay = QVBoxLayout(search_wrap)
+        search_lay.setContentsMargins(12, 0, 12, 8)
+        search_lay.setSpacing(4)
+        nav_title_row = QHBoxLayout()
         nav_title = QLabel("MODULES")
         nav_title.setObjectName("section_title")
-        outer.addWidget(nav_title)
+        nav_title_row.addWidget(nav_title)
+        nav_title_row.addStretch()
+        search_lay.addLayout(nav_title_row)
+        self._search = QLineEdit()
+        self._search.setObjectName("nav_search")
+        self._search.setPlaceholderText("Filtrer…")
+        self._search.textChanged.connect(self._on_filter)
+        search_lay.addWidget(self._search)
+        outer.addWidget(search_wrap)
 
+        # ── Liste groupes ──
         scroll = QScrollArea()
+        scroll.setObjectName("nav_scroll")
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
         nav_body = QWidget()
         self._nav_layout = QVBoxLayout(nav_body)
-        self._nav_layout.setContentsMargins(0, 0, 0, 0)
-        self._nav_layout.setSpacing(6)
+        self._nav_layout.setContentsMargins(8, 0, 8, 8)
+        self._nav_layout.setSpacing(8)
         self._rebuild_groups()
         self._nav_layout.addStretch()
         scroll.setWidget(nav_body)
         outer.addWidget(scroll, 1)
 
-        # Cluster mini
-        self.cluster_chip = QLabel("RJ45 · …")
+        # ── Pied cluster ──
+        foot = QFrame()
+        foot.setObjectName("sidebar_footer")
+        foot_lay = QHBoxLayout(foot)
+        foot_lay.setContentsMargins(12, 8, 12, 12)
+        self.cluster_chip = QLabel("● RJ45 …")
         self.cluster_chip.setObjectName("chip_badge")
         self.cluster_chip.setStyleSheet(chip_badge_style())
-        outer.addWidget(self.cluster_chip)
+        foot_lay.addWidget(self.cluster_chip)
+        foot_lay.addStretch()
+        outer.addWidget(foot)
+
+    def _rebuild_quick_pins(self) -> None:
+        while self._quick_row_layout.count():
+            item = self._quick_row_layout.takeAt(0)
+            w = item.widget()
+            if w:
+                w.deleteLater()
+        self._quick_buttons.clear()
+        for _btn in self._quick_group.buttons():
+            self._quick_group.removeButton(_btn)
+
+        from apps.registry import get_app
+
+        for app_id in _QUICK_APPS:
+            spec = get_app(app_id)
+            if not spec:
+                continue
+            idx = panel_index(app_id)
+            btn = NavQuickButton(spec, idx, self._quick_row_widget)
+            self._quick_row_layout.addWidget(btn)
+            self._quick_group.addButton(btn)
+            btn.clicked.connect(lambda checked, i=idx: self.module_requested.emit(i))
+            self._quick_buttons.append(btn)
+        self._quick_row_layout.addStretch()
 
     def _rebuild_groups(self) -> None:
         while self._nav_layout.count():
@@ -192,16 +296,34 @@ class ExpertSidebar(QFrame):
             if w:
                 w.deleteLater()
         self._nav_buttons.clear()
+        self._group_cards.clear()
         for _btn in self._button_group.buttons():
             self._button_group.removeButton(_btn)
 
         for group_title, specs in expert_nav_groups():
             card = NavGroupCard(group_title, list(specs), self)
+            self._group_cards.append(card)
             self._nav_layout.addWidget(card)
             for btn in card.buttons():
                 self._button_group.addButton(btn)
                 btn.clicked.connect(lambda checked, i=btn.panel_index: self.module_requested.emit(i))
                 self._nav_buttons.append(btn)
+
+        self._rebuild_quick_pins()
+        self._apply_filter(self._filter_text)
+
+    def _on_filter(self, text: str) -> None:
+        self._filter_text = text.strip().lower()
+        self._apply_filter(self._filter_text)
+
+    def _apply_filter(self, needle: str) -> None:
+        for card in self._group_cards:
+            visible_any = False
+            for btn in card.buttons():
+                show = not needle or needle in btn.text().lower() or needle in btn.app_id.lower()
+                btn.setVisible(show)
+                visible_any = visible_any or show
+            card.setVisible(visible_any or not needle)
 
     def rebuild(self) -> None:
         self._rebuild_groups()
@@ -209,10 +331,11 @@ class ExpertSidebar(QFrame):
     def set_active_panel(self, panel_idx: int) -> None:
         for btn in self._nav_buttons:
             btn.setChecked(btn.panel_index == panel_idx)
+        for btn in self._quick_buttons:
+            btn.setChecked(btn.panel_index == panel_idx)
 
     def set_active_app(self, app_id: str) -> None:
-        idx = panel_index(app_id)
-        self.set_active_panel(idx)
+        self.set_active_panel(panel_index(app_id))
 
     def sync_mode(self, mode: str) -> None:
         if hasattr(self, "_mode_switch"):
@@ -223,23 +346,22 @@ class ExpertSidebar(QFrame):
 
     def set_autopilot_badge(self, on: bool) -> None:
         if on:
-            self.auto_badge.setText("Autopilot · ON")
+            self.auto_badge.setText("AUTO · on")
             self.auto_badge.setStyleSheet(chip_badge_style(on=True))
         else:
-            self.auto_badge.setText("Autopilot · OFF")
+            self.auto_badge.setText("AUTO · off")
             self.auto_badge.setStyleSheet(chip_badge_style())
 
     def set_cluster_status(self, text: str, level: str = "idle") -> None:
-        self.cluster_chip.setText(text)
+        dot = "●"
+        self.cluster_chip.setText(f"{dot} {text}")
         self.cluster_chip.setStyleSheet(chip_badge_style(level))
 
     def apply_theme(self, panel: str, line: str) -> None:
-        from ui.card_styles import C_MUTED, shell_qss, sync_from_theme
-
         sync_from_theme()
         self.setStyleSheet(shell_qss(panel, line, border_side="right"))
         if hasattr(self, "identity"):
-            self.identity.setStyleSheet(f"color:{C_MUTED}; font-size:10px;")
+            self.identity.setStyleSheet("")
 
     @property
     def mode_switch(self) -> ModeSwitch:
