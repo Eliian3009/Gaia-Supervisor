@@ -201,6 +201,15 @@ def boot_os(root: Optional[str] = None, discover: bool = True) -> Dict[str, Any]
     except Exception as e:
         _boot_log(f"Config indisponible ({e}) — défauts utilisés", level="WARN")
 
+    # ── Volume 9 : validation de la config au boot (warnings/errors loggés) ──
+    try:
+        from core.gaia_common import validate_config
+        for prob in validate_config():
+            level = "ERROR" if prob.get("level") == "error" else "WARN"
+            _boot_log(f"[config:{prob.get('key')}] {prob.get('message')}", level=level)
+    except Exception as e:
+        _boot_log(f"Validation config indisponible ({e})", level="WARN")
+
     # Imports locaux (après ensure_syspath pour éviter ModuleNotFoundError)
     try:
         from .kernel import Kernel

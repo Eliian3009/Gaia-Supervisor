@@ -241,6 +241,129 @@ def get_runtime_override(key, default=None):
     return _runtime_override.get(key, default)
 
 
+# --- validation de config centralisée (Volume 9) ---
+# Clés obligatoires : absentes du fichier -> warning (le défaut s'applique).
+# Jamais fatal : DEFAULTS garantit le fonctionnement du boot.
+REQUIRED_KEYS = [
+    "server_host", "server_port", "chat_model", "ollama_base", "log_level",
+    "peer_ip", "peer_port", "transport_port", "heartbeat_interval",
+    "base", "base_models", "base_logs", "base_memory", "base_docs",
+]
+
+# Clés dont la valeur doit être un port entier valide (1..65535)
+PORT_KEYS = [
+    "server_port", "peer_port", "transport_port",
+    "smtp_port", "imap_port", "ollama_port", "unreal_remote_control_port",
+]
+
+# Clés de chemins de base (dossier inexistant -> warning, jamais erreur)
+BASE_PATH_KEYS = [k for k in DEFAULTS if k.startswith("base_")] + ["base"]
+
+_LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
+
+
+def validate_config(path=None, data=None):
+    """Valide la config gaia.json (Volume 9). Tolérant : ne lève JAMAIS.
+
+    - path=None et data=None : valide CONFIG_PATH (GAIA_BASE/config/gaia.json).
+    - data=dict              : valide ce dict (fusionné avec DEFAULTS).
+    - path=chemin            : valide le fichier à ce chemin.
+
+    Retour : liste de problèmes {"level": "error"|"warning", "key", "message"}.
+    - error   : valeur invalide (port non entier, type inattendu, JSON cassé).
+    - warning : clé obligatoire absente (défaut appliqué) ou dossier base_* inexistant.
+    """
+    problems: list = []
+    cfg_data = dict(DEFAULTS)
+    provided_keys: set = set()
+
+    if data is None:
+        p = Path(path) if path else CONFIG_PATH
+        if not p.exists():
+            problems.append({"level": "warning", "key": "<fichier>",
+                             "message": f"config absente ({p}) — défauts utilisés"})
+        else:
+            try:
+                raw = json.loads(p.read_text(encoding="utf-8"))
+                if not isinstance(raw, dict):
+                    problems.append({"level": "error", "key": "<fichier>",
+                                     "message": f"racine JSON non-objet dans {p.name}"})
+                    raw = {}
+                cfg_data.update(raw)
+                provided_keys = set(raw)
+            except Exception as e:
+                problems.append({"level": "error", "key": "<fichier>",
+                                 "message": f"JSON invalide dans {p}: {e}"})
+    else:
+        if not isinstance(data, dict):
+            return [{"level": "error", "key": "<data>",
+                     "message": "data doit être un dict"}]
+        cfg_data.update(data)
+        provided_keys = set(data)
+
+    # 1) clés obligatoires absentes du fichier -> warning (défaut appliqué)
+    if provided_keys:
+        for key in REQUIRED_KEYS:
+            if key not in provided_keys or cfg_data.get(key) in (None, ""):
+                dflt = DEFAULTS.get(key, "valeur par défaut du code")
+                problems.append({"level": "warning", "key": key,
+                                 "message": f"clé obligatoire absente — défaut appliqué: {dflt!r}"})
+
+    # 2) ports : entiers valides (1..65535) -> erreur sinon
+    for key in PORT_KEYS:
+        if key not in cfg_data:
+            continue
+        v = cfg_data[key]
+        if not isinstance(v, int) or isinstance(v, bool) or not (1 <= v <= 65535):
+            problems.append({"level": "error", "key": key,
+                             "message": f"port invalide: {v!r} (entier 1..65535 attendu)"})
+
+    # 3) heartbeat_interval : numérique > 0
+    hb = cfg_data.get("heartbeat_interval")
+    if hb is not None and not (isinstance(hb, (int, float))
+                               and not isinstance(hb, bool) and hb > 0):
+        problems.append({"level": "error", "key": "heartbeat_interval",
+                         "message": f"heartbeat_interval invalide: {hb!r} (numérique > 0 attendu)"})
+
+    # 4) chemins de base : texte non vide ; dossier inexistant -> warning
+    for key in BASE_PATH_KEYS:
+        v = cfg_data.get(key)
+        if v is None or v == "":
+            continue
+        if not isinstance(v, str):
+            problems.append({"level": "error", "key": key,
+                             "message": f"chemin non-texte: {v!r}"})
+            continue
+        p = Path(v).expanduser()
+        if not p.is_absolute():
+            p = (GAIA_BASE / p).resolve()
+        if not p.exists():
+            problems.append({"level": "warning", "key": key,
+                             "message": f"dossier inexistant ({p}) — créé au besoin"})
+
+    # 5) hôtes/IP : texte non vide
+    for key in ("server_host", "peer_ip", "transport_host"):
+        v = cfg_data.get(key)
+        if v is not None and (not isinstance(v, str) or not v.strip()):
+            problems.append({"level": "error", "key": key,
+                             "message": f"hôte/IP non valide: {v!r}"})
+
+    # 6) log_level connu (inconnu -> INFO par défaut dans le logger)
+    ll = cfg_data.get("log_level")
+    if ll and str(ll).upper() not in _LOG_LEVELS:
+        problems.append({"level": "warning", "key": "log_level",
+                         "message": f"niveau inconnu: {ll!r} (INFO par défaut)"})
+
+    # 7) sections optionnelles (twinmotion/unreal) : si présentes, objets JSON
+    for key in ("twinmotion", "unreal"):
+        v = cfg_data.get(key)
+        if v is not None and not isinstance(v, dict):
+            problems.append({"level": "error", "key": key,
+                             "message": f"section {key} doit être un objet JSON"})
+
+    return problems
+
+
 # --- contrat API unifie : toujours {"ok": bool, ...} ---
 def ok(**data):
     return {"ok": True, **data}
