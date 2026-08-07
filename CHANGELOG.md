@@ -11,6 +11,8 @@
 - **EXE versionné** : `Gaia-Opal-<version>.exe` (source `VERSION` + `scripts/gaia_release.py`)
 - **MSI** : `Gaia-Opal-Setup-<version>.exe`
 - Suppression builds legacy : `build_opal_exe.*`, `build_exe.ps1`, `deploy_exe.py`
+- **Stubs legacy retirés** : `gaia_app.py`, `gaia_opal_panels.py`, `ui/main_window.py`
+- **Docs archive** : suppression dumps `CODE_PROJET_COMPLET*.md` (> 3 Mo)
 
 ### Mode simple & expert
 - **`ui/novice_home.py`** — chat type ChatGPT, bulles Vous / Réflexion / Ga-ia / Action

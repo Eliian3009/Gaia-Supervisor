@@ -239,43 +239,16 @@ def static_review_notes(findings: list[Finding]) -> None:
     """Findings manuels maintenus — mis à jour à chaque boucle."""
     deprecated_ui = ROOT / "ui" / "DEPRECATED.md"
     legacy_readme = ROOT / "legacy" / "README.md"
-    main_win = ROOT / "ui" / "main_window.py"
-    if main_win.exists():
-        mw = main_win.read_text(encoding="utf-8", errors="replace")
-        if "DÉPRÉCIÉ v1.1" in mw:
-            findings.append(Finding(
-                "🟢", "doublon UI",
-                "ui/main_window → stub v1.1 (entry : gaia_opal.py)",
-                "ui/main_window.py",
-            ))
-        elif deprecated_ui.exists():
-            findings.append(Finding(
-                "🟢", "doublon UI",
-                "ui/main_window déprécié — documenté dans ui/DEPRECATED.md",
-                "ui/DEPRECATED.md",
-            ))
-        else:
-            findings.append(Finding(
-                "🟠", "doublon UI",
-                "ui/main_window.py coexiste avec gaia_opal.py",
-                "ui/main_window.py",
-            ))
-    elif deprecated_ui.exists():
+    if deprecated_ui.exists():
         findings.append(Finding(
             "🟢", "doublon UI",
-            "ui/main_window déprécié — documenté dans ui/DEPRECATED.md",
+            "ui legacy retiré — entry : gaia_opal.py (voir ui/DEPRECATED.md)",
             "ui/DEPRECATED.md",
-        ))
-    else:
-        findings.append(Finding(
-            "🟠", "doublon UI",
-            "ui/main_window.py — documenter dépréciation",
-            "ui/main_window.py",
         ))
     if legacy_readme.exists():
         findings.append(Finding(
             "🟢", "legacy",
-            "gaia_app / gaia_opal_panels / main_window → stubs v1.1 (archives legacy/archived/)",
+            "gaia_app / gaia_opal_panels / main_window — archives legacy/archived/ (stubs v1.2 supprimés)",
             "legacy/README.md",
         ))
     else:

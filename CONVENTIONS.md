@@ -80,4 +80,4 @@ Journal : `TEST_LOG.md` · Rapport : `REVIEW-BOUCLE-latest.md`
 
 ## 11. Legacy (ne pas étendre)
 
-`gaia_app.py`, `gaia_opal_panels.py`, `ui/main_window.py` — voir `docs/LEGACY.md`.
+`gaia_app.py`, `gaia_opal_panels.py`, `ui/main_window.py` — **retirés v1.2** · voir `docs/LEGACY.md`.

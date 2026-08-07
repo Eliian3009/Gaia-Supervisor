@@ -1,7 +1,6 @@
 # Legacy Gaia-Supervisor / Gaia-Opal
 
-**v1.1 :** `gaia_app.py`, `gaia_opal_panels.py`, `ui/main_window.py` → **stubs** à la racine.  
-Code complet archivé dans `legacy/archived/*_full.py`.
+**v1.2 :** stubs racine supprimés — code complet dans `legacy/archived/*_full.py` uniquement.
 
 ## Entry point actif
 
@@ -17,6 +16,8 @@ Code complet archivé dans `legacy/archived/*_full.py`.
 | `gaia_app_full.py` | `gaia_opal.py` |
 | `gaia_opal_panels_full.py` | `apps/*/panel.py` |
 | `main_window_full.py` | `gaia_opal.py` + `apps/registry.py` |
+
+Les stubs racine (`gaia_app.py`, `gaia_opal_panels.py`, `ui/main_window.py`) ont été **retirés en v1.2**.
 
 ## Optionnel
 

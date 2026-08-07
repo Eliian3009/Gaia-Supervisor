@@ -34,7 +34,7 @@ def main():
     targets = [
         "gaia_opal.py", "apps/registry.py", "apps/vision/panel.py",
         "modules/image_gen_cli.py", "modules/gaia_dreams_image.py",
-        "core/server_life.py", "ui/main_window.py", "supervisor.py",
+        "core/server_life.py", "supervisor.py",
         "build_opal.spec",
     ]
     for f in targets:

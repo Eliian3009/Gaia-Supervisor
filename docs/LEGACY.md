@@ -1,17 +1,22 @@
 # Legacy — composants dépréciés
 
-**Suppression cible : v1.1** · Entry point actif : **`gaia_opal.py`** / **`Gaia-Opal-<version>.exe`**
+**v1.2** — stubs racine supprimés · Entry actif : **`gaia_opal.py`** / **`Gaia-Opal-<version>.exe`**
 
 ---
 
-## Fichiers dépréciés
+## Fichiers retirés (v1.2)
 
 | Fichier | Ancien rôle | Remplacement |
 |---------|-------------|--------------|
 | `gaia_app.py` | App bureau + serveur web embarqué | `gaia_opal.py` |
 | `gaia_opal_panels.py` | Panneaux monolithiques | `apps/*/panel.py` |
 | `ui/main_window.py` | Shell 6 panneaux ActivityBar | `gaia_opal.py` + `apps/registry.py` |
-| `supervisor.py` | API FastAPI + UI web :8001 | Apps natives ; web si `GAIA_ALLOW_WEB=1` |
+
+Code complet : `legacy/archived/*_full.py`
+
+| Fichier | Ancien rôle | Statut |
+|---------|-------------|--------|
+| `supervisor.py` | API FastAPI + UI web :8001 | Optionnel si `GAIA_ALLOW_WEB=1` |
 
 Voir aussi : `legacy/README.md`, `ui/DEPRECATED.md`
 

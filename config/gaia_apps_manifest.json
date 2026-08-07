@@ -21,7 +21,12 @@
         "worldmonitor_brief",
         "orca_spawn",
         "omniroute",
-        "integrations_status"
+        "integrations_status",
+        "unreal_status",
+        "unreal_generate_cpp",
+        "hermes_review_unreal",
+        "hermes_unreal_workflow",
+        "unreal_build"
       ]
     },
     "gaia_agents": {
@@ -605,8 +610,27 @@
           "priority": "P1"
         }
       ],
-      "integrations": [],
-      "integration_details": [],
+      "integrations": [
+        "unreal-hermes"
+      ],
+      "integration_details": [
+        {
+          "id": "unreal-hermes",
+          "title": "Unreal Engine 5 × Hermes",
+          "source": "https://docs.unrealengine.com/5.0/en-US/remote-control-for-unreal-engine/",
+          "kind": "bridge",
+          "status": "wired",
+          "trust": "manual_trust0",
+          "skill": "unreal-hermes",
+          "module": "unreal_bridge",
+          "notes": "Remote Control + codegen Ollama + revue Hermes cloud; write confirm=True",
+          "tags": [
+            "unreal",
+            "gamedev",
+            "hermes"
+          ]
+        }
+      ],
       "note": "gaia_3d local · mesh HQ via hf_mesh_3d cloud opt-in",
       "gap": "STL lourd / Device Guard"
     },
@@ -743,6 +767,6 @@
     "apps": 21,
     "registry": 21,
     "stack": 21,
-    "integrations": 10
+    "integrations": 11
   }
 }

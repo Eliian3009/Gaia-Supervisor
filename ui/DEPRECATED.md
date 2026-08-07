@@ -23,15 +23,10 @@ Lancement : `python gaia_opal.py` ou `Lancer-GaiaOpal.bat`.
 | `ui/panels/*` | `apps/*/panel.py` via `apps/registry.py` |
 | `ui/widgets/leather.py` | `ui/widgets/wasteland_textures.py` |
 | `ui/widgets/crt.py`, `viewer3d.py` | retirés (panels legacy) |
+| `ui/main_window.py` | `gaia_opal.py` + `apps/registry.py` |
 | Texture `surface_hell` | canvas unique `surface_master` |
 
 Archive complète : `legacy/archived/main_window_full.py`.
-
-## Stub conservé
-
-| Fichier | Rôle |
-|---------|------|
-| **`ui/main_window.py`** | Stub qui lève une erreur si importé |
 
 ## Migration développeur
 

@@ -8,8 +8,7 @@ Documents historiques déplacés depuis la racine (lot **R2** réorg agents).
 | `ROADMAP-OPAL.md` | Roadmap branche Opal |
 | `ROADMAP-M1-M20.md` | Détail milestones |
 | `ROADMAP-REVIEW.md` | Revue roadmap |
-| `CODE_PROJET_COMPLET.md` | Dump code complet (legacy) |
-| `CODE_PROJET_COMPLET_cursor.md` | Dump Cursor (legacy) |
+| `CODE_PROJET_COMPLET*.md` | *(retirés v1.2 — dumps > 3 Mo)* |
 | `reviews/` | Rapports relecture cloud archivés |
 | `FEUILLE-DE-ROUTE-EXEC.md` | Feuille exécution historique |
 | `RAPPORT_cursor_vs_main.md` | Diff cursor vs main (session) |
