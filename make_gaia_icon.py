@@ -2,12 +2,15 @@
 Utilise PIL (present dans le venv). Simple, offline, non-destructif.
 """
 import os
+from pathlib import Path
 try:
     from PIL import Image, ImageDraw
 except Exception as e:
     print("PIL indisponible:", e); raise SystemExit(1)
 
-OUT = r"D:\Gaia\assets\gaia.ico"
+# Sortie derivee de GAIA_BASE (NORME : aucun chemin en dur)
+OUT = str(Path(os.environ.get("GAIA_BASE")
+               or (Path(os.environ.get("SystemDrive", "C:")) / "Gaia")) / "assets" / "gaia.ico")
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 
 # palette chaude (coherente theme Gaia)

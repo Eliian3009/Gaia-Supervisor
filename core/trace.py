@@ -31,7 +31,8 @@ from typing import Optional
 try:
     from gaia_common import GAIA_BASE, cfg
 except Exception:
-    GAIA_BASE = Path(os.environ.get("GAIA_BASE", r"D:\Gaia")).resolve()
+    GAIA_BASE = Path(os.environ.get("GAIA_BASE")
+                     or (Path(os.environ.get("SystemDrive", "C:")) / "Gaia")).resolve()
     def cfg(key, default=None):
         return default
 

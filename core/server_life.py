@@ -54,9 +54,10 @@ def ensure_server():
         return
     here = Path(__file__).resolve().parent.parent  # repo root
     # Venv serveur RESOLU via config/GAIA_BASE (norme Gaia : aucun chemin en dur).
-    # Priorite : env GAIA_BASE -> gc.cfg("base") -> gc.cfg("gaia_base") -> fallback D:\Gaia
+    # Priorite : env GAIA_BASE -> gc.cfg("base") -> gc.cfg("gaia_base") -> SystemDrive\Gaia
     base = (os.environ.get("GAIA_BASE")
-            or gc.cfg("base") or gc.cfg("gaia_base") or r"D:\Gaia")
+            or gc.cfg("base") or gc.cfg("gaia_base")
+            or str(Path(os.environ.get("SystemDrive", "C:")) / "Gaia"))
     py = next((c for c in [
         Path(base) / ".venv" / "Scripts" / "python.exe",
         here / ".venv" / "Scripts" / "python.exe",

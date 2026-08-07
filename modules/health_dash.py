@@ -10,7 +10,9 @@ Trust=0 : aucune donnees externe, aucun eval/exec/shell.
 """
 import os, time, threading
 
-BASE_GAIA = r"D:\Gaia"
+import gaia_common as gc  # NORME: tout chemin passe par gc.cfg (aucun en dur)
+
+BASE_GAIA = gc.cfg("base", r"D:\Gaia")
 
 # imports explicites et optionnels (comme supervisor.py)
 try:

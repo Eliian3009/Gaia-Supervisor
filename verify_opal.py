@@ -16,7 +16,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE
-VENV = r"D:\Gaia\.venv\Scripts\python.exe"
+VENV = str(Path(os.environ.get("GAIA_BASE")
+                or (Path(os.environ.get("SystemDrive", "C:")) / "Gaia"))
+           / ".venv" / "Scripts" / "python.exe")
 
 CHECKS = []
 

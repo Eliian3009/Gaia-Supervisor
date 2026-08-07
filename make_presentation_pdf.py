@@ -20,7 +20,8 @@ from reportlab.lib.units import mm
 from reportlab.lib.colors import HexColor, black, white
 from reportlab.pdfgen import canvas
 
-VERSIONS = Path(r"D:\Gaia\versions")
+VERSIONS = Path(os.environ.get("GAIA_BASE")
+                or (Path(os.environ.get("SystemDrive", "C:")) / "Gaia")) / "versions"
 
 
 def _extract_theme_colors(team_dir: Path):

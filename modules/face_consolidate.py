@@ -19,8 +19,9 @@ import time
 import json
 
 from face_engine import get_engine, COS_MATCH
+import gaia_common as gc  # NORME: tout chemin passe par gc.cfg (aucun en dur)
 
-BASE_FACES = r"D:\Gaia\faces"
+BASE_FACES = gc.cfg("base_faces", r"D:\Gaia\faces")
 ARCHIVE_DIR = os.path.join(BASE_FACES, "archive")
 SEUIL_ARCHIVE = 0.40   # sous COS_MATCH: "deja stocke mais non identifie"
 

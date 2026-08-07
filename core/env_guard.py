@@ -15,9 +15,18 @@ Offline, sans appel externe.
 """
 import os
 import sys
+from pathlib import Path
 
 # Venv de reference (venv Gaia, cv2 4.9 contrib) — Windows mini-PC / PC Puissance.
-GAIA_VENV = r"D:\Gaia\.venv"
+# Dérivé de GAIA_BASE (env) ou du lecteur système : AUCUN chemin en dur (NORME).
+def _gaia_base() -> str:
+    env = os.environ.get("GAIA_BASE")
+    if env:
+        return str(Path(env).expanduser().resolve())
+    drive = os.environ.get("SystemDrive", "C:")
+    return str(Path(drive) / "Gaia")
+
+GAIA_VENV = os.path.join(_gaia_base(), ".venv")
 EXPECTED_CV2 = "4.9"  # prefix de version cv2 supportee (opencv-contrib 4.9.0.80)
 
 
@@ -53,12 +62,13 @@ def _sim_or_cloud() -> bool:
 
 def _recommend_restart():
     """Affiche la commande de lancement propre (venv Gaia, PYTHONPATH vide)."""
+    gaia_py = os.path.join(GAIA_VENV, "Scripts", "python.exe")
     return (
         f'  lance avec le venv Gaia :\n'
-        f'    "D:\\Gaia\\.venv\\Scripts\\python.exe" supervisor.py\n'
+        f'    "{gaia_py}" supervisor.py\n'
         f'  ou (PYTHONPATH vide) :\n'
         f'    set PYTHONPATH=\n'
-        f'    "D:\\Gaia\\.venv\\Scripts\\python.exe" supervisor.py'
+        f'    "{gaia_py}" supervisor.py'
     )
 
 

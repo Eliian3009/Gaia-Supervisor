@@ -25,7 +25,7 @@ def _dreams_dir() -> Path:
     elif base_mem:
         root = Path(base_mem).parent          # D:\Gaia (pas D:\Gaia\memory)
     else:
-        root = Path(r"D:\Gaia")
+        root = Path(gc.cfg("base", r"D:\Gaia"))
     d = root / "memory" / "dreams"
     d.mkdir(parents=True, exist_ok=True)
     return d

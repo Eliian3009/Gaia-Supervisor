@@ -11,10 +11,13 @@ traversee de repertoire et log les tentatives bloquees.
 """
 import os
 from security_utils import safe_join
+try:
+    import gaia_common as gc  # NORME: tout chemin passe par gc.cfg (aucun en dur)
+except Exception:
+    gc = None
 
-# Racine des données Gaia. En local = D:\Gaia ; en Docker (tests) = /gaia
-# (montage //d/Gaia). Configurable via env pour rester portable.
-GAIA_ROOT = os.environ.get("GAIA_ROOT", r"D:\Gaia")
+# Racine des données Gaia. Configurable via env pour rester portable (Docker /gaia).
+GAIA_ROOT = os.environ.get("GAIA_ROOT") or (gc.cfg("base", r"D:\Gaia") if gc else r"D:\Gaia")
 
 
 def resolve_gaia_file(user_relpath):

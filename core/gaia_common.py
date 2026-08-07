@@ -19,6 +19,7 @@ Signe : co-architecte (assistant) + utilisateur. Projet Gaia-Supervisor.
 # Lue depuis VERSION (racine) si present, sinon fallback.
 import sys, json, os, time
 from pathlib import Path
+from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 
@@ -361,3 +362,38 @@ def parse_json(text: str) -> dict:
             return json.loads(text.replace("'", '"'))
         except Exception:
             return {}
+
+
+# --- helper de chemin : tout passe par GAIA_BASE (NORME : zéro chemin en dur) ---
+def path(name: str) -> Path:
+    """Retourne un chemin dérivé de GAIA_BASE (config/models/faces/voix/memory/
+    docs/assets/logs/agenda/repos/...). Utilise gc.cfg('base_*') si présent,
+    sinon PATHS[name]. NE JAMAIS coder D:\\Gaia en dur ailleurs."""
+    if name in PATHS:
+        return Path(cfg(f"base_{name}", PATHS[name]))
+    return Path(GAIA_BASE) / name
+
+
+# --- helper subprocess sûr (NORME : utf-8 partout, jamais UnicodeDecodeError) ---
+def run_cmd(cmd, timeout=60, cwd=None, env=None, check=False):
+    """Lance une commande subprocess avec la norme Gaia :
+    - text=True, encoding='utf-8', errors='replace' (jamais UnicodeDecodeError)
+    - timeout (défaut 60 s) ; TimeoutExpired -> returncode=-1, stderr explicite
+    - check=False : ne lève pas sur returncode != 0 (retourne CompletedProcess)
+    Retourne un objet avec .returncode/.stdout/.stderr (str, utf-8, tolerant).
+    """
+    import subprocess
+    try:
+        return subprocess.run(
+            cmd, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=timeout, cwd=cwd, env=env, check=check,
+        )
+    except subprocess.TimeoutExpired as e:
+        # sous text=True, e.stdout/stderr sont str ; on normalise quand même
+        out = e.stdout if isinstance(e.stdout, str) else (e.stdout or b"").decode("utf-8", "replace")
+        err = e.stderr if isinstance(e.stderr, str) else (e.stderr or b"").decode("utf-8", "replace")
+        return SimpleNamespace(
+            returncode=-1,
+            stdout=out or "",
+            stderr=f"timeout après {timeout}s" + (f"\n{err}" if err else ""),
+        )

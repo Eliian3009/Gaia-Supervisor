@@ -19,8 +19,13 @@ except Exception:
     def cfg(key, default=None):
         return default
 
-# Racine configurable (norme Gaia : GAIA_BASE env-overridable)
-_GAIA_BASE = Path(os.environ.get("GAIA_BASE", r"D:\Gaia")).resolve()
+# Racine configurable (norme Gaia : GAIA_BASE env-overridable, aucun chemin en dur)
+try:
+    from gaia_common import GAIA_BASE as _GC_BASE
+except Exception:
+    _GC_BASE = None
+_GAIA_BASE = Path(_GC_BASE or os.environ.get("GAIA_BASE")
+                  or (Path(os.environ.get("SystemDrive", "C:")) / "Gaia")).resolve()
 _LOG_DIR = _GAIA_BASE / "logs"
 _LOG_FILE = _LOG_DIR / "gaia_opal_errors.log"
 

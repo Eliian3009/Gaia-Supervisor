@@ -4,7 +4,7 @@ Preuve visuelle du comportement live (feed + filtres + cartes), livrable sans pu
 import os, sys, time, tempfile
 from pathlib import Path
 
-REPO = Path(r"C:\Users\sangoku\Documents\Gaia-Opal-Work")
+REPO = Path(__file__).resolve().parent.parent
 CAPDIR = REPO / "captures"
 CAPDIR.mkdir(parents=True, exist_ok=True)
 sys.path[:0] = [str(REPO), str(REPO/"core"), str(REPO/"modules"), str(REPO/"kernel"), str(REPO/"tests")]

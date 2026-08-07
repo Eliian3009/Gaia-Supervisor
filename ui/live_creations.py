@@ -37,7 +37,8 @@ try:
     import gaia_common as gc
     _MEMORY = Path(gc.GAIA_BASE) / "memory"
 except Exception:
-    _MEMORY = Path("D:/Gaia/memory")
+    _MEMORY = Path(os.environ.get("GAIA_BASE")
+                   or (Path(os.environ.get("SystemDrive", "C:")) / "Gaia")) / "memory"
 
 DEFAULT_WATCH = [_MEMORY / "generations", _MEMORY / "creations", _MEMORY / "dreams"]
 
