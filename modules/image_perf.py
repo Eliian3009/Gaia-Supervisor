@@ -165,7 +165,7 @@ def compile_pipe(pipe) -> dict:
             return {"active": True, "backend": backend,
                     "reason": "compilé (1re génération plus lente : warmup)"}
         except Exception as e:
-            tried.append("%s (%s)" % (backend, str(e)[:80]))
+            tried.append("%s (%s: %s)" % (backend, type(e).__name__, str(e)[:80]))
 
     reason = "aucun backend utilisable: " + "; ".join(tried) if tried else "aucun backend candidat"
     if mode == "auto":

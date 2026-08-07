@@ -18,11 +18,20 @@ for _p in (REPO, REPO / "core", REPO / "modules"):
 import image_perf  # noqa: E402
 
 
+def _fake_unet():
+    """Un vrai nn.Module : `torch.compile` refuse un objet quelconque."""
+    try:
+        import torch
+        return torch.nn.Conv2d(4, 4, 1)
+    except Exception:
+        return object()
+
+
 class FakePipe:
     """Pipe minimal : enregistre les appels slicing, expose un faux unet."""
 
     def __init__(self, with_unet=True):
-        self.unet = object() if with_unet else None
+        self.unet = _fake_unet() if with_unet else None
         self.slicing = None
 
     def enable_attention_slicing(self):
@@ -97,6 +106,17 @@ class ImagePerfTest(unittest.TestCase):
         os.environ["GAIA_IMAGE_COMPILE"] = "auto"
         res = image_perf.compile_pipe(FakePipe())
         self.assertNotEqual(res.get("backend"), "cudagraphs")
+
+    def test_backend_force_s_applique_si_sonde_ok(self):
+        """Forcer un backend qui passe la sonde doit réellement compiler l'UNet."""
+        ok, detail = image_perf.probe_backend("cudagraphs")
+        if not ok:
+            self.skipTest("cudagraphs indisponible ici: %s" % detail)
+        os.environ["GAIA_IMAGE_COMPILE"] = "cudagraphs"
+        pipe = FakePipe()
+        res = image_perf.compile_pipe(pipe)
+        self.assertTrue(res["active"], res["reason"])
+        self.assertEqual(res["backend"], "cudagraphs")
 
 
 if __name__ == "__main__":
