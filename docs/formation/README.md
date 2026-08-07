@@ -1,24 +1,24 @@
 # Formation développeur — Parcours complet
 
-Guide structuré **gratuit** : Python, projets, Git, system design.
+Guide structuré et **gratuit** : Python, projets, Git, conception de systèmes.
 
-## Ouvrir la formation
+## Consulter la formation
 
 | Format | Fichier |
 |--------|---------|
 | **HTML (recommandé)** | [`parcours-developpeur-complet.html`](parcours-developpeur-complet.html) |
-| Navigateur local | double-clic sur le fichier ou `start docs/formation/parcours-developpeur-complet.html` |
+| Navigateur local | double-clic sur le fichier, ou `start docs\formation\parcours-developpeur-complet.html` |
 
 ## Contenu (8 modules)
 
-1. **Python** — CS50 Harvard + freeCodeCamp (tableaux, analyses)
-2. **Projets** — Project Based Learning + Build Your Own X
-3. **Git** — Oh My Git! + Learn Git Branching
-4. **System Design** — System Design Primer
-5. **CS50** — cartographie complète des cours Harvard
-6. **Parcours** — planning 6 mois semaine par semaine
+1. **Python** — CS50 (Harvard) et freeCodeCamp : tableaux comparatifs et analyses
+2. **Projets** — apprentissage par projet et reconstruction « de zéro »
+3. **Git** — Oh My Git ! et Learn Git Branching
+4. **Conception de systèmes** — System Design Primer
+5. **CS50** — cartographie des cours Harvard
+6. **Parcours** — planning sur six mois, semaine par semaine
 7. **Synthèse** — tableau comparatif global
-8. **Checklist** — progression par compétence
+8. **Suivi** — liste de contrôle par compétence
 
 ## Ressources externes
 
@@ -29,7 +29,7 @@ Guide structuré **gratuit** : Python, projets, Git, system design.
 | Project Based Learning | https://github.com/practical-tutorials/project-based-learning |
 | Build Your Own X | https://github.com/codecrafters-io/build-your-own-x |
 | Learn Git Branching | https://learngitbranching.js.org |
-| Oh My Git! | https://ohmygit.org |
+| Oh My Git ! | https://ohmygit.org |
 | System Design Primer | https://github.com/donnemartin/system-design-primer |
 
-*Formation documentaire · Août 2026*
+*Document de formation · août 2026*
