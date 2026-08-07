@@ -5,7 +5,7 @@
 
 ---
 
-## Volume 1 — Boot OS & Entrypoint
+## Volume 1 — Boot OS & Entrypoint ✅ FAIT
 **Objectif :** garantir un démarrage déterministe et une reprise après crash.
 
 **Actions :**
@@ -20,7 +20,7 @@
 
 ---
 
-## Volume 2 — gaia_common source unique
+## Volume 2 — gaia_common source unique ✅ FAIT
 **Objectif :** une seule source de vérité pour config, logs et helpers.
 
 **Actions :**
@@ -35,7 +35,7 @@
 
 ---
 
-## Volume 3 — Bus interne & IPC
+## Volume 3 — Bus interne & IPC ✅ FAIT
 **Objectif :** communication fiable Puissance ↔ Mini-PC.
 
 **Actions :**
@@ -50,7 +50,7 @@
 
 ---
 
-## Volume 4 — Registre de nœuds (NodeRegistry)
+## Volume 4 — Registre de nœuds (NodeRegistry) ✅ FAIT
 **Objectif :** topologie exacte des 2 nœuds physiques.
 
 **Actions :**
@@ -65,7 +65,7 @@
 
 ---
 
-## Volume 5 — Dispatcher Ga-ia
+## Volume 5 — Dispatcher Ga-ia ✅ FAIT
 **Objectif :** router les tâches au bon nœud.
 
 **Actions :**
@@ -80,7 +80,7 @@
 
 ---
 
-## Volume 6 — Gestionnaire de services
+## Volume 6 — Gestionnaire de services ✅ FAIT
 **Objectif :** cycle de vie propre des services/threads.
 
 **Actions :**
@@ -95,7 +95,7 @@
 
 ---
 
-## Volume 7 — Persistance d'état
+## Volume 7 — Persistance d'état ✅ FAIT
 **Objectif :** état fiable et reproductible.
 
 **Actions :**
@@ -110,7 +110,7 @@
 
 ---
 
-## Volume 8 — Logging unifié
+## Volume 8 — Logging unifié ✅ FAIT
 **Objectif :** logs exploitables partout.
 
 **Actions :**
@@ -125,7 +125,7 @@
 
 ---
 
-## Volume 9 — Config gaia.json centralisée
+## Volume 9 — Config gaia.json centralisée ✅ FAIT
 **Objectif :** zéro valeur en dur dans le code.
 
 **Actions :**
@@ -140,7 +140,7 @@
 
 ---
 
-## Volume 10 — Packaging du noyau & tests de boot
+## Volume 10 — Packaging du noyau & tests de boot ✅ FAIT
 **Objectif :** noyau empaquetable et testé.
 
 **Actions :**
@@ -155,4 +155,25 @@
 
 ---
 
-**Validation palier I :** boot propre + 0 chemin en dur + communication 2 nœuds OK.
+**Validation palier I :** ✅ COMPLET — les 10 volumes sont FAIT
+(boot propre + 0 chemin en dur + communication 2 nœuds OK).
+
+### Statut des volumes (palier I)
+
+| Volume | Statut | Preuve |
+|---|---|---|
+| V1 Boot OS & Entrypoint | ✅ FAIT | `kernel/boot.py` (boot_os, garde-fou 3×, boot.lock, journal) |
+| V2 gaia_common source unique | ✅ FAIT | `core/gaia_common.py` (cfg/ok/err/log_event) + `bootstrap.py` |
+| V3 Bus interne & IPC | ✅ FAIT | `kernel/eventbus.py`, `kernel/transport.py`, `kernel/ipc.py` |
+| V4 Registre de nœuds | ✅ FAIT | `kernel/node.py` (NodeRegistry) |
+| V5 Dispatcher Ga-ia | ✅ FAIT | `kernel/router.py` + `kernel/gaia.py` (priorités P0/P1, routage) |
+| V6 Gestionnaire de services | ✅ FAIT | `kernel/service.py` (supervisor, budget shutdown 5 s, threads rejoinables) |
+| V7 Persistance d'état | ✅ FAIT | `core/state_store.py` (écriture atomique) |
+| V8 Logging unifié | ✅ FAIT | `core/logger.py` (JSON rotatif) + subprocess utf-8 |
+| V9 Config gaia.json centralisée | ✅ FAIT | `core/gaia_common.py` (validate_config, zéro valeur en dur) |
+| V10 Packaging & tests de boot | ✅ FAIT | `kernel/selftest.py`, `smoke_test.py --boot`, `tests/test_boot_chain.py` |
+
+**Ligne de statut (V10, clôture du palier) :** `python -m kernel.selftest`
+→ `KERNEL SELFTEST: OK (8 checks)` · `python smoke_test.py --boot` → exit 0 ·
+`bootstrap.py` idempotent (2 appels, sys.path sans doublon) ·
+`Lancer-Tests-GUI.bat` étendu au selftest noyau.

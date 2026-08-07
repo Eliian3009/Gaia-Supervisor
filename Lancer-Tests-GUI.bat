@@ -42,6 +42,11 @@ echo.
 "%PY%" -m pytest tests/test_apps_smoke.py -v --tb=short
 set "RC=%ERRORLEVEL%"
 
+echo.
+echo ═══ Gaia-OS — selftest noyau (kernel.selftest) ═══
+"%PY%" -m kernel.selftest
+set "RC2=%ERRORLEVEL%"
+
 if %RC%==0 (
     echo.
     echo [OK] Tests GUI PASS
@@ -49,5 +54,11 @@ if %RC%==0 (
     echo.
     echo [ECHEC] code %RC% — vérifiez PyQt6: pip install PyQt6
 )
+if %RC2%==0 (
+    echo [OK] Selftest noyau PASS
+) else (
+    echo [ECHEC] selftest noyau code %RC2%
+)
+if not %RC%==0 exit /b %RC%
 pause
-exit /b %RC%
+exit /b %RC2%
