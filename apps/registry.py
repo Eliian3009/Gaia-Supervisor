@@ -45,6 +45,7 @@ _APPS: list[AppSpec] = [
     AppSpec("mail", "Courriel", "Brouillons et envoi confirmé", "✉", "apps.mail.panel", "MailPanel"),
     AppSpec("studio3d", "3D", "Génération STL", "🧊", "apps.studio3d.panel", "Studio3DPanel"),
     AppSpec("dreams", "Rêves", "Rêves de Gaia et illustration", "💭", "apps.dreams.panel", "DreamsPanel"),
+    AppSpec("imagegen", "Images", "Génération d'images qualité", "🖼", "apps.imagegen.panel", "ImageGenPanel"),
     AppSpec("health", "Santé", "Diagnostic système", "💚", "apps.health.panel", "HealthPanel"),
     AppSpec("github", "GitHub", "Recherche et métadonnées repo", "🐙", "apps.github.panel", "GithubPanel"),
     AppSpec("vision", "Vision", "Caméras et seuil facial", "👁", "apps.vision.panel", "VisionPanel"),
@@ -54,7 +55,7 @@ _APPS: list[AppSpec] = [
 
 # Mode expert — sidebar regroupée (Cube masqué)
 EXPERT_NAV_GROUPS: list[tuple[str, list[str]]] = [
-    ("💬 Parler & Créer", ["chat", "dreams", "studio3d", "voice"]),
+    ("💬 Parler & Créer", ["chat", "dreams", "studio3d", "voice", "imagegen"]),
     ("📅 Quotidien", ["agenda", "mail", "files", "network"]),
     ("🏠 Environnement", ["home", "sense", "world", "vision"]),
     ("🚀 Agent & Ops", ["autopilot", "skills", "fleet", "deploy"]),
