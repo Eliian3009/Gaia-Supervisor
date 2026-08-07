@@ -1,13 +1,15 @@
 """rag_docs.py - M8 : RAG documents LOCAL (Gaia-Supervisor).
 
-Indexe tes PDF / fichiers texte depuis gc.cfg("base", r"D:\Gaia"), les decoupe en chunks,
+Indexe tes documents (PDF, texte, Markdown, DOCX, PPTX, XLSX, HTML, RTF, EPUB...)
+depuis gc.GAIA_BASE (NORME : jamais de chemin en dur), les decoupe en chunks,
 note la qualite de chaque chunk (rag_judge, sans LLM), et permet de requeter
 les chunks pertinents pour une question. 100% offline, aucune donnee externe.
 
 Le score d'un chunk face a une requete = rag_judge(chunk) * similarite_mots_cles.
 Option: si Ollama est up, on peut formater une reponse (cf supervisor /api/rag/query).
 
-Dependances: fitz (PyMuPDF) pour les PDF, sinon text/plain natif.
+Dependances: fitz (PyMuPDF) pour les PDF, markitdown (optionnel) pour DOCX/PPTX/...
+XLSX/HTML/RTF/EPUB/MSG, sinon text/plain natif.
 """
 import os
 import re
@@ -15,9 +17,12 @@ import json
 import time
 from datetime import datetime
 
-BASE_GAIA = r"D:\Gaia"
-DOCS_DIR = os.path.join(BASE_GAIA, "docs")
-INDEX_FILE = os.path.join(BASE_GAIA, "memory", "rag_index.json")
+import gaia_common as gc
+
+# base derivee de GAIA_BASE (NORME : jamais de chemin en dur)
+BASE_GAIA = gc.GAIA_BASE
+DOCS_DIR = os.path.join(str(BASE_GAIA), "docs")
+INDEX_FILE = os.path.join(str(BASE_GAIA), "memory", "rag_index.json")
 
 CHUNK_TOKENS = 220          # taille de chunk (tokens approx)
 CHUNK_OVERLAP = 40          # recouvrement

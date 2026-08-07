@@ -2,7 +2,7 @@
 
 Moteur de regles "si X alors alerte". Les regles sont evaluees contre l'etat
 recent (journal de presence, dernieres reconnaissances). Les alertes sont
-consignees dans gc.cfg("base", r"D:\Gaia").jsonl (horodatage + motif + details).
+consignees dans GAIA_BASE/memory/alerts.jsonl (horodatage + motif + details).
 
 Regles predefinies (type):
   - "presence_nuit"      : entree detectee entre 22h et 6h
@@ -18,8 +18,10 @@ import json
 import time
 from datetime import datetime, timedelta
 
-BASE_GAIA = r"D:\Gaia"
-MEM = os.path.join(BASE_GAIA, "memory")
+import gaia_common as gc
+
+BASE_GAIA = gc.GAIA_BASE
+MEM = os.path.join(str(BASE_GAIA), "memory")
 RULES_FILE = os.path.join(MEM, "alerts_rules.json")
 ALERTS_FILE = os.path.join(MEM, "alerts.jsonl")
 
