@@ -34,9 +34,15 @@ from .supervisor_agent import (
     SupervisorAgent, SupervisorRun, SupervisorSubtask,
     get_supervisor_agent, reset_supervisor_agent,
 )
+from .fault_injection import (
+    FaultInjector, InjectedFault,
+    run_with_fault_tolerance, safe_run, run_isolated, incident_report,
+    FAULT_MUTE, FAULT_CORRUPT, FAULT_TIMEOUT, FAULT_RAISE,
+)
 from .agent_memory import AgentMemory, create_memory
 from .budget import Budget, make_budget
 from .eval import evaluate, judge, advocate, loop_until_threshold, DEFAULT_THRESHOLD, DEFAULT_CRITERIA
+from .ora_loop import ORALoop, create_ora_loop
 from .prompts import (
     PromptContract, register_contract, get_contract,
     record_failure, failure_stats, suggest_improvement, ab_test,
@@ -67,8 +73,12 @@ __all__ = [
     "submit_task", "publish_task", "EVENT_TASK", "TASK_STATUSES", "DEFAULT_TASK_STATUS",
     "SupervisorAgent", "SupervisorRun", "SupervisorSubtask",
     "get_supervisor_agent", "reset_supervisor_agent",
+    "FaultInjector", "InjectedFault",
+    "run_with_fault_tolerance", "safe_run", "run_isolated", "incident_report",
+    "FAULT_MUTE", "FAULT_CORRUPT", "FAULT_TIMEOUT", "FAULT_RAISE",
     "AgentMemory", "create_memory",
     "Budget", "make_budget",
+    "ORALoop", "create_ora_loop",
     "evaluate", "judge", "advocate", "loop_until_threshold", "DEFAULT_THRESHOLD", "DEFAULT_CRITERIA",
     "PromptContract", "register_contract", "get_contract",
     "record_failure", "failure_stats", "suggest_improvement", "ab_test",

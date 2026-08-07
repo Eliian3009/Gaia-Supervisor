@@ -48,7 +48,7 @@ class Kernel:
             return
         self._initialized = True
 
-        # Résolution racine : priorité paramètre > variable d'env > gaia_common.cfg > cwd
+        # Résolution racine : priorité paramètre > variable d'env > config gaia_common > cwd
         self.root = self._resolve_root(root)
         self.state = self.STATE_CREATED
         self.boot_time: Optional[float] = None
