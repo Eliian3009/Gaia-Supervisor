@@ -6,7 +6,7 @@
 |-----------|--------|
 | **OS** | Windows 10/11 (cible principale) |
 | **Installateur** | `Install-Gaia.bat` — installe tout automatiquement |
-| **Python** | 3.11 — venv (mode dev) ou inclus dans `Gaia-Opal.exe` (MSI) |
+| **Python** | 3.11 — venv (mode dev) ou inclus dans `Gaia-Opal-<version>.exe` (MSI) |
 | **PyQt6** | Interface native (`requirements.txt`) |
 | **Ollama** | Local `http://127.0.0.1:11434` — installé par l'installateur |
 | **FFmpeg** | Vision / caméra — téléchargé automatiquement |
@@ -45,7 +45,7 @@ Sidebar avec 5 groupes · panneaux simplifiés (`GAIA_SIMPLE_UI=1` par défaut).
 Lancer-GaiaOpal.bat
 ```
 
-L'installateur MSI place `Gaia-Opal.exe` dans `Program Files`.
+L'installateur MSI place `Gaia-Opal-<version>.exe` dans `Program Files\Gaia-Opal`.
 
 ---
 

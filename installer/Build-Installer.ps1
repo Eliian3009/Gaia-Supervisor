@@ -3,8 +3,8 @@
   Build-Installer.ps1 — Pipeline complet : PyInstaller EXE + MSI Inno Setup.
 
 .DESCRIPTION
-  1. pyinstaller build_opal.spec → dist/Gaia-Opal/Gaia-Opal.exe
-  2. iscc installer\gaia_opal.iss → dist/installer/Gaia-Opal-Setup.exe
+  1. pyinstaller build_opal.spec → dist/Gaia-Opal-<version>/Gaia-Opal-<version>.exe
+  2. iscc installer\gaia_opal.iss → dist/installer/Gaia-Opal-Setup-<version>.exe
 
 .EXAMPLE
   powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\Build-Installer.ps1
@@ -24,6 +24,9 @@ $Version = "1.2.0-opal"
 if (Test-Path $VersionFile) {
     $Version = (Get-Content $VersionFile -Raw).Trim()
 }
+$DistStamp = "Gaia-Opal-$Version"
+$ExeName = "$DistStamp.exe"
+$MsiName = "Gaia-Opal-Setup-$Version.exe"
 
 Write-Host "Ga-ia Build Installer v$Version" -ForegroundColor Cyan
 
@@ -39,6 +42,9 @@ elseif (-not (Test-Path $VenvPy)) {
 
 if ($Clean) {
     Remove-Item -Recurse -Force (Join-Path $Repo "dist"), (Join-Path $Repo "build") -ErrorAction SilentlyContinue
+    # Anciens artefacts sans version (legacy)
+    Get-ChildItem -Path (Join-Path $Repo "dist") -Filter "Gaia-Opal" -Directory -ErrorAction SilentlyContinue |
+        Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 }
 
 if (-not $SkipPyInstaller) {
@@ -49,7 +55,7 @@ if (-not $SkipPyInstaller) {
     & $VenvPy -m PyInstaller build_opal.spec --noconfirm --clean
     Pop-Location
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    $exe = Join-Path $Repo "dist\Gaia-Opal\Gaia-Opal.exe"
+    $exe = Join-Path $Repo "dist\$DistStamp\$ExeName"
     if (-not (Test-Path $exe)) { Write-Error "EXE absent : $exe" }
     Write-Host "OK EXE : $exe" -ForegroundColor Green
 }
@@ -62,18 +68,18 @@ if (-not $SkipMsi) {
     }
     if (-not $iscc) {
         Write-Warn "Inno Setup 6 (iscc) absent — installe : https://jrsoftware.org/isdl.php"
-        Write-Host "EXE seul disponible : dist\Gaia-Opal\Gaia-Opal.exe"
+        Write-Host "EXE seul disponible : dist\$DistStamp\$ExeName"
         exit 0
     }
     Write-Host "[2/2] Inno Setup gaia_opal.iss…" -ForegroundColor Cyan
     & $iscc.Source (Join-Path $Here "gaia_opal.iss") "/DMyAppVersion=$Version"
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    $msi = Join-Path $Repo "dist\installer\Gaia-Opal-Setup.exe"
+    $msi = Join-Path $Repo "dist\installer\$MsiName"
     Write-Host "OK MSI : $msi" -ForegroundColor Green
 }
 
 Write-Host ""
 Write-Host "Artefacts :" -ForegroundColor White
-Write-Host "  dist\Gaia-Opal\Gaia-Opal.exe"
-Write-Host "  dist\installer\Gaia-Opal-Setup.exe"
+Write-Host "  dist\$DistStamp\$ExeName"
+Write-Host "  dist\installer\$MsiName"
 exit 0

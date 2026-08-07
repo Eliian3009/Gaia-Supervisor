@@ -1,6 +1,6 @@
 # Legacy — composants dépréciés
 
-**Suppression cible : v1.1** · Entry point actif : **`gaia_opal.py`** / **`Gaia-Opal.exe`**
+**Suppression cible : v1.1** · Entry point actif : **`gaia_opal.py`** / **`Gaia-Opal-<version>.exe`**
 
 ---
 

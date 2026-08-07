@@ -48,6 +48,13 @@ if (-not $RepoRoot) {
 if (-not $GaiaBase) {
     $GaiaBase = Join-Path $env:USERPROFILE "Gaia"
 }
+
+$VersionFile = Join-Path $RepoRoot "VERSION"
+$GaiaVersion = "1.2.0-opal"
+if (Test-Path $VersionFile) {
+    $GaiaVersion = (Get-Content $VersionFile -Raw).Trim()
+}
+$GaiaExeName = "Gaia-Opal-$GaiaVersion.exe"
 $GaiaBase = [System.IO.Path]::GetFullPath($GaiaBase)
 $ManifestPath = Join-Path $ScriptDir "prerequisites.json"
 $ConfigTemplate = Join-Path $ScriptDir "config\gaia.json.template"
@@ -342,8 +349,8 @@ function New-GaiaShortcuts {
     $workDir = $RepoRoot
     $icon = Join-Path $env:SystemRoot "System32\shell32.dll"
 
-    $exePath = Join-Path $RepoRoot "Gaia-Opal.exe"
-    $distExe = Join-Path $RepoRoot "dist\Gaia-Opal\Gaia-Opal.exe"
+    $exePath = Join-Path $RepoRoot $GaiaExeName
+    $distExe = Join-Path $RepoRoot "dist\Gaia-Opal-$GaiaVersion\$GaiaExeName"
     $batPath = Join-Path $RepoRoot "Lancer-GaiaOpal.bat"
 
     if ($IsPostInstall -and (Test-Path $exePath)) {
@@ -419,7 +426,7 @@ if ($NeedsPython) {
         exit 3
     }
 } elseif ($IsPostInstall) {
-    Write-Ok "Mode installé — Python inclus dans Gaia-Opal.exe"
+    Write-Ok "Mode installé — Python inclus dans $GaiaExeName"
 }
 
 if (-not $SkipOllama) {

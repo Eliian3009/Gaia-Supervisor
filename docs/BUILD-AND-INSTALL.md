@@ -9,7 +9,7 @@ Install-Gaia.bat
 Ou après build MSI : `dist\installer\Gaia-Opal-Setup-1.2.0-opal.exe`
 
 L'installateur configure automatiquement :
-- **Gaia-Opal.exe** (application PyQt6)
+- **Gaia-Opal-`<version>`.exe** (application PyQt6)
 - **Ollama** + modèle chat
 - **FFmpeg** portable (caméra)
 - **GAIA_BASE** (`%USERPROFILE%\Gaia`)
@@ -22,11 +22,11 @@ Voir [`installer/README-INSTALLATION.md`](../installer/README-INSTALLATION.md).
 
 | Sortie | Commande | Chemin |
 |--------|----------|--------|
-| **Setup complet** | `installer\Build-Installer.ps1` | `dist/installer/Gaia-Opal-Setup-*.exe` |
-| **EXE one-folder** | PyInstaller | `dist/Gaia-Opal/Gaia-Opal.exe` |
+| **Setup complet** | `installer\Build-Installer.ps1` | `dist/installer/Gaia-Opal-Setup-<version>.exe` |
+| **EXE one-folder** | PyInstaller | `dist/Gaia-Opal-<version>/Gaia-Opal-<version>.exe` |
 | **Sources lisibles** | inclus dans MSI | `GaiaOpal-Sources/` |
 
-> Nom exact de l'exécutable : **`Gaia-Opal.exe`** (avec tiret), dossier **`Gaia-Opal`**.
+> Nom de l'exécutable : **`Gaia-Opal-<version>.exe`** (lu depuis `VERSION`), dossier **`Gaia-Opal-<version>`**.
 
 ---
 

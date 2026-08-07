@@ -8,6 +8,9 @@ from pathlib import Path
 
 ROOT = Path(SPECPATH).resolve()
 
+_version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
+_dist_name = f'Gaia-Opal-{_version}'
+
 EXCLUDE_MODS = [
     'tkinter', 'matplotlib', 'PIL', 'cv2', 'scipy', 'pandas',
     'torch', 'ctranslate2', 'onnxruntime', 'onnx', 'transformers',
@@ -73,7 +76,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name='Gaia-Opal',
+    name=_dist_name,
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -97,5 +100,5 @@ coll = COLLECT(
     strip=False,
     upx=False,
     upx_exclude=[],
-    name='Gaia-Opal',
+    name=_dist_name,
 )

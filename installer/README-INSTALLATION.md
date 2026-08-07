@@ -14,7 +14,7 @@ L'installateur configure automatiquement :
 
 | Composant | Rôle |
 |-----------|------|
-| **Gaia-Opal.exe** | Application bureau (PyQt6, offline) |
+| **Gaia-Opal-1.2.0-opal.exe** | Application bureau (PyQt6, offline) |
 | **Ollama** | Moteur LLM local (chat, voix, vision) |
 | **FFmpeg** | Flux caméra MJPEG |
 | **GAIA_BASE** | `%USERPROFILE%\Gaia` — données, config, logs |
@@ -118,7 +118,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\Build-Installer.ps
 ```
 
 Produit :
-- `dist\Gaia-Opal\Gaia-Opal.exe`
+- `dist\Gaia-Opal-<version>\Gaia-Opal-<version>.exe`
 - `dist\installer\Gaia-Opal-Setup-1.2.0-opal.exe`
 
 Prérequis build : Python 3.11, PyInstaller, [Inno Setup 6](https://jrsoftware.org/isdl.php).

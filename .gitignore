@@ -39,9 +39,9 @@ dist_*/
 build_*/
 *.egg-info/
 
-# Specs PyInstaller generiques (garder build_opal_exe.spec versionne)
+# Spec PyInstaller Gaia-Opal (versionné via VERSION)
 *.spec
-!build_opal_exe.spec
+!build_opal.spec
 build_exe*.spec
 build_debug.spec
 

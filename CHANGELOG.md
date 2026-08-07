@@ -3,10 +3,14 @@
 ## [1.2.0-opal] — 2026-08-07 · **En cours** (UI friendly livrée)
 
 ### Refonte UI expert (août 2026)
-- **`ui/expert_sidebar.py`** — sidebar 284 px : accès rapide (Chat, Agenda, Fichiers, Réseau), filtre modules, groupes repliables, badge Autopilot
-- **`ui/center_stage.py`** — colonne centrale : fil d'Ariane `Gaia · Groupe`, titre module, chrome `module_shell`
-- **`ui/card_styles.py`** — styles `nav_quick`, `nav_search`, `center_topbar`, `module_shell`
+- **`ui/expert_sidebar.py`** — sidebar 284 px : accès rapide, filtre, groupes repliables
+- **`ui/center_stage.py`** — fil d'Ariane, chrome module
 - Captures tutoriel régénérées (`docs/tuto/screenshots/`)
+
+### Build & installateur
+- **EXE versionné** : `Gaia-Opal-<version>.exe` (source `VERSION` + `scripts/gaia_release.py`)
+- **MSI** : `Gaia-Opal-Setup-<version>.exe`
+- Suppression builds legacy : `build_opal_exe.*`, `build_exe.ps1`, `deploy_exe.py`
 
 ### Mode simple & expert
 - **`ui/novice_home.py`** — chat type ChatGPT, bulles Vous / Réflexion / Ga-ia / Action

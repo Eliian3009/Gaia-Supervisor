@@ -112,7 +112,7 @@ Code : `kernel/node.py`, ping dans `ui/status_column.py`
 
 ## Build
 
-PyInstaller `build_opal.spec` → `dist/Gaia-Opal/Gaia-Opal.exe`  
+PyInstaller `build_opal.spec` → `dist/Gaia-Opal-<version>/Gaia-Opal-<version>.exe`  
 Inno Setup `installer/gaia_opal.iss` → MSI + sources lisibles
 
 Voir [BUILD-AND-INSTALL.md](BUILD-AND-INSTALL.md).

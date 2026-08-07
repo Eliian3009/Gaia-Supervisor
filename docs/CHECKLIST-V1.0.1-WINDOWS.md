@@ -120,7 +120,7 @@ Ouvrir app **Réseau** → activer **Matériel réel**.
 | # | Test | OK |
 |---|------|-----|
 | 8.1 | `pyinstaller build_opal.spec --noconfirm --clean` | ☐ |
-| 8.2 | `dist\Gaia-Opal\Gaia-Opal.exe` démarre | ☐ |
+| 8.2 | `dist\Gaia-Opal-<version>\Gaia-Opal-<version>.exe` démarre | ☐ |
 | 8.3 | `iscc installer\gaia_opal.iss` | ☐ |
 
 ---

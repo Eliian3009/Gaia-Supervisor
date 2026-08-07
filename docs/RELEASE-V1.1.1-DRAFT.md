@@ -80,7 +80,7 @@ pyinstaller build_opal.spec --noconfirm --clean
 iscc installer\gaia_opal.iss
 ```
 
-EXE : `dist/Gaia-Opal/Gaia-Opal.exe` · MSI : `dist/installer/Gaia-Opal-Setup.exe`
+EXE : `dist/Gaia-Opal-<version>/Gaia-Opal-<version>.exe` · MSI : `dist/installer/Gaia-Opal-Setup-<version>.exe`
 
 ---
 

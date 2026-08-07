@@ -10,7 +10,7 @@
       "winget_id": "Python.Python.3.11",
       "min_version": "3.11.0",
       "max_version": "3.12.0",
-      "note": "Requis en mode développeur ; inclus dans Gaia-Opal.exe (PyInstaller) en mode installé"
+      "note": "Requis en mode développeur ; inclus dans Gaia-Opal-<version>.exe (PyInstaller) en mode installé"
     },
     "pyqt6": {
       "required": true,

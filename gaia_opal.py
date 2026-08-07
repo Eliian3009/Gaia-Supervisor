@@ -343,7 +343,7 @@ class GaiaOpalWindow(QMainWindow):
             "Pour obtenir l'interface chat du tutoriel PDF :\n"
             "1. git pull dans le dossier Gaia-Supervisor\n"
             "2. Relancez Lancer-GaiaOpal-Mode-Simple.bat\n\n"
-            "Si vous utilisez Gaia-Opal.exe (MSI), recompilez l'installateur.",
+            "Si vous utilisez Gaia-Opal-<version>.exe (MSI), recompilez l'installateur.",
         )
 
     def resizeEvent(self, event):

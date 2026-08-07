@@ -50,7 +50,7 @@ Actions sortantes → confirmation UI + `core/confirm_tokens.py`. Exception : ch
 
 | Artefact | Commande |
 |----------|----------|
-| EXE | `pyinstaller build_opal.spec --noconfirm --clean` → `dist/Gaia-Opal/Gaia-Opal.exe` |
+| EXE | `pyinstaller build_opal.spec --noconfirm --clean` → `dist/Gaia-Opal-<version>/Gaia-Opal-<version>.exe` |
 | MSI | `iscc installer\gaia_opal.iss` |
 
 Un seul build PyInstaller à la fois. Vérifier par lancement réel.

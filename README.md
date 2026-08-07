@@ -3,7 +3,7 @@
 **Gaia-OS** est le noyau local (kernel, services, ToolRegistry). **Gaia-Opal** est l'interface bureau native — compagnon IA **offline**, **Trust=0**, **100 % français**, **sans page web** par défaut.
 
 > **Version dev :** `v1.2.0-opal` (UI friendly livrée — tag après validation terrain)  
-> **EXE :** `Gaia-Opal.exe` · **Entry UI :** `gaia_opal.py`  
+> **EXE :** `Gaia-Opal-<version>.exe` (ex. `Gaia-Opal-1.2.0-opal.exe`) · **Entry UI :** `gaia_opal.py`  
 > **Doc complète :** [`docs/README.md`](docs/README.md) · **Statut :** [`ETAT-PROJET.md`](ETAT-PROJET.md)
 
 ---
@@ -103,7 +103,7 @@ Lancer-GaiaOpal-Mode-Expert.bat
 | **`Install-Gaia.bat`** — installateur complet | `pip install -r requirements.txt` |
 | `Lancer-GaiaOpal-Mode-Simple.bat` | `set GAIA_BASE=%CD%` puis `python gaia_opal.py` |
 | `Lancer-GaiaOpal.bat` (même défaut) | `python os.py native` |
-| `Gaia-Opal-Setup-*.exe` (MSI) | `installer\Build-Installer.ps1` |
+| `Gaia-Opal-Setup-<version>.exe` (MSI) | `installer\Build-Installer.ps1` |
 | `Lancer-GaiaOpal-Avec-Ollama.bat` | `Lancer-Tests-GUI.bat` (tests PyQt6) |
 
 **Boot :** `bootstrap` → `error_log` → réseau (SIM auto) → `kernel.boot_os()` → PyQt6
@@ -116,7 +116,7 @@ Lancer-GaiaOpal-Mode-Expert.bat
 
 | Composant | Détail |
 |-----------|--------|
-| Python 3.11 | Mode dev — inclus dans `Gaia-Opal.exe` (MSI) |
+| Python 3.11 | Mode dev — inclus dans `Gaia-Opal-<version>.exe` (MSI) |
 | PyQt6 + deps | `requirements.txt` |
 | Ollama | LLM local — `nemotron-nano:9b` |
 | FFmpeg 8.1.2 | Caméra / vision (portable) |
@@ -225,7 +225,7 @@ Gaia-Supervisor/
 ├── apps/                     21 panneaux (vue simple GAIA_SIMPLE_UI)
 ├── docs/presentation/        Guides HTML + PDF exports
 ├── docs/tuto/                Tutoriels illustrés + screenshots
-└── build_opal.spec           → dist/Gaia-Opal/Gaia-Opal.exe
+└── build_opal.spec           → dist/Gaia-Opal-<version>/Gaia-Opal-<version>.exe
 ```
 
 ---

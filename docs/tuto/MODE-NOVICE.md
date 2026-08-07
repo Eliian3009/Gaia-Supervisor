@@ -390,7 +390,7 @@ Si vous voyez l'**ancien Cube** (schéma « Quelle sera votre création », side
 | Pas de sidebar à gauche | Sidebar avec 21 apps |
 | Panneau Caméra & Micro à droite | Colonne « État système » |
 
-> Si vous lancez `Gaia-Opal.exe` (MSI), recompilez avec `BUILD-AND-INSTALL.md` — l'exe peut être une version antérieure à v1.2.
+> Si vous lancez `Gaia-Opal-<version>.exe` (MSI), recompilez avec `BUILD-AND-INSTALL.md` — l'exe peut être une version antérieure à v1.2.
 
 ---
 

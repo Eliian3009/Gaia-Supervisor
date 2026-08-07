@@ -7,7 +7,8 @@
 #endif
 #define MyAppName "Gaia-Opal"
 #define MyAppPublisher "Gaia"
-#define MyAppExeName "Gaia-Opal.exe"
+#define MyAppDistName "Gaia-Opal-{#MyAppVersion}"
+#define MyAppExeName "Gaia-Opal-{#MyAppVersion}.exe"
 #define MyAppURL "https://github.com/Eliian3009/Gaia-Supervisor"
 
 [Setup]
@@ -41,8 +42,8 @@ Name: "startup"; Description: "Lancer Ga-ia au démarrage Windows"; GroupDescrip
 
 [Files]
 ; ── Application PyInstaller (build avant : pyinstaller build_opal.spec)
-Source: "..\dist\Gaia-Opal\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\dist\Gaia-Opal\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\dist\{#MyAppDistName}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\dist\{#MyAppDistName}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 ; ── Installateur & scripts
 Source: "Setup-Gaia.ps1"; DestDir: "{app}\installer"; Flags: ignoreversion
@@ -98,9 +99,9 @@ Type: filesandordirs; Name: "{userdocs}\Gaia\logs\install-*"
 [Code]
 function InitializeSetup(): Boolean;
 begin
-  if not FileExists(ExpandConstant('..\dist\Gaia-Opal\{#MyAppExeName}')) then
+  if not FileExists(ExpandConstant('..\dist\{#MyAppDistName}\{#MyAppExeName}')) then
   begin
-    MsgBox('Gaia-Opal.exe introuvable.' + #13#10 +
+    MsgBox('{#MyAppExeName} introuvable.' + #13#10 +
       'Lance d''abord : pyinstaller build_opal.spec --noconfirm --clean' + #13#10 +
       'Ou : powershell -File installer\Build-Installer.ps1',
       mbError, MB_OK);

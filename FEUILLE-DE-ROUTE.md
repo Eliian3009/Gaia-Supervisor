@@ -9,7 +9,7 @@
 | Niveau | Nom | Rôle | Entry point |
 |--------|-----|------|-------------|
 | **Noyau** | **Gaia-OS** | Boot, services, ToolRegistry (~235 outils), cluster RJ45 | `os.py` |
-| **Interface** | **Gaia-Opal** | Bureau PyQt6 — 21 apps, 3 colonnes, 100 % FR, Trust=0 | `gaia_opal.py` / `Gaia-Opal.exe` |
+| **Interface** | **Gaia-Opal** | Bureau PyQt6 — 21 apps, 3 colonnes, 100 % FR, Trust=0 | `gaia_opal.py` / `Gaia-Opal-<version>.exe` |
 | **Optionnel** | Gaia-Web | API FastAPI + UI `:8001` (dev uniquement) | `supervisor.py` + `GAIA_ALLOW_WEB=1` |
 | **Persona** | Ga-ia | Chat, objectifs, compagnon offline | app **Chat** + Autopilot |
 
@@ -204,7 +204,7 @@ Flag : `task_canvas_enabled` · doc : `docs/AGENT-MEMORY-LAYERS.md`
 | Vérif PC réel | `Lancer-Verify-Real-PC.bat` | `python scripts/verify_real_pc.py` |
 | Relecture étendue | `Lancer-Review-SIM.bat` | `python scripts/review_loop.py --extended` |
 | Tests GUI | `Lancer-Tests-GUI.bat` | `pytest tests/test_apps_smoke.py` |
-| Build EXE | `pyinstaller build_opal.spec` | → `dist/Gaia-Opal/Gaia-Opal.exe` |
+| Build EXE | `pyinstaller build_opal.spec` | → `dist/Gaia-Opal-<version>/Gaia-Opal-<version>.exe` |
 | MSI | `iscc installer\gaia_opal.iss` | → `Gaia-Opal-Setup.exe` |
 
 ---
