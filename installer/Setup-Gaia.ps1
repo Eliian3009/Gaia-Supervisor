@@ -382,6 +382,8 @@ function Write-InstallReport {
     Write-Host "  Ga-ia — installation terminée" -ForegroundColor White
     Write-Host "═══════════════════════════════════════════════════════" -ForegroundColor DarkGray
     Write-Host "  GAIA_BASE  : $GaiaBase"
+    Write-Host "  Version    : $GaiaVersion"
+    Write-Host "  EXE        : $GaiaExeName"
     Write-Host "  Config     : $GaiaBase\config\gaia.json"
     Write-Host "  Log        : $LogFile"
     if (Test-Path $VenvPython) {
@@ -407,7 +409,7 @@ function Write-InstallReport {
 # ── Main ─────────────────────────────────────────────────────────────────────
 
 Write-Host ""
-Write-Host "  Ga-ia — Installateur complet v1.2" -ForegroundColor Cyan
+Write-Host "  Ga-ia — Installateur complet v$GaiaVersion" -ForegroundColor Cyan
 Write-Host "  Mode : $Mode" -ForegroundColor DarkGray
 Write-Host ""
 

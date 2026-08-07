@@ -29,6 +29,7 @@ from PyQt6.QtWidgets import (
 )
 
 import gaia_common as gc
+from core.gaia_common import GAIA_VERSION
 
 from ui.card_styles import (
     CARD_QSS,
@@ -347,7 +348,7 @@ class StatusColumn(QFrame):
         self._preview.setText("Prêt — cliquez un élément ou lancez une action.")
         outer.addWidget(self._preview)
 
-        self._last_refresh = QLabel("Mise à jour : …")
+        self._last_refresh = QLabel(f"Gaia-Opal v{GAIA_VERSION} · Mise à jour : …")
         self._last_refresh.setStyleSheet(f"color:{C_MUTED}; font-size:9px;")
         self._last_refresh.setAlignment(Qt.AlignmentFlag.AlignRight)
         outer.addWidget(self._last_refresh)

@@ -10,6 +10,7 @@
 ### Build & installateur
 - **EXE versionné** : `Gaia-Opal-<version>.exe` (source `VERSION` + `scripts/gaia_release.py`)
 - **MSI** : `Gaia-Opal-Setup-<version>.exe`
+- **Version visible** : titre fenêtre, sidebar, mode simple, `CenterStage`, colonne état
 - Suppression builds legacy : `build_opal_exe.*`, `build_exe.ps1`, `deploy_exe.py`
 - **Stubs legacy retirés** : `gaia_app.py`, `gaia_opal_panels.py`, `ui/main_window.py`
 - **Docs archive** : suppression dumps `CODE_PROJET_COMPLET*.md` (> 3 Mo)

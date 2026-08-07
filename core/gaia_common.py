@@ -23,12 +23,20 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 def _read_version() -> str:
+    candidates: list[Path] = []
     try:
-        vp = HERE.parent / "VERSION"
-        if vp.exists():
-            return vp.read_text(encoding="utf-8").strip()
+        meipass = getattr(sys, "_MEIPASS", None)
+        if meipass:
+            candidates.append(Path(meipass) / "VERSION")
     except Exception:
         pass
+    candidates.append(HERE.parent / "VERSION")
+    for vp in candidates:
+        try:
+            if vp.is_file():
+                return vp.read_text(encoding="utf-8").strip()
+        except Exception:
+            continue
     return "0.1.0"
 
 __version__ = _read_version()

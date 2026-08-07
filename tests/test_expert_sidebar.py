@@ -59,6 +59,16 @@ def test_expert_sidebar_active_panel():
 
 
 @skip_gui
+def test_expert_sidebar_shows_version():
+    from core.gaia_common import GAIA_VERSION
+    from core.ui_mode import MODE_EXPERT
+    from ui.expert_sidebar import ExpertSidebar
+
+    sb = ExpertSidebar(MODE_EXPERT, "Orange Rouille")
+    assert GAIA_VERSION in sb.identity.text()
+
+
+@skip_gui
 def test_nav_group_toggle():
     from core.ui_mode import MODE_EXPERT
     from ui.expert_sidebar import ExpertSidebar, NavGroupCard

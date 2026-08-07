@@ -5,6 +5,7 @@ from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QStackedWidget, QVBoxLayout, QWidget
 
 from apps.registry import expert_nav_groups, get_app, list_apps
+from core.gaia_common import GAIA_VERSION
 from ui.card_styles import C_ACCENT, C_MUTED, center_stage_qss, sync_from_theme
 
 
@@ -53,6 +54,11 @@ class CenterStage(QFrame):
         self._module_hint.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self._module_hint.setWordWrap(True)
         top_lay.addWidget(self._module_hint, 1)
+
+        self._version_badge = QLabel(f"v{GAIA_VERSION}")
+        self._version_badge.setObjectName("center_version_badge")
+        self._version_badge.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        top_lay.addWidget(self._version_badge, 0, Qt.AlignmentFlag.AlignTop)
 
         root.addWidget(self._topbar)
 

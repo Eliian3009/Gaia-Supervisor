@@ -17,6 +17,7 @@ from PyQt6.QtWidgets import (
 )
 
 from apps.registry import AppSpec, expert_nav_groups, panel_index
+from core.gaia_common import GAIA_VERSION
 from ui.card_styles import C_ACCENT, C_LINE, C_MUTED, C_PANEL2, chip_badge_style, shell_qss, status_dot_style, sync_from_theme
 from ui.controls import ModeSwitch
 
@@ -170,7 +171,7 @@ class ExpertSidebar(QFrame):
         sub = QLabel("Ga-ia · compagnon local")
         sub.setObjectName("brand_sub")
         brand_lay.addWidget(sub)
-        self.identity = QLabel("Mode expert · 21 modules")
+        self.identity = QLabel(f"v{GAIA_VERSION} · 21 modules")
         self.identity.setObjectName("brand_tagline")
         brand_lay.addWidget(self.identity)
         outer.addWidget(brand_block)

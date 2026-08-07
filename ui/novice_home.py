@@ -19,6 +19,7 @@ from PyQt6.QtWidgets import (
 
 from gaia_chat import GaiaAgent
 from core.companion_vibes import COMPANION_VIBES, CompanionVibe, default_vibe
+from core.gaia_common import GAIA_VERSION
 from core.ui_mode import MODE_EXPERT, MODE_NOVICE
 from ui.controls import ModeSwitch, ToggleSwitch, novice_interactive_qss
 from ui.media_bar import MediaBar
@@ -127,6 +128,9 @@ class NoviceHome(QWidget):
         brand = QLabel("🧊 Ga-ia")
         brand.setStyleSheet("font-size:18px; font-weight:700; color:#5eead4;")
         hl.addWidget(brand)
+        ver = QLabel(f"v{GAIA_VERSION}")
+        ver.setStyleSheet("color:#94a3b8; font-size:11px; font-weight:600; padding-bottom:2px;")
+        hl.addWidget(ver, 0, Qt.AlignmentFlag.AlignBottom)
         hl.addStretch()
 
         auto_row = QHBoxLayout()

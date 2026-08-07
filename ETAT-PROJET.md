@@ -25,7 +25,7 @@
 - [x] **PDF présentations** — Ergonomie (15 p.), Tuto fonctionnement (32 p.), Famille (29 p.), Entreprise (30 p.)
 - [x] **Captures** — 21 modules + mode simple (`docs/validation/screenshots/`)
 - [x] **Validation** — `Lancer-Phase-Correction.bat` · tests ergonomie + modules
-- [x] **Doc** — `TUTO-FONCTIONNEMENT.md`, `COMPAGNON-VIVANT.md`, README v1.2
+- [x] **Build versionné** — `Gaia-Opal-1.2.0-opal.exe` · MSI · version visible UI + `VERSION`
 
 ## ✅ Livré (v1.0.0 → v1.1.1)
 

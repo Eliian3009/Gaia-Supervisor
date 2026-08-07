@@ -43,6 +43,7 @@ a = Analysis(
         (str(ROOT / 'gaia_chat.py'), '.'),
         (str(ROOT / 'apps'), 'apps'),
         (str(ROOT / 'gaia.json'), '.'),
+        (str(ROOT / 'VERSION'), '.'),
     ],
     hiddenimports=[
         'PyQt6.QtWidgets', 'PyQt6.QtCore', 'PyQt6.QtGui',

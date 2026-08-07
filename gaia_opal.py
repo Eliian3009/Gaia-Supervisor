@@ -21,6 +21,7 @@ from apps.registry import (
     panel_index,
 )
 from core.ui_mode import MODE_NOVICE, get_ui_mode, set_ui_mode
+from core.gaia_common import GAIA_VERSION
 from ui.status_column import StatusColumn
 from ui.expert_sidebar import ExpertSidebar
 from ui.center_stage import CenterStage
@@ -186,7 +187,7 @@ class GaiaOpalWindow(QMainWindow):
     def __init__(self, app):
         super().__init__()
         self._app = app
-        self.setWindowTitle("Gaia-Opal")
+        self.setWindowTitle(f"Gaia-Opal · {GAIA_VERSION}")
         self.setMinimumSize(900, 600)
         self.resize(1100, 720)
 
@@ -236,7 +237,7 @@ class GaiaOpalWindow(QMainWindow):
         main_layout.addWidget(self.splitter, 1)
 
         # Barre de statut
-        self.statusBar().showMessage("🌱 Gaia-Opal prêt — colonne état active")
+        self.statusBar().showMessage(f"🌱 Gaia-Opal {GAIA_VERSION} — colonne état active")
 
         # Toggle preview
         self._preview_visible = True
@@ -343,6 +344,7 @@ class GaiaOpalWindow(QMainWindow):
             "Pour obtenir l'interface chat du tutoriel PDF :\n"
             "1. git pull dans le dossier Gaia-Supervisor\n"
             "2. Relancez Lancer-GaiaOpal-Mode-Simple.bat\n\n"
+            f"Version installée : {GAIA_VERSION}\n"
             "Si vous utilisez Gaia-Opal-<version>.exe (MSI), recompilez l'installateur.",
         )
 
@@ -534,6 +536,8 @@ def main():
 
     app = QApplication(sys.argv)
     app.setApplicationName("Gaia-Opal")
+    app.setApplicationVersion(GAIA_VERSION)
+    app.setOrganizationName("Gaia")
     win = GaiaOpalWindow(app)
     win.show()
     code = app.exec()

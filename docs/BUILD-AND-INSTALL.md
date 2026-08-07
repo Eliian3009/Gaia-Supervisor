@@ -1,5 +1,15 @@
 # Build et installation — Gaia-Opal / Ga-ia
 
+**Version courante :** `1.2.0-opal` (fichier [`VERSION`](../VERSION) à la racine — source unique)
+
+| Artefact | Nom |
+|----------|-----|
+| EXE | `Gaia-Opal-1.2.0-opal.exe` |
+| MSI | `Gaia-Opal-Setup-1.2.0-opal.exe` |
+| UI | titre fenêtre · sidebar · mode simple · colonne état |
+
+---
+
 ## Installateur complet (utilisateur final)
 
 ```bat

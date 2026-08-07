@@ -8,7 +8,9 @@ if "%HERE:~-1%"=="\" set "HERE=%HERE:~0,-1%"
 
 echo.
 echo  ╔══════════════════════════════════════════╗
-echo  ║   Ga-ia — Installation complete          ║
+for /f "usebackq delims=" %%V in ("%REPO%\VERSION") do set "GAIA_VER=%%V"
+if not defined GAIA_VER set "GAIA_VER=1.2.0-opal"
+echo  ║   Ga-ia — Installation v%GAIA_VER%          ║
 echo  ╚══════════════════════════════════════════╝
 echo.
 

@@ -1,6 +1,6 @@
 # Feuille de route — Gaia-OS / Gaia-Opal
 
-*MAJ 2026-08-06 · version dev `v1.2.0-opal` · source de vérité : `ETAT-PROJET.md`*
+*MAJ 2026-08-07 · version dev `v1.2.0-opal` · source de vérité : `ETAT-PROJET.md`*
 
 ---
 
