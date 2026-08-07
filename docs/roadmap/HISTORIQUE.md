@@ -11,6 +11,16 @@
 **Position actuelle :** Palier II (vols 11-20) — vols 11-18 faits, 19-20 restants
 **Progression : 18/100 volumes** (18 %)
 
+## 🔬 REVUE GLOBALE (2 agents) — FAITE & CORRIGÉE
+- **P0-1 deadlock** `budget.stats()` → corrigé (calcul inline sous lock) ✅
+- **P1-1** modules 15-18 orphelins → exportés dans `kernel/__init__.py` ✅
+- **P1-3** `_history` non borné → fenêtre glissante 100 ✅
+- **P1-4** imports morts `gaia_common.cfg.get_config` (kernel.py + boot.py) → `core.gaia_common.cfg` ✅
+- **P1-6** vocabulaire : `power_ip`→`compute_ip`, docstring trace `vm`→`compute` ✅
+- **P2-2** imports morts make_message retirés (4 modules) ✅
+- **P2-4** log.warning sur refus budget ✅ · **P2-13** selftest couvre palier II ✅
+- Commit : `vol14 + revue` (11 fichiers, +361)
+
 | Palier | Volumes | Thème | Statut |
 |--------|---------|-------|--------|
 | I | 1-10 | Fondations & Kernel | ✅ TERMINÉ |
