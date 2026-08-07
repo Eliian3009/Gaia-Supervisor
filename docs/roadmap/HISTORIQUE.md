@@ -1,0 +1,74 @@
+# 📜 HISTORIQUE DE PROGRESSION — GAIA 100 VOLUMES
+
+> Journal continu : où on en est, ce qui a été fait, pourquoi.
+> Mis à jour à chaque palier/volume. Source de vérité pour la reprise.
+
+---
+
+## ÉTAT GLOBAL
+
+**Objectif :** 100 volumes / 10 paliers
+**Position actuelle :** Palier II (vols 11-20) — vols 11-18 faits, 19-20 restants
+**Progression : 18/100 volumes** (18 %)
+
+| Palier | Volumes | Thème | Statut |
+|--------|---------|-------|--------|
+| I | 1-10 | Fondations & Kernel | ✅ TERMINÉ |
+| II | 11-20 | Orchestration Multi-Agent | 🔄 8/10 (11-18 ✅, 19-20 en cours) |
+| III | 21-30 | LLM & Inférence | ⏳ |
+| IV | 31-40 | UI/UX Gaia-Opal | ⏳ |
+| V | 41-50 | Sécurité & Hardening | ⏳ |
+| VI | 51-60 | Unreal Engine & 3D | ⏳ |
+| VII | 61-70 | Vision & Capture | ⏳ |
+| VIII | 71-80 | Outils & Intégrations | ⏳ |
+| IX | 81-90 | Déploiement & Distribution | ⏳ |
+| X | 91-100 | Qualité & Observabilité | ⏳ |
+
+---
+
+## LOG PAR VOLUME
+
+### Palier I — Fondations & Kernel (TERMINÉ)
+| Vol | Contenu | Commit | Vérif |
+|-----|---------|--------|-------|
+| 1 | Boot robuste : garde-fou 3×→dégradé, boot.lock orphelin, boot.log, release lock | 6449b40 | 14/14 |
+| 2 | gaia_common : gc.path, gc.run_cmd (utf-8), 24 chemins en dur corrigés | 40ad1d7 | 5/5 |
+| 3 | Bus IPC : format {id,type,payload,ts}, transport HTTP, heartbeat 5s, outbox/replay | 9fd5aae | 11/11 |
+| 4 | NodeRegistry : 2 nœuds exacts (compute/head), ping, status, persistance | 75ea4ad | 18/18 |
+| 5 | Dispatcher : priorités P0/P1, routage type→nœud, retry backoff 3×, status | 0968297 | 9/9 |
+| 6 | Supervision services : restart auto max3→dégradé, register_child, orphan_threads, shutdown<5s | ff930bd | exit 0 |
+| 7 | Persistance : core/state_store.py (atomique, versionné, checkpoints) | v7 | 18/18 |
+| 8 | Logging : core/logger.py (JSON {ts,niveau,module,message}, rotation 10Mo×5) | v8 | exit 0 |
+| 9 | Config : config/gaia.json.example (62 clés), gc.validate_config au boot | v9 | 7/7 |
+| 10 | Packaging : kernel/selftest.py (8 checks), test_boot_chain.py, smoke_test --boot GREEN | 8103ce4 | exit 0 |
+
+**Palier I = noyau solide :** selftest complet config→bus→registry→dispatch→shutdown<5s.
+
+### Palier II — Orchestration Multi-Agent (EN COURS)
+| Vol | Contenu | Commit | Vérif |
+|-----|---------|--------|-------|
+| 11 | Pattern Supervisor : découpe, délégation, budget itérations, journal N/total/% | 🔄 agent en cours | — |
+| 12 | Pattern Handoff : transfert contexte, détection boucle max 5 | 🔄 agent en cours | — |
+| 13 | Pattern Group Chat : salon, vote majoritaire, consensus pondéré, arbitre | 🔄 agent en cours | — |
+| 14 | Protocol A2A : carte d'agent, découverte, format standard | ⏳ | — |
+| 15 | **Mémoire d'agent : court/long terme, persistance, context_block** | ✅ commité | exit 0 |
+| 16 | **Limites & quotas : budget tokens/appels, file P0 bornée** | ✅ commité | exit 0 |
+| 17 | **Évaluation croisée : Juge/Avocat/Évaluateur, boucle jusqu'au seuil** | ✅ commité | exit 0 |
+| 18 | **Prompts auto-amélioration : contrat versionné, A/B, validation humaine** | ✅ commité | exit 0 |
+| 19 | Boucle ORA (Observation→Raisonnement→Action) | ⏳ | — |
+| 20 | Survie multi-agents : injection de fautes, filet de sécurité | ⏳ | — |
+
+---
+
+## MÉTHODE (pourquoi ça se passe comme ça)
+
+1. **1-3 agents en parallèle** (max 3 concurrents, sinon rate limit API 429).
+2. **Trust=0** : chaque retour d'agent → vérif diff → test ad-hoc → commit manuel par moi.
+3. **Fichiers dédiés par agent** pour éviter les conflits (ex: handoff.py, group_chat.py).
+4. **Relecture globale** : 2 agents supplémentaires à intervalles pour corriger incohérences et disfonctionnements logiques.
+5. **Historique** : ce fichier est la source de vérité pour reprendre à tout moment.
+
+## REPRISE (si session interrompue)
+- Vérifier `git log --oneline -5` pour le dernier commit.
+- Reprendre au prochain volume non commité (voir tableau ci-dessus).
+- Relancer le selftest : `python -m kernel.selftest` (doit être OK (8 checks)).
