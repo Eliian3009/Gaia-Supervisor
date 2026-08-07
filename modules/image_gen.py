@@ -114,6 +114,8 @@ def generate(
     output_dir: str = None,
     init_image: str = None,      # img2img : chemin de l'image source a modifier
     strength: float = 0.6,       # img2img : 0.0=reproduit la source, 1.0=regenere
+    preset: str = None,          # preset de style (image_quality.PRESETS)
+    enrich: bool = True,         # enrichit le prompt via LLM local (offline-safe)
 ):
     """Genere une image depuis un prompt libre. Supporte txt2img ET img2img.
 
@@ -153,8 +155,38 @@ def generate(
     except Exception as e:
         return gc.err("modele image: " + str(e)[:120])
 
-    prompt = (text or "").strip()[:300]
-    neg_prompt = (negative_prompt or "").strip()[:300] if negative_prompt else None
+    # ---- QUALITE : preset de style (steps/guidance + suffixe prompt) ----
+    preset_steps, preset_guid = None, None
+    if preset:
+        try:
+            from modules.image_quality import PRESETS, apply_preset
+            p = PRESETS.get(preset)
+            if p:
+                preset_steps, preset_guid = apply_preset(preset, steps, guidance_scale)
+                text = f"{text}, {p['suffix']}"
+        except Exception:
+            pass
+
+    # ---- QUALITE : enrichissement de prompt via LLM local (offline-safe) ----
+    if enrich:
+        try:
+            from modules.image_quality import enrich_prompt
+            enriched = enrich_prompt(text)
+            if enriched:
+                text = enriched
+        except Exception:
+            pass
+
+    prompt = (text or "").strip()[:400]
+    # negative prompt : fourni OU neg par defaut (anti-defauts A1111/Forge)
+    if negative_prompt:
+        neg_prompt = negative_prompt.strip()[:400]
+    else:
+        try:
+            from modules.image_quality import NEG_DEFAULT
+            neg_prompt = NEG_DEFAULT
+        except Exception:
+            neg_prompt = None
 
     # Determine output directory
     out_dir = Path(output_dir) if output_dir else _get_output_dir()
@@ -169,8 +201,8 @@ def generate(
     import torch
     generator = torch.Generator(device=_device()).manual_seed(seed)
 
-    actual_steps = steps if steps is not None else mdef["steps"]
-    actual_guidance = guidance_scale if guidance_scale is not None else mdef["guidance"]
+    actual_steps = steps if steps is not None else (preset_steps if preset_steps else mdef["steps"])
+    actual_guidance = guidance_scale if guidance_scale is not None else (preset_guid if preset_guid else mdef["guidance"])
     is_turbo = "turbo" in model.lower()
     if is_turbo:
         actual_steps = actual_steps or 1
