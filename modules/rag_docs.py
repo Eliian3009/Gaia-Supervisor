@@ -1,9 +1,20 @@
-"""rag_docs.py - M8 : RAG documents LOCAL (Gaia-Supervisor).
+"""rag_docs.py - M8 / Volume 23 : RAG documents LOCAL (Gaia-Supervisor).
 
 Indexe tes documents (PDF, texte, Markdown, DOCX, PPTX, XLSX, HTML, RTF, EPUB...)
-depuis gc.GAIA_BASE (NORME : jamais de chemin en dur), les decoupe en chunks,
-note la qualite de chaque chunk (rag_judge, sans LLM), et permet de requeter
-les chunks pertinents pour une question. 100% offline, aucune donnee externe.
+depuis gc.path('docs') (NORME : zero chemin en dur — tout derive de GAIA_BASE),
+les decoupe en chunks, note la qualite de chaque chunk (rag_judge, sans LLM),
+et permet de requeter les chunks pertinents pour une question. 100% offline,
+aucune donnee externe.
+
+Volume 23 — RAG Gaia (memoire documentaire du projet) :
+- Zero chemin en dur : docs_dir=None -> gc.path('docs') (= cfg 'base_docs',
+  derive de GAIA_BASE). L'index vit sous gc.path('memory')/rag_index.json.
+- Recherche hybride : si les embeddings locaux (Ollama) sont disponibles
+  (_embed_available()), l'index passe en mode 'embed' (semantique, cosinus) ;
+  sinon il reste 'lexical' (BM25-like, Jaccard pondere) — le fallback token
+  fonctionne sans embedding et la recherche ne tombe JAMAIS en panne.
+- Citations sourcees : chaque resultat de recherche porte 'source' (chemin
+  relatif du fichier d'origine, portable) — jamais de citation invente.
 
 Le score d'un chunk face a une requete = rag_judge(chunk) * similarite_mots_cles.
 Option: si Ollama est up, on peut formater une reponse (cf supervisor /api/rag/query).
@@ -19,13 +30,29 @@ from datetime import datetime
 
 import gaia_common as gc
 
-# base derivee de GAIA_BASE (NORME : jamais de chemin en dur)
-BASE_GAIA = gc.GAIA_BASE
-DOCS_DIR = os.path.join(str(BASE_GAIA), "docs")
-INDEX_FILE = os.path.join(str(BASE_GAIA), "memory", "rag_index.json")
+# chemins derives de GAIA_BASE via gc.path() (NORME : jamais de chemin en dur).
+# Alias de compat (lecture seule) ; les fonctions re-resolvent a l'appel via
+# _docs_dir()/_index_file() pour respecter les overrides runtime de config.
+DOCS_DIR = str(gc.path("docs"))
+INDEX_FILE = str(gc.path("memory") / "rag_index.json")
 
 CHUNK_TOKENS = 220          # taille de chunk (tokens approx)
 CHUNK_OVERLAP = 40          # recouvrement
+
+
+def _docs_dir():
+    """Dossier documents source — gc.path('docs') (cfg 'base_docs')."""
+    return str(gc.path("docs"))
+
+
+def _index_file():
+    """Fichier d'index — gc.path('memory')/rag_index.json (jamais en dur)."""
+    return str(gc.path("memory") / "rag_index.json")
+
+
+def _gaia_base():
+    """Racine Gaia (pour relativiser les chemins sources)."""
+    return str(gc.GAIA_BASE)
 
 
 def _read_file(path):
@@ -83,12 +110,18 @@ def _similarity(q_tokens, c_tokens):
 _EMBED_MODEL = None
 
 
+def _ollama_http_base():
+    """Base http://host:port Ollama depuis la config (NORME : une seule source,
+    gc.ollama_host_port() — aucun host/port en dur ici)."""
+    host, port = gc.ollama_host_port()
+    return f"http://{host}:{port}"
+
+
 def _embed_model_name():
     """Modele d'embedding depuis la config (defaut nomic-embed-text)."""
     global _EMBED_MODEL
     if _EMBED_MODEL is None:
         try:
-            import gaia_common as gc
             _EMBED_MODEL = gc.cfg("embedding_model", "nomic-embed-text:latest")
         except Exception:
             _EMBED_MODEL = "nomic-embed-text:latest"
@@ -96,16 +129,10 @@ def _embed_model_name():
 
 
 def _embed_available() -> bool:
-    """Vrai si Ollama local repond (endpoint /api/embed)."""
+    """Vrai si Ollama local repond (endpoint /api/tags)."""
     try:
         import requests
-        host = "127.0.0.1:11434"
-        try:
-            import gaia_common as gc
-            host = gc.cfg("ollama_host", "127.0.0.1:11434")
-        except Exception:
-            pass
-        r = requests.get(f"http://{host}/api/tags", timeout=1.5)
+        r = requests.get(f"{_ollama_http_base()}/api/tags", timeout=1.5)
         return r.status_code == 200
     except Exception:
         return False
@@ -115,14 +142,8 @@ def _embed_texts(texts):
     """Vecteurs locaux via Ollama /api/embed. None si down."""
     try:
         import requests
-        host = "127.0.0.1:11434"
-        try:
-            import gaia_common as gc
-            host = gc.cfg("ollama_host", "127.0.0.1:11434")
-        except Exception:
-            pass
         r = requests.post(
-            f"http://{host}/api/embed",
+            f"{_ollama_http_base()}/api/embed",
             json={"model": _embed_model_name(), "input": texts},
             timeout=30,
         )
@@ -145,13 +166,31 @@ def _cosine(a, b):
     return dot / (na * nb) if na and nb else 0.0
 
 
-def index_docs(docs_dir=DOCS_DIR):
-    """Indexe tous les documents de 'docs_dir'. Retourne le nb de chunks indexes."""
+def index_docs(docs_dir=None):
+    """Indexe tous les documents de 'docs_dir' (defaut : gc.path('docs')).
+
+    Volume 23 :
+    - docs_dir=None -> gc.path('docs') (cfg 'base_docs', derive de GAIA_BASE).
+      ZERO chemin en dur, y compris pour le fichier d'index.
+    - Recherche hybride : si les embeddings locaux sont dispo (_embed_available),
+      les vecteurs sont ajoutes (mode 'embed', semantique) ; sinon l'index reste
+      'lexical' (BM25-like) et la recherche fonctionne quand meme — le fallback
+      token est le comportement par defaut sans embedding.
+    - Citations sourcees : chaque chunk stocke 'source' (chemin relatif du
+      fichier, portable).
+
+    Retourne un resume : {n_docs, n_chunks, count (= n_chunks, compat),
+    duree (s), mode, updated, docs_dir, index_file}.
+    """
+    t0 = time.time()
+    if docs_dir is None:
+        docs_dir = _docs_dir()
     try:
         from rag_judge import judge
     except Exception:
         judge = None
     entries = []
+    n_docs = 0
     if not os.path.isdir(docs_dir):
         os.makedirs(docs_dir, exist_ok=True)
     for root, _, files in os.walk(docs_dir):
@@ -164,15 +203,17 @@ def index_docs(docs_dir=DOCS_DIR):
             if not text or not text.strip():
                 continue
             try:
-                rel = os.path.relpath(full, BASE_GAIA)
+                rel = os.path.relpath(full, _gaia_base())
             except ValueError:
                 rel = os.path.basename(full)  # docs hors base (autre lecteur) -> nom seul
             if rel.startswith(".."):
                 rel = os.path.basename(full)  # docs hors base -> nom seul
+            n_docs += 1
             for idx, chunk in enumerate(_chunk_text(text)):
                 base = judge(chunk) if judge else 0.5
                 entries.append({
-                    "src": rel,
+                    "src": rel,          # source : chemin relatif (legacy)
+                    "source": rel,       # Volume 23 : champ explicite pour citations
                     "chunk": idx,
                     "text": chunk,
                     "quality": round(base, 4),
@@ -194,18 +235,29 @@ def index_docs(docs_dir=DOCS_DIR):
                 index["mode"] = "embed"
     except Exception:
         pass
-    os.makedirs(os.path.dirname(INDEX_FILE), exist_ok=True)
-    tmp = INDEX_FILE + ".tmp"
+    idx_file = _index_file()
+    os.makedirs(os.path.dirname(idx_file), exist_ok=True)
+    tmp = idx_file + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(index, f, ensure_ascii=False, indent=1)
-    os.replace(tmp, INDEX_FILE)
-    return len(entries)
+    os.replace(tmp, idx_file)
+    return {
+        "n_docs": n_docs,
+        "n_chunks": len(entries),
+        "count": len(entries),          # compat : ancien retour (nb chunks)
+        "duree": round(time.time() - t0, 3),
+        "mode": index["mode"],
+        "updated": index["updated"],
+        "docs_dir": str(docs_dir),
+        "index_file": idx_file,
+    }
 
 
 def _load_index():
-    if os.path.exists(INDEX_FILE):
+    idx_file = _index_file()
+    if os.path.exists(idx_file):
         try:
-            with open(INDEX_FILE, "r", encoding="utf-8") as f:
+            with open(idx_file, "r", encoding="utf-8") as f:
                 return json.load(f)
         except Exception:
             pass
@@ -215,9 +267,16 @@ def _load_index():
 def query(q, top_k=5):
     """Retourne les 'top_k' chunks les plus pertinents pour 'q'.
 
-    Mode 'embed' : similarite COSINUS sur embeddings locaux (semantique).
-    Mode 'lexical' (fallback, Ollama down) : Jaccard mots-cles.
+    Recherche hybride (Volume 23) :
+    - Mode 'embed' : similarite COSINUS sur embeddings locaux (semantique) ;
+      si le vecteur de requete est indisponible, bascule automatiquement sur
+      le lexical pour ce chunk.
+    - Mode 'lexical' : fallback BM25-like (Jaccard mots-cles) — toujours
+      disponible, y compris sans Ollama/embedding.
     Score = similarity * quality. Tri decroissant.
+
+    Citations sourcees : chaque resultat porte 'source' (chemin relatif du
+    fichier d'origine, extrait de l'index — jamais invente) + 'src' (compat).
     """
     idx = _load_index()
     chunks = idx.get("chunks", [])
@@ -237,7 +296,8 @@ def query(q, top_k=5):
         if score > 0:
             scored.append((score, c))
     scored.sort(key=lambda x: x[0], reverse=True)
-    return [{"src": c["src"], "chunk": c["chunk"], "text": c["text"],
+    return [{"src": c["src"], "source": c.get("source", c["src"]),
+             "chunk": c["chunk"], "text": c["text"],
              "quality": c.get("quality"), "score": round(s, 4), "mode": mode}
             for s, c in scored[:max(1, min(20, int(top_k)))]]
 
@@ -245,4 +305,4 @@ def query(q, top_k=5):
 def index_info():
     idx = _load_index()
     return {"count": idx.get("count", 0), "updated": idx.get("updated"),
-            "file": INDEX_FILE, "docs_dir": DOCS_DIR}
+            "file": _index_file(), "docs_dir": _docs_dir()}

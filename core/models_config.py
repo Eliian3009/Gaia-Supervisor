@@ -5,6 +5,11 @@ Offline  : modèle local Ollama (détecté dynamiquement, fallback cfg chat_mode
 Online   : Hermes (Online principal, endpoint configurable) + deepseek v4 flash free (OpenRouter)
            + nemotron-3-ultra:cloud + nemotron v3 portail (nécessitent endpoint configuré)
 
+Volume 22 — Pool de modèles : profils défaut/code/vision/rapide. Chaque profil
+pointe vers UNE clé de gaia.json (source unique, configurable sans redéploiement).
+Les constantes ci-dessous restent les valeurs par défaut ; rien n'est codé en dur
+dans l'UI : tout passe par list_models() / get_model().
+
 Endpoints lus depuis gaia.json (JAMAIS codés en dur ici) :
 - "hermes_base"     : base du portail Hermes (Online principal) — ex: http://<vps-hermes>:8000/api
 - "deepseek_base"   : base OpenAI-compatible (ex: https://openrouter.ai/api/v1)
@@ -17,7 +22,7 @@ from __future__ import annotations
 
 from typing import TypedDict
 
-from core.gaia_common import CHAT_MODEL_DEFAULT, cfg, ollama_host_port
+from core.gaia_common import CHAT_MODEL_DEFAULT, NEMOTRON, cfg, ollama_host_port
 
 
 class ModelInfo(TypedDict):
@@ -32,6 +37,24 @@ HERMES_MODEL = "hermes-online"
 DEEPSEEK_MODEL = "deepseek/deepseek-v4-flash:free"
 NEMOTRON_ULTRA_MODEL = "nemotron-3-ultra:cloud"
 NEMOTRON_V3_PORTAL_MODEL = "nemotron-v3-portal"
+
+# --- Volume 22 : profils de modèles ---
+# Clés lues depuis gaia.json via gc.cfg (override runtime prioritaire). Les
+# constantes ci-dessus restent les valeurs par défaut quand la clé est absente.
+PROFILE_KEYS = {
+    "defaut": "chat_model",
+    "code": "code_model",
+    "vision": "vision_model",
+    "rapide": "fast_model",
+}
+PROFILE_LABELS = {
+    "defaut": "Défaut (chat)",
+    "code": "Code",
+    "vision": "Vision (VLM)",
+    "rapide": "Rapide (petit modèle)",
+}
+# Ids cloud connus — pour marquer scope="cloud" dans les profils
+_CLOUD_IDS = {HERMES_MODEL, DEEPSEEK_MODEL, NEMOTRON_ULTRA_MODEL, NEMOTRON_V3_PORTAL_MODEL}
 
 
 def hermes_base() -> str:
@@ -64,6 +87,39 @@ def is_online_endpoint_configured() -> bool:
         bool(v and str(v).startswith("http"))
         for v in (hb, ds, nv3, rb)
     )
+
+
+def get_model(profile: str = "defaut") -> str:
+    """Nom du modèle pour un profil (défaut/code/vision/rapide).
+
+    Source unique : gaia.json via gc.cfg (override runtime prioritaire, aucune
+    valeur en dur). Profil inconnu -> défaut. Jamais vide : repli par profil
+    (code -> nemotron-nano:9b, vision -> vision_model, rapide -> chat_model).
+    """
+    p = (profile or "defaut").strip().lower()
+    if p not in PROFILE_KEYS:
+        p = "defaut"
+    value = cfg(PROFILE_KEYS[p], None)
+    if value:
+        return str(value)
+    if p == "code":
+        return NEMOTRON
+    if p == "vision":
+        return cfg("vision_model", "gemma4:12b") or "gemma4:12b"
+    return cfg("chat_model", CHAT_MODEL_DEFAULT)
+
+
+def _profile_model_info(profile: str) -> ModelInfo:
+    """ModelInfo du modèle d'un profil (pour l'UI)."""
+    p = (profile or "defaut").strip().lower()
+    mid = get_model(p)
+    is_cloud = mid in _CLOUD_IDS
+    return {
+        "id": mid,
+        "label": f"{PROFILE_LABELS.get(p, p)} — {mid}",
+        "scope": "cloud" if is_cloud else "local",
+        "online_only": is_cloud,
+    }
 
 
 def _local_ollama_models() -> list[ModelInfo]:
@@ -106,18 +162,27 @@ def _local_ollama_models() -> list[ModelInfo]:
     }]
 
 
-def list_models(online: bool) -> list[ModelInfo]:
-    """Retourne la liste des modèles pour l'état donné (offline/online).
+def list_models(online: bool | None = None, profile: str | None = None) -> list[ModelInfo]:
+    """Liste des ModelInfo pour l'UI (dropdown / /api/models) — source : config + Ollama.
 
     Chaque entrée : {"id", "label", "scope", "online_only"}
     - scope "local"  = Ollama sur ce noeud (toujours dispo offline)
     - scope "cloud"  = endpoint online (portail Hermes / OpenRouter / portail)
 
-    En online : Hermes (principal) en TÊTE, puis les modeles locaux,
-    puis deepseek / ultra / v3.
+    - profile="defaut"|"code"|"vision"|"rapide" : seuls les modèles de ce profil.
+    - online=False : modèles locaux uniquement (rétrocompat dropdown / switcher).
+    - online=True ou None (pool complet) : Hermes (principal) en TÊTE, puis les
+      modèles locaux, puis les profils non déjà listés, puis deepseek / ultra / v3
+      (seulement si leur endpoint est configuré dans gaia.json).
     """
+    p = (profile or "").strip().lower() if profile else ""
+    if p and p not in PROFILE_KEYS:
+        p = ""
+    if p:
+        return [_profile_model_info(p)]
+
     local = _local_ollama_models()
-    if not online:
+    if online is False:
         return local
 
     hb = hermes_base()
@@ -128,6 +193,14 @@ def list_models(online: bool) -> list[ModelInfo]:
         "online_only": True,
     }
     models: list[ModelInfo] = [hermes] + local
+
+    # Profils configurés (défaut/code/vision/rapide) — dédoublonnés par id
+    seen = {m["id"] for m in models}
+    for prof in PROFILE_KEYS:
+        mid = get_model(prof)
+        if mid and mid not in seen:
+            seen.add(mid)
+            models.append(_profile_model_info(prof))
 
     # deepseek v4 flash free (OpenRouter) — seulement si endpoint explicitement configuré
     if deepseek_base():

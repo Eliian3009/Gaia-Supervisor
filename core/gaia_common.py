@@ -106,6 +106,8 @@ DEFAULTS = {
     "mobile_allowed": True,
     "ollama_base": OLLAMA_BASE_DEFAULT,   # permet au mini-PC de pointer sur le noeud puissance
     "ollama_num_ctx": 2048,               # P1: contexte Ollama configurable (defaut 2048)
+    "ollama_timeout": 90,                 # V21: timeout appel Ollama (s), configurable
+    "ollama_retries": 2,                  # V21: retries appel Ollama avant echec
     "mesh_nodes": [],                      # liste de noeuds connus pour gaia_mesh
     "ntfy_base": "http://10.0.0.1:8080",    # serveur ntfy LOCAL (lien RJ45 direct, offline)
     "ntfy_topic": "gaia-mesh",             # topic de notifications (configurable)
@@ -378,19 +380,28 @@ def err(message, code=None):
 # P1: gestion erreur reseau (timeout/connection refused/HTTP) + num_ctx configurable.
 # Retour : str (contenu) en succes, ou "" (et log) en echec apres retries.
 # On ne leve JAMAIS d'exception vers l'appelant (robustesse > perf).
-def ollama_chat(messages, model=None, timeout=90, ollama_base=None,
-                num_ctx=None, max_retries=2, temperature=0.7,
-                format=None, num_predict=None):
+def ollama_chat(messages, model=None, timeout=None, ollama_base=None,
+                num_ctx=None, max_retries=None, temperature=0.7,
+                format=None, num_predict=None, stream=False, return_meta=False):
     """Interroge Ollama (endpoint OpenAI-compatible) de facon resiliente.
 
     - num_ctx configurable (cfg 'ollama_num_ctx', defaut 2048) ; passe None pour
       laisser Ollama choisir son defaut.
+    - timeout/max_retries (V21) : defaut via gc.cfg ('ollama_timeout'/'ollama_retries').
+    - stream (V21) : True = streaming SSE (contenu concatene, API inchangee).
+    - return_meta (V21) : True -> tuple (contenu, meta) avec modele, tokens
+      (prompt/completion/total), latence (ms), retries, error. False (defaut)
+      -> str, compat arriere totale.
     - format/num_predict : options OpenAI (structured output, longueur).
     - gestion d'erreur reseau : ConnectionError/Timeout/HTTP != 200 -> retry
       (max_retries, backoff 1s). Echec definitif -> "" (jamais d'exception).
     - compat arriere : signature identique pour les appelants existants.
     """
     import requests
+    if timeout is None:
+        timeout = cfg("ollama_timeout", 90)
+    if max_retries is None:
+        max_retries = cfg("ollama_retries", 2)
     # Compat: accept plain string prompts from older callers.
     if isinstance(messages, str):
         messages = [{"role": "user", "content": messages}]
@@ -404,7 +415,7 @@ def ollama_chat(messages, model=None, timeout=90, ollama_base=None,
     payload = {
         "model": model,
         "messages": messages,
-        "stream": False,
+        "stream": bool(stream),
         "temperature": temperature,
         "options": {"num_ctx": int(num_ctx)},
     }
@@ -418,17 +429,56 @@ def ollama_chat(messages, model=None, timeout=90, ollama_base=None,
     if or_key and ("openrouter.ai" in base or "openai.com" in base):
         headers["Authorization"] = f"Bearer {or_key}"
     last_err = ""
+    t0 = time.monotonic()
+    attempts = 0
+    meta = {"model": model, "prompt_tokens": 0, "completion_tokens": 0,
+            "total_tokens": 0, "latency_ms": 0, "retries": 0, "error": ""}
     for attempt in range(1, max_retries + 1):
+        attempts = attempt
         try:
-            r = requests.post(url, json=payload, headers=headers, timeout=timeout)
+            r = requests.post(url, json=payload, headers=headers, timeout=timeout,
+                              stream=bool(stream))
             if r.status_code != 200:
                 last_err = f"HTTP {r.status_code}"
                 # 503/502 = Ollama pas pret -> retry utile ; sinon on arrete vite
                 if r.status_code not in (502, 503, 504):
                     break
             else:
-                data = r.json()
-                return data.get("choices", [{}])[0].get("message", {}).get("content", "")
+                if stream:
+                    content = []
+                    for line in r.iter_lines(decode_unicode=True):
+                        if not line:
+                            continue
+                        line = line.strip()
+                        if not line.startswith("data:"):
+                            continue
+                        data = line[5:].strip()
+                        if data == "[DONE]":
+                            break
+                        try:
+                            obj = json.loads(data)
+                        except Exception:
+                            continue
+                        delta = (obj.get("choices") or [{}])[0].get("delta", {})
+                        c = delta.get("content")
+                        if c:
+                            content.append(c)
+                        usage = obj.get("usage") or {}
+                        if usage.get("total_tokens"):
+                            meta["prompt_tokens"] = usage.get("prompt_tokens", 0)
+                            meta["completion_tokens"] = usage.get("completion_tokens", 0)
+                            meta["total_tokens"] = usage.get("total_tokens", 0)
+                    text = "".join(content)
+                else:
+                    data = r.json()
+                    usage = data.get("usage") or {}
+                    meta["prompt_tokens"] = usage.get("prompt_tokens", 0)
+                    meta["completion_tokens"] = usage.get("completion_tokens", 0)
+                    meta["total_tokens"] = usage.get("total_tokens", 0)
+                    text = data.get("choices", [{}])[0].get("message", {}).get("content", "")
+                meta["retries"] = attempts
+                meta["latency_ms"] = int((time.monotonic() - t0) * 1000)
+                return (text, meta) if return_meta else text
         except requests.exceptions.ConnectionError:
             last_err = "connexion refusee (Ollama down ?)"
         except requests.exceptions.Timeout:
@@ -439,13 +489,16 @@ def ollama_chat(messages, model=None, timeout=90, ollama_base=None,
         if attempt < max_retries:
             time.sleep(min(attempt, 3))
     # echec definitif : on log (tolerant) et on retourne "" (jamais d'exception)
+    meta.update({"retries": attempts,
+                 "latency_ms": int((time.monotonic() - t0) * 1000),
+                 "error": last_err})
     try:
         import learning_log as ll
         ll.record_feedback(f"[ollama_chat] échec après {max_retries} essais: {last_err}",
                            kind="error", source="gaia_common")
     except Exception:
         pass
-    return ""
+    return ("", meta) if return_meta else ""
 
 
 # --- HTTP helpers ---
