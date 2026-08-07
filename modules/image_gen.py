@@ -219,6 +219,12 @@ def generate(
         name = name or (f"gen_{int(time.time())}")
         out = out_dir / f"{name}.png"
         img.save(str(out))
+        # Annonce la création au panneau Live Créations (UI), gracieux si indisponible
+        try:
+            from core.creations_bus import emit_creation
+            emit_creation(str(out), kind="image")
+        except Exception:
+            pass
         return gc.ok(
             img=str(out),
             size_kb=round(out.stat().st_size / 1024, 1),
