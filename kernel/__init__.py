@@ -6,7 +6,8 @@ Noyau complet avec cycle de vie, services, bus, IPC.
 from .kernel import Kernel, get_kernel
 from .boot import boot_os, format_boot_report, ensure_syspath, acquire_boot_lock, release_boot_lock
 from .service import KernelService, ServiceRegistry, get_registry, ServiceState, reset_registry
-from .eventbus import EventBus, get_bus, reset_bus
+from .eventbus import EventBus, get_bus, reset_bus, make_message, parse_message
+from .transport import PeerTransport, LinkState, get_transport, reset_transport
 from .config import get as cfg, set_override, reload as reload_config
 from .ipc import IPC, get_ipc, reset_ipc
 from .scheduler import Scheduler, get_scheduler
@@ -22,7 +23,8 @@ __all__ = [
     "boot_os", "format_boot_report", "ensure_syspath",
     "acquire_boot_lock", "release_boot_lock",
     "KernelService", "ServiceRegistry", "get_registry", "ServiceState",
-    "EventBus", "get_bus",
+    "EventBus", "get_bus", "make_message", "parse_message",
+    "PeerTransport", "LinkState", "get_transport", "reset_transport",
     "cfg", "set_override", "reload_config",
     "IPC", "get_ipc",
     "Scheduler", "get_scheduler",
