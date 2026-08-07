@@ -29,12 +29,12 @@ Clés de config (gc.cfg) :
     nodes_state_file   nom du fichier d'état persisté (défaut nodes.json)
 
 Persistance : state/nodes.json (gc.path('state')) — rechargé au boot
-(configure_defaults), réécrit à chaque changement d'état (atomique tmp+rename).
+(configure_defaults), réécrit à chaque changement d'état via
+core/state_store (écriture atomique + versionnage, Volume 7).
 """
 
 from __future__ import annotations
 
-import json
 import os
 import platform
 import subprocess
@@ -49,6 +49,11 @@ try:
     import gaia_common as _gc
 except Exception:  # pragma: no cover — fallback silencieux (module testable seul)
     _gc = None
+
+try:
+    import state_store as _ss  # persistance fiable (Volume 7)
+except Exception:  # pragma: no cover — module testable seul
+    _ss = None
 
 
 class NodeRole(Enum):
@@ -472,12 +477,15 @@ class NodeRegistry:
 
         Ne restaure QUE les 2 nœuds canoniques : toute entrée inconnue du
         fichier est ignorée (0 entrée fantôme, vm-gaia exclu).
+        Lecture via core/state_store : fichier absent/corrompu → topologie
+        canonique seule (avertissement loggé par state_store).
         """
         try:
-            path = self._nodes_file()
-            if not path.exists():
+            if _ss is None:
                 return
-            data = json.loads(path.read_text(encoding="utf-8"))
+            data = _ss.read_json(self._nodes_file(), default=None)
+            if not isinstance(data, dict):
+                return  # absent/corrompu → topologie canonique seule
             for entry in data.get("nodes", []):
                 node = self._nodes.get(entry.get("name"))
                 if node is None:
@@ -492,19 +500,14 @@ class NodeRegistry:
             pass  # fichier corrompu/absent → topologie canonique seule
 
     def _persist(self):
-        """Écriture atomique de state/nodes.json (tmp + rename, norme Volume 7)."""
+        """Écriture atomique de state/nodes.json via core/state_store."""
         try:
-            path = self._nodes_file()
-            path.parent.mkdir(parents=True, exist_ok=True)
-            tmp = path.with_suffix(".json.tmp")
-            tmp.write_text(
-                json.dumps({
-                    "version": 1,
-                    "saved_at": round(time.time(), 1),
-                    "nodes": self.list(),
-                }, ensure_ascii=False, indent=1),
-                encoding="utf-8")
-            tmp.replace(path)
+            if _ss is None:
+                return
+            _ss.write_json(
+                self._nodes_file(),
+                {"saved_at": round(time.time(), 1), "nodes": self.list()},
+            )
         except Exception:
             pass  # le registre ne plante jamais sur un souci d'écriture
 

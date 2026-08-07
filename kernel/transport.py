@@ -44,6 +44,11 @@ try:
 except Exception:  # pragma: no cover — fallback silencieux (module testable seul)
     _gc = None
 
+try:
+    import state_store as _ss  # persistance fiable outbox (Volume 7)
+except Exception:  # pragma: no cover — module testable seul
+    _ss = None
+
 
 class LinkState(Enum):
     """État du lien réseau vers le nœud pair."""
@@ -303,25 +308,22 @@ class PeerTransport:
     # ── Persistance outbox (state/transport_outbox.json, atomique) ──
 
     def _load_outbox(self):
+        """Recharge l'outbox via core/state_store (absent/corrompu → vide)."""
         try:
-            if self.outbox_path.exists():
-                data = json.loads(
-                    self.outbox_path.read_text(encoding="utf-8"))
+            data = _ss.read_json(self.outbox_path, default=None) if _ss else None
+            if isinstance(data, dict):
                 self._outbox = [m for m in data.get("messages", [])
                                 if isinstance(m, dict) and m.get("id")]
+            else:
+                self._outbox = []  # absent/corrompu → outbox vide
         except Exception:
             self._outbox = []
 
     def _save_outbox(self):
-        """Écriture atomique : fichier temp + rename (norme Volume 7)."""
+        """Écriture atomique via core/state_store (tmp + rename, Volume 7)."""
         try:
-            self.outbox_path.parent.mkdir(parents=True, exist_ok=True)
-            tmp = self.outbox_path.with_suffix(".json.tmp")
-            tmp.write_text(
-                json.dumps({"version": 1, "messages": self._outbox},
-                           ensure_ascii=False, indent=1),
-                encoding="utf-8")
-            tmp.replace(self.outbox_path)
+            if _ss is not None:
+                _ss.write_json(self.outbox_path, {"messages": self._outbox})
         except Exception:
             pass  # le transport ne plante jamais sur un souci d'écriture
 
