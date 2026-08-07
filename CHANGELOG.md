@@ -1,6 +1,12 @@
 # CHANGELOG — Gaia-Supervisor / Gaia-OS
 
-## [1.2.0-opal] — 2026-08-06 · **En cours** (UI friendly livrée)
+## [1.2.0-opal] — 2026-08-07 · **En cours** (UI friendly livrée)
+
+### Refonte UI expert (août 2026)
+- **`ui/expert_sidebar.py`** — sidebar 284 px : accès rapide (Chat, Agenda, Fichiers, Réseau), filtre modules, groupes repliables, badge Autopilot
+- **`ui/center_stage.py`** — colonne centrale : fil d'Ariane `Gaia · Groupe`, titre module, chrome `module_shell`
+- **`ui/card_styles.py`** — styles `nav_quick`, `nav_search`, `center_topbar`, `module_shell`
+- Captures tutoriel régénérées (`docs/tuto/screenshots/`)
 
 ### Mode simple & expert
 - **`ui/novice_home.py`** — chat type ChatGPT, bulles Vous / Réflexion / Ga-ia / Action

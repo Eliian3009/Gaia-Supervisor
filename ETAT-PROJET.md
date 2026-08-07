@@ -1,6 +1,6 @@
 # 📌 ETAT-PROJET — Gaia-OS / Gaia-Opal (source de vérité)
 
-*Dernière MAJ : 2026-08-06 — v1.2.0-opal · UI friendly · ergonomie modules · présentations PDF.*
+*Dernière MAJ : 2026-08-07 — v1.2.0-opal · refonte UI sidebar/centre · ergonomie modules · présentations PDF.*
 
 ## Architecture
 
@@ -9,7 +9,7 @@
 | **Gaia-OS** | Boot kernel + services (config, gaia, agent_loop, auto_eval) | `os.py` |
 | **Gaia-Opal** | UI native **mode simple + expert** (21 apps) | `gaia_opal.py` (via `os.py native`) |
 | **Mode simple** | Chat Ga-ia, ambiances, accès rapide | `ui/novice_home.py` |
-| **Mode expert** | 21 modules · 5 groupes · sidebar | `gaia_opal.py` + `apps/registry.py` |
+| **Mode expert** | 21 modules · `ExpertSidebar` (284 px) + `CenterStage` | `gaia_opal.py` + `apps/registry.py` |
 | **Ergonomie** | Comparaison modules, vue simplifiée panneaux | `core/module_ergonomics.py` |
 | **Compagnon vivant** | 11 ambiances + suggestions | `core/companion_vibes.py` |
 | **Autopilot** | Queue goals + O‑R‑A‑V (policy autonomous) | `core/autopilot.py` + `modules/agent_loop.py` |
@@ -19,6 +19,7 @@
 
 - [x] **Mode simple** — chat, bulles, caméra/micro, suggestions, Autopilot toggle
 - [x] **Mode expert** — 5 groupes sidebar, 21 panneaux
+- [x] **Refonte UI expert** — `ExpertSidebar` (accès rapide, filtre, 284 px) + `CenterStage` (fil d'Ariane, chrome module)
 - [x] **11 ambiances** compagnon vivant (`COMPANION_VIBES`)
 - [x] **Ergonomie** — `module_ergonomics.py`, panneaux `GAIA_SIMPLE_UI`, accès rapide
 - [x] **PDF présentations** — Ergonomie (15 p.), Tuto fonctionnement (32 p.), Famille (29 p.), Entreprise (30 p.)

@@ -5,10 +5,19 @@
 - **Actif :** `gaia_opal.py` → `GaiaOpalWindow`
 - **Modules apps :** `apps/<id>/panel.py` héritant de `apps.base.BaseAppPanel`
 
+## Shell expert (3 colonnes)
+
+| Fichier | Rôle |
+|---------|------|
+| `ui/expert_sidebar.py` | Sidebar gauche (284 px) — accès rapide, filtre, groupes, thème, mode |
+| `ui/center_stage.py` | Colonne centrale — fil d'Ariane, titre module, `QStackedWidget` |
+| `ui/status_column.py` | Colonne droite — CPU, cluster, réseau, état live |
+| `ui/novice_home.py` | Mode simple — chat Ga-ia |
+
 ## Thèmes & surfaces
 
-- **Thèmes :** `ui/themes.py` — source unique (`THEME_DEFAULT = "Orange Rouille"`)
-- **Cartes / verre :** `ui/card_styles.py` — `glass_layer()`, `canvas_background_qss()`
+- **Thèmes :** `ui/themes.py` — source unique (`THEME_DEFAULT = "Orange Rouille"`, 8 palettes)
+- **Cartes / verre :** `ui/card_styles.py` — `glass_layer()`, `canvas_background_qss()`, `center_stage_qss()`
 - **Texture :** `ui/widgets/wasteland_textures.py` — génère `surface_master.png` (cache)
 
 ## Imports autorisés dans un panel app

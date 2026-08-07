@@ -1,6 +1,8 @@
 # DESIGN.md — Gaia-Opal présentation HTML/PDF
 
-*Design system pour docs/presentation/ · aligné thème PyQt6 **Orange Rouille** (défaut) + variantes dans `ui/themes.py`*
+*Design system pour docs/presentation/ · aligné thème PyQt6 **Orange Rouille** (défaut) + 8 variantes dans `ui/themes.py`*
+
+**Refonte UI août 2026 :** sidebar expert (`ExpertSidebar`, 284 px, accès rapide + filtre) et colonne centrale (`CenterStage`, fil d'Ariane + chrome module). Captures à jour dans `docs/tuto/screenshots/`.
 
 ## Mode
 

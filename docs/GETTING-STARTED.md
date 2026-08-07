@@ -88,7 +88,7 @@ Lancer-GaiaOpal.bat
       → kernel.boot_os()
       → GaiaOpalWindow (PyQt6)
           → ui_mode = novice → NoviceHome (chat)
-          → ui_mode = expert → sidebar 21 modules
+          → ui_mode = expert → ExpertSidebar + CenterStage (21 modules)
 ```
 
 ---
@@ -109,9 +109,9 @@ Lancer-GaiaOpal.bat
 
 | Colonne | Contenu |
 |---------|---------|
-| **Gauche** | 5 groupes · 21 modules |
-| **Centre** | Panneau actif — vue simple ou complète |
-| **Droite** | `ui/status_column.py` : CPU, cluster, Wi‑Fi/BT |
+| **Gauche** (`ui/expert_sidebar.py`, 284 px) | Accès rapide (Chat, Agenda, Fichiers, Réseau) · filtre modules · 5 groupes repliables · badge Autopilot · 8 thèmes |
+| **Centre** (`ui/center_stage.py`) | Fil d'Ariane `Gaia · Groupe` · titre module · panneau actif — vue simple ou complète |
+| **Droite** (`ui/status_column.py`) | CPU, cluster, Wi‑Fi/BT, état live |
 
 ---
 

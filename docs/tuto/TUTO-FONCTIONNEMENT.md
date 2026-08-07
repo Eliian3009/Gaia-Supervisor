@@ -112,7 +112,7 @@ Par le chat : *« Montre ma caméra »* · *« Active le micro »*
 
 ## 5. Mode expert — 5 groupes
 
-Cliquez **⚙ Mode expert** — la sidebar gauche et la colonne d'état réapparaissent.
+Cliquez **⚙ Mode expert** — la sidebar gauche (accès rapide, filtre, 5 groupes) et la colonne d'état réapparaissent. Au centre : fil d'Ariane et titre du module (`CenterStage`).
 
 ![Mode expert](../validation/screenshots/00-expert-chat.png)
 
@@ -124,9 +124,9 @@ Cliquez **⚙ Mode expert** — la sidebar gauche et la colonne d'état réappar
 | 🚀 Agent & Ops | Autopilot, Skills, Fleet, Deploy |
 | 🔧 Technique | Terminal, Code Graph, Santé, GitHub |
 
-![Sidebar 5 groupes](screenshots/04-fenetre-mode-expert.png)
+![Sidebar — accès rapide, filtre, fil d'Ariane](screenshots/04-fenetre-mode-expert.png)
 
-Retour mode simple : bouton **Interface simple** en haut.
+Retour mode simple : bouton **Interface simple** en bas de la sidebar.
 
 ---
 

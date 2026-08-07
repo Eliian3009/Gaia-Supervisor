@@ -4,10 +4,11 @@
 
 | Fichier | Rôle |
 |---------|------|
-| **`gaia_opal.py`** | Fenêtre principale — `ExpertSidebar` + `panels` + `StatusColumn` |
+| **`gaia_opal.py`** | Fenêtre principale — `ExpertSidebar` + `CenterStage` + `StatusColumn` |
 | **`apps/registry.py`** | Catalogue `AppSpec` + `build_panel()` |
 | **`ui/novice_home.py`** | Mode simple (chat Ga-ia) |
-| **`ui/expert_sidebar.py`** | Sidebar expert groupée |
+| **`ui/expert_sidebar.py`** | Sidebar expert (284 px) — accès rapide, filtre, groupes |
+| **`ui/center_stage.py`** | Colonne centrale — fil d'Ariane, pile de panneaux |
 | **`ui/status_column.py`** | Colonne état live |
 
 Lancement : `python gaia_opal.py` ou `Lancer-GaiaOpal.bat`.

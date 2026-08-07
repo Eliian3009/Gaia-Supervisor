@@ -54,9 +54,9 @@ Source : `core/module_ergonomics.py` · PDF : `presentation-ergonomie.html`
 
 | Zone | Rôle |
 |------|------|
-| **Sidebar (gauche)** | Navigation vers les 21 apps, thème visuel, badge Autopilot |
-| **Zone centrale** | Panneau actif du module sélectionné |
-| **Aperçu (droite)** | Ressources système, cluster, Wi-Fi/BT, prévisualisation contextuelle |
+| **Sidebar (gauche, 284 px)** | Accès rapide (Chat, Agenda, Fichiers, Réseau) · filtre modules · 5 groupes · badge Autopilot · 8 thèmes |
+| **Zone centrale** (`CenterStage`) | Fil d'Ariane `Gaia · Groupe` · titre module · panneau actif |
+| **État live (droite)** | CPU/RAM/GPU, cluster, Wi-Fi/BT, prévisualisation contextuelle |
 
 ![Cartographie des 21 modules](assets/gaia-opal-cartographie-21-modules.png)
 
@@ -71,13 +71,13 @@ Source : `core/module_ergonomics.py` · PDF : `presentation-ergonomie.html`
 
 ```mermaid
 flowchart LR
-    subgraph Shell["Gaia-Opal — Shell"]
-        SB[Sidebar]
-        CT[Zone centrale]
-        PV[Aperçu]
+    subgraph Shell["Gaia-Opal — Shell expert"]
+        SB[ExpertSidebar]
+        CS[CenterStage]
+        ST[Status column]
     end
-    SB -->|clic module| CT
-    CT -->|preview_requested| PV
+    SB -->|clic module| CS
+    CS -->|preview_requested| ST
     CH[Chat Ga-ia] -->|intent détecté| SB
 ```
 
@@ -85,7 +85,7 @@ flowchart LR
 
 ## Groupe 1 — Hub & Agent
 
-### 🧊 Cube — Accueil mode simple
+### 🧊 Accueil — Mode simple (NoviceHome)
 
 **À quoi ça sert :** Point d'entrée en **mode simple** — chat Ga-ia sans ouvrir les 21 modules.
 
@@ -100,33 +100,7 @@ flowchart LR
 - Choisir une ambiance → suggestions adaptées
 - Cliquer un groupe rapide → bascule mode expert sur le module
 
-**En mode expert :** le Cube affiche le dashboard 3D classique (6 faces, dock raccourcis).
-
----
-
-### 🧊 Cube — Dashboard expert (mode expert uniquement)
-
-**À quoi ça sert :** Point d'entrée visuel expert. Vue synthétique de votre environnement Gaia.
-
-**Ce que vous voyez :**
-- Cube cristallin 2.5D avec 6 faces (agenda, réseau, 3D, docs, santé, autopilot)
-- Dock de raccourcis vers les modules principaux
-- Données rafraîchies automatiquement toutes les 15 secondes
-
-**Actions principales :**
-- Cliquer sur une face ou un raccourci → ouvre le module correspondant
-- Double-clic sur la scène → renommer le projet
-
-```mermaid
-flowchart TD
-    A[Arrivée sur le Cube] --> B[Lire les 6 faces]
-    B --> C{Action ?}
-    C -->|Clic raccourci| D[Ouvre le module]
-    C -->|Double-clic| E[Renommer projet]
-    D --> F[Navigation sidebar]
-```
-
-**Trust=0 :** Lecture et navigation uniquement — aucune mutation.
+**En mode expert :** l'accueil chat (`cube` / `NoviceHome`) est **masqué** — utilisez le module **💬 Chat** ou l'accès rapide en haut de la sidebar.
 
 ---
 

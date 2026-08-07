@@ -257,12 +257,13 @@ Si quelque chose ne va pas :
 ### Étape 20 — Ouvrir le mode expert
 
 1. Cliquez **⚙ Mode expert** en haut à droite du chat.
-2. La **barre latérale gauche** apparaît avec **5 groupes**.
+2. La **barre latérale gauche** apparaît (284 px) avec **accès rapide**, **filtre** et **5 groupes**.
 3. La colonne **état système** (CPU, réseau…) réapparaît à droite.
+4. Au centre : fil d'Ariane **Gaia · Groupe** et le titre du module actif.
 
-**Résultat attendu :** vous quittez le chat plein écran pour l’interface complète.
+**Résultat attendu :** vous quittez le chat plein écran pour l'interface complète à 3 colonnes.
 
-![Mode expert — sidebar 5 groupes + colonne d'état](screenshots/04-fenetre-mode-expert.png)
+![Mode expert — accès rapide, filtre, fil d'Ariane](screenshots/04-fenetre-mode-expert.png)
 
 ---
 
@@ -276,14 +277,16 @@ Si quelque chose ne va pas :
 | **🚀 Agent & Ops** | Autopilot, Skills, Fleet, Deploy |
 | **🔧 Technique** | Terminal, Code Graph, Santé, GitHub |
 
-Le **Cube** (accueil mode simple) n’apparaît **pas** en mode expert — utilisez **Chat** pour converser.
+Le **Cube** (accueil mode simple) n'apparaît **pas** en mode expert — utilisez **Chat** (accès rapide ou groupe Parler & Créer) pour converser.
+
+**Astuce :** tapez dans le champ **Filtrer…** pour retrouver un module rapidement parmi les 21 apps.
 
 ---
 
 ### Étape 22 — Ouvrir un module
 
-1. Dans la sidebar, cliquez par exemple **📋 Agenda**.
-2. Le panneau Agenda s’affiche au centre.
+1. Utilisez l'**accès rapide** (Chat, Agenda, Fichiers, Réseau) ou cliquez un module dans un groupe — par ex. **📋 Agenda**.
+2. Le panneau s'affiche au centre ; le fil d'Ariane indique **Gaia · Quotidien** (ou le groupe correspondant).
 3. Utilisez les boutons du module (Lister, Ajouter, etc.).
 
 **Exemple — Réseau Wi-Fi :**

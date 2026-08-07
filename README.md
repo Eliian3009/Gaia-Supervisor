@@ -70,12 +70,14 @@ Lancer-GaiaOpal-Mode-Simple.bat
 ## ⚙ Mode expert — 21 modules · 5 groupes
 
 ```
-┌──────────────┬─────────────────────────┬──────────────────┐
-│   GAUCHE     │        CENTRE           │     DROITE       │
-│   5 groupes  │   apps/*/panel.py       │  status_column   │
-│   21 apps    │   vue simple ou complète│  CPU · réseau ·  │
-│              │                         │  cluster · USB   │
-└──────────────┴─────────────────────────┴──────────────────┘
+┌──────────────────┬──────────────────────────────┬──────────────────┐
+│ GAUCHE (284 px)  │         CENTRE               │     DROITE       │
+│ ExpertSidebar    │   CenterStage                │  status_column   │
+│ · accès rapide   │   fil d'Ariane Gaia · Groupe │  CPU · réseau ·  │
+│ · filtre modules │   titre module + apps/panel  │  cluster · USB   │
+│ · 5 groupes      │   vue simple ou complète     │  état live       │
+│ · 8 thèmes       │                              │                  │
+└──────────────────┴──────────────────────────────┴──────────────────┘
 ```
 
 ```bat

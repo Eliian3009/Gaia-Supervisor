@@ -49,7 +49,7 @@ Chat : `scan wifi`, `cluster`, `skills`, `adhd on`, `autopilot on`, ou NL via Ol
 *Capture archivée — voir [`screenshots/04-fenetre-mode-expert.png`](screenshots/04-fenetre-mode-expert.png) (Orange Rouille v1.2).*
 
 - Sidebar = **21 apps** : Cube, Chat, Autopilot, Skills, Code Graph, Deploy, Sense, World, Fleet, Fichiers, Terminal, Agenda, **Réseau**, Courriel, 3D, Rêves, Santé, GitHub, Vision, Voix, Maison.
-- Thème par défaut : **Orange Rouille** (7 thèmes commutables via la sidebar).
+- Thème par défaut : **Orange Rouille** (8 thèmes commutables via la sidebar).
 - Colonne droite = **état permanent** (`status_column`) : CPU, cluster, Wi‑Fi/BT, périphériques.
 
 **Validé** : 21/21 panneaux construits (tests : `Lancer-Tests-GUI.bat`).
