@@ -30,6 +30,7 @@ from kernel import (
     get_kernel, get_registry, get_sysapi, get_ipc,
     KernelService, cfg
 )
+from kernel.boot import release_boot_lock
 
 PROCESSES = []
 
@@ -90,6 +91,10 @@ def _do_boot(args):
     kernel = result["kernel"]
     print(format_boot_report(result))
 
+    if result.get("degraded"):
+        print("  ⚠ MODE DÉGRADÉ : un service critique a échoué 3× de suite")
+        print(f"    Journal de boot : {result.get('boot_log', 'boot.log')}")
+
     # Déterminer les services à lancer
     cmd = args[0] if len(args) > 0 else "start"
     cmd = args[0] if args else "start"
@@ -149,6 +154,11 @@ def _stop_services():
             proc.kill()
     PROCESSES.clear()
     get_kernel().shutdown()
+    # Volume 1 : libère le verrou de boot (arrêt propre)
+    try:
+        release_boot_lock(HERE)
+    except Exception:
+        pass
 
 
 def _wait_loop():

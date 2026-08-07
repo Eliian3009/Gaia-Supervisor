@@ -4,7 +4,7 @@ Noyau complet avec cycle de vie, services, bus, IPC.
 """
 
 from .kernel import Kernel, get_kernel
-from .boot import boot_os, format_boot_report, ensure_syspath
+from .boot import boot_os, format_boot_report, ensure_syspath, acquire_boot_lock, release_boot_lock
 from .service import KernelService, ServiceRegistry, get_registry, ServiceState, reset_registry
 from .eventbus import EventBus, get_bus, reset_bus
 from .config import get as cfg, set_override, reload as reload_config
@@ -20,6 +20,7 @@ from .tool import Tool, ToolRegistry, get_tool_registry
 __all__ = [
     "Kernel", "get_kernel",
     "boot_os", "format_boot_report", "ensure_syspath",
+    "acquire_boot_lock", "release_boot_lock",
     "KernelService", "ServiceRegistry", "get_registry", "ServiceState",
     "EventBus", "get_bus",
     "cfg", "set_override", "reload_config",

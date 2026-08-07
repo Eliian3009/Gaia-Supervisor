@@ -30,6 +30,7 @@ class Kernel:
     STATE_CREATED = "created"
     STATE_BOOTING = "booting"
     STATE_RUNNING = "running"
+    STATE_DEGRADED = "degraded"
     STATE_STOPPING = "stopping"
     STATE_STOPPED = "stopped"
     STATE_FAILED = "failed"
@@ -105,21 +106,28 @@ class Kernel:
             if discover:
                 self._discover_services()
 
-            # 2. INIT — init() sur tous les services
-            self.registry.init_all()
+            # 2. Phases de cycle de vie avec garde-fou (Volume 1) :
+            #    un service critique en échec 3× de suite → mode dégradé,
+            #    le boot continue et le rapport le signale.
+            self._guarded_phase("init")
+            self._guarded_phase("mount")
+            self._guarded_phase("start")
 
-            # 3. MOUNT — ressources
-            self.registry.mount_all()
-
-            # 4. START — démarrage effectif
-            self.registry.start_all()
-
-            # 5. READY
-            self.state = self.STATE_RUNNING
+            # 3. READY (ou DEGRADED si un service critique a échoué 3×)
+            if self.state == self.STATE_DEGRADED:
+                self.bus.emit("system.degraded", {
+                    "uptime": round(time.time() - self.boot_time, 2),
+                    "services": len(self.registry.all()),
+                    "root": str(self.root),
+                    "errors": len(self.errors),
+                })
+            else:
+                self.state = self.STATE_RUNNING
             self.bus.emit("system.ready", {
                 "uptime": round(time.time() - self.boot_time, 2),
                 "services": len(self.registry.all()),
                 "root": str(self.root),
+                "degraded": self.state == self.STATE_DEGRADED,
             })
             return True
 
@@ -132,6 +140,70 @@ class Kernel:
             })
             self.bus.emit("system.error", {"error": str(e), "phase": "boot"})
             raise
+
+    def _guarded_phase(self, phase: str) -> None:
+        """Garde-fou Volume 1 : exécute une phase de boot service par service,
+        avec 3 tentatives max par service.
+
+        Comportement inchangé quand tout va bien (ordre = résolution de
+        dépendances, filtres d'état identiques à init_all/mount_all/start_all).
+        Différence : si un service échoue 3× de suite, le kernel bascule en
+        mode dégradé au lieu de faire échouer tout le boot, et l'événement est
+        journalisé clairement (bus + gaia_common.log_event).
+        """
+        from .service import ServiceState
+
+        for name in self.registry.resolve_order():
+            svc = self.registry.get(name)
+            if svc is None:
+                continue
+            # Filtres d'état identiques aux méthodes batch du registry
+            if phase == "init" and svc.state != ServiceState.CREATED:
+                continue
+            if phase == "mount" and svc.state not in (ServiceState.INITIALIZED, ServiceState.CREATED):
+                continue
+            if phase == "start" and svc.state != ServiceState.MOUNTED:
+                continue
+
+            last_err = None
+            for attempt in range(1, 4):
+                try:
+                    getattr(svc, phase)()
+                    last_err = None
+                    break
+                except Exception as e:
+                    last_err = e
+                    self.errors.append({
+                        "phase": phase,
+                        "service": svc.name,
+                        "attempt": attempt,
+                        "error": str(e),
+                        "time": time.time(),
+                    })
+                    if attempt < 3:
+                        # Remise à CREATED pour permettre une vraie retentative
+                        svc.state = ServiceState.CREATED
+                        time.sleep(0.5 * attempt)  # backoff léger
+
+            if last_err is not None:
+                # 3 échecs → mode dégradé (le boot continue avec les autres)
+                self.state = self.STATE_DEGRADED
+                self.bus.emit("system.error", {
+                    "error": str(last_err),
+                    "phase": phase,
+                    "service": svc.name,
+                    "degraded": True,
+                })
+                try:
+                    from core.gaia_common import log_event
+                    log_event(
+                        "boot",
+                        f"Service critique '{svc.name}' en échec 3× de suite "
+                        f"(phase '{phase}') → MODE DÉGRADÉ : {last_err}",
+                        kind="error",
+                    )
+                except Exception:
+                    pass
 
     def shutdown(self):
         """Arrêt complet du système (idempotent, tolérant aux pannes)."""
@@ -200,6 +272,7 @@ class Kernel:
         services = self.registry.all()
         return {
             "state": self.state,
+            "degraded": self.state == self.STATE_DEGRADED,
             "uptime": round(self.uptime, 1),
             "services": {
                 "total": len(services),
@@ -219,7 +292,8 @@ class Kernel:
 
     @property
     def is_running(self) -> bool:
-        return self.state == self.STATE_RUNNING
+        # Le mode dégradé reste un système "en marche" (services partiels).
+        return self.state in (self.STATE_RUNNING, self.STATE_DEGRADED)
 
 
 # Singleton global
