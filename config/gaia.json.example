@@ -9,7 +9,8 @@
     "courriel": "SMTP/IMAP pour l'envoi/réception courriel (app-password ou OAuth en v1.1).",
     "unreal": "Pont Unreal Engine 5 (HERMES) : projet, moteur, éditeur, Remote Control API.",
     "twinmotion": "Section RÉSERVÉE (pont Twinmotion, non lue par le code actuel — schéma prévu).",
-    "optins": "Modules optionnels désactivés par défaut (oauth/litellm/dspy/qdrant/hf_spaces/task_canvas). openrouter_key : clé API pour reviewer externe (ex: DeepSeek via OpenRouter)."
+    "optins": "Modules optionnels désactivés par défaut (oauth/litellm/dspy/qdrant/hf_spaces/task_canvas). openrouter_key : clé API pour reviewer externe (ex: DeepSeek via OpenRouter).",
+    "supervisor": "Pattern Supervisor (Volume 11) : supervisor_max_iterations = budget de la boucle plan→act→observe (défaut 5) ; supervisor_max_subtasks = nb max de sous-tâches par découpe (défaut 8)."
   },
 
   "base": "<GAIA_BASE>",
@@ -85,5 +86,8 @@
   "task_canvas_offload_min_chars": 400,
   "ui_mode": "novice",
   "jarvis_skills_enabled": true,
-  "openrouter_key": ""
+  "openrouter_key": "",
+
+  "supervisor_max_iterations": 5,
+  "supervisor_max_subtasks": 8
 }

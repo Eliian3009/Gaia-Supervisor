@@ -6,6 +6,8 @@
 ---
 
 ## Volume 11 — Pattern Supervisor
+**STATUT : ✅ implémenté (vol. 11)** — `kernel/supervisor_agent.py` (SupervisorAgent, KernelService), `boot/supervisor.py` (IPC `supervisor.*`), exposé dans `kernel/__init__.py`. API : `supervise(goal, max_iterations, planner, worker, reviewer, synthesizer)` → boucle plan→act→observe bornée (`supervisor_max_iterations`, défaut 5) ; épuisement → état `partial` + reason ; journal progressif `supervisor.progress` au format « N/total — X% — statut ». Test ad-hoc : découpe ≥2 sous-tâches, délégation mock, budget dépassé, synthèse finale — GREEN.
+
 **Objectif :** chef d'orchestre qui délègue aux agents spécialisés.
 
 **Actions :**

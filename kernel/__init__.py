@@ -12,6 +12,10 @@ from .service import (
     DEFAULT_MAX_RESTARTS, SHUTDOWN_BUDGET, SERVICE_STOP_TIMEOUT,
 )
 from .eventbus import EventBus, get_bus, reset_bus, make_message, parse_message
+from .handoff import (
+    Handoff, create_handoff, parse_handoff, send_handoff, check_loop,
+    EVENT_HANDOFF_TRANSFER, DEFAULT_MAX_HANDOFFS,
+)
 from .transport import PeerTransport, LinkState, get_transport, reset_transport
 from .config import get as cfg, set_override, reload as reload_config
 from .ipc import IPC, get_ipc, reset_ipc
@@ -21,6 +25,11 @@ from .router import Router
 from .audit import Gaialyzer
 from .node import Node, NodeRole, NodeState, NodeCapabilities, NodeRegistry, get_node_registry
 from .gaia import GaiaAgent, GaiaTask, get_gaia_agent
+from .group_chat import GroupChat
+from .supervisor_agent import (
+    SupervisorAgent, SupervisorRun, SupervisorSubtask,
+    get_supervisor_agent, reset_supervisor_agent,
+)
 from .tool import Tool, ToolRegistry, get_tool_registry
 
 __all__ = [
@@ -32,6 +41,8 @@ __all__ = [
     "register_child", "unregister_child", "start_supervisor", "stop_supervisor", "get_supervisor",
     "DEFAULT_MAX_RESTARTS", "SHUTDOWN_BUDGET", "SERVICE_STOP_TIMEOUT",
     "EventBus", "get_bus", "make_message", "parse_message",
+    "Handoff", "create_handoff", "parse_handoff", "send_handoff", "check_loop",
+    "EVENT_HANDOFF_TRANSFER", "DEFAULT_MAX_HANDOFFS",
     "PeerTransport", "LinkState", "get_transport", "reset_transport",
     "cfg", "set_override", "reload_config",
     "IPC", "get_ipc",
@@ -40,6 +51,9 @@ __all__ = [
     "Router", "Gaialyzer",
     "Node", "NodeRole", "NodeState", "NodeCapabilities", "NodeRegistry", "get_node_registry",
     "GaiaAgent", "GaiaTask", "get_gaia_agent",
+    "GroupChat",
+    "SupervisorAgent", "SupervisorRun", "SupervisorSubtask",
+    "get_supervisor_agent", "reset_supervisor_agent",
     "Tool", "ToolRegistry", "get_tool_registry",
     "VERSION",
 ]
