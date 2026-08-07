@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 from typing import Optional, Dict, Any
 
-from .service import KernelService, get_registry
+from .service import KernelService, get_registry, SHUTDOWN_BUDGET
 from .eventbus import get_bus
 
 
@@ -206,14 +206,28 @@ class Kernel:
                     pass
 
     def shutdown(self):
-        """Arrêt complet du système (idempotent, tolérant aux pannes)."""
+        """Arrêt complet du système (idempotent, tolérant aux pannes).
+
+        Volume 6 — arrêt gracieux : le superviseur est arrêté en premier
+        (évite de relancer un enfant pendant l'arrêt), puis stop() de tous
+        les services avec join borné (budget total 5 s, 3 s max/service),
+        puis audit des threads daemon orphelins (avertissement).
+        """
         if self.state in (self.STATE_STOPPING, self.STATE_STOPPED):
             return
 
         self.state = self.STATE_STOPPING
         self.bus.emit("system.shutdown", {"reason": "user_request"})
 
-        # Arrêt best-effort : on continue même si un service plante
+        # 0. Superviseur d'abord : plus aucune relance pendant l'arrêt
+        try:
+            from .service import stop_supervisor
+            stop_supervisor(timeout=3.0)
+        except Exception:
+            pass
+
+        # 1. Arrêt best-effort des services, budget global 5 s (Volume 6)
+        started = time.time()
         try:
             self.registry.stop_all()
         except Exception as e:
@@ -223,6 +237,20 @@ class Kernel:
                 "time": time.time(),
             })
             self.bus.emit("system.error", {"error": str(e), "phase": "shutdown"})
+        shutdown_elapsed = time.time() - started
+        if shutdown_elapsed >= SHUTDOWN_BUDGET:
+            self.errors.append({
+                "phase": "shutdown",
+                "error": f"shutdown lent : {shutdown_elapsed:.2f}s (budget {SHUTDOWN_BUDGET}s)",
+                "time": time.time(),
+            })
+
+        # 2. Audit des threads daemon orphelins (Volume 6)
+        try:
+            from .service import warn_orphan_threads
+            warn_orphan_threads()
+        except Exception:
+            pass
 
         self.state = self.STATE_STOPPED
         uptime = round(self.uptime, 1) if self.boot_time else 0.0

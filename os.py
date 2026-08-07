@@ -28,7 +28,8 @@ sys.path.insert(0, str(HERE))
 from kernel import (
     boot_os, format_boot_report,
     get_kernel, get_registry, get_sysapi, get_ipc,
-    KernelService, cfg
+    KernelService, cfg,
+    register_child, start_supervisor, stop_supervisor,
 )
 from kernel.boot import release_boot_lock
 
@@ -108,6 +109,9 @@ def _do_boot(args):
     if launch_native:
         _start_native()
 
+    # Volume 6 : supervision des enfants (relance auto max 3, sinon dégradé)
+    start_supervisor()
+
     # Système prêt
     print(f"\n═══ Gaia-OS Ready ({kernel.status()['uptime']}s) ═══")
     if launch_web:
@@ -123,29 +127,40 @@ def _start_web():
     """Démarre uvicorn avec integration SysAPI."""
     port = cfg("server_port", 8001)
     host = cfg("server_host", "127.0.0.1")
+    cmd = [sys.executable, "-m", "uvicorn", "supervisor:app",
+           "--host", host, "--port", str(port)]
     proc = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "supervisor:app",
-         "--host", host, "--port", str(port)],
+        cmd,
         cwd=HERE,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
     PROCESSES.append(("web", proc))
+    # Volume 6 : supervision + relance auto (max 3) si le process meurt
+    register_child("web", proc, restart_cmd=cmd, cwd=str(HERE))
 
 
 def _start_native():
     native = os.environ.get("GAIA_NATIVE", "gaia_opal.py").strip() or "gaia_opal.py"
     native = Path(native).name  # env de fallback, sans chemin arbitraire.
+    cmd = [sys.executable, native]
     proc = subprocess.Popen(
-        [sys.executable, native],
+        cmd,
         cwd=HERE,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
     PROCESSES.append(("native", proc))
+    # Volume 6 : supervision + relance auto (max 3) si le process meurt
+    register_child("native", proc, restart_cmd=cmd, cwd=str(HERE))
 
 
 def _stop_services():
+    # Volume 6 : arrêt du superviseur d'abord (plus aucune relance auto)
+    try:
+        stop_supervisor(timeout=3.0)
+    except Exception:
+        pass
     for name, proc in PROCESSES:
         proc.terminate()
         try:

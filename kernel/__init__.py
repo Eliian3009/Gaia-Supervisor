@@ -5,7 +5,12 @@ Noyau complet avec cycle de vie, services, bus, IPC.
 
 from .kernel import Kernel, get_kernel
 from .boot import boot_os, format_boot_report, ensure_syspath, acquire_boot_lock, release_boot_lock
-from .service import KernelService, ServiceRegistry, get_registry, ServiceState, reset_registry
+from .service import (
+    KernelService, ServiceRegistry, get_registry, ServiceState, reset_registry,
+    ServiceSupervisor, joinable, orphan_threads, warn_orphan_threads,
+    register_child, unregister_child, start_supervisor, stop_supervisor, get_supervisor,
+    DEFAULT_MAX_RESTARTS, SHUTDOWN_BUDGET, SERVICE_STOP_TIMEOUT,
+)
 from .eventbus import EventBus, get_bus, reset_bus, make_message, parse_message
 from .transport import PeerTransport, LinkState, get_transport, reset_transport
 from .config import get as cfg, set_override, reload as reload_config
@@ -23,6 +28,9 @@ __all__ = [
     "boot_os", "format_boot_report", "ensure_syspath",
     "acquire_boot_lock", "release_boot_lock",
     "KernelService", "ServiceRegistry", "get_registry", "ServiceState",
+    "ServiceSupervisor", "joinable", "orphan_threads", "warn_orphan_threads",
+    "register_child", "unregister_child", "start_supervisor", "stop_supervisor", "get_supervisor",
+    "DEFAULT_MAX_RESTARTS", "SHUTDOWN_BUDGET", "SERVICE_STOP_TIMEOUT",
     "EventBus", "get_bus", "make_message", "parse_message",
     "PeerTransport", "LinkState", "get_transport", "reset_transport",
     "cfg", "set_override", "reload_config",
