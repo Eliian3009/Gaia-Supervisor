@@ -20,11 +20,6 @@ from __future__ import annotations
 import time
 from typing import Any, Dict, List, Optional
 
-try:
-    from .eventbus import make_message
-except ImportError:
-    from eventbus import make_message
-
 # Grille par défaut (notes 0-5)
 DEFAULT_CRITERIA = {
     "exactitude": "Le résultat répond-il exactement à l'objectif ?",

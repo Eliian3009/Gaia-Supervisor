@@ -52,6 +52,10 @@ KERNEL_MODULES: list[str] = [
     "kernel.service", "kernel.transport", "kernel.node", "kernel.kernel",
     "kernel.gaia", "kernel.router", "kernel.ipc", "kernel.scheduler",
     "kernel.sysapi", "kernel.tool", "kernel.audit",
+    # Palier II : orchestration multi-agent
+    "kernel.handoff", "kernel.group_chat", "kernel.supervisor_agent",
+    "kernel.a2a", "kernel.agent_memory", "kernel.budget",
+    "kernel.eval", "kernel.prompts",
 ]
 
 

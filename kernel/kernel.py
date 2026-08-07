@@ -70,10 +70,10 @@ class Kernel:
         if env_root:
             return Path(env_root).resolve()
         
-        # 2. Config centralisée gaia_common.cfg (source unique de vérité)
+        # 2. Config centralisée gaia_common (source unique de vérité)
         try:
-            from gaia_common.cfg import get_config  # type: ignore
-            cfg_root = get_config().get("kernel", {}).get("root")
+            from core.gaia_common import cfg as _cfg
+            cfg_root = _cfg("kernel_root", "")
             if cfg_root:
                 return Path(cfg_root).resolve()
         except Exception:

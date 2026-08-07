@@ -26,9 +26,20 @@ from .audit import Gaialyzer
 from .node import Node, NodeRole, NodeState, NodeCapabilities, NodeRegistry, get_node_registry
 from .gaia import GaiaAgent, GaiaTask, get_gaia_agent
 from .group_chat import GroupChat
+from .a2a import (
+    AgentCard, A2ARegistry, Task, create_task, parse_task,
+    submit_task, publish_task, EVENT_TASK, TASK_STATUSES, DEFAULT_TASK_STATUS,
+)
 from .supervisor_agent import (
     SupervisorAgent, SupervisorRun, SupervisorSubtask,
     get_supervisor_agent, reset_supervisor_agent,
+)
+from .agent_memory import AgentMemory, create_memory
+from .budget import Budget, make_budget
+from .eval import evaluate, judge, advocate, loop_until_threshold, DEFAULT_THRESHOLD, DEFAULT_CRITERIA
+from .prompts import (
+    PromptContract, register_contract, get_contract,
+    record_failure, failure_stats, suggest_improvement, ab_test,
 )
 from .tool import Tool, ToolRegistry, get_tool_registry
 
@@ -52,8 +63,15 @@ __all__ = [
     "Node", "NodeRole", "NodeState", "NodeCapabilities", "NodeRegistry", "get_node_registry",
     "GaiaAgent", "GaiaTask", "get_gaia_agent",
     "GroupChat",
+    "AgentCard", "A2ARegistry", "Task", "create_task", "parse_task",
+    "submit_task", "publish_task", "EVENT_TASK", "TASK_STATUSES", "DEFAULT_TASK_STATUS",
     "SupervisorAgent", "SupervisorRun", "SupervisorSubtask",
     "get_supervisor_agent", "reset_supervisor_agent",
+    "AgentMemory", "create_memory",
+    "Budget", "make_budget",
+    "evaluate", "judge", "advocate", "loop_until_threshold", "DEFAULT_THRESHOLD", "DEFAULT_CRITERIA",
+    "PromptContract", "register_contract", "get_contract",
+    "record_failure", "failure_stats", "suggest_improvement", "ab_test",
     "Tool", "ToolRegistry", "get_tool_registry",
     "VERSION",
 ]

@@ -140,13 +140,13 @@ def ensure_syspath(root: Optional[Path] = None) -> None:
     Les répertoires sont lus depuis la config si dispo, sinon fallback par défaut.
     """
     root = root or HERE.parent
-    # Tentative de lecture depuis gaia_common.cfg (source unique de config)
+    # Tentative de lecture depuis gaia_common (source unique de config)
     extra_dirs: List[str] = ["core", "modules", "kernel"]
     try:
-        from gaia_common.cfg import get_config  # type: ignore
-        cfg = get_config()
-        if hasattr(cfg, "syspath_dirs") and isinstance(cfg.syspath_dirs, (list, tuple)):
-            extra_dirs = list(cfg.syspath_dirs)
+        from core.gaia_common import cfg as _cfg
+        dirs = _cfg("syspath_dirs", "")
+        if isinstance(dirs, (list, tuple)) and dirs:
+            extra_dirs = list(dirs)
     except Exception:
         # Config absente ou invalide : on garde les défauts
         pass

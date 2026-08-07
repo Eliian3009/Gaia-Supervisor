@@ -119,7 +119,7 @@ def trace(event: str, level: str = "info", node: Optional[str] = None,
         event : description courte de l'événement
         level : debug | info | warn | error
         node  : nom du nœud (défaut = nœud courant détecté)
-        role  : rôle du nœud (head/power/vm) — auto si None
+        role  : rôle du nœud (head/compute) — auto si None
         **meta : champs libres (source, latency_ms, model, ok, ...)
 
     Retourne l'entrée écrite (dict).

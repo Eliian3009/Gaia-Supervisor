@@ -25,11 +25,6 @@ import time
 import threading
 from typing import Any, List, Optional, Tuple
 
-try:
-    from .eventbus import make_message
-except ImportError:
-    from eventbus import make_message
-
 log = logging.getLogger("gaia.budget")
 
 
@@ -66,6 +61,7 @@ class Budget:
         with self._lock:
             projected = self._tokens_used + amount
             if projected > self.max_tokens:
+                log.warning("quota tokens dépassé (%d/%d)", projected, self.max_tokens)
                 return False, f"quota tokens dépassé ({projected}/{self.max_tokens})"
             if projected > self.max_tokens * self.soft_ratio:
                 return True, f"approche du quota tokens ({projected}/{self.max_tokens})"
@@ -103,6 +99,7 @@ class Budget:
         """Ajoute une tâche à la file (refusée si pleine)."""
         with self._lock:
             if len(self._queue) >= self.max_queue:
+                log.warning("file pleine (%d) — tâche refusée: %s", self.max_queue, goal[:60])
                 return False, f"file pleine ({self.max_queue})"
             self._queue.append({"priority": priority, "id": task_id or goal[:24],
                                 "goal": goal, "ts": time.time()})
@@ -122,12 +119,14 @@ class Budget:
 
     def stats(self) -> dict:
         with self._lock:
+            now = time.time()
+            self._calls = [t for t in self._calls if now - t < 3600]
             return {
                 "tokens_used": self._tokens_used,
                 "max_tokens": self.max_tokens,
-                "calls_in_hour": self.calls_in_hour(),
+                "calls_in_hour": len(self._calls),
                 "max_calls_hour": self.max_calls_hour,
-                "queue": self.queue_len(),
+                "queue": len(self._queue),
                 "max_queue": self.max_queue,
             }
 

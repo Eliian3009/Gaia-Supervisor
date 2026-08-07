@@ -20,11 +20,6 @@ from __future__ import annotations
 import time
 from typing import Any, Dict, List, Optional
 
-try:
-    from .eventbus import make_message
-except ImportError:  # import direct (tests top-level)
-    from eventbus import make_message
-
 
 class AgentMemory:
     """Mémoire hiérarchisée d'un agent : court terme + long terme."""

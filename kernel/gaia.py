@@ -112,6 +112,7 @@ class GaiaAgent(KernelService):
             self._ollama_host = "127.0.0.1"
             self._ollama_port = 11434
         self._history: list[GaiaMessage] = []
+        self._history_max: int = 100  # fenêtre glissante (revue P1-3)
         self._tasks: dict[str, GaiaTask] = {}
         self._session_id: str = uuid.uuid4().hex[:12]
         self._thinking: bool = False
@@ -242,20 +243,20 @@ class GaiaAgent(KernelService):
         node_status = nodes.status()
 
         nodes_list = node_status.get("list") or []
-        power_ip = next((n["ip"] for n in nodes_list if n.get("role") == "compute"), cfg("self_ip", "10.0.0.1"))
+        compute_ip = next((n["ip"] for n in nodes_list if n.get("role") == "compute"), cfg("self_ip", "10.0.0.1"))
         head_ip = next((n["ip"] for n in nodes_list if n.get("role") == "head"), cfg("peer_ip", "10.0.0.2"))
 
         prompt = f"""Tu es Ga-ia, l'intelligence artificielle du système Gaia-OS.
 
 Tu orchestres un cluster RJ45 (2 nœuds, pas de VM) :
 
-1. PC Puissance ({power_ip}) — GPU RTX 4070 Ti 12 Go
+1. PC Puissance ({compute_ip}) — GPU RTX 4070 Ti 12 Go
    → Héberge Ollama (nemotron-nano:9b, qwen2.5, gemma)
    → Compute lourd, inference IA
 
 2. Mini-PC ({head_ip}) — Ryzen 9 8845HS, Radeon 780M
    → Capture caméra, reconnaissance faciale, présence
-   → Lien direct RJ45 uniquement (gateway {power_ip})
+   → Lien direct RJ45 uniquement (gateway {compute_ip})
 
 Tu peux :
 - Raisonner sur les événements système (event bus)
@@ -287,6 +288,7 @@ Règles Trust=0 :
 
         # Ajouter le message utilisateur
         self._history.append(GaiaMessage(role="user", content=user_input))
+        self._history = self._history[-self._history_max:]
 
         # Ajouter le contexte système si fourni
         enriched = self._system_prompt
@@ -303,6 +305,7 @@ Règles Trust=0 :
         if response:
             # Ajouter la réponse à l'historique
             self._history.append(GaiaMessage(role="assistant", content=response))
+            self._history = self._history[-self._history_max:]
         else:
             response = "Je n'ai pas pu joindre mon moteur de raisonnement (Ollama)."
 
@@ -381,6 +384,7 @@ Règles Trust=0 :
                             role="system",
                             content=f"[AUTO] Service {svc.name} en échec"
                         ))
+                        self._history = self._history[-self._history_max:]
                         # Enqueue recovery goal once
                         try:
                             ap.enqueue_goal(f"Diagnostiquer service {svc.name}", priority=8)
@@ -768,6 +772,7 @@ Règles Trust=0 :
             role="system",
             content=f"[TOOL] {name}(...) -> {'ok' if result.get('ok') else 'error: ' + result.get('error', '?')}"
         ))
+        self._history = self._history[-self._history_max:]
         return result
 
     def tool_status(self) -> dict:

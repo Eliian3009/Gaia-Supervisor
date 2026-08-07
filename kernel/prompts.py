@@ -23,11 +23,6 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional
 
-try:
-    from .eventbus import make_message
-except ImportError:
-    from eventbus import make_message
-
 
 @dataclass
 class PromptContract:
