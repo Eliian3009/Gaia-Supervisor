@@ -40,7 +40,7 @@ TRACE_DIR = GAIA_BASE / "memory" / "trace"
 
 # Rôles connus (cohérents avec kernel/node.py)
 ROLE_HEAD = "head"      # Mini-PC : capture, face, présence [Windows]
-ROLE_POWER = "power"    # PC Puissance : Ollama, compute lourd [Windows]
+ROLE_POWER = "compute"  # PC Puissance : Ollama, compute lourd [Windows] (Volume 4 : rôle "compute")
 ROLE_TOUCH = "touch"    # Interface Tactile : écran tactile, kiosk [Linux Nobara]
 ROLE_VECTOR = "vector"  # Qdrant : base vectorielle (embeddings/RAG) [service dédié]
 ROLE_UNKNOWN = "unknown"

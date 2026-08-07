@@ -401,6 +401,16 @@ def get_transport(bus: Any = None, **kwargs) -> PeerTransport:
         return _transport
 
 
+def get_transport_if_exists() -> Optional[PeerTransport]:
+    """Retourne le transport singleton SANS le créer (None si jamais instancié).
+
+    Utilisé par kernel/node (ping via heartbeat) et le dispatcher Volume 5 :
+    permet de lire l'état du lien sans effet de bord quand le kernel n'a pas
+    démarré le transport.
+    """
+    return _transport
+
+
 def reset_transport():
     """Réinitialise le singleton (principalement pour les tests)."""
     global _transport

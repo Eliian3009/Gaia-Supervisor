@@ -179,8 +179,8 @@ class GaiaAgent(KernelService):
         node_status = nodes.status()
 
         nodes_list = node_status.get("list") or []
-        power_ip = next((n["ip"] for n in nodes_list if n.get("role") == "power"), "10.0.0.1")
-        head_ip = next((n["ip"] for n in nodes_list if n.get("role") == "head"), "10.0.0.2")
+        power_ip = next((n["ip"] for n in nodes_list if n.get("role") == "compute"), cfg("self_ip", "10.0.0.1"))
+        head_ip = next((n["ip"] for n in nodes_list if n.get("role") == "head"), cfg("peer_ip", "10.0.0.2"))
 
         prompt = f"""Tu es Ga-ia, l'intelligence artificielle du système Gaia-OS.
 
