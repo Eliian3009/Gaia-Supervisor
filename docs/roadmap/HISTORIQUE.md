@@ -8,8 +8,13 @@
 ## ÉTAT GLOBAL
 
 **Objectif :** 100 volumes / 10 paliers
-**Position actuelle :** Palier IV (vols 31-40) — palier III terminé
-**Progression : 30/100 volumes** (30 %)
+**Position actuelle :** Palier IV (vols 31-40) — V31-32 faits, V33-34 en cours
+**Progression : 32/100 volumes** (32 %)
+
+## ✅ PALIER IV EN COURS (vols 31-40) — UI/UX
+- V31 architecture UI : IP cluster via gc.cfg (plus de 10.0.0.1/2 en dur), bannière MODE DÉGRADÉ, shutdown kernel propre (release_boot_lock + k.shutdown) ✅
+- V32 thème unifié : ui/theme.py (THEME tokens, sync, build_qss, apply_theme), card_styles 0 hex en dur, CONVENTIONS documentées ✅
+- V33 panneaux dynamiques + V34 modes Expert/Simple : 🔄 agents en cours
 
 ## ✅ PALIER III COMPLET (vols 21-30) — LLM & INFÉRENCE
 - V21 orca_orchestrator (normalisation host + retry + logs) ✅
