@@ -53,12 +53,42 @@ class VideoSummary:
     timestamp: float = field(default_factory=time.time)
 
 
+_cv2mod = None  # V65 : cache cv2 module (None=unknown, False=broken, module=ok)
+
+
+def _cv2_vision():
+    """Import cv2 paresseux pour vision_engine — tolerant au crash (pas de global name clash)."""
+    if _cv2mod is None:
+        try:
+            import cv2 as _c
+            _c.imencode  # teste l'import
+            globals()["_cv2mod"] = _c
+        except Exception:
+            globals()["_cv2mod"] = False
+    return None if _cv2mod is False else _cv2mod
+
+
+def _encode_jpeg_b64(frame) -> str:
+    """Encode ndarray BGR→JPEG base64. cv2 si dispo, sinon fallback numpy (raw)."""
+    import numpy as np
+    cv = _cv2_vision()
+    if cv is not None and frame is not None:
+        try:
+            _, buf = cv.imencode(".jpg", np.asarray(frame), [cv.IMWRITE_JPEG_QUALITY, 70])
+            return base64.b64encode(buf).decode()
+        except Exception:
+            pass
+    # fallback : raw base64 (pas de compression, mais trust=0 + ne crash pas)
+    return base64.b64encode(np.asarray(frame).tobytes()).decode()
+
+
 class VisionEngine:
     """Moteur vision principal - tourne UNIQUEMENT sur Puissance (4070 Ti)."""
     
     def __init__(self):
         self.vision_model = gc.cfg("vision_model", "gemma4:12b")
-        self.yolo_model_path = gc.cfg("yolo_model_path", "yolov8n.onnx")
+        self.yolo_model_path = str(gc.path("models") / gc.cfg("yolo_model_path", "yolov8n.onnx"))
+        # V65 : cv2 est CASSÉ dans venv Gaia → on garde le path absolu (NORME : 0 chemin en dur)
         self.detection_classes = gc.cfg("vision_detection_classes", 
             ["person", "cell phone", "cup", "bottle", "book", "laptop", "chair", "tv", "remote"])
         self.alert_classes = gc.cfg("vision_alert_classes", ["person"])
@@ -98,10 +128,8 @@ class VisionEngine:
     def add_frame(self, frame_bgr, timestamp: float = None):
         """Ajoute une frame au buffer (appelé par Mini-PC via HTTP)."""
         ts = timestamp or time.time()
-        # Encode en base64 pour stockage compact + gemma4
-        import cv2
-        _, buf = cv2.imencode('.jpg', frame_bgr, [cv2.IMWRITE_JPEG_QUALITY, 70])
-        b64 = base64.b64encode(buf).decode()
+        # V65 : cv2 lazy — fallback numpy JPEG brut si cv2 cassé (venv)
+        b64 = _encode_jpeg_b64(frame_bgr)
         
         self._frame_buffer.append({"b64": b64, "ts": ts, "frame": frame_bgr})
         self._detection_buffer.append({"b64": b64, "ts": ts, "frame": frame_bgr})
@@ -154,14 +182,21 @@ class VisionEngine:
         if self._yolo_session is None:
             return []
         
-        import cv2
+        # V65 : cv2 lazy (cassé venv) — numpy si absent
+        cv = _cv2_vision()
         import numpy as np
         
         # Preprocess: letterbox to 640x640
         h, w = frame_bgr.shape[:2]
         scale = min(640/w, 640/h)
         new_w, new_h = int(w*scale), int(h*scale)
-        resized = cv2.resize(frame_bgr, (new_w, new_h))
+        if cv is not None:
+            resized = cv.resize(frame_bgr, (new_w, new_h))
+        else:
+            # fallback numpy nearest (cv2 cassé)
+            ys = (np.arange(new_h) * h / max(new_h,1)).astype(int).clip(0, h-1)
+            xs = (np.arange(new_w) * w / max(new_w,1)).astype(int).clip(0, w-1)
+            resized = np.asarray(frame_bgr)[ys][:, xs]
         padded = np.full((640, 640, 3), 114, dtype=np.uint8)
         padded[:new_h, :new_w] = resized
         

@@ -13,6 +13,7 @@ Securite (Trust=0) :
   - tout est local, offline, aucun appel reseau sortant non autorise
 """
 import os, re, json, hashlib, ast, threading, time
+import numpy as np
 from pathlib import Path
 
 try:
@@ -23,6 +24,12 @@ except Exception:
 BASE_GAIA = Path(cfg("base", r"D:\Gaia"))
 FIRMWARE_DIR = BASE_GAIA / "firmware"
 EXT_DIR = BASE_GAIA / "camera_ext"
+
+# V68 : log event safe (gc.log_event peut absents si import partial)
+try:
+    from core.gaia_common import log_event as _log_event
+except Exception:
+    def _log_event(*a, **k): print("cam:", a, flush=True)
 
 _CAM_RE = re.compile(r"^\d{1,3}$")          # index camera 0-255
 _NAME_RE = re.compile(r"^[\w\-]{1,48}$")    # nom extension/firmware
@@ -194,3 +201,143 @@ def extension_status(name: str = ""):
                 "running": name in _EXT_PROC and bool(_EXT_PROC[name] and _EXT_PROC[name].is_alive())}
     return {"ok": True, "extensions": {
         n: bool(t and t.is_alive()) for n, t in _EXT_PROC.items()}}
+
+
+# ---------------------------------------------------------------------------
+# V68 — CameraDaemon : capture MJPEG threadé live (Trust=0)
+# cv2 est CASSÉ dans le venv Gaia (numpy 2.4.3 → load_config_py3 manquant) →
+# import paresseux + fallback numpy gradiant (GAIA_CAM_BACKEND=sim).
+# ---------------------------------------------------------------------------
+_cv2 = None
+_cv2_state = None  # None=unknown, False=broken, module=ok
+
+
+def _cv2():
+    """Import cv2 paresseux — tolère l'échec (sinon l'import cam_ext casse)."""
+    global _cv2
+    if _cv2_state is None:
+        try:
+            import cv2 as _c
+            _c.VideoCapture  # teste que l'import est fonctionnel
+            _cv2 = _c
+        except Exception:
+            _cv2 = False
+    return None if _cv2 is False else _cv2
+
+
+class CameraDaemon:
+    """Thread de capture vidéo (MJPEG) — frame accessible via .frame (thread-safe).
+
+    Trust=0 : read-only, cleanup propre (stop()). Pas d'écriture locale.
+    Modes :
+      - real (cv2.VideoCapture) si le backend fonctionne
+      - sim (GAIA_CAM_BACKEND=sim) -> gradiant numpy factice (0 dépendance)
+
+    Usage ::
+        cam = CameraDaemon(index=cfg("camera_id", 0))
+        cam.start()
+        frame = cam.frame        # ndarray BGR ou None
+        cam.stop()
+    """
+
+    def __init__(self, index: int = 0, width: int = 1280, height: int = 720,
+                 fps: int = 30):
+        self.index = int(cfg("camera_id", index))
+        self.width = int(cfg("camera_width", width))
+        self.height = int(cfg("camera_height", height))
+        self.fps = int(cfg("camera_fps", fps))
+        self._backend = os.environ.get("GAIA_CAM_BACKEND", "").strip().lower()
+        self._cv = _cv2()
+        self._cap = None
+        self._frame = None
+        self._lock = threading.Lock()
+        self._stop = threading.Event()
+        self._thread = None
+        self.frame_count = 0
+        self.fps_failures = 0   # retry 2s si cam absent
+
+    def _open(self):
+        if self._backend == "sim":
+            return True
+        cv = self._cv
+        if cv is None:
+            return False
+        try:
+            return cv.VideoCapture(self.index) is not None
+        except Exception:
+            return False
+
+    @staticmethod
+    def _sim_frame(w: int, h: int, t: float):
+        """Gradiant numpy (fallback complet — zéro dépendance cv2)."""
+        y, x = np.mgrid[0:h, 0:w]
+        f = np.zeros((h, w, 3), dtype=np.uint8)
+        f[..., 0] = (x * 255 / max(w - 1, 1)).astype(np.uint8)
+        f[..., 1] = (y * 255 / max(h - 1, 1)).astype(np.uint8)
+        f[..., 2] = ((x + y + int(t * 50) % 255) % 255).astype(np.uint8)
+        return f
+
+    def _loop(self):
+        import time as _t
+        period = 1.0 / self.fps
+        if self._backend == "sim" or self._cv is None:
+            while not self._stop.is_set():
+                frame = self._sim_frame(self.width, self.height, _t.time())
+                with self._lock:
+                    self._frame = frame
+                    self.frame_count += 1
+                self._stop.wait(period)
+            return
+        cap = self._cv.VideoCapture(self.index)
+        try:
+            cap.set(self._cv.CAP_PROP_FRAME_WIDTH, self.width)
+            cap.set(self._cv.CAP_PROP_FRAME_HEIGHT, self.height)
+        except Exception:
+            pass
+        while not self._stop.is_set():
+            ok, frame = cap.read()
+            if not ok:
+                self.fps_failures += 1
+                if self.fps_failures > 5:
+                    _log_event("cam", "camera absente — fallback sim", "warning")
+                    self._backend = "sim"
+                    self._loop()  # recurse en mode sim
+                    return
+                self._stop.wait(2.0)
+                continue
+            with self._lock:
+                self._frame = frame
+                self.frame_count += 1
+            self._stop.wait(period)
+        try:
+            cap.release()
+        except Exception:
+            pass
+
+    @property
+    def frame(self):
+        """Dernière frame BGR (ndarray) ou None — accès thread-safe."""
+        with self._lock:
+            return self._frame
+
+    @property
+    def running(self):
+        return self._thread is not None and self._thread.is_alive()
+
+    def start(self) -> dict:
+        if self.running:
+            return {"ok": False, "error": "déjà démarré", "running": True}
+        cap_available = self._open()
+        self._cv2_ready = (self._backend == "sim") or (cap_available)
+        self._thread = threading.Thread(target=self._loop, daemon=True, name=f"CamDaemon-{self.index}")
+        self._thread.start()
+        return {"ok": True, "backend": self._backend or ("cv2" if cap_available else "sim"),
+                "index": self.index, "running": True, "sim_fallback": self._backend == "sim" or self._cv is None}
+
+    def stop(self) -> dict:
+        self._stop.set()
+        if self._thread and self._thread.is_alive():
+            self._thread.join(timeout=3.0)
+        with self._lock:
+            self._frame = None
+        return {"ok": True, "running": False}

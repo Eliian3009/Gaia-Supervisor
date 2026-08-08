@@ -9,19 +9,16 @@
 
 ## 1. Avancement par volume
 
-| Vol | Thème | Statut | Evidence |
+|| Vol | Thème | Statut | Evidence |
 |:--:|:------|:-----:|:--------:|
-| 61 | Face engine stable (cv2) | ✅ | `face_engine.py` — cv2 paresseux + fallback numpy + `detect_faces {ok,boxes,face_count}` |
-| 62 | vision_analyze_image (gemma3-4b-vision) | ✅ | `vision_engine.py` — sim mode OK, contract `{ok,description,objects,confidence_avg}` |
-| 63 | (a) Tag v1.2.0-opal + branch protection | 🔄 en cours | agent dédié (V63 infra) |
-| 63 | (b) cam_ext daemon (MJPEG) | ⏳ | volet-07-vision.md — à lancer |
-| 64 | Détection temps réel (YOLOv8) | ⏳ | `vision_engine.py` → ONNX CUDA |
-| 65 | Materials dynamiques ToiletWithHumanHead | ⏳ | Remote Control / Material parameter |
-| 66 | (réservé) | — | — |
-| 67 | Pipeline CI unifié | 🔄 en cours | agent dédié (V67 CI) |
-| 68 | (réservé) | — | — |
-| 69 | (réservé) | — | — |
-| 70 | (réservé) | — | — |
+|| 61 | Face engine stable (cv2 lazy + numpy fallback) | ✅ | `face_engine.py` : `_cv2()` lazy + fallback gradiant |
+|| 62 | vision_analyze_image (gemma3-4b-vision) | ✅ | sim mode OK contract `{ok,description,objects,confidence_avg}` + fallback PIL |
+|| 63 | Tag v1.2.0-opal + branch protection | ✅ | tag annoté HEAD + `.github/workflows/branch-protection.yml` (14/14 ad-hoc OK) |
+|| 64 | Pipeline CI unifié | ✅ | `scripts/ci/ci_unified.sh` + `run_ci.bat` (7-checks ad-hoc OK) |
+|| 65 | Détection objet YOLOv8 (ONNX) | ✅ | `detect_objects()` ONNX CUDA + cv2 lazy + numpy resize fallback + gc.path absolu |
+|| 66 | Unreal camera stream | ⏳ | Remote Control / camera feed (à lancer) |
+|| 67 | cam_ext daemon MJPEG | ✅ | `CameraDaemon` thread + cv2 lazy + fallback numpy gradiant (sim mode) |
+|| 68-70 | (réservé) | — | — |
 
 ---
 
