@@ -3,6 +3,7 @@
 **Gaia-OS** est le noyau local (kernel, services, ToolRegistry). **Gaia-Opal** est l'interface bureau native — compagnon IA **offline**, **Trust=0**, **100 % français**, **sans page web** par défaut.
 
 > **Version dev :** `v1.2.0-opal` (UI friendly livrée — tag après validation terrain)  
+> **Noyau :** roadmap 100 volumes — **30/100 faits** (voir [FEUILLE-DE-ROUTE.md](docs/roadmap/FEUILLE-DE-ROUTE.md))  
 > **EXE :** `Gaia-Opal-<version>.exe` (ex. `Gaia-Opal-1.2.0-opal.exe`) · **Entry UI :** `gaia_opal.py`  
 > **Doc complète :** [`docs/README.md`](docs/README.md) · **Statut :** [`ETAT-PROJET.md`](ETAT-PROJET.md)
 
@@ -198,6 +199,29 @@ Creer-Bureau-Presentation.bat         REM raccourcis + copies Bureau
 
 ---
 
+## 🧠 Noyau Gaia-Supervisor — roadmap 100 volumes (30/100)
+
+Le noyau est construit par paliers de 10 volumes (spec dans `docs/roadmap/volet-XX-*.md`).
+
+| Palier | Thème | Vols | Statut |
+|:------:|:------|:----:|:------:|
+| I | Fondations & Kernel | 1–10 | ✅ FAIT |
+| II | Orchestration Multi-Agent | 11–20 | ✅ FAIT |
+| III | LLM & Inférence | 21–30 | ✅ FAIT |
+| IV | UI/UX Gaia-Opal | 31–40 | 🔄 EN COURS (2/10) |
+| V | Sécurité & Hardening | 41–50 | ⏳ |
+| VI | Unreal Engine & 3D | 51–60 | ⏳ |
+| VII | Vision & Capture | 61–70 | ⏳ |
+| VIII | Outils & Intégrations | 71–80 | ⏳ |
+| IX | Déploiement & Distribution | 81–90 | ⏳ |
+| X | Qualité, Tests & Observabilité | 91–100 | ⏳ |
+
+**Piliers livrés :** boot robuste · config unique (`gc`) · bus IPC + NodeRegistry 2 nœuds · supervision services · orchestration multi-agent (Supervisor, Handoff, GroupChat, A2A, ORA, survie) · LLM (pool modèles, fallback OpenRouter, streaming, cache sémantique, éval, LoRA, observabilité).
+
+**Suivi :** [`docs/roadmap/FEUILLE-DE-ROUTE.md`](docs/roadmap/FEUILLE-DE-ROUTE.md) (détail par volume) · [`docs/roadmap/HISTORIQUE.md`](docs/roadmap/HISTORIQUE.md) (journal des faits)
+
+---
+
 ## 🛠️ ToolRegistry
 
 ~**151 outils** auto-découverts au boot (`kernel/tool.py`). Inventaire : `REGISTRE.md`, `apps/tool_catalog.py`
@@ -246,6 +270,8 @@ pytest tests/test_module_ergonomics.py
 | Document | Contenu |
 |----------|---------|
 | [**docs/README.md**](docs/README.md) | Index documentation |
+| [docs/roadmap/FEUILLE-DE-ROUTE.md](docs/roadmap/FEUILLE-DE-ROUTE.md) | **Roadmap détaillée 100 volumes (30/100)** |
+| [docs/roadmap/HISTORIQUE.md](docs/roadmap/HISTORIQUE.md) | Journal continu de progression |
 | [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md) | Installation et lancement |
 | [docs/ROADMAP-UI-NOVICE-EXPERT.md](docs/ROADMAP-UI-NOVICE-EXPERT.md) | Feuille de route UI v1.2 |
 | [docs/PHASES-CORRECTION-LIMITES.md](docs/PHASES-CORRECTION-LIMITES.md) | Plan correction limites |

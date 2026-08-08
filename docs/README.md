@@ -118,6 +118,9 @@ Design system : [DESIGN.md](presentation/DESIGN.md) · données : `modules_tutor
 | `README.md` | Vue d'ensemble projet v1.2 |
 | `CHANGELOG.md` | Historique — section `[1.2.0-opal]` |
 | `FEUILLE-DE-ROUTE.md` | Jalons versions |
+| [`roadmap/FEUILLE-DE-ROUTE.md`](roadmap/FEUILLE-DE-ROUTE.md) | **Roadmap détaillée 100 volumes — 30/100** |
+| [`roadmap/HISTORIQUE.md`](roadmap/HISTORIQUE.md) | **Journal continu de progression** |
+| [`roadmap/README.md`](roadmap/README.md) | Index des 10 volets (statuts par palier) |
 | `REVIEW-BOUCLE-latest.md` | Dernière boucle de relecture |
 
 ## Documents historiques
