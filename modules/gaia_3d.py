@@ -9,11 +9,27 @@ Sortie : gc.cfg("base_models")\\<nom>.stl (imprimable).
 """
 import sys, os, json, subprocess, tempfile, time, threading, atexit, queue
 from pathlib import Path
+
+# --- Bootstrap sys.path (NORME : zero chemin en dur) ---
+# gaia_3d vit dans <repo>/modules, gaia_common dans <repo>/core. Selon le
+# contexte d'import (registry kernel, panel UI, script autonome, exe
+# PyInstaller, tests), ces dossiers ne sont pas toujours sur sys.path.
+# On les injecte ici, derives de __file__ (relatif, portable).
+_G3D_MODULE_DIR = Path(__file__).resolve().parent      # .../modules
+_G3D_REPO_ROOT = _G3D_MODULE_DIR.parent                # racine du repo
+for _g3d_p in (_G3D_REPO_ROOT, _G3D_REPO_ROOT / "core", _G3D_MODULE_DIR):
+    _g3d_sp = str(_g3d_p)
+    if _g3d_p.is_dir() and _g3d_sp not in sys.path:
+        sys.path.insert(0, _g3d_sp)
+
 import gaia_common as gc
 
 
-# G3D-1: Use config path instead of hardcoded D:\Gaia
-MODELS_DIR = Path(gc.cfg("base_models", r"D:\Gaia\models"))
+# G3D-1: chemin derive de GAIA_BASE via gaia_common (aucun chemin en dur)
+MODELS_DIR = Path(
+    gc.cfg("base_models")
+    or str(gc.PATHS.get("models") or (gc.GAIA_BASE / "models"))
+)
 MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
 # prompt strict : nemotron decrit la piece en JSON structure (PAS du code CAD)
@@ -278,6 +294,60 @@ def list_models():
         return gc.ok(models=[{"name": p.stem, "stl": str(p), "size_kb": round(p.stat().st_size/1024,1)} for p in files])
     except Exception as e:
         return gc.err(str(e)[:120])
+
+
+def render_preview(stl_path, out_png=None):
+    """Rendu d'apercu STL -> PNG (trimesh + matplotlib Agg, sans OpenGL).
+
+    Volume 35 : apercu du modele dans l'UI. Fiable en headless (pas de
+    pyglet/OpenGL requis). Retourne gc.ok(png=...) ou gc.err(...).
+    """
+    try:
+        import trimesh
+
+        mesh = trimesh.load(str(stl_path))
+        if not (
+            hasattr(mesh, "vertices")
+            and hasattr(mesh, "faces")
+            and len(getattr(mesh, "faces", ())) > 0
+        ):
+            return gc.err("apercu: STL vide ou illisible")
+        import numpy as np
+        import matplotlib
+
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+
+        v = np.asarray(mesh.vertices, dtype=float)
+        f = np.asarray(mesh.faces, dtype=int)
+        fig = plt.figure(figsize=(4.2, 4.2), dpi=90)
+        ax = fig.add_subplot(111, projection="3d")
+        poly = Poly3DCollection(
+            v[f], alpha=0.85, facecolor="#7fa8c9",
+            edgecolor="#1d2a35", linewidths=0.25,
+        )
+        ax.add_collection3d(poly)
+        c = (v.min(axis=0) + v.max(axis=0)) / 2.0
+        half = max(float((v.max(axis=0) - v.min(axis=0)).max()) / 2.0, 1e-6)
+        for i, axis in enumerate(("xlim", "ylim", "zlim")):
+            getattr(ax, "set_" + axis)(c[i] - half * 1.05, c[i] + half * 1.05)
+        ax.set_box_aspect((1, 1, 1))
+        ax.set_axis_off()
+        ax.set_facecolor("#101418")
+        fig.patch.set_facecolor("#101418")
+        if out_png is None:
+            out_png = (
+                Path(tempfile.gettempdir())
+                / ("gaia_prev_%s_%d.png" % (Path(stl_path).stem, int(time.time())))
+            )
+        out = Path(out_png)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(out, bbox_inches="tight", pad_inches=0.05)
+        plt.close(fig)
+        return gc.ok(png=str(out), size_kb=round(out.stat().st_size / 1024, 1))
+    except Exception as e:
+        return gc.err("apercu indisponible: " + str(e)[:140])
 
 
 if __name__ == "__main__":

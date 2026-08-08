@@ -1,37 +1,115 @@
-"""Studio 3D app panel — STL + Unreal Engine (Hermes)."""
+"""Studio 3D app panel — génération STL depuis l'UI (Volume 35) + section Unreal (V36).
+
+L'onglet 3D consolide : champ description + bouton « ✨ Générer STL » +
+liste des modèles générés + aperçu (rendu trimesh → PNG, placeholder sinon).
+Tout appel au moteur CAD/LLM tourne dans un thread (l'UI ne gèle jamais) ;
+un watchdog réarme le bouton si la génération dépasse la durée max.
+Si modules.gaia_3d est bloqué (dépendance manquante, daemon timeout…), on
+retourne un message FR clair — jamais de crash de l'UI.
+"""
 from __future__ import annotations
 
-from PyQt6.QtWidgets import QFormLayout, QLineEdit, QLabel
+import threading
+from pathlib import Path
+
+from PyQt6.QtCore import Qt, QTimer, pyqtSignal
+from PyQt6.QtGui import QPixmap
+from PyQt6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QListWidget,
+    QListWidgetItem,
+    QPushButton,
+)
 
 from apps.base import BaseAppPanel
+from ui.card_styles import C_MUTED
+
+# Garde-fous temporels (s) — daemon CAD froid + LLM peuvent être lents.
+_WATCHDOG_GENERATE_S = 300  # LLM (180) + daemon CAD (60+60) + marge
+_DAEMON_MSG = (
+    "Le moteur CAD (CadQuery) ne répond pas. La première génération peut "
+    "prendre ~1 minute (chargement d'OCC) ; si l'erreur persiste, vérifiez "
+    "que cadquery est installé dans le venv Gaia."
+)
 
 
 class Studio3DPanel(BaseAppPanel):
     APP_ID = "studio3d"
     TITLE = "3D"
-    DESCRIPTION = "STL (impression) et Unreal Engine 5 via Hermes."
+    DESCRIPTION = "Génération STL (impression 3D) — moteur CadQuery local."
     ICON = "🧊"
+
+    _generated = pyqtSignal(object)  # résultat génération
+    _models = pyqtSignal(object)     # (résultat liste, nom à sélectionner)
+    _preview = pyqtSignal(str, str)  # (message d'erreur, chemin PNG ou "")
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        self._busy = False
+        self._watchdog = QTimer(self)
+        self._watchdog.setSingleShot(True)
+        self._watchdog.timeout.connect(self._on_generate_timeout)
+        self._generated.connect(self._on_generated)
+        self._models.connect(self._on_models)
+        self._preview.connect(self._on_preview)
         self._build_ui()
+        QTimer.singleShot(0, self._load_models)
 
+    # ── UI ──────────────────────────────────────────────────────────────
     def _build_ui(self) -> None:
-        form = QFormLayout()
+        # — Description / prompt + nom du fichier —
+        form_row = QHBoxLayout()
         self.prompt = QLineEdit()
-        self.prompt.setPlaceholderText("Une tasse, une étagère… ou « Actor qui tourne sur Z »")
-        self.name = QLineEdit()
-        self.name.setPlaceholderText("Nom fichier STL ou classe UE")
-        form.addRow("Description :", self.prompt)
-        form.addRow("Fichier / classe :", self.name)
-        self.body_layout.addLayout(form)
-
-        self.body_layout.addWidget(QLabel("— Impression 3D (STL) —"))
-        self.add_action_row(
-            [("🧊 Générer STL", self._generate)],
-            [("Mesh cloud", self._mesh_hf)],
+        self.prompt.setPlaceholderText(
+            "Ex. : une étagère à 2 niveaux, 80 × 40 × 30 mm, avec des trous de vis"
         )
+        self.prompt.returnPressed.connect(self._generate)
+        self.name = QLineEdit()
+        self.name.setPlaceholderText("Nom du STL (optionnel)")
+        self.name.setMaximumWidth(220)
+        form_row.addWidget(self.prompt, 1)
+        form_row.addWidget(self.name)
+        self.body_layout.addLayout(form_row)
 
+        # — Actions STL —
+        actions = QHBoxLayout()
+        self.generate_btn = QPushButton("✨ Générer STL")
+        self.generate_btn.setObjectName("primary")
+        self.generate_btn.setToolTip(
+            "Génère un fichier STL imprimable à partir de la description"
+        )
+        self.generate_btn.clicked.connect(self._generate)
+        actions.addWidget(self.generate_btn)
+        self.refresh_models_btn = QPushButton("↻ Modèles")
+        self.refresh_models_btn.setToolTip("Recharger la liste des modèles générés")
+        self.refresh_models_btn.clicked.connect(self._load_models)
+        actions.addWidget(self.refresh_models_btn)
+        actions.addStretch()
+        self.body_layout.addLayout(actions)
+
+        # — Liste des modèles générés —
+        self.models_list = QListWidget()
+        self.models_list.setMaximumHeight(170)
+        self.models_list.itemSelectionChanged.connect(self._preview_selected)
+        self.add_body_card("📦 Modèles générés", self.models_list)
+
+        # — Aperçu du modèle (rendu trimesh → image, placeholder sinon) —
+        self.preview_label = QLabel("🖼 Sélectionnez un modèle pour voir l'aperçu…")
+        self.preview_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.preview_label.setMinimumHeight(180)
+        self.preview_label.setWordWrap(True)
+        self.preview_label.setStyleSheet(
+            f"color:{C_MUTED}; background:#101418; border:1px solid #2a3640;"
+            "border-radius:8px; padding:8px;"
+        )
+        self.add_body_card("🖼 Aperçu", self.preview_label)
+
+        # — Impression 3D (STL) — informations —
+        self.body_layout.addWidget(QLabel("— Impression 3D (STL) —"))
+
+        # — Unreal Engine × Hermes (Volume 36 — section conservée) —
         self.body_layout.addWidget(QLabel("— Unreal Engine × Hermes —"))
         self.add_action_row(
             [
@@ -45,23 +123,164 @@ class Studio3DPanel(BaseAppPanel):
             ],
         )
         self.install_simple_result_area(
-            "STL → models/ · Unreal → configure unreal_project_path dans gaia.json"
+            "STL → models/ · Unreal → configurez unreal_project_path dans gaia.json"
         )
+
+    # ── Génération STL (thread + watchdog, l'UI ne gèle jamais) ────────
+    def _generate(self) -> None:
+        prompt = self.prompt.text().strip()
+        if not prompt:
+            self.present_result(
+                "Génération STL",
+                {"ok": False, "error": "Décrivez la pièce à générer (ex. « un cube de 40 mm »)."},
+            )
+            return
+        if self._busy:
+            self.set_status("Une génération est déjà en cours…")
+            return
+        self._busy = True
+        self.generate_btn.setEnabled(False)
+        self.refresh_models_btn.setEnabled(False)
+        self.set_status(
+            "Génération STL en cours… (1ʳᵉ fois : démarrage du moteur CAD, patientez)"
+        )
+        if hasattr(self, "friendly_result"):
+            self.friendly_result.setText("⏳ Génération en cours…")
+        name = self.name.text().strip() or None
+        self._watchdog.start(_WATCHDOG_GENERATE_S * 1000)
+        threading.Thread(target=self._run_generate, args=(prompt, name), daemon=True).start()
+
+    def _run_generate(self, prompt: str, name: str | None) -> None:
+        try:
+            from modules import gaia_3d
+
+            res = gaia_3d.generate(prompt, name=name)
+        except Exception as exc:  # module bloqué → erreur FR, jamais de crash
+            res = {"ok": False, "error": f"module 3D indisponible : {exc}"}
+        try:
+            self._generated.emit(res)
+        except RuntimeError:
+            pass  # panel fermé pendant la génération — on abandonne proprement
+
+    def _on_generated(self, res: dict) -> None:
+        self._watchdog.stop()
+        self._busy = False
+        self.generate_btn.setEnabled(True)
+        self.refresh_models_btn.setEnabled(True)
+        ok = bool(res.get("ok"))
+        if ok:
+            self.present_result("Génération STL", res)
+            self._load_models(select=res.get("name"))
+        else:
+            err = str(res.get("error") or "échec inconnu")
+            # daemon CAD muet/timeout → message FR explicite
+            if "timeout" in err.lower() or "daemon" in err.lower():
+                err = _DAEMON_MSG
+            self.present_result("Génération STL", {"ok": False, "error": err})
+        self.set_status("STL généré ✓" if ok else "Échec de la génération", ok=ok)
+
+    def _on_generate_timeout(self) -> None:
+        self._busy = False
+        self.generate_btn.setEnabled(True)
+        self.refresh_models_btn.setEnabled(True)
+        self.set_status("Génération trop longue (timeout)", ok=False)
+        if hasattr(self, "friendly_result"):
+            self.friendly_result.setText(
+                f"⏱ Génération interrompue après {_WATCHDOG_GENERATE_S} s — "
+                "le moteur CAD ou l'IA ne répond pas. Réessayez."
+            )
+
+    # ── Liste des modèles ───────────────────────────────────────────────
+    def _load_models(self, select: str | None = None) -> None:
+        def _work() -> None:
+            try:
+                from modules import gaia_3d
+
+                res = gaia_3d.list_models()
+            except Exception as exc:
+                res = {"ok": False, "error": str(exc)[:160]}
+            try:
+                self._models.emit((res, select))
+            except RuntimeError:
+                pass  # panel fermé pendant le chargement — abandon propre
+
+        threading.Thread(target=_work, daemon=True).start()
+
+    def _on_models(self, payload: tuple) -> None:
+        res, select = payload
+        if not res.get("ok"):
+            self.set_status("Liste des modèles indisponible", ok=False)
+            return
+        self.models_list.clear()
+        for m in res.get("models", []) or []:
+            stl = str(m.get("stl", ""))
+            item = QListWidgetItem(
+                f"{m.get('name')}  —  {round(float(m.get('size_kb', 0)), 1)} Ko"
+            )
+            item.setData(Qt.ItemDataRole.UserRole, stl)
+            item.setToolTip(stl)
+            self.models_list.addItem(item)
+        count = self.models_list.count()
+        self.set_status(
+            f"{count} modèle(s) STL généré(s)" if count else "Aucun modèle STL généré"
+        )
+        if select:
+            for i in range(count):
+                if str(self.models_list.item(i).data(Qt.ItemDataRole.UserRole)).endswith(
+                    str(select) + ".stl"
+                ):
+                    self.models_list.setCurrentRow(i)
+                    break
+
+    # ── Aperçu (rendu trimesh → PNG ; placeholder si indisponible) ─────
+    def _preview_selected(self) -> None:
+        item = self.models_list.currentItem()
+        if item is None:
+            return
+        stl = item.data(Qt.ItemDataRole.UserRole)
+        if not stl:
+            return
+        self.preview_label.setPixmap(QPixmap())
+        self.preview_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.preview_label.setText("⏳ Rendu de l'aperçu…")
+        threading.Thread(target=self._run_preview, args=(stl,), daemon=True).start()
+
+    def _run_preview(self, stl: str) -> None:
+        try:
+            from modules import gaia_3d
+
+            res = gaia_3d.render_preview(stl)
+            if res.get("ok"):
+                self._preview.emit("", str(res["png"]))
+            else:
+                self._preview.emit(str(res.get("error", "aperçu indisponible")), "")
+        except Exception as exc:
+            try:
+                self._preview.emit(f"aperçu indisponible : {exc}", "")
+            except RuntimeError:
+                pass
+
+    def _on_preview(self, err_msg: str, png: str) -> None:
+        if png and Path(png).exists():
+            pix = QPixmap(png)
+            if not pix.isNull():
+                scaled = pix.scaled(
+                    max(self.preview_label.width(), 320),
+                    280,
+                    Qt.AspectRatioMode.KeepAspectRatio,
+                    Qt.TransformationMode.SmoothTransformation,
+                )
+                self.preview_label.setPixmap(scaled)
+                self.preview_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+                return
+        self.preview_label.setPixmap(QPixmap())
+        self.preview_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.preview_label.setText(f"🖼 {err_msg or 'Aperçu indisponible pour ce modèle.'}")
 
     def refresh(self) -> None:
-        pass
+        self._load_models()
 
-    def _generate(self) -> None:
-        res = self.call_tool(
-            "generate",
-            prompt=self.prompt.text().strip(),
-            name=self.name.text().strip() or None,
-        )
-        self.present_result("Génération STL", res)
-
-    def _mesh_hf(self) -> None:
-        self.present_result("Mesh cloud (opt-in)", self.call_tool("hf_mesh_3d", image_path=""))
-
+    # ── Section Unreal × Hermes (Volume 36) ─────────────────────────────
     def _unreal_status(self) -> None:
         self.present_result("Unreal", self.call_tool("unreal_status"))
 

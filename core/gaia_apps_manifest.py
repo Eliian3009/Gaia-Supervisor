@@ -46,6 +46,7 @@ _APP_INTEGRATIONS: Dict[str, List[str]] = {
     "agenda": [],
     "cube": [],
     "studio3d": ["unreal-hermes"],
+    "unreal": ["unreal-hermes"],
     "dreams": [],
     "health": [],
     "github": [],
