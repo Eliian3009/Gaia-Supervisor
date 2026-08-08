@@ -242,8 +242,8 @@ Plusieurs pipelines peuvent exécuter la même capacité. Chaque voie est **conf
 
 | Voie | Comment | Quand |
 |:-----|:--------|:------|
-| **Double-clic .lnk bureau** | `Gaia-Opal (Log).lnk` → `.bat` → `gaia_opal_run.py` (re-exec venv) | usage quotidien (recommandé) |
-| **EXE frozen** | `Gaia-Opal-<version>.exe` (PyInstaller, ~143 Mo) | livrable portable |
+| **Double-clic .lnk bureau** | `Gaia-Opal.lnk` → `.bat` → `gaia_opal_run.py` (re-exec venv) | usage quotidien (recommandé) |
+| **EXE frozen** | `build_opal.spec` → `dist/Gaia-Opal-<version>.exe` (PyInstaller one-file) | livrable portable |
 | **Mode simple / expert** | `.bat` dédiés (`Lancer-GaiaOpal-Mode-Simple/Expert.bat`) | profils d'usage |
 | **API FastAPI** | `supervisor.py` opt-in → endpoints `/api/*` + Swagger | intégration distante |
 
@@ -264,7 +264,7 @@ Toutes les voies convergent vers le **même noyau** (`kernel/`) : une capacité 
 
 ## 🛠️ ToolRegistry
 
-~**151 outils** auto-découverts au boot (`kernel/tool.py`). Inventaire : `REGISTRE.md`, `apps/tool_catalog.py`
+~**329 outils** auto-découverts au boot (`kernel/tool.py`). Inventaire : `REGISTRE.md`, `apps/tool_catalog.py`
 
 ---
 
