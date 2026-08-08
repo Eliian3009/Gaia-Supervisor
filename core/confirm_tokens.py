@@ -8,14 +8,17 @@ from __future__ import annotations
 import hashlib
 import hmac
 import os
-import secrets
 import threading
 import time
 from typing import Optional
 
+# NOTE (Volume 47) : on utilise os.urandom et NON le module stdlib `secrets` :
+# core/secrets.py (coffre-fort de secrets Gaia) est importe via sys.path et
+# masque le module standard. os.urandom(32).hex() == secrets.token_hex(32)
+# (meme CSPRNG), sans collision de nom de module.
 # Secret process-wide via env (évite double-import core vs flat = secrets différents).
 if not os.environ.get("GAIA_CONFIRM_SECRET"):
-    os.environ["GAIA_CONFIRM_SECRET"] = secrets.token_hex(32)
+    os.environ["GAIA_CONFIRM_SECRET"] = os.urandom(32).hex()
 _SECRET = os.environ["GAIA_CONFIRM_SECRET"].encode("utf-8")
 _TTL_SEC = int(os.environ.get("GAIA_CONFIRM_TTL", "300"))  # 5 minutes
 _USED: set[str] = set()
@@ -28,7 +31,7 @@ def issue_token(action: str, resource_id: str = "") -> str:
     À appeler UNIQUEMENT après confirmation UI (QMessageBox Yes).
     """
     exp = int(time.time()) + _TTL_SEC
-    nonce = secrets.token_hex(8)
+    nonce = os.urandom(8).hex()
     payload = f"{action}|{resource_id}|{exp}|{nonce}"
     sig = hmac.new(_SECRET, payload.encode("utf-8"), hashlib.sha256).hexdigest()[:24]
     return f"{exp}.{nonce}.{sig}"

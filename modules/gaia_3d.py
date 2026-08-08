@@ -6,6 +6,17 @@ construction CADVAUQE par Gaia (build_from_spec) -> execution SANDBOXEE
 Trust=0 : le LLM produit un JSON structure (facile a valider), JAMAIS du code
 CAD brut. Gaia traduit le JSON en CadQuery avec une API minimale et sure.
 Sortie : gc.cfg("base_models")\\<nom>.stl (imprimable).
+
+Volume 48 (volet-05-securite) — isolation :
+- Le daemon CAD est un sous-processus DEDIE qui execute UNIQUEMENT du code
+  Gaia FIXE (build_from_spec, defini dans _DAEMON), JAMAIS du code LLM.
+  Le LLM emet un spec JSON valide (G3D-6) puis filtre (_guard_spec, V48) :
+  la generation STL est donc deja isolee par construction (subprocess sans
+  privileges, text=True/utf-8/errors=replace, timeout READY + reponse).
+- core/sandbox.py (V48) fournit le filet generique pour toute execution
+  future de code genere : sanitize_code (whitelist imports), run_isolated
+  (subprocess jetable + timeout kill), safe_eval (expressions sans exec).
+  Il est importe ici en defense en profondeur (voir _guard_spec).
 """
 import sys, os, json, subprocess, tempfile, time, threading, atexit, queue
 from pathlib import Path
@@ -23,6 +34,14 @@ for _g3d_p in (_G3D_REPO_ROOT, _G3D_REPO_ROOT / "core", _G3D_MODULE_DIR):
         sys.path.insert(0, _g3d_sp)
 
 import gaia_common as gc
+
+# Volume 48 : sandbox (whitelist sanitize_code, run_isolated timeout, safe_eval).
+# Defense en profondeur — le daemon reste le chemin d'execution CAD (deja
+# isole : code fixe, spec JSON valide), sandbox sert de filet generique.
+try:
+    import sandbox as _sb
+except ImportError:  # pragma: no cover
+    from core import sandbox as _sb
 
 
 # G3D-1: chemin derive de GAIA_BASE via gaia_common (aucun chemin en dur)
@@ -216,6 +235,49 @@ def _validate_spec(spec: dict) -> tuple[bool, str]:
     return True, ""
 
 
+# Volume 48 : un spec JSON ne doit JAMAIS transporter de code. Le daemon
+# n'execute que du code Gaia fixe ; cette garde rejette tout champ texte
+# contenant un motif d'execution (spec malveillant -> rejete AVANT CAD,
+# daemon intact). Motifs alignes sur DANGEROUS_NAMES de core/sandbox.
+_DANGER_TOKENS = (
+    "exec(", "eval(", "compile(", "__import__", "import ", "subprocess",
+    "os.", "sys.", "open(", "socket", "requests", "shutil", "ctypes",
+    "pathlib", "getattr(", "globals(", "vars(", "locals(",
+)
+
+
+def _guard_spec(spec: dict) -> tuple[bool, str]:
+    """G3D-8/V48 : spec malveillant (code embarque dans un champ texte) -> rejet.
+
+    Retourne (ok, raison). Ne touche jamais au daemon.
+    """
+    if not isinstance(spec, dict):
+        return False, "spec non-objet"
+
+    def _scan(v, path):
+        if isinstance(v, str):
+            low = v.lower()
+            for t in _DANGER_TOKENS:
+                if t in low:
+                    return "spec.%s contient un motif interdit: %s" % (path, t)
+        elif isinstance(v, dict):
+            for k, sub in v.items():
+                r = _scan(sub, "%s.%s" % (path, k))
+                if r:
+                    return r
+        elif isinstance(v, (list, tuple)):
+            for i, sub in enumerate(v):
+                r = _scan(sub, "%s[%d]" % (path, i))
+                if r:
+                    return r
+        return ""
+
+    msg = _scan(spec, "spec")
+    if msg:
+        return False, msg
+    return True, ""
+
+
 def _extract_json(text: str) -> dict:
     """Recupere un dict JSON depuis la reponse LLM (tolere du texte autour)."""
     text = text.strip()
@@ -246,6 +308,12 @@ def generate(prompt: str, name: str = None, model: str = None):
         ok, err = _validate_spec(spec)
         if not ok:
             return gc.err("spec invalide: " + err)
+
+        # Volume 48 : spec malveillant (code embarque) -> rejete AVANT CAD,
+        # daemon intact. Defense en profondeur (voir core/sandbox.py).
+        ok, err = _guard_spec(spec)
+        if not ok:
+            return gc.err("spec refuse: " + err)
 
         name = name or ("piece_%d" % (int(time.time()) % 100000))
         stl = MODELS_DIR / f"{name}.stl"
