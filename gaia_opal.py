@@ -32,6 +32,9 @@ from apps.registry import (
 )
 from core.ui_mode import MODE_NOVICE, get_ui_mode, set_ui_mode
 from core.gaia_common import GAIA_BASE, GAIA_VERSION, cfg
+# V39 — anti-crash UI : hooks globaux + helpers (import sûrs, PyQt6 paresseux)
+from core.exceptions import install as install_anti_crash
+from core.exceptions import report_exception, run_async, safe_reload
 from ui.status_column import StatusColumn
 from ui.expert_sidebar import ExpertSidebar
 from ui.center_stage import CenterStage
@@ -116,14 +119,17 @@ class ClusterIndicator(QWidget):
 
     def _poll(self):
         """Vérifie la connectivité RJ45 PC ↔ Mini-PC (IPs depuis gc.cfg)."""
-        pc_ip, mini_ip = self._node_ips()
-        self._nodes["PC"]["ip"] = pc_ip
-        self._nodes["Mini-PC"]["ip"] = mini_ip
-        self._nodes["PC"]["status"] = "online"  # nœud local : toujours présent
-        self._nodes["Mini-PC"]["status"] = (
-            "online" if portable_ping(mini_ip, timeout=0.5) else "offline"
-        )
-        self.update()
+        try:
+            pc_ip, mini_ip = self._node_ips()
+            self._nodes["PC"]["ip"] = pc_ip
+            self._nodes["Mini-PC"]["ip"] = mini_ip
+            self._nodes["PC"]["status"] = "online"  # nœud local : toujours présent
+            self._nodes["Mini-PC"]["status"] = (
+                "online" if portable_ping(mini_ip, timeout=0.5) else "offline"
+            )
+            self.update()
+        except Exception as exc:  # V39 — un poll réseau ne tue jamais l'UI
+            report_exception(exc, contexte="poll cluster RJ45")
 
     @staticmethod
     def _node_ips() -> tuple:
@@ -890,24 +896,27 @@ class GaiaOpalWindow(QMainWindow):
 
     def _update_status(self):
         """Met à jour la barre de statut (native — pas de :8001)."""
-        pc_ok = True
         try:
-            mini_ip = str(cfg("node_minipc_ip", "10.0.0.2"))
-        except Exception:
-            mini_ip = "10.0.0.2"
-        mini_ok = portable_ping(mini_ip, timeout=0.5)
-        rj45 = "OK" if pc_ok and mini_ok else "partiel" if pc_ok or mini_ok else "hors-ligne"
-        try:
-            from core import autopilot as ap
-            auto = "AUTO" if ap.is_enabled() else "manuel"
-        except Exception:
-            auto = "manuel"
-        self.statusBar().showMessage(
-            f"Native · apps locales  |  RJ45 {rj45}  |  {auto}  |  {current_theme()}"
-        )
-        if hasattr(self, "expert_sidebar"):
-            level = "ok" if rj45 == "OK" else "warn" if rj45 == "partiel" else "err"
-            self.expert_sidebar.set_cluster_status(f"RJ45 · {rj45}", level)
+            pc_ok = True
+            try:
+                mini_ip = str(cfg("node_minipc_ip", "10.0.0.2"))
+            except Exception:
+                mini_ip = "10.0.0.2"
+            mini_ok = portable_ping(mini_ip, timeout=0.5)
+            rj45 = "OK" if pc_ok and mini_ok else "partiel" if pc_ok or mini_ok else "hors-ligne"
+            try:
+                from core import autopilot as ap
+                auto = "AUTO" if ap.is_enabled() else "manuel"
+            except Exception:
+                auto = "manuel"
+            self.statusBar().showMessage(
+                f"Native · apps locales  |  RJ45 {rj45}  |  {auto}  |  {current_theme()}"
+            )
+            if hasattr(self, "expert_sidebar"):
+                level = "ok" if rj45 == "OK" else "warn" if rj45 == "partiel" else "err"
+                self.expert_sidebar.set_cluster_status(f"RJ45 · {rj45}", level)
+        except Exception as exc:  # V39 — le timer de statut ne tue jamais l'UI
+            report_exception(exc, contexte="timer statut")
 
     def closeEvent(self, ev):
         """Arrêt propre."""
@@ -986,6 +995,13 @@ def main():
     try:
         from core.error_log import install as install_error_log
         install_error_log()
+    except Exception:
+        pass
+
+    # V39 — anti-crash UI : excepthook + unraisablehook + thread hook
+    # (dialog QMessageBox si UI visible, log structuré, l'app ne quitte PAS)
+    try:
+        install_anti_crash()
     except Exception:
         pass
 
