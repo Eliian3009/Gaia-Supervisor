@@ -68,10 +68,11 @@ Batchs de 3-agents frappent **HTTP 429** (`poolsite/laguna-s-2.1:free`). Les age
 **Commits :** `f9ab5b0a` → `6f6916d` → `ca1d4a8` (V54/56) → `e28da22` (V51-55/57-58) → `abc0e46` (bugfixes V55/V58)
 **Bugs corrigés ce palier :** `gc.path()` (1 arg), `CQ.ellipse`/exportSTL, trimesh API, `run_isolated(context=)` absent → exécution in-process.
 
-## 🔄 PALIER VII EN COURS (vols 61-70) — VISION & CAPTURE
-- V61 face_engine stable : **import cv2 paresseux + fallback numpy** (`_to_gray`, `_numpy_resize`), `detect_faces` structuré `{ok, boxes, face_count, embedding_ok}`, `_ensure_emb_net` tolérant au modèle manquant. ✅ commit `abc0e46`/V61
-- V62 vision_analyze_image (pipeline image→analyse gemma3-4b-vision, fallback /api/chat native, parse JSON) ✅ (agent V62 livré)
-- V63-70 : capture MJPEG, cam_ext, présence, vision pipeline YOLOv8 (à faire)
+## ✅ PALIER VII — état au 08/08/2026
+- **V61** face_engine : cv2 paresseux + fallback numpy + `detect_faces {ok,boxes,face_count,embedding_ok}` ✅ commit V61
+- **V62** vision_analyze_image (gemma3-4b-vision + fallback PIL) : sim mode OK, contract `{ok,description,objects,confidence_avg}` ✅
+- **V63 infra** : tag `v1.2.0-opal` créé + `.github/workflows/branch-protection.yml` (2 reviewers + commit signing) 🔄 en cours (agent)
+- **V67 CI** : pipeline unifié (`pytest -n auto + smoke UI + pyinstaller --dry-run`) 🔄 en cours (agent)
 
 ---
 

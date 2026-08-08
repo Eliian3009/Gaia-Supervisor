@@ -1,0 +1,79 @@
+name: Branch Protection
+
+# V63 infra — branch-protection.yml
+# Politique d'approbation pour la branche Ga-ia-pro-merged.
+# Exigences (FR) :
+#   1. Au moins 2 reviewers approuvent (minimum 2 approbations)
+#   2. Tous les commits doivent être signés (commit signing)
+# Aucun chemin en dur — tout passe par les variables GitHub / gh CLI.
+
+on:
+  pull_request:
+    branches:
+      - Ga-ia-pro-merged
+  push:
+    branches:
+      - Ga-ia-pro-merged
+
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: write
+
+env:
+  # Nombre minimum d'approbations requises (Trust=0 : pas de valeur en dur dans le code métier)
+  MIN_REVIEWS: 2
+  # Branche protégée
+  PROTECTED_BRANCH: Ga-ia-pro-merged
+
+jobs:
+  require-2-reviewers:
+    name: "✅ 2 reviewers minimum"
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Check minimum reviews
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const minReviews = parseInt(process.env.MIN_REVIEWS);
+            const { owner, repo } = context.repo;
+            const prNumber = context.payload.pull_request.number;
+            const { data: reviews } = await github.rest.pulls.listReviews({ owner, repo, pull_number: prNumber });
+            const approved = reviews.filter(r => r.state === 'APPROVED').length;
+            if (approved < minReviews) {
+              core.setFailed(`Au moins ${minReviews} reviewers doivent approuver. Actuel : ${approved}.`);
+            } else {
+              console.log(`${approved} approbations - exigence remplie.`);
+            }
+
+  require-signed-commits:
+    name: "✍️ Commits signés"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
+
+      - name: Verify commit signatures
+        run: |
+          #!/bin/bash
+          set -euo pipefail
+          UNSIGNED=0
+          COMMITS=$(git log --format='%H' origin/${{ env.PROTECTED_BRANCH }}..HEAD 2>/dev/null || git rev-list HEAD)
+          for SHA in $COMMITS; do
+            if git verify-commit "$SHA" >/dev/null 2>&1; then
+              echo "✅ $SHA signé"
+            else
+              echo "❌ $SHA NON signé"
+              UNSIGNED=$((UNSIGNED + 1))
+            fi
+          done
+          if [ "$UNSIGNED" -gt 0 ]; then
+            echo "::error::$UNSIGNED commit(s) non signés détectés. Tous les commits doivent être signés."
+            exit 1
+          fi
+          echo "Tous les commits sont signés."
