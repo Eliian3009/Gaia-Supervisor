@@ -23,6 +23,7 @@
 ---
 
 ## Volume 12 — Pattern Handoff
+**STATUT : ✅ FAIT** — `kernel/handoff.py` — Handoff (objectif/état/décisions/fichiers), check_loop max 5. 20/20 checks.
 **Objectif :** transfert de contexte sans perte entre agents.
 
 **Actions :**
@@ -38,6 +39,7 @@
 ---
 
 ## Volume 13 — Pattern Group Chat
+**STATUT : ✅ FAIT** — `kernel/group_chat.py` — vote, consensus pondéré, arbitre, plafond anti-bruit. 20/20 checks.
 **Objectif :** collaboration concurrente et consensus.
 
 **Actions :**
@@ -53,6 +55,7 @@
 ---
 
 ## Volume 14 — Protocol A2A (Agent-to-Agent)
+**STATUT : ✅ FAIT** — `kernel/a2a.py` — AgentCard, registre, tâches, publish `a2a.task`. 20/20 checks.
 **Objectif :** standard interopérable 2026.
 
 **Actions :**
@@ -68,6 +71,7 @@
 ---
 
 ## Volume 15 — Mémoire d'agent
+**STATUT : ✅ FAIT** — `kernel/agent_memory.py` — court terme (fenêtre glissante) + long terme persistant.
 **Objectif :** mémoire court/long terme hiérarchisée.
 
 **Actions :**
@@ -83,6 +87,7 @@
 ---
 
 ## Volume 16 — Limites & quotas
+**STATUT : ✅ FAIT** — `kernel/budget.py` — quotas tokens/appels/file, alertes log. Exit 0.
 **Objectif :** maîtrise du contexte et des coûts.
 
 **Actions :**
@@ -98,6 +103,7 @@
 ---
 
 ## Volume 17 — Évaluation croisée (Juge/Avocat/Évaluateur)
+**STATUT : ✅ FAIT** — `kernel/eval.py` — Juge/Avocat/Évaluateur, score pondéré, seuil. Exit 0.
 **Objectif :** auto-évaluation multi-points de vue.
 
 **Actions :**
@@ -113,6 +119,7 @@
 ---
 
 ## Volume 18 — Auto-amélioration des prompts
+**STATUT : ✅ FAIT** — `kernel/prompts.py` — contrats versionnés, journal échecs, A/B, validation humaine. Exit 0.
 **Objectif :** prompts contractuels qui s'améliorent.
 
 **Actions :**
@@ -128,6 +135,7 @@
 ---
 
 ## Volume 19 — Boucle ORA (Observation→Raisonnement→Action)
+**STATUT : ✅ FAIT** — `kernel/ora_loop.py` — observe→reason→act→verify, trust 0-3, history rejouable. 23/23 checks.
 **Objectif :** autonomie contrôlée (M14).
 
 **Actions :**
@@ -143,6 +151,7 @@
 ---
 
 ## Volume 20 — Survie multi-agents
+**STATUT : ✅ FAIT** — `kernel/fault_injection.py` — safe_run, run_isolated, incident_report. 10/10 checks.
 **Objectif :** résister aux pannes d'interaction (principale cause d'échec prod).
 
 **Actions :**

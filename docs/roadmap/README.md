@@ -5,16 +5,16 @@
 
 | Volumes | Volet | Thème | Fichier | Statut |
 |---------|-------|-------|---------|--------|
-| 1–10 | I | Fondations & Kernel | `volet-01-fondations.md` | 📝 Rédigé |
-| 11–20 | II | Orchestration Multi-Agent | `volet-02-orchestration.md` | 📝 Rédigé |
-| 21–30 | III | LLM & Inférence | `volet-03-llm.md` | 📝 Rédigé |
-| 31–40 | IV | UI/UX Gaia-Opal | `volet-04-ui.md` | 📝 Rédigé |
-| 41–50 | V | Sécurité & Hardening | `volet-05-securite.md` | 📝 Rédigé |
-| 51–60 | VI | Unreal Engine & 3D | `volet-06-unreal.md` | 📝 Rédigé |
-| 61–70 | VII | Vision & Capture | `volet-07-vision.md` | 📝 Rédigé |
-| 71–80 | VIII | Outils & Intégrations | `volet-08-outils.md` | 📝 Rédigé |
-| 81–90 | IX | Déploiement & Distribution | `volet-09-deploiement.md` | 📝 Rédigé |
-| 91–100 | X | Qualité, Tests & Observabilité | `volet-10-qualite.md` | 📝 Rédigé |
+| 1–10 | I | Fondations & Kernel | `volet-01-fondations.md` | ✅ FAIT (10/10) |
+| 11–20 | II | Orchestration Multi-Agent | `volet-02-orchestration.md` | ✅ FAIT (10/10) |
+| 21–30 | III | LLM & Inférence | `volet-03-llm.md` | ✅ FAIT (10/10) |
+| 31–40 | IV | UI/UX Gaia-Opal | `volet-04-ui.md` | 🔄 EN COURS (2/10) |
+| 41–50 | V | Sécurité & Hardening | `volet-05-securite.md` | ⏳ |
+| 51–60 | VI | Unreal Engine & 3D | `volet-06-unreal.md` | ⏳ |
+| 61–70 | VII | Vision & Capture | `volet-07-vision.md` | ⏳ |
+| 71–80 | VIII | Outils & Intégrations | `volet-08-outils.md` | ⏳ |
+| 81–90 | IX | Déploiement & Distribution | `volet-09-deploiement.md` | ⏳ |
+| 91–100 | X | Qualité, Tests & Observabilité | `volet-10-qualite.md` | ⏳ |
 
 ## Structure par volume (uniforme)
 ```

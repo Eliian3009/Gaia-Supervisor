@@ -21,7 +21,7 @@ from apps.registry import (
     panel_index,
 )
 from core.ui_mode import MODE_NOVICE, get_ui_mode, set_ui_mode
-from core.gaia_common import GAIA_VERSION
+from core.gaia_common import GAIA_VERSION, cfg
 from ui.status_column import StatusColumn
 from ui.expert_sidebar import ExpertSidebar
 from ui.center_stage import CenterStage
@@ -103,14 +103,26 @@ class ClusterIndicator(QWidget):
         QTimer.singleShot(0, self._poll)
 
     def _poll(self):
-        """Vérifie la connectivité RJ45 PC ↔ Mini-PC."""
-        for name, info in self._nodes.items():
-            ip = info["ip"]
-            if ip == "10.0.0.1":
-                self._nodes[name]["status"] = "online"
-            else:
-                self._nodes[name]["status"] = "online" if portable_ping(ip, timeout=0.5) else "offline"
+        """Vérifie la connectivité RJ45 PC ↔ Mini-PC (IPs depuis gc.cfg)."""
+        pc_ip, mini_ip = self._node_ips()
+        self._nodes["PC"]["ip"] = pc_ip
+        self._nodes["Mini-PC"]["ip"] = mini_ip
+        self._nodes["PC"]["status"] = "online"  # nœud local : toujours présent
+        self._nodes["Mini-PC"]["status"] = (
+            "online" if portable_ping(mini_ip, timeout=0.5) else "offline"
+        )
         self.update()
+
+    @staticmethod
+    def _node_ips() -> tuple:
+        """IPs des nœuds depuis la config (gaia.json) — défauts RJ45 si absentes."""
+        try:
+            return (
+                str(cfg("node_pc_ip", "10.0.0.1")),
+                str(cfg("node_minipc_ip", "10.0.0.2")),
+            )
+        except Exception:
+            return "10.0.0.1", "10.0.0.2"
 
     def paintEvent(self, ev):
         p = QPainter(self)
@@ -185,20 +197,27 @@ class PlaceholderPanel(QFrame):
 class GaiaOpalWindow(QMainWindow):
     mode_changed = pyqtSignal(str)
 
-    def __init__(self, app):
+    def __init__(self, app, kernel_status=None):
         super().__init__()
         self._app = app
+        self._kernel_status = dict(kernel_status or {})
         self.setWindowTitle(f"Gaia-Opal · {GAIA_VERSION}")
         self.setMinimumSize(900, 600)
         self.resize(1100, 720)
 
-        # Widget central
+        # Widget central — colonne : [bannière kernel] + [sidebar | splitter]
         central = QWidget()
         central.setObjectName("gaia_canvas")
         self.setCentralWidget(central)
-        main_layout = QHBoxLayout(central)
+        outer = QVBoxLayout(central)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+        self._kernel_banner = self._build_kernel_banner()
+        outer.addWidget(self._kernel_banner)
+        main_layout = QHBoxLayout()
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
+        outer.addLayout(main_layout, 1)
 
         # === SIDEBAR EXPERT ===
         self.expert_sidebar = ExpertSidebar(get_ui_mode(), THEME_DEFAULT)
@@ -266,6 +285,47 @@ class GaiaOpalWindow(QMainWindow):
         self._pulse_timer.timeout.connect(self._pulse_autopilot)
         self._pulse_timer.start(900)
         self._update_status()
+        self._apply_kernel_status()
+
+    def _build_kernel_banner(self) -> QLabel:
+        """Bannière de mode dégradé (kernel indisponible) — masquée par défaut."""
+        banner = QLabel()
+        banner.setObjectName("kernel_banner")
+        banner.setWordWrap(True)
+        banner.setVisible(False)
+        return banner
+
+    def _apply_kernel_status(self) -> None:
+        """Affiche la bannière si le kernel a échoué ou est dégradé (UI seule)."""
+        st = self._kernel_status or {}
+        kernel = st.get("kernel")
+        error = st.get("error")
+        degraded = bool(st.get("degraded"))
+        if kernel is None:
+            msg = "⚠ MODE DÉGRADÉ — kernel indisponible : UI seule (apps locales actives)."
+            if error:
+                msg += f"\n{error}"
+            self.statusBar().showMessage("⚠ Mode dégradé — kernel indisponible")
+            self._kernel_banner.setText(msg)
+            self._kernel_banner.setVisible(True)
+        elif degraded:
+            self.statusBar().showMessage("⚠ Mode dégradé — services kernel partiels")
+            self._kernel_banner.setText(
+                "⚠ MODE DÉGRADÉ — kernel démarré avec des services partiels."
+            )
+            self._kernel_banner.setVisible(True)
+        else:
+            self._kernel_banner.setVisible(False)
+        try:
+            t = get_t()
+            bg = t.get("red", "#f07a63")
+            fg = t.get("panel", "#171412")
+            self._kernel_banner.setStyleSheet(
+                f"QLabel#kernel_banner {{ background: {bg}; color: {fg};"
+                " padding: 6px 10px; font-weight: 600; }"
+            )
+        except Exception:
+            pass
 
     def _create_panels(self):
         """Crée les panneaux enregistrés dans apps.registry."""
@@ -458,7 +518,11 @@ class GaiaOpalWindow(QMainWindow):
     def _update_status(self):
         """Met à jour la barre de statut (native — pas de :8001)."""
         pc_ok = True
-        mini_ok = portable_ping("10.0.0.2", timeout=0.5)
+        try:
+            mini_ip = str(cfg("node_minipc_ip", "10.0.0.2"))
+        except Exception:
+            mini_ip = "10.0.0.2"
+        mini_ok = portable_ping(mini_ip, timeout=0.5)
         rj45 = "OK" if pc_ok and mini_ok else "partiel" if pc_ok or mini_ok else "hors-ligne"
         try:
             from core import autopilot as ap
@@ -496,27 +560,44 @@ class GaiaOpalWindow(QMainWindow):
         _shutdown_kernel()
 
 
-def _boot_kernel():
-    """Amorce Gaia-OS (kernel + ToolRegistry) — sans serveur web :8001."""
+def _boot_kernel() -> dict:
+    """Amorce Gaia-OS (kernel + ToolRegistry) — sans serveur web.
+
+    Boot AVANT la UI. Ne lève jamais : en cas d'échec, retourne un statut
+    dégradé (kernel None) et la UI démarre seule avec une bannière.
+    """
+    status: dict = {"kernel": None, "degraded": False, "error": None, "report": ""}
     try:
         from kernel import boot_os, get_kernel
         k = get_kernel()
-        if k.is_running:
-            return k
-        root = str(HERE)
-        boot_os(root=root, discover=True)
-        return get_kernel()
+        if k is not None and k.is_running:
+            status["kernel"] = k
+        else:
+            result = boot_os(root=str(HERE), discover=True) or {}
+            status["report"] = str(result.get("boot_log") or "")
+            status["kernel"] = result.get("kernel") or get_kernel()
+        if status["kernel"] is not None:
+            if getattr(status["kernel"], "state", None) == "degraded":
+                status["degraded"] = True
     except Exception as exc:
+        status["error"] = f"{type(exc).__name__}: {exc}"
+        status["kernel"] = None
         print(f"[Gaia-Opal] Boot kernel partiel: {exc}")
-        return None
+    return status
 
 
 def _shutdown_kernel():
+    """Arrêt ordonné : services stoppés puis boot.lock libéré (idempotent)."""
     try:
         from kernel import get_kernel
         k = get_kernel()
         if k and k.is_running:
             k.shutdown()
+    except Exception:
+        pass
+    try:
+        from kernel.boot import release_boot_lock
+        release_boot_lock(HERE)
     except Exception:
         pass
 
@@ -541,13 +622,19 @@ def main():
         except Exception:
             pass
 
-    _boot_kernel()
+    kernel_status = _boot_kernel()
+    if kernel_status.get("kernel") is None:
+        print(f"[Gaia-Opal] Mode dégradé — UI seule. Erreur kernel: {kernel_status.get('error')}")
+    elif kernel_status.get("degraded"):
+        print("[Gaia-Opal] Kernel démarré en mode dégradé — UI avec bannière.")
+    else:
+        print("[Gaia-Opal] Kernel prêt — démarrage UI.")
 
     app = QApplication(sys.argv)
     app.setApplicationName("Gaia-Opal")
     app.setApplicationVersion(GAIA_VERSION)
     app.setOrganizationName("Gaia")
-    win = GaiaOpalWindow(app)
+    win = GaiaOpalWindow(app, kernel_status=kernel_status)
     win.show()
     code = app.exec()
     _shutdown_kernel()

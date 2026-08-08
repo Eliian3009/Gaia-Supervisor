@@ -6,6 +6,7 @@
 ---
 
 ## Volume 21 — orca_orchestrator
+**STATUT : ✅ FAIT** — `modules/orca_orchestrator.py` — normalisation host (0.0.0.0→http://127.0.0.1), retry, logs.
 **Objectif :** orchestration LLM robuste et normalisée.
 
 **Actions :**
@@ -21,6 +22,7 @@
 ---
 
 ## Volume 22 — Pool de modèles (core.models_config)
+**STATUT : ✅ FAIT** — `core/models_config.py` — pool 16 modèles, profils défaut/code/vision/rapide, list_models().
 **Objectif :** modèles dynamiques, configurable sans redéploiement.
 
 **Actions :**
@@ -36,6 +38,7 @@
 ---
 
 ## Volume 23 — RAG Gaia
+**STATUT : ✅ FAIT** — `modules/rag_docs.py` — zéro chemin dur (gc.path), citations sourcées, fallback BM25.
 **Objectif :** mémoire documentaire du projet.
 
 **Actions :**
@@ -51,6 +54,7 @@
 ---
 
 ## Volume 24 — Quantification GGUF
+**STATUT : ✅ FAIT** — `scripts/bench/bench_quant.py` + `docs/roadmap/regle-8b-9b.md` — bench Q4/Q5/Q6, règle 8B/9B.
 **Objectif :** modèles 8B/9B optimaux pour la 4070 Ti (12 Go).
 
 **Actions :**
@@ -66,6 +70,7 @@
 ---
 
 ## Volume 25 — Fallback OpenRouter
+**STATUT : ✅ FAIT** — `core/gaia_common.py` — fallback OpenRouter (nemotron-3-nano si Ollama KO), local-only sans clé.
 **Objectif :** continuité de service si Ollama tombe.
 
 **Actions :**
@@ -81,6 +86,7 @@
 ---
 
 ## Volume 26 — Streaming & timeout
+**STATUT : ✅ FAIT** — `core/gaia_common.py` — stream=True générateur, timeouts progressifs, fermeture propre.
 **Objectif :** UX fluide, pas de blocage.
 
 **Actions :**
@@ -96,6 +102,7 @@
 ---
 
 ## Volume 27 — Cache sémantique
+**STATUT : ✅ FAIT** — `core/cache.py` — empreinte+similarité, TTL, persistance, LRU, thread-safe. 18/18 checks.
 **Objectif :** réduire latence et coût sur les requêtes répétées.
 
 **Actions :**
@@ -111,6 +118,7 @@
 ---
 
 ## Volume 28 — Évaluation des modèles
+**STATUT : ✅ FAIT** — `core/eval_models.py` — 30 questions, score/latence, rapport JSON. Bench réel qwen2.5:3b (0.72).
 **Objectif :** choisir les modèles sur des données, pas au feeling.
 
 **Actions :**
@@ -126,6 +134,7 @@
 ---
 
 ## Volume 29 — Fine-tune léger (LoRA)
+**STATUT : ✅ FAIT** — `scripts/finetune/` — dataset 51 ex, QLoRA 8B, evaluate before/after, Modelfile.hermes.
 **Objectif :** spécialiser un modèle sur les conventions Gaia.
 
 **Actions :**
@@ -141,6 +150,7 @@
 ---
 
 ## Volume 30 — Observabilité LLM
+**STATUT : ✅ FAIT** — `core/observability.py` — observe_llm (modèle/tokens/latence/succès), rapport+export JSON.
 **Objectif :** savoir ce que les modèles font (2026 : obligatoire).
 
 **Actions :**

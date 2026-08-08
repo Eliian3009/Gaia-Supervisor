@@ -1,24 +1,30 @@
-"""Styles partagés — cartes (sidebar, colonne état, modules). Synchronisés avec ui.themes."""
+"""Styles partagés — cartes (sidebar, colonne état, modules).
+
+Source unique des valeurs : ``ui.theme.THEME`` (aucun hex en dur ici).
+Synchronisé avec ``ui.themes`` via ``sync_from_theme()``.
+"""
 from __future__ import annotations
 
 from typing import Any
 
-# Tokens actifs (mis à jour via sync_from_theme)
-C_BG = "#140c08"
-C_PANEL = "#1f120c"
-C_PANEL2 = "#2d1a10"
-C_LINE = "#5a3820"
-C_ACCENT = "#e87830"
-C_ACCENT_DIM = "#b45309"
-C_ACCENT2 = "#ffc070"
-C_MUTED = "#c49a72"
-C_INK = "#f2e2cc"
-C_OK = "#c9a84a"
-C_WARN = "#e8a838"
-C_ERR = "#d94a28"
-C_ON_ACCENT = "#1a0e06"
-C_HOVER_RGBA = "rgba(232, 120, 48, 0.35)"
-C_HOVER_SOFT = "rgba(232, 120, 48, 0.08)"
+from ui.theme import THEME, sync as sync_theme_tokens
+
+# Tokens actifs — dérivés de THEME (mis à jour via sync_from_theme)
+C_BG = THEME["bg"]
+C_PANEL = THEME["bg_alt"]
+C_PANEL2 = THEME["surface"]
+C_LINE = THEME["border"]
+C_ACCENT = THEME["accent"]
+C_ACCENT_DIM = THEME["accent_dim"]
+C_ACCENT2 = THEME["accent_hover"]
+C_MUTED = THEME["fg_muted"]
+C_INK = THEME["fg"]
+C_OK = THEME["success"]
+C_WARN = THEME["warning"]
+C_ERR = THEME["danger"]
+C_ON_ACCENT = THEME["on_accent"]
+C_HOVER_RGBA = THEME["hover_rgba"]
+C_HOVER_SOFT = THEME["hover_soft"]
 
 STATUS_COLORS = {
     "ok": C_OK,
@@ -110,8 +116,8 @@ def _hex_to_rgba(hex_color: str, alpha: float) -> str:
 
 def _rebuild_card_qss() -> None:
     global CARD_QSS
-    radius = "10px" if _wasteland_mode else "10px"
-    hdr_radius = "12px" if _wasteland_mode else "12px"
+    radius = THEME["radius"]
+    hdr_radius = THEME["radius_lg"]
     if _wasteland_mode and _tex_master:
         card_bg = f"background: {glass_layer('card')};"
         header_bg = f"background: {glass_layer('header')};"
@@ -418,7 +424,7 @@ QFrame#mode_switch_pill {{
 
 
 def sync_from_theme(t: dict[str, Any] | None = None) -> None:
-    """Synchronise les tokens cartes avec le thème actif."""
+    """Synchronise les tokens cartes avec le thème actif (via THEME)."""
     global C_BG, C_PANEL, C_PANEL2, C_LINE, C_ACCENT, C_ACCENT_DIM
     global C_MUTED, C_INK, C_OK, C_WARN, C_ERR, C_ON_ACCENT, C_ACCENT2
     global C_HOVER_RGBA, C_HOVER_SOFT, STATUS_COLORS, CARD_QSS
@@ -432,21 +438,24 @@ def sync_from_theme(t: dict[str, Any] | None = None) -> None:
         except Exception:
             t = {}
 
-    C_BG = t.get("bg", C_BG)
-    C_PANEL = t.get("panel", C_PANEL)
-    C_PANEL2 = t.get("panel2", C_PANEL2)
-    C_LINE = t.get("line", C_LINE)
-    C_ACCENT = t.get("accent", C_ACCENT)
-    C_ACCENT2 = t.get("accent2", C_ACCENT2)
-    C_ACCENT_DIM = t.get("dim", C_ACCENT_DIM)
-    C_MUTED = t.get("muted", C_MUTED)
-    C_INK = t.get("ink", C_INK)
-    C_OK = t.get("green", C_OK)
-    C_WARN = t.get("gold", C_WARN)
-    C_ERR = t.get("red", C_ERR)
-    C_ON_ACCENT = t.get("on_accent", C_ON_ACCENT)
-    C_HOVER_RGBA = _hex_to_rgba(C_ACCENT, 0.35)
-    C_HOVER_SOFT = _hex_to_rgba(C_ACCENT, 0.08)
+    # Source canonique : THEME (rafraîchi depuis le thème actif)
+    sync_theme_tokens(t)
+
+    C_BG = THEME["bg"]
+    C_PANEL = THEME["bg_alt"]
+    C_PANEL2 = THEME["surface"]
+    C_LINE = THEME["border"]
+    C_ACCENT = THEME["accent"]
+    C_ACCENT2 = THEME["accent_hover"]
+    C_ACCENT_DIM = THEME["accent_dim"]
+    C_MUTED = THEME["fg_muted"]
+    C_INK = THEME["fg"]
+    C_OK = THEME["success"]
+    C_WARN = THEME["warning"]
+    C_ERR = THEME["danger"]
+    C_ON_ACCENT = THEME["on_accent"]
+    C_HOVER_RGBA = THEME["hover_rgba"]
+    C_HOVER_SOFT = THEME["hover_soft"]
     STATUS_COLORS = {"ok": C_OK, "warn": C_WARN, "err": C_ERR, "idle": C_MUTED}
 
     _wasteland_mode = bool(t.get("wasteland") or t.get("leather"))
