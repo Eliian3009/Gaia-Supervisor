@@ -71,8 +71,11 @@ Batchs de 3-agents frappent **HTTP 429** (`poolsite/laguna-s-2.1:free`). Les age
 ## ✅ PALIER VII — état au 08/08/2026
 - **V61** face_engine : cv2 paresseux + fallback numpy + `detect_faces {ok,boxes,face_count,embedding_ok}` ✅ commit V61
 - **V62** vision_analyze_image (gemma3-4b-vision + fallback PIL) : sim mode OK, contract `{ok,description,objects,confidence_avg}` ✅
-- **V63 infra** : tag `v1.2.0-opal` créé + `.github/workflows/branch-protection.yml` (2 reviewers + commit signing) 🔄 en cours (agent)
-- **V67 CI** : pipeline unifié (`pytest -n auto + smoke UI + pyinstaller --dry-run`) 🔄 en cours (agent)
+- **V63 infra** : tag `v1.2.0-opal` (sur HEAD 7022778) + `.github/workflows/branch-protection.yml` (2 reviewers + commit signing) — 14/14 ad-hoc OK ✅
+- **V64 CI** : pipeline unifié (`scripts/ci/ci_unified.sh` + `run_ci.bat` — 7-checks ad-hoc OK) ✅
+- **V65** detect_objects ONNX + cv2 lazy + numpy resize fallback + gc.path absolu ✅
+- **V67** CameraDaemon thread MJPEG (cv2 lazy + numpy gradiant sim mode) ✅
+- **Batch 3 en cours** : V66 (unreal_camera_feed RC) + V69 (PresenceDetector motion numpy) — 2 agents
 
 ---
 
