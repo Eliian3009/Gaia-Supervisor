@@ -8,8 +8,22 @@
 ## ÉTAT GLOBAL
 
 **Objectif :** 100 volumes / 10 paliers
-**Position actuelle :** Palier II (vols 11-20) — vols 11-18 faits, 19-20 restants
-**Progression : 18/100 volumes** (18 %)
+**Position actuelle :** Palier IV (vols 31-40) — palier III terminé
+**Progression : 30/100 volumes** (30 %)
+
+## ✅ PALIER III COMPLET (vols 21-30) — LLM & INFÉRENCE
+- V21 orca_orchestrator (normalisation host + retry + logs) ✅
+- V22 pool modèles (16 modèles, profils défaut/code/vision/rapide) ✅
+- V23 RAG Gaia (zéro chemin dur, citations sourcées) ✅
+- V24 bench GGUF (Q4/Q5/Q6 + règle 8B/9B) ✅
+- V25 fallback OpenRouter (nemotron-3-nano si Ollama KO) ✅
+- V26 streaming + timeouts progressifs ✅
+- V27 cache sémantique (empreinte/TTL/similarité/persistance) ✅
+- V28 éval modèles (30 questions, score/latence) ✅
+- V29 fine-tune LoRA (dataset 51 ex, Modelfile ajouté) ✅
+- V30 observabilité (observe_llm + telemetry) ✅
+- Commit : `vol27-30` (PALIER III COMPLET)
+- Note : agents finissent en erreur 429/524 mais écrivent le code → vérification ad-hoc systématique (hermes-verify-*.py %TEMP%) avant chaque commit.
 
 ## 🔬 REVUE GLOBALE (2 agents) — FAITE & CORRIGÉE
 - **P0-1 deadlock** `budget.stats()` → corrigé (calcul inline sous lock) ✅
