@@ -10,10 +10,13 @@ from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
     QPushButton, QLabel, QStackedWidget, QFrame, QListWidget,
     QListWidgetItem, QSplitter, QSizePolicy, QMenu, QSystemTrayIcon,
-    QMessageBox
+    QMessageBox, QLineEdit
 )
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QSize
-from PyQt6.QtGui import QIcon, QFont, QPalette, QColor, QPainter, QPixmap, QAction
+from PyQt6.QtGui import (
+    QIcon, QFont, QPalette, QColor, QPainter, QPixmap, QAction,
+    QKeySequence, QShortcut
+)
 from apps.registry import (
     AppSpec,
     build_panel,
@@ -42,6 +45,7 @@ from ui.themes import (
     get_t,
     set_theme,
 )
+from ui.theme import access_qss, set_font_zoom  # V37 — zoom police + focus AA
 
 try:
     from kernel.node import portable_ping
@@ -157,7 +161,8 @@ class PreviewPane(QFrame):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("preview")
-        self.setFixedWidth(220)
+        self.setMinimumWidth(180)
+        self.setMaximumWidth(380)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(8, 8, 8, 8)
         self._header = QLabel("🔍 Preview")
@@ -305,8 +310,14 @@ class GaiaOpalWindow(QMainWindow):
 
         # Thème initial (index aligné sur THEME_DEFAULT pour éviter 1er clic no-op)
         self._theme_index = THEME_NAMES.index(THEME_DEFAULT) if THEME_DEFAULT in THEME_NAMES else 0
-        apply_theme_opal(self._app, THEME_DEFAULT)
+        self._font_zoom = 1.0          # V37 — zoom police (base)
+        self._base_qss = ""            # V37 — QSS thème, base de la surcouche accessibilité
+        self._apply_theme_and_zoom(THEME_DEFAULT)
         self._apply_widget_theme()
+
+        # V37 — accessibilité : raccourcis clavier globaux + tooltips
+        self._install_shortcuts()
+        self._install_tooltips()
 
         # Sélectionner le panneau selon le mode
         self._rebuild_sidebar()
@@ -692,7 +703,7 @@ class GaiaOpalWindow(QMainWindow):
         names = THEME_NAMES
         self._theme_index = (self._theme_index + 1) % len(names)
         theme_name = names[self._theme_index]
-        apply_theme_opal(self._app, theme_name)
+        self._apply_theme_and_zoom(theme_name)
         self._apply_widget_theme()
         self.theme_btn.setText(theme_name)
         if hasattr(self, "expert_sidebar"):
@@ -719,15 +730,146 @@ class GaiaOpalWindow(QMainWindow):
                 cube._home.apply_theme()
         except Exception:
             pass
-        # Recharger styles cartes sur le panneau actif
+        # Recharger styles cartes sur le panneau actif (+ surcouche V37 zoom/focus)
         w = self.panels.currentWidget()
         if w is not None and hasattr(w, "setStyleSheet"):
             try:
                 from ui.card_styles import CARD_QSS
 
-                w.setStyleSheet(CARD_QSS)
+                w.setStyleSheet(CARD_QSS + access_qss())
             except Exception:
                 pass
+
+    # ================================================================
+    # V37 — ACCESSIBILITÉ : raccourcis, zoom police, focus, tooltips
+    # ================================================================
+    def _apply_theme_and_zoom(self, theme_name: str) -> None:
+        """Applique le thème puis concatène la surcouche accessibilité (V37)."""
+        apply_theme_opal(self._app, theme_name)
+        self._base_qss = self._app.styleSheet()
+        self._apply_access_overlay()
+
+    def _apply_access_overlay(self) -> None:
+        """QSS zoom police + focus visible, concaténé APRÈS le thème.
+
+        Dans Qt QSS, à spécificité égale la règle postérieure gagne : la
+        surcouche (ui.theme.access_qss) surcharge les font-size du thème
+        selon ``font_zoom`` et rend le focus visible (bordure accent AA).
+        """
+        try:
+            overlay = access_qss()
+        except Exception as e:
+            print(f"[Gaia-Opal] overlay accessibilité ignoré: {e}")
+            overlay = ""
+        self._app.setStyleSheet((getattr(self, "_base_qss", "") or "") + overlay)
+
+    def _install_shortcuts(self) -> None:
+        """V37 — raccourcis clavier globaux (Ctrl+T/F/Entrée + zoom police)."""
+        def sc(seq: str, slot):
+            s = QShortcut(QKeySequence(seq), self)
+            s.activated.connect(slot)
+            return s
+
+        self._sc_panel_next = sc("Ctrl+T", self._next_panel)        # onglet suivant
+        self._sc_search = sc("Ctrl+F", self._focus_search)          # recherche
+        self._sc_chat_ret = sc("Ctrl+Return", self._chat_send)      # envoi chat
+        self._sc_chat_ent = sc("Ctrl+Enter", self._chat_send)       # pavé numérique
+        self._sc_zoom_in = sc("Ctrl++", lambda: self._zoom_font(+1))
+        self._sc_zoom_in_eq = sc("Ctrl+=", lambda: self._zoom_font(+1))
+        self._sc_zoom_out = sc("Ctrl+-", lambda: self._zoom_font(-1))
+        self._sc_zoom_reset = sc("Ctrl+0", lambda: self._zoom_font(0))
+
+    def _install_tooltips(self) -> None:
+        """V37 — tooltips sur les contrôles principaux (nav sidebar déjà outillée)."""
+        try:
+            self.theme_btn.setToolTip("🎨 Changer de thème — cycle les 8 palettes")
+        except Exception:
+            pass
+        try:
+            self._mode_switch.setToolTip("Basculer mode simple / expert")
+        except Exception:
+            pass
+        try:
+            self.auto_badge.setToolTip("État de l'autopilote")
+        except Exception:
+            pass
+
+    def _next_panel(self) -> None:
+        """Ctrl+T — bascule au panneau suivant (onglet navigateur)."""
+        if get_ui_mode() == MODE_NOVICE:
+            self.statusBar().showMessage("Mode simple : Ctrl+T indisponible (accueil uniquement)")
+            return
+        if not self._panel_ids:
+            return
+        cur = self.panels.currentIndex()
+        self._switch_panel((cur + 1) % len(self._panel_ids))
+
+    def _focus_search(self) -> None:
+        """Ctrl+F — focus le champ de saisie du panneau actif (recherche)."""
+        w = self.panels.currentWidget()
+        line = w.findChild(QLineEdit) if w is not None else None
+        if line is None:
+            try:
+                from PyQt6.QtWidgets import QTextEdit
+
+                line = w.findChild(QTextEdit) if w is not None else None
+            except Exception:
+                line = None
+        # Repli : champ de recherche de la sidebar expert (filtre modules)
+        if line is None and get_ui_mode() != MODE_NOVICE:
+            try:
+                side = getattr(self.expert_sidebar, "_search", None)
+                if side is not None:
+                    line = side
+            except Exception:
+                line = None
+        if line is not None:
+            line.setFocus()
+            self.statusBar().showMessage("🔍 Recherche — champ du panneau actif")
+        else:
+            self.statusBar().showMessage("🔍 Aucun champ de recherche dans ce panneau")
+
+    def _chat_send(self) -> None:
+        """Ctrl+Entrée — envoie le message chat (ou ouvre le chat pour saisir)."""
+        if get_ui_mode() == MODE_NOVICE:
+            self.statusBar().showMessage("💬 Mode simple : parlez à Ga-ia depuis l'accueil")
+            return
+        w = self.panels.currentWidget()
+        if w is not None and hasattr(w, "_input") and hasattr(w, "_send_message"):
+            if w._input.text().strip():
+                w._send_message()
+                return
+        idx = panel_index("chat")
+        if idx < 0:
+            self.statusBar().showMessage("💬 Panneau chat absent")
+            return
+        panel = self.panels.widget(idx)
+        if panel is None:
+            self._build_panel_at(idx)
+            panel = self.panels.widget(idx)
+        if panel is None:
+            return
+        inp = getattr(panel, "_input", None)
+        if inp is not None and inp.text().strip():
+            panel._send_message()
+        else:
+            self._switch_panel(idx)
+            if inp is not None:
+                inp.setFocus()
+            self.statusBar().showMessage("💬 Chat — saisissez puis Ctrl+Entrée pour envoyer")
+
+    def _zoom_font(self, direction: int) -> None:
+        """Ctrl+Plus / Ctrl+Moins / Ctrl+0 — zoom de police global (0.8 → 1.6)."""
+        if direction == 0:
+            zoom = 1.0
+        else:
+            zoom = round(min(1.6, max(0.8, self._font_zoom + 0.1 * direction)), 2)
+        self._font_zoom = set_font_zoom(zoom)
+        self._apply_access_overlay()
+        self._apply_widget_theme()  # rafraîchit CARD_QSS + overlay sur le panneau actif
+        self.statusBar().showMessage(
+            f"🔠 Police ×{self._font_zoom:.2f} — Ctrl+0 pour réinitialiser"
+        )
 
     def _pulse_autopilot(self):
         """Pulse léger du badge Autopilot."""

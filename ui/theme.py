@@ -48,6 +48,7 @@ THEME: dict[str, Any] = {
     "font_mono":    "'Consolas','Courier New',monospace",
     "font_size":    "12px",
     "font_size_sm": "10px",
+    "font_zoom":    1.0,   # V37 — zoom police global (clamp 0.8 → 1.6)
 }
 
 # Clés canoniques exigées (contrat Volume 32)
@@ -75,6 +76,23 @@ _THEMES_MAP = {
     "selection": "sel",
 }
 
+# ---------------------------------------------------------------------------
+# V37 — Accessibilité : correctifs de contraste AA (WCAG 2.1, texte >= 4.5:1)
+# ---------------------------------------------------------------------------
+# Thèmes dont un couple texte/fond échoue le ratio AA — valeurs corrigées
+# appliquées par sync() (aucune modification de ui/themes.py). Les valeurs
+# « dim » servent aussi aux textes désactivés (exempts WCAG) : on les corrige
+# quand même pour les libellés discrets (QLabel#dim, QStatusBar).
+_AA_FIXES: dict[str, dict[str, str]] = {
+    "Opal Light":    {"dim": "#4e5866", "gold": "#9f6006"},
+    "Gaia Friendly": {"dim": "#5f6674", "green": "#13773a", "gold": "#9d5e05"},
+    "Opal Pro":      {"dim": "#7d8795"},
+}
+
+# Bornes du zoom de police (V37)
+FONT_ZOOM_MIN = 0.8
+FONT_ZOOM_MAX = 1.6
+
 
 def _hover(hex_color: str, alpha: float) -> str:
     """Convertit un hex en rgba() pour les surbrillances."""
@@ -97,6 +115,16 @@ def sync(t: dict[str, Any] | None = None) -> dict[str, Any]:
     for key, src in _THEMES_MAP.items():
         if src in t:
             THEME[key] = t[src]
+    # V37 — contraste AA : corrige les couples texte/fond < 4.5:1 du thème actif
+    try:
+        from ui.themes import _current_theme_name
+
+        fixes = _AA_FIXES.get(_current_theme_name, {})
+    except Exception:
+        fixes = {}
+    for key, val in fixes.items():
+        if key in THEME:
+            THEME[key] = val
     THEME["hover_rgba"] = _hover(THEME["accent"], 0.35)
     THEME["hover_soft"] = _hover(THEME["accent"], 0.08)
     return THEME
@@ -105,6 +133,51 @@ def sync(t: dict[str, Any] | None = None) -> dict[str, Any]:
 def missing_keys() -> list[str]:
     """Clés obligatoires absentes de THEME (garde-fou Volume 32)."""
     return [k for k in REQUIRED_KEYS if k not in THEME]
+
+
+# ---------------------------------------------------------------------------
+# V37 — Accessibilité : zoom police + contraste AA + focus visible
+# ---------------------------------------------------------------------------
+def set_font_zoom(zoom: float) -> float:
+    """Règle le zoom de police global (clamp 0.8 → 1.6). Retourne la valeur."""
+    try:
+        z = float(zoom)
+    except (TypeError, ValueError):
+        z = 1.0
+    THEME["font_zoom"] = min(FONT_ZOOM_MAX, max(FONT_ZOOM_MIN, z))
+    return THEME["font_zoom"]
+
+
+def font_zoom() -> float:
+    """Zoom de police courant (1.0 = taille de base)."""
+    return float(THEME.get("font_zoom", 1.0))
+
+
+def _fs(px: int, t: dict[str, Any] | None = None) -> str:
+    """Taille de police en px, multipliée par le zoom (plancher 8px)."""
+    z = float((t or THEME).get("font_zoom", 1.0))
+    return f"{max(8, round(px * z))}px"
+
+
+def contrast_ratio(hex_a: str, hex_b: str) -> float:
+    """Ratio de contraste WCAG 2.1 entre deux couleurs hex (1.0 → 21.0).
+
+    AA texte normal : >= 4.5 ; AA texte large / UI : >= 3.0.
+    """
+    def _lum(h: str) -> float:
+        h = h.lstrip("#")
+        if len(h) == 3:
+            h = "".join(c * 2 for c in h)
+        r, g, b = int(h[0:2], 16) / 255, int(h[2:4], 16) / 255, int(h[4:6], 16) / 255
+
+        def f(c: float) -> float:
+            return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+
+    la, lb = _lum(hex_a), _lum(hex_b)
+    hi, lo = max(la, lb), min(la, lb)
+    return (hi + 0.05) / (lo + 0.05)
 
 
 def build_qss(t: dict[str, Any] | None = None) -> str:
@@ -119,20 +192,21 @@ def build_qss(t: dict[str, Any] | None = None) -> str:
         t = THEME
     fam = t.get("font_family", THEME["font_family"])
     mono = t.get("font_mono", THEME["font_mono"])
+    fs = _fs  # V37 — tailles zoomées (font_zoom)
     return f"""
 QMainWindow, QDialog, QMessageBox {{ background: {t['bg']}; }}
-QWidget {{ background: transparent; color: {t['fg']}; font-family: {fam}; font-size: {t.get('font_size', THEME['font_size'])}; }}
+QWidget {{ background: transparent; color: {t['fg']}; font-family: {fam}; font-size: {fs(12, t)}; }}
 QWidget#gaia_canvas {{ background: {t['bg']}; }}
 QStackedWidget#panels {{ background: transparent; }}
 QSplitter {{ background: transparent; }}
 QLabel {{ color: {t['fg']}; background: transparent; }}
-QLabel#title {{ font-size: 15px; font-weight: 600; color: {t['fg']}; }}
-QLabel#muted {{ color: {t['fg_muted']}; font-size: 12px; }}
-QLabel#dim {{ color: {t['fg_dim']}; font-size: 11px; }}
+QLabel#title {{ font-size: {fs(15, t)}; font-weight: 600; color: {t['fg']}; }}
+QLabel#muted {{ color: {t['fg_muted']}; font-size: {fs(12, t)}; }}
+QLabel#dim {{ color: {t['fg_dim']}; font-size: {fs(11, t)}; }}
 QLabel#live_ok {{ color: {t['success']}; font-weight: 600; }}
 QPushButton {{ background: {t['surface']}; color: {t['fg']};
     border: 1px solid {t['border']}; border-radius: {t['radius']};
-    padding: 6px 12px; font-size: 12px; text-align: left; }}
+    padding: 6px 12px; font-size: {fs(12, t)}; text-align: left; }}
 QPushButton:hover {{ background: {t['selection']}; border-color: {t['accent']}; }}
 QPushButton:pressed, QPushButton:checked {{ background: {t['selection']}; color: {t['accent']}; }}
 QPushButton:disabled {{ color: {t['fg_dim']}; background: {t['bg_alt']}; border-color: {t['border']}; }}
@@ -140,25 +214,25 @@ QPushButton#primary {{ background: {t['accent']}; color: {t['on_accent']};
     font-weight: 600; border: none; }}
 QPushButton#primary:hover {{ background: {t['accent_hover']}; }}
 QComboBox {{ background: {t['surface']}; color: {t['fg']};
-    border: 1px solid {t['border']}; border-radius: {t['radius']}; padding: 5px 8px; }}
+    border: 1px solid {t['border']}; border-radius: {t['radius']}; padding: 5px 8px; font-size: {fs(12, t)}; }}
 QComboBox QAbstractItemView {{ background: {t['surface']}; color: {t['fg']};
     selection-background-color: {t['selection']}; selection-color: {t['accent']}; }}
-QCheckBox {{ color: {t['fg']}; spacing: 6px; background: transparent; }}
+QCheckBox {{ color: {t['fg']}; spacing: 6px; background: transparent; font-size: {fs(12, t)}; }}
 QCheckBox::indicator {{ width: 16px; height: 16px; background: {t['surface']};
     border: 1px solid {t['border']}; border-radius: 3px; }}
 QCheckBox::indicator:checked {{ background: {t['accent']}; border-color: {t['accent']}; }}
 QListWidget {{ background: {t['surface']}; border: 1px solid {t['border']};
-    outline: none; font-family: {mono}; }}
+    outline: none; font-family: {mono}; font-size: {fs(12, t)}; }}
 QListWidget::item {{ background: transparent; color: {t['fg_muted']}; padding: 4px 8px; }}
 QListWidget::item:hover, QListWidget::item:selected {{ background: {t['selection']}; color: {t['fg']}; }}
 QLineEdit {{ background: {t['surface']}; color: {t['fg']};
     border: 1px solid {t['border']}; border-radius: {t['radius']};
-    padding: 6px 10px; font-family: {mono}; }}
+    padding: 6px 10px; font-family: {mono}; font-size: {fs(12, t)}; }}
 QTextEdit {{ background: {t['surface']}; color: {t['fg']};
     border: 1px solid {t['border']}; border-radius: {t['radius']}; padding: 6px;
-    font-family: {mono}; }}
+    font-family: {mono}; font-size: {fs(12, t)}; }}
 QProgressBar {{ border: 1px solid {t['border']}; border-radius: {t['radius']};
-    background: {t['surface']}; color: {t['fg']}; font-size: 10px; }}
+    background: {t['surface']}; color: {t['fg']}; font-size: {fs(10, t)}; }}
 QProgressBar::chunk {{ background: {t['accent']}; border-radius: 5px; }}
 QScrollArea {{ border: none; background: transparent; }}
 QScrollBar:vertical {{ width: 10px; background: {t['bg_alt']}; }}
@@ -168,9 +242,9 @@ QScrollBar::handle:horizontal {{ background: {t['border']}; border-radius: 5px; 
 QScrollBar::add-line, QScrollBar::sub-line {{ height: 0; width: 0; }}
 QScrollBar::add-page, QScrollBar::sub-page {{ background: none; }}
 QStatusBar {{ background: {t['bg_alt']}; color: {t['fg_dim']};
-    border-top: 1px solid {t['border']}; }}
+    border-top: 1px solid {t['border']}; font-size: {fs(11, t)}; }}
 QToolTip {{ background: {t['surface']}; color: {t['fg']};
-    border: 1px solid {t['accent']}; padding: 4px 6px; font-size: 11px; }}
+    border: 1px solid {t['accent']}; padding: 4px 6px; font-size: {fs(11, t)}; }}
 QMenu {{ background: {t['surface']}; color: {t['fg']}; border: 1px solid {t['border']}; }}
 QMenu::item:selected {{ background: {t['selection']}; color: {t['accent']}; }}
 QSplitter::handle:horizontal {{ background: {t['border']}; width: 2px; }}
@@ -205,3 +279,45 @@ def get_t() -> dict[str, Any]:
         return _get()
     except Exception:
         return dict(THEME)
+
+
+def access_qss(t: dict[str, Any] | None = None) -> str:
+    """V37 — surcouche accessibilité : zoom police + focus visible (AA).
+
+    À concaténer APRÈS le QSS de ui.themes (dans Qt, la règle postérieure
+    gagne à spécificité égale) :
+        app.setStyleSheet(app.styleSheet() + access_qss())
+
+    - Zoom : reprend les sélecteurs font-size de ui.themes (mêmes tailles
+      de base) multipliés par ``font_zoom`` → le zoom s'applique partout.
+    - Focus visible : bordure accent sur :focus (boutons, champs, listes)
+      pour la navigation clavier — contraste AA garanti par l'accent.
+    """
+    if t is None:
+        sync()
+        t = THEME
+    accent = t["accent"]
+    focus = (
+        "QPushButton:focus, QComboBox:focus, QCheckBox:focus, QListWidget:focus, "
+        f"QLineEdit:focus, QTextEdit:focus {{ border: 2px solid {accent}; }}"
+        f"QPushButton:focus, QListWidget:focus {{ outline: 2px solid {accent}; outline-offset: 1px; }}"
+    )
+    return f"""
+QWidget {{ font-size: {_fs(12, t)}; }}
+QLabel#title {{ font-size: {_fs(15, t)}; }}
+QLabel#muted {{ font-size: {_fs(12, t)}; }}
+QLabel#dim {{ font-size: {_fs(11, t)}; }}
+QLabel#group_label {{ font-size: {_fs(9, t)}; }}
+QPushButton {{ font-size: {_fs(12, t)}; }}
+QPushButton#bar_btn {{ font-size: {_fs(16, t)}; }}
+QComboBox {{ font-size: {_fs(12, t)}; }}
+QCheckBox {{ font-size: {_fs(12, t)}; }}
+QListWidget {{ font-size: {_fs(12, t)}; }}
+QLineEdit {{ font-size: {_fs(12, t)}; }}
+QTextEdit {{ font-size: {_fs(12, t)}; }}
+QProgressBar {{ font-size: {_fs(10, t)}; }}
+QStatusBar {{ font-size: {_fs(11, t)}; }}
+QToolTip {{ font-size: {_fs(11, t)}; }}
+QMenu {{ font-size: {_fs(12, t)}; }}
+{focus}
+"""

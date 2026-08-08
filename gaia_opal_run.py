@@ -4,6 +4,8 @@
 - Re-exec dans le venv si le python courant n'a pas PyQt6 (sinon l'UI ne s'affiche pas)
 - Redirige stdout/stderr vers logs/gaia-opal-<ts>.log (Python-side, capte meme detache)
 - Active GAIA_ACTION_LOG=1 pour le trace des actions (core/action_log)
+- HiDPI : politique d'arrondi PassThrough (rendu net a 125 %/150 %) posee
+  AVANT la creation de QApplication (env var + appel explicite PyQt6)
 """
 from __future__ import annotations
 
@@ -27,6 +29,18 @@ if not _base:
     _base = str(HERE)
 os.environ["GAIA_BASE"] = _base
 
+# --- 1bis) HiDPI : rendu net a 125 %/150 % (politique d'arrondi PassThrough) ---
+# PyQt6 est nativement HiDPI (QT_ENABLE_HIGHDPI_SCALING toujours actif en Qt6) :
+# toutes les tailles UI sont en pixels logiques (DIP) et suivent l'echelle
+# Windows. On force en plus la politique d'arrondi PassThrough pour conserver
+# les facteurs fractionnaires (1.25, 1.5) au lieu de l'arrondi Qt par defaut —
+# evite un rendu flou / un layout « en escalier » sur ecrans 125 %/150 %.
+# L'env var survit au re-exec venv (os.execv herite de l'environnement) et est
+# relue par Qt a la construction de QApplication ; l'appel explicite ci-dessous
+# couvre le chemin sans re-exec. Dans les deux cas : AVANT la creation de
+# QApplication (faite dans os.py -> gaia_opal.py main()).
+os.environ.setdefault("QT_SCALE_FACTOR_ROUNDING_POLICY", "PassThrough")
+
 # --- 2) Re-exec dans le venv officiel si PyQt6 manque ---
 _venv_py = Path(_base) / ".venv" / "Scripts" / "python.exe"
 _has_pyqt = False
@@ -39,6 +53,18 @@ except Exception:
 if _venv_py.exists() and Path(sys.executable).resolve() != _venv_py.resolve() and not _has_pyqt:
     # Relance dans le venv (fd herites -> la redirection console tient)
     os.execv(str(_venv_py), [str(_venv_py), str(__file__)])
+
+# Politique HiDPI explicite (chemin sans re-exec : QApplication sera creee plus
+# tard dans CE process par os.py -> gaia_opal.py ; l'appel doit la preceder).
+try:
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtGui import QGuiApplication
+
+    QGuiApplication.setHighDpiScaleFactorRoundingPolicy(
+        Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
+    )
+except Exception:
+    pass  # PyQt6 absent ici -> re-exec venv ; l'env var QT_SCALE_FACTOR_ROUNDING_POLICY suffit
 
 os.environ["GAIA_ACTION_LOG"] = "1"
 
