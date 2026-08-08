@@ -15,6 +15,8 @@
 - **UAC `ConsentPromptBehaviorAdmin=2`** au lieu de 5 (prompt non requis pour admin — faille).
   Commande à exécuter en **PowerShell admin** (clic droit → « Exécuter en tant qu'administrateur ») :
   `reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v ConsentPromptBehaviorAdmin /t REG_DWORD /d 5 /f`
+- **NetBIOS encore ACTIF** (3 interfaces `TcpipNetbiosOptions=0`, 15 noms nbtstat — V44 honnête).
+  Exécuter en **PowerShell admin** : `powershell -ExecutionPolicy Bypass -File scripts\security\disable_llmnr.ps1`
 - L'élévation UAC depuis les outils échoue (piège connu) → l'utilisateur lance manuellement.
 
 ## ✅ PALIER V EN COURS (vols 41-50) — SÉCURITÉ
