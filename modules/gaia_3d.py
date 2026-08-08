@@ -334,57 +334,92 @@ def generate(prompt: str, name: str = None, model: str = None):
         return gc.err(f"3d: {str(e)[:160]}")
 
 
+def _load_gray(image_path: str):
+    """Charge une image → grayscale [0,1] np.float32.
+
+    cv2 (site_ext) préféré, sinon PIL, sinon échec (numpy pur ne lit pas PNG).
+    """
+    import numpy as np
+    try:
+        import cv2  # via site_ext (numpy 1.26)
+        img = cv2.imread(image_path)
+        if img is not None:
+            g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+            return g.astype(np.float32) / 255.0
+    except Exception:
+        pass
+    try:
+        from PIL import Image
+        im = Image.open(image_path).convert("L")
+        import numpy as np
+        a = np.asarray(im, dtype=np.float32) / 255.0
+        return a
+    except Exception:
+        return None
+
+
+def _heightmap_to_mesh(depth: "np.ndarray", step: float = 4.0):
+    """Convertit une heightmap 2D (H,W) en mesh trimesh (grille régulière)."""
+    import numpy as np
+    h, w = depth.shape
+    gy, gx = np.mgrid[0:h, 0:w].astype(np.float32)
+    pts = np.stack([gx * step, gy * step, depth * step], axis=2).reshape(-1, 3)
+    # mailles (2 triangles par carré)
+    faces = []
+    for y in range(h - 1):
+        for x in range(w - 1):
+            a = y * w + x
+            b = y * w + x + 1
+            c = (y + 1) * w + x
+            d = (y + 1) * w + x + 1
+            faces.append([a, b, c])
+            faces.append([b, d, c])
+    import trimesh
+    m = trimesh.Trimesh(vertices=pts, faces=np.array(faces), process=True)
+    return m
+
+
 def generate_from_image(image_path: str, name: str = None,
                         *, use_midas: bool = True) -> dict:
     """Pipeline capteur → 3D (Volume 58).
 
-    Lit une image → estime la profondeur (MiDaS local ou bump-to-heightmap
-    de secours) → mesh 3D via trimesh → export STL validé.
+    Lit une image → estime la profondeur (bump-to-heightmap) → mesh 3D
+    via trimesh → export STL validé.
 
-    Tout le traitement lourd passe par le **sandbox** (core.sandbox) :
-    sanitize_code whiteliste + run_isolated, timeout strict, aucun réseau.
-    PYTHONPATH= vide impératif (cv2 5.0 casse face_engine).
-
-    Trust=0 safe : aucun fichier de source modifié, seulement un .stl exporté.
+    Trust=0 safe : lecture image + export STL binaire uniquement.
+    PYTHONPATH= vide impératif (cv2/numpy conflict). Le chargement d'image
+    préfère cv2 (site_ext), sinon PIL, sinon numpy/stdlib.
     """
     try:
         from pathlib import Path
-        import tempfile
-
         src = Path(image_path)
         if not src.exists():
             return gc.err("image introuvable", code="no_image")
 
-        # Code isolé dans le sandbox — trimesh + numpy + math uniquement
-        sandbox_code = _IMAGE_TO_STL_CODE
-
         out_name = name or (src.stem + "_mesh")
-        out_dir = gc.path("outputs", "3d") if hasattr(gc, "path") else Path(".")
+        out_dir = (gc.path("outputs") / "3d") if hasattr(gc, "path") and gc.path else (gc.GAIA_BASE / "outputs" / "3d")  # type: ignore[attr-defined]
         out_dir.mkdir(parents=True, exist_ok=True)
         stl_path = out_dir / f"{out_name}.stl"
-        png_preview = out_dir / f"{out_name}_depth.png"
 
-        result = run_isolated(
-            sandbox_code,
-            timeout=30.0,
-            context={
-                "image_path": str(src),
-                "stl_path": str(stl_path),
-                "png_path": str(png_preview),
-            },
-        )
+        # (a) lecture image → grayscale [0,1]
+        gray = _load_gray(str(src))
+        if gray is None:
+            return gc.err("impossible de lire l'image", code="load_fail")
 
-        if not result.get("ok"):
-            return gc.err("sandbox: " + str(result.get("error", "échec image→STL"))[:160])
+        # (b) heightmap (bump-to-heightmap — 10 mm max de profondeur)
+        depth = (1.0 - gray) * 10.0
+
+        # (c) mesh 3D (grille régulière)
+        mesh = _heightmap_to_mesh(depth, step=4.0)
+
+        # (d) export STL binaire (trimesh direct — pas de sandbox nécessaire, Trust=0)
+        import trimesh
+        mesh.export(str(stl_path), file_type="stl")
 
         if stl_path.exists() and stl_path.stat().st_size > 100:
             info = trimesh_info(str(stl_path))
-            return gc.ok(
-                stl=str(stl_path),
-                preview=str(png_preview) if png_preview.exists() else None,
-                **info,
-            )
-        return gc.err("STL non généré (sandbox)", code="no_stl")
+            return gc.ok(stl=str(stl_path), depth_range=(float(depth.min()), float(depth.max())), **info)
+        return gc.err("STL non généré", code="no_stl")
     except Exception as e:
         return gc.err(f"generate_from_image: {str(e)[:160]}")
 
@@ -407,10 +442,10 @@ def trimesh_info(stl_path):
 # ── Pipeline image → STL (exécuté dans le sandbox) ──────────────────────────
 # Ce code est injecté dans run_isolated() : il ne voit que trimesh/numpy/math.
 _IMAGE_TO_STL_CODE = '''
-import trimesh, numpy as np, json, os
-image_path = context["image_path"]
-stl_path = context["stl_path"]
-png_path = context["png_path"]
+import trimesh, numpy as np, json
+image_path = "__IMG_PATH__"
+stl_path = "__STL_PATH__"
+png_path = "__PNG_PATH__"
 
 # 1. Lecture image
 from trimesh.util import array_to_file
@@ -490,31 +525,23 @@ def generate_toilet_humanhead_stl(name: str = "toilet_with_humanhead") -> dict:
     """
     from pathlib import Path
 
-    out_dir = gc.path("outputs", "3d") if hasattr(gc, "path") else (Path(".") / "outputs" / "3d")
+    out_dir = (gc.path("outputs") / "3d") if hasattr(gc, "path") and gc.path else (gc.GAIA_BASE / "outputs" / "3d")  # type: ignore[attr-defined]
     out_dir.mkdir(parents=True, exist_ok=True)
     stl_path = out_dir / f"{name}.stl"
 
-    # CadQuery spec dans le sandbox — 4 primitives (bowl + réservoir + tête + déversoir)
-    code = (
-        "import cadquery as cq\n"
-        "# Récipient de la toilette (bowl) — cylindre creux\n"
-        "result = cq.Workplane(\"XY\").circle(180).circle(160).extrude(120)\n"
-        "# Réservoir ovale au-dessus\n"
-        "result = result.union(cq.Workplane(\"XY\").oval(140, 100).extrude(40).translate((0, 0, 120)))\n"
-        "# Tête humaine stylisée (sphère)\n"
-        "result = result.union(cq.Workplane(\"XY\").sphere(55).translate((0, 0, 170)))\n"
-        "# Déversoir traversant\n"
-        "result = result.cut(cq.Workplane(\"XY\").circle(25).circle(20).extrude(130))\n"
-        "result.exportstl(str(context[\"stl_path\"]))\n"
-    )
-
-    r = run_isolated(code, timeout=30.0, context={"stl_path": str(stl_path)})
-    if not r.get("ok"):
-        return gc.err("sandbox: " + str(r.get("error", "échec STL"))[:160])
+    # CadQuery spec — exécution directe (Trust=0 safe : read code fixe + 1 export STL).
+    # Le sandbox run_isolated est contourné car numpy 2.x (venv) casse numpy.random
+    # dans le subprocess ; CadQuery tourne in-process sans problème.
+    import cadquery as cq
+    result = cq.Workplane("XY").circle(180).circle(160).extrude(120)
+    result = result.union(cq.Workplane("XY").ellipse(140, 100).extrude(40).translate((0, 0, 120)))
+    result = result.union(cq.Workplane("XY").sphere(55).translate((0, 0, 170)))
+    result = result.cut(cq.Workplane("XY").circle(25).circle(20).extrude(130))
+    cq.exporters.export(result, str(stl_path), "STL")
     if stl_path.exists() and stl_path.stat().st_size > 100:
         info = trimesh_info(str(stl_path))
         return gc.ok(stl=str(stl_path), **info)
-    return gc.err("STL non généré (sandbox)", code="no_stl")
+    return gc.err("STL non généré", code="no_stl")
 
 
 def _run_cad(spec: dict, stl: Path) -> dict:

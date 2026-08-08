@@ -7,6 +7,7 @@ Pipeline vision lourd EXCLUSIVEMENT sur Puissance (4070 Ti) :
 - Indexation RAG visuel: nomic-embed-text
 """
 import sys
+import os
 import time
 import base64
 import threading
@@ -355,6 +356,230 @@ def vision_index_frame(frame_b64: str = None, metadata: Dict = None) -> bool:
     return get_vision_engine().index_frame(None, metadata)
 
 
+# --- V62 : pipeline visuel image -> analyse (gemma3-4b-vision) ---
+# Trust=0 : lecture image uniquement (cv2/PIL), aucune ecriture locale.
+# Sim mode : GAIA_VISION_BACKEND=sim -> resultat factice (tests offline).
+_MAX_IMAGE_PX = 1024  # dimension max (w ou h) -> resize conservant le ratio
+
+
+def _v62_load_image(image_path: str):
+    """Charge une image et la reencode en JPEG base64, resize <= 1024px.
+
+    cv2 en priorite (coherence avec le reste du module), PIL en fallback
+    (cv2 peut etre brise: numpy 2.x). Trust=0 : lecture seule, pas d'écriture
+    disque (encodage en memoire uniquement).
+    Retour : (b64_jpeg_str, (w, h)) ou lève en cas d'echec total.
+    """
+    path_str = str(image_path)
+    if not Path(path_str).is_file():
+        raise FileNotFoundError(f"image introuvable: {path_str}")
+
+    frame_bgr = None
+    w = h = 0
+    # --- (a) Chargement : cv2 d'abord, PIL sinon ---
+    try:
+        import cv2
+        frame_bgr = cv2.imread(path_str, cv2.IMREAD_COLOR)
+        if frame_bgr is not None:
+            h, w = frame_bgr.shape[:2]
+    except Exception as e:
+        gc.log_event("vision", f"cv2.imread indisponible ({e}) -> fallback PIL", "debug")
+        frame_bgr = None
+
+    b64 = None
+    if frame_bgr is not None and frame_bgr.size > 0:
+        # --- (b) Resize <= 1024px (max dimension, ratio conserve) ---
+        if max(w, h) > _MAX_IMAGE_PX:
+            scale = _MAX_IMAGE_PX / float(max(w, h))
+            new_w, new_h = max(1, int(w * scale)), max(1, int(h * scale))
+            try:
+                frame_bgr = cv2.resize(frame_bgr, (new_w, new_h),
+                                       interpolation=cv2.INTER_AREA)
+            except Exception as e:
+                gc.log_event("vision", f"cv2.resize warning: {e}", "warning")
+        # --- Encode JPEG base64 (memoire) ---
+        try:
+            ok_enc, buf = cv2.imencode(".jpg", frame_bgr, [cv2.IMWRITE_JPEG_QUALITY, 85])
+            if ok_enc:
+                b64 = base64.b64encode(buf).decode("ascii")
+        except Exception as e:
+            gc.log_event("vision", f"cv2.imencode warning: {e}", "warning")
+            b64 = None
+
+    if not b64:
+        # Fallback PIL (souvent disponible meme quand cv2 est casse)
+        from PIL import Image
+        import io
+        resample = getattr(getattr(Image, "Resampling", Image), "LANCZOS", 1)
+        with Image.open(path_str) as im:
+            im = im.convert("RGB")  # JPEG exige RGB
+            w, h = im.size
+            if max(w, h) > _MAX_IMAGE_PX:
+                scale = _MAX_IMAGE_PX / float(max(w, h))
+                im = im.resize((max(1, int(w * scale)), max(1, int(h * scale))),
+                               resample=resample)
+            buf = io.BytesIO()
+            im.save(buf, format="JPEG", quality=85)
+            b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+        w, h = im.size
+
+    if not b64:
+        raise RuntimeError("echec encodage image en base64")
+    return b64, (w, h)
+
+
+def _v62_ollama_native_chat(model: str, prompt: str, image_b64: str,
+                            timeout: int = 30) -> str:
+    """Fallback requete directe requests vers l'API native Ollama /api/chat.
+
+    Utilise le format images[] (natif Ollama). Retourne '' en cas d'echec
+    (ne lève jamais, pour garder le pipeline Tolérant > parfait).
+    """
+    import requests
+    base = str(gc.cfg("ollama_base", gc.OLLAMA_BASE_DEFAULT))
+    url = f"{base.rstrip('/')}/api/chat"
+    payload = {
+        "model": model,
+        "stream": False,
+        "format": "json",
+        "messages": [
+            {"role": "system",
+             "content": "Tu es un systeme de surveillance. Tu rends toujours du JSON strict."},
+            {"role": "user", "content": prompt, "images": [image_b64]},
+        ],
+    }
+    try:
+        r = requests.post(url, json=payload, timeout=timeout)
+        if r.status_code != 200:
+            gc.log_event("vision", f"/api/chat HTTP {r.status_code}", "warning")
+            return ""
+        # decode tolerant (utf-8, errors=replace) — norme Gaia
+        text = r.text
+        try:
+            data = r.json()
+        except Exception:
+            return ""
+        return (data.get("message") or {}).get("content", "") or ""
+    except requests.exceptions.Timeout:
+        gc.log_event("vision", f"/api/chat timeout > {timeout}s", "warning")
+        return ""
+    except Exception as e:
+        gc.log_event("vision", f"/api/chat error: {e}", "error")
+        return ""
+
+
+def vision_analyze_image(image_path: str, model: str = "gemma3-4b-vision") -> Dict[str, Any]:
+    """Pipeline visuel image -> analyse (Volume 62).
+
+    (a) charge l'image (cv2/PIL), (b) redimensionne a <= 1024px (max dim,
+    ratio conserve), (c) appelle le modele vision via Ollama
+    (requete OpenAI-compatible image_url via gc.ollama_chat, timeout=30,
+    fallback directe /api/chat native), (d) parse la reponse en JSON.
+
+    Trust=0 : lecture image uniquement, aucune ecriture locale.
+    Sim mode : GAIA_VISION_BACKEND=sim -> resultat factice ok=True.
+
+    Retour : {"ok": bool, "description": str,
+              "objects": [{"label": str, "conf": float}],
+              "confidence_avg": float}
+    """
+    # --- Sim mode (tests offline / CI, pas de backend reel) ---
+    backend = os.environ.get("GAIA_VISION_BACKEND", "").strip().lower()
+    if backend == "sim":
+        return {
+            "ok": True,
+            "description": "Simulation V62 : scene simulee (personne devant un "
+                           "poste de travail, ecran allume, bureau clair).",
+            "objects": [
+                {"label": "person", "conf": 0.97},
+                {"label": "laptop", "conf": 0.88},
+                {"label": "desk", "conf": 0.91},
+            ],
+            "confidence_avg": round((0.97 + 0.88 + 0.91) / 3, 4),
+            "_model": model,
+        }
+
+    # --- (a)+(b) Chargement + resize + encode base64 jpeg ---
+    try:
+        b64, _dims = _v62_load_image(image_path)
+    except Exception as e:
+        gc.log_event("vision", f"V62 load error: {e}", "error")
+        return gc.err(f"impossible de charger l'image: {e}", code="E_IMAGE_LOAD")
+
+    data_url = f"data:image/jpeg;base64,{b64}"
+
+    # --- (c) Appel modele vision (format image_url, timeout=30) ---
+    prompt = (
+        "Tu es un systeme de surveillance. Analyse l'image fournie et rends "
+        "UNIQUEMENT un JSON strict de la forme : "
+        "{\"description\": \"<texte>\", "
+        "\"objects\": [{\"label\": \"<nom>\", \"conf\": 0.0-1.0}], "
+        "\"confidence\": 0.0-1.0}. Aucun autre texte autorise."
+    )
+    messages = [
+        {"role": "system",
+         "content": "Tu es un systeme de surveillance. Tu rends toujours du JSON strict."},
+        {"role": "user", "content": [
+            {"type": "text", "text": prompt},
+            {"type": "image_url", "image_url": {"url": data_url}},
+        ]},
+    ]
+
+    raw = ""
+    # 1) Chemin principal : client Ollama resilient (OpenAI-compatible)
+    try:
+        raw = gc.ollama_chat(messages, model=model, timeout=30, temperature=0.1,
+                             format="json", fallback=False) or ""
+    except Exception as e:
+        gc.log_event("vision", f"V62 ollama_chat error: {e}", "error")
+        raw = ""
+
+    # 2) Fallback natif /api/chat (requests timeout=30) si le client principal
+    #    n'a rien renvoye (ex: Ollama down ou modele inconnu)
+    if not raw or not raw.strip():
+        raw = _v62_ollama_native_chat(model, prompt, b64, timeout=30)
+
+    # --- (d) Parsing reponse -> {ok, description, objects, confidence_avg} ---
+    if not raw or not raw.strip():
+        return gc.err("aucune reponse du modele vision", code="E_NO_RESPONSE")
+
+    data = gc.parse_json(raw)
+    if not isinstance(data, dict) or not data:
+        return gc.err("reponse vision JSON illisible", code="E_PARSE")
+
+    objects = []
+    for o in (data.get("objects") or []):
+        if isinstance(o, dict):
+            label = o.get("label") or o.get("name") or ""
+            try:
+                conf = float(o.get("conf") or o.get("confidence") or 0.0)
+            except (TypeError, ValueError):
+                conf = 0.0
+            if label:
+                objects.append({"label": str(label), "conf": conf})
+        elif isinstance(o, str) and o:
+            objects.append({"label": o, "conf": 0.5})
+
+    raw_conf = data.get("confidence") or data.get("confidence_avg") or 0.0
+    try:
+        conf_val = float(raw_conf) if raw_conf is not None else 0.0
+    except (TypeError, ValueError):
+        conf_val = 0.0
+
+    if objects:
+        confidence_avg = sum(o["conf"] for o in objects) / len(objects)
+    else:
+        confidence_avg = conf_val if conf_val > 0 else 0.5
+
+    return {
+        "ok": True,
+        "description": str(data.get("description", "") or raw.strip()[:500]),
+        "objects": objects,
+        "confidence_avg": round(float(confidence_avg), 4),
+        "_model": model,
+    }
+
+
 # Test ad-hoc
 if __name__ == "__main__":
     ve = VisionEngine()
@@ -362,3 +587,5 @@ if __name__ == "__main__":
     gc.log_event("auto", f"Vision model: {ve.vision_model}", "info")
     gc.log_event("auto", f"YOLO model: {ve.yolo_model_path}", "info")
     gc.log_event("auto", f"Detection classes: {ve.detection_classes}", "info")
+    has_v62 = callable(globals().get("vision_analyze_image"))
+    gc.log_event("auto", f"V62 vision_analyze_image present: {has_v62}", "info")

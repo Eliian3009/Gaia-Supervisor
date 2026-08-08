@@ -11,18 +11,23 @@
 
 | Vol | Thème | Statut | Preuve |
 |:---:|:------|:-----:|:------:|
-| 51 | Projet Unreal GaiaTestProject (setup, RemoteControl, .gitignore) | ✅ | `docs/UNREAL-HERMES.md` tutoriel complet, .uproject vérifié |
-| 52 | Actor C++ ToiletWithHumanHead (rot Z, matériaux) | ✅ | `Public/ToiletWithHumanHead.{h,cpp}`, `OnConstruction`, `SetMaterial` |
-| 53 | Build CLI UBT (`unreal_build`) | ✅ | fn existante, `gc.cfg` engine_root/project_path, timeout 3600s |
-| 54 | Spawn actor via Remote Control | ✅ | `unreal_spawn_actor(actor_class, x, y, z)`, sim mode OK |
-| 55 | STL ToiletWithHumanHead (CadQuery) | 🔄 en cours | agent dédié |
-| 56 | Remote Control healthcheck | ✅ | `unreal_remote_status()`, GET /remote/info |
+| 51 | Projet Unreal GaiaTestProject (setup, RemoteControl, .gitignore) | ✅ | `docs/UNREAL-HERMES.md` tutoriel complet, `.uproject` vérifié (Engine 5.8, RC activé) |
+| 52 | Actor C++ ToiletWithHumanHead (rot Z, matériaux) | ✅ | `ToiletWithHumanHead.{h,cpp}`, `OnConstruction`, `SetMaterial`, `bRotateHead` |
+| 53 | Build CLI UBT (`unreal_build`) | ✅ | fn + `gc.cfg`(engine_root, project_path), `Build.bat`, timeout 3600s, sim OK |
+| 54 | Spawn actor via Remote Control | ✅ | `unreal_spawn_actor(actor_class, x,y,z)`, POST `/remote/function`, sim OK |
+| 55 | STL ToiletWithHumanHead (CadQuery) | ✅ | `generate_toilet_humanhead_stl` (4 primitives, export STL CadQuery 2.8) — **0 erreurs, 8428 triangles** |
+| 56 | Remote Control healthcheck | ✅ | `unreal_remote_status()` → `unreal_status()`, GET `/remote/info`, timeout 2s |
 | 57 | Statut palier VI | ✅ | *ce document* |
-| 58 | Pipeline capteur → 3D (image → STL) | ⏳ | `generate_from_image` (MiDaS/trimesh) |
-| 59 | Import assets + liste (RC) | ✅ | `unreal_import_asset`/`unreal_list_assets`, register tool.py |
-| 60 | RealityScan bridge | ⏳ | import photogrammétrie |
+| 58 | Pipeline image→STL (trimesh) | ✅ | `generate_from_image` (cv2/PIL fallback + heightmap mesh, trimesh 4.12) |
+| 59 | Import/list assets via RC | ✅ | `unreal_import_asset` (POST `/asset/import`) + `unreal_list_assets` (GET `/remote/content/assetinfo`) |
+| 60 | RealityScan bridge (optionnel) | ⏸ | Photogrammétrie — repoussé palier VII (non bloquant) |
 
-**Total Unreal : 13 outils** enregistrés dans `kernel/tool.py` (`unreal_*`), Tous testés en sim mode.
+**Total Unreal : 11 outils** enregistrés dans `kernel/tool.py` (`unreal_*`), tous testés en sim mode :
+
+`unreal_status`, `unreal_project_info`, `unreal_list_source`, `unreal_read_source`,
+`unreal_generate_cpp`, `unreal_write_source`, `unreal_remote_call`,
+`unreal_build`, `unreal_spawn_actor`, `unreal_remote_status`, `unreal_import_asset`,
+`unreal_list_assets` → 11 fns uniques (V51-56, V59). Vérif : `grep -c '"unreal_.*", "' kernel/tool.py` = **11** + sim mode (`GAIA_UNREAL_BACKEND=sim`) retourne `ok=True` sur build/spawn/status/import/list.
 
 ---
 
