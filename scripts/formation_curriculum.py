@@ -241,7 +241,7 @@ YEAR_PROGRAM = [
     ("Mois 1", "Fondations Python", "CS50P semaines 0 à 2 et Oh My Git !", "Variables jusqu'aux boucles, premières validations Git"),
     ("Mois 2", "Python structuré", "CS50P semaines 3 à 5 et freeCodeCamp modules 1 à 3", "Exceptions, bibliothèques, tests"),
     ("Mois 3", "Python et données", "CS50P semaines 6 à 8 et freeCodeCamp modules 4 à 6", "Fichiers, expressions régulières, programmation orientée objet"),
-    ("Mois 4", "Projet et Git avancé", "CS50P semaine 9, Learn Git Branching, apprentissage par projets (projet 1)", "Projet final CS50P, interface REST"),
+    ("Mois 4", "Projet et Git avancé", "CS50P semaine 9, Apprendre les branches Git, apprentissage par projets (projet 1)", "Projet final CS50P, interface REST"),
     ("Mois 5", "Algorithmes", "freeCodeCamp modules 7 à 10 et apprentissage par projets (projet 2)", "Structures de données, algorithmes"),
     ("Mois 6", "Certification freeCodeCamp", "Cinq projets de certification et dossier de réalisations", "Certificat freeCodeCamp obtenu"),
     ("Mois 7", "Web et déploiement", "CS50 Web (partie 1) et apprentissage par projets (projet 3)", "HTML, CSS, JavaScript, déploiement"),
@@ -396,7 +396,7 @@ def render_git_detail_section() -> str:
     <strong>Ordre recommandé :</strong>
     <a href="https://ohmygit.org" target="_blank" rel="noopener">Oh My Git !</a> (intuition visuelle),
     puis <a href="https://learngitbranching.js.org" target="_blank" rel="noopener">Apprendre les branches Git</a>
-    (Learn Git Branching, maîtrise technique).
+    (Learn Git Branching — maîtrise technique).
     Ensuite : dépôt GitHub réel avec branches et demandes de fusion.
   </p>
   <h3 class="subsection-title">Oh My Git ! — niveaux</h3>
