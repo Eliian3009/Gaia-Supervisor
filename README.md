@@ -164,6 +164,29 @@ Détails : [`docs/TRUST-AND-SECURITY.md`](docs/TRUST-AND-SECURITY.md) · [`docs/
 
 ---
 
+## 🎓 Formation développeur (gratuite, en français)
+
+Parcours ultra-complet : **Python · Git · projets · conception de systèmes** (CS50P, freeCodeCamp, 7 annexes, programme 12 mois).
+
+| Ouvrir | Lien |
+|--------|------|
+| **Accueil HTML** | [`docs/formation/index.html`](docs/formation/index.html) |
+| **Parcours complet** | [`docs/formation/parcours-developpeur-complet.html`](docs/formation/parcours-developpeur-complet.html) |
+| **PDF (28 pages)** | [`docs/formation/exports/Gaia-Formation-Developpeur-Complet.pdf`](docs/formation/exports/Gaia-Formation-Developpeur-Complet.pdf) |
+
+### Aperçu en ligne (sans installation)
+
+- [Accueil formation](https://htmlpreview.github.io/?https://raw.githubusercontent.com/Eliian3009/Gaia-Supervisor/main/docs/formation/index.html)
+- [Parcours complet](https://htmlpreview.github.io/?https://raw.githubusercontent.com/Eliian3009/Gaia-Supervisor/main/docs/formation/parcours-developpeur-complet.html)
+
+### Sur votre machine
+
+```bat
+start docs\formation\index.html
+```
+
+---
+
 ## 📖 Présentations & guides (PDF)
 
 | PDF | Pages | Contenu |

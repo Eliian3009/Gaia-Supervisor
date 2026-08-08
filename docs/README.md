@@ -14,6 +14,7 @@
 | **Maison** | [COMPAGNON-VIVANT.md](COMPAGNON-VIVANT.md) | [Guide famille PDF](presentation/exports/Gaia-Opal-Presentation-Famille.pdf) |
 | **Entreprise / IT** | [TRUST-AND-SECURITY.md](TRUST-AND-SECURITY.md) | [Guide entreprise PDF](presentation/exports/Gaia-Opal-Presentation-Entreprise.pdf) |
 | **Développeur** | [ARCHITECTURE.md](ARCHITECTURE.md) · [APPS.md](APPS.md) | [Interfaces PDF](presentation/exports/Gaia-Opal-Interfaces-21-modules.pdf) |
+| **Apprendre à coder** | [**formation/index.html**](formation/index.html) | [Formation PDF](formation/exports/Gaia-Formation-Developpeur-Complet.pdf) |
 
 ---
 
