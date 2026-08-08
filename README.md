@@ -264,7 +264,7 @@ Toutes les voies convergent vers le **même noyau** (`kernel/`) : une capacité 
 
 ## 🛠️ ToolRegistry
 
-~**329 outils** auto-découverts au boot (`kernel/tool.py`). Inventaire : `REGISTRE.md`, `apps/tool_catalog.py`
+**268 outils actionnables** (auto-découverts ; +61 symboles stdlib captés par introspection) (`kernel/tool.py`). Inventaire : `REGISTRE.md`, `apps/tool_catalog.py`
 
 ---
 

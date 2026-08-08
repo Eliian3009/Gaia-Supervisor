@@ -38,7 +38,7 @@
 1. **INIT** — services, dépendances
 2. **MOUNT** — ressources fichiers / IPC
 3. **START** — threads, listeners
-4. **READY** — ToolRegistry découvert (~329 outils)
+4. **READY** — ToolRegistry découvert (~268 outils actionnables)
 
 Découverte : `kernel/tool.py` scanne `modules/` et `kernel/`.
 
