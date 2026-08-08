@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="Parcours développeur gratuit en français : Python, Git, projets et conception de systèmes. Tableaux comparatifs, planning sur six mois et liste de contrôle.">
+  <meta name="description" content="Parcours développeur gratuit en français : Python, Git, projets et conception de systèmes. Curricula détaillés CS50P, freeCodeCamp, projets, Git, conception de systèmes — programme 12 mois.">
   <title>Formation développeur — Parcours complet · Python · Git · Projets · Conception de systèmes</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -679,6 +679,87 @@
         padding-top: 1rem;
       }
     }
+
+    /* ── Curriculum ultra-complet ── */
+    .curriculum-grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      margin: 1.25rem 0 1.75rem;
+    }
+    .curriculum-card {
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.2rem;
+    }
+    .curriculum-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: .55rem;
+      gap: .5rem;
+    }
+    .curriculum-num {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--accent);
+    }
+    .curriculum-hours {
+      font-size: .72rem;
+      color: var(--muted);
+    }
+    .curriculum-card h4 {
+      margin: 0 0 .5rem;
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+    .curriculum-card h4 a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .curriculum-card h4 a:hover { color: var(--accent); }
+    .curriculum-topics,
+    .curriculum-deliverable {
+      font-size: .86rem;
+      color: var(--muted);
+      margin: .45rem 0;
+      line-height: 1.5;
+    }
+    .curriculum-skills {
+      margin: .5rem 0;
+      padding-left: 1.15rem;
+      font-size: .86rem;
+      color: var(--muted);
+    }
+    .curriculum-skills li { margin: .2rem 0; }
+    .curriculum-phases {
+      display: grid;
+      gap: .85rem;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      margin: 1rem 0 1.5rem;
+    }
+    .curriculum-phase {
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: .9rem 1rem;
+    }
+    .curriculum-phase h4 {
+      margin: 0 0 .45rem;
+      font-size: .9rem;
+      color: var(--accent);
+    }
+    .curriculum-phase ul {
+      margin: 0;
+      padding-left: 1.1rem;
+      font-size: .86rem;
+      color: var(--muted);
+    }
+    .curriculum-phase li { margin: .22rem 0; }
   </style>
 </head>
 <body>
@@ -693,6 +774,13 @@
   <a href="#parcours">Parcours</a>
   <a href="#synthese">Synthèse</a>
   <a href="#checklist">Suivi</a>
+  <a href="#cs50p-detail">CS50P</a>
+  <a href="#fcc-detail">FCC</a>
+  <a href="#pbl-catalog">PBL</a>
+  <a href="#byox-catalog">BYOX</a>
+  <a href="#git-detail">Git détaillé</a>
+  <a href="#sd-detail">Systèmes</a>
+  <a href="#programme-12-mois">12 mois</a>
 </nav>
 
 <header class="hero">
@@ -702,13 +790,13 @@
     <p class="hero-lead">
       Guide structuré pour apprendre le <strong>Python</strong>, mener des <strong>projets concrets</strong>,
       maîtriser <strong>Git</strong> et aborder la <strong>conception de systèmes</strong> — avec analyses détaillées,
-      tableaux comparatifs et planning semaine par semaine. Toutes les ressources citées sont gratuites
+      curricula détaillés issus des programmes officiels, catalogues de projets et planning sur 12 mois. Toutes les ressources citées sont gratuites
       (certificats inclus, sauf mention contraire).
     </p>
     <div class="hero-stats">
       <div class="stat"><strong>7</strong><span>Ressources essentielles</span></div>
-      <div class="stat"><strong>8</strong><span>Modules thématiques</span></div>
-      <div class="stat"><strong>6 à 12</strong><span>Mois (rythme modéré)</span></div>
+      <div class="stat"><strong>15</strong><span>Modules et annexes</span></div>
+      <div class="stat"><strong>6 à 12</strong><span>Mois (programme complet)</span></div>
       <div class="stat"><strong>0 €</strong><span>Coût de la formation</span></div>
     </div>
   </div>
@@ -1238,6 +1326,371 @@
   </section>
 
   <!-- ═══════════════════════════════════════════════════════════ -->
+<!-- FORMATION-CURRICULUM:START -->
+
+<section id="cs50p-detail">
+  <h2><span class="num">A</span> CS50P — Programme semaine par semaine</h2>
+  <p class="section-lead">
+    Parcours officiel <a href="https://cs50.harvard.edu/python" target="_blank" rel="noopener">CS50's Introduction to Programming with Python</a>
+    (David Malan, Harvard). Dix semaines, séries de problèmes notées, projet final.
+    <strong>Durée totale :</strong> 90 à 140 heures.
+  </p>
+  <div class="curriculum-grid">
+
+<article class="curriculum-card" id="cs50p-w0">
+  <div class="curriculum-head">
+    <span class="curriculum-num">Semaine 0</span>
+    <span class="curriculum-hours">8–12 h</span>
+  </div>
+  <h4><a href="https://cs50.harvard.edu/python/weeks/0/" target="_blank" rel="noopener">Fonctions et variables</a></h4>
+  <p class="curriculum-topics"><strong>Sujets :</strong> Fonctions, Arguments, Effets de bord, Valeurs de retour, Variables, Commentaires, Pseudo-code, str…</p>
+  <ul class="curriculum-skills"><li>Écrire des fonctions réutilisables</li><li>Lire des messages d&#x27;erreur</li><li>Utiliser le mode interactif Python</li></ul>
+  <p class="curriculum-deliverable"><strong>Livrable :</strong> Série de problèmes : fonctions simples, conversion de types, formatage de chaînes</p>
+</article>
+
+<article class="curriculum-card" id="cs50p-w1">
+  <div class="curriculum-head">
+    <span class="curriculum-num">Semaine 1</span>
+    <span class="curriculum-hours">8–12 h</span>
+  </div>
+  <h4><a href="https://cs50.harvard.edu/python/weeks/1/" target="_blank" rel="noopener">Conditions</a></h4>
+  <p class="curriculum-topics"><strong>Sujets :</strong> if / elif / else, Comparaisons, Opérateurs logiques, Booléens, Indentation, match (Python 3.10+)</p>
+  <ul class="curriculum-skills"><li>Modéliser des décisions</li><li>Valider des entrées utilisateur</li></ul>
+  <p class="curriculum-deliverable"><strong>Livrable :</strong> Problèmes : jeux de devinettes, calculs conditionnels, validation</p>
+</article>
+
+<article class="curriculum-card" id="cs50p-w2">
+  <div class="curriculum-head">
+    <span class="curriculum-num">Semaine 2</span>
+    <span class="curriculum-hours">10–14 h</span>
+  </div>
+  <h4><a href="https://cs50.harvard.edu/python/weeks/2/" target="_blank" rel="noopener">Boucles</a></h4>
+  <p class="curriculum-topics"><strong>Sujets :</strong> while, for, range(), listes, dicts (introduction), break / continue</p>
+  <ul class="curriculum-skills"><li>Itérer sur des collections</li><li>Éviter les boucles infinies</li></ul>
+  <p class="curriculum-deliverable"><strong>Livrable :</strong> Problèmes : traitement de listes, génération de motifs, agrégations</p>
+</article>
+
+<article class="curriculum-card" id="cs50p-w3">
+  <div class="curriculum-head">
+    <span class="curriculum-num">Semaine 3</span>
+    <span class="curriculum-hours">8–12 h</span>
+  </div>
+  <h4><a href="https://cs50.harvard.edu/python/weeks/3/" target="_blank" rel="noopener">Exceptions</a></h4>
+  <p class="curriculum-topics"><strong>Sujets :</strong> try / except / else / finally, ValueError, Gestion d&#x27;erreurs, Validation robuste</p>
+  <ul class="curriculum-skills"><li>Programmer de façon défensive</li><li>Messages d&#x27;erreur clairs</li></ul>
+  <p class="curriculum-deliverable"><strong>Livrable :</strong> Problèmes : parseurs tolérants aux erreurs, menus interactifs</p>
+</article>
+
+<article class="curriculum-card" id="cs50p-w4">
+  <div class="curriculum-head">
+    <span class="curriculum-num">Semaine 4</span>
+    <span class="curriculum-hours">10–14 h</span>
+  </div>
+  <h4><a href="https://cs50.harvard.edu/python/weeks/4/" target="_blank" rel="noopener">Bibliothèques</a></h4>
+  <p class="curriculum-topics"><strong>Sujets :</strong> import, modules, random, statistics, requests (intro), packages, pip</p>
+  <ul class="curriculum-skills"><li>Réutiliser l&#x27;écosystème Python</li><li>Lire la documentation officielle</li></ul>
+  <p class="curriculum-deliverable"><strong>Livrable :</strong> Problèmes : scripts utilisant des bibliothèques standard et tierces</p>
+</article>
+
+<article class="curriculum-card" id="cs50p-w5">
+  <div class="curriculum-head">
+    <span class="curriculum-num">Semaine 5</span>
+    <span class="curriculum-hours">10–14 h</span>
+  </div>
+  <h4><a href="https://cs50.harvard.edu/python/weeks/5/" target="_blank" rel="noopener">Tests unitaires</a></h4>
+  <p class="curriculum-topics"><strong>Sujets :</strong> pytest / unittest, assert, Tests de régression, Couverture de cas limites</p>
+  <ul class="curriculum-skills"><li>Écrire des tests avant/après le code</li><li>Déboguer via les tests</li></ul>
+  <p class="curriculum-deliverable"><strong>Livrable :</strong> Problèmes : fonctions testées automatiquement</p>
+</article>
+
+<article class="curriculum-card" id="cs50p-w6">
+  <div class="curriculum-head">
+    <span class="curriculum-num">Semaine 6</span>
+    <span class="curriculum-hours">10–14 h</span>
+  </div>
+  <h4><a href="https://cs50.harvard.edu/python/weeks/6/" target="_blank" rel="noopener">Fichiers (E/S)</a></h4>
+  <p class="curriculum-topics"><strong>Sujets :</strong> open(), with, CSV, JSON, Lecture/écriture, Encodage UTF-8</p>
+  <ul class="curriculum-skills"><li>Persister des données</li><li>Parser des formats structurés</li></ul>
+  <p class="curriculum-deliverable"><strong>Livrable :</strong> Problèmes : analyse de fichiers CSV/JSON, génération de rapports</p>
+</article>
+
+<article class="curriculum-card" id="cs50p-w7">
+  <div class="curriculum-head">
+    <span class="curriculum-num">Semaine 7</span>
+    <span class="curriculum-hours">8–12 h</span>
+  </div>
+  <h4><a href="https://cs50.harvard.edu/python/weeks/7/" target="_blank" rel="noopener">Expressions régulières</a></h4>
+  <p class="curriculum-topics"><strong>Sujets :</strong> re, Motifs, groupes, re.search / re.findall, Validation de formats</p>
+  <ul class="curriculum-skills"><li>Extraire des données de texte</li><li>Nettoyer des entrées</li></ul>
+  <p class="curriculum-deliverable"><strong>Livrable :</strong> Problèmes : validateurs e-mail, extraction de motifs</p>
+</article>
+
+<article class="curriculum-card" id="cs50p-w8">
+  <div class="curriculum-head">
+    <span class="curriculum-num">Semaine 8</span>
+    <span class="curriculum-hours">12–16 h</span>
+  </div>
+  <h4><a href="https://cs50.harvard.edu/python/weeks/8/" target="_blank" rel="noopener">Programmation orientée objet</a></h4>
+  <p class="curriculum-topics"><strong>Sujets :</strong> class, __init__, self, méthodes, héritage, propriétés, dataclasses (intro)</p>
+  <ul class="curriculum-skills"><li>Modéliser des domaines métier</li><li>Encapsuler l&#x27;état</li></ul>
+  <p class="curriculum-deliverable"><strong>Livrable :</strong> Problèmes : classes métier (comptes, inventaires, jeux)</p>
+</article>
+
+<article class="curriculum-card" id="cs50p-w9">
+  <div class="curriculum-head">
+    <span class="curriculum-num">Semaine 9</span>
+    <span class="curriculum-hours">15–25 h</span>
+  </div>
+  <h4><a href="https://cs50.harvard.edu/python/weeks/9/" target="_blank" rel="noopener">Et cetera — synthèse</a></h4>
+  <p class="curriculum-topics"><strong>Sujets :</strong> set, dict avancés, lambda, map/filter, list comprehensions, Projet final</p>
+  <ul class="curriculum-skills"><li>Synthèse du parcours</li><li>Projet autonome structuré</li></ul>
+  <p class="curriculum-deliverable"><strong>Livrable :</strong> Projet final CS50P (application complète au choix)</p>
+</article>
+</div>
+</section>
+
+<section id="fcc-detail">
+  <h2><span class="num">B</span> freeCodeCamp — Calcul scientifique avec Python</h2>
+  <p class="section-lead">
+    Certification <a href="https://www.freecodecamp.org/learn/scientific-computing-with-python/" target="_blank" rel="noopener">Scientific Computing with Python</a>.
+    Parcours moderne par exercices interactifs + <strong>5 projets obligatoires</strong> pour le certificat.
+    Section legacy <em>Python for Everybody</em> (Charles Severance) disponible en complément.
+  </p>
+  <h3 class="subsection-title">Modules interactifs (parcours actuel)</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Module</th><th>Lien</th><th>Contenu</th><th>Durée</th></tr></thead>
+    <tbody><tr><td>Bases de Python</td><td>https://www.freecodecamp.org/learn/scientific-computing-with-python/#introduction-to-python-basics</td><td>Variables, types, opérateurs, entrées/sorties</td><td>15–20 h</td></tr>
+<tr><td>Boucles et séquences</td><td>https://www.freecodecamp.org/learn/scientific-computing-with-python/#learn-python-loops-and-sequences</td><td>for, while, listes, tuples, chaînes</td><td>20–25 h</td></tr>
+<tr><td>Dictionnaires et ensembles</td><td>https://www.freecodecamp.org/learn/scientific-computing-with-python/#learn-python-dictionaries-and-sets</td><td>dict, set, structures associatives</td><td>15–20 h</td></tr>
+<tr><td>Gestion des erreurs</td><td>https://www.freecodecamp.org/learn/scientific-computing-with-python/#learn-error-handling-in-python</td><td>try/except, lever des exceptions</td><td>10–15 h</td></tr>
+<tr><td>Classes et objets</td><td>https://www.freecodecamp.org/learn/scientific-computing-with-python/#learn-python-classes-and-objects</td><td>POO fondamentale, attributs, méthodes</td><td>20–25 h</td></tr>
+<tr><td>POO avancée</td><td>https://www.freecodecamp.org/learn/scientific-computing-with-python/#introduction-to-oop-in-python</td><td>Héritage, polymorphisme, encapsulation</td><td>15–20 h</td></tr>
+<tr><td>Structures de données linéaires</td><td>https://www.freecodecamp.org/learn/scientific-computing-with-python/#introduction-to-linear-data-structures-in-python</td><td>Piles, files, listes chaînées</td><td>20–25 h</td></tr>
+<tr><td>Algorithmes</td><td>https://www.freecodecamp.org/learn/scientific-computing-with-python/#learn-algorithms-in-python</td><td>Tri, recherche, complexité</td><td>25–30 h</td></tr>
+<tr><td>Graphes et arbres</td><td>https://www.freecodecamp.org/learn/scientific-computing-with-python/#learn-graphs-and-trees-in-python</td><td>Parcours, arbres binaires</td><td>25–30 h</td></tr>
+<tr><td>Programmation dynamique</td><td>https://www.freecodecamp.org/learn/scientific-computing-with-python/#learn-dynamic-programming-in-python</td><td>Mémoïsation, sous-problèmes</td><td>20–25 h</td></tr></tbody>
+  </table></div>
+  <h3 class="subsection-title">5 projets de certification (obligatoires)</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Projet</th><th>Description</th><th>Compétences évaluées</th></tr></thead>
+    <tbody><tr><td>Arithmetic Formatter</td><td>Formater des opérations arithmétiques multi-lignes</td><td>Fonctions, boucles, formatage</td></tr>
+<tr><td>Time Calculator</td><td>Additionner des durées et calculer le jour de la semaine</td><td>Dates, exceptions, logique</td></tr>
+<tr><td>Budget App</td><td>Application de catégorisation de dépenses</td><td>Classes, encapsulation, rapports</td></tr>
+<tr><td>Polygon Area Calculator</td><td>Calculer aires et périmètres de polygones</td><td>Héritage, formules mathématiques</td></tr>
+<tr><td>Probability Calculator</td><td>Simuler des tirages et estimer des probabilités</td><td>Classes, random, statistiques</td></tr></tbody>
+  </table></div>
+  <div class="phase-banner">
+    <strong>Legacy PY4E :</strong> Pourquoi programmer ?, Variables et expressions, Exécution conditionnelle, Fonctions, Boucles et itérations, Chaînes de caractères, Fichiers, Listes, Dictionnaires, Tuples, Expressions régulières, Programmation réseau, Services web, POO, Bases de données, Visualisation.
+    Vidéos et exercices complémentaires en bas du parcours freeCodeCamp.
+  </div>
+</section>
+
+<section id="pbl-catalog">
+  <h2><span class="num">C</span> Project Based Learning — Catalogue Python</h2>
+  <p class="section-lead">
+    Sélection structurée depuis
+    <a href="https://github.com/practical-tutorials/project-based-learning" target="_blank" rel="noopener">practical-tutorials/project-based-learning</a>.
+    Chaque projet renforce le portfolio GitHub. Réalisez <strong>3 projets minimum</strong> avant de postuler.
+  </p>
+  
+<h3 class="subsection-title">Débutant</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Projet</th><th>Compétences visées</th></tr></thead>
+  <tbody><tr><td>Calculatrice en ligne de commande</td><td>CLI, fonctions, conditions</td></tr><tr><td>Liste de tâches (Todo)</td><td>Fichiers JSON, CRUD simple</td></tr><tr><td>Jeu du pendu</td><td>Chaînes, boucles, random</td></tr><tr><td>Convertisseur d&#x27;unités</td><td>Fonctions, validation d&#x27;entrée</td></tr><tr><td>Générateur de mots de passe</td><td>random, string, sécurité basique</td></tr></tbody>
+</table></div>
+<h3 class="subsection-title">Intermédiaire</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Projet</th><th>Compétences visées</th></tr></thead>
+  <tbody><tr><td>API REST avec Flask</td><td>HTTP, JSON, routes, méthodes</td></tr><tr><td>API REST avec FastAPI</td><td>Typage, docs auto, async intro</td></tr><tr><td>Extracteur web (web scraping)</td><td>requests, BeautifulSoup, CSV</td></tr><tr><td>Bot Discord</td><td>API tierce, événements, async</td></tr><tr><td>Tableau de bord météo</td><td>API externe, cache, affichage</td></tr><tr><td>Gestionnaire de contacts</td><td>SQLite, CRUD, interface CLI ou web</td></tr></tbody>
+</table></div>
+<h3 class="subsection-title">Avancé</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Projet</th><th>Compétences visées</th></tr></thead>
+  <tbody><tr><td>Moteur de recherche miniature</td><td>Indexation, ranking basique</td></tr><tr><td>Système de recommandation</td><td>Données, similarité, ML intro</td></tr><tr><td>Plateforme de blogs</td><td>Auth, base de données, templates</td></tr><tr><td>Pipeline ETL données</td><td>Extraction, transformation, chargement</td></tr><tr><td>Chat en temps réel</td><td>WebSockets, concurrence</td></tr></tbody>
+</table></div>
+</section>
+
+<section id="byox-catalog">
+  <h2><span class="num">D</span> Build Your Own X — Parcours de reconstruction</h2>
+  <p class="section-lead">
+    Catalogue
+    <a href="https://github.com/codecrafters-io/build-your-own-x" target="_blank" rel="noopener">codecrafters-io/build-your-own-x</a>.
+    Reconstruire des technologies connues pour comprendre leur fonctionnement interne.
+    <strong>Objectif :</strong> 1 projet BYOX terminé sur 12 mois.
+  </p>
+  
+<h3 class="subsection-title">Fondations système <span class="badge level">Intermédiaire</span></h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Projet</th><th>Concepts clés</th><th>Durée estimée</th></tr></thead>
+  <tbody><tr><td>Interpréteur de commandes (Shell)</td><td>Processus, fork, parsing</td><td>1–3 sem.</td></tr><tr><td>Git simplifié</td><td>Objets Git, commits, branches</td><td>2–4 sem.</td></tr><tr><td>SQLite / base de données</td><td>Stockage, requêtes, persistance</td><td>2–4 sem.</td></tr></tbody>
+</table></div>
+<h3 class="subsection-title">Réseau et services <span class="badge level">Intermédiaire avancé</span></h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Projet</th><th>Concepts clés</th><th>Durée estimée</th></tr></thead>
+  <tbody><tr><td>Serveur HTTP</td><td>Sockets, requêtes HTTP, routing</td><td>1–2 sem.</td></tr><tr><td>Redis</td><td>Structures en mémoire, protocole RESP</td><td>2–3 sem.</td></tr><tr><td>Load balancer</td><td>Répartition, health checks</td><td>1–2 sem.</td></tr></tbody>
+</table></div>
+<h3 class="subsection-title">Langages et compilation <span class="badge level">Avancé</span></h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Projet</th><th>Concepts clés</th><th>Durée estimée</th></tr></thead>
+  <tbody><tr><td>Interpréteur Lisp</td><td>AST, évaluation, environnements</td><td>3–6 sem.</td></tr><tr><td>Compilateur (subset)</td><td>Lexer, parser, codegen</td><td>4–8 sem.</td></tr><tr><td>Docker / conteneur</td><td>Namespaces, images, isolation</td><td>3–5 sem.</td></tr></tbody>
+</table></div>
+<h3 class="subsection-title">Spécialisations <span class="badge level">Avancé</span></h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Projet</th><th>Concepts clés</th><th>Durée estimée</th></tr></thead>
+  <tbody><tr><td>Blockchain</td><td>Chaîne de blocs, preuve de travail</td><td>2–4 sem.</td></tr><tr><td>Moteur de recherche</td><td>Crawl, index, ranking</td><td>4–6 sem.</td></tr><tr><td>BitTorrent</td><td>P2P, protocole, pièces</td><td>3–5 sem.</td></tr></tbody>
+</table></div>
+</section>
+
+<section id="git-detail">
+  <h2><span class="num">E</span> Git — Parcours complet (jeu + simulateur)</h2>
+  <p class="section-lead">
+    <strong>Ordre obligatoire :</strong>
+    <a href="https://ohmygit.org" target="_blank" rel="noopener">Oh My Git !</a> (intuition visuelle)
+    puis <a href="https://learngitbranching.js.org" target="_blank" rel="noopener">Learn Git Branching</a> (maîtrise technique).
+    Ensuite : dépôt GitHub réel avec branches et demandes de fusion.
+  </p>
+  <h3 class="subsection-title">Oh My Git ! — niveaux</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Niveau</th><th>Objectif</th><th>Durée</th></tr></thead>
+    <tbody><tr><td>Introduction</td><td>Commits et historique visuel</td><td>30 min</td></tr>
+<tr><td>Branches</td><td>Créer et fusionner des branches</td><td>45 min</td></tr>
+<tr><td>Remotes</td><td>Notion de dépôt distant (intro)</td><td>30 min</td></tr>
+<tr><td>États du working tree</td><td>Staging, modifications</td><td>45 min</td></tr>
+<tr><td>Boss final</td><td>Synthèse des mécanismes Git</td><td>30 min</td></tr></tbody>
+  </table></div>
+  <h3 class="subsection-title">Learn Git Branching — niveaux</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Nom</th><th>Compétences</th><th>Durée</th></tr></thead>
+    <tbody><tr><td>main</td><td>Introduction</td><td>Commits, branches, fusion basique</td><td>30 min</td></tr>
+<tr><td>rampup1</td><td>Montée en puissance 1</td><td>Rebase intro, HEAD</td><td>45 min</td></tr>
+<tr><td>rampup2</td><td>Montée en puissance 2</td><td>Détacher HEAD, références</td><td>45 min</td></tr>
+<tr><td>merge1</td><td>Fusion 1</td><td>Merge, conflits simples</td><td>1 h</td></tr>
+<tr><td>merge2</td><td>Fusion 2</td><td>Stratégies de fusion</td><td>1 h</td></tr>
+<tr><td>merge3</td><td>Fusion 3</td><td>Conflits complexes</td><td>1 h</td></tr>
+<tr><td>rebase</td><td>Rebase</td><td>Rebase interactif, historique propre</td><td>1–2 h</td></tr>
+<tr><td>remote</td><td>Dépôts distants</td><td>push, pull, fetch</td><td>1 h</td></tr>
+<tr><td>remoteAdvanced</td><td>Remote avancé</td><td>Tracking branches, pull requests</td><td>1 h</td></tr></tbody>
+  </table></div>
+</section>
+
+<section id="sd-detail">
+  <h2><span class="num">F</span> Conception de systèmes — Programme d'étude (12 semaines)</h2>
+  <p class="section-lead">
+    Basé sur le
+    <a href="https://github.com/donnemartin/system-design-primer" target="_blank" rel="noopener">System Design Primer</a>
+    (donnemartin). Six phases, fiches mémoire Anki, études de cas d'entretien avec solutions.
+    À aborder <strong>après</strong> avoir déployé au moins une application avec base de données.
+  </p>
+  <div class="curriculum-phases">
+<div class="curriculum-phase">
+  <h4>Phase 1 — Fondations (semaines 1–2)</h4>
+  <ul><li>Performance vs scalabilité</li><li>Latence vs débit</li><li>Disponibilité vs cohérence</li><li>Théorème CAP</li><li>Modèles de cohérence (faible, éventuelle, forte)</li></ul>
+</div>
+<div class="curriculum-phase">
+  <h4>Phase 2 — Infrastructure (semaines 3–4)</h4>
+  <ul><li>DNS</li><li>CDN (push / pull)</li><li>Répartiteur de charge (L4 / L7)</li><li>Proxy inverse</li><li>Montée en charge horizontale</li><li>Modèles de disponibilité</li></ul>
+</div>
+<div class="curriculum-phase">
+  <h4>Phase 3 — Application (semaines 5–6)</h4>
+  <ul><li>Couche application</li><li>Microservices</li><li>Découverte de services</li><li>Communication : TCP, UDP, RPC, REST</li><li>Files de messages et files de tâches</li></ul>
+</div>
+<div class="curriculum-phase">
+  <h4>Phase 4 — Données (semaines 7–8)</h4>
+  <ul><li>SGBDR : réplication maître-esclave / maître-maître</li><li>Fédération, partitionnement</li><li>Dénormalisation, optimisation SQL</li><li>NoSQL : clé-valeur, document, colonnes, graphe</li><li>SQL ou NoSQL — critères de choix</li></ul>
+</div>
+<div class="curriculum-phase">
+  <h4>Phase 5 — Performance (semaines 9–10)</h4>
+  <ul><li>Stratégies de cache (cache-aside, write-through, write-behind)</li><li>Cache client, CDN, serveur web, base de données, application</li><li>Asynchronisme, contre-pression (back pressure)</li><li>Sécurité applicative</li></ul>
+</div>
+<div class="curriculum-phase">
+  <h4>Phase 6 — Entretiens (semaines 11–12)</h4>
+  <ul><li>Méthode en 4 étapes (besoins, design haut niveau, composants, scale)</li><li>Calculs enveloppe (latences, puissances de 2)</li><li>Études de cas réelles</li><li>Fiches mémoire Anki</li><li>Questions d&#x27;entretien avec solutions</li></ul>
+</div></div>
+  <h3 class="subsection-title">Cas d'entretien avec solutions</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Étude de cas</th><th>Concepts clés</th></tr></thead>
+    <tbody><tr><td>Raccourcisseur d&#x27;URL (Pastebin / Bit.ly)</td><td>Hachage, base de données, redirection</td></tr>
+<tr><td>Fil d&#x27;actualité Twitter / Facebook</td><td>Fan-out, cache, timeline</td></tr>
+<tr><td>Robot d&#x27;indexation web</td><td>Crawl, file d&#x27;URL, déduplication</td></tr>
+<tr><td>Agrégateur financier (Mint)</td><td>API tierces, synchronisation, sécurité</td></tr>
+<tr><td>Graphe social</td><td>Graphes, recommandations, partitionnement</td></tr>
+<tr><td>Cache clé-valeur pour moteur de recherche</td><td>Sharding, cohérence, éviction</td></tr>
+<tr><td>Classement des ventes Amazon</td><td>Compteurs, agrégation, fenêtres temporelles</td></tr>
+<tr><td>Système à millions d&#x27;utilisateurs sur AWS</td><td>Auto-scaling, multi-AZ, monitoring</td></tr></tbody>
+  </table></div>
+</section>
+
+<section id="programme-12-mois">
+  <h2><span class="num">G</span> Programme ultra-complet — 12 mois</h2>
+  <p class="section-lead">
+  Parcours intégrant <strong>toutes les ressources</strong> du guide : CS50P, freeCodeCamp,
+  Project Based Learning, Build Your Own X, Git (Oh My Git + LGB), System Design Primer.
+  Rythme : <strong>12 à 15 heures par semaine</strong>. Ajustable selon votre disponibilité.
+  </p>
+  <div class="timeline">
+<div class="timeline-item">
+  <h4>Mois 1 — Python fondations</h4>
+  <p><strong>Ressources :</strong> CS50P semaines 0–2 + Oh My Git !</p>
+  <ul><li>Variables à boucles, premiers commits</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 2 — Python structuré</h4>
+  <p><strong>Ressources :</strong> CS50P semaines 3–5 + FCC modules 1–3</p>
+  <ul><li>Exceptions, bibliothèques, tests</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 3 — Python données</h4>
+  <p><strong>Ressources :</strong> CS50P semaines 6–8 + FCC modules 4–6</p>
+  <ul><li>Fichiers, regex, POO</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 4 — Projet + Git pro</h4>
+  <p><strong>Ressources :</strong> CS50P semaine 9 + LGB + PBL projet 1</p>
+  <ul><li>Projet final CS50P, API REST</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 5 — Algorithmes FCC</h4>
+  <p><strong>Ressources :</strong> FCC modules 7–10 + PBL projet 2</p>
+  <ul><li>Structures de données, algorithmes</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 6 — Certification FCC</h4>
+  <p><strong>Ressources :</strong> 5 projets certification FCC + portfolio</p>
+  <ul><li>Certificat freeCodeCamp</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 7 — Web et déploiement</h4>
+  <p><strong>Ressources :</strong> CS50 Web (partie 1) + PBL projet 3</p>
+  <ul><li>HTML/CSS/JS, déploiement</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 8 — Profondeur BYOX</h4>
+  <p><strong>Ressources :</strong> Build Your Own X — Shell ou Git</p>
+  <ul><li>Compréhension système</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 9 — BYOX réseau</h4>
+  <p><strong>Ressources :</strong> Build Your Own X — HTTP ou Redis</p>
+  <ul><li>Services et protocoles</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 10 — Conception — phases 1–3</h4>
+  <p><strong>Ressources :</strong> System Design Primer fondations + infra</p>
+  <ul><li>Scalabilité, CDN, load balancer</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 11 — Conception — phases 4–6</h4>
+  <p><strong>Ressources :</strong> System Design Primer données + entretiens</p>
+  <ul><li>Bases, cache, cas d&#x27;usage</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 12 — Synthèse emploi</h4>
+  <p><strong>Ressources :</strong> Portfolio, CV, entretiens blancs, BYOX optionnel</p>
+  <ul><li>Candidatures actives</li></ul>
+</div></div>
+</section>
+<!-- FORMATION-CURRICULUM:END -->
+
   <section id="checklist">
     <h2><span class="num">8</span> Liste de contrôle de progression</h2>
     <p class="section-lead">Cochez mentalement chaque étape. Vous êtes prêt à présenter un portfolio solide lorsque les quinze premières cases sont validées.</p>
