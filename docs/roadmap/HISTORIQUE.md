@@ -8,8 +8,19 @@
 ## ÉTAT GLOBAL
 
 **Objectif :** 100 volumes / 10 paliers
-**Position actuelle :** Palier IV (vols 31-40) — V31-32 faits, V33-34 en cours
-**Progression : 32/100 volumes** (32 %)
+**Position actuelle :** Palier V (vols 41-50) — V41-42 faits, V43-44 en cours
+**Progression : 42/100 volumes** (42 %)
+
+## ⚠️ ACTION MANUELLE UTILISATEUR REQUISE (trouvée par l'audit V41)
+- **UAC `ConsentPromptBehaviorAdmin=2`** au lieu de 5 (prompt non requis pour admin — faille).
+  Commande à exécuter en **PowerShell admin** (clic droit → « Exécuter en tant qu'administrateur ») :
+  `reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v ConsentPromptBehaviorAdmin /t REG_DWORD /d 5 /f`
+- L'élévation UAC depuis les outils échoue (piège connu) → l'utilisateur lance manuellement.
+
+## ✅ PALIER V EN COURS (vols 41-50) — SÉCURITÉ
+- V41 audit continu : audit_security.py (10 checks, rejouable 0.9 s) + tests/security ✅
+- V42 restriction réseau : network_restrict.py (scan 0.0.0.0, fallback netstat, JSON) — 387 warnings réels (services Windows exposés) ✅
+- V43 SMB/RDP/IIS + V44 LLMNR/NetBIOS : 🔄 agents en cours
 
 ## ✅ PALIER IV EN COURS (vols 31-40) — UI/UX
 - V31 architecture UI : IP cluster via gc.cfg (plus de 10.0.0.1/2 en dur), bannière MODE DÉGRADÉ, shutdown kernel propre (release_boot_lock + k.shutdown) ✅
