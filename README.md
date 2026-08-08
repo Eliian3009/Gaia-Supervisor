@@ -222,6 +222,46 @@ Le noyau est construit par paliers de 10 volumes (spec dans `docs/roadmap/volet-
 
 ---
 
+## 🔀 Pipelines disponibles — les différentes voies
+
+Plusieurs pipelines peuvent exécuter la même capacité. Chaque voie est **configurable** via `gaia.json` (jamais en dur).
+
+### 1. Pipelines LLM (inférence)
+
+| Pipeline | Rôle | Activation | Statut |
+|:---------|:-----|:-----------|:------:|
+| **Ollama local** (défaut) | `huihui-4:8b` sur 4070 Ti — offline-first | `ollama_base` (défaut) | ✅ actif |
+| **Fallback OpenRouter** | bascule auto → `nemotron-3-nano` si Ollama KO | `openrouter_key` présente | ✅ actif |
+| **Streaming SSE** | 1er token < 1,5 s, annulation propre | `stream=True` (param) | ✅ actif |
+| **Cache sémantique** | réponses similaires servies sans re-calcul | `cache_ttl` / `cache_similarity` | ✅ actif |
+| **RAG Gaia** | docs projet → réponses sourcées (BM25/embeddings) | `rag_docs` (gc.path) | ✅ actif |
+| **VLM gemma4** | analyse d'images sur le nœud Puissance | `vision` (V66) | ⏳ roadmap |
+| **LiteLLM / DSPy / Qdrant / LocalAI** | pipelines optionnels (squelettes livrés, désactivés) | flags `*_enabled` — voir [`docs/V2-LLM-PIPELINES.md`](docs/V2-LLM-PIPELINES.md) | ⚪ opt-in |
+
+### 2. Pipelines de lancement (UI)
+
+| Voie | Comment | Quand |
+|:-----|:--------|:------|
+| **Double-clic .lnk bureau** | `Gaia-Opal (Log).lnk` → `.bat` → `gaia_opal_run.py` (re-exec venv) | usage quotidien (recommandé) |
+| **EXE frozen** | `Gaia-Opal-<version>.exe` (PyInstaller, ~143 Mo) | livrable portable |
+| **Mode simple / expert** | `.bat` dédiés (`Lancer-GaiaOpal-Mode-Simple/Expert.bat`) | profils d'usage |
+| **API FastAPI** | `supervisor.py` opt-in → endpoints `/api/*` + Swagger | intégration distante |
+
+### 3. Pipelines de déploiement
+
+| Voie | Rôle | Statut |
+|:-----|:-----|:------:|
+| **PyInstaller EXE** | one-file portable (Device Guard bloque non signés → fallback .bat) | ✅ existant |
+| **.bat / .lnk** | launcher de référence, re-exec venv D:\Gaia\.venv | ✅ existant |
+| **Distribution RJ45** | sync Mini-PC ↔ Puissance via `Link-MiniPC.ps1` | ⏳ V85 |
+| **Docker** | évaluation (RAG/API/workers, pas la UI) | ⏳ V86 |
+| **Updater / rollback** | MAJ auto + retour arrière | ⏳ V84/V89 |
+
+### Règle transversale
+Toutes les voies convergent vers le **même noyau** (`kernel/`) : une capacité implémentée une fois est disponible partout (UI, EXE, API, agents). Les différences ne sont que des **transports**.
+
+---
+
 ## 🛠️ ToolRegistry
 
 ~**151 outils** auto-découverts au boot (`kernel/tool.py`). Inventaire : `REGISTRE.md`, `apps/tool_catalog.py`
@@ -272,6 +312,7 @@ pytest tests/test_module_ergonomics.py
 | [**docs/README.md**](docs/README.md) | Index documentation |
 | [docs/roadmap/FEUILLE-DE-ROUTE.md](docs/roadmap/FEUILLE-DE-ROUTE.md) | **Roadmap détaillée 100 volumes (30/100)** |
 | [docs/roadmap/HISTORIQUE.md](docs/roadmap/HISTORIQUE.md) | Journal continu de progression |
+| [docs/V2-LLM-PIPELINES.md](docs/V2-LLM-PIPELINES.md) | Pipelines LLM optionnels (LiteLLM/DSPy/Qdrant/LocalAI) |
 | [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md) | Installation et lancement |
 | [docs/ROADMAP-UI-NOVICE-EXPERT.md](docs/ROADMAP-UI-NOVICE-EXPERT.md) | Feuille de route UI v1.2 |
 | [docs/PHASES-CORRECTION-LIMITES.md](docs/PHASES-CORRECTION-LIMITES.md) | Plan correction limites |
