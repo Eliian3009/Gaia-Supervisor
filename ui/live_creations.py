@@ -35,9 +35,9 @@ from PyQt6.QtWidgets import (
 
 try:
     import gaia_common as gc
-    _MEMORY = Path(gc.GAIA_BASE) / "memory"
+    _MEMORY = Path(gc.cfg("base", os.environ.get("GAIA_BASE", "."))) / "memory"
 except Exception:
-    _MEMORY = Path("D:/Gaia/memory")
+    _MEMORY = Path(os.environ.get("GAIA_BASE", ".")) / "memory"
 
 DEFAULT_WATCH = [_MEMORY / "generations", _MEMORY / "creations", _MEMORY / "dreams"]
 

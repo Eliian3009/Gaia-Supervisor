@@ -12,7 +12,9 @@ import json
 import time
 from datetime import datetime
 
-BASE_GAIA = r"D:\Gaia"
+import gaia_common as gc
+
+BASE_GAIA = gc.cfg("base", os.environ.get("GAIA_BASE", "."))
 CHAT_DIR = os.path.join(BASE_GAIA, "memory", "chat")
 
 

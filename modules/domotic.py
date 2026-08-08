@@ -10,7 +10,9 @@ Trust=0 : toute commande est DONNEE validee (entity_id par regex).
 """
 import os, re, json, time, threading
 
-BASE_GAIA = r"D:\Gaia"
+import gaia_common as gc
+
+BASE_GAIA = gc.cfg("base", os.environ.get("GAIA_BASE", "."))
 CFG = os.path.join(BASE_GAIA, "config", "domotic.json")
 CACHE = os.path.join(BASE_GAIA, "config", "domotic_cache.json")
 

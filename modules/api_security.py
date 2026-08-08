@@ -10,11 +10,12 @@ traversee de repertoire et log les tentatives bloquees.
 100% offline. Defensif uniquement.
 """
 import os
+
+import gaia_common as gc
 from security_utils import safe_join
 
-# Racine des données Gaia. En local = D:\Gaia ; en Docker (tests) = /gaia
-# (montage //d/Gaia). Configurable via env pour rester portable.
-GAIA_ROOT = os.environ.get("GAIA_ROOT", r"D:\Gaia")
+# Racine des données Gaia (config / env GAIA_BASE / GAIA_ROOT — portable).
+GAIA_ROOT = os.environ.get("GAIA_ROOT") or gc.cfg("base", os.environ.get("GAIA_BASE", "."))
 
 
 def resolve_gaia_file(user_relpath):

@@ -18,7 +18,9 @@ import json
 import time
 from datetime import datetime, timedelta
 
-BASE_GAIA = r"D:\Gaia"
+import gaia_common as gc
+
+BASE_GAIA = gc.cfg("base", os.environ.get("GAIA_BASE", "."))
 MEM = os.path.join(BASE_GAIA, "memory")
 RULES_FILE = os.path.join(MEM, "alerts_rules.json")
 ALERTS_FILE = os.path.join(MEM, "alerts.jsonl")

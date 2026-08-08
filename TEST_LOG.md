@@ -295,7 +295,13 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Erreurs** : (aucune)
 - **Notes** : sources apps reconstruites depuis bytecode perdu
 
-## 2026-08-08 03:48 — relecture-v100-suite P0 (compile + import)
+## 2026-08-08 03:55 — merge-p1-portabilite (V6/V9)
+- **Résultat** : PASS
+- **Commande / action** : py_compile 11 fichiers ; `GAIA_BASE=/workspace python3 -c` import rag_docs/markitdown ; `rg D:\\Gaia modules/` ; `python3 os.py audit`
+- **Attendu** : plus de `D:\Gaia` en dur dans modules runtime ; markitdown gracieux ; audit Gaialyzer exécutable
+- **Observé** : py_compile OK ; rag BASE /workspace ; markitdown available False (non installé, fallback OK) ; 15 extensions index ; seul `gaia_standardizer.py` référence D:/Gaia (détecteur lint) ; audit 1 failure préexistant (boot vocab)
+- **Erreurs** : (aucune bloquante P1)
+- **Notes** : branche `cursor/merge-p1-portabilite-eabd` ; 11 modules + RAPPORT-AUDIT-QUALITE.md
 - **Résultat** : PASS
 - **Commande / action** : `python3 -m py_compile gaia_opal.py core/creations_bus.py ui/live_creations.py modules/image_quality.py modules/image_perf.py apps/imagegen/panel.py` ; import `get_app('imagegen')`
 - **Attendu** : syntaxe OK ; app Images résolvable dans registry
