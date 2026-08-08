@@ -1,6 +1,6 @@
-# Formation développeur — Parcours complet
+# Formation développeur — Parcours ultra-complet
 
-Guide structuré et **gratuit** : Python, projets, Git, conception de systèmes.
+Guide structuré et **gratuit** : Python, projets, Git, conception de systèmes — avec **curricula détaillés** issus des programmes officiels.
 
 ## Consulter la formation
 
@@ -11,24 +11,38 @@ Guide structuré et **gratuit** : Python, projets, Git, conception de systèmes.
 | **PDF** | [exports/Gaia-Formation-Developpeur-Complet.pdf](exports/Gaia-Formation-Developpeur-Complet.pdf) |
 | Navigateur local | `start docs\formation\index.html` |
 
-### Générer le PDF
+### Générer / régénérer
 
 ```bat
-Creer-Formation-PDF.bat
+scripts\Build-Formation-Complete.bat
 ```
 
-*Prérequis : Google Chrome ou Chromium.*
+Génère le HTML (curricula) + export PDF. *Prérequis : Python, Google Chrome ou Chromium.*
 
-## Contenu (8 modules)
+## Contenu
 
-1. **Python** — CS50 (Harvard) et freeCodeCamp : tableaux comparatifs et analyses
-2. **Projets** — apprentissage par projet et reconstruction « de zéro »
+### 8 modules principaux
+
+1. **Python** — CS50 et freeCodeCamp
+2. **Projets** — Project Based Learning et Build Your Own X
 3. **Git** — Oh My Git ! et Learn Git Branching
 4. **Conception de systèmes** — System Design Primer
-5. **CS50** — cartographie des cours Harvard
-6. **Parcours** — planning sur six mois, semaine par semaine
-7. **Synthèse** — tableau comparatif global
-8. **Suivi** — liste de contrôle par compétence
+5. **CS50** — écosystème Harvard
+6. **Parcours** — planning six mois
+7. **Synthèse** — tableau comparatif
+8. **Suivi** — liste de contrôle
+
+### 7 annexes ultra-détaillées (programmes officiels)
+
+| Annexe | Source | Contenu |
+|--------|--------|---------|
+| **A — CS50P** | [cs50.harvard.edu/python](https://cs50.harvard.edu/python) | 10 semaines, sujets, livrables, liens |
+| **B — freeCodeCamp** | [freecodecamp.org](https://www.freecodecamp.org/learn/scientific-computing-with-python/) | 10 modules + 5 projets certification |
+| **C — PBL** | [project-based-learning](https://github.com/practical-tutorials/project-based-learning) | Catalogue Python débutant → avancé |
+| **D — BYOX** | [build-your-own-x](https://github.com/codecrafters-io/build-your-own-x) | Parcours reconstruction par thème |
+| **E — Git** | [ohmygit.org](https://ohmygit.org) + [LGB](https://learngitbranching.js.org) | Niveaux complets des deux outils |
+| **F — Systèmes** | [system-design-primer](https://github.com/donnemartin/system-design-primer) | 6 phases sur 12 semaines + cas d'entretien |
+| **G — 12 mois** | Synthèse | Programme annuel intégrant toutes les ressources |
 
 ## Ressources externes
 
