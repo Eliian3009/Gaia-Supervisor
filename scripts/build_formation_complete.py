@@ -97,21 +97,101 @@ EXTRA_CSS = """
 
 NAV_EXTRA = """
   <a href="#cs50p-detail">CS50P</a>
-  <a href="#fcc-detail">FCC</a>
-  <a href="#pbl-catalog">PBL</a>
-  <a href="#byox-catalog">BYOX</a>
+  <a href="#fcc-detail">freeCodeCamp</a>
+  <a href="#pbl-catalog">Projets</a>
+  <a href="#byox-catalog">Reconstruction</a>
   <a href="#git-detail">Git détaillé</a>
   <a href="#sd-detail">Systèmes</a>
   <a href="#programme-12-mois">12 mois</a>"""
 
 TOC_EXTRA = """
       <li><a href="#cs50p-detail">Annexe A — CS50P semaine par semaine</a></li>
-      <li><a href="#fcc-detail">Annexe B — freeCodeCamp (modules + certification)</a></li>
-      <li><a href="#pbl-catalog">Annexe C — Catalogue Project Based Learning</a></li>
-      <li><a href="#byox-catalog">Annexe D — Parcours Build Your Own X</a></li>
-      <li><a href="#git-detail">Annexe E — Git complet (Oh My Git + LGB)</a></li>
+      <li><a href="#fcc-detail">Annexe B — freeCodeCamp (modules et certification)</a></li>
+      <li><a href="#pbl-catalog">Annexe C — Catalogue d'apprentissage par projets</a></li>
+      <li><a href="#byox-catalog">Annexe D — Parcours « Construisez votre propre X »</a></li>
+      <li><a href="#git-detail">Annexe E — Git complet (Oh My Git ! et simulateur)</a></li>
       <li><a href="#sd-detail">Annexe F — Conception de systèmes (12 semaines)</a></li>
-      <li><a href="#programme-12-mois">Annexe G — Programme ultra-complet 12 mois</a></li>"""
+      <li><a href="#programme-12-mois">Annexe G — Programme ultra-complet sur 12 mois</a></li>"""
+
+# Remplacements sur les sections statiques (hors bloc généré)
+STATIC_FR_PATCHES: list[tuple[str, str]] = [
+    (
+        "Parcours <em>Scientific Computing with Python</em> (environ 300 heures).",
+        "Parcours <em>Calcul scientifique avec Python</em> (environ 300 heures).",
+    ),
+    (
+        "Constituer un portfolio et une certification",
+        "Constituer un dossier de réalisations et une certification",
+    ),
+    (
+        "un catalogue de tutoriels par projet (<em>Project Based Learning</em>) ou la reconstruction de technologies\n      depuis les fondations (<em>Build Your Own X</em>).",
+        "un catalogue de tutoriels par projet (<em>Apprentissage par projets</em>) ou la reconstruction de technologies\n      depuis les fondations (<em>Construisez votre propre X</em>).",
+    ),
+    ("<h3>📚 Project Based Learning</h3>", "<h3>📚 Apprentissage par projets</h3>"),
+    ("<h3>🔧 Build Your Own X</h3>", "<h3>🔧 Construisez votre propre X</h3>"),
+    ("<th>Project Based Learning</th>", "<th>Apprentissage par projets</th>"),
+    ("<th>Build Your Own X</th>", "<th>Construisez votre propre X</th>"),
+    ("<td>Project Based Learning</td>", "<td>Apprentissage par projets</td>"),
+    ("<td>Build Your Own X</td>", "<td>Construisez votre propre X</td>"),
+    ("Portfolio GitHub", "Dossier de réalisations GitHub"),
+    ("<h3>🎮 Oh My Git!</h3>", "<h3>🎮 Oh My Git !</h3>"),
+    ("<th>Oh My Git!</th>", "<th>Oh My Git !</th>"),
+    ("<h3>🌳 Learn Git Branching</h3>", "<h3>🌳 Apprendre les branches Git</h3>"),
+    ("<th>Learn Git Branching</th>", "<th>Apprendre les branches Git</th>"),
+    (
+        "Simulateur interactif : fusion, rebase, cherry-pick, réinitialisation.",
+        "Simulateur interactif : fusion, rebase, sélection de commits (cherry-pick), réinitialisation.",
+    ),
+    ("<h3>🏗 System Design Primer</h3>", "<h3>🏗 Guide de conception de systèmes</h3>"),
+    ("Tableau détaillé — System Design Primer", "Tableau détaillé — Guide de conception de systèmes"),
+    ("<td>IA, ML, réseaux de neurones</td>", "<td>IA, apprentissage automatique, réseaux de neurones</td>"),
+    ("<td>Python pur (syntaxe, libs, projets)</td>", "<td>Python pur (syntaxe, bibliothèques, projets)</td>"),
+    ("<td>Reconnaissance CV</td>", "<td>Reconnaissance sur le CV</td>"),
+    ("<h4>Mois 2 — Python avancé + Git intro</h4>", "<h4>Mois 2 — Python avancé et introduction à Git</h4>"),
+    ("<h4>Mois 3 — Git pro + 1er vrai projet</h4>", "<h4>Mois 3 — Git avancé et premier vrai projet</h4>"),
+    ("Learn Git Branching · Project Based Learning (1 projet)", "Apprendre les branches Git · apprentissage par projets (1 projet)"),
+    ("Projet pour le portfolio", "Projet pour le dossier de réalisations"),
+    ("Projets pour le portfolio", "Projets pour le dossier de réalisations"),
+    ("Project Based Learning · documentation", "Apprentissage par projets · documentation"),
+    ("Build Your Own X (1 sujet au choix)", "Construisez votre propre X (1 sujet au choix)"),
+    ("Documenter l'architecture dans le README", "Documenter l'architecture dans le fichier README"),
+    ("System Design Primer · révision", "Guide de conception de systèmes · révision"),
+    ("<td>Project Based Learning</td><td>✅", "<td>Apprentissage par projets</td><td>✅"),
+    ("<td>Build Your Own X</td><td>✅", "<td>Construisez votre propre X</td><td>✅"),
+    ("<td>Learn Git Branching</td><td>✅", "<td>Apprendre les branches Git</td><td>✅"),
+    ("<td>System Design Primer</td><td>✅", "<td>Guide de conception de systèmes</td><td>✅"),
+    (
+        "* Build Your Own X : lecture gratuite · challenges Codecrafters optionnels payants.",
+        "* Construisez votre propre X : lecture gratuite · défis Codecrafters optionnels payants.",
+    ),
+    ("trois projets Project Based Learning", "trois projets d'apprentissage par projets"),
+    ("CS50 Web ou Build Your Own X", "CS50 Web ou Construisez votre propre X"),
+    ("System Design Primer", "Guide de conception de systèmes"),
+    ("entretiens blancs et Build Your Own X", "entretiens blancs et Construisez votre propre X"),
+    ("projet Project Based Learning orienté", "projet d'apprentissage par projets orienté"),
+    (
+        "Vous êtes prêt à présenter un portfolio solide",
+        "Vous êtes prêt à présenter un dossier de réalisations solide",
+    ),
+    ("Learn Git Branching (niveau avancé)", "Apprendre les branches Git (niveau avancé)"),
+    ("Au moins une demande de fusion (pull request)", "Au moins une demande de fusion"),
+    ("Un projet Build Your Own X commencé", "Un projet « Construisez votre propre X » commencé"),
+    ("Dix fiches mémoire du System Design Primer assimilées", "Dix fiches mémoire du guide de conception de systèmes assimilées"),
+    ("<strong>Learn Git Branching</strong>", "<strong>Apprendre les branches Git</strong>"),
+    ("Oh My Git ! et Learn Git Branching", "Oh My Git ! et Apprendre les branches Git"),
+    ("<td>Learn Git Branching</td>", "<td>Apprendre les branches Git</td>"),
+    ("Oh My Git ! puis Learn Git Branching", "Oh My Git ! puis Apprendre les branches Git"),
+    (
+        "Ressources : CS50 · freeCodeCamp · Project Based Learning · Build Your Own X · Learn Git Branching · Oh My Git ! · Guide de conception de systèmes",
+        "Ressources : CS50 · freeCodeCamp · Apprentissage par projets · Construisez votre propre X · Apprendre les branches Git · Oh My Git ! · Guide de conception de systèmes",
+    ),
+]
+
+
+def apply_static_french(text: str) -> str:
+    for old, new in STATIC_FR_PATCHES:
+        text = text.replace(old, new)
+    return text
 
 
 def main() -> int:
@@ -187,6 +267,8 @@ def main() -> int:
         "Toutes les ressources citées sont gratuites"
     )
     text = text.replace(old_lead, new_lead, 1)
+
+    text = apply_static_french(text)
 
     HTML.write_text(text, encoding="utf-8")
     print(f"OK — curriculum injecté dans {HTML.relative_to(ROOT)}")
