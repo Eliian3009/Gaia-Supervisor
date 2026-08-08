@@ -4,11 +4,12 @@ Guide structuré et **gratuit** : Python, projets, Git, conception de systèmes.
 
 ## Consulter la formation
 
-| Format | Fichier |
-|--------|---------|
-| **HTML (recommandé)** | [`parcours-developpeur-complet.html`](parcours-developpeur-complet.html) — mise en page Gaia-Opal, navigation fixe, sommaire numéroté |
-| **PDF** | [`exports/Gaia-Formation-Developpeur-Complet.pdf`](exports/Gaia-Formation-Developpeur-Complet.pdf) |
-| Navigateur local | double-clic sur le fichier HTML, ou `start docs\formation\parcours-developpeur-complet.html` |
+| Format | Lien |
+|--------|------|
+| **Page d'accueil HTML** | [**index.html**](index.html) |
+| **Parcours complet (HTML)** | [parcours-developpeur-complet.html](parcours-developpeur-complet.html) |
+| **PDF** | [exports/Gaia-Formation-Developpeur-Complet.pdf](exports/Gaia-Formation-Developpeur-Complet.pdf) |
+| Navigateur local | `start docs\formation\index.html` |
 
 ### Générer le PDF
 

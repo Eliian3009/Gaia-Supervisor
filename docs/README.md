@@ -37,7 +37,7 @@
 | [**tuto-fonctionnement.html**](tuto/tuto-fonctionnement.html) | Version HTML navigateur |
 | [**MODE-NOVICE.md**](tuto/MODE-NOVICE.md) | Pas à pas mode simple & expert |
 | [**wasteland-premium.html**](tuto/wasteland-premium.html) | **Galerie visuelle — thème Orange Rouille** |
-| [**formation/**](formation/README.md) | **Parcours développeur** — Python, Git, projets, conception de systèmes · [PDF](formation/exports/Gaia-Formation-Developpeur-Complet.pdf) |
+| [**formation/**](formation/index.html) | **Parcours développeur** — [HTML](formation/index.html) · [PDF](formation/exports/Gaia-Formation-Developpeur-Complet.pdf) |
 | [**tuto/screenshots/**](tuto/screenshots/) | Captures 01–06 (modes simple & expert) |
 | [**COMPAGNON-VIVANT.md**](COMPAGNON-VIVANT.md) | **11 ambiances · usages marché → Gaia local** |
 | [**presentation-ergonomie.html**](presentation/presentation-ergonomie.html) | **Comparaison ergonomique 21 modules** |
