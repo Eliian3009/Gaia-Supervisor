@@ -92,9 +92,10 @@ class ClusterIndicator(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setFixedHeight(24)
+        pc_ip, mini_ip = self._node_ips()
         self._nodes = {
-            "PC":      {"ip": "10.0.0.1", "status": "unknown"},
-            "Mini-PC": {"ip": "10.0.0.2", "status": "unknown"},
+            "PC":      {"ip": pc_ip, "status": "unknown"},
+            "Mini-PC": {"ip": mini_ip, "status": "unknown"},
         }
         self._timer = QTimer(self)
         self._timer.timeout.connect(self._poll)
