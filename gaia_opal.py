@@ -4,7 +4,7 @@ Thèmes commutable à chaud — défaut Orange Rouille.
 PyQt6 / offline / Trust=0.
 """
 import bootstrap  # premier import — sys.path repo/core/modules, kernel/ hors path
-import sys, os, json
+import sys, os, json, time
 from pathlib import Path
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
@@ -15,13 +15,20 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QSize
 from PyQt6.QtGui import QIcon, QFont, QPalette, QColor, QPainter, QPixmap, QAction
 from apps.registry import (
+    AppSpec,
     build_panel,
+    dynamic_apps,
     expert_nav_groups,
+    get_app,
     list_apps,
     panel_index,
+    panel_order,
+    register_app,
+    set_panel_order,
+    unregister_app,
 )
 from core.ui_mode import MODE_NOVICE, get_ui_mode, set_ui_mode
-from core.gaia_common import GAIA_VERSION, cfg
+from core.gaia_common import GAIA_BASE, GAIA_VERSION, cfg
 from ui.status_column import StatusColumn
 from ui.expert_sidebar import ExpertSidebar
 from ui.center_stage import CenterStage
@@ -192,6 +199,28 @@ class PlaceholderPanel(QFrame):
         layout.addWidget(self._title)
         layout.addWidget(self._desc)
 
+class PanelSlot(QFrame):
+    """Emplacement paresseux (V33) — remplacé par le vrai panneau à la 1re ouverture.
+
+    Le lazy-load garantit qu'aucun module n'est importé/construit au boot :
+    build_panel n'est appelé que dans _build_panel_at(), déclenché par
+    _switch_panel() (premier affichage du panneau).
+    """
+    def __init__(self, icon, title, parent=None):
+        super().__init__(parent)
+        self.setObjectName("panel_slot")
+        layout = QVBoxLayout(self)
+        layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._icon = QLabel(icon)
+        self._icon.setObjectName("title")
+        self._icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._icon.setStyleSheet("font-size: 42px;")
+        self._title = QLabel(title)
+        self._title.setObjectName("muted")
+        self._title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self._icon)
+        layout.addWidget(self._title)
+
 # ====================================================================
 # 4) FENÊTRE PRINCIPALE
 # ====================================================================
@@ -232,8 +261,14 @@ class GaiaOpalWindow(QMainWindow):
         self.auto_badge = self.expert_sidebar.auto_badge
         self.cluster_indicator = None  # legacy — chip RJ45 dans sidebar
 
+        # === LAYOUT DYNAMIQUE (V33) — ordre persisté appliqué avant construction ===
+        self._built_apps: set[str] = set()   # panneaux réellement construits (lazy)
+        self._panel_last_switch_ms = 0.0     # dernier temps de switch mesuré
+        self._load_layout_state()            # restaure ordre + apps dynamiques
+
         self.all_app_specs = list_apps()
         self.app_specs = list(self.all_app_specs)
+        self._panel_ids = panel_order()
 
         # === SPLITTER (Main + Preview) ===
         self.splitter = QSplitter(Qt.Orientation.Horizontal)
@@ -329,19 +364,65 @@ class GaiaOpalWindow(QMainWindow):
             pass
 
     def _create_panels(self):
-        """Crée les panneaux enregistrés dans apps.registry."""
-        for spec in self.all_app_specs:
-            try:
-                panel = build_panel(spec.app_id)
-            except Exception as e:
-                panel = PlaceholderPanel(spec.title, spec.icon, f"{spec.description}\n\nErreur factory: {e}")
-            if hasattr(panel, "open_app_requested"):
-                panel.open_app_requested.connect(self.switch_app_by_id)
-            if hasattr(panel, "preview_requested"):
-                panel.preview_requested.connect(self.set_preview)
-            if hasattr(panel, "mode_change_requested"):
-                panel.mode_change_requested.connect(self.set_ui_mode)
-            self.panels.addWidget(panel)
+        """Crée les emplacements (PanelSlot) — lazy-load V33.
+
+        Aucun module n'est importé ici : build_panel n'est appelé qu'à la
+        première ouverture du panneau (voir _build_panel_at / _switch_panel).
+        """
+        self._panel_ids = panel_order()
+        for app_id in self._panel_ids:
+            spec = get_app(app_id)
+            if spec is None:
+                continue
+            slot = PanelSlot(spec.icon, spec.title)
+            self.panels.addWidget(slot)
+        self._sync_center_entries()
+
+    def _sync_center_entries(self) -> None:
+        """Aligne le chrome central (CenterStage._apps) sur l'ordre dynamique."""
+        try:
+            self.center_stage._apps = [
+                s for s in (get_app(i) for i in self._panel_ids) if s is not None
+            ]
+        except Exception:
+            pass
+
+    def _build_panel_at(self, index: int):
+        """Construit le panneau à `index` à la première ouverture (lazy-load V33).
+
+        Premier affichage : build_panel(app_id) est appelé ici (jamais au boot),
+        puis le PanelSlot est remplacé par le vrai panneau à l'index identique.
+        Appels suivants : no-op (panneau déjà construit et mis en cache).
+        """
+        if index < 0 or index >= len(self._panel_ids):
+            return None
+        app_id = self._panel_ids[index]
+        if app_id in self._built_apps:
+            return self.panels.widget(index)
+        spec = get_app(app_id)
+        try:
+            panel = build_panel(app_id)
+        except Exception as e:
+            panel = PlaceholderPanel(
+                spec.title if spec else app_id,
+                spec.icon if spec else "❔",
+                f"{spec.description if spec else ''}\n\nErreur factory: {e}",
+            )
+        if hasattr(panel, "open_app_requested"):
+            panel.open_app_requested.connect(self.switch_app_by_id)
+        if hasattr(panel, "preview_requested"):
+            panel.preview_requested.connect(self.set_preview)
+        if hasattr(panel, "mode_change_requested"):
+            panel.mode_change_requested.connect(self.set_ui_mode)
+        old = self.panels.widget(index)
+        if old is not None:
+            self.panels.insertWidget(index, panel)
+            self.panels.removeWidget(old)
+            old.deleteLater()
+        else:
+            self.panels.insertWidget(index, panel)
+        self._built_apps.add(app_id)
+        return panel
 
     def _rebuild_sidebar(self) -> None:
         """Reconstruit la navigation expert (groupes repliables)."""
@@ -424,10 +505,13 @@ class GaiaOpalWindow(QMainWindow):
             self._expand_novice_layout()
 
     def switch_app_by_id(self, app_id: str) -> None:
-        """Bascule vers le panneau correspondant à app_id."""
+        """Bascule vers le panneau correspondant à app_id (lazy-load à l'ouverture)."""
         if get_ui_mode() == MODE_NOVICE and app_id != "cube":
             return
         idx = panel_index(app_id)
+        if idx < 0:
+            self.statusBar().showMessage(f"⚠ Panneau « {app_id} » absent du layout")
+            return
         self._switch_panel(idx)
 
     def _on_status_module_requested(self, app_id: str) -> None:
@@ -447,15 +531,161 @@ class GaiaOpalWindow(QMainWindow):
         self.preview.show_content(text)
 
     def _switch_panel(self, index):
-        """Change le panneau actif."""
+        """Change le panneau actif — lazy-load + temps de switch mesuré (V33).
+
+        Le panneau est construit au premier affichage (build_panel via
+        _build_panel_at) ; les switches suivants sont des no-op de lookup.
+        Le temps de switch est loggé — critère roadmap : < 100 ms.
+        """
+        if index < 0 or index >= len(self._panel_ids):
+            return
+        t0 = time.perf_counter()
+        self._build_panel_at(index)  # no-op si déjà construit
         self.center_stage.set_current_index(index)
         if hasattr(self, "expert_sidebar"):
             self.expert_sidebar.set_active_panel(index)
+        dt_ms = (time.perf_counter() - t0) * 1000.0
+        self._panel_last_switch_ms = dt_ms
+        app_id = self._panel_ids[index] if index < len(self._panel_ids) else "?"
+        flag = " ⚠ ≥100 ms" if dt_ms >= 100.0 else ""
+        print(f"[Gaia-Opal] switch {app_id}: {dt_ms:.1f} ms{flag}")
 
     def _toggle_preview(self):
         """Affiche ou cache le panneau preview."""
         self._preview_visible = not self._preview_visible
         self.preview.setVisible(self._preview_visible)
+
+    # ================================================================
+    # V33 — PANNEAUX DYNAMIQUES : add/remove à chaud + layout persisté
+    # ================================================================
+    def add_panel(self, app_id: str, spec=None) -> int:
+        """Ajoute un panneau à chaud (V33) : stack + sidebar + layout persisté.
+
+        - app_id : identifiant d'une app connue (registry) — ou nouvelle app
+          si `spec` est fourni (AppSpec ou dict {app_id,title,icon,
+          description,factory_path,class_name,tools}).
+        - Retourne l'index du panneau ; l'index existant si déjà présent ;
+          -1 en échec (app inconnue ou spec invalide).
+        """
+        app_id = str(app_id or "").strip()
+        if not app_id:
+            return -1
+        existing = panel_index(app_id)
+        if existing >= 0:
+            return existing  # déjà dans le layout
+        co = self._coerce_spec(spec)
+        if co is not None:
+            try:
+                register_app(co)
+            except Exception:
+                return -1
+        app = get_app(app_id)
+        if app is None:
+            return -1  # app inconnue — refuser
+        self._panel_ids.append(app_id)
+        set_panel_order(self._panel_ids)
+        self.panels.addWidget(PanelSlot(app.icon, app.title))
+        self._sync_center_entries()
+        self._rebuild_sidebar()
+        self._save_layout_state()
+        self.statusBar().showMessage(f"➕ Panneau ajouté : {app.title}")
+        return len(self._panel_ids) - 1
+
+    def remove_panel(self, app_id: str) -> bool:
+        """Retire un panneau à chaud (V33) : stack + sidebar + layout persisté.
+
+        Ne retire jamais l'accueil « cube » (mode simple). Retourne False si
+        le panneau est absent. Si le panneau actif est retiré, bascule sur
+        « chat » (ou le premier panneau restant).
+        """
+        app_id = str(app_id or "").strip()
+        if app_id == "cube":
+            return False  # accueil novice protégé
+        try:
+            idx = self._panel_ids.index(app_id)
+        except ValueError:
+            return False
+        was_current = self.panels.currentIndex() == idx
+        w = self.panels.widget(idx)
+        if w is not None:
+            self.panels.removeWidget(w)
+            w.deleteLater()
+        self._panel_ids.pop(idx)
+        self._built_apps.discard(app_id)
+        unregister_app(app_id)  # no-op pour les apps statiques
+        set_panel_order(self._panel_ids)
+        self._sync_center_entries()
+        self._rebuild_sidebar()
+        self._save_layout_state()
+        app = get_app(app_id)
+        self.statusBar().showMessage(f"➖ Panneau retiré : {app.title if app else app_id}")
+        if was_current:
+            target = ("chat" if "chat" in self._panel_ids
+                      else self._panel_ids[0] if self._panel_ids else None)
+            if target:
+                self.switch_app_by_id(target)
+        return True
+
+    @staticmethod
+    def _coerce_spec(spec):
+        """Normalise un spec AppSpec | dict → AppSpec (None si invalide)."""
+        if spec is None:
+            return None
+        if isinstance(spec, AppSpec):
+            return spec
+        if isinstance(spec, dict):
+            aid = str(spec.get("app_id", "")).strip()
+            if not aid:
+                return None
+            return AppSpec(
+                app_id=aid,
+                title=str(spec.get("title") or aid),
+                description=str(spec.get("description") or ""),
+                icon=str(spec.get("icon") or "🧩"),
+                factory_path=str(spec.get("factory_path") or ""),
+                class_name=str(spec.get("class_name") or ""),
+                tools=list(spec.get("tools") or []),
+            )
+        return None
+
+    def _layout_path(self) -> Path:
+        """state/layout.json sous GAIA_BASE — aucun chemin en dur (NORME)."""
+        return Path(GAIA_BASE) / "state" / "layout.json"
+
+    def _save_layout_state(self) -> None:
+        """Persiste l'ordre des panneaux + specs dynamiques (atomique, tolérant).
+
+        Écrit via core.state_store (écriture atomique .tmp + os.replace).
+        """
+        try:
+            from core.state_store import write_json
+            from dataclasses import asdict
+            dynamic = [asdict(s) for s in dynamic_apps()]
+            write_json(
+                self._layout_path(),
+                {"panel_order": list(self._panel_ids), "dynamic": dynamic},
+                version=1,
+            )
+        except Exception as e:
+            print(f"[Gaia-Opal] layout non persisté: {e}")
+
+    def _load_layout_state(self) -> None:
+        """Applique le layout persisté (ordre + apps dynamiques) — tolérant."""
+        try:
+            from core.state_store import read_json
+            data = read_json(self._layout_path(), default=None) or {}
+            for spec_dict in data.get("dynamic") or []:
+                co = self._coerce_spec(spec_dict)
+                if co is not None:
+                    try:
+                        register_app(co)
+                    except Exception:
+                        pass
+            ids = data.get("panel_order")
+            if isinstance(ids, list) and ids:
+                set_panel_order([str(i) for i in ids])
+        except Exception as e:
+            print(f"[Gaia-Opal] layout ignoré: {e}")
 
     def _cycle_theme(self):
         """Passe au thème suivant."""
@@ -539,6 +769,10 @@ class GaiaOpalWindow(QMainWindow):
 
     def closeEvent(self, ev):
         """Arrêt propre."""
+        try:
+            self._save_layout_state()  # V33 — persiste l'ordre des panneaux
+        except Exception:
+            pass
         try:
             cube = self.panels.widget(panel_index("cube"))
             if cube and hasattr(cube, "stop"):

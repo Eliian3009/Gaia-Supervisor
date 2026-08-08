@@ -64,9 +64,64 @@ EXPERT_NAV_GROUPS: list[tuple[str, list[str]]] = [
 
 _APP_BY_ID = {a.app_id: a for a in _APPS}
 
+# --- Layout dynamique (Volume 33 — panneaux dynamiques) ---
+# _panel_order : ordre courant des panneaux (persisté dans state/layout.json).
+# Vide = ordre par défaut (_APPS). Appliqué par GaiaOpalWindow au boot puis
+# maintenu à chaud par add_panel()/remove_panel().
+_panel_order: list[str] = []
+# Apps ajoutées à chaud (add_panel avec spec) — non présentes dans _APPS.
+_dynamic_apps: dict[str, AppSpec] = {}
+
+
+def set_panel_order(ids: list[str]) -> None:
+    """Applique l'ordre des panneaux (layout persisté V33).
+
+    - ids : app_ids dans l'ordre voulu ; inconnus et doublons ignorés.
+    - appel successif : remplace l'ordre (pas de cumul).
+    """
+    global _panel_order
+    valid: list[str] = []
+    seen: set[str] = set()
+    for aid in ids:
+        aid = str(aid).strip()
+        if not aid or aid in seen:
+            continue
+        if aid in _APP_BY_ID or aid in _dynamic_apps:
+            valid.append(aid)
+            seen.add(aid)
+    _panel_order = valid
+
+
+def panel_order() -> list[str]:
+    """Ordre courant des panneaux (défaut : ordre d'enregistrement _APPS)."""
+    return list(_panel_order) if _panel_order else [a.app_id for a in _APPS]
+
+
+def register_app(spec: AppSpec) -> None:
+    """Enregistre une app dynamique (V33) — ajout de panneau à chaud.
+
+    Ne modifie PAS la liste statique _APPS : l'app n'existe que pour la
+    session courante (et est re-enregistrée au boot via le layout persisté).
+    """
+    if spec is None or not getattr(spec, "app_id", ""):
+        raise ValueError("spec invalide : app_id requis")
+    _dynamic_apps[spec.app_id] = spec
+
+
+def unregister_app(app_id: str) -> None:
+    """Retire une app dynamique du registre (V33) — no-op si statique."""
+    _dynamic_apps.pop(app_id, None)
+
+
+def dynamic_apps() -> list[AppSpec]:
+    """Apps dynamiques enregistrées (V33) — pour persistance du layout."""
+    return list(_dynamic_apps.values())
+
 
 def list_apps() -> list[AppSpec]:
-    """Toutes les apps (construction des panneaux)."""
+    """Apps du layout courant — ordre dynamique si appliqué (V33)."""
+    if _panel_order:
+        return [s for s in (get_app(i) for i in _panel_order) if s is not None]
     return list(_APPS)
 
 
@@ -80,16 +135,33 @@ def list_nav_apps(mode: str | None = None) -> list[AppSpec]:
 
 
 def expert_nav_groups() -> list[tuple[str, list[AppSpec]]]:
+    """Groupes de navigation expert — filtrés sur le layout courant (V33).
+
+    Les panneaux retirés du layout disparaissent des groupes ; les panneaux
+    ajoutés à chaud (ou hors groupes) atterrissent dans un groupe « Modules ».
+    """
+    order = panel_order()
+    in_order = set(order)
     out: list[tuple[str, list[AppSpec]]] = []
     for title, ids in EXPERT_NAV_GROUPS:
-        specs = [_APP_BY_ID[i] for i in ids if i in _APP_BY_ID]
+        specs = [_APP_BY_ID[i] for i in ids if i in _APP_BY_ID and i in in_order]
         if specs:
             out.append((title, specs))
+    grouped: set[str] = {i for _, ids in EXPERT_NAV_GROUPS for i in ids}
+    extras: list[AppSpec] = []
+    for aid in order:
+        if aid == "cube" or aid in grouped:
+            continue
+        spec = get_app(aid)
+        if spec is not None:
+            extras.append(spec)
+    if extras:
+        out.append(("Modules", extras))
     return out
 
 
 def get_app(app_id: str) -> AppSpec | None:
-    return _APP_BY_ID.get(app_id)
+    return _APP_BY_ID.get(app_id) or _dynamic_apps.get(app_id)
 
 
 def nav_items(mode: str | None = None) -> list[tuple[str, str, str]]:
@@ -97,10 +169,20 @@ def nav_items(mode: str | None = None) -> list[tuple[str, str, str]]:
 
 
 def panel_index(app_id: str) -> int:
+    """Index du panneau dans le layout courant (V33), -1 si absent.
+
+    Avec un ordre dynamique appliqué (set_panel_order), l'index suit l'ordre
+    persisté ; sinon l'ordre statique _APPS fait foi.
+    """
+    if _panel_order:
+        try:
+            return _panel_order.index(app_id)
+        except ValueError:
+            return -1
     for i, app in enumerate(_APPS):
         if app.app_id == app_id:
             return i
-    return 0
+    return -1
 
 
 def build_panel(app_id: str):
