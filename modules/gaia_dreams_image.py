@@ -64,11 +64,20 @@ def _load_pipe(model: str):
         requires_safety_checking=False,
     )
     pipe = pipe.to(_device())
-    # Attention/vae slicing pour economiser la memoire GPU (txt2img OK)
+    # Acceleration : torch.compile (UNet) + politique attention slicing selon VRAM.
+    # Source unique = modules/image_perf.py. 100% gracieux : si indisponible on
+    # retombe sur l'ancien comportement (slicing ON, mode eager).
     try:
-        pipe.enable_attention_slicing()
+        try:
+            from modules.image_perf import apply_perf
+        except ImportError:
+            from image_perf import apply_perf
+        apply_perf(pipe)
     except Exception:
-        pass
+        try:
+            pipe.enable_attention_slicing()
+        except Exception:
+            pass
     return pipe
 
 
@@ -135,6 +144,11 @@ def illustrate(text: str, name: str = None, model: str = None, timeout: int = 12
         name = name or ("dream_%d" % int(time.time()))
         out = _dreams_dir() / f"{name}.png"
         img.save(str(out))
+        try:
+            from core.creations_bus import emit_creation
+            emit_creation(str(out), kind="image")
+        except Exception:
+            pass
         return gc.ok(img=str(out), size_kb=round(out.stat().st_size/1024, 1),
                     model=model, seconds=round(time.time()-t0, 1))
     except Exception as e:
