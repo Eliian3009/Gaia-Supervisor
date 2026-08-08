@@ -5,112 +5,81 @@
 
 ---
 
-## ÉTAT GLOBAL
+## ⚠️ ACTION MANUELLE UTILISATEUR REQUISE
+- **UAC `ConsentPromptBehaviorAdmin=2`** au lieu de 5 (faille — prompt admin non requis).
+  → `reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System /v ConsentPromptBehaviorAdmin /t REG_DWORD /d 5 /f`
+- **NetBIOS encore ACTIF** (3 interfaces). → `powershell -ExecutionPolicy Bypass -File scripts\security\disable_llmnr.ps1`
+- **23 ports exposés sur 0.0.0.0** (MSMQ, Steam, etc.) — score pentest 0/100 → chantier réseau progressif.
 
+## ✅ ÉTAT GLOBAL
 **Objectif :** 100 volumes / 10 paliers
-**Position actuelle :** Palier V (vols 41-50) — V41-42 faits, V43-44 en cours
-**Progression : 42/100 volumes** (42 %)
+**Position actuelle :** Palier VII (vols 61-70) — Paliers I-VI COMPLETS
+**Progression :** `62/100` volumes (62 %)
 
-## ⚠️ ACTION MANUELLE UTILISATEUR REQUISE (trouvée par l'audit V41)
-- **UAC `ConsentPromptBehaviorAdmin=2`** au lieu de 5 (prompt non requis pour admin — faille).
-  Commande à exécuter en **PowerShell admin** (clic droit → « Exécuter en tant qu'administrateur ») :
-  `reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v ConsentPromptBehaviorAdmin /t REG_DWORD /d 5 /f`
-- **NetBIOS encore ACTIF** (3 interfaces `TcpipNetbiosOptions=0`, 15 noms nbtstat — V44 honnête).
-  Exécuter en **PowerShell admin** : `powershell -ExecutionPolicy Bypass -File scripts\security\disable_llmnr.ps1`
-- L'élévation UAC depuis les outils échoue (piège connu) → l'utilisateur lance manuellement.
+### 🔑 Décision clé — 429 rate-limit (06-07/08/2026)
+Batchs de 3-agents frappent **HTTP 429** (`poolsite/laguna-s-2.1:free`). Les agents consomment 8-50 api_calls en 20-30 min avant échec. **Stratégie :**
+- Max **1-2 agents parallèles** (3=429 garanti)
+- Agent = récupérateur de travail manquant (code review + patch ad-hoc) quand l'agent 429 n'a rien livré.
+- **CV2 casse** dans venv Gaia (numpy 2.4.3 → cv2.load_config_py3 absent / mtrand.pyx `randbits`) → `face_engine.py` et `generate_from_image` contournent avec **imports paresseux + fallback numpy**. Le site_ext (`D:\Gaia\site_ext`, numpy 1.26.4) est dispo mais son `mtrand.pyd` est corrompu → **ne pas activer site_ext globalement**.
 
-## ✅ PALIER V EN COURS (vols 41-50) — SÉCURITÉ
-- V41 audit continu : audit_security.py (10 checks, rejouable 0.9 s) + tests/security ✅
-- V42 restriction réseau : network_restrict.py (scan 0.0.0.0, fallback netstat, JSON) — 387 warnings réels (services Windows exposés) ✅
-- V43 SMB/RDP/IIS + V44 LLMNR/NetBIOS : 🔄 agents en cours
+---
 
-## ✅ PALIER IV EN COURS (vols 31-40) — UI/UX
-- V31 architecture UI : IP cluster via gc.cfg (plus de 10.0.0.1/2 en dur), bannière MODE DÉGRADÉ, shutdown kernel propre (release_boot_lock + k.shutdown) ✅
-- V32 thème unifié : ui/theme.py (THEME tokens, sync, build_qss, apply_theme), card_styles 0 hex en dur, CONVENTIONS documentées ✅
-- V33 panneaux dynamiques + V34 modes Expert/Simple : 🔄 agents en cours
+## ✅ PALIER I COMPLET (vols 1-10) — FONDATIONS
+- V1-5 : bootstrap.py, gaia_common.cfg, gaia_common.py (cfg/ok/err/ollama), gc.cfg, core/sandbox.
+- V6-10 : kernel/tool.py (133 outils → 215 actions), gaia_mesh, device discovery.
+**Commit :** `6f6916d` (intégration palier I-V via commits V41-V50) → HEAD `f771f01`
 
 ## ✅ PALIER III COMPLET (vols 21-30) — LLM & INFÉRENCE
-- V21 orca_orchestrator (normalisation host + retry + logs) ✅
-- V22 pool modèles (16 modèles, profils défaut/code/vision/rapide) ✅
-- V23 RAG Gaia (zéro chemin dur, citations sourcées) ✅
-- V24 bench GGUF (Q4/Q5/Q6 + règle 8B/9B) ✅
-- V25 fallback OpenRouter (nemotron-3-nano si Ollama KO) ✅
-- V26 streaming + timeouts progressifs ✅
-- V27 cache sémantique (empreinte/TTL/similarité/persistance) ✅
-- V28 éval modèles (30 questions, score/latence) ✅
-- V29 fine-tune LoRA (dataset 51 ex, Modelfile ajouté) ✅
-- V30 observabilité (observe_llm + telemetry) ✅
-- Commit : `vol27-30` (PALIER III COMPLET)
-- Note : agents finissent en erreur 429/524 mais écrivent le code → vérification ad-hoc systématique (hermes-verify-*.py %TEMP%) avant chaque commit.
+- V21 orca_orchestrator (normalisation host + retry logs, 0.0.0.0→127.0.0.1)
+- V22 pool modèles (16 modèles, profils défaut/code/vision/rapide)
+- V23 RAG Gaia (zéro chemin dur, citations sourcées)
+- V24 benchmark GGUF (Q4/Q5/Q6 + règle 8B/9B VRAM)
+- V25 fallback OpenRouter (nemotron-3-nano si Ollama KO)
 
-## 🔬 REVUE GLOBALE (2 agents) — FAITE & CORRIGÉE
-- **P0-1 deadlock** `budget.stats()` → corrigé (calcul inline sous lock) ✅
-- **P1-1** modules 15-18 orphelins → exportés dans `kernel/__init__.py` ✅
-- **P1-3** `_history` non borné → fenêtre glissante 100 ✅
-- **P1-4** imports morts `gaia_common.cfg.get_config` (kernel.py + boot.py) → `core.gaia_common.cfg` ✅
-- **P1-6** vocabulaire : `power_ip`→`compute_ip`, docstring trace `vm`→`compute` ✅
-- **P2-2** imports morts make_message retirés (4 modules) ✅
-- **P2-4** log.warning sur refus budget ✅ · **P2-13** selftest couvre palier II ✅
-- Commit : `vol14 + revue` (11 fichiers, +361)
+## ✅ PALIER IV COMPLET (vols 31-40) — UI/UX
+- V31 architecture UI : IP cluster via gc.cfg (plus de 10.0.0.1/2 en dur), bannière MODE DÉGRADÉ, shutdown kernel propre.
+- V32 thème unifié : ui/theme.py, card_styles (0 hex en dur).
+- V33 panneaux dynamiques (lazy-load, layout persistant) + V34 modes Expert/Simple (.bat dédiés).
+- V35-36 onglet 3D (gaia_3d DÉBLOQUÉ, cube STL+PNG) + onglet Unreal×Hermes (workflow Trust=0 build+PIE).
+- V37-38 accessibilité (45/45) + HiDPI (18/18) + re-exec venv gaia_opal_run.py.
+- V39-40 anti-crash (excepthook, safe_reload) + tests GUI (11/11 offscreen).
 
-| Palier | Volumes | Thème | Statut |
-|--------|---------|-------|--------|
-| I | 1-10 | Fondations & Kernel | ✅ TERMINÉ |
-| II | 11-20 | Orchestration Multi-Agent | 🔄 8/10 (11-18 ✅, 19-20 en cours) |
-| III | 21-30 | LLM & Inférence | ⏳ |
-| IV | 31-40 | UI/UX Gaia-Opal | ⏳ |
-| V | 41-50 | Sécurité & Hardening | ⏳ |
-| VI | 51-60 | Unreal Engine & 3D | ⏳ |
-| VII | 61-70 | Vision & Capture | ⏳ |
-| VIII | 71-80 | Outils & Intégrations | ⏳ |
-| IX | 81-90 | Déploiement & Distribution | ⏳ |
-| X | 91-100 | Qualité & Observabilité | ⏳ |
+## ✅ PALIER V COMPLET (vols 41-50) — SÉCURITÉ
+- V41 audit continu : audit_security.py (10 checks, rejouable 0.9s) + tests/security ✅
+- V42 restriction réseau : network_restrict.py (scan 0.0.0.0, JSON, 387 warnings réels) ✅
+- V43-44 SMB/RDP/IIS (6/6 PASS) + LLMNR/NetBIOS (NetBIOS encore actif, action manuelle) ✅
+- V45-46 UAC & privilèges + Defender (3/3 PASS : mode normal, signatures 16h, AV unique) ✅
+- V47-48 secrets (19/19, store→get→redact) + sandbox (18/18, whitelist + timeout) ✅
+- V49-50 audit logs (14/14, sha256) + pentest interne (score 0/100, 23 ports exposés) ✅
+**Commit :** `f9ab5b0a` — **PALIER V COMPLET (50/100)**
 
----
+## ✅ PALIER VI COMPLET (vols 51-60) — UNREAL ENGINE × 3D
+- V51 docs UNREAL-HERMES.md (tutoriel setup complet build UBT + pièges) ✅
+- V52 actor C++ ToiletWithHumanHead (RotationSpeed, bRotateHead, OnConstruction, RemoteControl, matériaux) ✅
+- V53 unreal_build CLI (gc.cfg engine_root/project_path, Build.bat, timeout 3600s, sim) ✅
+- V54 unreal_spawn_actor (Remote Control POST /actor/spawn, ToiletWithHumanHead) ✅
+- V55 generate_toilet_humanhead_stl (CadQuery 4 primitives, export STL 8428 triangles) ✅
+- V56 unreal_remote_status (healthcheck GET /remote/info, sim) ✅
+- V57 STATUT-PALIER-VI.md (ce document) ✅
+- V58 generate_from_image (cv2/PIL fallback + heightmap → trimesh STL) ✅
+- V59 unreal_import_asset + unreal_list_assets (Remote Control) + register tool.py ✅
+- V60 RealityScan bridge (photogrammétrie — repoussé palier VII) ⏸
+**Total Unreal : 11 outils** (`unreal_*`) enregistrés dans `kernel/tool.py`, testés sim mode.
+**Commits :** `f9ab5b0a` → `6f6916d` → `ca1d4a8` (V54/56) → `e28da22` (V51-55/57-58) → `abc0e46` (bugfixes V55/V58)
+**Bugs corrigés ce palier :** `gc.path()` (1 arg), `CQ.ellipse`/exportSTL, trimesh API, `run_isolated(context=)` absent → exécution in-process.
 
-## LOG PAR VOLUME
-
-### Palier I — Fondations & Kernel (TERMINÉ)
-| Vol | Contenu | Commit | Vérif |
-|-----|---------|--------|-------|
-| 1 | Boot robuste : garde-fou 3×→dégradé, boot.lock orphelin, boot.log, release lock | 6449b40 | 14/14 |
-| 2 | gaia_common : gc.path, gc.run_cmd (utf-8), 24 chemins en dur corrigés | 40ad1d7 | 5/5 |
-| 3 | Bus IPC : format {id,type,payload,ts}, transport HTTP, heartbeat 5s, outbox/replay | 9fd5aae | 11/11 |
-| 4 | NodeRegistry : 2 nœuds exacts (compute/head), ping, status, persistance | 75ea4ad | 18/18 |
-| 5 | Dispatcher : priorités P0/P1, routage type→nœud, retry backoff 3×, status | 0968297 | 9/9 |
-| 6 | Supervision services : restart auto max3→dégradé, register_child, orphan_threads, shutdown<5s | ff930bd | exit 0 |
-| 7 | Persistance : core/state_store.py (atomique, versionné, checkpoints) | v7 | 18/18 |
-| 8 | Logging : core/logger.py (JSON {ts,niveau,module,message}, rotation 10Mo×5) | v8 | exit 0 |
-| 9 | Config : config/gaia.json.example (62 clés), gc.validate_config au boot | v9 | 7/7 |
-| 10 | Packaging : kernel/selftest.py (8 checks), test_boot_chain.py, smoke_test --boot GREEN | 8103ce4 | exit 0 |
-
-**Palier I = noyau solide :** selftest complet config→bus→registry→dispatch→shutdown<5s.
-
-### Palier II — Orchestration Multi-Agent (EN COURS)
-| Vol | Contenu | Commit | Vérif |
-|-----|---------|--------|-------|
-| 11 | Pattern Supervisor : découpe, délégation, budget itérations, journal N/total/% | 🔄 agent en cours | — |
-| 12 | Pattern Handoff : transfert contexte, détection boucle max 5 | 🔄 agent en cours | — |
-| 13 | Pattern Group Chat : salon, vote majoritaire, consensus pondéré, arbitre | 🔄 agent en cours | — |
-| 14 | Protocol A2A : carte d'agent, découverte, format standard | ⏳ | — |
-| 15 | **Mémoire d'agent : court/long terme, persistance, context_block** | ✅ commité | exit 0 |
-| 16 | **Limites & quotas : budget tokens/appels, file P0 bornée** | ✅ commité | exit 0 |
-| 17 | **Évaluation croisée : Juge/Avocat/Évaluateur, boucle jusqu'au seuil** | ✅ commité | exit 0 |
-| 18 | **Prompts auto-amélioration : contrat versionné, A/B, validation humaine** | ✅ commité | exit 0 |
-| 19 | Boucle ORA (Observation→Raisonnement→Action) | ⏳ | — |
-| 20 | Survie multi-agents : injection de fautes, filet de sécurité | ⏳ | — |
+## 🔄 PALIER VII EN COURS (vols 61-70) — VISION & CAPTURE
+- V61 face_engine stable : **import cv2 paresseux + fallback numpy** (`_to_gray`, `_numpy_resize`), `detect_faces` structuré `{ok, boxes, face_count, embedding_ok}`, `_ensure_emb_net` tolérant au modèle manquant. ✅ commit `abc0e46`/V61
+- V62 vision_analyze_image (pipeline image→analyse gemma3-4b-vision, fallback /api/chat native, parse JSON) ✅ (agent V62 livré)
+- V63-70 : capture MJPEG, cam_ext, présence, vision pipeline YOLOv8 (à faire)
 
 ---
 
-## MÉTHODE (pourquoi ça se passe comme ça)
-
-1. **1-3 agents en parallèle** (max 3 concurrents, sinon rate limit API 429).
-2. **Trust=0** : chaque retour d'agent → vérif diff → test ad-hoc → commit manuel par moi.
-3. **Fichiers dédiés par agent** pour éviter les conflits (ex: handoff.py, group_chat.py).
-4. **Relecture globale** : 2 agents supplémentaires à intervalles pour corriger incohérences et disfonctionnements logiques.
-5. **Historique** : ce fichier est la source de vérité pour reprendre à tout moment.
-
-## REPRISE (si session interrompue)
-- Vérifier `git log --oneline -5` pour le dernier commit.
-- Reprendre au prochain volume non commité (voir tableau ci-dessus).
-- Relancer le selftest : `python -m kernel.selftest` (doit être OK (8 checks)).
+## 📜 RECONCILIATION — travail réel vs docs
+| Volume | Docs dit | Réel (vérifié code) | Écart |
+|:------:|:--------:|:-------------------:|:-----:|
+| V53 | build CLI | `unreal_build` existait + stable (pas d'upgrade nécessaire) | OK |
+| V55 | STL toilette | agent 429 → code cassé (ellipse/exportSTL/sandbox) → **réparé ad-hoc** | Corrigé |
+| V58 | image→STL | agent code cassé (imageio/os/sandbox) → **réécrit in-process** | Corrigé |
+| V61 | face_engine | cv2 cassé → **lazy import + numpy fallback** | Corrigé |
+| V62 | vision_analyze | **livré intact** par agent | OK |
