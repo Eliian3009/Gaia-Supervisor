@@ -294,3 +294,11 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Observé** : Agent A `test_network_bt_sim` OK ; Agent B `test_apps_smoke` 3 passed
 - **Erreurs** : (aucune)
 - **Notes** : sources apps reconstruites depuis bytecode perdu
+
+## 2026-08-08 03:48 — relecture-v100-suite P0 (compile + import)
+- **Résultat** : PASS
+- **Commande / action** : `python3 -m py_compile gaia_opal.py core/creations_bus.py ui/live_creations.py modules/image_quality.py modules/image_perf.py apps/imagegen/panel.py` ; import `get_app('imagegen')`
+- **Attendu** : syntaxe OK ; app Images résolvable dans registry
+- **Observé** : py_compile exit 0 ; `imagegen OK Images`
+- **Erreurs** : (aucune) — pytest non installé dans l'environnement cloud (SKIP tests unitaires)
+- **Notes** : branche `cursor/relecture-v100-suite-eabd` ; lot merged V2-V5/V71 + intégration LiveCreations gaia_opal
