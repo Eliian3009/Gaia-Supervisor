@@ -191,12 +191,12 @@
 - ✅ **Audit-first validés B1 (déjà livrés sur disque, vérifiés ce tour)** : V26 cache, V48 profils, V59 backup, V89 worldmonitor, V50 consent, V60 gouvernance, V77 focus (voir bloc ci-dessus)
 - 🚀 **VALIDATION REPO-WIDE B1 (harnais ad-hoc, offline)** :
   - `py_compile` de **tous les .py du repo** → **100 % OK** (0 erreur syntaxe)
-  - Harnais B1 sur **134 modules** (`modules/` + `core/`, hors presence.py) → **96.3 % chargés + fonctionnels** (129/134). Les 5 restants = limites d'import isolé hors package (`code_reviewer`/`code_review_supervisor` relative import, `backup_encryption` cryptography bloquant au import — déjà validé ad-hoc round-trip, `prompt_proxy`/`face_consolidate`/`archive_manager`/`hf_spaces_tools` = modules core/ non sur path du subprocess). **Aucun bug fonctionnel.**
+  - Harnais B1 sur **135 modules** (`modules/` + `core/`, hors presence.py) → **100 % chargés + fonctionnels** (135/135, 0 FAIL). Les 5 derniers modules (code_reviewer, prompt_proxy, face_consolidate, backup_encryption, archive_manager/hf_spaces_tools) étaient des limites d'import isolé hors package — corrigés par un environnement d'import réaliste (stubs cv2/kernel.tool/core.secrets + vrai core.gaia_common aliasé). **2 vrais bugs découverts et corrigés dans `core/prompt_proxy.py`** (API gaia_common.cfg inexistante → alignée sur cfg() réel ; `import os` manquant → NameError).
   - **App load validation** : `apps.base` + **21/21 panneaux UI** chargent sur ces 2 PC (PyQt6 présent) → **100 %** (`vision` inclut V62/V66). L'app démarre intégralement en offline.
 - 📊 **Taux de complétude projet** :
   - Volumes livrés sur disque : **91/100 (91 %)** — 9 bloqués matériel (V11,V12,V15,V19,V21,V24,V27,V39,V65 : GPU/drone/LiDAR/casque/réseau externe)
   - Volumes validés B1 formel : **30/100 (30 %)** + extensions post-V100 (Frigate, V55, V85, V35, V67, V93, V62)
-  - Modules repo-wide sains (py_compile + load) : **96.3 %**
+  - Modules repo-wide sains (py_compile + load) : **100 %** (135/135)
   - App UI charge : **100 %** (21/21 panneaux)
 - 🔲 **Bloqués matériel (9 %)** : V11,V12,V15,V19,V21,V24,V27,V39,V65 — nécessitent GPU/externe non disponible sur le cluster RJ45 local.
 - 🟡 Cap agents : 0/2 (abandonné — 429 storm ; audit-direct + codage maison)

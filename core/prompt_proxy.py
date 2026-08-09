@@ -13,17 +13,24 @@ Le registre (registry/gaia_context.md, maintenu sur GitHub) est lu en local si p
 """
 import json
 import logging
+import os
 import time
 from pathlib import Path
 from typing import Optional
 
 import httpx
 
-from gaia_common.cfg import get_config
+from gaia_common import cfg
 
 log = logging.getLogger(__name__)
 
 # --- Config chargee une seule fois au import ---
+# Le vrai gaia_common expose cfg(clé) (pas un module gaia_common.cfg.get_config).
+# On fabrique le dict de config attendu par le reste du module.
+def get_config():
+    """Retourne le dict de config global attendu (avec la section 'minipc')."""
+    return {"minipc": cfg("minipc") or {}}
+
 _cfg = get_config()
 _minipc_cfg = _cfg.get("minipc", {})
 
