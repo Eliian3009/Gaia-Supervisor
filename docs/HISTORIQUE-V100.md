@@ -246,3 +246,26 @@ comme matrice de suivi unique. Branches doublons supprimées (`Ga-ia-pro`, `Maj1
 - ⏸️ Bloqués matériel définitifs : 12
 - → **~92 % du code livré/validé**, 9 % bloqué matériel, ~12 % à confirmer (sans impact fonctionnel).
 
+---
+
+## 🎨 Merge `cursor/audit-fonctionnel-24-apps-56e3` → `main` (2026-08-09)
+
+**Intégration de la refonte UI « Gaia Minimal » + audit fonctionnel 24 apps** :
+- Thème Gaia Minimal appliqué globalement (défaut toute l'app) : `ui/gaia_minimal.py` (486 L),
+  `ui/minimal_qss.py` (186 L), `ui/themes.py` mis à jour.
+- 24 apps conformes `BaseAppPanel` : `apps/imagegen/panel.py`, `apps/knowledge/panel.py`
+  (nouveau), `apps/registry.py`, `core/gaia_apps_manifest.py` + `config/gaia_apps_manifest.json`.
+- Agents spécialisés + centre d'intelligence : `core/specialist_agents.py`, `core/knowledge.py`.
+- Ergonomie/validation modules : `core/module_ergonomics.py`, `core/module_validation.py`.
+- Tests audit 24 apps : `test_apps_smoke.py`, `test_expert_sidebar.py`, `test_gaia_apps_manifest.py`,
+  `test_hf_spaces_tools.py`, `test_module_ergonomics.py`, `test_modules_validation.py`,
+  `test_phase_correction_agents.py`, `test_knowledge_ui.py`.
+- Captures UI minimalistes : `docs/validation/screenshots/minimal-ui/*.png` + `scripts/capture_minimal_ui.py`.
+
+**Vérification B1 post-merge** : `py_compile` 366 modules OK (0 échec), nouveaux modules
+(`apps.knowledge.panel`, `core.specialist_agents`, `ui.gaia_minimal`, `core.module_validation`…)
+importent sans erreur. `git status` propre. Merge sans conflit (ahead=1, behind=0).
+
+**Taux complétion global maintenant** : ~92 % volumes validés B1 + UI minimaliste 24 apps intégrée
++ audit fonctionnel 24 apps (tests). Restent : 12 volumes ⏸️ (matériel) + ~12 🔲 (non implémentés).
+
