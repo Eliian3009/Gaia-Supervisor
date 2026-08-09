@@ -35,6 +35,7 @@ try:
     from PyQt6.QtCore import Qt, QTimer, QPropertyAnimation, QEasingCurve, pyqtProperty
     from PyQt6.QtGui import QPainter, QColor, QBrush, QPen, QFont, QPolygonF, QPainterPath
     from PyQt6.QtWidgets import QWidget, QVBoxLayout, QLabel, QProgressBar, QApplication
+    from PyQt6.QtSvg import QSvgRenderer
     _HAS_QT = True
 except Exception:  # noqa: BLE001 - splash jamais bloquant
     _HAS_QT = False
@@ -72,6 +73,41 @@ if _HAS_QT:
             super().__init__(parent)
             self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
             self.setStyleSheet(f"background-image:url('{_GRAIN_SVG}'); background-repeat:repeat;")
+
+    class _LogoLabel(QLabel):
+        """Rend le logo Gaia (SVG inline) via QSvgRenderer -> QPixmap (pas du texte)."""
+
+        def __init__(self, svg: str, size: int = 96, parent=None):
+            super().__init__(parent)
+            self._svg = svg
+            self._size = size
+            self._px = None
+            self._render()
+
+        def _render(self):
+            try:
+                rend = QSvgRenderer()
+                # le SVG inline utilise %23 (#) deja encode ; on le passe tel quel
+                rend.load(bytearray(self._svg.encode("utf-8")))
+                px = QPixmap(self._size, self._size)
+                px.fill(Qt.GlobalColor.transparent)
+                p = QPainter(px)
+                rend.render(p)
+                p.end()
+                self._px = px
+                self.setFixedSize(self._size, self._size)
+            except Exception:
+                # fallback : affiche un point/initiale plutot que le code source
+                self.setText("◆")
+                self.setStyleSheet(f"color:{_ACCENT}; font-size:48px;")
+
+        def paintEvent(self, ev):
+            if self._px is not None:
+                p = QPainter(self)
+                p.drawPixmap(0, 0, self._px)
+                p.end()
+            else:
+                super().paintEvent(ev)
 
     class BootSplash(QWidget):
         def __init__(self, title: str = "Gaia-Opal", auto_close_ms: int = 9000,
@@ -122,8 +158,7 @@ if _HAS_QT:
             lay.setContentsMargins(28, 22, 28, 20)
             lay.setSpacing(10)
 
-            logo = QLabel()
-            logo.setText(_LOGO_SVG)
+            logo = _LogoLabel(_LOGO_SVG, size=96)
             logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
             lay.addWidget(logo)
 
