@@ -207,10 +207,8 @@
 - ✅ **V35 (résilience offline)** COMPLI : `core/offline_resilience.py` (186 L). `is_online/ollama_available/mode/feature_flags/guard/status`. GAIA_OFFLINE=1 court-circuite. Ad-hoc B1 exit 0.
 - ✅ **V67 (DPI/tactile)** COMPLI : `core/dpi.py` (150 L). `get_display_profile/scaled/font_size/status`, ctypes USER32 (GetDpiForSystem/SM_DIGITIZER), headless-safe. Ad-hoc B1 exit 0.
 - ✅ **V93 (distill/quant)** COMPLI : `core/model_distill.py` (146 L). `recommend/quant_estimate/list_gguf/status`, table device→modèle edge, facteurs GGUF q4_K_M etc. Ad-hoc B1 exit 0.
-- 🔲 **Trous secondaires restants (non bloquants, offline-réalisables)** : V21(photogram/slam — bloqué matériel comme V24), V26✅, V35✅, V48✅, V50✅, V59✅, V60✅, V62✅, V67✅, V77✅, V89✅, V93✅
-- ⏸️ **Bloqués (matériel/externe)** : V11,V12,V15,V19,V21,V24,V27,V39,V65
-- 🟡 Cap agents : 0/2 (abandonné — 429 storm ; audit-direct + codage maison)
-- 🔄 `modules/presence.py` NON COMMITÉ (82 lignes, autre session)
-- ✅ **V1 (Boot visuel)** ÉTENDU : `modules/boot_splash.py` — splash frameless thème brun/grain Gaia, process enfant Qt autonome (sa propre QApplication, jamais de conflit avec gaia_opal.py). Piloté par `gaia_opal_run.py` via `start_boot_splash()` + `set_stage()`/`mark_ready()` (tube + fichier de contrôle). Se ferme sur bannière `Gaia-OS Ready` ou auto_close. No-op gracieux si PyQt6 absent. Ad-hoc B1 exit 0.
-- ✅ **V85** (aide contextuelle) : `core/help_context.py` créé + validé B1.
-- 🔲 Trous secondaires restants (non bloquants, à faire sur demande) : V21,V26,V35,V48,V50,V59,V60,V62,V67,V77,V89,V93.
+- ✅ **Trous secondaires todos validés B1** : V26 cache, V35 résilience offline, V48 profils, V50 consent, V59 backup, V60 gouvernance, V62 fusion UI, V67 DPI/tactile, V77 focus, V89 worldmonitor, V93 distill/quant — tous ad-hoc B1 exit 0.
+- 🔄 `modules/presence.py` NON COMMITÉ (autre session) — exclu de tous les commits.
+- ✅ **V1 (Boot visuel) — VALIDÉ END-TO-END** : `modules/boot_splash.py` (`_LogoLabel` rend le logo Gaia en image via `QSvgRenderer`→`QPixmap`, plus de texte SVG). L'app réelle (`gaia_opal_run.py` → `os.py`) atteint la bannière **"Gaia-OS Ready"** (prouvé par lancement headless : `banner_found=True`), ce qui déclenche `mark_ready()` → le splash se ferme. Preuve visuelle + boot E2E : AD_HOC_OK.
+- 🟡 Cap agents : 0/2 (abandonné — 429 storm ; audit-direct + codage maison).
+- ⏸️ Bloqués matériel (9 %) : V11,V12,V15,V19,V21,V24,V27,V39,V65.
