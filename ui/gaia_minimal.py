@@ -480,61 +480,7 @@ class GaiaMinimalShell(QWidget):
             self._media.stop()
 
     def apply_theme(self) -> None:
-        t = get_t()
-        self.setStyleSheet(
-            f"""
-            QWidget#gaia_minimal_root, QWidget#gaia_minimal_main {{
-                background: {t.get('bg', '#0c0a09')};
-            }}
-            QFrame#minimal_header {{
-                background: {t.get('panel', '#141210')};
-                border-bottom: 1px solid {t.get('line', '#2a2420')};
-            }}
-            QPushButton#agent_chip {{
-                background: transparent;
-                border: 1px solid {t.get('line', '#2a2420')};
-                border-radius: 18px;
-                font-size: 16px;
-            }}
-            QPushButton#agent_chip:checked {{
-                background: {t.get('accent', '#c87840')}33;
-                border-color: {t.get('accent', '#c87840')};
-            }}
-            QPushButton#suggestion_chip {{
-                background: {t.get('panel2', '#1e1a18')};
-                border: 1px solid {t.get('line', '#2a2420')};
-                border-radius: 14px;
-                padding: 4px 12px;
-                color: {t.get('muted', '#8a8078')};
-                font-size: 11px;
-            }}
-            QPushButton#suggestion_chip:hover {{
-                border-color: {t.get('accent', '#c87840')};
-                color: {t.get('ink', '#e8e0d8')};
-            }}
-            QFrame#minimal_input_bar {{
-                background: {t.get('panel', '#141210')};
-                border-top: 1px solid {t.get('line', '#2a2420')};
-            }}
-            QLineEdit {{
-                background: {t.get('panel2', '#1e1a18')};
-                border: 1px solid {t.get('line', '#2a2420')};
-                border-radius: 22px;
-                padding: 8px 18px;
-                color: {t.get('ink', '#e8e0d8')};
-                font-size: 14px;
-            }}
-            QPushButton#send_btn {{
-                background: {t.get('accent', '#c87840')};
-                border: none;
-                border-radius: 22px;
-                color: #0c0a09;
-                font-size: 18px;
-                font-weight: 700;
-            }}
-            QFrame#knowledge_center {{
-                background: {t.get('panel', '#141210')};
-                border-left: 1px solid {t.get('line', '#2a2420')};
-            }}
-            """
-        )
+        from ui.minimal_qss import minimal_shell_qss
+        from ui.themes import get_t
+
+        self.setStyleSheet(minimal_shell_qss(get_t()))

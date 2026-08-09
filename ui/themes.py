@@ -148,6 +148,40 @@ THEMES = {
         "mono":     True,
         "leather":  True,
     },
+    "Gaia Minimal": {
+        "name": "Gaia Minimal",
+        "desc": "Sombre épuré — chat-first, bordures fines (défaut v1.2)",
+        "minimal": True,
+        "bg":       "#0c0a09",
+        "panel":    "#141210",
+        "panel2":   "#1e1a18",
+        "line":     "#2a2420",
+        "accent":   "#c87840",
+        "accent2":  "#e09050",
+        "ink":      "#e8e0d8",
+        "muted":    "#8a8078",
+        "dim":      "#6a6258",
+        "sel":      "#261e18",
+        "green":    "#7dd3c0",
+        "red":      "#e06050",
+        "gold":     "#d4a040",
+        "purple":   "#a78bfa",
+        "bar":      "#0a0807",
+        "on_accent": "#0c0a09",
+        "crt_phos":    "#c87840",
+        "crt_phos_hi": "#e09050",
+        "crt_plastic": "#3a2a20",
+        "crt_off":     "#0c0a09",
+        "crt_on":      "#141210",
+        "crt_scan":    "#5F000000",
+        "crt_burn":    "#28000000",
+        "vignette":    "#78000000",
+        "monitor_bg":    "rgba(12,10,9,0.94)",
+        "monitor_border": "#2a2420",
+        "cat": {"travail": "#c87840", "perso": "#7dd3c0", "urgent": "#e06050"},
+        "mono":     False,
+        "leather":  False,
+    },
     "Orange Rouille": {
         "name": "Orange Rouille",
         "desc": "Wasteland premium — cuivre poli, ambre et rouille",
@@ -284,7 +318,7 @@ THEMES = {
 }
 
 THEME_NAMES = list(THEMES.keys())
-THEME_DEFAULT = "Orange Rouille"
+THEME_DEFAULT = "Gaia Minimal"
 
 _current_theme_name = THEME_DEFAULT
 
@@ -313,8 +347,12 @@ def apply_theme_opal(app_or_widget, theme_name=None):
 
     mono = t.get("mono", False)
     wasteland = bool(t.get("wasteland") or t.get("leather"))
+    minimal = bool(t.get("minimal"))
     font_fam = "'Consolas','Courier New',monospace" if mono else "'Segoe UI',sans-serif"
-    if mono or wasteland:
+    if minimal:
+        border_style = "border:1px solid {line}; border-radius:12px;"
+        soft_border = "border:1px solid {line}; border-radius:10px;"
+    elif mono or wasteland:
         border_style = "border:2px inset {line}; border-radius:3px;"
         soft_border = "border:2px inset {line}; border-radius:3px;"
     else:
@@ -400,6 +438,14 @@ def apply_theme_opal(app_or_widget, theme_name=None):
     QMenu::item:selected {{ background:{t['sel']}; color:{t['accent']}; }}
     QSplitter::handle:horizontal {{ background:{t['line']}; width:2px; }}
     """
+
+    if minimal:
+        try:
+            from ui.minimal_qss import minimal_global_qss, minimal_shell_qss
+
+            qss += minimal_global_qss(t) + minimal_shell_qss(t)
+        except Exception:
+            pass
 
     if isinstance(app_or_widget, QApplication):
         app_or_widget.setStyle("Fusion")
