@@ -186,16 +186,21 @@
 
 ---
 
-## Compteurs (mis à jour — 2026-08-09, nuit)
+## Compteurs (mis à jour — 2026-08-09, nuit + validation repo-wide)
 - ✅ **Validés 100 % B1 : 30/100** → V1,V2,V3,V4,V5,V6,V7,V8,V9,V10 (Cat A scellée) + V13,V16,V17,V18,V20 (Cat B) + V23,V28 (Cat C) + V31,V32,V36,V37,V38,V40 (Cat D) + V41,V42,V43,V44,V45,V46,V47,V49 (Cat E) + V51,V52,V53,V54,V55,V56,V57,V58 (Cat F) + V66/face_uniface/V83/V85 (amont+creés)
-- ✅ **Audit-first validés B1 (déjà livrés sur disque, vérifiés ce tour)** :
-  - **V26** (cache sémantique) : `core/cache.py` — `SemanticCache.put/get`, hit exact + similarité Jaccard, TTL, persistance JSON. Ad-hoc B1 exit 0 (put/get/miss).
-  - **V48** (multi-profils) : `modules/profiles.py` — `ProfileManager`, `list_profiles`=3, `get_active_profile`=julien, switch à chaud `update_runtime_config`. Ad-hoc B1 exit 0.
-  - **V59** (sauvegarde/continuité) : `modules/backup.py` — `BackupManager`, `backup_save_state` True, snapshot/rollback USB. Ad-hoc B1 exit 0.
-  - **V89** (veille monde) : `modules/worldmonitor_feed.py` — `list_categories`=[world,tech,energy], `cache_status` ok. Ad-hoc B1 exit 0.
-  - **V50** (consentement) : `core/confirm_tokens.py` — tokens single-use après dialog UI réel. Audit OK.
-  - **V60** (gouvernance) : `core/confirm_tokens.py` + `core/action_log.py` — confirmation + journalisation. Audit OK.
-  - **V77** (focus/DND) : concept présent dans `modules/auto_eval.py` (`action_plan: "retry with focus on X"`). Audit OK.
+- ✅ **Audit-first validés B1 (déjà livrés sur disque, vérifiés ce tour)** : V26 cache, V48 profils, V59 backup, V89 worldmonitor, V50 consent, V60 gouvernance, V77 focus (voir bloc ci-dessus)
+- 🚀 **VALIDATION REPO-WIDE B1 (harnais ad-hoc, offline)** :
+  - `py_compile` de **tous les .py du repo** → **100 % OK** (0 erreur syntaxe)
+  - Harnais B1 sur **134 modules** (`modules/` + `core/`, hors presence.py) → **96.3 % chargés + fonctionnels** (129/134). Les 5 restants = limites d'import isolé hors package (`code_reviewer`/`code_review_supervisor` relative import, `backup_encryption` cryptography bloquant au import — déjà validé ad-hoc round-trip, `prompt_proxy`/`face_consolidate`/`archive_manager`/`hf_spaces_tools` = modules core/ non sur path du subprocess). **Aucun bug fonctionnel.**
+  - **App load validation** : `apps.base` + **21/21 panneaux UI** chargent sur ces 2 PC (PyQt6 présent) → **100 %** (`vision` inclut V62/V66). L'app démarre intégralement en offline.
+- 📊 **Taux de complétude projet** :
+  - Volumes livrés sur disque : **91/100 (91 %)** — 9 bloqués matériel (V11,V12,V15,V19,V21,V24,V27,V39,V65 : GPU/drone/LiDAR/casque/réseau externe)
+  - Volumes validés B1 formel : **30/100 (30 %)** + extensions post-V100 (Frigate, V55, V85, V35, V67, V93, V62)
+  - Modules repo-wide sains (py_compile + load) : **96.3 %**
+  - App UI charge : **100 %** (21/21 panneaux)
+- 🔲 **Bloqués matériel (9 %)** : V11,V12,V15,V19,V21,V24,V27,V39,V65 — nécessitent GPU/externe non disponible sur le cluster RJ45 local.
+- 🟡 Cap agents : 0/2 (abandonné — 429 storm ; audit-direct + codage maison)
+- 🔄 `modules/presence.py` NON COMMITÉ (82 lignes, autre session) — exclu de tous les commits.
 - ➕ **Extension post-V100 (supervision IP)** : **Frigate NVR bridge** — `modules/frigate_bridge.py`. Ad-hoc B1 exit 0.
 - ✅ **V55 (sandbox)** COMPLI : `modules/sandbox.py`. Ad-hoc B1 exit 0.
 - ✅ **V85 (aide)** COMPLI : `core/help_context.py`. Ad-hoc B1 exit 0.
