@@ -62,6 +62,19 @@ try:
 except Exception as _exc:  # noqa: BLE001 - la garde ne doit jamais bloquer le boot
     print(f"[Gaia-Opal] AVERTISSEMENT: crash_guard indisponible ({_exc})")
 
+# --- 1quater) Écran de boot visuel (V1 « Boot ») ---
+# Splash frameless thème Gaia, dans un thread dédié (sa propre QApplication) pour
+# ne pas entrer en conflit avec la QApplication créée plus tard par os.py.
+# No-op gracieux si PyQt6 absent. Démarre AVANT le re-exec pour couvrir aussi le
+# process hôte (la fenêtre disparaît sinon sans rien dire pendant le re-exec).
+_BOOT_SPLASH = None
+try:
+    from boot_splash import start_boot_splash
+
+    _BOOT_SPLASH = start_boot_splash()
+except Exception as _exc:  # noqa: BLE001
+    print(f"[Gaia-Opal] AVERTISSEMENT: boot_splash indisponible ({_exc})")
+
 # --- 1ter) HiDPI : rendu net a 125 %/150 % (politique d'arrondi PassThrough) ---
 # PyQt6 est nativement HiDPI (QT_ENABLE_HIGHDPI_SCALING toujours actif en Qt6) :
 # toutes les tailles UI sont en pixels logiques (DIP) et suivent l'echelle
@@ -165,6 +178,10 @@ class _Tee:
         try:
             if self._marker and self._marker in s:
                 self.seen = True
+                try:
+                    _BOOT_SPLASH.mark_ready()
+                except Exception:
+                    pass
         except Exception:
             pass
         try:
@@ -208,6 +225,10 @@ _boot_ok = False
 try:
     import runpy
 
+    try:
+        _BOOT_SPLASH.set_stage("Boot du kernel Gaia-OS…")
+    except Exception:
+        pass
     print("[Gaia-Opal] boot os.py native ...")
     runpy.run_path(str(HERE / "os.py"), run_name="__main__")
     _boot_ok = True
@@ -234,6 +255,10 @@ finally:
             print(f"[Gaia-Opal] Voir {LOG_PATH} et {CRASH_LOG}")
         else:
             print(f"[Gaia-Opal] ECHEC: '{READY_MARKER}' jamais atteint — voir {CRASH_LOG}")
+    except Exception:
+        pass
+    try:
+        _BOOT_SPLASH.mark_ready()
     except Exception:
         pass
     try:
