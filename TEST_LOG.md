@@ -4,6 +4,22 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-09 21:35 — capture-minimal-ui-screenshots
+- **Résultat** : PASS
+- **Commande / action** : `python3 scripts/capture_minimal_ui.py` (QT_QPA_PLATFORM=offscreen)
+- **Attendu** : 5 PNG interface minimaliste (accueil, shell, centre intelligence, conversation, agent savoir)
+- **Observé** : 5 fichiers OK dans `docs/validation/screenshots/minimal-ui/` (1280×800)
+- **Erreurs** : (aucune)
+- **Notes** : dépendance `libegl1` requise pour PyQt6 offscreen sur Linux
+
+## 2026-08-09 21:30 — ui-minimal-knowledge-refactor
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen python3 -m pytest tests/test_knowledge_ui.py tests/test_apps_smoke.py -q` ; import `core.knowledge`, `core.specialist_agents`, intent `know_index`
+- **Attendu** : UI minimaliste (GaiaMinimalShell) · 7 agents spécialisés · centre d'intelligence (add/search/index) · NL savoir · function-calling desktop · tests verts
+- **Observé** : **6 passed, 3 skipped** ; agents=7 ; status ok ; intent know_index match OK
+- **Erreurs** : (aucune)
+- **Notes** : Branche `cursor/ui-minimal-knowledge-56e3` · CubeHome → GaiaMinimalShell remplace NoviceHome
+
 ## 2026-08-04 23:12 — release-draft-v1.1.1-opal
 - **Résultat** : DRAFT (pas de tag Git)
 - **Action** : VERSION=1.1.1-opal · RELEASE-V1.1.1-DRAFT.md · CHANGELOG gates · checklist clôture
