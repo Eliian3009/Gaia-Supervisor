@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Parcours développeur gratuit en français : Python, Git, projets et conception de systèmes. Curricula détaillés CS50P, freeCodeCamp, projets, Git, conception de systèmes — programme 12 mois.">
+  <title>Formation développeur — Parcours complet · Python · Git · Projets · Conception de systèmes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0e12;
+      --bg-elevated: #0f1419;
+      --panel: #141a20;
+      --panel2: #1c2430;
+      --line: #2a3548;
+      --line-soft: rgba(42, 53, 72, 0.65);
+      --accent: #5eead4;
+      --accent-ink: #0d9488;
+      --accent-soft: rgba(94, 234, 212, 0.12);
+      --accent-glow: rgba(94, 234, 212, 0.18);
+      --warm: #d4a853;
+      --ok: #5fd38a;
+      --warn: #fcd34d;
+      --err: #cf6b5a;
+      --ink: #e8ecf0;
+      --muted: #8b9aad;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --font: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+      --mono: "JetBrains Mono", "Cascadia Code", monospace;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.42);
+      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.28);
+      --content: min(1120px, calc(100vw - 2.5rem));
+      --prose: 42rem;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      background:
+        radial-gradient(ellipse 90% 55% at 50% -15%, rgba(94, 234, 212, 0.07), transparent 60%),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+      font-size: 17px;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* ── Navigation ── */
+    nav#topnav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+      padding: .75rem 1.25rem;
+      background: rgba(10, 14, 18, 0.94);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+    }
+    nav#topnav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .8rem;
+      font-weight: 600;
+      padding: .42rem .75rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: color .15s, background .15s, border-color .15s;
+      white-space: nowrap;
+    }
+    nav#topnav a:hover,
+    nav#topnav a.active {
+      color: var(--accent);
+      border-color: rgba(94, 234, 212, 0.35);
+      background: var(--accent-soft);
+    }
+
+    /* ── En-tête / couverture ── */
+    .hero {
+      position: relative;
+      max-width: var(--content);
+      margin: 0 auto;
+      padding: 3.25rem 1.25rem 2.75rem;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 65% 55% at 100% 0%, rgba(94, 234, 212, 0.14), transparent 58%),
+        radial-gradient(ellipse 50% 45% at 0% 100%, rgba(13, 148, 136, 0.12), transparent 52%);
+      pointer-events: none;
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(145deg, rgba(20, 26, 32, 0.96), rgba(28, 36, 48, 0.88));
+      border: 1px solid var(--line);
+      border-radius: calc(var(--radius-lg) + 4px);
+      padding: 2.5rem 2.25rem;
+      box-shadow: var(--shadow);
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      background: var(--accent-soft);
+      padding: .35rem .85rem;
+      border-radius: 999px;
+      margin-bottom: 1.1rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin: 0 0 1rem;
+      max-width: 16ch;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero-lead {
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: var(--prose);
+      margin: 0 0 2rem;
+    }
+    .hero-lead strong { color: var(--ink); font-weight: 600; }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: .85rem;
+    }
+    .stat {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      text-align: center;
+    }
+    .stat strong {
+      display: block;
+      font-size: 1.45rem;
+      color: var(--accent);
+      line-height: 1.15;
+      margin-bottom: .2rem;
+    }
+    .stat span {
+      font-size: .72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      line-height: 1.35;
+    }
+
+    /* ── Contenu principal ── */
+    main {
+      max-width: var(--content);
+      margin: 0 auto;
+      padding: 0 1.25rem 4.5rem;
+    }
+
+    /* ── Sommaire ── */
+    .toc {
+      background: linear-gradient(180deg, var(--panel2), var(--panel));
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.65rem;
+      margin-bottom: 3rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .toc h2 {
+      margin: 0 0 1.15rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+    .toc ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: .55rem;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+    .toc li {
+      counter-increment: toc;
+    }
+    .toc a {
+      display: flex;
+      align-items: flex-start;
+      gap: .75rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .94rem;
+      line-height: 1.45;
+      padding: .7rem .85rem;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      transition: color .15s, background .15s, border-color .15s;
+    }
+    .toc a::before {
+      content: counter(toc, decimal-leading-zero);
+      flex-shrink: 0;
+      width: 1.75rem;
+      height: 1.75rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .72rem;
+      font-weight: 700;
+      color: var(--bg);
+      background: linear-gradient(135deg, var(--accent), var(--accent-ink));
+      border-radius: 6px;
+    }
+    .toc ol { counter-reset: toc; }
+    .toc a:hover {
+      color: var(--ink);
+      background: var(--accent-soft);
+      border-color: rgba(94, 234, 212, 0.22);
+    }
+
+    /* ── Sections modules ── */
+    section {
+      margin-bottom: 4rem;
+      scroll-margin-top: 5rem;
+      padding: 2rem 1.65rem 1.75rem;
+      background: linear-gradient(180deg, rgba(20, 26, 32, 0.55), rgba(20, 26, 32, 0.25));
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    section > h2 {
+      font-size: clamp(1.35rem, 2.5vw, 1.65rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 .65rem;
+      padding-bottom: .85rem;
+      border-bottom: 2px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      color: var(--ink);
+    }
+    section > h2 .num {
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--bg);
+      background: linear-gradient(135deg, var(--accent), var(--accent-ink));
+      min-width: 2.15rem;
+      height: 2.15rem;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(94, 234, 212, 0.22);
+    }
+    .section-lead {
+      color: var(--muted);
+      margin: 0 0 1.75rem;
+      max-width: var(--prose);
+      font-size: 1.02rem;
+    }
+    .section-lead strong { color: var(--ink); font-weight: 600; }
+    .subsection-title {
+      margin: 2rem 0 1rem;
+      color: var(--accent);
+      font-size: .95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    .subsection-title:first-of-type { margin-top: 1.25rem; }
+
+    /* ── Cartes ressources ── */
+    .card-grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    }
+    .card {
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem 1.45rem;
+      box-shadow: var(--shadow-sm);
+      transition: border-color .2s, transform .2s;
+    }
+    .card:hover {
+      border-color: rgba(94, 234, 212, 0.35);
+      transform: translateY(-2px);
+    }
+    .card-single {
+      max-width: 560px;
+    }
+    .card h3 {
+      margin: 0 0 .55rem;
+      font-size: 1.08rem;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .card-desc {
+      color: var(--muted);
+      font-size: .93rem;
+      margin: 0;
+      line-height: 1.6;
+    }
+    .card .url {
+      font-family: var(--mono);
+      font-size: .76rem;
+      color: var(--accent);
+      word-break: break-all;
+      margin-bottom: .8rem;
+      padding: .35rem .55rem;
+      background: rgba(0, 0, 0, 0.22);
+      border-radius: 6px;
+      border: 1px solid var(--line);
+    }
+    .card .url a { color: inherit; text-decoration: none; }
+    .card .url a:hover { text-decoration: underline; }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem;
+      margin-bottom: .85rem;
+    }
+    .badge {
+      font-size: .66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      padding: .22rem .58rem;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(94, 234, 212, 0.28);
+    }
+    .badge.free {
+      background: rgba(95, 211, 138, 0.12);
+      color: var(--ok);
+      border-color: rgba(95, 211, 138, 0.32);
+    }
+    .badge.cert {
+      background: rgba(212, 168, 83, 0.12);
+      color: var(--warm);
+      border-color: rgba(212, 168, 83, 0.32);
+    }
+    .badge.level {
+      background: rgba(139, 154, 173, 0.1);
+      color: var(--muted);
+      border-color: var(--line);
+    }
+
+    /* ── Tableaux ── */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--panel2);
+      margin: 1rem 0 1.5rem;
+      box-shadow: var(--shadow-sm);
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .9rem;
+      min-width: 520px;
+    }
+    th, td {
+      padding: .8rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      line-height: 1.5;
+    }
+    th {
+      background: var(--panel);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    tbody tr:nth-child(even) td { background: rgba(255, 255, 255, 0.02); }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: rgba(94, 234, 212, 0.05); }
+    td:first-child {
+      font-weight: 600;
+      color: var(--ink);
+      min-width: 148px;
+    }
+    td { color: var(--muted); }
+    .stars { color: var(--warm); letter-spacing: 1px; white-space: nowrap; }
+
+    /* ── Frise chronologique ── */
+    .timeline {
+      position: relative;
+      padding-left: 2rem;
+      border-left: 2px solid var(--line);
+      margin: 1.5rem 0 2rem;
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 1.35rem;
+      padding: 1.15rem 1.35rem;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+    }
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -2.22rem;
+      top: 1.35rem;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid var(--bg);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+    .timeline-item h4 {
+      margin: 0 0 .45rem;
+      font-size: 1.02rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .timeline-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+    .timeline-item ul {
+      margin: .65rem 0 0;
+      padding-left: 1.25rem;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .timeline-item li { margin: .28rem 0; }
+
+    /* ── Analyses forces / limites ── */
+    .analysis {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(2, 1fr);
+      margin: 1.35rem 0;
+    }
+    @media (max-width: 820px) { .analysis { grid-template-columns: 1fr; } }
+    .pro, .con {
+      padding: 1.1rem 1.2rem;
+      border-radius: var(--radius-lg);
+      font-size: .92rem;
+    }
+    .pro {
+      background: rgba(95, 211, 138, 0.08);
+      border: 1px solid rgba(95, 211, 138, 0.28);
+    }
+    .con {
+      background: rgba(207, 107, 90, 0.08);
+      border: 1px solid rgba(207, 107, 90, 0.24);
+    }
+    .pro h4, .con h4 {
+      margin: 0 0 .55rem;
+      font-size: .76rem;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+    }
+    .pro h4 { color: var(--ok); }
+    .con h4 { color: var(--err); }
+    .pro ul, .con ul {
+      margin: 0;
+      padding-left: 1.2rem;
+      color: var(--muted);
+    }
+    .pro li, .con li { margin: .3rem 0; }
+
+    /* ── Liste de contrôle ── */
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .checklist li {
+      padding: .62rem 0 .62rem 1.9rem;
+      position: relative;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: .93rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .checklist li:last-child { border-bottom: none; }
+    .checklist li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: .72rem;
+      width: 1rem;
+      height: 1rem;
+      border-radius: 4px;
+      border: 2px solid var(--accent);
+      background: transparent;
+    }
+
+    /* ── Encadrés recommandation ── */
+    .phase-banner {
+      background: linear-gradient(90deg, rgba(94, 234, 212, 0.14), rgba(13, 148, 136, 0.06));
+      border: 1px solid rgba(94, 234, 212, 0.28);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.3rem;
+      margin: 1.35rem 0 0;
+      font-size: .95rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .phase-banner strong { color: var(--accent); }
+
+    /* ── Pied de page ── */
+    footer {
+      text-align: center;
+      padding: 2.25rem 1.5rem 2.75rem;
+      color: var(--muted);
+      font-size: .84rem;
+      line-height: 1.7;
+      border-top: 1px solid var(--line);
+      margin-top: 1rem;
+      background: var(--bg-elevated);
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: .84em;
+      background: rgba(0, 0, 0, 0.35);
+      padding: .14rem .42rem;
+      border-radius: 5px;
+      color: var(--accent);
+      border: 1px solid var(--line);
+    }
+    a { color: var(--accent); text-decoration-thickness: 1px; }
+    a:hover { color: #99f6e4; }
+    .compare-legend {
+      font-size: .8rem;
+      color: var(--muted);
+      margin-top: .65rem;
+      font-style: italic;
+    }
+
+    /* ── Bouton retour haut ── */
+    #back-top {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 90;
+      width: 2.75rem;
+      height: 2.75rem;
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      border-radius: 50%;
+      background: rgba(20, 26, 32, 0.92);
+      color: var(--accent);
+      font-size: 1.1rem;
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition: opacity .2s, visibility .2s, transform .2s, background .2s;
+      box-shadow: var(--shadow-sm);
+    }
+    #back-top.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    #back-top:hover {
+      background: var(--accent-soft);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 720px) {
+      body { font-size: 16px; }
+      .hero-inner { padding: 1.75rem 1.35rem; }
+      section { padding: 1.35rem 1.1rem 1.25rem; }
+      nav#topnav { justify-content: flex-start; }
+      table { font-size: .84rem; min-width: 480px; }
+      th, td { padding: .65rem .75rem; }
+    }
+
+    /* ── Impression / PDF ── */
+    @page {
+      size: A4;
+      margin: 14mm 12mm 16mm;
+    }
+    @media print {
+      html, body {
+        background: #0a0e12 !important;
+        color: #e8ecf0 !important;
+        font-size: 10.5pt;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      nav#topnav,
+      #back-top { display: none !important; }
+      .hero::before { display: none; }
+      .hero {
+        padding: 0;
+        margin-bottom: 0.5rem;
+      }
+      .hero-inner,
+      section,
+      .card,
+      .table-wrap,
+      .toc,
+      .timeline-item,
+      .pro,
+      .con,
+      .phase-banner {
+        box-shadow: none;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      section {
+        break-before: page;
+        page-break-before: always;
+        margin-bottom: 0;
+        padding: 1rem 0.85rem;
+        background: transparent;
+        border: none;
+        border-top: 1px solid #2a3548;
+        border-radius: 0;
+      }
+      section:first-of-type {
+        break-before: auto;
+        page-break-before: auto;
+        border-top: none;
+      }
+      .toc {
+        break-after: page;
+        page-break-after: always;
+        margin-bottom: 0;
+      }
+      .table-wrap {
+        overflow: visible;
+      }
+      table {
+        min-width: 0;
+        font-size: 8.5pt;
+      }
+      th, td {
+        padding: 0.45rem 0.55rem;
+      }
+      .card:hover { transform: none; }
+      a { color: #5eead4 !important; }
+      th { color: #5eead4 !important; }
+      footer {
+        break-before: page;
+        page-break-before: always;
+        background: transparent;
+        border-top: 1px solid #2a3548;
+        padding-top: 1rem;
+      }
+    }
+
+    /* ── Curriculum ultra-complet ── */
+    .curriculum-grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      margin: 1.25rem 0 1.75rem;
+    }
+    .curriculum-card {
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.2rem;
+    }
+    .curriculum-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: .55rem;
+      gap: .5rem;
+    }
+    .curriculum-num {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--accent);
+    }
+    .curriculum-hours {
+      font-size: .72rem;
+      color: var(--muted);
+    }
+    .curriculum-card h4 {
+      margin: 0 0 .5rem;
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+    .curriculum-card h4 a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .curriculum-card h4 a:hover { color: var(--accent); }
+    .curriculum-topics,
+    .curriculum-deliverable {
+      font-size: .86rem;
+      color: var(--muted);
+      margin: .45rem 0;
+      line-height: 1.5;
+    }
+    .curriculum-skills {
+      margin: .5rem 0;
+      padding-left: 1.15rem;
+      font-size: .86rem;
+      color: var(--muted);
+    }
+    .curriculum-skills li { margin: .2rem 0; }
+    .curriculum-phases {
+      display: grid;
+      gap: .85rem;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      margin: 1rem 0 1.5rem;
+    }
+    .curriculum-phase {
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: .9rem 1rem;
+    }
+    .curriculum-phase h4 {
+      margin: 0 0 .45rem;
+      font-size: .9rem;
+      color: var(--accent);
+    }
+    .curriculum-phase ul {
+      margin: 0;
+      padding-left: 1.1rem;
+      font-size: .86rem;
+      color: var(--muted);
+    }
+    .curriculum-phase li { margin: .22rem 0; }
+  </style>
+</head>
+<body>
+
+<nav id="topnav">
+  <a href="#intro">Introduction</a>
+  <a href="#python">Python</a>
+  <a href="#projets">Projets</a>
+  <a href="#git">Git</a>
+  <a href="#system-design">Conception de systèmes</a>
+  <a href="#cs50">CS50 (Harvard)</a>
+  <a href="#parcours">Parcours</a>
+  <a href="#synthese">Synthèse</a>
+  <a href="#checklist">Suivi</a>
+  <a href="#cs50p-detail">CS50P</a>
+  <a href="#fcc-detail">FCC</a>
+  <a href="#pbl-catalog">PBL</a>
+  <a href="#byox-catalog">BYOX</a>
+  <a href="#git-detail">Git détaillé</a>
+  <a href="#sd-detail">Systèmes</a>
+  <a href="#programme-12-mois">12 mois</a>
+</nav>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">Formation gratuite · 100 % en ligne</div>
+    <h1>Parcours <span>développeur</span> complet</h1>
+    <p class="hero-lead">
+      Guide structuré pour apprendre le <strong>Python</strong>, mener des <strong>projets concrets</strong>,
+      maîtriser <strong>Git</strong> et aborder la <strong>conception de systèmes</strong> — avec analyses détaillées,
+      curricula détaillés issus des programmes officiels, catalogues de projets et planning sur 12 mois. Toutes les ressources citées sont gratuites
+      (certificats inclus, sauf mention contraire).
+    </p>
+    <div class="hero-stats">
+      <div class="stat"><strong>7</strong><span>Ressources essentielles</span></div>
+      <div class="stat"><strong>15</strong><span>Modules et annexes</span></div>
+      <div class="stat"><strong>6 à 12</strong><span>Mois (programme complet)</span></div>
+      <div class="stat"><strong>0 €</strong><span>Coût de la formation</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <div class="toc" id="intro">
+    <h2>Sommaire du parcours</h2>
+    <ol>
+      <li><a href="#python">Module 1 — Python (théorie et pratique)</a></li>
+      <li><a href="#projets">Module 2 — Projets guidés et reconstruction de zéro</a></li>
+      <li><a href="#git">Module 3 — Git et travail collaboratif</a></li>
+      <li><a href="#system-design">Module 4 — Conception de systèmes</a></li>
+      <li><a href="#cs50">Focus — CS50 (Harvard)</a></li>
+      <li><a href="#parcours">Parcours recommandé (frise chronologique)</a></li>
+      <li><a href="#synthese">Tableau comparatif global</a></li>
+      <li><a href="#checklist">Liste de contrôle de progression</a></li>
+    </ol>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="python">
+    <h2><span class="num">1</span> Python — Théorie et pratique</h2>
+    <p class="section-lead">
+      Deux approches complémentaires : <strong>CS50</strong> pour des fondations informatiques solides (approche universitaire),
+      <strong>freeCodeCamp</strong> pour produire du code rapidement et obtenir une certification orientée vers un premier emploi.
+    </p>
+
+    <div class="card-grid">
+      <article class="card">
+        <h3>🎓 CS50 — Harvard</h3>
+        <div class="url"><a href="https://cs50.harvard.edu/x" target="_blank" rel="noopener">cs50.harvard.edu/x</a></div>
+        <div class="badges">
+          <span class="badge free">Gratuit</span>
+          <span class="badge cert">Certificat</span>
+          <span class="badge level">Débutant → Intermédiaire</span>
+        </div>
+        <p class="card-desc">
+          Cours d'introduction à l'informatique proposé par Harvard. CS50x (langage C, puis Python et web) ou
+          <strong>CS50P</strong> (parcours dédié au Python). Vidéos, travaux dirigés notés et projet de fin de cours.
+        </p>
+      </article>
+      <article class="card">
+        <h3>💻 freeCodeCamp</h3>
+        <div class="url"><a href="https://www.freecodecamp.org" target="_blank" rel="noopener">freecodecamp.org</a></div>
+        <div class="badges">
+          <span class="badge free">Gratuit</span>
+          <span class="badge cert">Certificat</span>
+          <span class="badge level">Débutant</span>
+        </div>
+        <p class="card-desc">
+          Parcours <em>Calcul scientifique avec Python</em> (environ 300 heures). Exercices interactifs,
+          projets validés et communauté internationale.
+        </p>
+      </article>
+    </div>
+
+    <h3 class="subsection-title">Tableau comparatif — Python</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Critère</th>
+            <th>CS50 (Harvard)</th>
+            <th>freeCodeCamp</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Objectif principal</td><td>Raisonner comme un informaticien</td><td>Produire du code Python opérationnel</td></tr>
+          <tr><td>Langue</td><td>Anglais (sous-titres disponibles)</td><td>Anglais (traductions partielles par la communauté)</td></tr>
+          <tr><td>Format</td><td>Vidéos magistrales et séries de problèmes</td><td>Leçons courtes, exercices et projets</td></tr>
+          <tr><td>Rythme conseillé</td><td>10 à 20 heures par semaine · 10 à 12 semaines</td><td>À votre rythme · environ 300 heures au total</td></tr>
+          <tr><td>Certificat</td><td>Oui — gratuit (audit sur edX)</td><td>Oui — gratuit (vérification en ligne)</td></tr>
+          <tr><td>Algorithmique</td><td><span class="stars">★★★★★</span></td><td><span class="stars">★★★☆☆</span></td></tr>
+          <tr><td>Mise en pratique immédiate</td><td><span class="stars">★★★☆☆</span></td><td><span class="stars">★★★★★</span></td></tr>
+          <tr><td>Reconnaissance par les employeurs</td><td>Très forte (Harvard)</td><td>Bonne (développement web et logiciel libre)</td></tr>
+          <tr><td>Recommandé si vous souhaitez…</td><td>Comprendre le « pourquoi » du code</td><td>Constituer un dossier de réalisations et une certification</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="analysis">
+      <div class="pro">
+        <h4>✅ CS50 — Forces</h4>
+        <ul>
+          <li>Pédagogie remarquable (David Malan)</li>
+          <li>Fondations algorithmiques durables</li>
+          <li>Communauté active et ressources abondantes</li>
+          <li>CS50P : Python pur, sans passage obligatoire par le C</li>
+        </ul>
+      </div>
+      <div class="con">
+        <h4>⚠ CS50 — Limites</h4>
+        <ul>
+          <li>Rythme soutenu, notamment pour CS50x</li>
+          <li>Anglais indispensable</li>
+          <li>Moins directement orienté vers le métier</li>
+        </ul>
+      </div>
+      <div class="pro">
+        <h4>✅ freeCodeCamp — Forces</h4>
+        <ul>
+          <li>Entièrement gratuit, sans limite de temps</li>
+          <li>Programmation dès la première heure</li>
+          <li>Certification reconnue en ligne</li>
+          <li>Parcours modulaires (web, données, etc.)</li>
+        </ul>
+      </div>
+      <div class="con">
+        <h4>⚠ freeCodeCamp — Limites</h4>
+        <ul>
+          <li>Moins exigeant sur le plan théorique</li>
+          <li>Qualité inégale selon les modules</li>
+          <li>Peu de retours personnalisés</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="phase-banner">
+      <strong>Recommandation :</strong> en tant que débutant absolu, commencez par <strong>CS50P</strong> ou par le
+      parcours Python de <strong>freeCodeCamp</strong> (un seul fil conducteur à la fois). Après deux à trois mois,
+      complétez avec l'autre ressource afin d'allier rigueur théorique et volume de pratique.
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="projets">
+    <h2><span class="num">2</span> Les projets — Apprendre en construisant</h2>
+    <p class="section-lead">
+      Passer de l'apprentissage passif à la <strong>création concrète</strong>. Deux philosophies :
+      un catalogue de tutoriels par projet (<em>Apprentissage par projets</em>) ou la reconstruction de technologies
+      depuis les fondations (<em>Construisez votre propre X</em>).
+    </p>
+
+    <div class="card-grid">
+      <article class="card">
+        <h3>📚 Apprentissage par projets</h3>
+        <div class="url"><a href="https://github.com/practical-tutorials/project-based-learning" target="_blank" rel="noopener">github.com/practical-tutorials/project-based-learning</a></div>
+        <div class="badges">
+          <span class="badge free">Gratuit</span>
+          <span class="badge level">Tous niveaux</span>
+        </div>
+        <p class="card-desc">
+          Liste sélectionnée de tutoriels du type « apprenez X en construisant Y » — bots, interfaces de programmation,
+          jeux, apprentissage automatique, etc.
+        </p>
+      </article>
+      <article class="card">
+        <h3>🔧 Construisez votre propre X</h3>
+        <div class="url"><a href="https://github.com/codecrafters-io/build-your-own-x" target="_blank" rel="noopener">github.com/codecrafters-io/build-your-own-x</a></div>
+        <div class="badges">
+          <span class="badge free">Gratuit (lecture)</span>
+          <span class="badge level">Intermédiaire → Expert</span>
+        </div>
+        <p class="card-desc">
+          Reconstruisez Git, Redis, un interpréteur de commandes ou un compilateur — pour comprendre les outils
+          « sous le capot ».
+        </p>
+      </article>
+    </div>
+
+    <h3 class="subsection-title">Tableau comparatif — Projets</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Critère</th>
+            <th>Apprentissage par projets</th>
+            <th>Construisez votre propre X</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Type</td><td>Catalogue de liens vers des tutoriels</td><td>Catalogue « reconstruction de zéro »</td></tr>
+          <tr><td>Niveau requis</td><td>Débutant (selon le projet)</td><td>Intermédiaire au minimum</td></tr>
+          <tr><td>Durée par projet</td><td>4 heures à 4 semaines</td><td>1 semaine à plusieurs mois</td></tr>
+          <tr><td>Langages</td><td>Python, JavaScript, Go, Rust…</td><td>Souvent C, Go, Rust ou Python</td></tr>
+          <tr><td>Dossier de réalisations GitHub</td><td><span class="stars">★★★★★</span></td><td><span class="stars">★★★★☆</span></td></tr>
+          <tr><td>Profondeur technique</td><td><span class="stars">★★★☆☆</span></td><td><span class="stars">★★★★★</span></td></tr>
+          <tr><td>Exemples</td><td>Bot Discord, interface REST, liste de tâches</td><td>Clone de Git, Redis, conteneur, base de données</td></tr>
+          <tr><td>Certificat</td><td>Non</td><td>Non</td></tr>
+          <tr><td>Idéal pour</td><td>Curriculum vitæ et premier emploi</td><td>Évolution vers un profil confirmé ou systèmes</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subsection-title">Projets suggérés par niveau</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Niveau</th><th>Source</th><th>Exemple de projet</th><th>Compétences acquises</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Débutant</td><td>Apprentissage par projets</td><td>Calculatrice en ligne de commande, liste de tâches</td><td>Variables, fonctions, fichiers</td></tr>
+          <tr><td>Intermédiaire</td><td>Apprentissage par projets</td><td>Interface Flask ou FastAPI, extracteur web</td><td>HTTP, JSON, bases de données</td></tr>
+          <tr><td>Intermédiaire avancé</td><td>Construisez votre propre X</td><td>Interpréteur de commandes minimal</td><td>Analyse syntaxique, processus, système d'exploitation</td></tr>
+          <tr><td>Avancé</td><td>Construisez votre propre X</td><td>Redis ou SQLite reconstruit de zéro</td><td>Réseau, persistance, concurrence</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="git">
+    <h2><span class="num">3</span> Git — Versionnement et collaboration</h2>
+    <p class="section-lead">
+      Indispensable dès le premier projet. Commencez par le jeu <strong>Oh My Git !</strong>,
+      puis exercez-vous sur <strong>Apprendre les branches Git</strong> avant de travailler sur GitHub en conditions réelles.
+    </p>
+
+    <div class="card-grid">
+      <article class="card">
+        <h3>🎮 Oh My Git !</h3>
+        <div class="url"><a href="https://ohmygit.org" target="_blank" rel="noopener">ohmygit.org</a></div>
+        <div class="badges">
+          <span class="badge free">Gratuit</span>
+          <span class="badge level">Débutant absolu</span>
+        </div>
+        <p class="card-desc">
+          Jeu vidéo pédagogique : validations (<em>commits</em>), branches et fusions, sans terminal intimidant.
+        </p>
+      </article>
+      <article class="card">
+        <h3>🌳 Apprendre les branches Git</h3>
+        <div class="url"><a href="https://learngitbranching.js.org" target="_blank" rel="noopener">learngitbranching.js.org</a></div>
+        <div class="badges">
+          <span class="badge free">Gratuit</span>
+          <span class="badge level">Débutant → Avancé</span>
+        </div>
+        <p class="card-desc">
+          Simulateur interactif : fusion, rebase, sélection de commits (cherry-pick), réinitialisation. Référence pour maîtriser les branches.
+        </p>
+      </article>
+    </div>
+
+    <h3 class="subsection-title">Tableau comparatif — Git</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Critère</th>
+            <th>Oh My Git !</th>
+            <th>Apprendre les branches Git</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Format</td><td>Jeu (niveaux, cartes)</td><td>Terminal simulé et visualisation graphique</td></tr>
+          <tr><td>Durée</td><td>1 à 3 heures</td><td>2 à 8 heures (parcours complet)</td></tr>
+          <tr><td>Validations et historique</td><td><span class="stars">★★★★★</span></td><td><span class="stars">★★★★☆</span></td></tr>
+          <tr><td>Branches et fusions</td><td><span class="stars">★★★☆☆</span></td><td><span class="stars">★★★★★</span></td></tr>
+          <tr><td>Rebase et cherry-pick</td><td><span class="stars">★☆☆☆☆</span></td><td><span class="stars">★★★★★</span></td></tr>
+          <tr><td>GitHub, dépôt distant, demande de fusion</td><td>Non abordé</td><td>Partiellement</td></tr>
+          <tr><td>Aspect ludique et motivation</td><td><span class="stars">★★★★★</span></td><td><span class="stars">★★★☆☆</span></td></tr>
+          <tr><td>Ordre conseillé</td><td><strong>En premier</strong></td><td><strong>Ensuite</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subsection-title">Compétences Git — progression</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Étape</th><th>Compétence</th><th>Ressource</th><th>Commandes essentielles</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Comprendre une validation (<em>commit</em>)</td><td>Oh My Git !</td><td><code>git init</code>, <code>git add</code>, <code>git commit</code></td></tr>
+          <tr><td>2</td><td>Branches et fusions</td><td>Oh My Git ! et Apprendre les branches Git</td><td><code>git branch</code>, <code>git merge</code></td></tr>
+          <tr><td>3</td><td>Résoudre les conflits</td><td>Apprendre les branches Git</td><td>éditeur de fusion, <code>git status</code></td></tr>
+          <tr><td>4</td><td>Rebase et historique lisible</td><td>Apprendre les branches Git</td><td><code>git rebase</code>, <code>git log --oneline</code></td></tr>
+          <tr><td>5</td><td>Travail en équipe</td><td>GitHub et projet réel</td><td><code>git push</code>, demande de fusion, revue de code</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="system-design">
+    <h2><span class="num">4</span> Conception de systèmes — Architecture à l'échelle</h2>
+    <p class="section-lead">
+      À aborder <strong>après</strong> avoir livré des projets réels (interface de programmation, base de données, déploiement).
+      Référence gratuite pour les entretiens techniques et pour acquérir une vision d'ensemble.
+    </p>
+
+    <article class="card card-single">
+      <h3>🏗 Guide de conception de systèmes</h3>
+      <div class="url"><a href="https://github.com/donnemartin/system-design-primer" target="_blank" rel="noopener">github.com/donnemartin/system-design-primer</a></div>
+      <div class="badges">
+        <span class="badge free">Gratuit</span>
+        <span class="badge level">Intermédiaire → Confirmé</span>
+      </div>
+      <p class="card-desc">
+        Dépôt GitHub : schémas, fiches mémoire, questions-réponses d'entretien et modèles de montée en charge.
+      </p>
+    </article>
+
+    <h3 class="subsection-title">Tableau détaillé — Guide de conception de systèmes</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Dimension</th><th>Détail</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Public cible</td><td>Développeurs avec un à trois ans d'expérience visant un poste confirmé ou d'architecte</td></tr>
+          <tr><td>Format</td><td>Markdown sur GitHub · diagrammes · liens externes</td></tr>
+          <tr><td>Durée de lecture</td><td>20 à 40 heures (lecture et prise de notes)</td></tr>
+          <tr><td>Langue</td><td>Anglais (traductions communautaires partielles)</td></tr>
+          <tr><td>Certificat</td><td>❌ Non</td></tr>
+          <tr><td>Sujets clés</td><td>Scalabilité horizontale et verticale, cache, réseau de diffusion de contenu (CDN), répartiteur de charge, réplication de base de données, théorème CAP, partitionnement, microservices, files de messages</td></tr>
+          <tr><td>Cas d'usage étudiés</td><td>Twitter, Uber, WhatsApp, YouTube — comment ces services passent à l'échelle</td></tr>
+          <tr><td>Prérequis</td><td>HTTP, SQL, une interface de programmation déployée, notions de réseau</td></tr>
+          <tr><td>Valeur en entretien</td><td><span class="stars">★★★★★</span> (GAFAM et jeunes entreprises en forte croissance)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="analysis">
+      <div class="pro">
+        <h4>✅ Forces</h4>
+        <ul>
+          <li>Référence libre la plus citée</li>
+          <li>Couvre la théorie et des exemples concrets</li>
+          <li>Fiches mémoire pour la révision</li>
+          <li>Gratuit et régulièrement mis à jour (communauté active)</li>
+        </ul>
+      </div>
+      <div class="con">
+        <h4>⚠ Limites</h4>
+        <ul>
+          <li>Pas de travaux pratiques guidés intégrés</li>
+          <li>Risque de lecture passive</li>
+          <li>Anglais technique dense</li>
+          <li>À compléter par de la pratique (mini-projets AWS ou GCP)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="cs50">
+    <h2><span class="num">5</span> Focus — CS50 Harvard (cs50.harvard.edu)</h2>
+    <p class="section-lead">
+      L'écosystème CS50 est plus large qu'un seul cours Python. Voici la cartographie complète
+      pour choisir le parcours adapté à votre objectif.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Cours</th><th>URL</th><th>Focus</th><th>Durée</th><th>Pour qui</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>CS50x</strong></td>
+            <td><a href="https://cs50.harvard.edu/x">cs50.harvard.edu/x</a></td>
+            <td>Informatique générale : C, puis Python, SQL et web</td>
+            <td>Environ 12 semaines</td>
+            <td>Fondations complètes</td>
+          </tr>
+          <tr>
+            <td><strong>CS50P</strong></td>
+            <td><a href="https://cs50.harvard.edu/python">cs50.harvard.edu/python</a></td>
+            <td>Python pur (syntaxe, bibliothèques, projets)</td>
+            <td>Environ 9 semaines</td>
+            <td>Objectif Python direct</td>
+          </tr>
+          <tr>
+            <td><strong>CS50 Web</strong></td>
+            <td><a href="https://cs50.harvard.edu/web">cs50.harvard.edu/web</a></td>
+            <td>HTML, CSS, JS, Django</td>
+            <td>Environ 10 semaines</td>
+            <td>Après CS50x ou CS50P</td>
+          </tr>
+          <tr>
+            <td><strong>CS50 AI</strong></td>
+            <td><a href="https://cs50.harvard.edu/ai">cs50.harvard.edu/ai</a></td>
+            <td>IA, apprentissage automatique, réseaux de neurones</td>
+            <td>Environ 7 semaines</td>
+            <td>Après bases solides</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subsection-title">CS50 — grille d'évaluation</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Critère</th><th>Évaluation</th><th>Commentaire</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Qualité pédagogique</td><td><span class="stars">★★★★★</span></td><td>Référence mondiale</td></tr>
+          <tr><td>Accessibilité débutant</td><td><span class="stars">★★★★☆</span></td><td>Dense mais bien guidé</td></tr>
+          <tr><td>Coût</td><td>Gratuit (audit)</td><td>Certificat vérifié edX parfois payant</td></tr>
+          <tr><td>Projets notés</td><td>Oui (séries de problèmes)</td><td>Correction automatique et style de code attendu</td></tr>
+          <tr><td>Communauté</td><td>Énorme</td><td>Discord, Reddit r/cs50, Stack Overflow</td></tr>
+          <tr><td>Reconnaissance sur le CV</td><td>Très forte</td><td>Harvard + volume de diplômés</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="parcours">
+    <h2><span class="num">6</span> Parcours recommandé — Planning détaillé</h2>
+    <p class="section-lead">
+      Parcours sur <strong>six mois</strong> à environ dix heures par semaine. Adaptez le rythme :
+      prévoyez le double du temps si vous apprenez en parallèle d'un emploi.
+    </p>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <h4>Mois 1 — Fondations Python</h4>
+        <p><strong>Ressources :</strong> CS50P (semaines 1–4) <em>ou</em> freeCodeCamp Python (modules 1–40 %)</p>
+        <ul>
+          <li>Variables, conditions, boucles, fonctions</li>
+          <li>Listes, dictionnaires, fichiers</li>
+          <li>Premier mini-projet : script utilitaire perso</li>
+        </ul>
+      </div>
+      <div class="timeline-item">
+        <h4>Mois 2 — Python avancé et introduction à Git</h4>
+        <p><strong>Ressources :</strong> fin de CS50P ou de freeCodeCamp · <strong>Oh My Git !</strong> (parcours complet)</p>
+        <ul>
+          <li>Programmation orientée objet, exceptions, modules, pip</li>
+          <li>Comprendre les validations et les branches (via le jeu)</li>
+          <li>Créer un dépôt GitHub pour vos exercices</li>
+        </ul>
+      </div>
+      <div class="timeline-item">
+        <h4>Mois 3 — Git avancé et premier vrai projet</h4>
+        <p><strong>Ressources :</strong> Apprendre les branches Git · apprentissage par projets (1 projet)</p>
+        <ul>
+          <li>Fusion, rebase et résolution de conflits</li>
+          <li>Projet pour le dossier de réalisations : interface REST ou bot</li>
+          <li>Fichier README, .gitignore, branches de fonctionnalités</li>
+        </ul>
+      </div>
+      <div class="timeline-item">
+        <h4>Mois 4 — Projets pour le dossier de réalisations (×2)</h4>
+        <p><strong>Ressources :</strong> Apprentissage par projets · documentation officielle des bibliothèques</p>
+        <ul>
+          <li>Application complète légère (Flask ou FastAPI et interface utilisateur)</li>
+          <li>Tests unitaires de base (pytest)</li>
+          <li>Deuxième projet distinct (données, automatisation, application de bureau…)</li>
+        </ul>
+      </div>
+      <div class="timeline-item">
+        <h4>Mois 5 — Profondeur technique</h4>
+        <p><strong>Ressources :</strong> Construisez votre propre X (1 sujet au choix)</p>
+        <ul>
+          <li>Choisir : interpréteur de commandes, Git simplifié ou interpréteur de langage</li>
+          <li>Documenter l'architecture dans le fichier README</li>
+          <li>Optionnel : CS50 Web si orientation web</li>
+        </ul>
+      </div>
+      <div class="timeline-item">
+        <h4>Mois 6 — Conception de systèmes et synthèse</h4>
+        <p><strong>Ressources :</strong> Guide de conception de systèmes · révision pour les entretiens</p>
+        <ul>
+          <li>Lire les sections sur la scalabilité, le cache et les bases de données</li>
+          <li>Concevoir sur papier : « Comment faire passer mon projet du mois 4 à l'échelle ? »</li>
+          <li>Mettre à jour le curriculum vitæ, LinkedIn et les projets épinglés sur GitHub</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="subsection-title">Planning hebdomadaire type (dix heures)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Jour</th><th>Durée</th><th>Activité</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Lun.–mer.</td><td>2 heures par jour</td><td>Cours vidéo ou leçons interactives</td></tr>
+          <tr><td>Jeu.–ven.</td><td>2 heures par jour</td><td>Exercices, séries de problèmes et défis de programmation</td></tr>
+          <tr><td>Samedi</td><td>3 heures</td><td>Projet pour le dossier de réalisations (fonctionnalité ou correction de bogue)</td></tr>
+          <tr><td>Dimanche</td><td>1 heure</td><td>Relecture des notes, envoi Git et journal d'apprentissage</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <section id="synthese">
+    <h2><span class="num">7</span> Synthèse — Tableau comparatif global</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Ressource</th>
+            <th>Gratuit</th>
+            <th>Certificat</th>
+            <th>Niveau</th>
+            <th>Pratique</th>
+            <th>Théorie</th>
+            <th>Durée type</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>CS50 (Harvard)</td><td>✅</td><td>✅</td><td>Débutant et plus</td><td><span class="stars">★★★</span></td><td><span class="stars">★★★★★</span></td><td>3 à 6 mois</td></tr>
+          <tr><td>freeCodeCamp</td><td>✅</td><td>✅</td><td>Débutant</td><td><span class="stars">★★★★</span></td><td><span class="stars">★★★</span></td><td>2 à 4 mois</td></tr>
+          <tr><td>Apprentissage par projets</td><td>✅</td><td>❌</td><td>Variable</td><td><span class="stars">★★★★★</span></td><td><span class="stars">★★</span></td><td>Par projet</td></tr>
+          <tr><td>Construisez votre propre X</td><td>✅*</td><td>❌</td><td>Avancé</td><td><span class="stars">★★★★</span></td><td><span class="stars">★★★★</span></td><td>Long</td></tr>
+          <tr><td>Apprendre les branches Git</td><td>✅</td><td>❌</td><td>Tous niveaux</td><td><span class="stars">★★★★★</span></td><td><span class="stars">★★★</span></td><td>2 à 8 heures</td></tr>
+          <tr><td>Oh My Git !</td><td>✅</td><td>❌</td><td>Débutant</td><td><span class="stars">★★★★</span></td><td><span class="stars">★★</span></td><td>1 à 3 heures</td></tr>
+          <tr><td>Guide de conception de systèmes</td><td>✅</td><td>❌</td><td>Intermédiaire et plus</td><td><span class="stars">★</span></td><td><span class="stars">★★★★★</span></td><td>20 à 40 heures</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="compare-legend">* Construisez votre propre X : lecture gratuite · défis Codecrafters optionnels payants.</p>
+
+    <h3 class="subsection-title">Quelle ressource pour quel objectif ?</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Votre objectif</th><th>Commencez par</th><th>Puis</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Premier emploi de développeur junior</td><td>freeCodeCamp Python</td><td>trois projets d'apprentissage par projets et GitHub</td></tr>
+          <tr><td>Bases solides sur le long terme</td><td>CS50P</td><td>CS50 Web ou Construisez votre propre X</td></tr>
+          <tr><td>Contribuer à un dépôt (par ex. logiciel libre)</td><td>Oh My Git ! puis Apprendre les branches Git</td><td>GitHub et demande de fusion sur un petit projet</td></tr>
+          <tr><td>Entretien technique pour un poste confirmé</td><td>Guide de conception de systèmes</td><td>entretiens blancs et Construisez votre propre X</td></tr>
+          <tr><td>Données et automatisation en Python</td><td>CS50P ou freeCodeCamp</td><td>projet d'apprentissage par projets orienté scripts ou interface de programmation</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+<!-- FORMATION-CURRICULUM:START -->
+
+<section id="cs50p-detail">
+  <h2><span class="num">A</span> CS50P — Programme semaine par semaine</h2>
+  <p class="section-lead">
+    Parcours officiel
+    <a href="https://cs50.harvard.edu/python" target="_blank" rel="noopener">Introduction à la programmation avec Python (CS50P)</a>
+    (David Malan, Harvard). Dix semaines, séries de problèmes notées, projet final.
+    <strong>Durée totale :</strong> 90 à 140 heures.
+  </p>
+  <div class="curriculum-grid">
+
+<article class="curriculum-card" id="cs50p-w0">
+  <div class="curriculum-head">
+    <span class="curriculum-num">Semaine 0</span>
+    <span class="curriculum-hours">8 à 12 h</span>
+  </div>
+  <h4><a href="https://cs50.harvard.edu/python/weeks/0/" target="_blank" rel="noopener">Fonctions et variables</a></h4>
+  <p class="curriculum-topics"><strong>Sujets :</strong> Fonctions, Arguments, Effets de bord, Valeurs de retour, Variables, Commentaires, Pseudo-code, Chaînes de caractères…</p>
+  <ul class="curriculum-skills"><li>Écrire des fonctions réutilisables</li><li>Lire des messages d&#x27;erreur</li><li>Utiliser le mode interactif Python</li></ul>
+  <p class="curriculum-deliverable"><strong>Livrable :</strong> Série de problèmes : fonctions simples, conversion de types, formatage de chaînes</p>
+</article>
+
+<article class="curriculum-card" id="cs50p-w1">
+  <div class="curriculum-head">
+    <span class="curriculum-num">Semaine 1</span>
+    <span class="curriculum-hours">8 à 12 h</span>
+  </div>
+  <h4><a href="https://cs50.harvard.edu/python/weeks/1/" target="_blank" rel="noopener">Conditions</a></h4>
+  <p class="curriculum-topics"><strong>Sujets :</strong> if / elif / else, Comparaisons, Opérateurs logiques, Booléens, Indentation, match (Python 3.10+)</p>
+  <ul class="curriculum-skills"><li>Modéliser des décisions</li><li>Valider des entrées utilisateur</li></ul>
+  <p class="curriculum-deliverable"><strong>Livrable :</strong> Problèmes : jeux de devinettes, calculs conditionnels, validation</p>
+</article>
+
+<article class="curriculum-card" id="cs50p-w2">
+  <div class="curriculum-head">
+    <span class="curriculum-num">Semaine 2</span>
+    <span class="curriculum-hours">10 à 14 h</span>
+  </div>
+  <h4><a href="https://cs50.harvard.edu/python/weeks/2/" target="_blank" rel="noopener">Boucles</a></h4>
+  <p class="curriculum-topics"><strong>Sujets :</strong> while, for, range(), Listes, Dictionnaires (introduction), break / continue</p>
+  <ul class="curriculum-skills"><li>Itérer sur des collections</li><li>Éviter les boucles infinies</li></ul>
+  <p class="curriculum-deliverable"><strong>Livrable :</strong> Problèmes : traitement de listes, génération de motifs, agrégations</p>
+</article>
+
+<article class="curriculum-card" id="cs50p-w3">
+  <div class="curriculum-head">
+    <span class="curriculum-num">Semaine 3</span>
+    <span class="curriculum-hours">8 à 12 h</span>
+  </div>
+  <h4><a href="https://cs50.harvard.edu/python/weeks/3/" target="_blank" rel="noopener">Exceptions</a></h4>
+  <p class="curriculum-topics"><strong>Sujets :</strong> try / except / else / finally, ValueError, Gestion d&#x27;erreurs, Validation robuste</p>
+  <ul class="curriculum-skills"><li>Programmer de façon défensive</li><li>Rédiger des messages d&#x27;erreur clairs</li></ul>
+  <p class="curriculum-deliverable"><strong>Livrable :</strong> Problèmes : analyseurs tolérants aux erreurs, menus interactifs</p>
+</article>
+
+<article class="curriculum-card" id="cs50p-w4">
+  <div class="curriculum-head">
+    <span class="curriculum-num">Semaine 4</span>
+    <span class="curriculum-hours">10 à 14 h</span>
+  </div>
+  <h4><a href="https://cs50.harvard.edu/python/weeks/4/" target="_blank" rel="noopener">Bibliothèques</a></h4>
+  <p class="curriculum-topics"><strong>Sujets :</strong> import, Modules, random, statistics, requests (introduction), Paquets, pip</p>
+  <ul class="curriculum-skills"><li>Réutiliser l&#x27;écosystème Python</li><li>Lire la documentation officielle</li></ul>
+  <p class="curriculum-deliverable"><strong>Livrable :</strong> Problèmes : scripts utilisant des bibliothèques standard et tierces</p>
+</article>
+
+<article class="curriculum-card" id="cs50p-w5">
+  <div class="curriculum-head">
+    <span class="curriculum-num">Semaine 5</span>
+    <span class="curriculum-hours">10 à 14 h</span>
+  </div>
+  <h4><a href="https://cs50.harvard.edu/python/weeks/5/" target="_blank" rel="noopener">Tests unitaires</a></h4>
+  <p class="curriculum-topics"><strong>Sujets :</strong> pytest / unittest, assert, Tests de régression, Couverture des cas limites</p>
+  <ul class="curriculum-skills"><li>Écrire des tests avant ou après le code</li><li>Déboguer à l&#x27;aide des tests</li></ul>
+  <p class="curriculum-deliverable"><strong>Livrable :</strong> Problèmes : fonctions testées automatiquement</p>
+</article>
+
+<article class="curriculum-card" id="cs50p-w6">
+  <div class="curriculum-head">
+    <span class="curriculum-num">Semaine 6</span>
+    <span class="curriculum-hours">10 à 14 h</span>
+  </div>
+  <h4><a href="https://cs50.harvard.edu/python/weeks/6/" target="_blank" rel="noopener">Fichiers (entrées / sorties)</a></h4>
+  <p class="curriculum-topics"><strong>Sujets :</strong> open(), with, CSV, JSON, Lecture et écriture, Encodage UTF-8</p>
+  <ul class="curriculum-skills"><li>Persister des données</li><li>Analyser des formats structurés</li></ul>
+  <p class="curriculum-deliverable"><strong>Livrable :</strong> Problèmes : analyse de fichiers CSV/JSON, génération de rapports</p>
+</article>
+
+<article class="curriculum-card" id="cs50p-w7">
+  <div class="curriculum-head">
+    <span class="curriculum-num">Semaine 7</span>
+    <span class="curriculum-hours">8 à 12 h</span>
+  </div>
+  <h4><a href="https://cs50.harvard.edu/python/weeks/7/" target="_blank" rel="noopener">Expressions régulières</a></h4>
+  <p class="curriculum-topics"><strong>Sujets :</strong> re, Motifs, Groupes, re.search / re.findall, Validation de formats</p>
+  <ul class="curriculum-skills"><li>Extraire des données d&#x27;un texte</li><li>Nettoyer des entrées</li></ul>
+  <p class="curriculum-deliverable"><strong>Livrable :</strong> Problèmes : validateurs de courriel, extraction de motifs</p>
+</article>
+
+<article class="curriculum-card" id="cs50p-w8">
+  <div class="curriculum-head">
+    <span class="curriculum-num">Semaine 8</span>
+    <span class="curriculum-hours">12 à 16 h</span>
+  </div>
+  <h4><a href="https://cs50.harvard.edu/python/weeks/8/" target="_blank" rel="noopener">Programmation orientée objet</a></h4>
+  <p class="curriculum-topics"><strong>Sujets :</strong> class, __init__, self, Méthodes, Héritage, Propriétés, dataclasses (introduction)</p>
+  <ul class="curriculum-skills"><li>Modéliser des domaines métier</li><li>Encapsuler l&#x27;état</li></ul>
+  <p class="curriculum-deliverable"><strong>Livrable :</strong> Problèmes : classes métier (comptes, inventaires, jeux)</p>
+</article>
+
+<article class="curriculum-card" id="cs50p-w9">
+  <div class="curriculum-head">
+    <span class="curriculum-num">Semaine 9</span>
+    <span class="curriculum-hours">15 à 25 h</span>
+  </div>
+  <h4><a href="https://cs50.harvard.edu/python/weeks/9/" target="_blank" rel="noopener">Pour finir — synthèse</a></h4>
+  <p class="curriculum-topics"><strong>Sujets :</strong> Ensembles (set), Dictionnaires avancés, Fonctions lambda, map / filter, Compréhensions de listes, Projet final</p>
+  <ul class="curriculum-skills"><li>Synthèse du parcours</li><li>Projet autonome structuré</li></ul>
+  <p class="curriculum-deliverable"><strong>Livrable :</strong> Projet final CS50P (application complète au choix)</p>
+</article>
+</div>
+</section>
+
+<section id="fcc-detail">
+  <h2><span class="num">B</span> freeCodeCamp — Calcul scientifique avec Python</h2>
+  <p class="section-lead">
+    Certification
+    <a href="https://www.freecodecamp.org/learn/scientific-computing-with-python/" target="_blank" rel="noopener">Calcul scientifique avec Python</a>
+  (Scientific Computing with Python).
+    Parcours par exercices interactifs et <strong>cinq projets obligatoires</strong> pour le certificat.
+    Section historique <em>Python pour tous</em> (Charles Severance) disponible en complément.
+  </p>
+  <h3 class="subsection-title">Modules interactifs (parcours actuel)</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Module</th><th>Lien</th><th>Contenu</th><th>Durée</th></tr></thead>
+    <tbody><tr><td>Bases de Python</td><td>https://www.freecodecamp.org/learn/scientific-computing-with-python/#introduction-to-python-basics</td><td>Variables, types, opérateurs, entrées et sorties</td><td>15 à 20 h</td></tr>
+<tr><td>Boucles et séquences</td><td>https://www.freecodecamp.org/learn/scientific-computing-with-python/#learn-python-loops-and-sequences</td><td>for, while, listes, tuples, chaînes</td><td>20 à 25 h</td></tr>
+<tr><td>Dictionnaires et ensembles</td><td>https://www.freecodecamp.org/learn/scientific-computing-with-python/#learn-python-dictionaries-and-sets</td><td>Dictionnaires, ensembles, structures associatives</td><td>15 à 20 h</td></tr>
+<tr><td>Gestion des erreurs</td><td>https://www.freecodecamp.org/learn/scientific-computing-with-python/#learn-error-handling-in-python</td><td>try/except, lever des exceptions</td><td>10 à 15 h</td></tr>
+<tr><td>Classes et objets</td><td>https://www.freecodecamp.org/learn/scientific-computing-with-python/#learn-python-classes-and-objects</td><td>Programmation orientée objet, attributs, méthodes</td><td>20 à 25 h</td></tr>
+<tr><td>Programmation orientée objet avancée</td><td>https://www.freecodecamp.org/learn/scientific-computing-with-python/#introduction-to-oop-in-python</td><td>Héritage, polymorphisme, encapsulation</td><td>15 à 20 h</td></tr>
+<tr><td>Structures de données linéaires</td><td>https://www.freecodecamp.org/learn/scientific-computing-with-python/#introduction-to-linear-data-structures-in-python</td><td>Piles, files, listes chaînées</td><td>20 à 25 h</td></tr>
+<tr><td>Algorithmes</td><td>https://www.freecodecamp.org/learn/scientific-computing-with-python/#learn-algorithms-in-python</td><td>Tri, recherche, complexité</td><td>25 à 30 h</td></tr>
+<tr><td>Graphes et arbres</td><td>https://www.freecodecamp.org/learn/scientific-computing-with-python/#learn-graphs-and-trees-in-python</td><td>Parcours, arbres binaires</td><td>25 à 30 h</td></tr>
+<tr><td>Programmation dynamique</td><td>https://www.freecodecamp.org/learn/scientific-computing-with-python/#learn-dynamic-programming-in-python</td><td>Mémoïsation, sous-problèmes</td><td>20 à 25 h</td></tr></tbody>
+  </table></div>
+  <h3 class="subsection-title">Cinq projets de certification (obligatoires)</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Projet</th><th>Description</th><th>Compétences évaluées</th></tr></thead>
+    <tbody><tr><td>Formatteur arithmétique</td><td>Formater des opérations arithmétiques sur plusieurs lignes</td><td>Fonctions, boucles, formatage</td></tr>
+<tr><td>Calculateur de temps</td><td>Additionner des durées et calculer le jour de la semaine</td><td>Dates, exceptions, logique</td></tr>
+<tr><td>Application de budget</td><td>Catégoriser des dépenses et produire des rapports</td><td>Classes, encapsulation, rapports</td></tr>
+<tr><td>Calculateur d&#x27;aire de polygone</td><td>Calculer aires et périmètres de polygones</td><td>Héritage, formules mathématiques</td></tr>
+<tr><td>Calculateur de probabilités</td><td>Simuler des tirages et estimer des probabilités</td><td>Classes, aléatoire, statistiques</td></tr></tbody>
+  </table></div>
+  <div class="phase-banner">
+    <strong>Parcours historique PY4E :</strong> Pourquoi programmer ?, Variables et expressions, Exécution conditionnelle, Fonctions, Boucles et itérations, Chaînes de caractères, Fichiers, Listes, Dictionnaires, Tuples, Expressions régulières, Programmation réseau, Services web, Programmation orientée objet, Bases de données, Visualisation de données.
+    Vidéos et exercices complémentaires en bas du parcours freeCodeCamp.
+  </div>
+</section>
+
+<section id="pbl-catalog">
+  <h2><span class="num">C</span> Apprentissage par projets — Catalogue Python</h2>
+  <p class="section-lead">
+    Sélection structurée depuis
+    <a href="https://github.com/practical-tutorials/project-based-learning" target="_blank" rel="noopener">Apprentissage par projets</a>
+    (Project Based Learning).
+    Chaque projet enrichit votre dossier de réalisations sur GitHub.
+    Réalisez <strong>au moins trois projets</strong> avant de postuler.
+  </p>
+  
+<h3 class="subsection-title">Débutant</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Projet</th><th>Compétences visées</th></tr></thead>
+  <tbody><tr><td>Calculatrice en ligne de commande</td><td>Interface en terminal, fonctions, conditions</td></tr><tr><td>Liste de tâches</td><td>Fichiers JSON, création / lecture / mise à jour / suppression</td></tr><tr><td>Jeu du pendu</td><td>Chaînes, boucles, aléatoire</td></tr><tr><td>Convertisseur d&#x27;unités</td><td>Fonctions, validation des entrées</td></tr><tr><td>Générateur de mots de passe</td><td>Aléatoire, chaînes, sécurité de base</td></tr></tbody>
+</table></div>
+<h3 class="subsection-title">Intermédiaire</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Projet</th><th>Compétences visées</th></tr></thead>
+  <tbody><tr><td>Interface REST avec Flask</td><td>HTTP, JSON, routes, méthodes</td></tr><tr><td>Interface REST avec FastAPI</td><td>Typage, documentation automatique, asynchrone (introduction)</td></tr><tr><td>Extracteur web</td><td>Requêtes HTTP, analyse HTML, export CSV</td></tr><tr><td>Bot Discord</td><td>Interface tierce, événements, asynchrone</td></tr><tr><td>Tableau de bord météo</td><td>Interface externe, cache, affichage</td></tr><tr><td>Gestionnaire de contacts</td><td>SQLite, opérations CRUD, interface terminal ou web</td></tr></tbody>
+</table></div>
+<h3 class="subsection-title">Avancé</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Projet</th><th>Compétences visées</th></tr></thead>
+  <tbody><tr><td>Moteur de recherche miniature</td><td>Indexation, classement basique</td></tr><tr><td>Système de recommandation</td><td>Données, similarité, apprentissage automatique (introduction)</td></tr><tr><td>Plateforme de blogs</td><td>Authentification, base de données, modèles</td></tr><tr><td>Pipeline de données (ETL)</td><td>Extraction, transformation, chargement</td></tr><tr><td>Chat en temps réel</td><td>WebSockets, concurrence</td></tr></tbody>
+</table></div>
+</section>
+
+<section id="byox-catalog">
+  <h2><span class="num">D</span> Construisez votre propre X — Parcours de reconstruction</h2>
+  <p class="section-lead">
+    Catalogue
+    <a href="https://github.com/codecrafters-io/build-your-own-x" target="_blank" rel="noopener">Construisez votre propre X</a>
+    (Build Your Own X).
+    Reconstruire des technologies connues pour comprendre leur fonctionnement interne.
+    <strong>Objectif :</strong> un projet terminé sur douze mois.
+  </p>
+  
+<h3 class="subsection-title">Fondations système <span class="badge level">Intermédiaire</span></h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Projet</th><th>Concepts clés</th><th>Durée estimée</th></tr></thead>
+  <tbody><tr><td>Interpréteur de commandes</td><td>Processus, fork, analyse syntaxique</td><td>1 à 3 sem.</td></tr><tr><td>Git simplifié</td><td>Objets Git, validations, branches</td><td>2 à 4 sem.</td></tr><tr><td>SQLite / base de données</td><td>Stockage, requêtes, persistance</td><td>2 à 4 sem.</td></tr></tbody>
+</table></div>
+<h3 class="subsection-title">Réseau et services <span class="badge level">Intermédiaire avancé</span></h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Projet</th><th>Concepts clés</th><th>Durée estimée</th></tr></thead>
+  <tbody><tr><td>Serveur HTTP</td><td>Sockets, requêtes HTTP, routage</td><td>1 à 2 sem.</td></tr><tr><td>Redis</td><td>Structures en mémoire, protocole RESP</td><td>2 à 3 sem.</td></tr><tr><td>Répartiteur de charge</td><td>Répartition, vérifications d&#x27;état</td><td>1 à 2 sem.</td></tr></tbody>
+</table></div>
+<h3 class="subsection-title">Langages et compilation <span class="badge level">Avancé</span></h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Projet</th><th>Concepts clés</th><th>Durée estimée</th></tr></thead>
+  <tbody><tr><td>Interpréteur Lisp</td><td>Arbre syntaxique, évaluation, environnements</td><td>3 à 6 sem.</td></tr><tr><td>Compilateur (sous-ensemble)</td><td>Analyse lexicale, analyse syntaxique, génération de code</td><td>4 à 8 sem.</td></tr><tr><td>Conteneur (type Docker)</td><td>Espaces de noms, images, isolation</td><td>3 à 5 sem.</td></tr></tbody>
+</table></div>
+<h3 class="subsection-title">Spécialisations <span class="badge level">Avancé</span></h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Projet</th><th>Concepts clés</th><th>Durée estimée</th></tr></thead>
+  <tbody><tr><td>Chaîne de blocs</td><td>Blocs, preuve de travail</td><td>2 à 4 sem.</td></tr><tr><td>Moteur de recherche</td><td>Exploration, index, classement</td><td>4 à 6 sem.</td></tr><tr><td>BitTorrent</td><td>Pair à pair, protocole, fragments</td><td>3 à 5 sem.</td></tr></tbody>
+</table></div>
+</section>
+
+<section id="git-detail">
+  <h2><span class="num">E</span> Git — Parcours complet (jeu et simulateur)</h2>
+  <p class="section-lead">
+    <strong>Ordre recommandé :</strong>
+    <a href="https://ohmygit.org" target="_blank" rel="noopener">Oh My Git !</a> (intuition visuelle),
+    puis <a href="https://learngitbranching.js.org" target="_blank" rel="noopener">Apprendre les branches Git</a>
+    (Learn Git Branching — maîtrise technique).
+    Ensuite : dépôt GitHub réel avec branches et demandes de fusion.
+  </p>
+  <h3 class="subsection-title">Oh My Git ! — niveaux</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Niveau</th><th>Objectif</th><th>Durée</th></tr></thead>
+    <tbody><tr><td>Introduction</td><td>Validations et historique visuel</td><td>30 min</td></tr>
+<tr><td>Branches</td><td>Créer et fusionner des branches</td><td>45 min</td></tr>
+<tr><td>Dépôts distants</td><td>Notion de dépôt distant (introduction)</td><td>30 min</td></tr>
+<tr><td>États de l&#x27;arbre de travail</td><td>Zone d&#x27;indexation, modifications</td><td>45 min</td></tr>
+<tr><td>Niveau final</td><td>Synthèse des mécanismes Git</td><td>30 min</td></tr></tbody>
+  </table></div>
+  <h3 class="subsection-title">Apprendre les branches Git — niveaux</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Identifiant</th><th>Nom</th><th>Compétences</th><th>Durée</th></tr></thead>
+    <tbody><tr><td>main</td><td>Introduction</td><td>Validations, branches, fusion de base</td><td>30 min</td></tr>
+<tr><td>rampup1</td><td>Montée en puissance 1</td><td>Rebase (introduction), HEAD</td><td>45 min</td></tr>
+<tr><td>rampup2</td><td>Montée en puissance 2</td><td>HEAD détaché, références</td><td>45 min</td></tr>
+<tr><td>merge1</td><td>Fusion 1</td><td>Fusion, conflits simples</td><td>1 h</td></tr>
+<tr><td>merge2</td><td>Fusion 2</td><td>Stratégies de fusion</td><td>1 h</td></tr>
+<tr><td>merge3</td><td>Fusion 3</td><td>Conflits complexes</td><td>1 h</td></tr>
+<tr><td>rebase</td><td>Rebase</td><td>Rebase interactif, historique lisible</td><td>1 à 2 h</td></tr>
+<tr><td>remote</td><td>Dépôts distants</td><td>push, pull, fetch</td><td>1 h</td></tr>
+<tr><td>remoteAdvanced</td><td>Distant avancé</td><td>Branches de suivi, demandes de fusion</td><td>1 h</td></tr></tbody>
+  </table></div>
+</section>
+
+<section id="sd-detail">
+  <h2><span class="num">F</span> Conception de systèmes — Programme d'étude (12 semaines)</h2>
+  <p class="section-lead">
+    Basé sur le
+    <a href="https://github.com/donnemartin/system-design-primer" target="_blank" rel="noopener">Guide de conception de systèmes</a>
+    (Guide de conception de systèmes).
+    Six phases, fiches mémoire Anki, études de cas d'entretien avec solutions.
+    À aborder <strong>après</strong> avoir déployé au moins une application avec base de données.
+  </p>
+  <div class="curriculum-phases">
+<div class="curriculum-phase">
+  <h4>Phase 1 — Fondations (semaines 1 à 2)</h4>
+  <ul><li>Performance et scalabilité</li><li>Latence et débit</li><li>Disponibilité et cohérence</li><li>Théorème CAP</li><li>Modèles de cohérence (faible, éventuelle, forte)</li></ul>
+</div>
+<div class="curriculum-phase">
+  <h4>Phase 2 — Infrastructure (semaines 3 à 4)</h4>
+  <ul><li>DNS</li><li>Réseau de diffusion de contenu (push / pull)</li><li>Répartiteur de charge (couche 4 / couche 7)</li><li>Proxy inverse</li><li>Montée en charge horizontale</li><li>Modèles de disponibilité</li></ul>
+</div>
+<div class="curriculum-phase">
+  <h4>Phase 3 — Application (semaines 5 à 6)</h4>
+  <ul><li>Couche application</li><li>Microservices</li><li>Découverte de services</li><li>Communication : TCP, UDP, RPC, REST</li><li>Files de messages et files de tâches</li></ul>
+</div>
+<div class="curriculum-phase">
+  <h4>Phase 4 — Données (semaines 7 à 8)</h4>
+  <ul><li>SGBDR : réplication maître-esclave et maître-maître</li><li>Fédération, partitionnement</li><li>Dénormalisation, optimisation SQL</li><li>NoSQL : clé-valeur, document, colonnes, graphe</li><li>SQL ou NoSQL — critères de choix</li></ul>
+</div>
+<div class="curriculum-phase">
+  <h4>Phase 5 — Performance (semaines 9 à 10)</h4>
+  <ul><li>Stratégies de cache (cache en regard, écriture synchrone, écriture différée)</li><li>Cache client, CDN, serveur web, base de données, application</li><li>Asynchronisme, contre-pression</li><li>Sécurité applicative</li></ul>
+</div>
+<div class="curriculum-phase">
+  <h4>Phase 6 — Entretiens (semaines 11 à 12)</h4>
+  <ul><li>Méthode en quatre étapes (besoins, conception haut niveau, composants, mise à l&#x27;échelle)</li><li>Calculs d&#x27;ordre de grandeur (latences, puissances de 2)</li><li>Études de cas réelles</li><li>Fiches mémoire Anki</li><li>Questions d&#x27;entretien avec solutions</li></ul>
+</div></div>
+  <h3 class="subsection-title">Cas d'entretien avec solutions</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Étude de cas</th><th>Concepts clés</th></tr></thead>
+    <tbody><tr><td>Raccourcisseur d&#x27;URL (Pastebin / Bit.ly)</td><td>Hachage, base de données, redirection</td></tr>
+<tr><td>Fil d&#x27;actualité Twitter / Facebook</td><td>Diffusion, cache, fil chronologique</td></tr>
+<tr><td>Robot d&#x27;indexation web</td><td>Exploration, file d&#x27;URL, déduplication</td></tr>
+<tr><td>Agrégateur financier (Mint)</td><td>Interfaces tierces, synchronisation, sécurité</td></tr>
+<tr><td>Graphe social</td><td>Graphes, recommandations, partitionnement</td></tr>
+<tr><td>Cache clé-valeur pour moteur de recherche</td><td>Partitionnement, cohérence, éviction</td></tr>
+<tr><td>Classement des ventes Amazon</td><td>Compteurs, agrégation, fenêtres temporelles</td></tr>
+<tr><td>Système à millions d&#x27;utilisateurs sur AWS</td><td>Mise à l&#x27;échelle automatique, multi-zones, supervision</td></tr></tbody>
+  </table></div>
+</section>
+
+<section id="programme-12-mois">
+  <h2><span class="num">G</span> Programme ultra-complet — 12 mois</h2>
+  <p class="section-lead">
+    Parcours intégrant <strong>toutes les ressources</strong> du guide : CS50P, freeCodeCamp,
+    apprentissage par projets, Construisez votre propre X, Git (Oh My Git ! et Apprendre les branches Git),
+    guide de conception de systèmes.
+    Rythme : <strong>12 à 15 heures par semaine</strong>. Ajustable selon votre disponibilité.
+  </p>
+  <div class="timeline">
+<div class="timeline-item">
+  <h4>Mois 1 — Fondations Python</h4>
+  <p><strong>Ressources :</strong> CS50P semaines 0 à 2 et Oh My Git !</p>
+  <ul><li>Variables jusqu&#x27;aux boucles, premières validations Git</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 2 — Python structuré</h4>
+  <p><strong>Ressources :</strong> CS50P semaines 3 à 5 et freeCodeCamp modules 1 à 3</p>
+  <ul><li>Exceptions, bibliothèques, tests</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 3 — Python et données</h4>
+  <p><strong>Ressources :</strong> CS50P semaines 6 à 8 et freeCodeCamp modules 4 à 6</p>
+  <ul><li>Fichiers, expressions régulières, programmation orientée objet</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 4 — Projet et Git avancé</h4>
+  <p><strong>Ressources :</strong> CS50P semaine 9, Apprendre les branches Git, apprentissage par projets (projet 1)</p>
+  <ul><li>Projet final CS50P, interface REST</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 5 — Algorithmes</h4>
+  <p><strong>Ressources :</strong> freeCodeCamp modules 7 à 10 et apprentissage par projets (projet 2)</p>
+  <ul><li>Structures de données, algorithmes</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 6 — Certification freeCodeCamp</h4>
+  <p><strong>Ressources :</strong> Cinq projets de certification et dossier de réalisations</p>
+  <ul><li>Certificat freeCodeCamp obtenu</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 7 — Web et déploiement</h4>
+  <p><strong>Ressources :</strong> CS50 Web (partie 1) et apprentissage par projets (projet 3)</p>
+  <ul><li>HTML, CSS, JavaScript, déploiement</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 8 — Profondeur technique</h4>
+  <p><strong>Ressources :</strong> Construisez votre propre X — interpréteur de commandes ou Git</p>
+  <ul><li>Compréhension des systèmes</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 9 — Réseau</h4>
+  <p><strong>Ressources :</strong> Construisez votre propre X — serveur HTTP ou Redis</p>
+  <ul><li>Services et protocoles</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 10 — Conception — phases 1 à 3</h4>
+  <p><strong>Ressources :</strong> Guide de conception de systèmes : fondations et infrastructure</p>
+  <ul><li>Scalabilité, CDN, répartiteur de charge</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 11 — Conception — phases 4 à 6</h4>
+  <p><strong>Ressources :</strong> Guide de conception de systèmes : données et entretiens</p>
+  <ul><li>Bases de données, cache, cas d&#x27;usage</li></ul>
+</div>
+<div class="timeline-item">
+  <h4>Mois 12 — Synthèse professionnelle</h4>
+  <p><strong>Ressources :</strong> Dossier de réalisations, CV, entretiens blancs</p>
+  <ul><li>Candidatures actives</li></ul>
+</div></div>
+</section>
+<!-- FORMATION-CURRICULUM:END -->
+
+  <section id="checklist">
+    <h2><span class="num">8</span> Liste de contrôle de progression</h2>
+    <p class="section-lead">Cochez mentalement chaque étape. Vous êtes prêt à présenter un dossier de réalisations solide lorsque les quinze premières cases sont validées.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <h3>🐍 Python</h3>
+        <ul class="checklist">
+          <li>Variables, types, conditions, boucles</li>
+          <li>Fonctions et modules</li>
+          <li>Listes, dictionnaires, compréhensions</li>
+          <li>Gestion des fichiers et exceptions</li>
+          <li>Programmation orientée objet (classes, héritage)</li>
+          <li>pip et environnement virtuel (.venv)</li>
+          <li>Un script utile au quotidien</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🌳 Git et GitHub</h3>
+        <ul class="checklist">
+          <li>Oh My Git ! terminé</li>
+          <li>Apprendre les branches Git (niveau avancé)</li>
+          <li>Dépôt GitHub avec fichier README soigné</li>
+          <li>Branches de fonctionnalités et fusion</li>
+          <li>Au moins une demande de fusion</li>
+          <li>Fichier .gitignore configuré</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🚀 Projets</h3>
+        <ul class="checklist">
+          <li>Trois projets sur GitHub (épinglés sur le profil)</li>
+          <li>Un projet avec interface de programmation ou base de données</li>
+          <li>README avec installation et captures d'écran</li>
+          <li>Un projet « Construisez votre propre X » commencé ou terminé</li>
+          <li>Tests de base (pytest) sur un projet</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🏗 Conception de systèmes</h3>
+        <ul class="checklist">
+          <li>Scalabilité verticale et horizontale</li>
+          <li>Cache, réseau de diffusion de contenu, répartiteur de charge</li>
+          <li>SQL et NoSQL — quand choisir l'un ou l'autre</li>
+          <li>Concevoir l'architecture d'un Twitter miniature</li>
+          <li>Dix fiches mémoire du Guide de conception de systèmes assimilées</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Formation développeur — Parcours gratuit · Python · Git · Projets · Conception de systèmes<br>
+  Ressources : CS50 · freeCodeCamp · Apprentissage par projets · Construisez votre propre X · Apprendre les branches Git · Oh My Git ! · Guide de conception de systèmes<br>
+  Document Gaia-Supervisor · août 2026 ·
+  <a href="index.html">Accueil formation</a> ·
+  <code>docs/formation/parcours-developpeur-complet.html</code>
+</footer>
+
+<button id="back-top" type="button" aria-label="Retour en haut de page" title="Retour en haut">↑</button>
+
+<script>
+  const links = document.querySelectorAll('#topnav a');
+  const sections = [...links].map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const id = '#' + e.target.id;
+      links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === id));
+    });
+  }, { rootMargin: '-40% 0px -50% 0px' });
+  sections.forEach(s => obs.observe(s));
+
+  const backTop = document.getElementById('back-top');
+  window.addEventListener('scroll', () => {
+    backTop.classList.toggle('visible', window.scrollY > 480);
+  }, { passive: true });
+  backTop.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>

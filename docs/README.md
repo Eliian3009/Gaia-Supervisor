@@ -14,6 +14,7 @@
 | **Maison** | [COMPAGNON-VIVANT.md](COMPAGNON-VIVANT.md) | [Guide famille PDF](presentation/exports/Gaia-Opal-Presentation-Famille.pdf) |
 | **Entreprise / IT** | [TRUST-AND-SECURITY.md](TRUST-AND-SECURITY.md) | [Guide entreprise PDF](presentation/exports/Gaia-Opal-Presentation-Entreprise.pdf) |
 | **Développeur** | [ARCHITECTURE.md](ARCHITECTURE.md) · [APPS.md](APPS.md) | [Interfaces PDF](presentation/exports/Gaia-Opal-Interfaces-21-modules.pdf) |
+| **Apprendre à coder** | [**formation/index.html**](formation/index.html) | [Formation PDF](formation/exports/Gaia-Formation-Developpeur-Complet.pdf) |
 
 ---
 
@@ -37,6 +38,7 @@
 | [**tuto-fonctionnement.html**](tuto/tuto-fonctionnement.html) | Version HTML navigateur |
 | [**MODE-NOVICE.md**](tuto/MODE-NOVICE.md) | Pas à pas mode simple & expert |
 | [**wasteland-premium.html**](tuto/wasteland-premium.html) | **Galerie visuelle — thème Orange Rouille** |
+| [**formation/**](formation/index.html) | **Parcours développeur** — [HTML](formation/index.html) · [PDF](formation/exports/Gaia-Formation-Developpeur-Complet.pdf) |
 | [**tuto/screenshots/**](tuto/screenshots/) | Captures 01–06 (modes simple & expert) |
 | [**COMPAGNON-VIVANT.md**](COMPAGNON-VIVANT.md) | **11 ambiances · usages marché → Gaia local** |
 | [**presentation-ergonomie.html**](presentation/presentation-ergonomie.html) | **Comparaison ergonomique 21 modules** |
@@ -118,9 +120,6 @@ Design system : [DESIGN.md](presentation/DESIGN.md) · données : `modules_tutor
 | `README.md` | Vue d'ensemble projet v1.2 |
 | `CHANGELOG.md` | Historique — section `[1.2.0-opal]` |
 | `FEUILLE-DE-ROUTE.md` | Jalons versions |
-| [`roadmap/FEUILLE-DE-ROUTE.md`](roadmap/FEUILLE-DE-ROUTE.md) | **Roadmap détaillée 100 volumes — 30/100** |
-| [`roadmap/HISTORIQUE.md`](roadmap/HISTORIQUE.md) | **Journal continu de progression** |
-| [`roadmap/README.md`](roadmap/README.md) | Index des 10 volets (statuts par palier) |
 | `REVIEW-BOUCLE-latest.md` | Dernière boucle de relecture |
 
 ## Documents historiques
