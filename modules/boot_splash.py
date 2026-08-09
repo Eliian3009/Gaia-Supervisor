@@ -32,8 +32,8 @@ import time
 from typing import Optional
 
 try:
-    from PyQt6.QtCore import Qt, QTimer, QPropertyAnimation, QEasingCurve, pyqtProperty
-    from PyQt6.QtGui import QPainter, QColor, QBrush, QPen, QFont, QPolygonF, QPainterPath
+    from PyQt6.QtCore import Qt, QTimer, QPropertyAnimation, QEasingCurve, pyqtProperty, QByteArray
+    from PyQt6.QtGui import QPainter, QColor, QBrush, QPen, QFont, QPolygonF, QPainterPath, QPixmap
     from PyQt6.QtWidgets import QWidget, QVBoxLayout, QLabel, QProgressBar, QApplication
     from PyQt6.QtSvg import QSvgRenderer
     _HAS_QT = True
@@ -57,9 +57,9 @@ _GRAIN_SVG = (
 )
 
 _LOGO_SVG = """<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'>
-  <defs><radialGradient id='g' cx='50%25' cy='40%25' r='60%25'>
-    <stop offset='0%25' stop-color='#cf9a6a'/><stop offset='100%25' stop-color='#7a4e28'/></radialGradient></defs>
-  <circle cx='48' cy='48' r='30' fill='url(%23g)'/>
+  <defs><radialGradient id='g' cx='50%' cy='40%' r='60%'>
+    <stop offset='0%' stop-color='#cf9a6a'/><stop offset='100%' stop-color='#7a4e28'/></radialGradient></defs>
+  <circle cx='48' cy='48' r='30' fill='url(#g)'/>
   <circle cx='48' cy='48' r='38' fill='none' stroke='#cf9a6a' stroke-width='2' opacity='0.6'/>
   <path d='M48 18 L48 78 M18 48 L78 48' stroke='#120e0c' stroke-width='3' opacity='0.5'/>
   <circle cx='48' cy='48' r='8' fill='#120e0c'/>
@@ -87,8 +87,7 @@ if _HAS_QT:
         def _render(self):
             try:
                 rend = QSvgRenderer()
-                # le SVG inline utilise %23 (#) deja encode ; on le passe tel quel
-                rend.load(bytearray(self._svg.encode("utf-8")))
+                rend.load(QByteArray(self._svg.encode("utf-8")))
                 px = QPixmap(self._size, self._size)
                 px.fill(Qt.GlobalColor.transparent)
                 p = QPainter(px)
@@ -97,7 +96,7 @@ if _HAS_QT:
                 self._px = px
                 self.setFixedSize(self._size, self._size)
             except Exception:
-                # fallback : affiche un point/initiale plutot que le code source
+                # fallback : affiche un symbole plutot que le code source
                 self.setText("◆")
                 self.setStyleSheet(f"color:{_ACCENT}; font-size:48px;")
 
@@ -348,15 +347,32 @@ def start_boot_splash(title: str = "Gaia-Opal", auto_close_ms: int = 9000,
     return SplashHandle(proc, control_path, pipe_w)
 
 
+def _grab_save(widget, path: str):
+    try:
+        widget.grab().save(path)
+    except Exception:
+        pass
+
+
 def _run_as_child():
     """Point d'entrée du process enfant : lit --control + tube, affiche le splash."""
+
+    def _do_grab(path: str):
+        # capture apres le paint event (1.2s) ; le parent tuera le process
+        QTimer.singleShot(1200, lambda: _grab_save(splash, path))
+
     control_path = None
+    grab_path = None
     for i, a in enumerate(sys.argv):
         if a == "--control" and i + 1 < len(sys.argv):
             control_path = sys.argv[i + 1]
+        if a == "--grab" and i + 1 < len(sys.argv):
+            grab_path = sys.argv[i + 1]
     app = QApplication(sys.argv)
     splash = BootSplash(control_path=control_path)
     splash.show()
+    if grab_path:
+        _do_grab(grab_path)
 
     import threading
 
