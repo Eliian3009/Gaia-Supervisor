@@ -262,6 +262,33 @@ def _build_specs() -> list[IntentSpec]:
           ("snapshots", "archives fichiers", "liste snapshots"),
           priority=25, label="Snapshots"),
 
+        # ── Centre d'intelligence ────────────────────────────────
+        P("know_add", "knowledge", "__knowledge_add__",
+          ("ajoute au savoir", "ajoute dans le savoir", "apprends que", "retiens que",
+           "mémorise que", "memorise que", "souviens-toi"),
+          verbs=("ajoute", "apprends", "retiens", "mémorise", "memorise"),
+          priority=45,
+          param_patterns=(
+              r"(?:ajoute au savoir|retiens|mémorise|memorise|apprends)(?:\s+que)?\s+(.+)",
+          ),
+          param_key="text", label="Ajouter au savoir"),
+        P("know_search", "knowledge", "__knowledge_search__",
+          ("cherche dans le savoir", "cherche dans mes connaissances", "question savoir",
+           "interroge le savoir", "connaissance"),
+          verbs=("cherche", "interroge", "question"),
+          priority=42,
+          param_patterns=(
+              r"cherche dans (?:le |mes )?(?:savoir|connaissances?)\s+(.+)",
+              r"question savoir\s+(.+)",
+          ),
+          param_key="question", label="Chercher savoir"),
+        P("know_index", "knowledge", "__knowledge_index__",
+          ("indexe le savoir", "indexe tout", "reindexe le savoir", "chunk le savoir"),
+          verbs=("indexe", "reindexe", "chunk"), priority=38, label="Indexer savoir"),
+        P("know_status", "knowledge", "__knowledge_status__",
+          ("état du savoir", "etat du savoir", "stats savoir", "centre intelligence"),
+          priority=30, label="État savoir"),
+
         # ── Système ──────────────────────────────────────────────
         P("wifi_scan", "network", "wifi_scan",
           ("scan wifi", "scanne le wifi", "reseaux wifi", "réseaux wifi", "wifi", "wi-fi", "reseau", "réseau"),
@@ -508,6 +535,46 @@ def _handle_special(spec: IntentSpec, kwargs: dict[str, Any], raw: str) -> Inten
             return IntentResult(True, spec.app_id, tool, _format_tool_result("integrations_status", res))
         except Exception as e:
             return IntentResult(False, spec.app_id, tool, str(e))
+
+    if tool == "__knowledge_add__":
+        fact = kwargs.get("text") or _strip_prefix(raw, list(spec.triggers) + list(spec.verbs))
+        try:
+            from core import knowledge as kn
+            res = kn.add_knowledge(fact)
+            return IntentResult(True, "knowledge", tool, res.get("message", "Ajouté au savoir."))
+        except Exception as e:
+            return IntentResult(False, "knowledge", tool, str(e))
+
+    if tool == "__knowledge_search__":
+        q = kwargs.get("question") or kwargs.get("text") or _strip_prefix(raw, list(spec.triggers) + list(spec.verbs))
+        try:
+            from core import knowledge as kn
+            return IntentResult(True, "knowledge", tool, kn.format_hits_for_chat(kn.search_all(q)))
+        except Exception as e:
+            return IntentResult(False, "knowledge", tool, str(e))
+
+    if tool == "__knowledge_index__":
+        try:
+            from core import knowledge as kn
+            res = kn.chunk_and_index()
+            return IntentResult(True, "knowledge", tool, res.get("message", "Indexation terminée."))
+        except Exception as e:
+            return IntentResult(False, "knowledge", tool, str(e))
+
+    if tool == "__knowledge_status__":
+        try:
+            from core import knowledge as kn
+            st = kn.status()
+            msg = (
+                f"**Centre d'intelligence**\n"
+                f"• Faits : {st.get('facts', 0)}\n"
+                f"• Docs indexés : {st.get('docs_indexed', 0)}\n"
+                f"• Vault : {st.get('vault_chunks', 0)}\n"
+                f"• Ingest : {st.get('ingest_files', 0)} fichier(s)"
+            )
+            return IntentResult(True, "knowledge", tool, msg)
+        except Exception as e:
+            return IntentResult(False, "knowledge", tool, str(e))
 
     return IntentResult(False, spec.app_id, tool, "handler spécial inconnu")
 

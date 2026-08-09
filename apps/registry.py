@@ -29,7 +29,9 @@ def _lazy(path: str, cls: str) -> Callable:
 
 
 _APPS: list[AppSpec] = [
-    AppSpec("cube", "Cube", "Accueil Ga-ia — mode simple", "🧊", "ui_cube", "CubeHome", []),
+    AppSpec("cube", "Cube", "Accueil Ga-ia — interface minimaliste", "🧊", "ui_cube", "CubeHome", []),
+    AppSpec("knowledge", "Savoir", "Centre d'intelligence — mémoire et documents", "🧠",
+            "apps.knowledge.panel", "KnowledgePanel", ["query", "index_docs"]),
     AppSpec("chat", "Chat", "Conversation avec Ga-ia", "💬", "gaia_chat", "GaiaChatPanel"),
     AppSpec("autopilot", "Autopilot", "File d'objectifs autonome", "🚀", "apps.autopilot.panel", "AutopilotPanel"),
     AppSpec("skills", "Skills", "Hub Agent Skills", "🧩", "apps.skills_hub.panel", "SkillsPanel"),
@@ -57,7 +59,7 @@ _APPS: list[AppSpec] = [
 # Mode expert — sidebar regroupée (Cube masqué)
 EXPERT_NAV_GROUPS: list[tuple[str, list[str]]] = [
     ("💬 Parler & Créer", ["chat", "dreams", "studio3d", "voice", "imagegen"]),
-    ("📅 Quotidien", ["agenda", "mail", "files", "network"]),
+    ("📅 Quotidien", ["agenda", "mail", "files", "knowledge", "network"]),
     ("🏠 Environnement", ["home", "sense", "world", "vision"]),
     ("🚀 Agent & Ops", ["autopilot", "skills", "fleet", "deploy"]),
     ("🔧 Technique", ["terminal", "codegraph", "health", "github", "unreal"]),
