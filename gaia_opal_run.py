@@ -29,6 +29,11 @@ import os
 import sys
 from pathlib import Path
 
+# Norme Gaia : PYTHONPATH doit etre vide au lancement — sinon le venv Hermes
+# (Hermes agent) pollue le sys.path du venv Gaia et casse cv2/numpy
+# (cv2 4.9.0.80 + numpy 1.26.4). On le retire avant tout import lourd/re-exec.
+os.environ.pop("PYTHONPATH", None)
+
 HERE = Path(__file__).resolve().parent
 
 READY_MARKER = "Gaia-OS Ready"
