@@ -155,4 +155,25 @@
 
 ---
 
+---
+
+## Mapping V62 vs V66 (recadrage `vision_analyze_image`)
+
+Le pipeline `vision_analyze_image(image_path, model='gemma3-4b-vision')` livré dans
+`modules/vision_engine.py` répond au **Volume 66 — Modèles vision** (VLM maison,
+gemma3-4b-vision sur le nœud Puissance), et **NON** au Volume 62.
+
+- **V62** = Détection de présence (`modules/presence.py`) : savoir si quelqu'un est
+  devant la machine (états absent / présent / inconnu, événements ntfy).
+- **V66** = Modèles vision (`vision.analyze(image) → description/objets`) : analyse
+  d'image via VLM (gemma3-4b-vision, fallback `/api/chat` natif Ollama).
+  `vision_analyze_image` en est l'implémentation UI-ready (sim mode
+  `GAIA_VISION_BACKEND=sim` → `ok=True` avec structure
+  `{ok, description, objects:[{label,conf}], confidence_avg}`).
+
+> Note : la doc initiale numérotait le pipeline image→analyse en V62 par erreur.
+> Correct ici : V62 = présence, V66 = modèles vision.
+
+---
+
 **Validation palier VII :** face + présence + flux stables 72 h, bench vision documenté.

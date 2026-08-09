@@ -1,9 +1,14 @@
 """Vision app panel — vue simple."""
 from __future__ import annotations
 
-from PyQt6.QtWidgets import QListWidget
+from PyQt6.QtWidgets import QFileDialog, QListWidget
 
 from apps.base import BaseAppPanel
+
+try:
+    from modules.vision_engine import vision_analyze_image
+except ImportError:  # module optionnel : ne casse pas l'UI si absent
+    vision_analyze_image = None
 
 
 class VisionPanel(BaseAppPanel):
@@ -22,7 +27,8 @@ class VisionPanel(BaseAppPanel):
         self.body_layout.addWidget(self.camera_list)
 
         self.add_action_row(
-            [("📷 Lister caméras", self.refresh), ("👤 Présence", self._presence)],
+            [("📷 Lister caméras", self.refresh), ("👤 Présence", self._presence),
+             ("🖼 Analyser image", self._analyze_image)],
             [("Seuil facial", self._threshold), ("Scène cloud", self._scene_hf)],
         )
         self.install_simple_result_area("Utilisez le panneau média en mode simple pour l'aperçu live.")
@@ -49,3 +55,22 @@ class VisionPanel(BaseAppPanel):
             "Description cloud (opt-in)",
             self.call_tool("hf_scene_describe", image_path="", question="Décris la scène"),
         )
+
+    def _analyze_image(self) -> None:
+        """Pipeline V66 (image->analyse) : choisit une image et l'analyse."""
+        if vision_analyze_image is None:
+            self.present_result(
+                "Analyse image",
+                {"ok": False, "error": "module vision_engine indisponible"},
+            )
+            return
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Choisir une image", "", "Images (*.png *.jpg *.jpeg *.bmp)"
+        )
+        if not path:
+            return
+        res = vision_analyze_image(path, model="gemma3-4b-vision")
+        if res.get("ok"):
+            self.present_result("Analyse image", res)
+        else:
+            self.present_result("Analyse image — erreur", res)

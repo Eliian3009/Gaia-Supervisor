@@ -175,6 +175,41 @@ def variante_seed(seed: int, delta: int = None):
     return random.randint(0, 2147483647)
 
 
+# ---------- FINALISATEUR : assemble prompt + neg + params (backend qualité) ----------
+def to_prompt(text: str, preset: str = None, enrich: bool = True,
+              neg: str = None, seed: int = None):
+    """Assemble le prompt final (positif + neg) consommé par image_gen.generate().
+
+    Enrichit le prompt via le LLM local (gracieux — fallback brut si Ollama
+    indisponible), ajoute le suffixe du preset de style, et renvoie le tout avec
+    le negative prompt et les réglages steps/guidance. 100% offline-safe : aucune
+    dépendance bloquante, aucune exception n'echec a l'appelant.
+
+    Args:
+        text: prompt utilisateur (fr ou en)
+        preset: clé de PRESETS (cinema/photo/oneirique/esquisse/render3D) ou None
+        enrich: si True, enrichit via enrich_prompt (gracieux)
+        neg: negative prompt (defaut NEG_DEFAULT)
+        seed: seed optionnel figé pour reproductibilite A1111
+    Returns:
+        dict {prompt, negative_prompt, steps, guidance, seed}
+    """
+    try:
+        base = enrich_prompt(text) if enrich else (text or "")
+    except Exception:
+        base = text or ""
+    suffix = PRESETS.get(preset, {}).get("suffix", "") if preset else ""
+    positive = ", ".join(p for p in (base, suffix) if p)
+    steps, guidance = apply_preset(preset)
+    return {
+        "prompt": positive,
+        "negative_prompt": neg or NEG_DEFAULT,
+        "steps": steps,
+        "guidance": guidance,
+        "seed": seed,
+    }
+
+
 if __name__ == "__main__":
     import sys
     t = sys.argv[1] if len(sys.argv) > 1 else "un chat sur une chaise"
