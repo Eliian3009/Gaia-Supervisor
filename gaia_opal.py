@@ -473,7 +473,7 @@ class GaiaOpalWindow(QMainWindow):
         if novice:
             self.switch_app_by_id("cube")
             self._expand_novice_layout()
-            self.statusBar().showMessage("🌱 Mode simple — parlez à Ga-ia")
+            self.statusBar().showMessage("🌱 Interface minimaliste — parlez à Ga-ia · 🧠 Savoir")
             self._verify_novice_ui()
         else:
             self.expert_sidebar.setFixedWidth(ExpertSidebar.WIDTH)

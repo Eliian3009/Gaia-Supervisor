@@ -133,7 +133,12 @@ class GaiaAgent:
         self._registry = None
         self.model = model
         self.last_app_id = None
+        self.last_tool_results: list[dict] = []
+        self._specialist_id = "auto"
         self._load_tools()
+
+    def set_specialist(self, agent_id: str) -> None:
+        self._specialist_id = str(agent_id or "auto")
 
     def set_model(self, model: str) -> None:
         self.model = model
@@ -154,10 +159,16 @@ class GaiaAgent:
 
     def process(self, user_input: str) -> str:
         self.last_app_id = None
+        self.last_tool_results = []
         if not user_input.strip():
             return "Dis-moi ce que tu veux faire."
         text = user_input.strip()
         low = text.lower()
+
+        # ── Savoir / centre d'intelligence (langage courant) ──
+        know_reply = self._try_knowledge_nl(text, low)
+        if know_reply:
+            return know_reply
 
         if low in ("help", "aide", "?"):
             return self._cmd_help()
@@ -202,6 +213,15 @@ class GaiaAgent:
             if intent_res:
                 self.last_app_id = intent_res.app_id
                 return intent_res.message
+        except Exception:
+            pass
+
+        # Agent spécialisé : prioriser le domaine détecté
+        try:
+            from core.specialist_agents import detect_agent
+            agent = detect_agent(text, self._specialist_id)
+            if agent.id != "auto" and agent.app_ids:
+                self.last_app_id = agent.app_ids[0]
         except Exception:
             pass
 
@@ -259,6 +279,59 @@ class GaiaAgent:
 
         return self._cmd_help()
 
+    def _try_knowledge_nl(self, text: str, low: str) -> str | None:
+        """Routes savoir : mémoriser, ajouter, chercher, indexer."""
+        try:
+            from core import knowledge as kn
+        except Exception:
+            return None
+        self.last_app_id = "knowledge"
+
+        if any(p in low for p in ("indexe le savoir", "indexe tout", "reindexe le savoir", "chunk")):
+            res = kn.chunk_and_index()
+            return res.get("message", "Indexation terminée.")
+
+        if low.startswith(("cherche dans le savoir", "cherche dans mes connaissances", "question savoir")):
+            q = text.split(" ", 3)[-1] if " " in text else text
+            for prefix in ("cherche dans le savoir", "cherche dans mes connaissances", "question savoir"):
+                if low.startswith(prefix):
+                    q = text[len(prefix):].strip(" :—-.")
+                    break
+            return kn.format_hits_for_chat(kn.search_all(q))
+
+        if any(low.startswith(p) for p in (
+            "ajoute au savoir", "ajoute dans le savoir", "apprends que",
+            "retiens que", "mémorise que", "memorise que", "souviens-toi",
+        )):
+            fact = text
+            for prefix in (
+                "ajoute au savoir que", "ajoute au savoir", "ajoute dans le savoir que",
+                "apprends que", "retiens que", "mémorise que", "memorise que",
+                "souviens-toi que", "souviens toi que",
+            ):
+                if low.startswith(prefix):
+                    fact = text[len(prefix):].strip(" :—-.")
+                    break
+            res = kn.add_knowledge(fact)
+            return res.get("message", "Ajouté au savoir.")
+
+        if low in ("état du savoir", "etat du savoir", "stats savoir", "savoir gaia"):
+            st = kn.status()
+            return (
+                f"**Centre d'intelligence**\n"
+                f"• Faits : {st.get('facts', 0)}\n"
+                f"• Docs indexés : {st.get('docs_indexed', 0)}\n"
+                f"• Vault : {st.get('vault_chunks', 0)} chunks\n"
+                f"• Ingest : {st.get('ingest_files', 0)} fichier(s)"
+            )
+
+        if "cherche dans" in low and any(w in low for w in ("savoir", "connaissance", "mémoire", "memoire")):
+            q = re.sub(r".*cherche dans (?:le |mes )?(?:savoir|connaissances?|mémoire|memoire)\s*", "", text, flags=re.I).strip()
+            if q:
+                return kn.format_hits_for_chat(kn.search_all(q))
+
+        return None
+
     def _match_skill_hint(self, text: str) -> str | None:
         try:
             from core.skills import match_skills
@@ -306,9 +379,23 @@ class GaiaAgent:
             except Exception:
                 return None
         try:
+            from core.function_calling import fc_system_prompt, run_function_calling
+            from core.specialist_agents import detect_agent, get_agent, system_prefix
+
+            agent = detect_agent(text, self._specialist_id)
             tools_hint = ""
             if self.registry:
-                tools_hint = f"Tu as acces a ~{self.registry.count()} outils locaux (wifi_scan, agenda_list, …)."
+                sample = []
+                try:
+                    for name in ("wifi_scan", "agenda_list", "query", "diagnose", "generate", "speak"):
+                        if self.registry.get(name):
+                            sample.append(name)
+                except Exception:
+                    pass
+                tools_hint = (
+                    f"Outils locaux (~{self.registry.count()}). Exemples : "
+                    f"{', '.join(sample) or 'wifi_scan, agenda_list, query'}."
+                )
             skill_block = ""
             if skill_name:
                 try:
@@ -325,37 +412,61 @@ class GaiaAgent:
                     adhd_block = "\n" + (load_skill_body("i-have-adhd") or "")[:500]
                 except Exception:
                     adhd_block = "\nADHD: action first, numbered steps, no preamble.\n"
+            know_block = ""
+            try:
+                from core.knowledge import context_for_llm
+                know_block = context_for_llm(text, top_k=3)
+                if know_block:
+                    know_block = "\n" + know_block + "\n"
+            except Exception:
+                pass
             trust_note = (
-                "Autopilot peut être ON (boucle autonome). "
-                "Le chat interactif reste Trust=0 pour force/confirm_send."
+                "Autopilot peut être ON. Le chat interactif reste Trust=0 pour force/confirm_send."
+            )
+            sys_content = (
+                system_prefix(agent, f"{tools_hint}{skill_block}{adhd_block}{know_block} {trust_note}")
+                + "\n" + fc_system_prompt()
             )
             messages = [
-                {
-                    "role": "system",
-                    "content": (
-                        "Tu es Ga-ia, compagnon offline de Julien sur Gaia-Opal (sans web). "
-                        "Cluster RJ45 PC 10.0.0.1 + Mini-PC 10.0.0.2. "
-                        f"{tools_hint}{skill_block}{adhd_block} {trust_note} Reponds en francais, concis."
-                    ),
-                },
+                {"role": "system", "content": sys_content},
                 {"role": "user", "content": text},
             ]
-            out = gc.ollama_chat(messages, model=self.model, timeout=25)
+            out = gc.ollama_chat(messages, model=self.model, timeout=30)
+            raw_content = None
             if isinstance(out, dict):
                 if out.get("error"):
                     return None
                 choices = out.get("choices") or []
                 if choices:
                     msg = choices[0].get("message") or {}
-                    content = msg.get("content")
-                    if content:
-                        return str(content)
-                if out.get("message"):
-                    return str(out["message"])
-                if out.get("response"):
-                    return str(out["response"])
-            if isinstance(out, str) and out.strip():
-                return out
+                    raw_content = msg.get("content")
+                if not raw_content and out.get("message"):
+                    raw_content = str(out["message"])
+                if not raw_content and out.get("response"):
+                    raw_content = str(out["response"])
+            elif isinstance(out, str) and out.strip():
+                raw_content = out
+
+            if raw_content and self.registry:
+                clean, tool_results = run_function_calling(str(raw_content), self.registry)
+                if tool_results:
+                    self.last_tool_results = tool_results
+                    if agent.app_ids:
+                        self.last_app_id = agent.app_ids[0]
+                lines = []
+                if clean:
+                    lines.append(clean)
+                for tr in tool_results[:4]:
+                    res = tr.get("result", {})
+                    if isinstance(res, dict) and res.get("ok") is False:
+                        lines.append(f"⚠ {tr.get('name')}: {res.get('error', 'échec')}")
+                    elif res:
+                        snippet = json.dumps(res, ensure_ascii=False)[:280] if isinstance(res, dict) else str(res)[:280]
+                        lines.append(f"✓ {tr.get('name')}: {snippet}")
+                if lines:
+                    return "\n".join(lines)
+            if raw_content:
+                return str(raw_content)
         except Exception:
             return None
         return None
@@ -400,6 +511,8 @@ class GaiaAgent:
             "• goal <texte> — enqueue Autopilot (ou exécution directe si intent clair)\n"
             "• intentions — liste des demandes NL par module\n"
             "• génère une image de … / scan wifi / mon agenda — langage courant\n"
+            "• ajoute au savoir que … / cherche dans le savoir … — centre d'intelligence\n"
+            "• agents : savoir, création, système, vision, quotidien, ops (chips UI)\n"
             "• !wifi_scan — executer un outil\n"
             "• cluster / status — topo RJ45 2 noeuds\n"
             "• scan wifi / agenda / mail — intent + ouverture app\n"

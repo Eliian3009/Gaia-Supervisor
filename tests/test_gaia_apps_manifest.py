@@ -10,15 +10,16 @@ sys.path.insert(0, str(ROOT / "core"))
 
 
 def test_manifest_21_apps_aligned():
+    from apps.registry import APP_COUNT
     from core.gaia_apps_manifest import build_manifest, validate_alignment
 
     val = validate_alignment()
     assert val.get("ok") is True
     assert val.get("aligned") is True
-    assert val.get("app_count") == 21
+    assert val.get("app_count") == APP_COUNT
 
     manifest = build_manifest()
-    assert manifest["counts"]["apps"] == 21
+    assert manifest["counts"]["apps"] == APP_COUNT
 
 
 def test_agent_layers_present():
@@ -33,13 +34,14 @@ def test_agent_layers_present():
 
 
 def test_save_and_load_manifest(tmp_path):
+    from apps.registry import APP_COUNT
     from core.gaia_apps_manifest import save_manifest, load_manifest
 
     path = tmp_path / "manifest.json"
     save_manifest(path)
     assert path.is_file()
     data = load_manifest(rebuild=True)
-    assert len(data.get("apps") or []) == 21
+    assert len(data.get("apps") or []) == APP_COUNT
 
 
 def test_bridge_alignment_synced():

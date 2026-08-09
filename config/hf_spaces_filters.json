@@ -1,5 +1,5 @@
 {
-  "_comment": "Stack fonctionnelle Gaia-OS — 21 apps × local × HF Spaces. Doc: docs/GAIA-OS-SPACES-STACK.md",
+  "_comment": "Stack fonctionnelle Gaia-OS — 24 apps × local × HF Spaces. Doc: docs/GAIA-OS-SPACES-STACK.md",
   "integration": {
     "flag_gaia_json": "hf_spaces_enabled",
     "allowlist_key": "hf_spaces_allowlist",
@@ -99,6 +99,14 @@
       "functional_when": "RAG local OK · OCR via hf_ocr si activé"
     },
     {
+      "app_id": "knowledge",
+      "title": "Savoir",
+      "status": "ok",
+      "local": ["core/knowledge.py", "memory_store", "rag_docs"],
+      "hf_spaces": [],
+      "note": "Centre d'intelligence — mémoire + documents 100% local"
+    },
+    {
       "app_id": "terminal",
       "title": "Terminal",
       "status": "ok",
@@ -143,6 +151,14 @@
       "functional_when": "gaia_3d local · mesh HQ via hf_mesh_3d cloud opt-in"
     },
     {
+      "app_id": "unreal",
+      "title": "Unreal",
+      "status": "sim",
+      "local": ["unreal_bridge"],
+      "hf_spaces": [],
+      "note": "Pilotage UE5 × Hermes — SIM par défaut"
+    },
+    {
       "app_id": "dreams",
       "title": "Rêves",
       "status": "ok",
@@ -154,6 +170,16 @@
         {"space": "prithivMLmods/FireRed-Image-Edit-1.0-Fast", "tool": "hf_image_edit_fast", "role": "edit_fast_fallback", "priority": "P3"}
       ],
       "functional_when": "SD local · Omni-Image-Editor cloud opt-in (edit/gen/upscale)"
+    },
+    {
+      "app_id": "imagegen",
+      "title": "Images",
+      "status": "ok",
+      "local": ["image_gen", "image_quality", "image_models"],
+      "hf_spaces": [
+        {"space": "mrfakename/Z-Image-Turbo", "tool": "hf_image_gen", "role": "illustration_fast", "priority": "P2"}
+      ],
+      "note": "Génération image locale + HF opt-in"
     },
     {
       "app_id": "health",

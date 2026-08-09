@@ -1,14 +1,14 @@
-"""ui_cube.py — Accueil Gaia-Opal (mode novice = chat Ga-ia)."""
+"""ui_cube.py — Accueil Gaia-Opal (interface minimaliste = chat Ga-ia)."""
 from __future__ import annotations
 
 from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtWidgets import QWidget
 
-from ui.novice_home import NoviceHome
+from ui.gaia_minimal import GaiaMinimalShell
 
 
 class CubeHome(QWidget):
-    """Point d'entrée novice — interface chat plein écran."""
+    """Point d'entrée — interface minimaliste plein écran."""
 
     open_app_requested = pyqtSignal(str)
     preview_requested = pyqtSignal(str)
@@ -20,7 +20,7 @@ class CubeHome(QWidget):
 
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
-        self._home = NoviceHome()
+        self._home = GaiaMinimalShell()
         self._home.open_app_requested.connect(self.open_app_requested.emit)
         self._home.preview_requested.connect(self.preview_requested.emit)
         self._home.mode_change_requested.connect(self.mode_change_requested.emit)
@@ -33,5 +33,4 @@ class CubeHome(QWidget):
         self._home.sync_mode(mode)
 
     def apply_theme(self) -> None:
-        if hasattr(self._home, "apply_theme"):
-            self._home.apply_theme()
+        self._home.apply_theme()

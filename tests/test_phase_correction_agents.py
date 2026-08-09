@@ -17,6 +17,7 @@ def test_each_phase_has_steps():
         assert phase.limits
 
 
-def test_21_module_contracts():
-    assert len(MODULE_CONTRACTS) == 21
-    assert len(all_app_ids()) == 21
+def test_module_contracts_count():
+    from apps.registry import APP_COUNT
+    assert len(MODULE_CONTRACTS) == APP_COUNT
+    assert len(all_app_ids()) == APP_COUNT

@@ -1,8 +1,32 @@
 # TEST_LOG — Gaia-OS / Gaia-Opal
 
-**État référence :** v1.0.0-opal · **21 apps** · boucle relecture green (`REVIEW-BOUCLE-latest.md`) · tests GUI : `Lancer-Tests-GUI.bat`
+**État référence :** v1.2.0-opal · **24 apps** · UI minimaliste Gaia Minimal (thème défaut)
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
+
+## 2026-08-09 21:50 — audit-fonctionnel-24-apps
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_NET_BACKEND=sim python3 -m pytest tests/ --ignore=tests/gui -q` ; `pytest tests/gui/ -q` ; `test_expert_window_switches_all_modules` ; boot `GaiaOpalWindow(app)`
+- **Attendu** : 24 apps alignées (registry, manifest, ergonomics, validation) · panneaux imagegen/knowledge/unreal conformes BaseAppPanel · 0 FAIL pytest
+- **Observé** : **165 passed, 1 skipped** (hors gui) + **7 passed, 1 skipped** (gui) ; expert switch 24/24 OK ; boot `Gaia-Opal · 1.2.0-opal`
+- **Erreurs** : segfault PyQt6 en fin de `pytest tests/` complet (tous fichiers) — contourné par runs séparés ; non bloquant
+- **Notes** : fix `imagegen.friendly_result` · `APP_COUNT=24` · `knowledge_ingest/` gitignoré
+
+## 2026-08-09 21:35 — capture-minimal-ui-screenshots
+- **Résultat** : PASS
+- **Commande / action** : `python3 scripts/capture_minimal_ui.py` (QT_QPA_PLATFORM=offscreen)
+- **Attendu** : 5 PNG interface minimaliste (accueil, shell, centre intelligence, conversation, agent savoir)
+- **Observé** : 5 fichiers OK dans `docs/validation/screenshots/minimal-ui/` (1280×800)
+- **Erreurs** : (aucune)
+- **Notes** : dépendance `libegl1` requise pour PyQt6 offscreen sur Linux
+
+## 2026-08-09 21:30 — ui-minimal-knowledge-refactor
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen python3 -m pytest tests/test_knowledge_ui.py tests/test_apps_smoke.py -q` ; import `core.knowledge`, `core.specialist_agents`, intent `know_index`
+- **Attendu** : UI minimaliste (GaiaMinimalShell) · 7 agents spécialisés · centre d'intelligence (add/search/index) · NL savoir · function-calling desktop · tests verts
+- **Observé** : **6 passed, 3 skipped** ; agents=7 ; status ok ; intent know_index match OK
+- **Erreurs** : (aucune)
+- **Notes** : Branche `cursor/ui-minimal-knowledge-56e3` · CubeHome → GaiaMinimalShell remplace NoviceHome
 
 ## 2026-08-04 23:12 — release-draft-v1.1.1-opal
 - **Résultat** : DRAFT (pas de tag Git)

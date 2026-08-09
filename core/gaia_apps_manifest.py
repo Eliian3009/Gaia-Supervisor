@@ -1,5 +1,5 @@
 """
-gaia_apps_manifest.py — Registre unifié 21 apps × agents × intégrations.
+gaia_apps_manifest.py — Registre unifié apps × agents × intégrations.
 
 Source de vérité dérivée (pas dupliquée) :
   - apps/registry.py (UI)
@@ -41,6 +41,7 @@ _APP_INTEGRATIONS: Dict[str, List[str]] = {
     "chat": ["omniroute", "i-have-adhd", "ai-agent-book"],
     "terminal": ["pi"],
     "files": [],
+    "knowledge": [],
     "network": [],
     "mail": [],
     "agenda": [],
@@ -48,6 +49,7 @@ _APP_INTEGRATIONS: Dict[str, List[str]] = {
     "studio3d": ["unreal-hermes"],
     "unreal": ["unreal-hermes"],
     "dreams": [],
+    "imagegen": [],
     "health": [],
     "github": [],
     "vision": [],
@@ -222,7 +224,16 @@ def validate_alignment() -> Dict[str, Any]:
 
     missing_stack = sorted(reg_ids - stack_ids)
     missing_registry = sorted(stack_ids - reg_ids)
-    ok = not missing_stack and not missing_registry and len(reg_ids) == 21
+    try:
+        from apps.registry import APP_COUNT as expected_apps
+    except Exception:
+        expected_apps = len(reg_ids)
+    ok = (
+        not missing_stack
+        and not missing_registry
+        and len(reg_ids) == expected_apps
+        and len(built_ids) == expected_apps
+    )
 
     return _ok(
         aligned=ok,
@@ -274,7 +285,7 @@ def bridge_alignment() -> Dict[str, Any]:
 
 
 def reorg_audit(*, rebuild: bool = True) -> Dict[str, Any]:
-    """Audit réorg — régénère manifest, valide 21 apps, compare ponts agent_loop."""
+    """Audit réorg — régénère manifest, valide apps registry, compare ponts agent_loop."""
     if rebuild:
         save_manifest()
     alignment = validate_alignment()

@@ -345,6 +345,11 @@ Génère un PLAN JSON STRICT:
             "orca_spawn": ("modules.orca_orchestrator", "spawn_fleet"),
             "omniroute": ("modules.omniroute_local", "route"),
             "integrations_status": ("core.integrations_registry", "status"),
+            "unreal_status": ("modules.unreal_bridge", "unreal_status"),
+            "unreal_generate_cpp": ("modules.unreal_bridge", "unreal_generate_cpp"),
+            "hermes_review_unreal": ("modules.unreal_bridge", "hermes_review_unreal"),
+            "hermes_unreal_workflow": ("modules.unreal_bridge", "hermes_unreal_workflow"),
+            "unreal_build": ("modules.unreal_bridge", "unreal_build"),
         }
         if name in bridges:
             mod_name, fn_name = bridges[name]

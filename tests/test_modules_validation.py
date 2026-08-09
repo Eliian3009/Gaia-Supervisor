@@ -1,4 +1,4 @@
-"""Validation complète des 21 modules — UI + outils smoke."""
+"""Validation complète des modules — UI + outils smoke."""
 from __future__ import annotations
 
 import os
@@ -32,9 +32,9 @@ def _app():
 
 def _build_panel(app_id: str):
     if app_id == "cube":
-        from ui.novice_home import NoviceHome
+        from ui.gaia_minimal import GaiaMinimalShell
 
-        return NoviceHome()
+        return GaiaMinimalShell()
     if app_id == "chat":
         from gaia_chat import GaiaChatPanel
 
@@ -45,11 +45,12 @@ def _build_panel(app_id: str):
 
 
 @skip_gui
-def test_all_21_modules_construct():
+def test_all_modules_construct():
     _app()
+    from apps.registry import APP_COUNT
     from core.module_validation import MODULE_CONTRACTS
 
-    assert len(MODULE_CONTRACTS) == 21
+    assert len(MODULE_CONTRACTS) == APP_COUNT
     for contract in MODULE_CONTRACTS:
         panel = _build_panel(contract.app_id)
         try:
