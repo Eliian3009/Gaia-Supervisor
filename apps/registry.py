@@ -30,8 +30,6 @@ def _lazy(path: str, cls: str) -> Callable:
 
 _APPS: list[AppSpec] = [
     AppSpec("cube", "Cube", "Accueil Ga-ia — interface minimaliste", "🧊", "ui_cube", "CubeHome", []),
-    AppSpec("knowledge", "Savoir", "Centre d'intelligence — mémoire et documents", "🧠",
-            "apps.knowledge.panel", "KnowledgePanel", ["query", "index_docs"]),
     AppSpec("chat", "Chat", "Conversation avec Ga-ia", "💬", "gaia_chat", "GaiaChatPanel"),
     AppSpec("autopilot", "Autopilot", "File d'objectifs autonome", "🚀", "apps.autopilot.panel", "AutopilotPanel"),
     AppSpec("skills", "Skills", "Hub Agent Skills", "🧩", "apps.skills_hub.panel", "SkillsPanel"),
@@ -41,6 +39,8 @@ _APPS: list[AppSpec] = [
     AppSpec("world", "World", "Briefs WorldMonitor SIM", "🌍", "apps.world.panel", "WorldPanel"),
     AppSpec("fleet", "Fleet", "Orca multi-goals", "🐋", "apps.fleet.panel", "FleetPanel"),
     AppSpec("files", "Fichiers", "RAG documents et snapshots", "📁", "apps.files.panel", "FilesPanel"),
+    AppSpec("knowledge", "Savoir", "Centre d'intelligence — mémoire et documents", "🧠",
+            "apps.knowledge.panel", "KnowledgePanel", ["query", "index_docs"]),
     AppSpec("terminal", "Terminal", "Appel direct du ToolRegistry", "⚙", "apps.terminal.panel", "TerminalPanel"),
     AppSpec("agenda", "Agenda", "Planification quotidienne et overview", "📋", "apps.agenda.panel", "AgendaPanel"),
     AppSpec("network", "Réseau", "Wi-Fi et Bluetooth", "🌐", "apps.network.panel", "NetworkPanel"),
@@ -66,6 +66,9 @@ EXPERT_NAV_GROUPS: list[tuple[str, list[str]]] = [
 ]
 
 _APP_BY_ID = {a.app_id: a for a in _APPS}
+
+# Nombre d'apps statiques (hors panneaux dynamiques V33)
+APP_COUNT = len(_APPS)
 
 # --- Layout dynamique (Volume 33 — panneaux dynamiques) ---
 # _panel_order : ordre courant des panneaux (persisté dans state/layout.json).

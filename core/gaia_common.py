@@ -379,9 +379,9 @@ def ok(**data):
     return {"ok": True, **data}
 
 
-def err(message, code=None):
+def err(message, code=None, **data):
     return {"ok": False, "error": str(message)[:160],
-            **({"code": code} if code else {})}
+            **({"code": code} if code else {}), **data}
 
 
 # --- client Ollama unifie (format OpenAI /v1/chat/completions) ---

@@ -13,11 +13,13 @@ import bootstrap  # noqa: F401
 from hf_spaces_tools import gaia_os_stack, hf_ocr, stack_for_app, status  # noqa: F401
 
 
-def test_gaia_os_stack_21_apps():
+def test_gaia_os_stack_apps():
+    from apps.registry import APP_COUNT
+
     res = gaia_os_stack()
     assert res.get("ok") is True
     apps = res.get("apps") or []
-    assert len(apps) == 21
+    assert len(apps) == APP_COUNT
     ids = {a["app_id"] for a in apps}
     assert "files" in ids and "mail" in ids and "network" in ids
 

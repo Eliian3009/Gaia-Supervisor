@@ -1,14 +1,13 @@
 """Centre d'intelligence — panneau expert (mode avancé)."""
 from __future__ import annotations
 
-from PyQt6.QtWidgets import QHBoxLayout, QLineEdit, QPushButton, QTextEdit, QVBoxLayout
+from PyQt6.QtWidgets import QHBoxLayout, QLineEdit, QPushButton, QTextEdit
 
 from apps.base import BaseAppPanel
 from core.knowledge import (
     add_knowledge,
     chunk_and_index,
     format_hits_for_chat,
-    remember_fact,
     search_all,
     status as knowledge_status,
 )
@@ -27,13 +26,13 @@ class KnowledgePanel(BaseAppPanel):
         self._stats = QTextEdit()
         self._stats.setReadOnly(True)
         self._stats.setMaximumHeight(100)
-        self.add_expert_section("État", self._stats)
+        self.add_expert_section(self._stats, "État")
         self._refresh_stats()
 
         self._add_input = QTextEdit()
         self._add_input.setPlaceholderText("Texte à ajouter au savoir Gaia…")
         self._add_input.setMaximumHeight(80)
-        self.add_expert_section("Ajouter", self._add_input)
+        self.add_expert_section(self._add_input, "Ajouter")
 
         row = QHBoxLayout()
         btn_add = QPushButton("Ajouter au savoir")
@@ -47,13 +46,14 @@ class KnowledgePanel(BaseAppPanel):
         self._search = QLineEdit()
         self._search.setPlaceholderText("Rechercher dans le savoir…")
         self._search.returnPressed.connect(self._on_search)
-        self.add_expert_section("Recherche", self._search)
+        self.add_expert_section(self._search, "Recherche")
 
         self._results = QTextEdit()
         self._results.setReadOnly(True)
-        self.add_expert_section("Résultats", self._results)
+        self.add_expert_section(self._results, "Résultats")
 
-        self.add_action_row("Rechercher", self._on_search)
+        self.install_simple_result_area("Résultats du centre d'intelligence.")
+        self.add_action_row([("Rechercher", self._on_search)])
 
     def _refresh_stats(self) -> None:
         st = knowledge_status()

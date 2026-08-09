@@ -13,6 +13,7 @@ faces/
 memory/
 state/
 data/
+knowledge_ingest/
 
 # Fichiers de configuration / secrets
 .env

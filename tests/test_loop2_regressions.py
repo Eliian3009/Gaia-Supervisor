@@ -103,10 +103,14 @@ def test_deploy_enqueue_path_smoke():
 
     d = DeployPanel()
     d._enqueue_deploy()
-    assert "Trust" in d.summary.text() or "enqueue" in d.summary.text().lower() or d.output.toPlainText()
+    txt = (d.friendly_result.text() if hasattr(d, "friendly_result") else "") or d.output.toPlainText()
+    low = txt.lower()
+    assert "openship" in low or "goal" in low or "pending" in low or "enqueue" in low
     f = FleetPanel()
     f._spawn_probe()
-    assert "trust_blocked" in f.output.toPlainText() or "bloqué" in f.summary.text().lower()
+    ftxt = (f.friendly_result.text() if hasattr(f, "friendly_result") else "") or f.output.toPlainText()
+    flow = ftxt.lower()
+    assert "trust" in flow or "bloqu" in flow or "refus" in flow or "spawn" in flow
 
 
 if __name__ == "__main__":

@@ -226,7 +226,7 @@
     {
       "app_id": "cube",
       "title": "Cube",
-      "description": "Accueil Ga-ia — mode simple",
+      "description": "Accueil Ga-ia — interface minimaliste",
       "icon": "🧊",
       "factory_path": "ui_cube",
       "class_name": "CubeHome",
@@ -444,6 +444,51 @@
       "integrations": [],
       "integration_details": [],
       "note": "Home Assistant local — jamais Space cloud",
+      "gap": null
+    },
+    {
+      "app_id": "imagegen",
+      "title": "Images",
+      "description": "Génération d'images qualité",
+      "icon": "🖼",
+      "factory_path": "apps.imagegen.panel",
+      "class_name": "ImageGenPanel",
+      "status": "ok",
+      "local_modules": [
+        "image_gen",
+        "image_quality",
+        "image_models"
+      ],
+      "hf_spaces": [
+        {
+          "space": "mrfakename/Z-Image-Turbo",
+          "tool": "hf_image_gen",
+          "role": "illustration_fast",
+          "priority": "P2"
+        }
+      ],
+      "integrations": [],
+      "integration_details": [],
+      "note": "Génération image locale + HF opt-in",
+      "gap": null
+    },
+    {
+      "app_id": "knowledge",
+      "title": "Savoir",
+      "description": "Centre d'intelligence — mémoire et documents",
+      "icon": "🧠",
+      "factory_path": "apps.knowledge.panel",
+      "class_name": "KnowledgePanel",
+      "status": "ok",
+      "local_modules": [
+        "core/knowledge.py",
+        "memory_store",
+        "rag_docs"
+      ],
+      "hf_spaces": [],
+      "integrations": [],
+      "integration_details": [],
+      "note": "Centre d'intelligence — mémoire + documents 100% local",
       "gap": null
     },
     {
@@ -671,6 +716,42 @@
       "gap": null
     },
     {
+      "app_id": "unreal",
+      "title": "Unreal",
+      "description": "Pilotage Unreal Engine × Hermes",
+      "icon": "🎮",
+      "factory_path": "apps.unreal.panel",
+      "class_name": "UnrealPanel",
+      "status": "sim",
+      "local_modules": [
+        "unreal_bridge"
+      ],
+      "hf_spaces": [],
+      "integrations": [
+        "unreal-hermes"
+      ],
+      "integration_details": [
+        {
+          "id": "unreal-hermes",
+          "title": "Unreal Engine 5 × Hermes",
+          "source": "https://docs.unrealengine.com/5.0/en-US/remote-control-for-unreal-engine/",
+          "kind": "bridge",
+          "status": "wired",
+          "trust": "manual_trust0",
+          "skill": "unreal-hermes",
+          "module": "unreal_bridge",
+          "notes": "Remote Control + codegen Ollama + revue Hermes cloud; write confirm=True",
+          "tags": [
+            "unreal",
+            "gamedev",
+            "hermes"
+          ]
+        }
+      ],
+      "note": "Pilotage UE5 × Hermes — SIM par défaut",
+      "gap": null
+    },
+    {
       "app_id": "vision",
       "title": "Vision",
       "description": "Caméras et seuil facial",
@@ -764,9 +845,9 @@
     }
   ],
   "counts": {
-    "apps": 21,
-    "registry": 21,
-    "stack": 21,
+    "apps": 24,
+    "registry": 24,
+    "stack": 24,
     "integrations": 11
   }
 }

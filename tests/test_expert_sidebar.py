@@ -36,12 +36,14 @@ skip_gui = unittest.skipUnless(_PYQT6_OK and not _SKIP, "PyQt6 requis")
 def test_expert_sidebar_builds():
     from core.ui_mode import MODE_EXPERT
     from ui.expert_sidebar import ExpertSidebar
+    from apps.registry import APP_COUNT, list_nav_apps
 
     sb = ExpertSidebar(MODE_EXPERT, "Gaia Crystal")
     sb.show()
     _APP.processEvents()
     assert sb.WIDTH == 284
-    assert len(sb.nav_buttons) == 20
+    assert len(sb.nav_buttons) == len(list_nav_apps(MODE_EXPERT))
+    assert len(sb.nav_buttons) == APP_COUNT - 1  # cube masqué en expert
 
 
 @skip_gui

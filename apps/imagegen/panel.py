@@ -15,21 +15,35 @@ panneau Live Creations via le bus creations_bus.
 """
 from __future__ import annotations
 
-import json
+import random
 import threading
 from pathlib import Path
 
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtWidgets import (
-    QFrame, QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton,
-    QSpinBox, QComboBox, QCheckBox, QVBoxLayout, QWidget, QSizePolicy,
+    QCheckBox,
+    QComboBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPlainTextEdit,
+    QPushButton,
+    QSpinBox,
+    QVBoxLayout,
+    QWidget,
 )
 
 from apps.base import BaseAppPanel
+from ui.card_styles import C_MUTED
 
 
 class ImageGenPanel(BaseAppPanel):
-    _generated = pyqtSignal(dict)  # (result dict)
+    APP_ID = "imagegen"
+    TITLE = "Génération d'images"
+    DESCRIPTION = "Images locales haute qualité — presets, seed, enrichissement LLM."
+    ICON = "🖼"
+
+    _generated = pyqtSignal(dict)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -37,36 +51,30 @@ class ImageGenPanel(BaseAppPanel):
         self._build_ui()
         self._generated.connect(self._on_generated)
 
-    def _build_ui(self):
-        root = QVBoxLayout(self)
-        root.setContentsMargins(10, 10, 10, 10)
+    def _build_ui(self) -> None:
+        controls = QWidget()
+        root = QVBoxLayout(controls)
+        root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(8)
 
-        # --- Titre ---
-        title = QLabel("Génération d'images — Qualité")
-        title.setObjectName("module_title")
-        root.addWidget(title)
-
-        # --- Prompt ---
         root.addWidget(QLabel("Prompt"))
         self.prompt = QPlainTextEdit()
         self.prompt.setPlaceholderText("Décrivez l'image souhaitée (fr ou en)…")
         self.prompt.setMaximumHeight(70)
         root.addWidget(self.prompt)
 
-        # --- Presets de style ---
         root.addWidget(QLabel("Style"))
         self.preset = QComboBox()
         try:
             from modules.image_quality import PRESETS
+
             self.preset.addItem("Aucun", None)
-            for k, v in PRESETS.items():
-                self.preset.addItem(v["label"], k)
+            for key, value in PRESETS.items():
+                self.preset.addItem(value["label"], key)
         except Exception:
             self.preset.addItem("Aucun", None)
         root.addWidget(self.preset)
 
-        # --- Options ---
         opt = QHBoxLayout()
         self.enrich = QCheckBox("Enrichir le prompt (LLM)")
         self.enrich.setChecked(True)
@@ -90,13 +98,11 @@ class ImageGenPanel(BaseAppPanel):
         opt2.addWidget(self.reso)
         root.addLayout(opt2)
 
-        # --- Negative prompt ---
         root.addWidget(QLabel("Negative prompt (optionnel)"))
         self.neg = QLineEdit()
         self.neg.setPlaceholderText("laissé vide = anti-défauts par défaut")
         root.addWidget(self.neg)
 
-        # --- Boutons ---
         btns = QHBoxLayout()
         self.btn_gen = QPushButton("Générer")
         self.btn_gen.setObjectName("primary")
@@ -110,19 +116,25 @@ class ImageGenPanel(BaseAppPanel):
         btns.addWidget(self.btn_clear)
         root.addLayout(btns)
 
-        # --- Status ---
         self.status = QLabel("Prêt")
         self.status.setObjectName("muted")
+        self.status.setStyleSheet(f"color:{C_MUTED}; font-size:10px;")
         root.addWidget(self.status)
 
-        root.addStretch(1)
+        self.add_expert_section(controls, "Options de génération")
+        self.add_action_row(
+            [("Générer", self._on_generate), ("Variante", self._on_variant)],
+            [("Effacer prompt", lambda: self.prompt.clear())],
+        )
+        self.install_simple_result_area("Décrivez une image puis cliquez « Générer ».")
 
-    # --- Génération (thread pour ne pas geler l'UI) ---
+    def refresh(self) -> None:
+        self.status.setText("Prêt")
+
     def _payload(self) -> dict:
         reso = int(self.reso.currentText())
         seed = self.seed.value()
         if self.lock_seed.isChecked() and seed < 0:
-            import random
             seed = random.randint(0, 2147483647)
             self.seed.setValue(seed)
         return {
@@ -135,36 +147,37 @@ class ImageGenPanel(BaseAppPanel):
             "height": reso,
         }
 
-    def _on_generate(self):
+    def _on_generate(self) -> None:
         text = self.prompt.toPlainText().strip()
         if not text:
             self.status.setText("⚠ Prompt vide")
+            self.present_result("Génération", {"ok": False, "error": "Prompt vide"})
             return
         self.btn_gen.setEnabled(False)
         self.status.setText("Génération en cours…")
         payload = self._payload()
-        threading.Thread(target=self._run, args=(payload, False), daemon=True).start()
+        threading.Thread(target=self._run, args=(payload,), daemon=True).start()
 
-    def _on_variant(self):
+    def _on_variant(self) -> None:
         text = self.prompt.toPlainText().strip()
         if not text:
             self.status.setText("⚠ Prompt vide")
+            self.present_result("Variante", {"ok": False, "error": "Prompt vide"})
             return
-        # Variante : même prompt, seed +1 (reproductibilité)
         payload = self._payload()
         if payload["seed"] is None or payload["seed"] < 0:
-            import random
             payload["seed"] = random.randint(0, 2147483647)
             self.seed.setValue(payload["seed"])
         payload["seed"] = (payload["seed"] + 1) % 2147483647
         self.seed.setValue(payload["seed"])
         self.btn_gen.setEnabled(False)
         self.status.setText("Variante en cours…")
-        threading.Thread(target=self._run, args=(payload, False), daemon=True).start()
+        threading.Thread(target=self._run, args=(payload,), daemon=True).start()
 
-    def _run(self, payload: dict, _unused: bool):
+    def _run(self, payload: dict) -> None:
         try:
             from modules import image_gen
+
             res = image_gen.generate(
                 text=payload["text"],
                 preset=payload["preset"],
@@ -174,17 +187,18 @@ class ImageGenPanel(BaseAppPanel):
                 width=payload["width"],
                 height=payload["height"],
             )
-        except Exception as e:
-            res = {"ok": False, "error": str(e)[:200]}
+        except Exception as exc:
+            res = {"ok": False, "error": str(exc)[:200]}
         self._generated.emit(res)
 
-    def _on_generated(self, res: dict):
+    def _on_generated(self, res: dict) -> None:
         self.btn_gen.setEnabled(True)
         if res.get("ok"):
             img = res.get("img", "")
             self.status.setText(
-                f"✓ {Path(img).name} — {res.get('model','')} "
-                f"{res.get('seconds','?')}s, seed={res.get('seed','?')}"
+                f"✓ {Path(img).name} — {res.get('model', '')} "
+                f"{res.get('seconds', '?')}s, seed={res.get('seed', '?')}"
             )
         else:
             self.status.setText("✗ " + str(res.get("error", "échec")))
+        self.present_result("Génération d'image", res)

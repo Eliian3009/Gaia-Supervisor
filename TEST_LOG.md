@@ -1,8 +1,16 @@
 # TEST_LOG — Gaia-OS / Gaia-Opal
 
-**État référence :** v1.0.0-opal · **21 apps** · boucle relecture green (`REVIEW-BOUCLE-latest.md`) · tests GUI : `Lancer-Tests-GUI.bat`
+**État référence :** v1.2.0-opal · **24 apps** · UI minimaliste Gaia Minimal (thème défaut)
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
+
+## 2026-08-09 21:50 — audit-fonctionnel-24-apps
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_NET_BACKEND=sim python3 -m pytest tests/ --ignore=tests/gui -q` ; `pytest tests/gui/ -q` ; `test_expert_window_switches_all_modules` ; boot `GaiaOpalWindow(app)`
+- **Attendu** : 24 apps alignées (registry, manifest, ergonomics, validation) · panneaux imagegen/knowledge/unreal conformes BaseAppPanel · 0 FAIL pytest
+- **Observé** : **165 passed, 1 skipped** (hors gui) + **7 passed, 1 skipped** (gui) ; expert switch 24/24 OK ; boot `Gaia-Opal · 1.2.0-opal`
+- **Erreurs** : segfault PyQt6 en fin de `pytest tests/` complet (tous fichiers) — contourné par runs séparés ; non bloquant
+- **Notes** : fix `imagegen.friendly_result` · `APP_COUNT=24` · `knowledge_ingest/` gitignoré
 
 ## 2026-08-09 21:35 — capture-minimal-ui-screenshots
 - **Résultat** : PASS

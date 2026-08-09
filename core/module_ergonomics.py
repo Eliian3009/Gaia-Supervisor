@@ -1,4 +1,4 @@
-"""Comparaison ergonomique des 21 modules — usage simple vs expert."""
+"""Comparaison ergonomique des modules — usage simple vs expert."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -76,6 +76,17 @@ _MODULES: tuple[ModuleErgonomics, ...] = (
         "../validation/screenshots/files.png",
     ),
     ModuleErgonomics(
+        "knowledge", "quotidien", "🟢 Quotidien", 1, True, 1,
+        "Centre d'intelligence — ajouter, indexer et chercher dans le savoir.",
+        (
+            SimpleAction("Ajouter", "Ajoute au savoir que…"),
+            SimpleAction("Chercher", "Cherche dans le savoir"),
+            SimpleAction("Indexer", "Indexe le savoir"),
+        ),
+        (),
+        "../validation/screenshots/minimal-ui/03-minimal-centre-intelligence.png",
+    ),
+    ModuleErgonomics(
         "dreams", "creer", "🎨 Créer", 2, True, 2,
         "Rêver puis illustrer — créatif et visuel.",
         (
@@ -94,6 +105,26 @@ _MODULES: tuple[ModuleErgonomics, ...] = (
         ),
         ("Mesh HF",),
         "../validation/screenshots/studio3d.png",
+    ),
+    ModuleErgonomics(
+        "imagegen", "creer", "🎨 Créer", 2, True, 2,
+        "Génération d'images avec presets qualité.",
+        (
+            SimpleAction("Générer", "Génère une image de…"),
+            SimpleAction("Presets", "Qualité cinéma"),
+        ),
+        ("Seed lock",),
+        "../validation/screenshots/imagegen.png",
+    ),
+    ModuleErgonomics(
+        "unreal", "creer", "🎨 Créer", 4, False, 3,
+        "Pilotage Unreal Engine via Hermes — confirm Trust=0.",
+        (
+            SimpleAction("Statut", "Statut Unreal"),
+            SimpleAction("Générer C++", "Génère code UE"),
+        ),
+        ("Build", "Remote call"),
+        "../validation/screenshots/unreal.png",
     ),
     ModuleErgonomics(
         "voice", "quotidien", "🟢 Quotidien", 2, True, 1,

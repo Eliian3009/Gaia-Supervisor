@@ -1,4 +1,4 @@
-"""Contrats de validation — 21 modules Gaia-Opal (UI + outils)."""
+"""Contrats de validation — modules Gaia-Opal (UI + outils)."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -18,7 +18,7 @@ class ModuleContract:
 
 # cube + chat ont des panneaux hors apps/*/panel.py
 MODULE_CONTRACTS: tuple[ModuleContract, ...] = (
-    ModuleContract("cube", "Cube", notes="Mode simple — NoviceHome"),
+    ModuleContract("cube", "Cube", notes="Mode simple — GaiaMinimalShell"),
     ModuleContract(
         "chat",
         "Chat",
@@ -49,7 +49,7 @@ MODULE_CONTRACTS: tuple[ModuleContract, ...] = (
     ModuleContract(
         "deploy",
         "Deploy",
-        required_attrs=("output",),
+        required_attrs=("friendly_result", "output"),
         callable_attrs=("refresh",),
         smoke_tools=("openship_status", "openship_list"),
     ),
@@ -80,6 +80,13 @@ MODULE_CONTRACTS: tuple[ModuleContract, ...] = (
         required_attrs=("query_edit", "friendly_result"),
         callable_attrs=("_query", "_index"),
         smoke_tools=("list_snapshots",),
+    ),
+    ModuleContract(
+        "knowledge",
+        "Savoir",
+        required_attrs=("_search", "_results", "friendly_result"),
+        callable_attrs=("_on_search", "_on_add", "_on_index"),
+        smoke_tools=("query",),
     ),
     ModuleContract(
         "terminal",
@@ -113,8 +120,20 @@ MODULE_CONTRACTS: tuple[ModuleContract, ...] = (
         required_attrs=("prompt", "friendly_result"),
     ),
     ModuleContract(
+        "unreal",
+        "Unreal",
+        required_attrs=("friendly_result",),
+        callable_attrs=("refresh",),
+    ),
+    ModuleContract(
         "dreams",
         "Rêves",
+        required_attrs=("friendly_result",),
+        callable_attrs=("refresh",),
+    ),
+    ModuleContract(
+        "imagegen",
+        "Images",
         required_attrs=("friendly_result",),
         callable_attrs=("refresh",),
     ),
