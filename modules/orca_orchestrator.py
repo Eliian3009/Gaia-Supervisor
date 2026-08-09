@@ -1,5 +1,14 @@
 """
 orca_orchestrator.py — Orca-style parallel goals / fleet (Ollama + agents réels).
+
+VOLUME 21 (volet-03-llm.md) : orchestration LLM robuste et normalisée.
+- UN point d'entrée Ollama : ollama_chat_safe() = normalise + appelle + retry + log.
+- 100 % des hosts construits passent par _normalize_ollama_host
+  (ajoute http://, 0.0.0.0 -> 127.0.0.1) -> 0 InvalidSchema, 0 timeout non géré.
+- timeout / retries configurables via gc.cfg (ollama_timeout / ollama_retries),
+  plus streaming supporté par gc.ollama_chat(stream=True).
+- log par appel : modèle, tokens (prompt/completion/total), latence (ms)
+  -> gc.log_event + dict retourné (NORME {ok: ...}).
 """
 from __future__ import annotations
 
@@ -90,10 +99,33 @@ def _normalize_ollama_host(raw: str) -> str:
     return h
 
 
+def _ollama_base() -> str:
+    """Base URL Ollama normalisée — UNE source de vérité : gc.ollama_host_port()
+    (lecture gc.cfg : ollama_host | ollama_base | node_pc_ip+ollama_port).
+    Le résultat passe TOUJOURS par _normalize_ollama_host (http:// + 0.0.0.0)."""
+    try:
+        if gc is None:
+            raise RuntimeError("gaia_common indisponible")
+        host, port = gc.ollama_host_port()
+        raw = f"{host}:{port}"
+    except Exception:
+        raw = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
+    return _normalize_ollama_host(raw)
+
+
 def _available_models(host: str) -> list[str]:
+    """Liste des modèles Ollama (GET /api/tags). Le host est TOUJOURS normalisé
+    ici-même (défense en profondeur : aucun chemin non-normalisé possible)."""
+    host = _normalize_ollama_host(host)
     try:
         import requests
-        r = requests.get(f"{host}/api/tags", timeout=8)
+        to = 8
+        if gc is not None:
+            try:
+                to = float(gc.cfg("ollama_timeout_connect", 8))
+            except Exception:
+                pass
+        r = requests.get(f"{host}/api/tags", timeout=to)
         if r.status_code == 200:
             return [m["name"] for m in r.json().get("models", [])]
     except Exception:
@@ -101,32 +133,87 @@ def _available_models(host: str) -> list[str]:
     return []
 
 
-def _ollama_once(goal: str) -> str | None:
-    """Appel Ollama local — réel, sans secret. Retourne le texte
-    ou None si Ollama absent / modèle introuvable.
-
-    Sélection du modèle : GAIA_ORCA_MODEL si présent, sinon le 1er
-    modèle dispo (fleet réel dès qu'Ollama tourne)."""
-    try:
-        import requests
-    except Exception:
-        return None
-    host = _normalize_ollama_host(os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434"))
-    requested = os.environ.get("GAIA_ORCA_MODEL", "qwen2.5:14b-instruct-q4_K_M")
+def _pick_model(host: str, requested: str | None = None) -> str | None:
+    """Modèle à utiliser : env GAIA_ORCA_MODEL > gc.cfg('chat_model') > 1er dispo."""
     models = _available_models(host)
     if not models:
         return None
-    model = requested if requested in models else models[0]
+    requested = requested or os.environ.get("GAIA_ORCA_MODEL")
+    if not requested and gc is not None:
+        try:
+            requested = gc.cfg("chat_model", None)
+        except Exception:
+            requested = None
+    if requested and requested in models:
+        return requested
+    return models[0]
+
+
+def _log_call(meta: dict) -> None:
+    """Log tolérant d'un appel Ollama (modèle, tokens, latence ms, ok)."""
     try:
-        r = requests.post(
-            f"{host}/api/generate",
-            json={"model": model, "prompt": goal, "stream": False},
-            timeout=90,
-        )
-        if r.status_code == 200:
-            return r.json().get("response", "")[:500]
+        if gc is not None and hasattr(gc, "log_event"):
+            gc.log_event(
+                "orca_orchestrator",
+                f"ollama call model={meta.get('model')} "
+                f"tokens={meta.get('total_tokens', 0)} "
+                f"latency_ms={meta.get('latency_ms', 0)} "
+                f"ok={meta.get('ok')} retries={meta.get('retries', 0)}",
+            )
     except Exception:
-        return None
+        pass
+
+
+def ollama_chat_safe(goal, messages=None, model=None,
+                     timeout=None, max_retries=None) -> dict:
+    """Point d'entrée UNIQUE vers Ollama (Volume 21).
+
+    - normalise le host (http:// + 0.0.0.0 -> 127.0.0.1) via _ollama_base()
+    - délègue à gc.ollama_chat (timeout + retries via gc.cfg
+      'ollama_timeout'/'ollama_retries', streaming supporté)
+    - log chaque appel (modèle, tokens, latence ms) via gc.log_event
+    - retourne un dict NORME {ok: bool, ...} :
+        ok=True  -> {ok, content, model, prompt_tokens, completion_tokens,
+                     total_tokens, latency_ms, retries, goal}
+        ok=False -> {ok, error, code, latency_ms, retries, goal}
+    Ne lève JAMAIS d'exception (Trust=0, robustesse > perf)."""
+    if gc is None:
+        return _err("gaia_common indisponible", code="gc_missing")
+    t0 = time.monotonic()
+    goal_s = str(goal)[:80]
+    base = _ollama_base()
+    msgs = messages if isinstance(messages, list) else [{"role": "user", "content": str(goal)}]
+    chosen = model or os.environ.get("GAIA_ORCA_MODEL") or gc.cfg("chat_model", None)
+    if not chosen:
+        chosen = _pick_model(base)
+    if not chosen:
+        return _err("Ollama indisponible (aucun modèle listé)", code="ollama_unavailable")
+    try:
+        to = float(timeout) if timeout is not None else float(gc.cfg("ollama_timeout", 90))
+        retries = int(max_retries) if max_retries is not None else int(gc.cfg("ollama_retries", 2))
+    except Exception as e:
+        return _err(f"timeout/retries invalides ({e})", code="bad_args")
+    content, meta = gc.ollama_chat(msgs, model=chosen, timeout=to,
+                                   ollama_base=base, max_retries=retries,
+                                   return_meta=True)
+    meta["goal"] = goal_s
+    meta["latency_ms"] = int((time.monotonic() - t0) * 1000)
+    if content:
+        meta.update({"ok": True, "content": content})
+        _log_call(meta)
+        return meta
+    meta.update({"ok": False,
+                 "error": meta.get("error") or "réponse vide après retries",
+                 "code": "ollama_failed"})
+    _log_call(meta)
+    return meta
+
+
+def _ollama_once(goal: str) -> str | None:
+    """Appel Ollama local via le point d'entrée unique (str|None, compat)."""
+    r = ollama_chat_safe(goal, model=None)
+    if r.get("ok"):
+        return r.get("content") or ""
     return None
 
 

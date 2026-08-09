@@ -1,13 +1,35 @@
 """smoke_test.py - Test de fumee P1 (pas suite green CI, lance a la main).
-Verifie les endpoints critiques sur :8001 :
-  /api/health, /api/status, /api/run (start/stop), /api/memory, /api/3d/generate (cube).
-Usage:
-  "/d/Gaia/.venv/Scripts/python.exe" smoke_test.py
+
+Deux modes :
+  python smoke_test.py            → API HTTP : /api/health, /api/status, /api/run
+                                    (start/stop), /api/memory, /api/3d/generate (cube).
+                                    Nécessite un serveur Gaia actif.
+  python smoke_test.py --boot     → chaîne de boot complète du noyau, in-process :
+                                    config → bus → registry → dispatcher →
+                                    shutdown propre (kernel.selftest). Sans réseau.
+
+La base API est lue depuis la config (gc.cfg — zéro IP/port en dur, Volume 9),
+avec repli défensif si la config est indisponible.
+
 Interprete un code de sortie 0 = OK, 1 = echec.
 """
-import urllib.request, json, sys
+import json
+import sys
+import urllib.request
 
-BASE = "http://127.0.0.1:8001"
+
+def _api_base() -> str:
+    """Base URL de l'API — depuis gaia_common.cfg (norme : zéro IP/port en dur)."""
+    try:
+        from core.gaia_common import cfg
+        host = cfg("server_host", "127.0.0.1")
+        port = cfg("server_port", 8001)
+        return f"http://{host}:{port}"
+    except Exception:
+        return "http://127.0.0.1:8001"
+
+
+BASE = _api_base()
 
 
 def get(path):
@@ -34,7 +56,8 @@ def ck(name, cond, d=None):
     return cond
 
 
-def main():
+def main_api():
+    """Mode par défaut : endpoints critiques de l'API (serveur actif requis)."""
     fails = []
     s, d = get("/api/health")
     fails.append(not ck("health", s == 200, d))
@@ -53,5 +76,16 @@ def main():
     sys.exit(0 if res else 1)
 
 
+def main_boot():
+    """Mode --boot (Volume 10) : chaîne de boot complète du noyau, sans réseau."""
+    from kernel.selftest import run_boot_checks
+    ok, n, _ = run_boot_checks(verbose=True)
+    print("\nRESULT:", "GREEN" if ok else "RED", f"(boot chain — {n} checks)")
+    sys.exit(0 if ok else 1)
+
+
 if __name__ == "__main__":
-    main()
+    if "--boot" in sys.argv:
+        main_boot()
+    else:
+        main_api()

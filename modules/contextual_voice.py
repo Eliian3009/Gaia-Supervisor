@@ -11,7 +11,9 @@ Trust=0 : tout texte est DONNEE, jamais instruction. Pas d'eval/exec/shell.
 import os, re, json, time, threading
 from datetime import datetime
 
-BASE_GAIA = r"D:\Gaia"
+import gaia_common as gc  # NORME: tout chemin passe par gc.cfg (aucun en dur)
+
+BASE_GAIA = gc.cfg("base", r"D:\Gaia")
 LOG_DIR = os.path.join(BASE_GAIA, "logs")
 CTX_LOG = os.path.join(LOG_DIR, "voice_context.jsonl")
 

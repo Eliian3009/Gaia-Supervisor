@@ -13,23 +13,34 @@ Le registre (registry/gaia_context.md, maintenu sur GitHub) est lu en local si p
 """
 import json
 import logging
+import os
 import time
 from pathlib import Path
 from typing import Optional
 
 import httpx
 
-from gaia_common.cfg import get_config
+from gaia_common import cfg
 
 log = logging.getLogger(__name__)
 
 # --- Config chargee une seule fois au import ---
+# Le vrai gaia_common expose cfg(clé) (pas un module gaia_common.cfg.get_config).
+# On fabrique le dict de config attendu par le reste du module.
+def get_config():
+    """Retourne le dict de config global attendu (avec la section 'minipc')."""
+    return {"minipc": cfg("minipc") or {}}
+
 _cfg = get_config()
 _minipc_cfg = _cfg.get("minipc", {})
 
 MINIPC_OLLAMA_URL: str = _minipc_cfg.get("ollama_url")  # ex: "http://10.0.0.2:11434"
 MINIPC_MODEL: str = _minipc_cfg.get("model", "qwen2.5:3b")
-REGISTRY_CACHE_PATH: Path = Path(_minipc_cfg.get("registry_path", r"D:\Gaia\registry\context.md"))
+_DEFAULT_REGISTRY = str(
+    Path(os.environ.get("GAIA_BASE")
+         or (Path(os.environ.get("SystemDrive", "C:")) / "Gaia")) / "registry" / "context.md"
+)
+REGISTRY_CACHE_PATH: Path = Path(_minipc_cfg.get("registry_path", _DEFAULT_REGISTRY))
 REGISTRY_MAX_CHARS: int = _minipc_cfg.get("registry_max_chars", 3000)
 DEFAULT_NUM_CTX: int = _minipc_cfg.get("num_ctx", 4096)
 DEFAULT_TIMEOUT_CONNECT: float = _minipc_cfg.get("timeout_connect", 5.0)

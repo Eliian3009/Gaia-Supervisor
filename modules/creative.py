@@ -144,9 +144,12 @@ Réponds UNIQUEMENT en JSON:
                                    model=self.model, format="json", temperature=0.8,
                                    num_predict=length_tokens.get(length, 800))
         data = gc.parse_json(response)
-        
+        story = data.get("story", "")
+        # Annonce la création narrative au panneau Live Créations (best-effort)
+        if story:
+            _publish_creation(story, "text", f"Histoire : {prompt[:48]}")
         return {
-            "story": data.get("story", ""),
+            "story": story,
             "metadata": data.get("metadata", {"genre": genre, "word_count": 0})
         }
     
@@ -376,6 +379,28 @@ def narrative_world_state() -> Dict:
 
 def narrative_export(format: str = "markdown") -> str:
     return get_narrative_engine().export_world(format)
+
+
+# --- Publication sur le bus Live Créations ---
+def _publish_creation(text: str, kind: str, title: str) -> None:
+    """Publie une création (texte narratif) sur le bus Live Créations.
+
+    Best-effort : écrit le texte dans <GAIA_BASE>/memory/creations et annonce
+    le chemin au bus canonique. Ne doit jamais crasher l'appelant.
+    """
+    try:
+        import gaia_common as gc
+        from pathlib import Path
+        import modules.creations_bus as creations_bus
+        mem = Path(gc.cfg("base_memory", r"D:\Gaia\memory"))
+        d = mem / "creations"
+        d.mkdir(parents=True, exist_ok=True)
+        fname = f"creative_{int(time.time() * 1000)}.txt"
+        p = d / fname
+        p.write_text(text, encoding="utf-8")
+        creations_bus.publish({"path": str(p), "kind": kind, "title": title})
+    except Exception:
+        pass
 
 
 # Test ad-hoc

@@ -3,7 +3,9 @@ kernel/boot.py — Séquence de boot Gaia-OS.
 Point d'entrée pour les scripts externes (os.py, supervisor.py).
 """
 
+import json
 import logging
+import os
 import sys
 import time
 from pathlib import Path
@@ -11,13 +13,125 @@ from typing import Any, Dict, List, Optional
 
 HERE = Path(__file__).resolve().parent
 
-# Configuration du logger
-logger = logging.getLogger("gaia.boot")
-if not logger.handlers:
-    handler = logging.StreamHandler()
-    handler.setFormatter(logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s"))
-    logger.addHandler(handler)
-    logger.setLevel(logging.INFO)
+# Configuration du logger (Volume 8 : unifié via core.logger → gaia.log JSON)
+try:
+    from core.logger import get_logger
+except Exception:  # défensif : jamais d'ImportError au chargement du module
+    def get_logger(name: str) -> logging.Logger:
+        return logging.getLogger(f"gaia.{name}")
+
+logger = get_logger("boot")
+
+# ── Volume 1 : journal de boot horodaté (boot.log) ──────────────────────────
+_BOOT_LOG_HANDLER = None
+
+
+def _boot_log_path(root: Path) -> Path:
+    """Chemin du journal de boot — TOUJOURS via la config (zéro chemin en dur)."""
+    try:
+        from core.gaia_common import PATHS, cfg
+        base_logs = cfg("base_logs") or PATHS.get("logs")
+        if base_logs:
+            return Path(base_logs) / "boot.log"
+    except Exception:
+        pass
+    return Path(root) / "logs" / "boot.log"
+
+
+def _init_boot_logger(root: Path) -> None:
+    """Attache un FileHandler sur le logger gaia.boot (idempotent)."""
+    global _BOOT_LOG_HANDLER
+    try:
+        path = _boot_log_path(root)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if _BOOT_LOG_HANDLER is None:
+            fh = logging.FileHandler(path, encoding="utf-8")
+            fh.setFormatter(logging.Formatter(
+                "%(asctime)s [%(levelname)s] %(message)s",
+                datefmt="%Y-%m-%d %H:%M:%S",
+            ))
+            logger.addHandler(fh)
+            _BOOT_LOG_HANDLER = fh
+    except Exception:
+        pass  # le journal ne doit jamais faire échouer le boot
+
+
+def _boot_log(msg: str, level: str = "INFO") -> None:
+    """Écrit une ligne horodatée dans le journal de boot (toujours tolérant)."""
+    try:
+        getattr(logger, level.lower(), logger.info)(msg)
+    except Exception:
+        pass
+
+
+# ── Volume 1 : verrou de boot (state/boot.lock) + reprise après crash ──────
+
+def _pid_alive(pid: int) -> bool:
+    """True si le pid existe. psutil si dispo, sinon os.kill(pid, 0)."""
+    try:
+        import psutil  # type: ignore
+        return psutil.pid_exists(pid)
+    except Exception:
+        pass
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
+    except Exception:
+        return True  # incertain → ne pas nettoyer (prudent)
+
+
+def acquire_boot_lock(root: Path) -> dict:
+    """Écrit state/boot.lock ; détecte et nettoie un verrou orphelin (crash).
+
+    Retourne {"orphan_cleaned": bool, "old_pid": int|None, "pid": int, "path": str}.
+    """
+    state_dir = Path(root) / "state"
+    lock = state_dir / "boot.lock"
+    state_dir.mkdir(parents=True, exist_ok=True)
+    info = {"orphan_cleaned": False, "old_pid": None, "pid": os.getpid(), "path": str(lock)}
+
+    if lock.exists():
+        try:
+            data = json.loads(lock.read_text(encoding="utf-8"))
+            old_pid = int(data.get("pid", -1))
+            info["old_pid"] = old_pid
+            if old_pid > 0 and not _pid_alive(old_pid):
+                lock.unlink(missing_ok=True)
+                info["orphan_cleaned"] = True
+                _boot_log(
+                    f"REPRISE : boot.lock orphelin (pid {old_pid} mort) nettoyé", level="WARN"
+                )
+            elif old_pid != os.getpid():
+                _boot_log(
+                    f"boot.lock détenu par un pid vivant ({old_pid}) — boot concurrent ?",
+                    level="WARN",
+                )
+        except Exception as e:
+            _boot_log(f"boot.lock illisible ({e}) — remplacé", level="WARN")
+            lock.unlink(missing_ok=True)
+
+    lock.write_text(
+        json.dumps({"pid": os.getpid(), "ts": time.time(), "root": str(Path(root))}),
+        encoding="utf-8",
+    )
+    return info
+
+
+def release_boot_lock(root: Path) -> bool:
+    """Libère state/boot.lock à l'arrêt propre (seulement si c'est notre pid)."""
+    lock = Path(root) / "state" / "boot.lock"
+    try:
+        if lock.exists():
+            data = json.loads(lock.read_text(encoding="utf-8"))
+            if int(data.get("pid", -1)) == os.getpid():
+                lock.unlink(missing_ok=True)
+                _boot_log("boot.lock libéré (arrêt propre)")
+                return True
+    except Exception:
+        pass
+    return False
 
 
 def ensure_syspath(root: Optional[Path] = None) -> None:
@@ -26,13 +140,13 @@ def ensure_syspath(root: Optional[Path] = None) -> None:
     Les répertoires sont lus depuis la config si dispo, sinon fallback par défaut.
     """
     root = root or HERE.parent
-    # Tentative de lecture depuis gaia_common.cfg (source unique de config)
+    # Tentative de lecture depuis gaia_common (source unique de config)
     extra_dirs: List[str] = ["core", "modules", "kernel"]
     try:
-        from gaia_common.cfg import get_config  # type: ignore
-        cfg = get_config()
-        if hasattr(cfg, "syspath_dirs") and isinstance(cfg.syspath_dirs, (list, tuple)):
-            extra_dirs = list(cfg.syspath_dirs)
+        from core.gaia_common import cfg as _cfg
+        dirs = _cfg("syspath_dirs", "")
+        if isinstance(dirs, (list, tuple)) and dirs:
+            extra_dirs = list(dirs)
     except Exception:
         # Config absente ou invalide : on garde les défauts
         pass
@@ -47,15 +161,54 @@ def ensure_syspath(root: Optional[Path] = None) -> None:
 def boot_os(root: Optional[str] = None, discover: bool = True) -> Dict[str, Any]:
     """Point d'entrée unique pour démarrer Gaia-OS.
     
+    Ordre d'init explicite (Volume 1) :
+        1. CONFIG   — chargement de la config (gaia_common) AVANT tout service
+        2. BUS      — reset du bus d'événements + du registre de services
+        3. SERVICES — découverte + boot du kernel (init → mount → start)
+        4. UI       — démarrée par l'appelant (os.py) après boot_os()
+
+    Garde-fou (Volume 1) : si un service critique échoue 3× de suite,
+    le kernel bascule en mode dégradé au lieu de faire échouer tout le boot.
+    Reprise (Volume 1) : un state/boot.lock orphelin (processus mort) est
+    nettoyé automatiquement et la reprise est journalisée.
+
     Args:
         root: Racine du projet (None = auto-détection depuis ce fichier).
         discover: Si True, découverte automatique des services.
     
     Returns:
-        Dict avec clés: kernel, audit, root, success, error.
+        Dict avec clés: kernel, audit, root, success, error, degraded, boot_log.
     """
+    proj = Path(root) if root else HERE.parent
+    # Volume 8 : logging unifié (JSON rotatif + console) — idempotent,
+    # l'appel unique de os.py suffit, celui-ci couvre les autres entrées.
+    try:
+        from core.logger import setup_logging
+        setup_logging()
+    except Exception:
+        pass
+    _init_boot_logger(proj)
+    _boot_log(f"=== Boot Gaia-OS démarré (pid={os.getpid()}, root={proj}) ===")
+
     # Injection des chemins AVANT les imports relatifs qui en dépendent
-    ensure_syspath(Path(root) if root else None)
+    ensure_syspath(proj)
+
+    # ── 1. CONFIG : source unique, pré-chargée avant tout service ──
+    try:
+        from core.gaia_common import load_cfg
+        load_cfg()
+        _boot_log("Config chargée (gaia_common)")
+    except Exception as e:
+        _boot_log(f"Config indisponible ({e}) — défauts utilisés", level="WARN")
+
+    # ── Volume 9 : validation de la config au boot (warnings/errors loggés) ──
+    try:
+        from core.gaia_common import validate_config
+        for prob in validate_config():
+            level = "ERROR" if prob.get("level") == "error" else "WARN"
+            _boot_log(f"[config:{prob.get('key')}] {prob.get('message')}", level=level)
+    except Exception as e:
+        _boot_log(f"Validation config indisponible ({e})", level="WARN")
 
     # Imports locaux (après ensure_syspath pour éviter ModuleNotFoundError)
     try:
@@ -65,23 +218,34 @@ def boot_os(root: Optional[str] = None, discover: bool = True) -> Dict[str, Any]
         from .audit import Gaialyzer
     except ImportError as e:
         logger.exception("Import critique échoué")
+        _boot_log(f"Import critique échoué: {e}", level="ERROR")
         return {
             "kernel": None,
             "audit": {"clean": False, "failures": 1, "warnings": 0},
-            "root": str(root or HERE.parent),
+            "root": str(proj),
             "success": False,
             "error": f"ImportError: {e}",
+            "degraded": False,
+            "boot_log": str(_boot_log_path(proj)),
         }
 
-    # Reset complet (évite les states résiduels)
+    # ── 2. BUS : reset complet (évite les states résiduels) ──
     try:
         reset_bus()
         reset_registry()
+        _boot_log("Bus + registre réinitialisés")
     except Exception as e:
         logger.warning("Reset bus/registry partiel: %s", e)
 
+    # ── Reprise après crash : verrou de boot ──
+    lock_info = acquire_boot_lock(proj)
+    if lock_info.get("orphan_cleaned"):
+        _boot_log(
+            f"REPRISE DÉTECTÉE : boot.lock orphelin (pid {lock_info.get('old_pid')}) nettoyé",
+            level="WARN",
+        )
+
     # Audit de pré-boot
-    proj = Path(root) if root else HERE.parent
     audit_report = {"clean": False, "failures": 0, "warnings": 0}
     try:
         g = Gaialyzer(str(proj))
@@ -93,6 +257,7 @@ def boot_os(root: Optional[str] = None, discover: bool = True) -> Dict[str, Any]
         }
     except Exception as e:
         logger.exception("Audit pré-boot échoué")
+        _boot_log(f"Audit pré-boot échoué: {e}", level="ERROR")
         audit_report = {
             "clean": False,
             "failures": 1,
@@ -100,27 +265,34 @@ def boot_os(root: Optional[str] = None, discover: bool = True) -> Dict[str, Any]
             "error": str(e),
         }
 
-    # Initialisation du kernel
+    # ── 3. SERVICES : boot du kernel (init → mount → start) avec garde-fou 3× ──
     kernel = None
     try:
         kernel = Kernel(root=str(proj))
         kernel.boot(discover=discover)
     except Exception as e:
         logger.exception("Boot kernel échoué")
+        _boot_log(f"Boot kernel échoué: {e}", level="ERROR")
         return {
             "kernel": kernel,
             "audit": audit_report,
             "root": str(proj),
             "success": False,
             "error": f"Kernel boot failed: {e}",
+            "degraded": False,
+            "boot_log": str(_boot_log_path(proj)),
         }
 
+    degraded = bool(getattr(kernel, "state", None) == "degraded")
+    _boot_log(f"Boot terminé — state={getattr(kernel, 'state', '?')}")
     return {
         "kernel": kernel,
         "audit": audit_report,
         "root": str(proj),
         "success": True,
         "error": None,
+        "degraded": degraded,
+        "boot_log": str(_boot_log_path(proj)),
     }
 
 

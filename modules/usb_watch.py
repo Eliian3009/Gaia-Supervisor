@@ -20,6 +20,8 @@ import re
 import json
 import time
 
+import gaia_common as gc  # NORME: tout chemin passe par gc.cfg (aucun en dur)
+
 try:
     import devices as _dev
     DEV_OK = True
@@ -27,7 +29,7 @@ except Exception:
     _dev = None
     DEV_OK = False
 
-BASE_GAIA = r"D:\Gaia"
+BASE_GAIA = gc.cfg("base", r"D:\Gaia")
 USB_STATE = os.path.join(BASE_GAIA, "memory", "usb_state.json")
 
 

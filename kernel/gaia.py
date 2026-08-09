@@ -5,15 +5,49 @@ Tire parti de l'infrastructure : Ollama sur PC Puissance, dispatch sur Mini-PC.
 
 import time
 import json
+import re
 import uuid
 import threading
-from typing import Optional
+from typing import Any, Callable, Optional
 from dataclasses import dataclass, field
 
 from .service import KernelService, ServiceState
 from .node import get_node_registry, NodeRole
 from .eventbus import get_bus
 from .config import get as cfg
+
+
+# ── Dispatcher (Volume 5) : priorités & routage ─────────────────
+PRIORITY_CRITICAL = "P0"   # critique — traité avant tout P1
+PRIORITY_NORMAL = "P1"     # normal (défaut)
+
+_PRIORITY_ORDER = {PRIORITY_CRITICAL: 0, PRIORITY_NORMAL: 1}
+
+# Routage par type de tâche : type → rôle de nœud cible.
+# Règles Volume 5 : IA/LLM → compute (pc-puissance) ;
+#                   capture/face/présence → head (mini-pc).
+GAIA_TYPE_ROUTES = {
+    "llm": "compute",
+    "inference": "compute",
+    "compute": "compute",
+    "reasoning": "compute",
+    "capture": "head",
+    "vision": "head",
+    "face": "head",
+    "presence": "head",
+    "sensor": "head",
+}
+
+# Détection du type de tâche depuis le goal (si task_type non précisé).
+# Premier tuple qui matche gagne ; ordre volontairement identique à
+# l'ancien _best_node_for (IA d'abord, puis capture).
+_GOAL_TYPE_KEYWORDS = [
+    (("ia", "llm", "inference", "ollama", "gemma", "qwen", "nemotron",
+      "raisonnement", "compute", "texte", "chat", "analyse"), "llm"),
+    (("capture", "camera", "caméra", "photo", "video"), "capture"),
+    (("face", "visage", "reconnaissance faciale", "reco"), "face"),
+    (("presence", "présence", "mouvement", "capteur", "sensor"), "presence"),
+]
 
 
 @dataclass
@@ -27,13 +61,26 @@ class GaiaMessage:
 
 @dataclass
 class GaiaTask:
-    """Une tâche que Ga-ia dispatche vers un nœud."""
+    """Une tâche que Ga-ia dispatche vers un nœud (Volume 5).
+
+    Cycle : pending → running → success/failed (avec retry backoff).
+    Priorités : P0 (critique) > P1 (normal, défaut).
+    """
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
     goal: str = ""
     target_node: str = ""
     status: str = "pending"   # pending → running → success/failed
     result: str = ""
     created: float = field(default_factory=time.time)
+    # Volume 5 : priorité, type (routage), retry/backoff, timeout
+    priority: str = PRIORITY_NORMAL
+    task_type: str = "llm"
+    attempts: int = 0
+    max_attempts: int = 3
+    timeout: Optional[float] = None
+    error: str = ""
+    started: float = 0.0
+    finished: float = 0.0
 
 
 class GaiaAgent(KernelService):
@@ -65,11 +112,28 @@ class GaiaAgent(KernelService):
             self._ollama_host = "127.0.0.1"
             self._ollama_port = 11434
         self._history: list[GaiaMessage] = []
+        self._history_max: int = 100  # fenêtre glissante (revue P1-3)
         self._tasks: dict[str, GaiaTask] = {}
         self._session_id: str = uuid.uuid4().hex[:12]
         self._thinking: bool = False
         self._auto_pilot: bool = False
         self._auto_thread: Optional[threading.Thread] = None
+        # ── Dispatcher (Volume 5) ────────────────────────────────
+        self._queue: list[GaiaTask] = []   # file prioritaire P0 → P1
+        self._lock = threading.Lock()
+        self._executor: Optional[Callable[[GaiaTask], Any]] = None  # hook injectable
+        # Retry/backoff/timeout — config (défauts documentés, jamais en dur)
+        self._default_timeout = self._cfg_float("task_timeout", 30.0)
+        self._max_attempts = max(1, int(self._cfg_float("task_max_attempts", 3.0)))
+        self._backoff_base = self._cfg_float("task_backoff_base", 1.0)  # 1s, 2s, 4s
+
+    @staticmethod
+    def _cfg_float(key: str, default: float) -> float:
+        """Lit une config numérique (kernel.config → gaia_common → défaut)."""
+        try:
+            return float(cfg(key, default))
+        except (TypeError, ValueError):
+            return float(default)
 
     # ── Cycle de vie ────────────────────────────────────────────
 
@@ -179,20 +243,20 @@ class GaiaAgent(KernelService):
         node_status = nodes.status()
 
         nodes_list = node_status.get("list") or []
-        power_ip = next((n["ip"] for n in nodes_list if n.get("role") == "power"), "10.0.0.1")
-        head_ip = next((n["ip"] for n in nodes_list if n.get("role") == "head"), "10.0.0.2")
+        compute_ip = next((n["ip"] for n in nodes_list if n.get("role") == "compute"), cfg("self_ip", "10.0.0.1"))
+        head_ip = next((n["ip"] for n in nodes_list if n.get("role") == "head"), cfg("peer_ip", "10.0.0.2"))
 
         prompt = f"""Tu es Ga-ia, l'intelligence artificielle du système Gaia-OS.
 
 Tu orchestres un cluster RJ45 (2 nœuds, pas de VM) :
 
-1. PC Puissance ({power_ip}) — GPU RTX 4070 Ti 12 Go
+1. PC Puissance ({compute_ip}) — GPU RTX 4070 Ti 12 Go
    → Héberge Ollama (nemotron-nano:9b, qwen2.5, gemma)
    → Compute lourd, inference IA
 
 2. Mini-PC ({head_ip}) — Ryzen 9 8845HS, Radeon 780M
    → Capture caméra, reconnaissance faciale, présence
-   → Lien direct RJ45 uniquement (gateway {power_ip})
+   → Lien direct RJ45 uniquement (gateway {compute_ip})
 
 Tu peux :
 - Raisonner sur les événements système (event bus)
@@ -224,6 +288,7 @@ Règles Trust=0 :
 
         # Ajouter le message utilisateur
         self._history.append(GaiaMessage(role="user", content=user_input))
+        self._history = self._history[-self._history_max:]
 
         # Ajouter le contexte système si fourni
         enriched = self._system_prompt
@@ -240,6 +305,7 @@ Règles Trust=0 :
         if response:
             # Ajouter la réponse à l'historique
             self._history.append(GaiaMessage(role="assistant", content=response))
+            self._history = self._history[-self._history_max:]
         else:
             response = "Je n'ai pas pu joindre mon moteur de raisonnement (Ollama)."
 
@@ -318,6 +384,7 @@ Règles Trust=0 :
                             role="system",
                             content=f"[AUTO] Service {svc.name} en échec"
                         ))
+                        self._history = self._history[-self._history_max:]
                         # Enqueue recovery goal once
                         try:
                             ap.enqueue_goal(f"Diagnostiquer service {svc.name}", priority=8)
@@ -327,55 +394,212 @@ Règles Trust=0 :
                 pass
             time.sleep(interval)
 
-    # ── Dispatch de tâches ──────────────────────────────────────
+    # ── Dispatch de tâches (Volume 5) ───────────────────────────
 
-    def dispatch_task(self, goal: str, preferred_node: str = None) -> dict:
-        """Dispatche une tâche vers le meilleur nœud.
-        
-        - Si un nœud est préféré, l'utilise
-        - Sinon, détermine le meilleur nœud selon les capacités
+    def dispatch_task(self, goal: str, preferred_node: str = None,
+                      task_type: str = None, priority: str = PRIORITY_NORMAL,
+                      timeout: Optional[float] = None,
+                      max_attempts: Optional[int] = None) -> dict:
+        """Dispatche une tâche : routage par type + retry backoff.
+
+        Signature rétrocompatible : (goal, preferred_node=...) inchangés ;
+        les nouveaux paramètres (Volume 5) sont optionnels — priorité
+        P0/P1, type de tâche, timeout par tentative, nb max de tentatives.
+
+        La tâche est routée vers le nœud adapté (IA/LLM → compute,
+        capture/face/présence → head) puis exécutée immédiatement avec
+        retry exponentiel (1s/2s/4s). Pour une exécution différée, voir
+        enqueue_task() + process_queue() (file prioritaire).
         """
         nodes = get_node_registry()
-
-        # Déterminer la cible
         target = preferred_node
         if not target or not nodes.get(target):
-            target = self._best_node_for(goal)
+            ttype = task_type or self._detect_task_type(goal)
+            target = self._route_node(ttype, preferred_node)
 
-        task = GaiaTask(goal=goal, target_node=target)
-        self._tasks[task.id] = task
-        task.status = "running"
-
-        # Émettre l'ordre sur le bus
+        task = self._make_task(
+            goal=goal, target_node=target,
+            task_type=task_type or self._detect_task_type(goal),
+            priority=priority, timeout=timeout, max_attempts=max_attempts,
+        )
+        # Événement historique conservé (abonnés "gaia.task.dispatched")
         self.bus.emit("gaia.task.dispatched", {
-            "task_id": task.id,
-            "goal": goal,
-            "node": target,
+            "task_id": task.id, "goal": goal, "node": target,
+            "priority": task.priority,
         })
+        return self._run_task(task)
 
-        # Exécution locale via ToolRegistry (mots-clés → outil).
-        tool_result = self._dispatch_local_tools(goal)
+    def enqueue_task(self, goal: str, task_type: str = None,
+                     priority: str = PRIORITY_NORMAL,
+                     preferred_node: str = None,
+                     timeout: Optional[float] = None,
+                     max_attempts: Optional[int] = None) -> dict:
+        """Ajoute une tâche à la file prioritaire (P0 traitée avant P1).
+
+        Retourne le dict de la tâche ; l'exécution est déclenchée par
+        process_queue().
+        """
+        nodes = get_node_registry()
+        target = preferred_node
+        ttype = task_type or self._detect_task_type(goal)
+        if not target or not nodes.get(target):
+            target = self._route_node(ttype, preferred_node)
+        task = self._make_task(goal=goal, target_node=target, task_type=ttype,
+                               priority=priority, timeout=timeout,
+                               max_attempts=max_attempts)
+        with self._lock:
+            self._queue.append(task)
+        self.bus.emit("gaia.task.queued", {
+            "task_id": task.id, "goal": goal[:80], "node": target,
+            "priority": task.priority,
+        })
+        return self._task_dict(task)
+
+    def process_queue(self, limit: Optional[int] = None) -> dict:
+        """Traite la file prioritaire (toutes les P0, puis les P1, FIFO).
+
+        Retourne {processed, ok, failed, results}.
+        """
+        processed = ok = failed = 0
+        results = []
+        while True:
+            if limit is not None and processed >= limit:
+                break
+            task = self._next_task()
+            if task is None:
+                break
+            res = self._run_task(task)
+            processed += 1
+            results.append(res)
+            if res.get("ok"):
+                ok += 1
+            else:
+                failed += 1
+        return {"processed": processed, "ok": ok, "failed": failed,
+                "results": results}
+
+    def _make_task(self, goal: str, target_node: str, task_type: str,
+                   priority: str, timeout: Optional[float],
+                   max_attempts: Optional[int]) -> GaiaTask:
+        task = GaiaTask(goal=goal, target_node=target_node,
+                        task_type=task_type, priority=priority,
+                        timeout=timeout,
+                        max_attempts=max_attempts or self._max_attempts)
+        with self._lock:
+            self._tasks[task.id] = task
+        return task
+
+    def _next_task(self) -> Optional[GaiaTask]:
+        """Poppe la prochaine tâche : toutes les P0 avant les P1 (FIFO stable)."""
+        with self._lock:
+            for priority in _PRIORITY_ORDER:
+                for task in self._queue:
+                    if task.priority == priority:
+                        self._queue.remove(task)
+                        return task
+        return None
+
+    # ── Exécution avec retry / backoff ──────────────────────────
+
+    def _run_task(self, task: GaiaTask) -> dict:
+        """Exécute une tâche : jusqu'à max_attempts tentatives, backoff 1s/2s/4s.
+
+        Retourne {ok, task_id, node, status, attempts, result|reply|tool|error}.
+        """
+        task.status = "running"
+        task.started = time.time()
+        self.bus.emit("gaia.task.started", {
+            "task_id": task.id, "goal": task.goal[:80],
+            "node": task.target_node, "priority": task.priority,
+        })
+        max_attempts = task.max_attempts or self._max_attempts
+        last_error = ""
+        attempt = 0
+        while attempt < max_attempts:
+            attempt += 1
+            task.attempts = attempt
+            outcome = self._run_attempt(task)
+            if outcome.get("ok"):
+                task.status = "success"
+                task.result = outcome.get("result", "")
+                task.finished = time.time()
+                self.bus.emit("gaia.task.success", {
+                    "task_id": task.id, "node": task.target_node,
+                    "attempts": attempt,
+                })
+                result = outcome.get("result", "")
+                ret = {"ok": True, "task_id": task.id, "node": task.target_node,
+                       "status": "success", "attempts": attempt, "result": result}
+                if isinstance(result, dict):
+                    ret["tool"] = result      # alias historique (résultat outil)
+                elif isinstance(result, str):
+                    ret["reply"] = result     # alias historique (réponse Ollama)
+                return ret
+            last_error = (outcome.get("error")
+                          or str(outcome.get("result") or "") or "échec")
+            if attempt >= max_attempts:
+                break
+            backoff = self._backoff(attempt)
+            task.status = "pending"   # en attente avant nouvelle tentative
+            time.sleep(backoff)
+        task.status = "failed"
+        task.error = last_error
+        task.finished = time.time()
+        self.bus.emit("gaia.task.failed", {
+            "task_id": task.id, "node": task.target_node,
+            "attempts": attempt, "error": last_error[:200],
+        })
+        return {"ok": False, "task_id": task.id, "node": task.target_node,
+                "status": "failed", "attempts": attempt, "error": last_error}
+
+    def _run_attempt(self, task: GaiaTask) -> dict:
+        """Une tentative d'exécution avec timeout (thread + join).
+
+        Retourne {ok, result|error, timed_out}.
+        """
+        timeout = task.timeout if task.timeout is not None else self._default_timeout
+        box: dict = {}
+
+        def _go():
+            try:
+                box["result"] = self._execute_task(task)
+            except Exception as e:  # noqa: BLE001 — toute erreur = tentative ratée
+                box["error"] = str(e)
+
+        worker = threading.Thread(target=_go, daemon=True)
+        worker.start()
+        worker.join(timeout=timeout)
+        if worker.is_alive():
+            return {"ok": False, "timed_out": True,
+                    "error": f"timeout après {timeout}s"}
+        if "error" in box:
+            return {"ok": False, "error": box["error"]}
+        res = box["result"]
+        if isinstance(res, dict):
+            ok = bool(res.get("ok", False))
+            if ok:
+                return {"ok": True, "result": res}
+            return {"ok": False,
+                    "error": res.get("error") or str(res.get("result") or res)}
+        return {"ok": True, "result": res}
+
+    def _execute_task(self, task: GaiaTask) -> Any:
+        """Exécution effective d'une tentative.
+
+        - Hook injectable self._executor (tests / intégrations) s'il est défini
+        - Sinon outil local (ToolRegistry) si le goal correspond à un mot-clé
+        - Sinon raisonnement Ollama (fallback historique)
+        """
+        if self._executor is not None:
+            return self._executor(task)
+        tool_result = self._dispatch_local_tools(task.goal)
         if tool_result is not None:
-            task.status = "success" if tool_result.get("ok") else "error"
-            task.result = tool_result
-            return {
-                "ok": bool(tool_result.get("ok")),
-                "task_id": task.id,
-                "node": target,
-                "status": task.status,
-                "tool": tool_result,
-            }
+            return tool_result
+        return self.reason(f"[dispatch→{task.target_node}] {task.goal}")
 
-        # Fallback : raisonnement Ollama sur le nœud cible (souvent pc-puissance).
-        try:
-            reply = self.reason(f"[dispatch→{target}] {goal}")
-            task.status = "success"
-            task.result = reply
-            return {"ok": True, "task_id": task.id, "node": target, "status": "success", "reply": reply}
-        except Exception as e:
-            task.status = "error"
-            task.result = str(e)
-            return {"ok": False, "task_id": task.id, "node": target, "status": "error", "error": str(e)}
+    def _backoff(self, attempt: int) -> float:
+        """Backoff exponentiel : base × 2^(attempt-1) → 1s, 2s, 4s."""
+        return self._backoff_base * (2 ** (attempt - 1))
 
     def _dispatch_local_tools(self, goal: str) -> Optional[dict]:
         """Mappe une intention simple vers un outil local."""
@@ -392,22 +616,57 @@ Règles Trust=0 :
                 return self.call_tool(tool_name, **kwargs)
         return None
 
+    # ── Routage par type (Volume 5) ─────────────────────────────
+
+    def _detect_task_type(self, goal: str) -> str:
+        """Type de tâche déduit du goal (mots-clés, frontières de mot), défaut 'llm'.
+
+        Les frontières de mot (`\b`) évitent les faux positifs : "ia" ne doit
+        pas matcher dans "faciale", ni "face" dans "faciale".
+        """
+        g = goal.lower()
+        for keys, ttype in _GOAL_TYPE_KEYWORDS:
+            for kw in keys:
+                try:
+                    if re.search(rf"\b{re.escape(kw)}\b", g):
+                        return ttype
+                except re.error:  # pragma: no cover — mot-clé exotique
+                    if kw in g:
+                        return ttype
+        return "llm"
+
+    def _node_name_for_role(self, role: str) -> str:
+        """Nom du nœud pour un rôle — registre (config), jamais en dur.
+
+        Repli documenté : gaia_common cfg (self_name/peer_name), puis les
+        défauts locaux historiques.
+        """
+        try:
+            nodes = get_node_registry()
+            for node in nodes.by_role(NodeRole(role)):
+                return node.name
+        except Exception:
+            pass
+        try:
+            from core.gaia_common import cfg as _gcfg
+            if role == "compute":
+                return str(_gcfg("self_name", "pc-puissance"))
+            return str(_gcfg("peer_name", "mini-pc"))
+        except Exception:
+            pass
+        return "pc-puissance" if role == "compute" else "mini-pc"
+
+    def _route_node(self, task_type: str, preferred_node: str = None) -> str:
+        """Route une tâche vers son nœud cible (préférence > type > défaut)."""
+        nodes = get_node_registry()
+        if preferred_node and nodes.get(preferred_node):
+            return preferred_node
+        role = GAIA_TYPE_ROUTES.get(task_type, "compute")
+        return self._node_name_for_role(role)
+
     def _best_node_for(self, goal: str) -> str:
-        """Détermine le meilleur nœud pour une tâche selon son type."""
-        goal_lower = goal.lower()
-
-        # Tâches IA → PC Puissance
-        if any(kw in goal_lower for kw in ["ia", "llm", "inference", "ollama",
-                                             "gemma", "raisonnement", "compute"]):
-            return "pc-puissance"
-
-        # Tâches capture → Mini-PC
-        if any(kw in goal_lower for kw in ["camera", "capture", "presence",
-                                             "face", "visage", "video"]):
-            return "mini-pc"
-
-        # Orchestration / outils locaux → PC Puissance (hôte Opal)
-        return "pc-puissance"
+        """(rétrocompatible) Meilleur nœud pour un goal selon son type."""
+        return self._route_node(self._detect_task_type(goal))
 
     def task_status(self, task_id: str) -> Optional[dict]:
         task = self._tasks.get(task_id)
@@ -418,14 +677,66 @@ Règles Trust=0 :
             "goal": task.goal,
             "node": task.target_node,
             "status": task.status,
+            "priority": task.priority,
+            "attempts": task.attempts,
+            "error": task.error,
             "result": task.result,
         }
 
     def tasks_list(self) -> list[dict]:
         return [
-            {"id": t.id, "goal": t.goal[:60], "node": t.target_node, "status": t.status}
+            {"id": t.id, "goal": t.goal[:60], "node": t.target_node,
+             "priority": t.priority, "status": t.status}
             for t in self._tasks.values()
         ]
+
+    # ── Tableau de bord du dispatcher (Volume 5) ────────────────
+
+    def status(self) -> dict:
+        """Tableau de bord : file (queue), en-cours (running), échecs (failures).
+
+        Compteurs par statut + détails des tâches (priorité, tentatives).
+        """
+        with self._lock:
+            queue = [self._task_dict(t) for t in self._queue]
+            running = [self._task_dict(t) for t in self._tasks.values()
+                       if t.status == "running"]
+            failures = [self._task_dict(t) for t in self._tasks.values()
+                        if t.status == "failed"]
+            counts = {
+                "pending": sum(1 for t in self._tasks.values()
+                               if t.status == "pending"),
+                "running": len(running),
+                "success": sum(1 for t in self._tasks.values()
+                               if t.status == "success"),
+                "failed": len(failures),
+                "total": len(self._tasks),
+            }
+        return {
+            "queue": queue,
+            "running": running,
+            "failures": failures,
+            "counts": counts,
+            "priority_order": list(_PRIORITY_ORDER),
+            "retry": {
+                "max_attempts": self._max_attempts,
+                "backoff_seconds": [self._backoff(i) for i in (1, 2, 3)],
+                "default_timeout": self._default_timeout,
+            },
+        }
+
+    def _task_dict(self, t: GaiaTask) -> dict:
+        return {
+            "id": t.id,
+            "goal": t.goal[:80],
+            "node": t.target_node,
+            "type": t.task_type,
+            "priority": t.priority,
+            "status": t.status,
+            "attempts": t.attempts,
+            "error": t.error,
+            "created": round(t.created, 1),
+        }
 
     # ── Status ───────────────────────────────────────────────────
 
@@ -439,6 +750,7 @@ Règles Trust=0 :
             "auto_pilot": self._auto_pilot,
             "history_len": len(self._history),
             "tasks": len(self._tasks),
+            "queue": len(self._queue),
             "session": self._session_id[:8],
         })
         return base
@@ -460,6 +772,7 @@ Règles Trust=0 :
             role="system",
             content=f"[TOOL] {name}(...) -> {'ok' if result.get('ok') else 'error: ' + result.get('error', '?')}"
         ))
+        self._history = self._history[-self._history_max:]
         return result
 
     def tool_status(self) -> dict:
@@ -477,6 +790,7 @@ Règles Trust=0 :
             "thinking": self._thinking,
             "auto_pilot": self._auto_pilot,
             "tasks": self.tasks_list(),
+            "dispatcher": self.status(),
         }
 
     def _log(self, msg: str):

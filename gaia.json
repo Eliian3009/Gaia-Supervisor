@@ -1,6 +1,6 @@
 {
   "base": "D:\\Gaia",
-  "repo_path": "C:\\Users\\sangoku\\Documents\\Gaia-Vault\\03-Projects\\Gaia-Supervisor",
+  "repo_path": "<GAIA_BASE>",
   "server_host": "127.0.0.1",
   "server_port": 8001,
   "node_pc_ip": "10.0.0.1",

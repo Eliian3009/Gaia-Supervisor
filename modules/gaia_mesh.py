@@ -37,7 +37,8 @@ def _ping_http(ip, port, timeout=2):
 
 def load_nodes():
     """Charge la liste des noeuds depuis nodes.json (local ou cle)."""
-    for p in (Path(r"D:\Gaia\config\nodes.json"), Path(r"F:\gaia\nodes.json"),
+    for p in (Path(gc.cfg("base", r"D:\Gaia")) / "config" / "nodes.json",
+              Path(r"F:\gaia\nodes.json"),
               HERE / "nodes.json"):
         if p.exists():
             try:

@@ -4,28 +4,42 @@ Thèmes commutable à chaud — défaut Orange Rouille.
 PyQt6 / offline / Trust=0.
 """
 import bootstrap  # premier import — sys.path repo/core/modules, kernel/ hors path
-import sys, os, json
+import sys, os, json, time
 from pathlib import Path
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
     QPushButton, QLabel, QStackedWidget, QFrame, QListWidget,
     QListWidgetItem, QSplitter, QSizePolicy, QMenu, QSystemTrayIcon,
-    QMessageBox
+    QMessageBox, QLineEdit
 )
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QSize
-from PyQt6.QtGui import QIcon, QFont, QPalette, QColor, QPainter, QPixmap, QAction
+from PyQt6.QtGui import (
+    QIcon, QFont, QPalette, QColor, QPainter, QPixmap, QAction,
+    QKeySequence, QShortcut
+)
 from apps.registry import (
+    AppSpec,
     build_panel,
+    dynamic_apps,
     expert_nav_groups,
+    get_app,
     list_apps,
     panel_index,
+    panel_order,
+    register_app,
+    set_panel_order,
+    unregister_app,
 )
 from core.ui_mode import MODE_NOVICE, get_ui_mode, set_ui_mode
-from core.gaia_common import GAIA_VERSION
+from core.gaia_common import GAIA_BASE, GAIA_VERSION, cfg
+# V39 — anti-crash UI : hooks globaux + helpers (import sûrs, PyQt6 paresseux)
+from core.exceptions import install as install_anti_crash
+from core.exceptions import report_exception, run_async, safe_reload
 from ui.status_column import StatusColumn
 from ui.expert_sidebar import ExpertSidebar
 from ui.center_stage import CenterStage
 from ui.controls import ModeSwitch
+from ui.live_creations import LiveCreations
 from ui.themes import (
     THEMES,
     THEME_NAMES,
@@ -34,6 +48,7 @@ from ui.themes import (
     get_t,
     set_theme,
 )
+from ui.theme import access_qss, set_font_zoom  # V37 — zoom police + focus AA
 
 try:
     from kernel.node import portable_ping
@@ -91,9 +106,10 @@ class ClusterIndicator(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setFixedHeight(24)
+        pc_ip, mini_ip = self._node_ips()
         self._nodes = {
-            "PC":      {"ip": "10.0.0.1", "status": "unknown"},
-            "Mini-PC": {"ip": "10.0.0.2", "status": "unknown"},
+            "PC":      {"ip": pc_ip, "status": "unknown"},
+            "Mini-PC": {"ip": mini_ip, "status": "unknown"},
         }
         self._timer = QTimer(self)
         self._timer.timeout.connect(self._poll)
@@ -102,14 +118,29 @@ class ClusterIndicator(QWidget):
         QTimer.singleShot(0, self._poll)
 
     def _poll(self):
-        """Vérifie la connectivité RJ45 PC ↔ Mini-PC."""
-        for name, info in self._nodes.items():
-            ip = info["ip"]
-            if ip == "10.0.0.1":
-                self._nodes[name]["status"] = "online"
-            else:
-                self._nodes[name]["status"] = "online" if portable_ping(ip, timeout=0.5) else "offline"
-        self.update()
+        """Vérifie la connectivité RJ45 PC ↔ Mini-PC (IPs depuis gc.cfg)."""
+        try:
+            pc_ip, mini_ip = self._node_ips()
+            self._nodes["PC"]["ip"] = pc_ip
+            self._nodes["Mini-PC"]["ip"] = mini_ip
+            self._nodes["PC"]["status"] = "online"  # nœud local : toujours présent
+            self._nodes["Mini-PC"]["status"] = (
+                "online" if portable_ping(mini_ip, timeout=0.5) else "offline"
+            )
+            self.update()
+        except Exception as exc:  # V39 — un poll réseau ne tue jamais l'UI
+            report_exception(exc, contexte="poll cluster RJ45")
+
+    @staticmethod
+    def _node_ips() -> tuple:
+        """IPs des nœuds depuis la config (gaia.json) — défauts RJ45 si absentes."""
+        try:
+            return (
+                str(cfg("node_pc_ip", "10.0.0.1")),
+                str(cfg("node_minipc_ip", "10.0.0.2")),
+            )
+        except Exception:
+            return "10.0.0.1", "10.0.0.2"
 
     def paintEvent(self, ev):
         p = QPainter(self)
@@ -136,7 +167,8 @@ class PreviewPane(QFrame):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("preview")
-        self.setFixedWidth(220)
+        self.setMinimumWidth(180)
+        self.setMaximumWidth(380)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(8, 8, 8, 8)
         self._header = QLabel("🔍 Preview")
@@ -178,26 +210,55 @@ class PlaceholderPanel(QFrame):
         layout.addWidget(self._title)
         layout.addWidget(self._desc)
 
+class PanelSlot(QFrame):
+    """Emplacement paresseux (V33) — remplacé par le vrai panneau à la 1re ouverture.
+
+    Le lazy-load garantit qu'aucun module n'est importé/construit au boot :
+    build_panel n'est appelé que dans _build_panel_at(), déclenché par
+    _switch_panel() (premier affichage du panneau).
+    """
+    def __init__(self, icon, title, parent=None):
+        super().__init__(parent)
+        self.setObjectName("panel_slot")
+        layout = QVBoxLayout(self)
+        layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._icon = QLabel(icon)
+        self._icon.setObjectName("title")
+        self._icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._icon.setStyleSheet("font-size: 42px;")
+        self._title = QLabel(title)
+        self._title.setObjectName("muted")
+        self._title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self._icon)
+        layout.addWidget(self._title)
+
 # ====================================================================
 # 4) FENÊTRE PRINCIPALE
 # ====================================================================
 class GaiaOpalWindow(QMainWindow):
     mode_changed = pyqtSignal(str)
 
-    def __init__(self, app):
+    def __init__(self, app, kernel_status=None):
         super().__init__()
         self._app = app
+        self._kernel_status = dict(kernel_status or {})
         self.setWindowTitle(f"Gaia-Opal · {GAIA_VERSION}")
         self.setMinimumSize(900, 600)
         self.resize(1100, 720)
 
-        # Widget central
+        # Widget central — colonne : [bannière kernel] + [sidebar | splitter]
         central = QWidget()
         central.setObjectName("gaia_canvas")
         self.setCentralWidget(central)
-        main_layout = QHBoxLayout(central)
+        outer = QVBoxLayout(central)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+        self._kernel_banner = self._build_kernel_banner()
+        outer.addWidget(self._kernel_banner)
+        main_layout = QHBoxLayout()
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
+        outer.addLayout(main_layout, 1)
 
         # === SIDEBAR EXPERT ===
         self.expert_sidebar = ExpertSidebar(get_ui_mode(), THEME_DEFAULT)
@@ -211,8 +272,14 @@ class GaiaOpalWindow(QMainWindow):
         self.auto_badge = self.expert_sidebar.auto_badge
         self.cluster_indicator = None  # legacy — chip RJ45 dans sidebar
 
+        # === LAYOUT DYNAMIQUE (V33) — ordre persisté appliqué avant construction ===
+        self._built_apps: set[str] = set()   # panneaux réellement construits (lazy)
+        self._panel_last_switch_ms = 0.0     # dernier temps de switch mesuré
+        self._load_layout_state()            # restaure ordre + apps dynamiques
+
         self.all_app_specs = list_apps()
         self.app_specs = list(self.all_app_specs)
+        self._panel_ids = panel_order()
 
         # === SPLITTER (Main + Preview) ===
         self.splitter = QSplitter(Qt.Orientation.Horizontal)
@@ -227,11 +294,16 @@ class GaiaOpalWindow(QMainWindow):
         self.preview = self.status_column  # alias compat panels
         self.status_column.module_requested.connect(self._on_status_module_requested)
 
+        # === PANNEAU LIVE CRÉATIONS (feed images en temps réel) ===
+        self.live_creations = LiveCreations()
+
         self.splitter.addWidget(self.center_stage)
         self.splitter.addWidget(self.status_column)
+        self.splitter.addWidget(self.live_creations)
         self.splitter.setStretchFactor(0, 4)
         self.splitter.setStretchFactor(1, 1)
-        self.splitter.setSizes([720, StatusColumn.WIDTH])
+        self.splitter.setStretchFactor(2, 1)
+        self.splitter.setSizes([680, StatusColumn.WIDTH, LiveCreations.WIDTH])
 
         main_layout.addWidget(self.expert_sidebar)
         main_layout.addWidget(self.splitter, 1)
@@ -244,8 +316,14 @@ class GaiaOpalWindow(QMainWindow):
 
         # Thème initial (index aligné sur THEME_DEFAULT pour éviter 1er clic no-op)
         self._theme_index = THEME_NAMES.index(THEME_DEFAULT) if THEME_DEFAULT in THEME_NAMES else 0
-        apply_theme_opal(self._app, THEME_DEFAULT)
+        self._font_zoom = 1.0          # V37 — zoom police (base)
+        self._base_qss = ""            # V37 — QSS thème, base de la surcouche accessibilité
+        self._apply_theme_and_zoom(THEME_DEFAULT)
         self._apply_widget_theme()
+
+        # V37 — accessibilité : raccourcis clavier globaux + tooltips
+        self._install_shortcuts()
+        self._install_tooltips()
 
         # Sélectionner le panneau selon le mode
         self._rebuild_sidebar()
@@ -260,21 +338,108 @@ class GaiaOpalWindow(QMainWindow):
         self._pulse_timer.timeout.connect(self._pulse_autopilot)
         self._pulse_timer.start(900)
         self._update_status()
+        self._apply_kernel_status()
+
+    def _build_kernel_banner(self) -> QLabel:
+        """Bannière de mode dégradé (kernel indisponible) — masquée par défaut."""
+        banner = QLabel()
+        banner.setObjectName("kernel_banner")
+        banner.setWordWrap(True)
+        banner.setVisible(False)
+        return banner
+
+    def _apply_kernel_status(self) -> None:
+        """Affiche la bannière si le kernel a échoué ou est dégradé (UI seule)."""
+        st = self._kernel_status or {}
+        kernel = st.get("kernel")
+        error = st.get("error")
+        degraded = bool(st.get("degraded"))
+        if kernel is None:
+            msg = "⚠ MODE DÉGRADÉ — kernel indisponible : UI seule (apps locales actives)."
+            if error:
+                msg += f"\n{error}"
+            self.statusBar().showMessage("⚠ Mode dégradé — kernel indisponible")
+            self._kernel_banner.setText(msg)
+            self._kernel_banner.setVisible(True)
+        elif degraded:
+            self.statusBar().showMessage("⚠ Mode dégradé — services kernel partiels")
+            self._kernel_banner.setText(
+                "⚠ MODE DÉGRADÉ — kernel démarré avec des services partiels."
+            )
+            self._kernel_banner.setVisible(True)
+        else:
+            self._kernel_banner.setVisible(False)
+        try:
+            t = get_t()
+            bg = t.get("red", "#f07a63")
+            fg = t.get("panel", "#171412")
+            self._kernel_banner.setStyleSheet(
+                f"QLabel#kernel_banner {{ background: {bg}; color: {fg};"
+                " padding: 6px 10px; font-weight: 600; }"
+            )
+        except Exception:
+            pass
 
     def _create_panels(self):
-        """Crée les panneaux enregistrés dans apps.registry."""
-        for spec in self.all_app_specs:
-            try:
-                panel = build_panel(spec.app_id)
-            except Exception as e:
-                panel = PlaceholderPanel(spec.title, spec.icon, f"{spec.description}\n\nErreur factory: {e}")
-            if hasattr(panel, "open_app_requested"):
-                panel.open_app_requested.connect(self.switch_app_by_id)
-            if hasattr(panel, "preview_requested"):
-                panel.preview_requested.connect(self.set_preview)
-            if hasattr(panel, "mode_change_requested"):
-                panel.mode_change_requested.connect(self.set_ui_mode)
-            self.panels.addWidget(panel)
+        """Crée les emplacements (PanelSlot) — lazy-load V33.
+
+        Aucun module n'est importé ici : build_panel n'est appelé qu'à la
+        première ouverture du panneau (voir _build_panel_at / _switch_panel).
+        """
+        self._panel_ids = panel_order()
+        for app_id in self._panel_ids:
+            spec = get_app(app_id)
+            if spec is None:
+                continue
+            slot = PanelSlot(spec.icon, spec.title)
+            self.panels.addWidget(slot)
+        self._sync_center_entries()
+
+    def _sync_center_entries(self) -> None:
+        """Aligne le chrome central (CenterStage._apps) sur l'ordre dynamique."""
+        try:
+            self.center_stage._apps = [
+                s for s in (get_app(i) for i in self._panel_ids) if s is not None
+            ]
+        except Exception:
+            pass
+
+    def _build_panel_at(self, index: int):
+        """Construit le panneau à `index` à la première ouverture (lazy-load V33).
+
+        Premier affichage : build_panel(app_id) est appelé ici (jamais au boot),
+        puis le PanelSlot est remplacé par le vrai panneau à l'index identique.
+        Appels suivants : no-op (panneau déjà construit et mis en cache).
+        """
+        if index < 0 or index >= len(self._panel_ids):
+            return None
+        app_id = self._panel_ids[index]
+        if app_id in self._built_apps:
+            return self.panels.widget(index)
+        spec = get_app(app_id)
+        try:
+            panel = build_panel(app_id)
+        except Exception as e:
+            panel = PlaceholderPanel(
+                spec.title if spec else app_id,
+                spec.icon if spec else "❔",
+                f"{spec.description if spec else ''}\n\nErreur factory: {e}",
+            )
+        if hasattr(panel, "open_app_requested"):
+            panel.open_app_requested.connect(self.switch_app_by_id)
+        if hasattr(panel, "preview_requested"):
+            panel.preview_requested.connect(self.set_preview)
+        if hasattr(panel, "mode_change_requested"):
+            panel.mode_change_requested.connect(self.set_ui_mode)
+        old = self.panels.widget(index)
+        if old is not None:
+            self.panels.insertWidget(index, panel)
+            self.panels.removeWidget(old)
+            old.deleteLater()
+        else:
+            self.panels.insertWidget(index, panel)
+        self._built_apps.add(app_id)
+        return panel
 
     def _rebuild_sidebar(self) -> None:
         """Reconstruit la navigation expert (groupes repliables)."""
@@ -304,6 +469,7 @@ class GaiaOpalWindow(QMainWindow):
         novice = mode == MODE_NOVICE
         self.expert_sidebar.setVisible(not novice)
         self.status_column.setVisible(not novice)
+        self.live_creations.setVisible(not novice)
         if novice:
             self.switch_app_by_id("cube")
             self._expand_novice_layout()
@@ -314,9 +480,11 @@ class GaiaOpalWindow(QMainWindow):
             self.status_column.setVisible(True)
             self.status_column.setFixedWidth(StatusColumn.WIDTH)
             self.status_column.setMaximumWidth(StatusColumn.WIDTH)
+            self.live_creations.setVisible(True)
             self.splitter.setStretchFactor(0, 4)
             self.splitter.setStretchFactor(1, 1)
-            self.splitter.setSizes([720, StatusColumn.WIDTH])
+            self.splitter.setStretchFactor(2, 1)
+            self.splitter.setSizes([680, StatusColumn.WIDTH, LiveCreations.WIDTH])
             if self.panels.currentIndex() == panel_index("cube"):
                 self.switch_app_by_id("chat")
             self.statusBar().showMessage("⚙ Mode expert — modules organisés")
@@ -354,10 +522,13 @@ class GaiaOpalWindow(QMainWindow):
             self._expand_novice_layout()
 
     def switch_app_by_id(self, app_id: str) -> None:
-        """Bascule vers le panneau correspondant à app_id."""
+        """Bascule vers le panneau correspondant à app_id (lazy-load à l'ouverture)."""
         if get_ui_mode() == MODE_NOVICE and app_id != "cube":
             return
         idx = panel_index(app_id)
+        if idx < 0:
+            self.statusBar().showMessage(f"⚠ Panneau « {app_id} » absent du layout")
+            return
         self._switch_panel(idx)
 
     def _on_status_module_requested(self, app_id: str) -> None:
@@ -377,22 +548,168 @@ class GaiaOpalWindow(QMainWindow):
         self.preview.show_content(text)
 
     def _switch_panel(self, index):
-        """Change le panneau actif."""
+        """Change le panneau actif — lazy-load + temps de switch mesuré (V33).
+
+        Le panneau est construit au premier affichage (build_panel via
+        _build_panel_at) ; les switches suivants sont des no-op de lookup.
+        Le temps de switch est loggé — critère roadmap : < 100 ms.
+        """
+        if index < 0 or index >= len(self._panel_ids):
+            return
+        t0 = time.perf_counter()
+        self._build_panel_at(index)  # no-op si déjà construit
         self.center_stage.set_current_index(index)
         if hasattr(self, "expert_sidebar"):
             self.expert_sidebar.set_active_panel(index)
+        dt_ms = (time.perf_counter() - t0) * 1000.0
+        self._panel_last_switch_ms = dt_ms
+        app_id = self._panel_ids[index] if index < len(self._panel_ids) else "?"
+        flag = " ⚠ ≥100 ms" if dt_ms >= 100.0 else ""
+        print(f"[Gaia-Opal] switch {app_id}: {dt_ms:.1f} ms{flag}")
 
     def _toggle_preview(self):
         """Affiche ou cache le panneau preview."""
         self._preview_visible = not self._preview_visible
         self.preview.setVisible(self._preview_visible)
 
+    # ================================================================
+    # V33 — PANNEAUX DYNAMIQUES : add/remove à chaud + layout persisté
+    # ================================================================
+    def add_panel(self, app_id: str, spec=None) -> int:
+        """Ajoute un panneau à chaud (V33) : stack + sidebar + layout persisté.
+
+        - app_id : identifiant d'une app connue (registry) — ou nouvelle app
+          si `spec` est fourni (AppSpec ou dict {app_id,title,icon,
+          description,factory_path,class_name,tools}).
+        - Retourne l'index du panneau ; l'index existant si déjà présent ;
+          -1 en échec (app inconnue ou spec invalide).
+        """
+        app_id = str(app_id or "").strip()
+        if not app_id:
+            return -1
+        existing = panel_index(app_id)
+        if existing >= 0:
+            return existing  # déjà dans le layout
+        co = self._coerce_spec(spec)
+        if co is not None:
+            try:
+                register_app(co)
+            except Exception:
+                return -1
+        app = get_app(app_id)
+        if app is None:
+            return -1  # app inconnue — refuser
+        self._panel_ids.append(app_id)
+        set_panel_order(self._panel_ids)
+        self.panels.addWidget(PanelSlot(app.icon, app.title))
+        self._sync_center_entries()
+        self._rebuild_sidebar()
+        self._save_layout_state()
+        self.statusBar().showMessage(f"➕ Panneau ajouté : {app.title}")
+        return len(self._panel_ids) - 1
+
+    def remove_panel(self, app_id: str) -> bool:
+        """Retire un panneau à chaud (V33) : stack + sidebar + layout persisté.
+
+        Ne retire jamais l'accueil « cube » (mode simple). Retourne False si
+        le panneau est absent. Si le panneau actif est retiré, bascule sur
+        « chat » (ou le premier panneau restant).
+        """
+        app_id = str(app_id or "").strip()
+        if app_id == "cube":
+            return False  # accueil novice protégé
+        try:
+            idx = self._panel_ids.index(app_id)
+        except ValueError:
+            return False
+        was_current = self.panels.currentIndex() == idx
+        w = self.panels.widget(idx)
+        if w is not None:
+            self.panels.removeWidget(w)
+            w.deleteLater()
+        self._panel_ids.pop(idx)
+        self._built_apps.discard(app_id)
+        unregister_app(app_id)  # no-op pour les apps statiques
+        set_panel_order(self._panel_ids)
+        self._sync_center_entries()
+        self._rebuild_sidebar()
+        self._save_layout_state()
+        app = get_app(app_id)
+        self.statusBar().showMessage(f"➖ Panneau retiré : {app.title if app else app_id}")
+        if was_current:
+            target = ("chat" if "chat" in self._panel_ids
+                      else self._panel_ids[0] if self._panel_ids else None)
+            if target:
+                self.switch_app_by_id(target)
+        return True
+
+    @staticmethod
+    def _coerce_spec(spec):
+        """Normalise un spec AppSpec | dict → AppSpec (None si invalide)."""
+        if spec is None:
+            return None
+        if isinstance(spec, AppSpec):
+            return spec
+        if isinstance(spec, dict):
+            aid = str(spec.get("app_id", "")).strip()
+            if not aid:
+                return None
+            return AppSpec(
+                app_id=aid,
+                title=str(spec.get("title") or aid),
+                description=str(spec.get("description") or ""),
+                icon=str(spec.get("icon") or "🧩"),
+                factory_path=str(spec.get("factory_path") or ""),
+                class_name=str(spec.get("class_name") or ""),
+                tools=list(spec.get("tools") or []),
+            )
+        return None
+
+    def _layout_path(self) -> Path:
+        """state/layout.json sous GAIA_BASE — aucun chemin en dur (NORME)."""
+        return Path(GAIA_BASE) / "state" / "layout.json"
+
+    def _save_layout_state(self) -> None:
+        """Persiste l'ordre des panneaux + specs dynamiques (atomique, tolérant).
+
+        Écrit via core.state_store (écriture atomique .tmp + os.replace).
+        """
+        try:
+            from core.state_store import write_json
+            from dataclasses import asdict
+            dynamic = [asdict(s) for s in dynamic_apps()]
+            write_json(
+                self._layout_path(),
+                {"panel_order": list(self._panel_ids), "dynamic": dynamic},
+                version=1,
+            )
+        except Exception as e:
+            print(f"[Gaia-Opal] layout non persisté: {e}")
+
+    def _load_layout_state(self) -> None:
+        """Applique le layout persisté (ordre + apps dynamiques) — tolérant."""
+        try:
+            from core.state_store import read_json
+            data = read_json(self._layout_path(), default=None) or {}
+            for spec_dict in data.get("dynamic") or []:
+                co = self._coerce_spec(spec_dict)
+                if co is not None:
+                    try:
+                        register_app(co)
+                    except Exception:
+                        pass
+            ids = data.get("panel_order")
+            if isinstance(ids, list) and ids:
+                set_panel_order([str(i) for i in ids])
+        except Exception as e:
+            print(f"[Gaia-Opal] layout ignoré: {e}")
+
     def _cycle_theme(self):
         """Passe au thème suivant."""
         names = THEME_NAMES
         self._theme_index = (self._theme_index + 1) % len(names)
         theme_name = names[self._theme_index]
-        apply_theme_opal(self._app, theme_name)
+        self._apply_theme_and_zoom(theme_name)
         self._apply_widget_theme()
         self.theme_btn.setText(theme_name)
         if hasattr(self, "expert_sidebar"):
@@ -419,15 +736,146 @@ class GaiaOpalWindow(QMainWindow):
                 cube._home.apply_theme()
         except Exception:
             pass
-        # Recharger styles cartes sur le panneau actif
+        # Recharger styles cartes sur le panneau actif (+ surcouche V37 zoom/focus)
         w = self.panels.currentWidget()
         if w is not None and hasattr(w, "setStyleSheet"):
             try:
                 from ui.card_styles import CARD_QSS
 
-                w.setStyleSheet(CARD_QSS)
+                w.setStyleSheet(CARD_QSS + access_qss())
             except Exception:
                 pass
+
+    # ================================================================
+    # V37 — ACCESSIBILITÉ : raccourcis, zoom police, focus, tooltips
+    # ================================================================
+    def _apply_theme_and_zoom(self, theme_name: str) -> None:
+        """Applique le thème puis concatène la surcouche accessibilité (V37)."""
+        apply_theme_opal(self._app, theme_name)
+        self._base_qss = self._app.styleSheet()
+        self._apply_access_overlay()
+
+    def _apply_access_overlay(self) -> None:
+        """QSS zoom police + focus visible, concaténé APRÈS le thème.
+
+        Dans Qt QSS, à spécificité égale la règle postérieure gagne : la
+        surcouche (ui.theme.access_qss) surcharge les font-size du thème
+        selon ``font_zoom`` et rend le focus visible (bordure accent AA).
+        """
+        try:
+            overlay = access_qss()
+        except Exception as e:
+            print(f"[Gaia-Opal] overlay accessibilité ignoré: {e}")
+            overlay = ""
+        self._app.setStyleSheet((getattr(self, "_base_qss", "") or "") + overlay)
+
+    def _install_shortcuts(self) -> None:
+        """V37 — raccourcis clavier globaux (Ctrl+T/F/Entrée + zoom police)."""
+        def sc(seq: str, slot):
+            s = QShortcut(QKeySequence(seq), self)
+            s.activated.connect(slot)
+            return s
+
+        self._sc_panel_next = sc("Ctrl+T", self._next_panel)        # onglet suivant
+        self._sc_search = sc("Ctrl+F", self._focus_search)          # recherche
+        self._sc_chat_ret = sc("Ctrl+Return", self._chat_send)      # envoi chat
+        self._sc_chat_ent = sc("Ctrl+Enter", self._chat_send)       # pavé numérique
+        self._sc_zoom_in = sc("Ctrl++", lambda: self._zoom_font(+1))
+        self._sc_zoom_in_eq = sc("Ctrl+=", lambda: self._zoom_font(+1))
+        self._sc_zoom_out = sc("Ctrl+-", lambda: self._zoom_font(-1))
+        self._sc_zoom_reset = sc("Ctrl+0", lambda: self._zoom_font(0))
+
+    def _install_tooltips(self) -> None:
+        """V37 — tooltips sur les contrôles principaux (nav sidebar déjà outillée)."""
+        try:
+            self.theme_btn.setToolTip("🎨 Changer de thème — cycle les 8 palettes")
+        except Exception:
+            pass
+        try:
+            self._mode_switch.setToolTip("Basculer mode simple / expert")
+        except Exception:
+            pass
+        try:
+            self.auto_badge.setToolTip("État de l'autopilote")
+        except Exception:
+            pass
+
+    def _next_panel(self) -> None:
+        """Ctrl+T — bascule au panneau suivant (onglet navigateur)."""
+        if get_ui_mode() == MODE_NOVICE:
+            self.statusBar().showMessage("Mode simple : Ctrl+T indisponible (accueil uniquement)")
+            return
+        if not self._panel_ids:
+            return
+        cur = self.panels.currentIndex()
+        self._switch_panel((cur + 1) % len(self._panel_ids))
+
+    def _focus_search(self) -> None:
+        """Ctrl+F — focus le champ de saisie du panneau actif (recherche)."""
+        w = self.panels.currentWidget()
+        line = w.findChild(QLineEdit) if w is not None else None
+        if line is None:
+            try:
+                from PyQt6.QtWidgets import QTextEdit
+
+                line = w.findChild(QTextEdit) if w is not None else None
+            except Exception:
+                line = None
+        # Repli : champ de recherche de la sidebar expert (filtre modules)
+        if line is None and get_ui_mode() != MODE_NOVICE:
+            try:
+                side = getattr(self.expert_sidebar, "_search", None)
+                if side is not None:
+                    line = side
+            except Exception:
+                line = None
+        if line is not None:
+            line.setFocus()
+            self.statusBar().showMessage("🔍 Recherche — champ du panneau actif")
+        else:
+            self.statusBar().showMessage("🔍 Aucun champ de recherche dans ce panneau")
+
+    def _chat_send(self) -> None:
+        """Ctrl+Entrée — envoie le message chat (ou ouvre le chat pour saisir)."""
+        if get_ui_mode() == MODE_NOVICE:
+            self.statusBar().showMessage("💬 Mode simple : parlez à Ga-ia depuis l'accueil")
+            return
+        w = self.panels.currentWidget()
+        if w is not None and hasattr(w, "_input") and hasattr(w, "_send_message"):
+            if w._input.text().strip():
+                w._send_message()
+                return
+        idx = panel_index("chat")
+        if idx < 0:
+            self.statusBar().showMessage("💬 Panneau chat absent")
+            return
+        panel = self.panels.widget(idx)
+        if panel is None:
+            self._build_panel_at(idx)
+            panel = self.panels.widget(idx)
+        if panel is None:
+            return
+        inp = getattr(panel, "_input", None)
+        if inp is not None and inp.text().strip():
+            panel._send_message()
+        else:
+            self._switch_panel(idx)
+            if inp is not None:
+                inp.setFocus()
+            self.statusBar().showMessage("💬 Chat — saisissez puis Ctrl+Entrée pour envoyer")
+
+    def _zoom_font(self, direction: int) -> None:
+        """Ctrl+Plus / Ctrl+Moins / Ctrl+0 — zoom de police global (0.8 → 1.6)."""
+        if direction == 0:
+            zoom = 1.0
+        else:
+            zoom = round(min(1.6, max(0.8, self._font_zoom + 0.1 * direction)), 2)
+        self._font_zoom = set_font_zoom(zoom)
+        self._apply_access_overlay()
+        self._apply_widget_theme()  # rafraîchit CARD_QSS + overlay sur le panneau actif
+        self.statusBar().showMessage(
+            f"🔠 Police ×{self._font_zoom:.2f} — Ctrl+0 pour réinitialiser"
+        )
 
     def _pulse_autopilot(self):
         """Pulse léger du badge Autopilot."""
@@ -448,23 +896,34 @@ class GaiaOpalWindow(QMainWindow):
 
     def _update_status(self):
         """Met à jour la barre de statut (native — pas de :8001)."""
-        pc_ok = True
-        mini_ok = portable_ping("10.0.0.2", timeout=0.5)
-        rj45 = "OK" if pc_ok and mini_ok else "partiel" if pc_ok or mini_ok else "hors-ligne"
         try:
-            from core import autopilot as ap
-            auto = "AUTO" if ap.is_enabled() else "manuel"
-        except Exception:
-            auto = "manuel"
-        self.statusBar().showMessage(
-            f"Native · apps locales  |  RJ45 {rj45}  |  {auto}  |  {current_theme()}"
-        )
-        if hasattr(self, "expert_sidebar"):
-            level = "ok" if rj45 == "OK" else "warn" if rj45 == "partiel" else "err"
-            self.expert_sidebar.set_cluster_status(f"RJ45 · {rj45}", level)
+            pc_ok = True
+            try:
+                mini_ip = str(cfg("node_minipc_ip", "10.0.0.2"))
+            except Exception:
+                mini_ip = "10.0.0.2"
+            mini_ok = portable_ping(mini_ip, timeout=0.5)
+            rj45 = "OK" if pc_ok and mini_ok else "partiel" if pc_ok or mini_ok else "hors-ligne"
+            try:
+                from core import autopilot as ap
+                auto = "AUTO" if ap.is_enabled() else "manuel"
+            except Exception:
+                auto = "manuel"
+            self.statusBar().showMessage(
+                f"Native · apps locales  |  RJ45 {rj45}  |  {auto}  |  {current_theme()}"
+            )
+            if hasattr(self, "expert_sidebar"):
+                level = "ok" if rj45 == "OK" else "warn" if rj45 == "partiel" else "err"
+                self.expert_sidebar.set_cluster_status(f"RJ45 · {rj45}", level)
+        except Exception as exc:  # V39 — le timer de statut ne tue jamais l'UI
+            report_exception(exc, contexte="timer statut")
 
     def closeEvent(self, ev):
         """Arrêt propre."""
+        try:
+            self._save_layout_state()  # V33 — persiste l'ordre des panneaux
+        except Exception:
+            pass
         try:
             cube = self.panels.widget(panel_index("cube"))
             if cube and hasattr(cube, "stop"):
@@ -487,27 +946,44 @@ class GaiaOpalWindow(QMainWindow):
         _shutdown_kernel()
 
 
-def _boot_kernel():
-    """Amorce Gaia-OS (kernel + ToolRegistry) — sans serveur web :8001."""
+def _boot_kernel() -> dict:
+    """Amorce Gaia-OS (kernel + ToolRegistry) — sans serveur web.
+
+    Boot AVANT la UI. Ne lève jamais : en cas d'échec, retourne un statut
+    dégradé (kernel None) et la UI démarre seule avec une bannière.
+    """
+    status: dict = {"kernel": None, "degraded": False, "error": None, "report": ""}
     try:
         from kernel import boot_os, get_kernel
         k = get_kernel()
-        if k.is_running:
-            return k
-        root = str(HERE)
-        boot_os(root=root, discover=True)
-        return get_kernel()
+        if k is not None and k.is_running:
+            status["kernel"] = k
+        else:
+            result = boot_os(root=str(HERE), discover=True) or {}
+            status["report"] = str(result.get("boot_log") or "")
+            status["kernel"] = result.get("kernel") or get_kernel()
+        if status["kernel"] is not None:
+            if getattr(status["kernel"], "state", None) == "degraded":
+                status["degraded"] = True
     except Exception as exc:
+        status["error"] = f"{type(exc).__name__}: {exc}"
+        status["kernel"] = None
         print(f"[Gaia-Opal] Boot kernel partiel: {exc}")
-        return None
+    return status
 
 
 def _shutdown_kernel():
+    """Arrêt ordonné : services stoppés puis boot.lock libéré (idempotent)."""
     try:
         from kernel import get_kernel
         k = get_kernel()
         if k and k.is_running:
             k.shutdown()
+    except Exception:
+        pass
+    try:
+        from kernel.boot import release_boot_lock
+        release_boot_lock(HERE)
     except Exception:
         pass
 
@@ -522,6 +998,13 @@ def main():
     except Exception:
         pass
 
+    # V39 — anti-crash UI : excepthook + unraisablehook + thread hook
+    # (dialog QMessageBox si UI visible, log structuré, l'app ne quitte PAS)
+    try:
+        install_anti_crash()
+    except Exception:
+        pass
+
     try:
         from core.gaia_real_env import apply_real_backends
         apply_real_backends()
@@ -532,13 +1015,19 @@ def main():
         except Exception:
             pass
 
-    _boot_kernel()
+    kernel_status = _boot_kernel()
+    if kernel_status.get("kernel") is None:
+        print(f"[Gaia-Opal] Mode dégradé — UI seule. Erreur kernel: {kernel_status.get('error')}")
+    elif kernel_status.get("degraded"):
+        print("[Gaia-Opal] Kernel démarré en mode dégradé — UI avec bannière.")
+    else:
+        print("[Gaia-Opal] Kernel prêt — démarrage UI.")
 
     app = QApplication(sys.argv)
     app.setApplicationName("Gaia-Opal")
     app.setApplicationVersion(GAIA_VERSION)
     app.setOrganizationName("Gaia")
-    win = GaiaOpalWindow(app)
+    win = GaiaOpalWindow(app, kernel_status=kernel_status)
     win.show()
     code = app.exec()
     _shutdown_kernel()

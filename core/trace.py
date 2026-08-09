@@ -31,7 +31,8 @@ from typing import Optional
 try:
     from gaia_common import GAIA_BASE, cfg
 except Exception:
-    GAIA_BASE = Path(os.environ.get("GAIA_BASE", r"D:\Gaia")).resolve()
+    GAIA_BASE = Path(os.environ.get("GAIA_BASE")
+                     or (Path(os.environ.get("SystemDrive", "C:")) / "Gaia")).resolve()
     def cfg(key, default=None):
         return default
 
@@ -39,7 +40,7 @@ TRACE_DIR = GAIA_BASE / "memory" / "trace"
 
 # Rôles connus (cohérents avec kernel/node.py)
 ROLE_HEAD = "head"      # Mini-PC : capture, face, présence [Windows]
-ROLE_POWER = "power"    # PC Puissance : Ollama, compute lourd [Windows]
+ROLE_POWER = "compute"  # PC Puissance : Ollama, compute lourd [Windows] (Volume 4 : rôle "compute")
 ROLE_TOUCH = "touch"    # Interface Tactile : écran tactile, kiosk [Linux Nobara]
 ROLE_VECTOR = "vector"  # Qdrant : base vectorielle (embeddings/RAG) [service dédié]
 ROLE_UNKNOWN = "unknown"
@@ -118,7 +119,7 @@ def trace(event: str, level: str = "info", node: Optional[str] = None,
         event : description courte de l'événement
         level : debug | info | warn | error
         node  : nom du nœud (défaut = nœud courant détecté)
-        role  : rôle du nœud (head/power/vm) — auto si None
+        role  : rôle du nœud (head/compute) — auto si None
         **meta : champs libres (source, latency_ms, model, ok, ...)
 
     Retourne l'entrée écrite (dict).

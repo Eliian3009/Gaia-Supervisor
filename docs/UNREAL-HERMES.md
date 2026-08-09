@@ -106,6 +106,81 @@ pytest tests/test_unreal_bridge.py
 - Live Coding non câblé — recompiler après chaque changement
 - `hermes_base` requis pour revue cloud (sinon fallback `code_reviewer` local)
 
+## Setup complet (tutoriel copier-coller)
+
+### 1. Prérequis
+
+| Outil | Version | Vérif |
+|:-----|:-------:|:-----:|
+| Unreal Engine | 5.8.1 (Epic Launcher) | `UE_5.8` |
+| Visual Studio | 2022 (Desktop C++) | `cl.exe` |
+| .NET | 10 | `dotnet --version` |
+| Git | 2.x | `git --version` |
+
+**Remote Control** : `.uproject` → `"Plugins":[{\"Name\":\"RemoteControl\",\"Enabled\":true}]`.
+
+### 2. Cloner le projet
+
+```bat
+git clone D:\Gaia-Unreal\GaiaTestProject D:\UnrealProjects\GaiaTestProject
+cd D:\UnrealProjects\GaiaTestProject
+```
+
+### 3. Build UBT (compilation)
+
+Depuis **Developer Command Prompt VS2022** :
+
+```bat
+cd D:\UnrealProjects\GaiaTestProject
+"C:\Program Files\Epic Games\UE_5.8\Engine\Build\BatchFiles\RunUAT.bat" BuildCookRun ^
+  -project="D:\UnrealProjects\GaiaTestProject\GaiaTestProject.uproject" ^
+  -noP4 -platform=Win64 -clientconfig=Development -serverconfig=Development ^
+  -cook -allmaps -build -stage -pak -archive -archivedirectory="D:\UnrealProjects\GaiaTestProject\Releases"
+```
+
+OU pour un build C++ rapide (sans cooked) :
+
+```bat
+"C:\Program Files\Epic Games\UE_5.8\Engine\Build\BatchFiles\Build.bat" GaiaTestProject Win64 Development ^
+  -Project="D:\UnrealProjects\GaiaTestProject\GaiaTestProject.uproject" ^
+  -waitmutex
+```
+
+### 4. Ouvrir l'éditeur et spawner l'actor
+
+```bat
+"C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" ^
+  "D:\UnrealProjects\GaiaTestProject\GaiaTestProject.uproject"
+```
+
+Depuis Gaia :
+
+```python
+from modules.unreal_bridge import unreal_editor_command
+unreal_editor_command("spawn actor ToiletWithHumanHead at 0 0 0")
+unreal_editor_command("ce PlayInEditor")
+```
+
+### 5. Pièges connus (EVITE CES ERREURS)
+
+| Erreur | Cause | Fix |
+|:------|:-----|:----|
+| `error MSB3073` | Target.cs manquant ou LoadingPhase Wrong | `.Target.cs` avec `bUseExplicitOrSharedPCHs` + `Default` LoadingPhase |
+| `Could not find module 'RemoteControl'` | Plugin désactivé | RemoteControl=True dans .uproject + rebuild |
+| Actor invisible en PIE | RootComponent pas assigné | `RootComponent = Root` dans le constructeur (OK dans GaiaTestProject) |
+| `bOverrideBuildEnvironment` manquant | BuildTools interprète mal | Laisser le .Target.cs de base, ne pas custom BuildEnvironment |
+| 429 Rate Limit | Trop d'appels LLM Ollama | Utiliser le Mini-PC (10.0.0.2) comme `prompt_proxy` |
+
+### 6. .gitignore du projet (versionner Source/ + Content/)
+
+```
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+*.db
+```
+
 ## Suite
 
 - [BUILD-AND-INSTALL.md](BUILD-AND-INSTALL.md) — installateur Ga-ia

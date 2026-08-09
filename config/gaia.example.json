@@ -1,0 +1,23 @@
+{
+  "repo_path": "C:\\Users\\sangoku\\Documents\\Gaia-Vault\\03-Projects\\Gaia-Supervisor",
+  "server_host": "127.0.0.1",
+  "server_port": 8001,
+  "node_pc_ip": "10.0.0.1",
+  "node_minipc_ip": "10.0.0.2",
+  "chat_model": "huihui_ai/huihui-4:8b",
+  "ollama_host": "127.0.0.1:11434",
+  "hermes_base": "",
+  "deepseek_base": "https://openrouter.ai/api/v1",
+  "nemotron_v3_base": "",
+  "reviewer_base": "https://openrouter.ai/api/v1",
+  "reviewer_model": "deepseek/deepseek-v4-flash:free",
+  "openrouter_key": "REMPLIR_PAR_LA_CLE_OPENROUTER",
+  "image_gen_model": "stabilityai/sd-turbo",
+  "image_gen_width": 512,
+  "image_gen_height": 512,
+  "image_gen_steps": null,
+  "image_gen_guidance": null,
+  "image_gen_seed": -1,
+  "image_gen_negative_prompt": "",
+  "image_gen_strength": 0.6
+}

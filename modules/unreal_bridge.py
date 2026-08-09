@@ -144,6 +144,22 @@ def _http_put_json(url: str, body: dict, timeout: float = 30.0) -> tuple[int, st
         return 0, str(e)
 
 
+def _http_post_json(url: str, body: dict, timeout: float = 10.0) -> tuple[int, str]:
+    """POST JSON vers l'API Remote Control (ex: import d'asset, longue opération)."""
+    import urllib.request
+
+    data = json.dumps(body).encode("utf-8")
+    req = urllib.request.Request(
+        url, data=data, method="POST",
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.status, resp.read().decode("utf-8", errors="replace")
+    except Exception as e:
+        return 0, str(e)
+
+
 # ── API publique ──────────────────────────────────────────────────────────────
 
 
@@ -517,6 +533,188 @@ def hermes_unreal_workflow(
         wr = unreal_write_source(relative_path, code, confirm=True)
         out["write"] = wr
     return out
+
+
+def unreal_remote_status() -> dict:
+    """Healthcheck du Remote Control Web API (V56).
+
+    GET /remote/info — timeout 2s. Vérifie que l'éditeur UE est lancé
+    avec le plugin Remote Control API activé.
+    """
+    if _sim_mode():
+        return _ok(
+            backend="sim",
+            connected=False,
+            remote_control_url=_remote_base(),
+            note="SIM — éditeur Unreal non connecté (configure unreal_project_path)",
+        )
+    rc_url = _remote_base()
+    code, body = _http_get(f"{rc_url}/remote/info", timeout=2.0)
+    connected = code == 200
+    out: dict[str, Any] = {
+        "remote_control": connected,
+        "remote_control_url": rc_url,
+        "connected": connected,
+    }
+    if connected:
+        try:
+            out["info"] = json.loads(body) if body.strip().startswith("{") else {"raw": body}
+            out["engine_version"] = out["info"].get("engineVersion") or out["info"].get("engineVersionName")
+            out["plugins"] = list(out["info"].get("plugins", {}).keys())
+        except Exception:
+            out["info"] = {"raw": body[:300]}
+    else:
+        out["hint"] = "Lancez l'éditeur UE avec -RCWebInterfaceEnable et le plugin Remote Control API activé."
+    return out
+
+
+def unreal_spawn_actor(actor_class: str, x: float = 0.0, y: float = 0.0, z: float = 0.0) -> dict:
+    """Fait apparaître un actor C++ existant via Remote Control (V54).
+
+    POST {rc}/remote/function → /actor/spawn.
+    Trust=0 safe : l'actor existe dans /Content — aucune mutation de source.
+    """
+    if _sim_mode():
+        return _ok(
+            backend="sim",
+            spawned_actor=f"{actor_class}_0",
+            actor_class=actor_class,
+            location={"x": x, "y": y, "z": z},
+            note="SIM — aucun acteur spawné réellement",
+        )
+    if not _project_path():
+        return _err("unreal_project_path non configuré", code="no_project")
+    url = f"{_remote_base()}/remote/function"
+    body = {
+        "functionName": "SpawnActor",
+        "parameters": {
+            "actorClass": actor_class,
+            "location": {"x": float(x), "y": float(y), "z": float(z)},
+        },
+        "objectPath": "/Script/Engine.Default__ActorFactory",
+    }
+    code, raw = _http_put_json(url, body, timeout=5.0)
+    if code != 200:
+        return _err(
+            f"Spawn actor échec Remote Control ({code})",
+            code="spawn_failed",
+            detail=raw[:300],
+            hint="L'éditeur Unreal est-il ouvert avec Remote Control API ?",
+        )
+    try:
+        parsed = json.loads(raw) if raw.strip().startswith("{") else {"raw": raw}
+    except Exception:
+        parsed = {"raw": raw}
+    spawned = parsed.get("spawnedName") or parsed.get("actorLabel") or f"{actor_class}_0"
+    return _ok(
+        remote_control=True,
+        spawned_actor=spawned,
+        actor_class=actor_class,
+        location={"x": x, "y": y, "z": z},
+        response=parsed,
+    )
+
+
+def unreal_import_asset(
+    local_path: str,
+    destination_path: str | None = None,
+    *,
+    replace_identical: bool = True,
+) -> dict:
+    """Importe un asset (FBX/GLTF/texture) via Remote Control Web API.
+
+    POST {rc}/asset/import — longue opération → timeout=10s.
+    Trust=0 safe : aucune mutation locale, tout passe par l'API RC de l'éditeur.
+    """
+    if destination_path is None:
+        destination_path = _cfg("unreal_import_destination", "/Game/GaiaAssets")
+    if _sim_mode():
+        return _ok(
+            backend="sim",
+            asset_path=f"{destination_path}/{Path(local_path).stem}",
+            imported=True,
+            source=local_path,
+            destination=destination_path,
+            note="SIM — aucun asset importé réellement",
+        )
+    if not _project_path():
+        return _err("unreal_project_path non configuré", code="no_project")
+    url = f"{_remote_base()}/asset/import"
+    body = {
+        "importPath": str(local_path),
+        "destinationPath": destination_path,
+        "replaceIdentical": replace_identical,
+    }
+    code, raw = _http_post_json(url, body, timeout=10.0)
+    if code != 200:
+        return _err(
+            f"import asset échec Remote Control ({code})",
+            code="import_failed",
+            detail=raw[:300],
+            hint="L'éditeur Unreal est-il ouvert avec Remote Control API (-RCWebInterfaceEnable) ?",
+        )
+    try:
+        parsed = json.loads(raw) if raw.strip().startswith("{") else {"raw": raw}
+    except Exception:
+        parsed = {"raw": raw}
+    asset_path = parsed.get("assetPath") or f"{destination_path}/{Path(local_path).stem}"
+    return _ok(
+        remote_control=True,
+        asset_path=asset_path,
+        imported=True,
+        source=local_path,
+        destination=destination_path,
+        response=parsed,
+    )
+
+
+def unreal_list_assets(project_path: str | None = None) -> dict:
+    """Liste les assets d'un dossier blueprint (/Game/...).
+
+    GET {rc}/remote/content/assetinfo?path=… — timeout=10s.
+    """
+    if project_path is None:
+        project_path = _cfg("unreal_assets_path", "/Game/GaiaAssets")
+    if _sim_mode():
+        return _ok(
+            backend="sim",
+            assets=[
+                {"name": "SimMesh", "path": f"{project_path}/SimMesh", "asset_type": "StaticMesh"},
+                {"name": "SimTexture", "path": f"{project_path}/SimTexture", "asset_type": "Texture2D"},
+            ],
+            count=2,
+            project_path=project_path,
+        )
+    if not _project_path():
+        return _err("unreal_project_path non configuré", code="no_project")
+    url = f"{_remote_base()}/remote/content/assetinfo?path={project_path}"
+    code, raw = _http_get(url, timeout=10.0)
+    if code != 200:
+        return _err(
+            f"list assets échec Remote Control ({code})",
+            code="list_failed",
+            detail=raw[:300],
+            hint="L'éditeur Unreal est-il ouvert avec Remote Control API ?",
+        )
+    try:
+        parsed = json.loads(raw) if raw.strip().startswith("{") else {"raw": raw}
+    except Exception:
+        parsed = {"raw": raw}
+    items = parsed.get("assets") or parsed.get("AssetList") or []
+    assets = [
+        {
+            "name": (it.get("name") or it.get("assetName") or ""),
+            "path": (it.get("path") or it.get("assetPath") or ""),
+            "asset_type": (it.get("asset_type") or it.get("assetType") or it.get("type") or ""),
+        }
+        for it in items
+    ]
+    return _ok(
+        remote_control=True,
+        assets=assets,
+        count=len(assets),
+        project_path=project_path,
+    )
 
 
 def info() -> dict:

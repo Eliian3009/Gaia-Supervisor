@@ -9,6 +9,9 @@ Utilisation:
 """
 
 import re
+import json
+import time
+import uuid
 import inspect
 import sys
 import threading
@@ -178,3 +181,46 @@ def reset_bus():
         if _bus is not None:
             _bus.shutdown()
         _bus = None
+
+
+# ── Format de message standardisé (Volume 3 : Bus interne & IPC) ──
+# Un message Gaia est un dict JSON {id, type, payload, ts} :
+#   - id      : identifiant unique (16 hex) — sert à l'ACK/replay du transport
+#   - type    : nom d'événement routable (ex: 'vision.ready', 'presence.detected')
+#   - payload : données arbitraires JSON-sérialisables
+#   - ts      : timestamp d'émission (epoch float)
+
+def make_message(msg_type: str, payload: Any = None) -> dict:
+    """Construit un message structuré Gaia {id, type, payload, ts}.
+
+    Utilisé par le bus local comme par le transport réseau (kernel/transport.py)
+    pour garantir un format identique sur tout le cluster.
+    """
+    return {
+        "id": uuid.uuid4().hex[:16],
+        "type": msg_type,
+        "payload": payload,
+        "ts": time.time(),
+    }
+
+
+def parse_message(data: Any) -> Optional[dict]:
+    """Valide/normalise un message {id, type, payload, ts}.
+
+    Accepte un dict ou une chaîne JSON. Retourne un dict normalisé
+    (id/ts complétés si absents) ou None si le message est invalide
+    (type manquant ou non-chaîne). Ne lève jamais.
+    """
+    if isinstance(data, str):
+        try:
+            data = json.loads(data)
+        except Exception:
+            return None
+    if not isinstance(data, dict) or not isinstance(data.get("type"), str):
+        return None
+    return {
+        "id": data.get("id") or uuid.uuid4().hex[:16],
+        "type": data["type"],
+        "payload": data.get("payload"),
+        "ts": data.get("ts") or time.time(),
+    }

@@ -18,7 +18,7 @@ from datetime import datetime
 
 import gaia_common as gc  # NORME: ollama_base depuis config unique
 
-BASE_GAIA = r"D:\Gaia"
+BASE_GAIA = gc.cfg("base", r"D:\Gaia")
 PHOTOS_DIR = os.path.join(BASE_GAIA, "photos")
 INDEX_FILE = os.path.join(BASE_GAIA, "memory", "image_rag_index.json")
 

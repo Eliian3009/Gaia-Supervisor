@@ -19,6 +19,7 @@ Signe : co-architecte (assistant) + utilisateur. Projet Gaia-Supervisor.
 # Lue depuis VERSION (racine) si present, sinon fallback.
 import sys, json, os, time
 from pathlib import Path
+from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 
@@ -76,6 +77,14 @@ OLLAMA_BASE_DEFAULT = "http://127.0.0.1:11434"
 OLLAMA_CHAT = f"{OLLAMA_BASE_DEFAULT}/v1/chat/completions"
 NEMOTRON = "nemotron-nano:9b"  # alias historique modules code/legacy
 
+# --- Fallback OpenRouter (Volume 25) ---
+# Si Ollama local échoue (exception / timeout / réponse vide) ET qu'une clé
+# OpenRouter est configurée (cfg 'openrouter_key' lu depuis GAIA_BASE/config/gaia.json),
+# on bascule automatiquement vers un modèle cloud de secours.
+# Désactivé par défaut si aucune clé -> comportement strictement local-only.
+OPENROUTER_FALLBACK_URL = "https://openrouter.ai/api/v1/chat/completions"
+OPENROUTER_FALLBACK_MODEL = "nemotron-3-nano-omni-30b-a3b-reasoning:free"
+
 # chemins dérivés (TOUS relatifs à GAIA_BASE -> plus aucun D:\Gaia en dur ailleurs)
 PATHS = {
     "base": str(GAIA_BASE),
@@ -98,12 +107,15 @@ DEFAULTS = {
     "vision_model": "gemma4:12b",
     "embedding_model": "nomic-embed-text:latest",
     "rag_top_k": 4,
+    "log_level": "INFO",  # Volume 8 : niveau de log (DEBUG/INFO/WARNING/ERROR)
     "health_threshold": 50,
     "server_port": 8001,
     "server_host": "127.0.0.1",
     "mobile_allowed": True,
     "ollama_base": OLLAMA_BASE_DEFAULT,   # permet au mini-PC de pointer sur le noeud puissance
     "ollama_num_ctx": 2048,               # P1: contexte Ollama configurable (defaut 2048)
+    "ollama_timeout": 90,                 # V21: timeout appel Ollama (s), configurable
+    "ollama_retries": 2,                  # V21: retries appel Ollama avant echec
     "mesh_nodes": [],                      # liste de noeuds connus pour gaia_mesh
     "ntfy_base": "http://10.0.0.1:8080",    # serveur ntfy LOCAL (lien RJ45 direct, offline)
     "ntfy_topic": "gaia-mesh",             # topic de notifications (configurable)
@@ -239,6 +251,129 @@ def get_runtime_override(key, default=None):
     return _runtime_override.get(key, default)
 
 
+# --- validation de config centralisée (Volume 9) ---
+# Clés obligatoires : absentes du fichier -> warning (le défaut s'applique).
+# Jamais fatal : DEFAULTS garantit le fonctionnement du boot.
+REQUIRED_KEYS = [
+    "server_host", "server_port", "chat_model", "ollama_base", "log_level",
+    "peer_ip", "peer_port", "transport_port", "heartbeat_interval",
+    "base", "base_models", "base_logs", "base_memory", "base_docs",
+]
+
+# Clés dont la valeur doit être un port entier valide (1..65535)
+PORT_KEYS = [
+    "server_port", "peer_port", "transport_port",
+    "smtp_port", "imap_port", "ollama_port", "unreal_remote_control_port",
+]
+
+# Clés de chemins de base (dossier inexistant -> warning, jamais erreur)
+BASE_PATH_KEYS = [k for k in DEFAULTS if k.startswith("base_")] + ["base"]
+
+_LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
+
+
+def validate_config(path=None, data=None):
+    """Valide la config gaia.json (Volume 9). Tolérant : ne lève JAMAIS.
+
+    - path=None et data=None : valide CONFIG_PATH (GAIA_BASE/config/gaia.json).
+    - data=dict              : valide ce dict (fusionné avec DEFAULTS).
+    - path=chemin            : valide le fichier à ce chemin.
+
+    Retour : liste de problèmes {"level": "error"|"warning", "key", "message"}.
+    - error   : valeur invalide (port non entier, type inattendu, JSON cassé).
+    - warning : clé obligatoire absente (défaut appliqué) ou dossier base_* inexistant.
+    """
+    problems: list = []
+    cfg_data = dict(DEFAULTS)
+    provided_keys: set = set()
+
+    if data is None:
+        p = Path(path) if path else CONFIG_PATH
+        if not p.exists():
+            problems.append({"level": "warning", "key": "<fichier>",
+                             "message": f"config absente ({p}) — défauts utilisés"})
+        else:
+            try:
+                raw = json.loads(p.read_text(encoding="utf-8"))
+                if not isinstance(raw, dict):
+                    problems.append({"level": "error", "key": "<fichier>",
+                                     "message": f"racine JSON non-objet dans {p.name}"})
+                    raw = {}
+                cfg_data.update(raw)
+                provided_keys = set(raw)
+            except Exception as e:
+                problems.append({"level": "error", "key": "<fichier>",
+                                 "message": f"JSON invalide dans {p}: {e}"})
+    else:
+        if not isinstance(data, dict):
+            return [{"level": "error", "key": "<data>",
+                     "message": "data doit être un dict"}]
+        cfg_data.update(data)
+        provided_keys = set(data)
+
+    # 1) clés obligatoires absentes du fichier -> warning (défaut appliqué)
+    if provided_keys:
+        for key in REQUIRED_KEYS:
+            if key not in provided_keys or cfg_data.get(key) in (None, ""):
+                dflt = DEFAULTS.get(key, "valeur par défaut du code")
+                problems.append({"level": "warning", "key": key,
+                                 "message": f"clé obligatoire absente — défaut appliqué: {dflt!r}"})
+
+    # 2) ports : entiers valides (1..65535) -> erreur sinon
+    for key in PORT_KEYS:
+        if key not in cfg_data:
+            continue
+        v = cfg_data[key]
+        if not isinstance(v, int) or isinstance(v, bool) or not (1 <= v <= 65535):
+            problems.append({"level": "error", "key": key,
+                             "message": f"port invalide: {v!r} (entier 1..65535 attendu)"})
+
+    # 3) heartbeat_interval : numérique > 0
+    hb = cfg_data.get("heartbeat_interval")
+    if hb is not None and not (isinstance(hb, (int, float))
+                               and not isinstance(hb, bool) and hb > 0):
+        problems.append({"level": "error", "key": "heartbeat_interval",
+                         "message": f"heartbeat_interval invalide: {hb!r} (numérique > 0 attendu)"})
+
+    # 4) chemins de base : texte non vide ; dossier inexistant -> warning
+    for key in BASE_PATH_KEYS:
+        v = cfg_data.get(key)
+        if v is None or v == "":
+            continue
+        if not isinstance(v, str):
+            problems.append({"level": "error", "key": key,
+                             "message": f"chemin non-texte: {v!r}"})
+            continue
+        p = Path(v).expanduser()
+        if not p.is_absolute():
+            p = (GAIA_BASE / p).resolve()
+        if not p.exists():
+            problems.append({"level": "warning", "key": key,
+                             "message": f"dossier inexistant ({p}) — créé au besoin"})
+
+    # 5) hôtes/IP : texte non vide
+    for key in ("server_host", "peer_ip", "transport_host"):
+        v = cfg_data.get(key)
+        if v is not None and (not isinstance(v, str) or not v.strip()):
+            problems.append({"level": "error", "key": key,
+                             "message": f"hôte/IP non valide: {v!r}"})
+
+    # 6) log_level connu (inconnu -> INFO par défaut dans le logger)
+    ll = cfg_data.get("log_level")
+    if ll and str(ll).upper() not in _LOG_LEVELS:
+        problems.append({"level": "warning", "key": "log_level",
+                         "message": f"niveau inconnu: {ll!r} (INFO par défaut)"})
+
+    # 7) sections optionnelles (twinmotion/unreal) : si présentes, objets JSON
+    for key in ("twinmotion", "unreal"):
+        v = cfg_data.get(key)
+        if v is not None and not isinstance(v, dict):
+            problems.append({"level": "error", "key": key,
+                             "message": f"section {key} doit être un objet JSON"})
+
+    return problems
+
+
 # --- contrat API unifie : toujours {"ok": bool, ...} ---
 def ok(**data):
     return {"ok": True, **data}
@@ -253,19 +388,35 @@ def err(message, code=None):
 # P1: gestion erreur reseau (timeout/connection refused/HTTP) + num_ctx configurable.
 # Retour : str (contenu) en succes, ou "" (et log) en echec apres retries.
 # On ne leve JAMAIS d'exception vers l'appelant (robustesse > perf).
-def ollama_chat(messages, model=None, timeout=90, ollama_base=None,
-                num_ctx=None, max_retries=2, temperature=0.7,
-                format=None, num_predict=None):
+def ollama_chat(messages, model=None, timeout=None, ollama_base=None,
+                num_ctx=None, max_retries=None, temperature=0.7,
+                format=None, num_predict=None, stream=False, return_meta=False,
+                fallback=True, fallback_model=None):
     """Interroge Ollama (endpoint OpenAI-compatible) de facon resiliente.
 
     - num_ctx configurable (cfg 'ollama_num_ctx', defaut 2048) ; passe None pour
       laisser Ollama choisir son defaut.
+    - timeout/max_retries (V21) : defaut via gc.cfg ('ollama_timeout'/'ollama_retries').
+    - stream (V21) : True = streaming SSE (contenu concatene, API inchangee).
+    - return_meta (V21) : True -> tuple (contenu, meta) avec modele, tokens
+      (prompt/completion/total), latence (ms), retries, error. False (defaut)
+      -> str, compat arriere totale.
     - format/num_predict : options OpenAI (structured output, longueur).
     - gestion d'erreur reseau : ConnectionError/Timeout/HTTP != 200 -> retry
       (max_retries, backoff 1s). Echec definitif -> "" (jamais d'exception).
     - compat arriere : signature identique pour les appelants existants.
+    - fallback (V25, defaut True) : si l'appel Ollama echoue (exception/timeout/
+      reponse vide) ET qu'une cle OpenRouter est configuree (cfg 'openrouter_key'),
+      bascule automatiquement vers un modele cloud de secours
+      (defaut nemotron-3-nano-omni-30b-a3b-reasoning:free via OpenRouter).
+      Si aucune cle -> reste local-only (aucun appel reseau externe).
+      fallback=False desactive la bascule (comportement strictement local).
     """
     import requests
+    if timeout is None:
+        timeout = cfg("ollama_timeout", 90)
+    if max_retries is None:
+        max_retries = cfg("ollama_retries", 2)
     # Compat: accept plain string prompts from older callers.
     if isinstance(messages, str):
         messages = [{"role": "user", "content": messages}]
@@ -279,7 +430,7 @@ def ollama_chat(messages, model=None, timeout=90, ollama_base=None,
     payload = {
         "model": model,
         "messages": messages,
-        "stream": False,
+        "stream": bool(stream),
         "temperature": temperature,
         "options": {"num_ctx": int(num_ctx)},
     }
@@ -293,17 +444,56 @@ def ollama_chat(messages, model=None, timeout=90, ollama_base=None,
     if or_key and ("openrouter.ai" in base or "openai.com" in base):
         headers["Authorization"] = f"Bearer {or_key}"
     last_err = ""
+    t0 = time.monotonic()
+    attempts = 0
+    meta = {"model": model, "prompt_tokens": 0, "completion_tokens": 0,
+            "total_tokens": 0, "latency_ms": 0, "retries": 0, "error": ""}
     for attempt in range(1, max_retries + 1):
+        attempts = attempt
         try:
-            r = requests.post(url, json=payload, headers=headers, timeout=timeout)
+            r = requests.post(url, json=payload, headers=headers, timeout=timeout,
+                              stream=bool(stream))
             if r.status_code != 200:
                 last_err = f"HTTP {r.status_code}"
                 # 503/502 = Ollama pas pret -> retry utile ; sinon on arrete vite
                 if r.status_code not in (502, 503, 504):
                     break
             else:
-                data = r.json()
-                return data.get("choices", [{}])[0].get("message", {}).get("content", "")
+                if stream:
+                    content = []
+                    for line in r.iter_lines(decode_unicode=True):
+                        if not line:
+                            continue
+                        line = line.strip()
+                        if not line.startswith("data:"):
+                            continue
+                        data = line[5:].strip()
+                        if data == "[DONE]":
+                            break
+                        try:
+                            obj = json.loads(data)
+                        except Exception:
+                            continue
+                        delta = (obj.get("choices") or [{}])[0].get("delta", {})
+                        c = delta.get("content")
+                        if c:
+                            content.append(c)
+                        usage = obj.get("usage") or {}
+                        if usage.get("total_tokens"):
+                            meta["prompt_tokens"] = usage.get("prompt_tokens", 0)
+                            meta["completion_tokens"] = usage.get("completion_tokens", 0)
+                            meta["total_tokens"] = usage.get("total_tokens", 0)
+                    text = "".join(content)
+                else:
+                    data = r.json()
+                    usage = data.get("usage") or {}
+                    meta["prompt_tokens"] = usage.get("prompt_tokens", 0)
+                    meta["completion_tokens"] = usage.get("completion_tokens", 0)
+                    meta["total_tokens"] = usage.get("total_tokens", 0)
+                    text = data.get("choices", [{}])[0].get("message", {}).get("content", "")
+                meta["retries"] = attempts
+                meta["latency_ms"] = int((time.monotonic() - t0) * 1000)
+                return (text, meta) if return_meta else text
         except requests.exceptions.ConnectionError:
             last_err = "connexion refusee (Ollama down ?)"
         except requests.exceptions.Timeout:
@@ -313,14 +503,137 @@ def ollama_chat(messages, model=None, timeout=90, ollama_base=None,
         # backoff avant retry
         if attempt < max_retries:
             time.sleep(min(attempt, 3))
-    # echec definitif : on log (tolerant) et on retourne "" (jamais d'exception)
+    # echec definitif Ollama : on log (tolerant)
+    meta.update({"retries": attempts,
+                 "latency_ms": int((time.monotonic() - t0) * 1000),
+                 "error": last_err,
+                 "backend": "ollama"})
     try:
         import learning_log as ll
         ll.record_feedback(f"[ollama_chat] échec après {max_retries} essais: {last_err}",
                            kind="error", source="gaia_common")
     except Exception:
         pass
-    return ""
+    failed_result = ("", meta) if return_meta else ""
+    # --- V25 : bascule automatique OpenRouter si Ollama KO et clé présente ---
+    if fallback:
+        or_key = cfg("openrouter_key", "")
+        if or_key:
+            fb_model = fallback_model or cfg("openrouter_fallback_model", OPENROUTER_FALLBACK_MODEL)
+            log_event("ollama_chat",
+                      f"Ollama KO ({last_err}) -> bascule fallback OpenRouter ({fb_model})",
+                      kind="warning")
+            return _openrouter_fallback(
+                messages, model=fb_model, timeout=timeout, temperature=temperature,
+                format=format, num_predict=num_predict, stream=stream,
+                return_meta=return_meta, api_key=or_key)
+        else:
+            log_event("ollama_chat",
+                      "fallback OpenRouter désactivé (openrouter_key absente) -> local-only",
+                      kind="info")
+    return failed_result
+
+
+# --- Fallback OpenRouter (V25) : appel direct OpenRouter (OpenAI-compatible) ---
+def _openrouter_fallback(messages, model, timeout=None, temperature=0.7,
+                         format=None, num_predict=None, stream=False,
+                         return_meta=False, api_key=""):
+    """Appel direct OpenRouter (endpoint OpenAI-compatible) — fallback V25.
+
+    Utilise OPENROUTER_FALLBACK_URL avec header Authorization: Bearer <api_key>.
+    Ne lève JAMAIS d'exception : en échec retourne "" (ou ("", meta)).
+    """
+    import requests
+    # normalisation tolérante des messages (appelants historiques)
+    if isinstance(messages, str):
+        messages = [{"role": "user", "content": messages}]
+    elif not isinstance(messages, list):
+        messages = [{"role": "user", "content": str(messages)}]
+    url = OPENROUTER_FALLBACK_URL
+    payload = {
+        "model": model,
+        "messages": messages,
+        "stream": bool(stream),
+        "temperature": temperature,
+    }
+    if format:
+        payload["format"] = format
+    if num_predict is not None:
+        payload["max_tokens"] = int(num_predict)
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {api_key}",
+        "HTTP-Referer": "https://gaia.local",
+        "X-Title": "Gaia-Opal",
+    }
+    t0 = time.monotonic()
+    meta = {"model": model, "prompt_tokens": 0, "completion_tokens": 0,
+            "total_tokens": 0, "latency_ms": 0, "retries": 0, "error": "",
+            "backend": "openrouter"}
+    try:
+        r = requests.post(url, json=payload, headers=headers,
+                          timeout=timeout or 90, stream=bool(stream))
+        if r.status_code != 200:
+            meta["error"] = f"HTTP {r.status_code}"
+            log_event("ollama_chat", f"fallback OpenRouter échec: HTTP {r.status_code}",
+                      kind="error")
+            return ("", meta) if return_meta else ""
+        if stream:
+            content = []
+            for line in r.iter_lines(decode_unicode=True):
+                if not line:
+                    continue
+                line = line.strip()
+                if not line.startswith("data:"):
+                    continue
+                data = line[5:].strip()
+                if data == "[DONE]":
+                    break
+                try:
+                    obj = json.loads(data)
+                except Exception:
+                    continue
+                delta = (obj.get("choices") or [{}])[0].get("delta", {})
+                c = delta.get("content")
+                if c:
+                    content.append(c)
+                usage = obj.get("usage") or {}
+                if usage.get("total_tokens"):
+                    meta["prompt_tokens"] = usage.get("prompt_tokens", 0)
+                    meta["completion_tokens"] = usage.get("completion_tokens", 0)
+                    meta["total_tokens"] = usage.get("total_tokens", 0)
+            text = "".join(content)
+        else:
+            data = r.json()
+            usage = data.get("usage") or {}
+            meta["prompt_tokens"] = usage.get("prompt_tokens", 0)
+            meta["completion_tokens"] = usage.get("completion_tokens", 0)
+            meta["total_tokens"] = usage.get("total_tokens", 0)
+            text = data.get("choices", [{}])[0].get("message", {}).get("content", "")
+        meta["latency_ms"] = int((time.monotonic() - t0) * 1000)
+        log_event("ollama_chat", f"fallback OpenRouter OK ({model})", kind="info")
+        return (text, meta) if return_meta else text
+    except Exception as e:
+        meta["error"] = f"{type(e).__name__}: {e}"[:120]
+        log_event("ollama_chat", f"fallback OpenRouter exception: {meta['error']}",
+                  kind="error")
+        return ("", meta) if return_meta else ""
+
+
+def ollama_chat_with_fallback(messages, model=None, timeout=None, ollama_base=None,
+                              num_ctx=None, max_retries=None, temperature=0.7,
+                              format=None, num_predict=None, stream=False,
+                              return_meta=False, fallback_model=None):
+    """Wrapper explicite de ollama_chat avec fallback OpenRouter actif (V25).
+
+    Identique à ollama_chat(fallback=True). Fourni pour la lisibilité et les
+    appelants qui veulent nommer explicitement la bascule de secours cloud.
+    """
+    return ollama_chat(messages, model=model, timeout=timeout, ollama_base=ollama_base,
+                       num_ctx=num_ctx, max_retries=max_retries, temperature=temperature,
+                       format=format, num_predict=num_predict, stream=stream,
+                       return_meta=return_meta, fallback=True,
+                       fallback_model=fallback_model)
 
 
 # --- HTTP helpers ---
@@ -361,3 +674,38 @@ def parse_json(text: str) -> dict:
             return json.loads(text.replace("'", '"'))
         except Exception:
             return {}
+
+
+# --- helper de chemin : tout passe par GAIA_BASE (NORME : zéro chemin en dur) ---
+def path(name: str) -> Path:
+    """Retourne un chemin dérivé de GAIA_BASE (config/models/faces/voix/memory/
+    docs/assets/logs/agenda/repos/...). Utilise gc.cfg('base_*') si présent,
+    sinon PATHS[name]. NE JAMAIS coder D:\\Gaia en dur ailleurs."""
+    if name in PATHS:
+        return Path(cfg(f"base_{name}", PATHS[name]))
+    return Path(GAIA_BASE) / name
+
+
+# --- helper subprocess sûr (NORME : utf-8 partout, jamais UnicodeDecodeError) ---
+def run_cmd(cmd, timeout=60, cwd=None, env=None, check=False):
+    """Lance une commande subprocess avec la norme Gaia :
+    - text=True, encoding='utf-8', errors='replace' (jamais UnicodeDecodeError)
+    - timeout (défaut 60 s) ; TimeoutExpired -> returncode=-1, stderr explicite
+    - check=False : ne lève pas sur returncode != 0 (retourne CompletedProcess)
+    Retourne un objet avec .returncode/.stdout/.stderr (str, utf-8, tolerant).
+    """
+    import subprocess
+    try:
+        return subprocess.run(
+            cmd, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=timeout, cwd=cwd, env=env, check=check,
+        )
+    except subprocess.TimeoutExpired as e:
+        # sous text=True, e.stdout/stderr sont str ; on normalise quand même
+        out = e.stdout if isinstance(e.stdout, str) else (e.stdout or b"").decode("utf-8", "replace")
+        err = e.stderr if isinstance(e.stderr, str) else (e.stderr or b"").decode("utf-8", "replace")
+        return SimpleNamespace(
+            returncode=-1,
+            stdout=out or "",
+            stderr=f"timeout après {timeout}s" + (f"\n{err}" if err else ""),
+        )

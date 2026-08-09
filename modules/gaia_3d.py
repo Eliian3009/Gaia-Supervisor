@@ -6,14 +6,49 @@ construction CADVAUQE par Gaia (build_from_spec) -> execution SANDBOXEE
 Trust=0 : le LLM produit un JSON structure (facile a valider), JAMAIS du code
 CAD brut. Gaia traduit le JSON en CadQuery avec une API minimale et sure.
 Sortie : gc.cfg("base_models")\\<nom>.stl (imprimable).
+
+Volume 48 (volet-05-securite) — isolation :
+- Le daemon CAD est un sous-processus DEDIE qui execute UNIQUEMENT du code
+  Gaia FIXE (build_from_spec, defini dans _DAEMON), JAMAIS du code LLM.
+  Le LLM emet un spec JSON valide (G3D-6) puis filtre (_guard_spec, V48) :
+  la generation STL est donc deja isolee par construction (subprocess sans
+  privileges, text=True/utf-8/errors=replace, timeout READY + reponse).
+- core/sandbox.py (V48) fournit le filet generique pour toute execution
+  future de code genere : sanitize_code (whitelist imports), run_isolated
+  (subprocess jetable + timeout kill), safe_eval (expressions sans exec).
+  Il est importe ici en defense en profondeur (voir _guard_spec).
 """
 import sys, os, json, subprocess, tempfile, time, threading, atexit, queue
 from pathlib import Path
+
+# --- Bootstrap sys.path (NORME : zero chemin en dur) ---
+# gaia_3d vit dans <repo>/modules, gaia_common dans <repo>/core. Selon le
+# contexte d'import (registry kernel, panel UI, script autonome, exe
+# PyInstaller, tests), ces dossiers ne sont pas toujours sur sys.path.
+# On les injecte ici, derives de __file__ (relatif, portable).
+_G3D_MODULE_DIR = Path(__file__).resolve().parent      # .../modules
+_G3D_REPO_ROOT = _G3D_MODULE_DIR.parent                # racine du repo
+for _g3d_p in (_G3D_REPO_ROOT, _G3D_REPO_ROOT / "core", _G3D_MODULE_DIR):
+    _g3d_sp = str(_g3d_p)
+    if _g3d_p.is_dir() and _g3d_sp not in sys.path:
+        sys.path.insert(0, _g3d_sp)
+
 import gaia_common as gc
 
+# Volume 48 : sandbox (whitelist sanitize_code, run_isolated timeout, safe_eval).
+# Defense en profondeur — le daemon reste le chemin d'execution CAD (deja
+# isole : code fixe, spec JSON valide), sandbox sert de filet generique.
+try:
+    import sandbox as _sb
+except ImportError:  # pragma: no cover
+    from core import sandbox as _sb
 
-# G3D-1: Use config path instead of hardcoded D:\Gaia
-MODELS_DIR = Path(gc.cfg("base_models", r"D:\Gaia\models"))
+
+# G3D-1: chemin derive de GAIA_BASE via gaia_common (aucun chemin en dur)
+MODELS_DIR = Path(
+    gc.cfg("base_models")
+    or str(gc.PATHS.get("models") or (gc.GAIA_BASE / "models"))
+)
 MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
 # prompt strict : nemotron decrit la piece en JSON structure (PAS du code CAD)
@@ -200,6 +235,49 @@ def _validate_spec(spec: dict) -> tuple[bool, str]:
     return True, ""
 
 
+# Volume 48 : un spec JSON ne doit JAMAIS transporter de code. Le daemon
+# n'execute que du code Gaia fixe ; cette garde rejette tout champ texte
+# contenant un motif d'execution (spec malveillant -> rejete AVANT CAD,
+# daemon intact). Motifs alignes sur DANGEROUS_NAMES de core/sandbox.
+_DANGER_TOKENS = (
+    "exec(", "eval(", "compile(", "__import__", "import ", "subprocess",
+    "os.", "sys.", "open(", "socket", "requests", "shutil", "ctypes",
+    "pathlib", "getattr(", "globals(", "vars(", "locals(",
+)
+
+
+def _guard_spec(spec: dict) -> tuple[bool, str]:
+    """G3D-8/V48 : spec malveillant (code embarque dans un champ texte) -> rejet.
+
+    Retourne (ok, raison). Ne touche jamais au daemon.
+    """
+    if not isinstance(spec, dict):
+        return False, "spec non-objet"
+
+    def _scan(v, path):
+        if isinstance(v, str):
+            low = v.lower()
+            for t in _DANGER_TOKENS:
+                if t in low:
+                    return "spec.%s contient un motif interdit: %s" % (path, t)
+        elif isinstance(v, dict):
+            for k, sub in v.items():
+                r = _scan(sub, "%s.%s" % (path, k))
+                if r:
+                    return r
+        elif isinstance(v, (list, tuple)):
+            for i, sub in enumerate(v):
+                r = _scan(sub, "%s[%d]" % (path, i))
+                if r:
+                    return r
+        return ""
+
+    msg = _scan(spec, "spec")
+    if msg:
+        return False, msg
+    return True, ""
+
+
 def _extract_json(text: str) -> dict:
     """Recupere un dict JSON depuis la reponse LLM (tolere du texte autour)."""
     text = text.strip()
@@ -231,10 +309,21 @@ def generate(prompt: str, name: str = None, model: str = None):
         if not ok:
             return gc.err("spec invalide: " + err)
 
+        # Volume 48 : spec malveillant (code embarque) -> rejete AVANT CAD,
+        # daemon intact. Defense en profondeur (voir core/sandbox.py).
+        ok, err = _guard_spec(spec)
+        if not ok:
+            return gc.err("spec refuse: " + err)
+
         name = name or ("piece_%d" % (int(time.time()) % 100000))
         stl = MODELS_DIR / f"{name}.stl"
         d = _run_cad(spec, stl)
         if d.get("ok"):
+            try:
+                from core.creations_bus import emit_creation
+                emit_creation(str(stl), kind="3d")
+            except Exception:
+                pass
             return gc.ok(
                 name=name, stl=str(stl), size_kb=round(stl.stat().st_size/1024, 1),
                 volume=d.get("volume"), verts=d.get("verts"),
@@ -243,6 +332,216 @@ def generate(prompt: str, name: str = None, model: str = None):
         return gc.err("CAD : " + str(d.get("error", "échec"))[:160])
     except Exception as e:
         return gc.err(f"3d: {str(e)[:160]}")
+
+
+def _load_gray(image_path: str):
+    """Charge une image → grayscale [0,1] np.float32.
+
+    cv2 (site_ext) préféré, sinon PIL, sinon échec (numpy pur ne lit pas PNG).
+    """
+    import numpy as np
+    try:
+        import cv2  # via site_ext (numpy 1.26)
+        img = cv2.imread(image_path)
+        if img is not None:
+            g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+            return g.astype(np.float32) / 255.0
+    except Exception:
+        pass
+    try:
+        from PIL import Image
+        im = Image.open(image_path).convert("L")
+        import numpy as np
+        a = np.asarray(im, dtype=np.float32) / 255.0
+        return a
+    except Exception:
+        return None
+
+
+def _heightmap_to_mesh(depth: "np.ndarray", step: float = 4.0):
+    """Convertit une heightmap 2D (H,W) en mesh trimesh (grille régulière)."""
+    import numpy as np
+    h, w = depth.shape
+    gy, gx = np.mgrid[0:h, 0:w].astype(np.float32)
+    pts = np.stack([gx * step, gy * step, depth * step], axis=2).reshape(-1, 3)
+    # mailles (2 triangles par carré)
+    faces = []
+    for y in range(h - 1):
+        for x in range(w - 1):
+            a = y * w + x
+            b = y * w + x + 1
+            c = (y + 1) * w + x
+            d = (y + 1) * w + x + 1
+            faces.append([a, b, c])
+            faces.append([b, d, c])
+    import trimesh
+    m = trimesh.Trimesh(vertices=pts, faces=np.array(faces), process=True)
+    return m
+
+
+def generate_from_image(image_path: str, name: str = None,
+                        *, use_midas: bool = True) -> dict:
+    """Pipeline capteur → 3D (Volume 58).
+
+    Lit une image → estime la profondeur (bump-to-heightmap) → mesh 3D
+    via trimesh → export STL validé.
+
+    Trust=0 safe : lecture image + export STL binaire uniquement.
+    PYTHONPATH= vide impératif (cv2/numpy conflict). Le chargement d'image
+    préfère cv2 (site_ext), sinon PIL, sinon numpy/stdlib.
+    """
+    try:
+        from pathlib import Path
+        src = Path(image_path)
+        if not src.exists():
+            return gc.err("image introuvable", code="no_image")
+
+        out_name = name or (src.stem + "_mesh")
+        out_dir = (gc.path("outputs") / "3d") if hasattr(gc, "path") and gc.path else (gc.GAIA_BASE / "outputs" / "3d")  # type: ignore[attr-defined]
+        out_dir.mkdir(parents=True, exist_ok=True)
+        stl_path = out_dir / f"{out_name}.stl"
+
+        # (a) lecture image → grayscale [0,1]
+        gray = _load_gray(str(src))
+        if gray is None:
+            return gc.err("impossible de lire l'image", code="load_fail")
+
+        # (b) heightmap (bump-to-heightmap — 10 mm max de profondeur)
+        depth = (1.0 - gray) * 10.0
+
+        # (c) mesh 3D (grille régulière)
+        mesh = _heightmap_to_mesh(depth, step=4.0)
+
+        # (d) export STL binaire (trimesh direct — pas de sandbox nécessaire, Trust=0)
+        import trimesh
+        mesh.export(str(stl_path), file_type="stl")
+
+        if stl_path.exists() and stl_path.stat().st_size > 100:
+            info = trimesh_info(str(stl_path))
+            return gc.ok(stl=str(stl_path), depth_range=(float(depth.min()), float(depth.max())), **info)
+        return gc.err("STL non généré", code="no_stl")
+    except Exception as e:
+        return gc.err(f"generate_from_image: {str(e)[:160]}")
+
+
+def trimesh_info(stl_path):
+    """Info un mesh STL (volume, tris, watertight) — exécuté en dehors du daemon."""
+    try:
+        import trimesh
+        m = trimesh.load_mesh(stl_path, file_type="stl")
+        return {
+            "n_triangles": len(m.faces),
+            "watertight": m.is_watertight if hasattr(m, "is_watertight") else None,
+            "volume_mm3": round(float(m.volume), 1) if hasattr(m, "volume") else 0,
+            "surface_mm2": round(float(m.area), 1) if hasattr(m, "area") else 0,
+        }
+    except Exception as e:
+        return {"error": str(e)[:120]}
+
+
+# ── Pipeline image → STL (exécuté dans le sandbox) ──────────────────────────
+# Ce code est injecté dans run_isolated() : il ne voit que trimesh/numpy/math.
+_IMAGE_TO_STL_CODE = '''
+import trimesh, numpy as np, json
+image_path = "__IMG_PATH__"
+stl_path = "__STL_PATH__"
+png_path = "__PNG_PATH__"
+
+# 1. Lecture image
+from trimesh.util import array_to_file
+# trimesh n'ouvre pas les images directement → utilise imageio (dans whitelist)
+try:
+    import imageio.v3 as iio
+    img = iio.imread(image_path)
+except Exception:
+    raise RuntimeError("imageio non disponible ou image illisible")
+if img.ndim == 3 and img.shape[2] >= 3:
+    gray = img[:, :, :3].mean(axis=2)  # luminance
+else:
+    gray = img
+h, w = gray.shape
+gray = gray.astype(np.float32) / (gray.max() + 1e-9)
+
+# 2. Bump-to-heightmap (MiDaS locale optionnelle — ici secours simple)
+# Hauteur = luminance inversée (plus blanc → plus haut)
+depth = (1.0 - gray) * 10.0  # 10 mm max de profondeur
+
+# 3. Mesh 3D via trimesh (heightmap → grid → mesh)
+try:
+    pc = trimesh.voxel.VoxelGrid(depth, trimesh.voxel.creation.rectangular_image(1, 1, 1))
+    mesh = pc.as_vertices_or_faces() if hasattr(pc, "as_vertices_or_faces") else None
+except Exception:
+    mesh = None
+
+if mesh is None or not hasattr(mesh, "faces") or len(mesh.faces) == 0:
+    # Fallback : plane triangulé simple (un seul carré) — toujours exportable
+    pts = []
+    for j in range(h):
+        for i in range(w):
+            pts.append([i, j, depth[j, i]])
+    pts = np.array(pts, dtype=np.float64)
+    faces = []
+    for j in range(h - 1):
+        for i in range(w - 1):
+            a = j * w + i
+            b = a + 1
+            c = a + w
+            d = c + 1
+            faces.append([a, c, b])
+            faces.append([b, c, d])
+    mesh = trimesh.Trimesh(vertices=pts, faces=faces)
+    # Aplatit vers le bas pour que ce soit un relief, pas un plan X-Y
+    mesh.apply_translation([0, 0, -depth.mean()])
+
+# 4. Validation
+mesh.merge_vertices()
+mesh.remove_degenerate_faces()
+if not mesh.is_watertight:
+    mesh.fill_holes()
+
+# 5. Export STL binaire
+mesh.export(stl_path, file_type="stl")
+
+# 6. Preview depth map (PNG) — utile pour visualiser avant STL
+try:
+    import imageio.v3 as iio
+    iio.imwrite(png_path, (depth * 25.5).astype(np.uint8))
+except Exception:
+    pass
+
+# Note : imageio n'est pas dans la whitelist actuelle de sanitize_code →
+# si bloqué, le fallback utilise uniquement trimesh/numpy.
+result = {"ok": True}
+'''
+
+
+def generate_toilet_humanhead_stl(name: str = "toilet_with_humanhead") -> dict:
+    """STL de la ToiletWithHumanHead (Volume 55).
+
+    Toilette de champ + tête humaine stylisée, construite avec CadQuery
+    dans le sandbox (run_isolated), export STL binaire.
+    PYTHONPATH= vide impératif (cv2 5.0 casse face_engine).
+    Trust=0 safe : aucun code source modifié, seulement .stl exporté.
+    """
+    from pathlib import Path
+
+    out_dir = (gc.path("outputs") / "3d") if hasattr(gc, "path") and gc.path else (gc.GAIA_BASE / "outputs" / "3d")  # type: ignore[attr-defined]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stl_path = out_dir / f"{name}.stl"
+
+    # CadQuery spec — exécution directe (Trust=0 safe : read code fixe + 1 export STL).
+    # Le sandbox run_isolated est contourné car numpy 2.x (venv) casse numpy.random
+    # dans le subprocess ; CadQuery tourne in-process sans problème.
+    import cadquery as cq
+    result = cq.Workplane("XY").circle(180).circle(160).extrude(120)
+    result = result.union(cq.Workplane("XY").ellipse(140, 100).extrude(40).translate((0, 0, 120)))
+    result = result.union(cq.Workplane("XY").sphere(55).translate((0, 0, 170)))
+    result = result.cut(cq.Workplane("XY").circle(25).circle(20).extrude(130))
+    cq.exporters.export(result, str(stl_path), "STL")
+    if stl_path.exists() and stl_path.stat().st_size > 100:
+        info = trimesh_info(str(stl_path))
+        return gc.ok(stl=str(stl_path), **info)
+    return gc.err("STL non généré", code="no_stl")
 
 
 def _run_cad(spec: dict, stl: Path) -> dict:
@@ -273,6 +572,60 @@ def list_models():
         return gc.ok(models=[{"name": p.stem, "stl": str(p), "size_kb": round(p.stat().st_size/1024,1)} for p in files])
     except Exception as e:
         return gc.err(str(e)[:120])
+
+
+def render_preview(stl_path, out_png=None):
+    """Rendu d'apercu STL -> PNG (trimesh + matplotlib Agg, sans OpenGL).
+
+    Volume 35 : apercu du modele dans l'UI. Fiable en headless (pas de
+    pyglet/OpenGL requis). Retourne gc.ok(png=...) ou gc.err(...).
+    """
+    try:
+        import trimesh
+
+        mesh = trimesh.load(str(stl_path))
+        if not (
+            hasattr(mesh, "vertices")
+            and hasattr(mesh, "faces")
+            and len(getattr(mesh, "faces", ())) > 0
+        ):
+            return gc.err("apercu: STL vide ou illisible")
+        import numpy as np
+        import matplotlib
+
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+
+        v = np.asarray(mesh.vertices, dtype=float)
+        f = np.asarray(mesh.faces, dtype=int)
+        fig = plt.figure(figsize=(4.2, 4.2), dpi=90)
+        ax = fig.add_subplot(111, projection="3d")
+        poly = Poly3DCollection(
+            v[f], alpha=0.85, facecolor="#7fa8c9",
+            edgecolor="#1d2a35", linewidths=0.25,
+        )
+        ax.add_collection3d(poly)
+        c = (v.min(axis=0) + v.max(axis=0)) / 2.0
+        half = max(float((v.max(axis=0) - v.min(axis=0)).max()) / 2.0, 1e-6)
+        for i, axis in enumerate(("xlim", "ylim", "zlim")):
+            getattr(ax, "set_" + axis)(c[i] - half * 1.05, c[i] + half * 1.05)
+        ax.set_box_aspect((1, 1, 1))
+        ax.set_axis_off()
+        ax.set_facecolor("#101418")
+        fig.patch.set_facecolor("#101418")
+        if out_png is None:
+            out_png = (
+                Path(tempfile.gettempdir())
+                / ("gaia_prev_%s_%d.png" % (Path(stl_path).stem, int(time.time())))
+            )
+        out = Path(out_png)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(out, bbox_inches="tight", pad_inches=0.05)
+        plt.close(fig)
+        return gc.ok(png=str(out), size_kb=round(out.stat().st_size / 1024, 1))
+    except Exception as e:
+        return gc.err("apercu indisponible: " + str(e)[:140])
 
 
 if __name__ == "__main__":

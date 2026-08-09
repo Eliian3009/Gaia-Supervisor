@@ -25,7 +25,7 @@
 | **Fleet** | `modules/orca_orchestrator.py` | Goals parallèles |
 | **Skills** | `core/skills.py` | SKILL.md offline + Jarvis portable |
 | **Mémoire** | `modules/task_canvas.py` | Mermaid + refs (v2.1, opt-in) |
-| **Outils** | `kernel/tool.py` | ~151 outils — fallback loop |
+| **Outils** | `kernel/tool.py` | ~268 outils — fallback loop |
 | **Intégrations** | `core/integrations_registry.py` | 10 adapters offline |
 
 ---

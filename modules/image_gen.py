@@ -8,6 +8,9 @@ Fonctions:
   generate(text, name=None, model=None, width=512, height=512, steps=None, guidance_scale=None, seed=-1, negative_prompt=None, output_dir=None) -> dict NORME gc.ok/gc.err
   list_images() -> dict {images: [{name, path, size_kb}]}
   set_custom_output_dir(dir) -> None
+
+  lcm=True => LCM rapide (4-8 steps) via LCMScheduler (Latent Consistency),
+  defaut SimianLuo/LCM_Dreamshaper_v7. Contrat: steps_FORCE entre 4 et 8.
 """
 
 import time
@@ -19,16 +22,24 @@ import gaia_common as gc
 GEN_DIR = Path(gc.cfg("base_memory", r"D:\Gaia\memory")) / "generations"
 GEN_DIR.mkdir(parents=True, exist_ok=True)
 
-# ---- 3 modeles dispo (tous utilisees sur CUDA cores quand dispo) ----
-# Chaque: {id, label, steps, guidance} . steps/guidance = valeurs par defaut auto.
+# ---- modeles dispo (tous utilises sur CUDA quand dispo) ----
+# Chaque: {id, label, steps, guidance, [lcm]} . steps/guidance = valeurs par defaut auto.
+# lcm=True => charge LCMScheduler (consistance latente) -> 4-8 steps, CFG ~8.
 MODELS = [
     {"id":   "stabilityai/sd-turbo",               "label": "SD-Turbo (rapide, 1 step)",
-     "steps": 1,  "guidance": 0.0,  "desc": "Ultra-rapide, style vibrant"},
+     "steps": 1,  "guidance": 0.0, "desc": "Ultra-rapide, style vibrant"},
     {"id":   "runwayml/stable-diffusion-v1-5",     "label": "SD 1.5 (qualite, 20 steps)",
      "steps": 20, "guidance": 7.5, "desc": "Bon equilibre vitesse/qualite"},
     {"id":   "stabilityai/stable-diffusion-2-1",   "label": "SD 2.1 (detail, 25 steps)",
      "steps": 25, "guidance": 7.5, "desc": "Rendu plus precis/detaille"},
+    {"id":   "SimianLuo/LCM_Dreamshaper_v7",       "label": "LCM Dreamshaper (rapide 4-8 steps)",
+     "steps": 6,  "guidance": 8.0, "lcm": True, "desc": "LCM: consistance latente, 4-8 steps"},
 ]
+
+# Modele LCM par defaut (rapide, 4-8 steps) utilise quand lcm=True
+LCM_DEFAULT_MODEL = "SimianLuo/LCM_Dreamshaper_v7"
+# Bornes du contrat LCM : toujours entre 4 et 8 etapes
+LCM_STEPS_MIN, LCM_STEPS_MAX = 4, 8
 
 DEFAULT_MODEL = MODELS[0]["id"]
 
@@ -114,6 +125,9 @@ def generate(
     output_dir: str = None,
     init_image: str = None,      # img2img : chemin de l'image source a modifier
     strength: float = 0.6,       # img2img : 0.0=reproduit la source, 1.0=regenere
+    preset: str = None,          # preset de style (image_quality.PRESETS)
+    enrich: bool = True,         # enrichit le prompt via LLM local (offline-safe)
+    lcm: bool = False,           # LCM rapide (4-8 steps) via LCMScheduler
 ):
     """Genere une image depuis un prompt libre. Supporte txt2img ET img2img.
 
@@ -138,6 +152,9 @@ def generate(
         return gc.err("diffusers indisponible: " + str(e)[:120])
 
     # Resoudre le modele demandé (id ou label) -> recuperer ses defaults
+    # LCM : si lcm=True et aucun modele explicite, bascule sur le modele LCM par defaut
+    if lcm and not model:
+        model = LCM_DEFAULT_MODEL
     model = (model or DEFAULT_MODEL)
     mdef = next((m for m in MODELS if m["id"] == model
                  or m["label"] == model), None)
@@ -146,15 +163,56 @@ def generate(
         mdef = {"id": model, "steps": 20, "guidance": 7.5}
     model = mdef["id"]
 
+    # LCM detecte (flag explicite OU modele LCM connu dans la table)
+    is_lcm = bool(lcm) or (mdef.get("lcm") is True) or ("lcm" in model.lower())
+
     try:
         import gaia_dreams_image as gdi
         # img2img => pipe img2img ; sinon pipe txt2img (tous sur CUDA)
         pipe = gdi._get_img2img_pipe(model) if init_image else gdi._get_pipe(model)
+        # LCM : remplacer le scheduler par LCMScheduler (consistance latente)
+        # -> permet 4-8 steps au lieu de 20-50. Idempotent sur le pipe cache.
+        if is_lcm:
+            try:
+                from diffusers import LCMScheduler
+                pipe.scheduler = LCMScheduler.from_config(pipe.scheduler.config)
+            except Exception:
+                pass
     except Exception as e:
         return gc.err("modele image: " + str(e)[:120])
 
-    prompt = (text or "").strip()[:300]
-    neg_prompt = (negative_prompt or "").strip()[:300] if negative_prompt else None
+    # ---- QUALITE : preset de style (steps/guidance + suffixe prompt) ----
+    preset_steps, preset_guid = None, None
+    if preset:
+        try:
+            from modules.image_quality import PRESETS, apply_preset
+            p = PRESETS.get(preset)
+            if p:
+                preset_steps, preset_guid = apply_preset(preset, steps, guidance_scale)
+                text = f"{text}, {p['suffix']}"
+        except Exception:
+            pass
+
+    # ---- QUALITE : enrichissement de prompt via LLM local (offline-safe) ----
+    if enrich:
+        try:
+            from modules.image_quality import enrich_prompt
+            enriched = enrich_prompt(text)
+            if enriched:
+                text = enriched
+        except Exception:
+            pass
+
+    prompt = (text or "").strip()[:400]
+    # negative prompt : fourni OU neg par defaut (anti-defauts A1111/Forge)
+    if negative_prompt:
+        neg_prompt = negative_prompt.strip()[:400]
+    else:
+        try:
+            from modules.image_quality import NEG_DEFAULT
+            neg_prompt = NEG_DEFAULT
+        except Exception:
+            neg_prompt = None
 
     # Determine output directory
     out_dir = Path(output_dir) if output_dir else _get_output_dir()
@@ -169,12 +227,20 @@ def generate(
     import torch
     generator = torch.Generator(device=_device()).manual_seed(seed)
 
-    actual_steps = steps if steps is not None else mdef["steps"]
-    actual_guidance = guidance_scale if guidance_scale is not None else mdef["guidance"]
+    actual_steps = steps if steps is not None else (preset_steps if preset_steps else mdef["steps"])
+    actual_guidance = guidance_scale if guidance_scale is not None else (preset_guid if preset_guid else mdef["guidance"])
     is_turbo = "turbo" in model.lower()
     if is_turbo:
         actual_steps = actual_steps or 1
         actual_guidance = actual_guidance if guidance_scale is not None else 0.0
+    # LCM : contrat 4-8 steps, CFG ~8. Force les bornes meme si l'utilisateur
+    # passe steps/guidance hors contrat (LCM n'est pas stable au-dela).
+    if is_lcm:
+        if steps is not None:
+            actual_steps = max(LCM_STEPS_MIN, min(LCM_STEPS_MAX, steps))
+        else:
+            actual_steps = max(LCM_STEPS_MIN, min(LCM_STEPS_MAX, mdef["steps"]))
+        actual_guidance = 8.0 if guidance_scale is None else guidance_scale
     # IMG2IMG : diffusers avance de `round(steps*strength)` timesteps. Il ne faut
     # jamais tomber a 0 (sinon "reshape tensor of 0 elements"). Force un plancher.
     if init_image:
@@ -219,6 +285,12 @@ def generate(
         name = name or (f"gen_{int(time.time())}")
         out = out_dir / f"{name}.png"
         img.save(str(out))
+        # Annonce la création au panneau Live Créations (UI), gracieux si indisponible
+        try:
+            from core.creations_bus import emit_creation
+            emit_creation(str(out), kind="image")
+        except Exception:
+            pass
         return gc.ok(
             img=str(out),
             size_kb=round(out.stat().st_size / 1024, 1),

@@ -16,7 +16,7 @@ import gaia_common as gc  # NORME: ollama_base depuis config unique
 
 
 HERE = Path(__file__).resolve().parent
-BASE_GAIA = Path(r"D:\Gaia")
+BASE_GAIA = Path(gc.cfg("base", r"D:\Gaia"))
 LOG_DIR = BASE_GAIA / "logs"
 if HERE not in sys.path:
     sys.path.insert(0, str(HERE))

@@ -48,6 +48,7 @@ from ui.card_styles import (
     status_dot_style,
     sync_from_theme,
 )
+from ui.dpi import fluid_bounds
 
 
 def _safe_call(fn: Callable[..., Any], default: Any = None) -> Any:
@@ -215,7 +216,11 @@ class StatusColumn(QFrame):
     def __init__(self, ping_fn: Optional[Callable[[str, float], bool]] = None, parent=None):
         super().__init__(parent)
         self.setObjectName("status_column")
-        self.setFixedWidth(self.WIDTH)
+        # Volume 38 — largeur fluide : bornes proportionnelles au lieu d'un
+        # pixel dur ; le splitter garde la main (stretch factors 4/1/1).
+        min_w, max_w = fluid_bounds(self.WIDTH)
+        self.setMinimumWidth(min_w)
+        self.setMaximumWidth(max_w)
         self._ping = ping_fn or self._default_ping
 
         self._sig_resources.connect(self._apply_resources)

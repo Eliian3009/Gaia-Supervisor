@@ -20,6 +20,7 @@ from apps.registry import AppSpec, expert_nav_groups, panel_index
 from core.gaia_common import GAIA_VERSION
 from ui.card_styles import C_ACCENT, C_LINE, C_MUTED, C_PANEL2, chip_badge_style, shell_qss, status_dot_style, sync_from_theme
 from ui.controls import ModeSwitch
+from ui.dpi import fluid_bounds
 
 # Accès rapide — 4 modules les plus utilisés
 _QUICK_APPS = ("chat", "agenda", "files", "network")
@@ -134,7 +135,12 @@ class ExpertSidebar(QFrame):
     def __init__(self, initial_mode: str, theme_name: str, parent=None):
         super().__init__(parent)
         self.setObjectName("expert_sidebar")
-        self.setFixedWidth(self.WIDTH)
+        # Volume 38 — largeur fluide : bornes proportionnelles au lieu d'un
+        # pixel dur ; le QSplitter garde la main (stretch factors). La largeur
+        # nominale reste WIDTH (lue par gaia_opal.py pour l'etat initial).
+        min_w, max_w = fluid_bounds(self.WIDTH)
+        self.setMinimumWidth(min_w)
+        self.setMaximumWidth(max_w)
         self._nav_buttons: list[NavModuleButton] = []
         self._quick_buttons: list[NavQuickButton] = []
         self._group_cards: list[NavGroupCard] = []

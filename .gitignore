@@ -18,6 +18,7 @@ data/
 .env
 *.env
 secrets.*
+!core/secrets.py
 credentials.*
 config/gaia.json
 

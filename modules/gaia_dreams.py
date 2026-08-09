@@ -31,7 +31,7 @@ import gaia_common as gc  # NORME: ollama_base depuis config unique
 
 OLLAMA_CHAT = f"{gc.cfg('ollama_base', 'http://127.0.0.1:11434')}/v1/chat/completions"  # NORME: respecte ollama_base (mini-PC -> 10.0.0.1)
 NEMOTRON = "nemotron-nano:9b"
-DREAMS_DIR = Path(r"D:\Gaia\memory")
+DREAMS_DIR = Path(gc.cfg("base_memory", r"D:\Gaia\memory"))
 DREAMS_PATH = DREAMS_DIR / "dreams.json"
 
 # imports tolerants des modules existants
@@ -74,7 +74,7 @@ def _collect_seeds(limit=6):
             pass
     # si pas assez de souvenirs, on puise dans le corpus RAG local
     if len(seeds) < 3:
-        docs = Path(r"D:\Gaia\docs")
+        docs = Path(gc.cfg("base_docs", r"D:\Gaia\docs"))
         if docs.exists():
             files = sorted([f for f in docs.glob("*.txt") or docs.glob("*.md")])[:3]
             for f in files:
