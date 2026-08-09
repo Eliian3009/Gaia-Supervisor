@@ -291,6 +291,14 @@ def _build_specs() -> list[IntentSpec]:
         P("vision_status", "vision", "get_status",
           ("statut vision", "presence camera", "présence caméra", "detection faciale"),
           priority=32, label="Statut vision"),
+        P("face_recognize", "vision", "face_detect",
+          ("reconnais", "reconnaître visage", "detecte visage", "détecte visage", "qui est sur", "identifie personne"),
+          verbs=("reconnais", "detecte", "détecte", "identifie"), priority=52,
+          label="Reconnaître un visage"),
+        P("face_verify", "vision", "face_verify",
+          ("verifie identite", "vérifie identité", "meme personne", "même personne", "est-ce la meme", "est-ce la même"),
+          verbs=("verifie", "vérifie", "compare"), priority=52,
+          label="Vérifier une identité"),
         P("voice_speak", "voice", "speak",
           ("dis ", "dis-moi", "parle", "prononce", "lis ", "voix", "tts", "synthese", "synthèse"),
           verbs=("dis", "parle", "prononce", "lis"),
@@ -574,6 +582,10 @@ def execute_intent(match: IntentMatch) -> IntentResult:
         "unreal_generate_cpp": ("modules.unreal_bridge", "unreal_generate_cpp"),
         "hermes_unreal_workflow": ("modules.unreal_bridge", "hermes_unreal_workflow"),
         "unreal_build": ("modules.unreal_bridge", "unreal_build"),
+        # ── V62 (UniFace) : reconnaissance faciale via bridge ──
+        "face_detect": ("modules.face_uniface", "detect"),
+        "face_embedding": ("modules.face_uniface", "get_embedding"),
+        "face_verify": ("modules.face_uniface", "verify"),
     }
     if tool in bridge_calls:
         mod_name, fn_name = bridge_calls[tool]
@@ -596,6 +608,14 @@ def execute_intent(match: IntentMatch) -> IntentResult:
                 res = fn(prompt=kwargs.get("prompt", ""), relative_path=kwargs.get("relative_path", ""))
             elif tool in ("unreal_status", "unreal_list_source", "unreal_build"):
                 res = fn()
+            elif tool == "face_detect":
+                res = fn(kwargs.get("image_path", kwargs.get("path", "")))
+            elif tool == "face_embedding":
+                res = fn(kwargs.get("image_path", kwargs.get("path", "")))
+            elif tool == "face_verify":
+                res = fn(kwargs.get("image_a", kwargs.get("path", "")),
+                         kwargs.get("image_b", kwargs.get("path2", "")),
+                         threshold=float(kwargs.get("threshold", 0.5)))
             else:
                 res = fn()
             if isinstance(res, dict) and "ok" in res:
