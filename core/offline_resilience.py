@@ -73,14 +73,31 @@ def ollama_available(timeout: float = 2.0) -> bool:
     return is_online(port=_cfg_port(), timeout=timeout)
 
 
+def cluster_available(timeout: float = 2.0) -> bool:
+    """V113 (Edge Farm) : True si au moins un nœud du cluster (registry V110)
+    est en ligne ET possède Ollama. Interroge le NodeRegistry de façon lazy
+    (tolère son absence). Permet de dégrader 'offline' -> 'degraded' même si
+    le nœud compute tombe mais le head (Mini-PC) reste joignable.
+    """
+    try:
+        from kernel.node import get_node_registry, NodeState
+        reg = get_node_registry()
+        online = reg.online()
+        return any(n.capabilities.ollama for n in online)
+    except Exception:
+        return False
+
+
 def mode() -> str:
-    """'offline' | 'degraded' | 'online'."""
+    """'offline' | 'degraded' | 'online' (V113 : sensibilité cluster)."""
     if _forced_offline():
         return "offline"
     if is_online():
         return "online"
     if ollama_available():
         return "degraded"   # réseau externe ko mais LLM local ok
+    if cluster_available():
+        return "degraded"   # nœud compute ko mais un autre nœud Ollama en ligne
     return "offline"
 
 
