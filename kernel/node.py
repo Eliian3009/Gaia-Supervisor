@@ -449,6 +449,116 @@ class NodeRegistry:
 
         return result
 
+    # ── Découverte dynamique (V110 : Edge Farm, N nœuds) ──────────────────
+
+    def add_node(self, name: str, ip: str, role: str = "unknown",
+                 capabilities: Optional[NodeCapabilities] = None,
+                 gateway: str = "", link: str = "rj45_only") -> Node:
+        """Ajoute un nœud à chaud (Edge Farm). RJ45-only : IP doit être sur le
+        subnet lien direct ; sinon ValueError (garde rj45_only respectée).
+
+        Retourne le Node créé. Persiste l'état.
+        """
+        if not name or not ip:
+            raise ValueError("name et ip requis")
+        subnet = self._self_subnet()
+        if not ip.startswith(subnet):
+            raise ValueError(
+                f"IP {ip} hors subnet RJ45 {subnet}* (garde rj45_only)"
+            )
+        with self._lock:
+            if name in self._nodes:
+                # mise à jour en place si déjà présent
+                node = self._nodes[name]
+                node.ip = ip
+                node.role = self._role_of(role)
+                if capabilities is not None:
+                    node.capabilities = capabilities
+                if gateway:
+                    node.gateway = gateway
+                node.link = link
+            else:
+                node = Node(
+                    name=name,
+                    ip=ip,
+                    role=self._role_of(role),
+                    capabilities=capabilities or NodeCapabilities(),
+                    gateway=gateway or self._gateway_default(),
+                    link=link,
+                    metadata={"adapter": "RJ45 lien direct", "discovered": True},
+                )
+                self._nodes[name] = node
+        self._persist()
+        return node
+
+    def remove_node(self, name: str) -> bool:
+        """Retire un nœud (sauf les 2 nœuds canoniques : pc-puissance / mini-pc)."""
+        with self._lock:
+            node = self._nodes.get(name)
+            if node is None:
+                return False
+            if not node.metadata.get("discovered", False):
+                # nœud canonique (Volume 4) — interdit de retirer
+                raise ValueError(
+                    f"nœud canonique '{name}' non retirable (topologie fixe)"
+                )
+            del self._nodes[name]
+        self._persist()
+        return True
+
+    def _gateway_default(self) -> str:
+        self_ip = str(self._cfg("self_ip", "10.0.0.1"))
+        self_role = str(self._cfg("self_role", "compute"))
+        return self_ip if self_role == "compute" else str(self._cfg("peer_ip", "10.0.0.2"))
+
+    def discover_rj45(self, timeout: float = 0.8, max_nodes: int = 16) -> list[Node]:
+        """Découverte RJ45 : scan du subnet lien direct (dérivé de self_ip),
+        ping ICMP sur chaque IP, ajoute les hôtes vivants inconnus.
+
+        Ne scanne JAMAIS le Wi-Fi (garde rj45_only). Retourne la liste des
+        nouveaux nœuds découverts. Idempotent (ré-exécutable sans doublon).
+        """
+        subnet = self._self_subnet()
+        base = subnet + "%d"
+        found: list[Node] = []
+        scanned = 0
+        for i in range(1, 255):
+            if scanned >= max_nodes * 4:  # borne de sécurité scan
+                break
+            ip = base % i
+            # skip self + déjà connus
+            with self._lock:
+                if any(n.ip == ip for n in self._nodes.values()):
+                    continue
+            if self._ping(ip, timeout=timeout):
+                scanned += 1
+                name = f"node-{ip.split('.')[-1]}"
+                try:
+                    node = self.add_node(name, ip, role="unknown")
+                    found.append(node)
+                except ValueError:
+                    continue  # hors politique (ne devrait pas arriver sur subnet)
+            else:
+                scanned += 1
+        return found
+
+    def dispatch_by_capability(self, capability: str) -> Optional[Node]:
+        """Routage Edge Farm (fondation V111 offload) : retourne le 1er nœud
+        en ligne possédant `capability` (ex: 'ollama', 'camera', 'face_reco').
+
+        Ordre : nœuds en ligne d'abord, puis par rôle compute (Puissance) en
+        priorité pour le compute lourd. Retourne None si aucun ne matche.
+        """
+        candidates = [
+            n for n in self.online()
+            if getattr(n.capabilities, capability, False)
+        ]
+        if not candidates:
+            return None
+        # priorité compute > head > autres
+        candidates.sort(key=lambda n: 0 if n.role == NodeRole.COMPUTE else (1 if n.role == NodeRole.HEAD else 2))
+        return candidates[0]
+
     # ── Découverte périodique ──────────────────────────────────────────────
 
     def start_auto_discovery(self, interval: float = 15.0):
