@@ -1,6 +1,6 @@
 # Release — Gaia-Opal v1.2.0-opal
 
-**Statut :** ✅ **TAGUÉ** `v1.2.0-opal` @ `4d7ebb1` · gate A SIM/CI PASS  
+**Statut :** ✅ **TAGUÉ** `v1.2.0-opal` @ `7a74320` · gate A SIM/CI PASS  
 **Date :** 2026-08-10  
 **Commit :** `main` @ tag `v1.2.0-opal`  
 **Branche :** `main`
