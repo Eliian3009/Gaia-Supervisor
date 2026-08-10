@@ -20,6 +20,10 @@ def minimal_shell_qss(t: dict | None = None) -> str:
         background: {panel};
         border-bottom: 1px solid {line};
     }}
+    QFrame#minimal_agent_rail {{
+        background: {panel2};
+        border-bottom: 1px solid {line};
+    }}
     QLabel#minimal_brand {{
         font-size: 18px;
         font-weight: 300;

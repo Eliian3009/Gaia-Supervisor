@@ -19,6 +19,7 @@ from core.gaia_common import GAIA_VERSION
 from core.agents import AGENTS, detect_agent, get_agent
 from core.ui_mode import MODE_NOVICE
 from gaia_chat import GaiaAgent
+from ui.agent_tokens import agent_pill_qss
 from ui.controls import ModeSwitch, ToggleSwitch
 from ui.knowledge_drawer import KnowledgeDrawer
 from ui.media_bar import MediaBar
@@ -166,6 +167,25 @@ class GaiaMinimalShell(QWidget):
         hl.addWidget(self._mode_switch)
         root.addWidget(header)
 
+        # ── Rail agents (pills colorées) ──
+        agent_rail = QFrame()
+        agent_rail.setObjectName("minimal_agent_rail")
+        agent_rail.setFixedHeight(40)
+        ar_lay = QHBoxLayout(agent_rail)
+        ar_lay.setContentsMargins(16, 4, 16, 4)
+        ar_lay.setSpacing(6)
+        for agent in AGENTS:
+            pill = QPushButton(f"{agent.icon} {agent.label}")
+            pill.setObjectName(f"agent_pill_{agent.id}")
+            pill.setCursor(Qt.CursorShape.PointingHandCursor)
+            pill.setCheckable(True)
+            pill.setStyleSheet(agent_pill_qss(agent, selected=agent.id == "auto"))
+            pill.clicked.connect(lambda _, aid=agent.id: self._on_agent_chip(aid))
+            self._agent_buttons[agent.id] = pill
+            ar_lay.addWidget(pill)
+        ar_lay.addStretch()
+        root.addWidget(agent_rail)
+
         # ── Corps : chat + tiroir savoir ──
         body = QHBoxLayout()
         body.setContentsMargins(0, 0, 0, 0)
@@ -251,12 +271,6 @@ class GaiaMinimalShell(QWidget):
         body_widget.setLayout(body)
         root.addWidget(body_widget, 1)
 
-        # Compat tests / scripts (chips fantômes)
-        for agent in AGENTS:
-            ghost = QPushButton()
-            ghost.setVisible(False)
-            self._agent_buttons[agent.id] = ghost
-
     def _on_agent_combo(self, _index: int) -> None:
         agent_id = self._agent_combo.currentData()
         if agent_id:
@@ -266,15 +280,19 @@ class GaiaMinimalShell(QWidget):
         self._specialist_id = agent_id
         agent = get_agent(agent_id)
         self._agent.set_specialist(agent_id)
+        for aid, pill in self._agent_buttons.items():
+            if isinstance(pill, QPushButton) and pill.isVisible():
+                pill.setStyleSheet(agent_pill_qss(get_agent(aid), selected=(aid == agent_id)))
+                pill.setChecked(aid == agent_id)
         for i in range(self._agent_combo.count()):
             if self._agent_combo.itemData(i) == agent_id:
                 self._agent_combo.blockSignals(True)
                 self._agent_combo.setCurrentIndex(i)
                 self._agent_combo.blockSignals(False)
                 break
-        btn = self._agent_buttons.get(agent_id)
-        if btn is not None:
-            btn.setChecked(True)
+        pill = self._agent_buttons.get(agent_id)
+        if pill is not None and isinstance(pill, QPushButton):
+            pill.setChecked(True)
 
     def _toggle_knowledge(self) -> None:
         self._knowledge_open = self._btn_knowledge.isChecked()

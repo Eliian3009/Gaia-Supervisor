@@ -19,6 +19,7 @@ Voir docs/EQUIPE-AGENTS.md
 from __future__ import annotations
 
 from core.agents.bridge import BACKEND_TO_UI, UI_TO_BACKEND
+from core.agents.nav import agent_nav_groups, agent_nav_titles, quick_pin_apps
 from core.agents.coverage import (
     APP_AGENT_MAP,
     agent_for_app,
@@ -47,6 +48,9 @@ __all__ = [
     "SpecialistAgent",
     "UI_TO_BACKEND",
     "agent_for_app",
+    "agent_nav_groups",
+    "agent_nav_titles",
+    "quick_pin_apps",
     "apps_by_agent",
     "apps_for_agent",
     "app_hints",
