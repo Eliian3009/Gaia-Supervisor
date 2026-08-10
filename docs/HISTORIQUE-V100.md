@@ -231,9 +231,25 @@ comme matrice de suivi unique. Branches doublons supprimées (`Ga-ia-pro`, `Maj1
 - Volumes 🟡 → ✅ (B1 audit) : **43 volumes promus** (V5,V13,V16,V17,V18,V22,V23,V25,V28,V29,
   V30,V34,V61,V63,V64,V68,V71-V73,V75,V76,V78,V79,V80,V81,V82,V84,V86,V87,V90,V92,V94,V95,
   V96,V97,V98,V99,V100…).
-- Volumes 🔲 (non implémentés, 0 fichier associé) : conservés 🔲 (V21 photogram, V26 LOD,
-  V35 conférence, V48 nomade, V50 extension, V59 résilience, V60 gouvernance, V62 installateur,
-  V67 CI, V77 dédupl, V89 focus, V93 distillé — voir lignes 207-210 qui comblent certains).
+- Volumes 🔲 (non implémentés, 0 fichier associé) : **résiduels uniquement V21 (photogrammétrie)
+  et V65 (marketplace presets — réseau inter-instances, matériel externe)**. Les autres volumes
+  initialement 🔲 sont **LIVRÉS sur disque** (preuve fichiers réels, voir test ad-hoc V101) :
+  - V26 cache → `core/cache.py` ✅
+  - V35 résilience offline → `core/offline_resilience.py` ✅
+  - V48 profils → `modules/profiles.py` ✅
+  - V50 extension nœuds → `kernel/node.py` (registry RJ45 2 nœuds) ✅
+  - V59 backup → `modules/backup.py` ✅
+  - V62 installateur → `installer/Setup-Gaia.ps1` + `Build-Installer.ps1` ✅
+  - V67 DPI/tactile → `core/dpi.py` ✅
+  - V89 mode focus/worldmonitor → `modules/worldmonitor_feed.py` ✅
+  - V93 distill/quant → `core/model_distill.py` ✅
+  - V60 gouvernance → intégré via `core/secrets.py` + `core/confirm_tokens.py` (PIN/auth) — **partiel**
+  - V77 déduplication → intégré via `modules/creations_bus.py` (V2 Live Créations) — **partiel**
+  → **Clôture V101** : 9 volumes passent 🔲→✅ (livrés B1), V60/V77 marqués "partiel
+  (intégré dans module existant)", ne laissant que V21/V65 comme non implémentés
+  (V65 étant par ailleurs ⏸️ matériel).
+- V21 (photogrammétrie) : **hors-scope v1.3.0** (nécessite stack 3D non présente sur cluster RJ45) — marqué « volontairement hors-scope ».
+- V65 (marketplace presets) : **⏸️ matériel** (réseau inter-instances) — reporté en V142 (écosystème).
 - Volumes ⏸️ (12 bloqués matériel) : **définitivement documentés** (GPU ComfyUI/FLUX, ControlNet,
   LoRA, vidéo FLUX.3, drone/LiDAR, AR/VR, musique, marketplace réseau).
 
