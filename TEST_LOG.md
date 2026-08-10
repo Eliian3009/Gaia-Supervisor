@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-10 22:40 — ui-v3-agent-aligned
+- **Résultat** : PASS
+- **Commande / action** : refonte UI v3 alignée équipe agents · `core/agents/nav.py` · `ui/expert_sidebar.py` (6 groupes agents) · `ui/center_stage.py` (badge agent) · `ui/inspector_column.py` · `ui/gaia_minimal.py` (rail pills) · `pytest` agents+ui
+- **Attendu** : sidebar par agent · chrome centre visible · mode simple avec pills colorées · tests verts
+- **Observé** : **22 passed**
+- **Erreurs** : (aucune)
+- **Notes** : PR #20 · branche `cursor/equipe-agents-reorg-56e3`
+
 ## 2026-08-10 20:35 — equipe-agents-code-structure
 - **Résultat** : PASS
 - **Commande / action** : package `core/agents/` (7 modules domaine + team/coverage/routing/bridge) · shim `specialist_agents.py` · `gaia_chat`/`gaia_minimal`/`module_ergonomics` alignés · `pytest tests/test_agents_team.py tests/test_knowledge_ui.py -q`

@@ -84,6 +84,16 @@ def minimal_shell_qss(t: dict | None = None) -> str:
         border-color: {accent};
         color: {ink};
     }}
+    QPushButton#module_chip {{
+        font-size: 11px;
+    }}
+    QFrame#module_chip_bar {{
+        background: {panel};
+        border-bottom: 1px solid {line};
+    }}
+    QFrame#gaia_expert_shell, QFrame#expert_stage_host {{
+        background: {bg};
+    }}
     QFrame#minimal_composer {{
         background: {panel};
         border-top: 1px solid {line};

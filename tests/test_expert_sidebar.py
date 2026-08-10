@@ -77,7 +77,7 @@ def test_nav_group_toggle():
     from apps.registry import expert_nav_groups
 
     groups = expert_nav_groups()
-    card = NavGroupCard(groups[0][0], list(groups[0][1]))
+    card = NavGroupCard("knowledge", groups[0][0], list(groups[0][1]))
     card._toggle()
     assert not card._expanded
     card._toggle()

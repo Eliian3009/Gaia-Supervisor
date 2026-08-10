@@ -38,15 +38,20 @@ def agent_rail_style(agent_id: str) -> str:
     return f"background: {color_for_agent(agent_id)}; border-radius: 2px;"
 
 
+def _rgba(hex_color: str, alpha: float) -> str:
+    h = hex_color.lstrip("#")
+    if len(h) != 6:
+        return hex_color
+    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    return f"rgba({r},{g},{b},{alpha})"
+
+
 def agent_pill_qss(agent: SpecialistAgent, *, selected: bool = False) -> str:
     c = color_for_agent(agent.id)
-    if selected:
-        return (
-            f"QPushButton {{ background: {c}33; color: {c}; border: 1px solid {c}; "
-            "border-radius: 14px; padding: 4px 10px; font-size: 11px; font-weight: 600; }}"
-        )
+    bg = _rgba(c, 0.35 if selected else 0.12)
+    border = c if selected else _rgba(c, 0.55)
     return (
-        f"QPushButton {{ background: transparent; color: {c}cc; border: 1px solid {c}55; "
+        f"QPushButton {{ background: {bg}; color: {c}; border: 1px solid {border}; "
         "border-radius: 14px; padding: 4px 10px; font-size: 11px; }}"
-        f"QPushButton:hover {{ background: {c}22; border-color: {c}; }}"
+        f"QPushButton:hover {{ border-color: {c}; }}"
     )
