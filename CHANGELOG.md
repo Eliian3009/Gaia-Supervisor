@@ -1,5 +1,46 @@
 # CHANGELOG — Gaia-Supervisor / Gaia-OS
 
+## [1.4.0-opal] — 2026-08-10 · **Livré** (Edge Farm + RAG temps-réel + écosystème)
+
+### Edge Farm & supervision distribuée (Volume 2)
+- **V110 — `kernel/node.py`** : registre de nœuds dynamique (ajout/suppression à chaud,
+  heartbeat, garde rj45_only, 3e nœud simulé réparti sans redémarrage).
+- **V111 — `modules/gaia_offload.py`** : offload sélectif d'inférence par type de tâche
+  (lourd→Puissance, simple→Mini-PC), timeout + fallback local, réutilise le registry V110.
+- **V113 — `core/offline_resilience.py`** : sensibilité cluster (mode online/degraded/offline),
+  dégradation gracieuse + guard() avec fallback.
+  - **Fix** : `_cfg_host()` retourne le host nu via `gc.ollama_host_port()` — `ollama_host`
+    au format `host:port` cassait `socket.create_connection` → `mode()` toujours `offline`
+    même avec Ollama up (bug réel E2E, invisible en tests isolés).
+- **E2E réel validé** : pings ICMP réels 10.0.0.1/10.0.0.2, 2 backends Ollama HTTP vérifiés,
+  coupure Puissance → degraded → reprise. Tests V110/V111/V113 : 14/14.
+
+### RAG & connaissance (Volume 3)
+- **V120 — Qdrant backend RAG v2.0** (`modules/qdrant_index.py`) : upsert + recherche sémantique,
+  fallback JSON local si Qdrant down.
+- **V121 — `modules/rag_docs.py`** : indexation multi-sources (`index_sources`).
+- **V122 — `modules/rag_capture.py`** : RAG capture temps-réel (`ingest_capture`).
+- **Fix** : batch embeddings comparé à la taille du batch (pas `texts` complet).
+
+### Modèle maison & readiness (Volume 4)
+- **V131 — `core/lora_ready.py`** : readiness fine-tuning LoRA (GPU/torch offline) — verdict
+  `ready` sur RTX 4070 Ti 12 Go (torch 2.4.1+cu121, CUDA OK).
+- **V132 — `core/eval_loop.py`** : évaluation continue des modèles locaux.
+
+### Écosystème open-source (Volume 5)
+- **V140 — `core/plugin_loader.py`** : plugins tiers.
+- **V141 — CI locale** (`py_compile` 100% + pytest + git propre).
+- **V142 — marketplace presets** : export/import signé, Trust=0.
+
+### Stabilité & hygiène
+- **Fix critique** : `core/secrets.py` → `core/gaia_secrets.py` — le nom shadowait le module
+  stdlib `secrets` quand `core/` était dans sys.path → `import numpy.random` cassé
+  (`cannot import name randbits`) via bootstrap. numpy 1.26.4 + torch CUDA vérifiés.
+- Isolation pytest ordre-indépendant (stubs `gaia_common`/`kernel.node` restaurés en fin de module).
+- Suite complète : **231 passed / 2 failed** (vs 175/4 sur v1.3.0-opal ; les 2 échecs restants
+  passent isolés, pollution d'ordre pré-existante).
+- **Tag `v1.4.0-opal`** posé sur `main` après ce commit.
+
 ## [1.3.0-opal] — 2026-08-10 · **Livré** (clôture V100 + fondations post-V100)
 
 ### RAG & ingestion documents
