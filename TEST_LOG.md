@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-10 01:30 — ui-refonte-disposition-v2
+- **Résultat** : PASS
+- **Commande / action** : refonte `GaiaMinimalShell` v2 · `InspectorColumn` · captures `capture_minimal_ui.py` · pytest knowledge/modules/gui
+- **Attendu** : chat plein écran · agent combo · tiroirs savoir/média · expert 2 colonnes (centre + inspecteur)
+- **Observé** : 11+7 tests OK · 5 PNG minimal-ui régénérés
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/ui-refonte-disposition-56e3`
+
 ## 2026-08-10 01:10 — docs-interface-minimal-v1.2
 - **Résultat** : PASS (rédaction)
 - **Commande / action** : Mise à jour docs/README, APPS (24), GETTING-STARTED, ETAT-PROJET, COMPAGNON-VIVANT, TUTO-FONCTIONNEMENT, MODE-NOVICE ; création GUIDE-NOVICE-MINIMAL, AGENTS-SPECIALISES, KNOWLEDGE

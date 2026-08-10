@@ -75,7 +75,6 @@ def main() -> int:
         # Agent Savoir sélectionné
         if hasattr(shell, "_on_agent_chip"):
             shell._on_agent_chip("knowledge")
-            shell._agent_buttons["knowledge"].setChecked(True)
             app.processEvents()
             paths.append(_save(win, "05-minimal-agent-savoir.png"))
 
