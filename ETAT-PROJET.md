@@ -38,9 +38,9 @@
 
 ## ⏳ Suite (validation terrain — P0)
 
-- [ ] **P0** `Lancer-Checklist-V1.0.1.bat` sur PC Puissance (24/24 bench + 3/3 smoke)
-- [ ] **P0** Réseau RJ45 + Graph M365 réel
-- [ ] Tags `v1.1.1-opal` puis `v1.2.0-opal` après terrain
+- [x] **Gate A SIM/CI** — phase_correction 0 échec · bench 26/26 · pytest 165+10 · tag `v1.2.0-opal`
+- [ ] **Gate B Windows** — `Lancer-Checklist-V1.2.0.bat` sections 2, 4, 5, 6 (réseau RJ45 + Graph M365 réel)
+- [ ] Build MSI `Gaia-Opal-Setup-1.2.0-opal.exe` (optionnel post-gate B)
 
 ## Présentations (consultation)
 

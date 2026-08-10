@@ -65,7 +65,7 @@ Ce document fixe le point de départ officiel après reset. Les branches `cursor
 2. ~~**UI v2** — combo, tiroirs, inspecteur~~ ✅ (branche `cursor/ui-v2-complete-56e3`)
 3. ~~**PDF ergonomie 24 modules**~~ ✅
 4. **Clôturer** les branches `cursor/*` obsolètes
-5. **Tag** `v1.2.0-opal` après validation terrain P0
+5. ~~**Tag** `v1.2.0-opal`~~ ✅ (gate A SIM/CI) — gate B Windows manuelle en attente
 
 ---
 
