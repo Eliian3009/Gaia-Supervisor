@@ -42,7 +42,7 @@ _APPS: list[AppSpec] = [
     AppSpec("knowledge", "Savoir", "Centre d'intelligence — mémoire et documents", "🧠",
             "apps.knowledge.panel", "KnowledgePanel", ["query", "index_docs"]),
     AppSpec("terminal", "Terminal", "Appel direct du ToolRegistry", "⚙", "apps.terminal.panel", "TerminalPanel"),
-    AppSpec("agenda", "Agenda", "Calendrier mensuel et événements", "📅", "apps.agenda.panel", "AgendaPanel"),
+    AppSpec("agenda", "Calendrier", "Calendrier mensuel et événements", "📅", "apps.agenda.panel", "AgendaPanel"),
     AppSpec("network", "Réseau", "Wi-Fi et Bluetooth", "🌐", "apps.network.panel", "NetworkPanel"),
     AppSpec("mail", "Courriel", "Brouillons et envoi confirmé", "✉", "apps.mail.panel", "MailPanel"),
     AppSpec("studio3d", "3D", "Génération STL", "🧊", "apps.studio3d.panel", "Studio3DPanel"),

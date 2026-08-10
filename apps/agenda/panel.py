@@ -39,7 +39,7 @@ MONTH_NAMES = [
 
 class AgendaPanel(BaseAppPanel):
     APP_ID = "agenda"
-    TITLE = "Agenda"
+    TITLE = "Calendrier"
     DESCRIPTION = "Calendrier mensuel — événements locaux et synchronisation Google Calendar (Gmail)."
     ICON = "📅"
 

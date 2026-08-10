@@ -50,6 +50,8 @@ class GaiaExpertShell(QFrame):
         self.module_bar.module_requested.connect(self.module_requested.emit)
         chrome_lay.addWidget(self.module_bar)
 
+        self.header.agent_combo.currentIndexChanged.connect(self._on_combo_agent)
+
         root.addWidget(self._chrome)
 
         self._body = QHBoxLayout()
@@ -104,10 +106,9 @@ class GaiaExpertShell(QFrame):
         self._chrome.setVisible(visible)
 
     def set_active_panel(self, panel_idx: int) -> None:
-        from apps.registry import list_apps, panel_order
+        from apps.registry import panel_order
 
         ids = panel_order()
-        apps = list_apps()
         if panel_idx < 0 or panel_idx >= len(ids):
             return
         app_id = ids[panel_idx]
@@ -115,8 +116,10 @@ class GaiaExpertShell(QFrame):
         try:
             from core.agents import agent_for_app
 
-            self.agent_rail.set_agent(agent_for_app(app_id).id)
-            self.module_bar.set_agent(agent_for_app(app_id).id)
+            agent_id = agent_for_app(app_id).id
+            self.agent_rail.set_agent(agent_id, navigate=False)
+            self.module_bar.set_agent(agent_id)
+            self._sync_agent_combo(agent_id)
         except Exception:
             pass
 
@@ -163,14 +166,29 @@ class GaiaExpertShell(QFrame):
 
     def _on_agent_selected(self, agent_id: str) -> None:
         self.module_bar.set_agent(agent_id)
+        self._sync_agent_combo(agent_id)
         self.agent_changed.emit(agent_id)
-        # Combo header
+        self._open_primary_module(agent_id)
+
+    def _on_combo_agent(self, _index: int) -> None:
+        agent_id = self.header.agent_combo.currentData()
+        if agent_id:
+            self.agent_rail.set_agent(str(agent_id))
+
+    def _sync_agent_combo(self, agent_id: str) -> None:
         for i in range(self.header.agent_combo.count()):
             if self.header.agent_combo.itemData(i) == agent_id:
                 self.header.agent_combo.blockSignals(True)
                 self.header.agent_combo.setCurrentIndex(i)
                 self.header.agent_combo.blockSignals(False)
                 break
+
+    def _open_primary_module(self, agent_id: str) -> None:
+        if not agent_id or agent_id == "auto":
+            return
+        idx = self.module_bar.primary_module_index()
+        if idx is not None and idx >= 0:
+            self.module_requested.emit(idx)
 
     def _on_drawer_toggle(self, key: str, on: bool) -> None:
         mapping = {

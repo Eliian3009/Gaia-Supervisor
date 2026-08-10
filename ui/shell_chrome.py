@@ -126,15 +126,16 @@ class AgentRail(QFrame):
         lay.addStretch()
         self._select("auto")
 
-    def _select(self, agent_id: str) -> None:
+    def _select(self, agent_id: str, *, emit: bool = True) -> None:
         for aid, pill in self._buttons.items():
             pill.setStyleSheet(agent_pill_qss(get_agent(aid), selected=(aid == agent_id)))
             pill.setChecked(aid == agent_id)
-        self.agent_selected.emit(agent_id)
+        if emit:
+            self.agent_selected.emit(agent_id)
 
-    def set_agent(self, agent_id: str) -> None:
+    def set_agent(self, agent_id: str, *, navigate: bool = True) -> None:
         if agent_id in self._buttons:
-            self._select(agent_id)
+            self._select(agent_id, emit=navigate)
 
 
 class ModuleChipBar(QFrame):
@@ -172,6 +173,16 @@ class ModuleChipBar(QFrame):
     def set_active_app(self, app_id: str) -> None:
         for btn in self._chip_group:
             btn.setChecked(btn.property("app_id") == app_id)
+
+    def primary_module_index(self) -> int | None:
+        """Premier module de l'agent courant (Quotidien → calendrier)."""
+        if self._agent_id == "auto" or not self._chip_group:
+            return None
+        app_id = self._chip_group[0].property("app_id")
+        if not app_id:
+            return None
+        idx = panel_index(str(app_id))
+        return idx if idx >= 0 else None
 
     def _rebuild(self) -> None:
         while self._row.count():

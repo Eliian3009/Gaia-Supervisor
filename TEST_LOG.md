@@ -4,7 +4,21 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
-## 2026-08-10 23:10 — calendar-format-classique
+## 2026-08-10 23:45 — quotidien-force-calendrier
+- **Résultat** : PASS
+- **Commande / action** : sélection Quotidien → `module_requested` direct vers 1er module (Calendrier) · rail sans re-navigation en boucle · chip renommé **Calendrier** 📅 · `pytest tests/test_expert_shell.py tests/test_ui_agent_nav.py -q`
+- **Attendu** : plus d'écran Maison quand on clique Quotidien
+- **Observé** : **12 passed**
+- **Erreurs** : (aucune)
+- **Notes** : relancer Gaia-Opal pour prendre en compte · branche `cursor/agenda-calendrier-gmail-56e3`
+
+- **Résultat** : PASS
+- **Commande / action** : clic agent Quotidien → ouverture auto module Agenda · mode simple bascule en expert pour afficher le calendrier · layout agenda sans zone résultat géante · `pytest tests/test_ui_agent_nav.py tests/test_calendar.py -q`
+- **Attendu** : calendrier visible depuis Quotidien (novice + expert)
+- **Observé** : **9 passed**
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/agenda-calendrier-gmail-56e3`
+
 - **Résultat** : PASS
 - **Commande / action** : `apps/agenda/calendar_format.py` (grille 6×7, jours adjacents) · refonte `calendar_widget.py` (cases jour dédiées) · `scripts/render_calendar_format.py` · `pytest tests/test_calendar.py -q`
 - **Attendu** : tableau classique Lun→Dim · 42 cases · aperçu ASCII+PNG

@@ -65,9 +65,9 @@
   "apps": [
     {
       "app_id": "agenda",
-      "title": "Agenda",
-      "description": "Planification quotidienne et overview",
-      "icon": "📋",
+      "title": "Calendrier",
+      "description": "Calendrier mensuel et événements",
+      "icon": "📅",
       "factory_path": "apps.agenda.panel",
       "class_name": "AgendaPanel",
       "status": "ok",
