@@ -164,7 +164,7 @@ DEFAULTS = {
     "jarvis_skills_json": r"D:\Jarvis portable\lib\config\skills.json",
     "jarvis_skills_dir": r"D:\Jarvis portable\lib\skills",
     "skills_registry_path": "config/skills.json",
-    # Interface Gaia-Opal : novice (Cube chat seul) | expert (21 modules groupés)
+    # Interface Gaia-Opal : novice (GaiaMinimalShell) | expert (24 modules groupés)
     "ui_mode": "novice",
     # Unreal Engine 5 (pont Hermes — voir docs/UNREAL-HERMES.md)
     "unreal_project_path": "",

@@ -1,13 +1,12 @@
 # Entrypoints Gaia-OS
 
-## Chemin recommandé (production)
+## Chemin recommandé (production Windows)
 
 ```bat
 Lancer-GaiaOpal.bat
-  → GAIA_BASE = racine dépôt
-  → pythonw os.py native
-      → kernel.boot_os()
-      → subprocess gaia_opal.py
+  → gaia_opal_run.py        (crash_guard, venv, logs, HiDPI)
+  → os.py native            (kernel.boot_os → Gaia-OS Ready)
+  → gaia_opal.py            (GaiaOpalWindow PyQt6)
 ```
 
 Alternative directe (développement) :
@@ -16,6 +15,8 @@ Alternative directe (développement) :
 set GAIA_BASE=%CD%
 python gaia_opal.py
 ```
+
+Checklist gate A : `Lancer-Checklist-V1.2.0.bat`
 
 ## Commandes `os.py`
 

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Gaia-Opal v1.2.0 — Architecture visuelle</title>
+  <style>
+    :root {
+      --bg: #0f0d0b;
+      --panel: #1a1614;
+      --ink: #e8e0d8;
+      --muted: #8a8078;
+      --accent: #c87840;
+      --green: #7dd3c0;
+      --purple: #a78bfa;
+      --line: #2a2420;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1 { font-weight: 300; color: var(--accent); margin-bottom: 0.2rem; }
+    h2 { color: var(--green); border-bottom: 1px solid var(--line); padding-bottom: 0.4rem; margin-top: 2.5rem; }
+    .tag { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .card strong { color: var(--accent); display: block; margin-bottom: 0.3rem; }
+    .card span { color: var(--muted); font-size: 0.85rem; }
+    pre {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+    .flow { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 1rem 0; }
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+    .arrow { color: var(--muted); font-size: 1.2rem; }
+    .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+    .shot {
+      background: var(--panel);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .shot img { width: 100%; display: block; }
+    .shot figcaption { padding: 0.6rem 0.8rem; font-size: 0.8rem; color: var(--muted); }
+    .shot strong { color: var(--green); }
+    a { color: var(--accent); }
+    .layer-k { border-color: var(--purple); }
+    .layer-a { border-color: var(--green); }
+    .layer-m { border-color: #d4a040; }
+    .layer-u { border-color: var(--accent); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Gaia-Opal — Architecture visuelle</h1>
+  <p class="tag">v1.2.0-opal · 24 apps · 7 agents · tag <code>v1.2.0-opal</code></p>
+
+  <h2>1. Les 4 couches</h2>
+  <div class="grid">
+    <div class="card layer-u"><strong>🖥 Présentation</strong><span>gaia_opal.py · ui/ · gaia_chat.py<br>Mode simple + expert</span></div>
+    <div class="card layer-a"><strong>📱 Applications</strong><span>apps/registry.py · 24 panneaux<br>BaseAppPanel → call_tool()</span></div>
+    <div class="card layer-m"><strong>⚙ Métier</strong><span>core/ + modules/<br>savoir · mail · réseau · vision…</span></div>
+    <div class="card layer-k"><strong>🔧 Noyau</strong><span>kernel/<br>boot · ToolRegistry · cluster</span></div>
+  </div>
+
+  <h2>2. Démarrage</h2>
+  <div class="flow">
+    <div class="box">Lancer-GaiaOpal.bat</div>
+    <span class="arrow">→</span>
+    <div class="box">gaia_opal_run.py<br><small>crash_guard · venv</small></div>
+    <span class="arrow">→</span>
+    <div class="box">os.py native<br><small>kernel READY</small></div>
+    <span class="arrow">→</span>
+    <div class="box">gaia_opal.py<br><small>GaiaOpalWindow</small></div>
+  </div>
+
+  <h2>3. Mode expert — layout</h2>
+  <pre>┌──────────────┬──────────────────────────────┬───────────────────┐
+│ ExpertSidebar│        CenterStage           │ InspectorColumn   │
+│   284 px     │   24 panneaux (stack)        │      300 px       │
+│ 5 groupes    │   fil d'Ariane · module      │ ┌───────┬───────┐ │
+│ filtre       │                              │ │ État  │Créat. │ │
+│ thèmes       │                              │ └───────┴───────┘ │
+└──────────────┴──────────────────────────────┴───────────────────┘</pre>
+
+  <h2>4. Mode simple — layout v2</h2>
+  <pre>┌────────────────────────────────────────────────────────────┐
+│ Ga-ia  [Agent ▼]  📷  🧠  Auto ☐  Expert                   │
+├────────────────────────────────────────────────────────────┤
+│ Chat plein écran · suggestions · champ de saisie           │
+│ Tiroir 📷 média (bas) · Tiroir 🧠 savoir (droite 360px)    │
+└────────────────────────────────────────────────────────────┘
+cube → ui_cube.CubeHome → ui/gaia_minimal.GaiaMinimalShell</pre>
+
+  <h2>5. Pipeline chat</h2>
+  <div class="flow">
+    <div class="box">Utilisateur</div>
+    <span class="arrow">→</span>
+    <div class="box">GaiaAgent</div>
+    <span class="arrow">→</span>
+    <div class="box">7 agents<br>nl_intents</div>
+    <span class="arrow">→</span>
+    <div class="box">knowledge<br>RAG</div>
+    <span class="arrow">→</span>
+    <div class="box">Ollama<br>(opt.)</div>
+    <span class="arrow">→</span>
+    <div class="box">ToolRegistry<br>~151 outils</div>
+  </div>
+
+  <h2>6. Captures réelles (offscreen)</h2>
+  <div class="shots">
+    <figure class="shot">
+      <img src="validation/screenshots/minimal-ui/01-minimal-accueil.png" alt="Accueil"/>
+      <figcaption><strong>Accueil</strong> — mode simple au boot</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="validation/screenshots/minimal-ui/04-minimal-conversation.png" alt="Conversation"/>
+      <figcaption><strong>Conversation</strong> — bulles + outils</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="validation/screenshots/minimal-ui/03-minimal-centre-intelligence.png" alt="Savoir"/>
+      <figcaption><strong>Centre 🧠</strong> — tiroir savoir ouvert</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="validation/screenshots/chat.png" alt="Chat expert"/>
+      <figcaption><strong>Chat expert</strong> — panneau module</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="validation/screenshots/knowledge.png" alt="Knowledge expert"/>
+      <figcaption><strong>Savoir expert</strong> — app knowledge</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="validation/screenshots/00-expert-chat.png" alt="Expert"/>
+      <figcaption><strong>Mode expert</strong> — sidebar + centre</figcaption>
+    </figure>
+  </div>
+
+  <h2>7. 24 modules (5 groupes)</h2>
+  <div class="grid">
+    <div class="card"><strong>💬 Parler & Créer</strong><span>chat · dreams · studio3d · voice · imagegen</span></div>
+    <div class="card"><strong>📅 Quotidien</strong><span>agenda · mail · files · knowledge · network</span></div>
+    <div class="card"><strong>🏠 Environnement</strong><span>home · sense · world · vision</span></div>
+    <div class="card"><strong>🚀 Agent & Ops</strong><span>autopilot · skills · fleet · deploy</span></div>
+    <div class="card"><strong>🔧 Technique</strong><span>terminal · codegraph · health · github · unreal</span></div>
+  </div>
+
+  <p style="margin-top:2rem;color:var(--muted);font-size:0.85rem">
+    Doc complète : <a href="ARCHITECTURE.md">ARCHITECTURE.md</a> ·
+    <a href="REPRISE-ZERO.md">REPRISE-ZERO.md</a> ·
+    <a href="validation/screenshots/minimal-ui/index.html">Galerie minimal-ui</a>
+  </p>
+</div>
+</body>
+</html>

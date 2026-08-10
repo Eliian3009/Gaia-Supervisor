@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Génère la présentation ergonomie — comparaison des 21 modules (HTML → PDF)."""
+"""Génère la présentation ergonomie — comparaison des 24 modules (HTML → PDF)."""
 from __future__ import annotations
 
 import html
@@ -64,11 +64,11 @@ def _cover() -> str:
     return """
 <div class="page slide-cover ergo-cover">
   <span class="tag">Guide ergonomie · v1.2</span>
-  <h1>21 modules — usage simple &amp; expert</h1>
-  <p class="sub">Comparaison visuelle · actions en 1–2 clics · chat d'abord · captures réelles</p>
+  <h1>24 modules — usage simple &amp; expert</h1>
+  <p class="sub">Comparaison visuelle · 7 agents · chat plein écran · captures réelles</p>
   <div class="stat-band">
-    <div class="stat-box"><strong>21</strong><span>Modules</span></div>
-    <div class="stat-box"><strong>6</strong><span>Niveaux</span></div>
+    <div class="stat-box"><strong>24</strong><span>Modules</span></div>
+    <div class="stat-box"><strong>7</strong><span>Agents</span></div>
     <div class="stat-box"><strong>5</strong><span>Groupes rapides</span></div>
     <div class="stat-box"><strong>GAIA_SIMPLE_UI</strong><span>Vue simplifiée</span></div>
   </div>
@@ -78,7 +78,7 @@ def _cover() -> str:
 
 def _intro() -> str:
   principles = [
-      ("💬 Chat d'abord", "Le mode simple route vers les bons outils — pas besoin d'ouvrir 21 apps."),
+      ("💬 Chat d'abord", "Le mode simple route vers les bons outils — 7 agents, pas besoin d'ouvrir 24 apps."),
       ("🟢 Actions primaires", "Gros boutons visibles · options avancées masquées derrière « ＋ Options »."),
       ("🔒 Trust=0", "Mail, réseau, deploy — confirmation humaine avant toute action réseau."),
   ]
@@ -96,13 +96,13 @@ def _intro() -> str:
 <div class="page slide slide-ergo">
   <div class="slide-eyebrow">Principes</div>
   <h2>Ergonomie Gaia-Opal</h2>
-  <p class="slide-lead">Chaque module a été <strong>comparé et simplifié</strong> pour un usage familial : résultat en français, JSON repliable, barre d'accès rapide en mode simple.</p>
+  <p class="slide-lead">Chaque module a été <strong>comparé et simplifié</strong> pour un usage familial : résultat en français, JSON repliable, interface minimaliste chat plein écran.</p>
   <div class="ergo-intro-grid">{pills}</div>
   {img}
   <div class="quick-bar-demo">
-    <strong>Mode simple — accès rapide (5 groupes)</strong>
+    <strong>Mode simple — 7 agents spécialisés</strong>
     <div class="quick-pills">{quick}</div>
-    <div style="margin-top:0.35rem;font-size:0.62rem">Un clic ouvre le module en mode expert.</div>
+    <div style="margin-top:0.35rem;font-size:0.62rem">Combo agent · tiroirs 🧠 savoir et 📷 média · bascule Expert pour les 24 modules.</div>
   </div>
 </div>"""
 
@@ -124,7 +124,7 @@ def _matrix_slide() -> str:
     return f"""
 <div class="page slide slide-ergo">
   <div class="slide-eyebrow">Comparaison</div>
-  <h2>Matrice des 21 modules</h2>
+  <h2>Matrice des 24 modules</h2>
   <p class="slide-lead">Tier · complexité (1=facile → 5=expert) · priorité chat · clics typiques · actions simplifiées.</p>
   <div class="matrix-wrap">
     <table>
@@ -222,7 +222,7 @@ def build_html() -> str:
 <html lang="fr">
 <head>
   <meta charset="utf-8"/>
-  <title>Gaia-Opal — Ergonomie des 21 modules</title>
+  <title>Gaia-Opal — Ergonomie des 24 modules</title>
   <style>{css}</style>
 </head>
 <body>
@@ -232,7 +232,7 @@ def build_html() -> str:
 
 
 def main() -> int:
-    assert len(list_ergonomics()) == 21, "21 modules attendus"
+    assert len(list_ergonomics()) == 24, "24 modules attendus"
     doc = build_html()
     OUT_HTML.write_text(doc, encoding="utf-8")
     pages = doc.count('class="page')

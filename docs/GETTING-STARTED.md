@@ -26,12 +26,12 @@
 Lancer-GaiaOpal-Mode-Simple.bat
 ```
 
-- Chat Ga-ia en une fenêtre — pas besoin de choisir parmi 21 apps
-- **Ambiances** compagnon vivant (suggestions adaptées)
-- **Accès rapide** : 5 groupes pour ouvrir un module expert en un clic
-- Caméra et micro à droite
+- Chat Ga-ia en une fenêtre — **7 agents** spécialisés (chips en en-tête)
+- **Centre d'intelligence** 🧠 — ajout, indexation, recherche locale
+- Suggestions cliquables · caméra et micro (MediaBar)
+- Guide : [GUIDE-NOVICE-MINIMAL.md](tuto/GUIDE-NOVICE-MINIMAL.md) · [HTML](tuto/guide-novice-minimal.html)
 
-### Mode expert (21 modules)
+### Mode expert (24 modules)
 
 ```bat
 Lancer-GaiaOpal-Mode-Expert.bat
@@ -53,9 +53,12 @@ L'installateur MSI place `Gaia-Opal-<version>.exe` dans `Program Files\Gaia-Opal
 
 | Besoin | Document | PDF |
 |--------|----------|-----|
-| Comprendre les 21 modules rapidement | — | [**Ergonomie**](presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf) |
+| Interface minimaliste (débutant) | [GUIDE-NOVICE-MINIMAL.md](tuto/GUIDE-NOVICE-MINIMAL.md) | — |
+| Agents spécialisés (7) | [AGENTS-SPECIALISES.md](AGENTS-SPECIALISES.md) | — |
+| Centre d'intelligence | [KNOWLEDGE.md](KNOWLEDGE.md) | — |
+| Comprendre les 24 modules | [APPS.md](APPS.md) | [Ergonomie](presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf) |
 | Tutoriel pas à pas illustré | [TUTO-FONCTIONNEMENT.md](tuto/TUTO-FONCTIONNEMENT.md) | [Tuto fonctionnement](presentation/exports/Gaia-Opal-Tuto-Fonctionnement.pdf) |
-| Premiers pas mode simple | [MODE-NOVICE.md](tuto/MODE-NOVICE.md) | [Modes novice/expert](presentation/exports/Gaia-Opal-Modes-Novice-Expert.pdf) |
+| Premiers pas mode simple (legacy) | [MODE-NOVICE.md](tuto/MODE-NOVICE.md) | [Modes novice/expert](presentation/exports/Gaia-Opal-Modes-Novice-Expert.pdf) |
 | Ambiances & compagnon vivant | [COMPAGNON-VIVANT.md](COMPAGNON-VIVANT.md) | [Guide famille](presentation/exports/Gaia-Opal-Presentation-Famille.pdf) |
 
 Générer les PDF localement :

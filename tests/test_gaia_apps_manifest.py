@@ -1,4 +1,4 @@
-"""Tests manifest unifié 21 apps."""
+"""Tests manifest unifié 24 apps."""
 from __future__ import annotations
 
 import sys

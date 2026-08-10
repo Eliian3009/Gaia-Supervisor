@@ -1,15 +1,15 @@
 # 📌 ETAT-PROJET — Gaia-OS / Gaia-Opal (source de vérité)
 
-*Dernière MAJ : 2026-08-07 — v1.2.0-opal · refonte UI sidebar/centre · ergonomie modules · présentations PDF.*
+*Dernière MAJ : 2026-08-10 — v1.2.0-opal · reprise à zéro depuis `main` · 24 apps · UI Gaia Minimal.*
 
 ## Architecture
 
 | Couche | Rôle | Entry |
 |--------|------|-------|
 | **Gaia-OS** | Boot kernel + services (config, gaia, agent_loop, auto_eval) | `os.py` |
-| **Gaia-Opal** | UI native **mode simple + expert** (21 apps) | `gaia_opal.py` (via `os.py native`) |
-| **Mode simple** | Chat Ga-ia, ambiances, accès rapide | `ui/novice_home.py` |
-| **Mode expert** | 21 modules · `ExpertSidebar` (284 px) + `CenterStage` | `gaia_opal.py` + `apps/registry.py` |
+| **Gaia-Opal** | UI native **mode simple + expert** (24 apps) | `gaia_opal.py` (via `os.py native`) |
+| **Mode simple** | Chat Ga-ia, 7 agents, centre d'intelligence 🧠 | `ui/gaia_minimal.py` → `GaiaMinimalShell` |
+| **Mode expert** | 24 modules · `ExpertSidebar` (284 px) + `CenterStage` | `gaia_opal.py` + `apps/registry.py` |
 | **Ergonomie** | Comparaison modules, vue simplifiée panneaux | `core/module_ergonomics.py` |
 | **Compagnon vivant** | 11 ambiances + suggestions | `core/companion_vibes.py` |
 | **Autopilot** | Queue goals + O‑R‑A‑V (policy autonomous) | `core/autopilot.py` + `modules/agent_loop.py` |
@@ -18,7 +18,8 @@
 ## ✅ Livré (v1.2.0-opal)
 
 - [x] **Mode simple** — chat, bulles, caméra/micro, suggestions, Autopilot toggle
-- [x] **Mode expert** — 5 groupes sidebar, 21 panneaux
+- [x] **Mode expert** — 5 groupes sidebar, 24 panneaux, inspecteur fusionné (État + Créations)
+- [x] **Mode simple v2** — chat plein écran, combo agents, tiroirs 🧠/📷
 - [x] **Refonte UI expert** — `ExpertSidebar` (accès rapide, filtre, 284 px) + `CenterStage` (fil d'Ariane, chrome module)
 - [x] **11 ambiances** compagnon vivant (`COMPANION_VIBES`)
 - [x] **Ergonomie** — `module_ergonomics.py`, panneaux `GAIA_SIMPLE_UI`, accès rapide
@@ -37,9 +38,9 @@
 
 ## ⏳ Suite (validation terrain — P0)
 
-- [ ] **P0** `Lancer-Checklist-V1.0.1.bat` sur PC Puissance (24/24 bench + 3/3 smoke)
-- [ ] **P0** Réseau RJ45 + Graph M365 réel
-- [ ] Tags `v1.1.1-opal` puis `v1.2.0-opal` après terrain
+- [x] **Gate A SIM/CI** — phase_correction 0 échec · bench 26/26 · pytest 165+10 · tag `v1.2.0-opal`
+- [ ] **Gate B Windows** — `Lancer-Checklist-V1.2.0.bat` sections 2, 4, 5, 6 (réseau RJ45 + Graph M365 réel)
+- [ ] Build MSI `Gaia-Opal-Setup-1.2.0-opal.exe` (optionnel post-gate B)
 
 ## Présentations (consultation)
 

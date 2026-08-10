@@ -14,11 +14,11 @@
 |----------|--------|
 | **Offline-first** | Modèles et données sous `GAIA_BASE` — aucun cloud obligatoire |
 | **Trust=0** | Aucune action réseau/mail/deploy sans confirmation humaine ou Autopilot explicite |
-| **Deux modes** | **Simple** (chat Ga-ia) · **Expert** (21 modules groupés) |
+| **Deux modes** | **Simple** (chat Ga-ia + 7 agents) · **Expert** (24 modules groupés) |
 | **Ergonomie** | Actions en 1–2 clics · résultat en français · JSON repliable (`GAIA_SIMPLE_UI=1`) |
 | **Thème UI** | **Orange Rouille** par défaut — texture cuivre homogène, cartes verre |
 | **Compagnon vivant** | 11 ambiances — suggestions adaptées au style d'usage |
-| **Langage courant** | Chat NL → outils via `core/nl_intents.py` (21 modules) |
+| **Langage courant** | Chat NL → outils via `core/nl_intents.py` (24 modules) |
 | **Robustesse** | Mode SIM auto si matériel absent |
 | **Langue** | Interface 100 % française |
 
@@ -37,7 +37,8 @@ Thème par défaut **Wasteland** : grain cuivre brossé, colonnes et cartes en v
 |-----------|------|
 | **Galerie thème** | [`docs/tuto/wasteland-premium.html`](docs/tuto/wasteland-premium.html) |
 | **Captures tutoriel** | [`docs/tuto/screenshots/`](docs/tuto/screenshots/) |
-| **21 modules** | [`docs/validation/screenshots/index.html`](docs/validation/screenshots/index.html) |
+| **24 modules** | [`docs/validation/screenshots/index.html`](docs/validation/screenshots/index.html) |
+| **Interface minimaliste** | [`docs/validation/screenshots/minimal-ui/`](docs/validation/screenshots/minimal-ui/index.html) |
 | **Tokens UI** | [`ui/themes.py`](ui/themes.py) · [`ui/card_styles.py`](ui/card_styles.py) |
 
 ```bat
@@ -50,33 +51,31 @@ python scripts\capture_all_modules_screenshots.py
 ## 🧊 Mode simple — recommandé (famille)
 
 ```
-┌────────────────────────────────────────────┬──────────────────┐
-│  Ga-ia · Ambiances · Accès rapide (5 grp)  │  Caméra · Micro  │
-│  Chat (bulles Vous / Réflexion / Ga-ia)    │  (panneau média) │
-│  Suggestions cliquables                    │                  │
-└────────────────────────────────────────────┴──────────────────┘
+┌─────────────────────────────────────────────────────────────────────┐
+│  Ga-ia · [Agent ▼] · 📷 · 🧠 · Auto · Expert                        │
+│  Chat plein écran + suggestions + champ de saisie                   │
+│  Tiroirs : 📷 média (bas) · 🧠 savoir (droite)                      │
+└─────────────────────────────────────────────────────────────────────┘
 ```
 
 ```bat
 Lancer-GaiaOpal-Mode-Simple.bat
 ```
 
-- **Ambiances** : Romance · Créatif · Productif · Maison… → [`docs/COMPAGNON-VIVANT.md`](docs/COMPAGNON-VIVANT.md)
-- **Accès rapide** : 5 groupes ouvrent un module en mode expert en un clic
-- **Autopilot** : case « Mode autonome » dans l'en-tête (activation consciente)
+- **7 agents** : combo en en-tête — [`docs/AGENTS-SPECIALISES.md`](docs/AGENTS-SPECIALISES.md)
+- **Tiroirs** 🧠 savoir · 📷 caméra/micro (masqués par défaut)
+- **Guide novice** : [`docs/tuto/GUIDE-NOVICE-MINIMAL.md`](docs/tuto/GUIDE-NOVICE-MINIMAL.md) · [HTML](docs/tuto/guide-novice-minimal.html)
+- **Autopilot** : toggle « Auto » dans l'en-tête
 
 ---
 
-## ⚙ Mode expert — 21 modules · 5 groupes
+## ⚙ Mode expert — 24 modules · 2 colonnes
 
 ```
 ┌──────────────────┬──────────────────────────────┬──────────────────┐
-│ GAUCHE (284 px)  │         CENTRE               │     DROITE       │
-│ ExpertSidebar    │   CenterStage                │  status_column   │
-│ · accès rapide   │   fil d'Ariane Gaia · Groupe │  CPU · réseau ·  │
-│ · filtre modules │   titre module + apps/panel  │  cluster · USB   │
-│ · 5 groupes      │   vue simple ou complète     │  état live       │
-│ · 8 thèmes       │                              │                  │
+│ GAUCHE (284 px)  │         CENTRE               │  INSPECTEUR      │
+│ ExpertSidebar    │   CenterStage                │  État · Créations│
+│ · 5 groupes      │   fil d'Ariane · module      │  (onglets 300px) │
 └──────────────────┴──────────────────────────────┴──────────────────┘
 ```
 
@@ -86,11 +85,11 @@ Lancer-GaiaOpal-Mode-Expert.bat
 
 | Groupe | Modules |
 |--------|---------|
-| 💬 Parler & Créer | Chat, Rêves, 3D, Voix |
-| 📅 Quotidien | Agenda, Courriel, Fichiers, Réseau |
+| 💬 Parler & Créer | Chat, Rêves, 3D, Voix, Images |
+| 📅 Quotidien | Agenda, Courriel, Fichiers, Savoir, Réseau |
 | 🏠 Environnement | Maison, Sense, World, Vision |
 | 🚀 Agent & Ops | Autopilot, Skills, Fleet, Deploy |
-| 🔧 Technique | Terminal, Code Graph, Santé, GitHub |
+| 🔧 Technique | Terminal, Code Graph, Santé, GitHub, Unreal |
 
 **Comparaison ergonomique** (tier, complexité, actions simples) : [`core/module_ergonomics.py`](core/module_ergonomics.py)
 
@@ -125,11 +124,11 @@ Lancer-GaiaOpal-Mode-Expert.bat
 
 ---
 
-## 📱 21 applications
+## 📱 24 applications
 
 Registre : `apps/registry.py` — liste complète : [`docs/APPS.md`](docs/APPS.md)
 
-cube · chat · autopilot · skills · codegraph · deploy · sense · world · fleet · files · terminal · agenda · **network** · **mail** · studio3d · dreams · health · github · vision · voice · home
+cube · chat · autopilot · skills · codegraph · deploy · sense · world · fleet · files · **knowledge** · terminal · agenda · **network** · **mail** · studio3d · **imagegen** · dreams · health · github · vision · voice · home · **unreal**
 
 ### Niveaux d'usage (ergonomie)
 
@@ -217,7 +216,8 @@ Creer-Bureau-Presentation.bat         REM raccourcis + copies Bureau
 | [`docs/COMPAGNON-VIVANT.md`](docs/COMPAGNON-VIVANT.md) | Ambiances compagnon vivant |
 | [`docs/presentation/MODULES-UTILISATEUR.md`](docs/presentation/MODULES-UTILISATEUR.md) | Guide par module (Mermaid) |
 | [`docs/presentation/index.html`](docs/presentation/index.html) | Présentation navigateur |
-| [`docs/validation/screenshots/`](docs/validation/screenshots/index.html) | Galerie captures 21 modules |
+| [`docs/validation/screenshots/`](docs/validation/screenshots/index.html) | Galerie captures modules expert |
+| [`docs/validation/screenshots/minimal-ui/`](docs/validation/screenshots/minimal-ui/index.html) | **Galerie interface minimaliste** |
 
 ---
 
@@ -243,9 +243,9 @@ Détails : [`docs/CONFIG.md`](docs/CONFIG.md), [`docs/OAUTH-V1.1.md`](docs/OAUTH
 Gaia-Supervisor/
 ├── gaia_opal.py              ★ UI native (modes simple/expert)
 ├── ui/novice_home.py         ★ Mode simple — chat + ambiances
-├── core/module_ergonomics.py ★ Comparaison 21 modules
+├── core/module_ergonomics.py ★ Comparaison 24 modules
 ├── core/companion_vibes.py   ★ Ambiances compagnon vivant
-├── apps/                     21 panneaux (vue simple GAIA_SIMPLE_UI)
+├── apps/                     24 panneaux (vue simple GAIA_SIMPLE_UI)
 ├── docs/presentation/        Guides HTML + PDF exports
 ├── docs/tuto/                Tutoriels illustrés + screenshots
 └── build_opal.spec           → dist/Gaia-Opal-<version>/Gaia-Opal-<version>.exe
@@ -256,7 +256,7 @@ Gaia-Supervisor/
 ## 🧪 Tests
 
 ```bat
-Lancer-Tests-GUI.bat              rem 21 panneaux PyQt6
+Lancer-Tests-GUI.bat              rem 24 panneaux PyQt6
 Lancer-Phase-Correction.bat       rem validation phases + modules
 Lancer-Benchmark.bat              rem boucle complète
 pytest tests/test_module_ergonomics.py
@@ -276,4 +276,4 @@ pytest tests/test_module_ergonomics.py
 
 ---
 
-*Gaia-OS v1.2.0-opal · 21 apps · mode simple + expert · ergonomie · compagnon vivant · offline-first*
+*Gaia-OS v1.2.0-opal · 24 apps · mode simple + expert · 7 agents · offline-first*

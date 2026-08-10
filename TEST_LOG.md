@@ -1,8 +1,32 @@
 # TEST_LOG — Gaia-OS / Gaia-Opal
 
-**État référence :** v1.2.0-opal · **24 apps** · UI minimaliste Gaia Minimal (thème défaut)
+**État référence :** v1.2.0-opal · **24 apps** · UI minimaliste Gaia Minimal (thème défaut) · baseline `main` @ `25c16f0`
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
+
+## 2026-08-10 17:18 — ui-v2-complete-merge
+- **Résultat** : PASS
+- **Commande / action** : UI v2 (knowledge_drawer, inspector_column, gaia_minimal combo/tiroirs) · `build_ergonomie_presentation.py` + `export_ergonomie_pdf.py` (24 modules) · captures minimal-ui · pytest
+- **Attendu** : refonte UI v2 · PDF ergonomie 24 modules · tests verts · 5 PNG v2
+- **Observé** : **165 passed, 1 skipped** (hors gui) · **7 passed, 1 skipped** (gui) · PDF `Gaia-Opal-Presentation-Ergonomie.pdf` (~17 pages) · 5 PNG régénérés
+- **Erreurs** : (aucune)
+- **Notes** : PR #19 mergée sur main · branche `cursor/ui-v2-complete-56e3`
+
+## 2026-08-10 15:20 — reprise-zero-docs-agents-knowledge
+- **Résultat** : PASS
+- **Commande / action** : ajout `docs/AGENTS-SPECIALISES.md`, `docs/KNOWLEDGE.md` · alignement README/GETTING-STARTED (24 apps) · galerie `minimal-ui/index.html` · `pytest` hors/gui + gui
+- **Attendu** : doc complète agents+savoir · liens croisés · tests verts
+- **Observé** : **165 passed, 1 skipped** (hors gui) · **7 passed, 1 skipped** (gui)
+- **Erreurs** : (aucune)
+- **Notes** : suite PR #19 · PDF 21→24 modules reste hors scope
+
+## 2026-08-10 01:55 — reprise-zero-baseline
+- **Résultat** : PASS
+- **Commande / action** : checkout `main` propre → branche `cursor/reprise-zero-56e3` · `pytest tests/ --ignore=tests/gui -q` · `pytest tests/gui/ -q` · `scripts/capture_minimal_ui.py`
+- **Attendu** : baseline validée · doc alignée 24 apps · guide novice MD+HTML · captures minimal-ui
+- **Observé** : **165 passed, 1 skipped** (hors gui) · **7 passed, 1 skipped** (gui) · **5 PNG** régénérés dans `docs/validation/screenshots/minimal-ui/`
+- **Erreurs** : (aucune)
+- **Notes** : `docs/REPRISE-ZERO.md` fixe le point de départ · branches `cursor/docs-*` et `cursor/ui-refonte-*` en archive
 
 ## 2026-08-09 21:50 — audit-fonctionnel-24-apps
 - **Résultat** : PASS

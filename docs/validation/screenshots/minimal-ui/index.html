@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Gaia-Opal — Interface minimaliste</title>
+  <style>
+    body { background:#0f0d0b; color:#e8e0d8; font-family:system-ui,sans-serif; margin:1.5rem; }
+    h1 { color:#c87840; font-weight:300; }
+    p.meta { color:#8a8078; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1.25rem; margin-top:1.5rem; }
+    .card { background:#1a1614; border:1px solid #2a2420; border-radius:12px; overflow:hidden; }
+    .card img { width:100%; display:block; }
+    .card .cap { padding:0.75rem 1rem; }
+    .card strong { color:#7dd3c0; display:block; }
+    .card span { color:#8a8078; font-size:0.8rem; }
+    a { color:#c87840; }
+  </style>
+</head>
+<body>
+  <h1>Interface minimaliste — Gaia-Opal</h1>
+  <p class="meta">v1.2.0-opal · GaiaMinimalShell · généré via <code>scripts/capture_minimal_ui.py</code></p>
+  <p><a href="../../../tuto/guide-novice-minimal.html">Guide novice HTML</a> · <a href="../../../tuto/GUIDE-NOVICE-MINIMAL.md">Guide MD</a> · <a href="../../../REPRISE-ZERO.md">Reprise à zéro</a></p>
+  <div class="grid">
+    <div class="card">
+      <img src="01-minimal-accueil.png" alt="Accueil"/>
+      <div class="cap"><strong>01 — Accueil</strong><span>Fenêtre mode simple au démarrage</span></div>
+    </div>
+    <div class="card">
+      <img src="02-minimal-chat-shell.png" alt="Shell chat"/>
+      <div class="cap"><strong>02 — Shell chat</strong><span>GaiaMinimalShell — agents + suggestions</span></div>
+    </div>
+    <div class="card">
+      <img src="03-minimal-centre-intelligence.png" alt="Centre intelligence"/>
+      <div class="cap"><strong>03 — Centre d'intelligence</strong><span>Panneau 🧠 ouvert (ajout, index, recherche)</span></div>
+    </div>
+    <div class="card">
+      <img src="04-minimal-conversation.png" alt="Conversation"/>
+      <div class="cap"><strong>04 — Conversation</strong><span>Bulles utilisateur, agent, outil</span></div>
+    </div>
+    <div class="card">
+      <img src="05-minimal-agent-savoir.png" alt="Agent Savoir"/>
+      <div class="cap"><strong>05 — Agent Savoir</strong><span>Chip 🧠 sélectionné</span></div>
+    </div>
+  </div>
+</body>
+</html>

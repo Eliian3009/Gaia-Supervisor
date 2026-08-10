@@ -1,7 +1,7 @@
-"""Gaia-Opal — Interface desktop native pour Gaia-OS (style Hermes Desktop).
-Layout 3 Panels : Sidebar + Zone centrale + Preview.
-Thèmes commutable à chaud — défaut Orange Rouille.
-PyQt6 / offline / Trust=0.
+"""Gaia-Opal — Interface desktop native pour Gaia-OS.
+Layout expert : Sidebar + CenterStage + InspectorColumn (État/Créations).
+Mode simple : GaiaMinimalShell (chat plein écran, tiroirs savoir/média).
+Thème défaut Orange Rouille · PyQt6 · offline · Trust=0.
 """
 import bootstrap  # premier import — sys.path repo/core/modules, kernel/ hors path
 import sys, os, json, time
@@ -35,11 +35,10 @@ from core.gaia_common import GAIA_BASE, GAIA_VERSION, cfg
 # V39 — anti-crash UI : hooks globaux + helpers (import sûrs, PyQt6 paresseux)
 from core.exceptions import install as install_anti_crash
 from core.exceptions import report_exception, run_async, safe_reload
-from ui.status_column import StatusColumn
 from ui.expert_sidebar import ExpertSidebar
 from ui.center_stage import CenterStage
 from ui.controls import ModeSwitch
-from ui.live_creations import LiveCreations
+from ui.inspector_column import InspectorColumn
 from ui.themes import (
     THEMES,
     THEME_NAMES,
@@ -289,21 +288,18 @@ class GaiaOpalWindow(QMainWindow):
         self.panels = self.center_stage.stack
         self._create_panels()
 
-        # === COLONNE DROITE (état permanent) ===
-        self.status_column = StatusColumn(ping_fn=portable_ping)
-        self.preview = self.status_column  # alias compat panels
-        self.status_column.module_requested.connect(self._on_status_module_requested)
-
-        # === PANNEAU LIVE CRÉATIONS (feed images en temps réel) ===
-        self.live_creations = LiveCreations()
+        # === COLONNE INSPECTEUR (état + créations) ===
+        self.inspector = InspectorColumn(ping_fn=portable_ping)
+        self.status_column = self.inspector.status_column
+        self.live_creations = self.inspector.live_creations
+        self.preview = self.status_column
+        self.inspector.module_requested.connect(self._on_status_module_requested)
 
         self.splitter.addWidget(self.center_stage)
-        self.splitter.addWidget(self.status_column)
-        self.splitter.addWidget(self.live_creations)
-        self.splitter.setStretchFactor(0, 4)
+        self.splitter.addWidget(self.inspector)
+        self.splitter.setStretchFactor(0, 5)
         self.splitter.setStretchFactor(1, 1)
-        self.splitter.setStretchFactor(2, 1)
-        self.splitter.setSizes([680, StatusColumn.WIDTH, LiveCreations.WIDTH])
+        self.splitter.setSizes([760, InspectorColumn.WIDTH])
 
         main_layout.addWidget(self.expert_sidebar)
         main_layout.addWidget(self.splitter, 1)
@@ -468,30 +464,27 @@ class GaiaOpalWindow(QMainWindow):
         self._rebuild_sidebar()
         novice = mode == MODE_NOVICE
         self.expert_sidebar.setVisible(not novice)
-        self.status_column.setVisible(not novice)
-        self.live_creations.setVisible(not novice)
+        self.inspector.setVisible(not novice)
         if novice:
             self.switch_app_by_id("cube")
             self._expand_novice_layout()
-            self.statusBar().showMessage("🌱 Interface minimaliste — parlez à Ga-ia · 🧠 Savoir")
+            self.statusBar().showMessage("🌱 Ga-ia — parlez naturellement · 🧠 Savoir · 📷 Média")
             self._verify_novice_ui()
         else:
             self.expert_sidebar.setFixedWidth(ExpertSidebar.WIDTH)
-            self.status_column.setVisible(True)
-            self.status_column.setFixedWidth(StatusColumn.WIDTH)
-            self.status_column.setMaximumWidth(StatusColumn.WIDTH)
-            self.live_creations.setVisible(True)
-            self.splitter.setStretchFactor(0, 4)
+            self.inspector.setVisible(True)
+            self.inspector.setFixedWidth(InspectorColumn.WIDTH)
+            self.inspector.setMaximumWidth(InspectorColumn.WIDTH)
+            self.splitter.setStretchFactor(0, 5)
             self.splitter.setStretchFactor(1, 1)
-            self.splitter.setStretchFactor(2, 1)
-            self.splitter.setSizes([680, StatusColumn.WIDTH, LiveCreations.WIDTH])
+            self.splitter.setSizes([760, InspectorColumn.WIDTH])
             if self.panels.currentIndex() == panel_index("cube"):
                 self.switch_app_by_id("chat")
             self.statusBar().showMessage("⚙ Mode expert — modules organisés")
 
     def _expand_novice_layout(self) -> None:
-        """Mode simple : chat plein écran sans colonne d'état."""
-        self.status_column.setMaximumWidth(0)
+        """Mode simple : chat plein écran sans inspecteur."""
+        self.inspector.setMaximumWidth(0)
         self.splitter.setStretchFactor(0, 1)
         self.splitter.setStretchFactor(1, 0)
         w = max(self.splitter.width(), self.width() - 40, 900)
