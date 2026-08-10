@@ -26,8 +26,26 @@ def test_specialist_forced():
 
 
 def test_knowledge_add_and_search(tmp_path, monkeypatch):
-    from core import gaia_common as gc
+    # Ordre-indépendant : si core.memory_store est déjà importé (ex: via
+    # hf_spaces -> nl_intents), il a capturé MEM_DIR/MEM_FILE au module-level
+    # (gc.cfg base_memory) -> le monkeypatch de gc.path ne les change pas.
+    # On monkeypatche donc les chemins réels de memory_store vers tmp_path.
+    # PAS de purge de sys.modules : re-importer memory_store recharge numpy
+    # depuis D:\Gaia\site_ext (cassé ici, WinError5/Defender) -> ImportError.
+    import gaia_common as gc
     from core import knowledge as kn
+
+    # numpy de D:\Gaia\site_ext (injecté par bootstrap) peut être cassé
+    # (WinError5/Defender .pyd) quand un autre test a exécuté bootstrap.
+    # On retire site_ext du path et on purge numpy AVANT tout import de
+    # memory_store (qui fait `import numpy`) -> re-import depuis venv sain.
+    import sys as _sys
+    if any("site_ext" in str(p) for p in _sys.path):
+        _sys.path = [p for p in _sys.path if "site_ext" not in str(p)]
+        for _k in list(_sys.modules):
+            if _k == "numpy" or _k.startswith("numpy."):
+                del _sys.modules[_k]
+    from core import memory_store as ms
 
     monkeypatch.setattr(gc, "GAIA_BASE", tmp_path)
     monkeypatch.setattr(
@@ -35,6 +53,10 @@ def test_knowledge_add_and_search(tmp_path, monkeypatch):
         "path",
         lambda name: tmp_path / name if name != "docs" else tmp_path / "docs",
     )
+    # redirige la mémoire déjà chargée vers tmp (chemins capturés au module-level)
+    _mem_dir = tmp_path / "memory"
+    monkeypatch.setattr(ms, "MEM_DIR", _mem_dir)
+    monkeypatch.setattr(ms, "MEM_FILE", _mem_dir / "memory.json")
 
     res = kn.add_knowledge("Gaia-Opal est un compagnon offline Trust=0", title="principe")
     assert res.get("ok") is True
