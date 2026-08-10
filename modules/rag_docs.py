@@ -206,6 +206,16 @@ def index_docs(docs_dir=None):
     t0 = time.time()
     if docs_dir is None:
         docs_dir = _docs_dir()
+    entries, n_docs = _collect_entries(docs_dir)
+    return _finalize_index(entries, n_docs, t0, docs_dir)
+
+
+def _collect_entries(docs_dir) -> tuple:
+    """Parcourt docs_dir et retourne (entries, n_docs) pour l'index RAG.
+
+    Gère natifs + PDF (fitz) + MarkItDown (docx/pptx/xlsx/html/rtf/epub/msg/xml).
+    Chaque chunk porte 'source' (chemin relatif, portable) pour les citations.
+    """
     try:
         from rag_judge import judge
     except Exception:
@@ -214,16 +224,15 @@ def index_docs(docs_dir=None):
     n_docs = 0
     if not os.path.isdir(docs_dir):
         os.makedirs(docs_dir, exist_ok=True)
+    _SUPPORTED = (".pdf", ".txt", ".md", ".csv", ".json", ".log")
+    try:
+        from markitdown_ingest import supported_extensions
+        _SUPPORTED = _SUPPORTED + tuple(supported_extensions())
+    except Exception:
+        pass
     for root, _, files in os.walk(docs_dir):
         for fn in files:
             ext = os.path.splitext(fn)[1].lower()
-            # Natifs + PDF (fitz) + MarkItDown (docx/pptx/xlsx/html/rtf/epub/msg/xml)
-            _SUPPORTED = (".pdf", ".txt", ".md", ".csv", ".json", ".log")
-            try:
-                from markitdown_ingest import supported_extensions
-                _SUPPORTED = _SUPPORTED + tuple(supported_extensions())
-            except Exception:
-                pass
             if ext not in _SUPPORTED:
                 continue
             full = os.path.join(root, fn)
@@ -233,19 +242,24 @@ def index_docs(docs_dir=None):
             try:
                 rel = os.path.relpath(full, _gaia_base())
             except ValueError:
-                rel = os.path.basename(full)  # docs hors base (autre lecteur) -> nom seul
+                rel = os.path.basename(full)
             if rel.startswith(".."):
-                rel = os.path.basename(full)  # docs hors base -> nom seul
+                rel = os.path.basename(full)
             n_docs += 1
             for idx, chunk in enumerate(_chunk_text(text)):
                 base = judge(chunk) if judge else 0.5
                 entries.append({
-                    "src": rel,          # source : chemin relatif (legacy)
-                    "source": rel,       # Volume 23 : champ explicite pour citations
+                    "src": rel,
+                    "source": rel,
                     "chunk": idx,
                     "text": chunk,
                     "quality": round(base, 4),
                 })
+    return entries, n_docs
+
+
+def _finalize_index(entries, n_docs, t0, docs_dir) -> dict:
+    """Ajoute les embeddings (si Ollama up), écrit l'index JSON, retourne le résumé."""
     index = {
         "updated": datetime.now().isoformat(timespec="seconds"),
         "count": len(entries),
@@ -272,13 +286,34 @@ def index_docs(docs_dir=None):
     return {
         "n_docs": n_docs,
         "n_chunks": len(entries),
-        "count": len(entries),          # compat : ancien retour (nb chunks)
+        "count": len(entries),
         "duree": round(time.time() - t0, 3),
         "mode": index["mode"],
         "updated": index["updated"],
         "docs_dir": str(docs_dir),
         "index_file": idx_file,
     }
+
+
+def index_sources(dirs=None):
+    """V121 (RAG multi-sources) : indexe plusieurs répertoires et fusionne.
+
+    dirs = liste de chemins (ou noms gc.cfg). Défaut : [docs, vault, captures]
+    si présents. Chaque chunk garde son 'source' d'origine. Utilise le même
+    pipeline que index_docs (embeddings + JSON). Retourne le résumé global.
+    """
+    if dirs is None:
+        cand = ["docs", "vault", "captures", "knowledge"]
+        dirs = [gc.path(d) if hasattr(gc, "path") else d for d in cand]
+    t0 = time.time()
+    all_entries = []
+    n_docs = 0
+    for d in dirs:
+        if d and os.path.isdir(d):
+            e, nd = _collect_entries(d)
+            all_entries.extend(e)
+            n_docs += nd
+    return _finalize_index(all_entries, n_docs, t0, "+".join(str(x) for x in dirs))
 
 
 def _load_index():
