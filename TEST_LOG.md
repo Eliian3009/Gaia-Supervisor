@@ -4,7 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
-## 2026-08-10 23:05 — agenda-calendrier-gmail
+## 2026-08-10 23:10 — calendar-format-classique
+- **Résultat** : PASS
+- **Commande / action** : `apps/agenda/calendar_format.py` (grille 6×7, jours adjacents) · refonte `calendar_widget.py` (cases jour dédiées) · `scripts/render_calendar_format.py` · `pytest tests/test_calendar.py -q`
+- **Attendu** : tableau classique Lun→Dim · 42 cases · aperçu ASCII+PNG
+- **Observé** : **6 passed** · `docs/validation/screenshots/agenda/calendar-format.{txt,png}`
+- **Erreurs** : (aucune)
+- **Notes** : format généré avant sync Google · branche `cursor/agenda-calendrier-gmail-56e3`
+
 - **Résultat** : PASS
 - **Commande / action** : calendrier mensuel grille 7×6 · CRUD événements datés · sync Google Calendar · `pytest tests/test_calendar.py -q` · import `AgendaPanel`
 - **Attendu** : stockage `events.json` · outils `calendar_*` · scope OAuth Google Calendar · grille classique · dialogue ajout/édition

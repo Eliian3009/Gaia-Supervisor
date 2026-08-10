@@ -293,6 +293,8 @@ class GaiaMinimalShell(QWidget):
         pill = self._agent_buttons.get(agent_id)
         if pill is not None and isinstance(pill, QPushButton):
             pill.setChecked(True)
+        if agent_id != "auto" and agent.app_ids:
+            self.open_app_requested.emit(agent.app_ids[0])
 
     def _toggle_knowledge(self) -> None:
         self._knowledge_open = self._btn_knowledge.isChecked()

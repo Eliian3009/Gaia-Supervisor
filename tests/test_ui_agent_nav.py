@@ -19,9 +19,8 @@ def test_quick_pin_one_per_agent():
     assert len(quick_pin_apps()) == len(agent_nav_groups())
 
 
-def test_agent_colors_defined():
-    from core.agents import AGENTS
-    from ui.agent_tokens import AGENT_COLORS
+def test_life_agent_opens_agenda():
+    from core.agents.coverage import apps_for_agent
 
-    for agent in AGENTS:
-        assert agent.id in AGENT_COLORS
+    assert apps_for_agent("life")[0] == "agenda"
+

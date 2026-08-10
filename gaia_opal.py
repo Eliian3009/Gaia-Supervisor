@@ -30,7 +30,7 @@ from apps.registry import (
     set_panel_order,
     unregister_app,
 )
-from core.ui_mode import MODE_NOVICE, get_ui_mode, set_ui_mode
+from core.ui_mode import MODE_EXPERT, MODE_NOVICE, get_ui_mode, set_ui_mode
 from core.gaia_common import GAIA_BASE, GAIA_VERSION, cfg
 # V39 — anti-crash UI : hooks globaux + helpers (import sûrs, PyQt6 paresseux)
 from core.exceptions import install as install_anti_crash
@@ -260,6 +260,7 @@ class GaiaOpalWindow(QMainWindow):
         # === SHELL EXPERT (chrome type novice + 24 modules) ===
         self.expert_shell = GaiaExpertShell(get_ui_mode(), THEME_DEFAULT, ping_fn=portable_ping)
         self.expert_shell.module_requested.connect(self._switch_panel)
+        self.expert_shell.agent_changed.connect(self._on_agent_nav_changed)
         self.expert_shell.mode_changed.connect(self.set_ui_mode)
         self.expert_shell.theme_cycle_requested.connect(self._cycle_theme)
         self.expert_shell.status_column.module_requested.connect(self._on_status_module_requested)
@@ -490,13 +491,28 @@ class GaiaOpalWindow(QMainWindow):
 
     def switch_app_by_id(self, app_id: str) -> None:
         """Bascule vers le panneau correspondant à app_id (lazy-load à l'ouverture)."""
-        if get_ui_mode() == MODE_NOVICE and app_id != "cube":
+        if not app_id or app_id == "cube":
+            idx = panel_index("cube")
+            if idx >= 0:
+                self._switch_panel(idx)
             return
+        if get_ui_mode() == MODE_NOVICE:
+            self.set_ui_mode(MODE_EXPERT)
         idx = panel_index(app_id)
         if idx < 0:
             self.statusBar().showMessage(f"⚠ Panneau « {app_id} » absent du layout")
             return
         self._switch_panel(idx)
+
+    def _on_agent_nav_changed(self, agent_id: str) -> None:
+        """Sélection d'un agent → ouvre son module principal (ex. Quotidien → Agenda)."""
+        if agent_id in ("", "auto"):
+            return
+        from core.agents.coverage import apps_for_agent
+
+        apps = apps_for_agent(agent_id)
+        if apps:
+            self.switch_app_by_id(apps[0])
 
     def _on_status_module_requested(self, app_id: str) -> None:
         """Ouvre un module depuis une carte de la colonne d'état."""

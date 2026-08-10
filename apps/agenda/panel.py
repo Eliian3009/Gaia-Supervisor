@@ -77,6 +77,7 @@ class AgendaPanel(BaseAppPanel):
 
         content = QHBoxLayout()
         self.calendar = CalendarGridWidget()
+        self.calendar.setMinimumHeight(360)
         self.calendar.day_selected.connect(self._on_day_selected)
         self.calendar.day_activated.connect(self._add_event_for_date)
         content.addWidget(self.calendar, 3)
@@ -102,6 +103,14 @@ class AgendaPanel(BaseAppPanel):
         side_btns.addWidget(del_btn)
         side.addLayout(side_btns)
 
+        side_wrap = QWidget()
+        side_wrap.setLayout(side)
+        content.addWidget(side_wrap, 1)
+        self.body_layout.addLayout(content, 1)
+
+        google_block = QWidget()
+        google_lay = QVBoxLayout(google_block)
+        google_lay.setContentsMargins(0, 0, 0, 0)
         sync_row = QHBoxLayout()
         pull_btn = QPushButton("⬇ Google")
         pull_btn.setToolTip("Télécharger les événements Google Calendar")
@@ -111,8 +120,7 @@ class AgendaPanel(BaseAppPanel):
         push_btn.setToolTip("Envoyer les événements locaux vers Google")
         push_btn.clicked.connect(self._sync_push)
         sync_row.addWidget(push_btn)
-        side.addLayout(sync_row)
-
+        google_lay.addLayout(sync_row)
         google_row = QHBoxLayout()
         self.google_status = QLabel("Google : …")
         self.google_status.setStyleSheet("font-size: 11px; color: #888;")
@@ -120,21 +128,16 @@ class AgendaPanel(BaseAppPanel):
         self.google_connect_btn = QPushButton("Connecter")
         self.google_connect_btn.clicked.connect(self._google_connect)
         google_row.addWidget(self.google_connect_btn)
-        side.addLayout(google_row)
-
+        google_lay.addLayout(google_row)
         self.oauth_qr = QLabel()
         self.oauth_qr.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.oauth_qr.setMaximumHeight(140)
-        side.addWidget(self.oauth_qr)
+        google_lay.addWidget(self.oauth_qr)
+        self.add_expert_section(google_block, "Synchronisation Google Calendar")
 
-        side_wrap = QWidget()
-        side_wrap.setLayout(side)
-        content.addWidget(side_wrap, 1)
-        self.body_layout.addLayout(content, 1)
-
-        self.install_simple_result_area(
-            "Double-cliquez un jour pour ajouter un événement. "
-            "Connectez Google pour synchroniser votre calendrier Gmail."
+        self.set_status(
+            "Double-cliquez un jour pour ajouter un événement.",
+            True,
         )
 
     def _update_month_label(self) -> None:
