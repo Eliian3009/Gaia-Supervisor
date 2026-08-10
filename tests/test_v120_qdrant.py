@@ -32,6 +32,7 @@ class _FakeGC:
     @classmethod
     def err(cls, msg, code=None):
         return {"ok": False, "error": msg, "code": code}
+_GC_ORIG = sys.modules.get("gaia_common")
 sys.modules["gaia_common"] = _FakeGC
 
 import modules.qdrant_index as qi
@@ -75,3 +76,9 @@ if __name__ == "__main__":
     test_upsert_and_search()
     test_disabled_refuses()
     print("OK — test_v120_qdrant standalone passed")
+
+# Restaure le vrai gaia_common pour les tests suivants (isolation collect)
+if _GC_ORIG is None:
+    sys.modules.pop("gaia_common", None)
+else:
+    sys.modules["gaia_common"] = _GC_ORIG

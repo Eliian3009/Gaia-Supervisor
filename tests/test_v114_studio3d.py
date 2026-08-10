@@ -32,6 +32,7 @@ class _FakeGC:
         return kw
     GAIA_BASE = ROOT
     PATHS = {}
+_GC_ORIG = sys.modules.get("gaia_common")
 sys.modules["gaia_common"] = _FakeGC
 
 # Charge gaia_3d en standalone (contourne kernel/__init__ s'il casse en test)
@@ -81,3 +82,9 @@ if __name__ == "__main__":
     test_spec_with_subprocess_rejected()
     test_non_dict_spec_rejected()
     print("OK — test_v114_studio3d standalone passed")
+
+# Restaure le vrai gaia_common pour les tests suivants (isolation collect)
+if _GC_ORIG is None:
+    sys.modules.pop("gaia_common", None)
+else:
+    sys.modules["gaia_common"] = _GC_ORIG

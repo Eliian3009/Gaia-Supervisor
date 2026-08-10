@@ -24,6 +24,7 @@ class _FakeGC:
     @classmethod
     def cfg(cls, k, d=None):
         return "" if k == "frigate_url" else d
+_GC_ORIG = sys.modules.get("gaia_common")
 sys.modules["gaia_common"] = _FakeGC
 
 import modules.frigate_bridge as fb
@@ -87,3 +88,9 @@ if __name__ == "__main__":
     test_publish_detections_sim()
     test_no_hardcoded_url_in_code()
     print("OK — test_v112_frigate standalone passed")
+
+# Restaure le vrai gaia_common pour les tests suivants (isolation collect)
+if _GC_ORIG is None:
+    sys.modules.pop("gaia_common", None)
+else:
+    sys.modules["gaia_common"] = _GC_ORIG

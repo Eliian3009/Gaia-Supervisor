@@ -31,6 +31,7 @@ class _FakeGC:
         if k == "ollama_host":
             return "10.255.255.1"  # injoignable -> is_online() échoue
         return d
+_GC_ORIG = sys.modules.get("gaia_common")
 sys.modules["gaia_common"] = _FakeGC
 
 
@@ -94,3 +95,9 @@ if __name__ == "__main__":
     test_feature_flags_degraded()
     test_guard_no_crash()
     print("OK — test_v113_resilience standalone passed")
+
+# Restaure le vrai gaia_common pour les tests suivants (isolation collect)
+if _GC_ORIG is None:
+    sys.modules.pop("gaia_common", None)
+else:
+    sys.modules["gaia_common"] = _GC_ORIG

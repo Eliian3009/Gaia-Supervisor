@@ -57,10 +57,11 @@ def readiness(min_vram_gb: float = _MIN_VRAM_GB) -> Dict[str, Any]:
     """Verdict LoRA readiness local (aucun téléchargement)."""
     torch_ = _torch_info()
     vram = _vram_gb()
-    if not torch_["present"]:
+    cuda_ok = bool(torch_.get("cuda_available", False))
+    if not torch_.get("present", False):
         verdict = "no_torch"
         detail = "torch absent — installer torch+CUDA (hors scope offline, GPU requis)"
-    elif not torch_["cuda_available"]:
+    elif not cuda_ok:
         verdict = "no_gpu"
         detail = "torch présent mais CUDA indisponible (CPU-only?)"
     elif vram > 0 and vram < min_vram_gb:
@@ -75,8 +76,8 @@ def readiness(min_vram_gb: float = _MIN_VRAM_GB) -> Dict[str, Any]:
     return {
         "verdict": verdict,
         "detail": detail,
-        "torch": torch_["version"] if torch_["present"] else None,
-        "cuda_available": torch_["cuda_available"],
+        "torch": torch_.get("version") if torch_.get("present") else None,
+        "cuda_available": cuda_ok,
         "vram_gb": round(vram, 1) if vram else None,
         "min_vram_gb": min_vram_gb,
         "recommended_path": {

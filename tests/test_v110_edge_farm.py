@@ -34,6 +34,7 @@ class _FakeGC:
     def path(cls, name):
         return ROOT / "state"
 
+_GC_ORIG = sys.modules.get("gaia_common")
 sys.modules["gaia_common"] = _FakeGC
 
 _spec = importlib.util.spec_from_file_location(
@@ -99,3 +100,9 @@ if __name__ == "__main__":
     test_cannot_remove_canoninal()
     test_dispatch_by_capability()
     print("OK — test_v110_edge_farm standalone passed")
+
+# Restaure le vrai gaia_common pour les tests suivants (isolation collect)
+if _GC_ORIG is None:
+    sys.modules.pop("gaia_common", None)
+else:
+    sys.modules["gaia_common"] = _GC_ORIG

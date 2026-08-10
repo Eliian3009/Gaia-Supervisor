@@ -38,6 +38,7 @@ class _FakeGC:
         return kw
 
 
+_GC_ORIG = sys.modules.get("gaia_common")
 sys.modules["gaia_common"] = _FakeGC
 
 _node_spec = importlib.util.spec_from_file_location("node_v111_t", str(ROOT / "kernel" / "node.py"))
@@ -102,3 +103,9 @@ if __name__ == "__main__":
     test_none_when_all_down()
     test_no_hardcoded_ip()
     print("OK — test_v111_offload standalone passed")
+
+# Restaure le vrai gaia_common pour les tests suivants (isolation collect)
+if _GC_ORIG is None:
+    sys.modules.pop("gaia_common", None)
+else:
+    sys.modules["gaia_common"] = _GC_ORIG
