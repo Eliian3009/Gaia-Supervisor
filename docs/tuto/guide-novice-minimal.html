@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Gaia-Opal — Guide novice (interface v2)</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #0c0a09;
+  --panel: #141210;
+  --panel2: #1e1a18;
+  --line: #2a2420;
+  --accent: #c87840;
+  --accent2: #e8a060;
+  --ink: #e8e0d8;
+  --muted: #8a8078;
+  --green: #7dd3c0;
+  --purple: #a78bfa;
+  --gold: #d4a040;
+  --red: #e06050;
+  --radius: 10px;
+  --max: 920px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 1.25rem 4rem; }
+
+/* ── Hero ── */
+.hero {
+  padding: 2.5rem 0 2rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 2rem;
+}
+.hero .tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+.hero h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+.hero .sub { color: var(--muted); font-size: 1.05rem; max-width: 36em; }
+.hero .meta { margin-top: 1rem; font-size: 0.85rem; color: var(--muted); }
+
+/* ── Nav TOC ── */
+.toc {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2.5rem;
+}
+.toc h2 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.75rem; }
+.toc ol { padding-left: 1.25rem; columns: 2; column-gap: 2rem; }
+.toc li { margin: 0.25rem 0; color: var(--muted); font-size: 0.92rem; }
+.toc a { color: var(--ink); }
+
+/* ── Sections ── */
+section { margin-bottom: 2.75rem; scroll-margin-top: 1rem; }
+section h2 {
+  font-size: 1.35rem;
+  color: var(--accent);
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--line);
+}
+section h3 { font-size: 1.05rem; margin: 1.25rem 0 0.5rem; color: var(--ink); }
+section p { color: var(--muted); margin-bottom: 0.75rem; max-width: 42em; }
+section p strong, section li strong { color: var(--ink); }
+section ul, section ol { margin: 0.5rem 0 1rem 1.25rem; color: var(--muted); }
+section li { margin: 0.35rem 0; }
+
+.note {
+  background: var(--panel2);
+  border-left: 3px solid var(--accent);
+  padding: 0.75rem 1rem;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  margin: 1rem 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+pre.diagram {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+  overflow-x: auto;
+  color: var(--muted);
+  margin: 1rem 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin: 1rem 0;
+}
+th, td {
+  border: 1px solid var(--line);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--panel2); color: var(--accent); font-weight: 600; }
+td { color: var(--muted); }
+td strong { color: var(--ink); }
+
+code {
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--panel2);
+  color: var(--accent2);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.85em;
+  border: 1px solid var(--line);
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.75rem 0; }
+.chip {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.figure {
+  margin: 1.25rem 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--panel);
+}
+.figure img { width: 100%; display: block; }
+.figure figcaption {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+@media (max-width: 700px) {
+  .toc ol { columns: 1; }
+  .grid-2 { grid-template-columns: 1fr; }
+}
+
+.bubble-demo { display: flex; flex-direction: column; gap: 0.5rem; margin: 1rem 0; }
+.bubble {
+  max-width: 28em;
+  padding: 0.65rem 1rem;
+  border-radius: 14px;
+  font-size: 0.9rem;
+}
+.bubble .who { font-size: 0.7rem; font-weight: 600; margin-bottom: 0.2rem; }
+.bubble.user { margin-left: auto; background: var(--panel2); border: 1px solid var(--accent); }
+.bubble.user .who { color: var(--accent); }
+.bubble.agent { background: var(--panel); border: 1px solid var(--line); }
+.bubble.agent .who { color: var(--green); }
+.bubble.tool { background: #1a1814; border: 1px solid var(--gold); }
+.bubble.tool .who { color: var(--gold); }
+.bubble.know { background: #18141f; border: 1px solid var(--purple); }
+.bubble.know .who { color: var(--purple); }
+
+footer {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+@media print {
+  body { background: #fff; color: #111; font-size: 11pt; }
+  .wrap { max-width: none; }
+  .figure { break-inside: avoid; }
+  a { color: #000; }
+}
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <p class="tag">Gaia-Opal · v1.2.0-opal · disposition v2</p>
+  <h1>Guide novice — utiliser Ga-ia</h1>
+  <p class="sub">Tutoriel complet en français : chat, agents, savoir, 24 modules. Aucune connaissance technique requise.</p>
+  <p class="meta">Version HTML · Août 2026 · <a href="GUIDE-NOVICE-MINIMAL.md">Markdown</a> · captures <code>validation/screenshots/minimal-ui/</code></p>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <h2>Sommaire</h2>
+  <ol>
+    <li><a href="#lancement">Premier lancement</a></li>
+    <li><a href="#ecran">L'écran d'accueil</a></li>
+    <li><a href="#parler">Parler à Ga-ia</a></li>
+    <li><a href="#agents">Les 7 agents</a></li>
+    <li><a href="#savoir">Centre d'intelligence</a></li>
+    <li><a href="#media">Caméra et micro</a></li>
+    <li><a href="#autopilot">Mode autonome</a></li>
+    <li><a href="#expert">Mode expert</a></li>
+    <li><a href="#modules">Les 24 modules</a></li>
+    <li><a href="#commandes">Commandes chat</a></li>
+    <li><a href="#exemples">Exemples quotidiens</a></li>
+    <li><a href="#trust">Sécurité Trust=0</a></li>
+    <li><a href="#depannage">Dépannage</a></li>
+  </ol>
+</nav>
+
+<section id="lancement">
+  <h2>1 — Premier lancement</h2>
+  <h3>Installation Windows</h3>
+  <table>
+    <tr><th>Étape</th><th>Action</th></tr>
+    <tr><td>1</td><td>Double-cliquez sur <code>Install-Gaia.bat</code> (une fois)</td></tr>
+    <tr><td>2</td><td>Attendez : Python, PyQt6, Ollama, FFmpeg</td></tr>
+    <tr><td>3</td><td>Lancez <code>Lancer-GaiaOpal-Mode-Simple.bat</code></td></tr>
+  </table>
+  <p>Au démarrage, Gaia-OS charge <code>GAIA_BASE</code>, démarre le noyau, puis ouvre <strong>Gaia-Opal en mode simple</strong> — un grand chat.</p>
+  <div class="note"><strong>Ollama</strong> (optionnel) sur <code>http://127.0.0.1:11434</code> améliore les réponses. Sans Ollama, wifi, agenda et savoir fonctionnent via les intentions NL.</div>
+</section>
+
+<section id="ecran">
+  <h2>2 — L'écran d'accueil (disposition v2)</h2>
+  <pre class="diagram">┌──────────────────────────────────────────────────────────────┐
+│ Ga-ia  [Agent ▾]                    📷  🧠  Auto  Simple│Expert │
+├──────────────────────────────────────────────────────────────┤
+│                                                              │
+│              CHAT — bulles Vous / Ga-ia / Action             │
+│                                                              │
+├──────────────────────────────────────────────────────────────┤
+│ [wifi] [agenda] [savoir] [image] [diagnostic] [help]         │
+│ Demandez en langage courant…                            [→]  │
+└──────────────────────────────────────────────────────────────┘
+     🧠 → tiroir savoir (droite)     📷 → tiroir caméra/micro</pre>
+
+  <figure class="figure">
+    <img src="../validation/screenshots/minimal-ui/01-minimal-accueil.png" alt="Accueil Gaia-Opal — chat plein écran"/>
+    <figcaption>Mode simple v2 — chat plein écran, agent en menu déroulant, média masqué par défaut.</figcaption>
+  </figure>
+
+  <table>
+    <tr><th>Zone</th><th>Rôle</th></tr>
+    <tr><td><strong>Menu Agent</strong></td><td>Choisir Ga-ia (auto) ou forcer Savoir, Création, Système…</td></tr>
+    <tr><td><strong>📷</strong></td><td>Ouvre le tiroir caméra / micro (masqué par défaut)</td></tr>
+    <tr><td><strong>🧠</strong></td><td>Ouvre le centre d'intelligence (tiroir droit)</td></tr>
+    <tr><td><strong>Auto</strong></td><td>Autopilot — désactivé par défaut</td></tr>
+    <tr><td><strong>Chat</strong></td><td>Zone principale — toute la hauteur</td></tr>
+    <tr><td><strong>Suggestions</strong></td><td>Raccourcis cliquables (défilent si besoin)</td></tr>
+    <tr><td><strong>Composer</strong></td><td>Votre message + bouton envoyer</td></tr>
+  </table>
+
+  <h3>Types de bulles</h3>
+  <div class="bubble-demo">
+    <div class="bubble user"><div class="who">Vous</div>Scanne le wifi</div>
+    <div class="bubble agent"><div class="who">Ga-ia</div>5 réseaux détectés en mode SIM.</div>
+    <div class="bubble tool"><div class="who">Action</div>wifi_scan — terminé</div>
+    <div class="bubble know"><div class="who">Savoir</div>2 résultats pour « procédure backup »</div>
+  </div>
+</section>
+
+<section id="parler">
+  <h2>3 — Parler à Ga-ia</h2>
+  <p><strong>Écrivez comme à un collègue.</strong> Pas de syntaxe spéciale.</p>
+  <div class="grid-2">
+    <div class="note">✅ « Scanne le wifi »<br/>« Mon agenda »<br/>« Ajoute au savoir que… »</div>
+    <div class="note">❌ Commandes techniques inutiles<br/>SQL, scripts, jargon</div>
+  </div>
+  <p>Ga-ia détecte l'intention → exécute l'outil local → affiche une bulle <strong>Action</strong> + réponse. Si Ollama est actif, les réponses libres sont enrichies.</p>
+  <div class="chips">
+    <span class="chip">Scanne le wifi</span>
+    <span class="chip">Mon agenda</span>
+    <span class="chip">Cherche dans le savoir</span>
+    <span class="chip">Génère une image</span>
+    <span class="chip">Diagnostic système</span>
+    <span class="chip">help</span>
+  </div>
+  <figure class="figure">
+    <img src="../validation/screenshots/minimal-ui/04-minimal-conversation.png" alt="Exemple de conversation"/>
+    <figcaption>Conversation avec bulles Vous, Ga-ia et Action.</figcaption>
+  </figure>
+</section>
+
+<section id="agents">
+  <h2>4 — Les 7 agents spécialisés</h2>
+  <p>Sélectionnez un agent dans le <strong>menu déroulant</strong> en haut, ou laissez <strong>Ga-ia (auto)</strong> router.</p>
+  <table>
+    <tr><th>Agent</th><th>Domaine</th><th>Exemples</th></tr>
+    <tr><td>✨ Ga-ia (auto)</td><td>Routage automatique</td><td>Toute phrase</td></tr>
+    <tr><td>🧠 Savoir</td><td>Mémoire, documents</td><td>« Retiens que… », « Cherche dans le savoir »</td></tr>
+    <tr><td>🎨 Création</td><td>Images, 3D, rêves</td><td>« Génère une image », « Fais un rêve »</td></tr>
+    <tr><td>⚙ Système</td><td>Réseau, diagnostic</td><td>« Scanne le wifi », « Diagnostic »</td></tr>
+    <tr><td>👁 Vision</td><td>Caméras, visages</td><td>« Liste les caméras »</td></tr>
+    <tr><td>📅 Quotidien</td><td>Agenda, mail, maison</td><td>« Mon agenda », « Rédige un mail »</td></tr>
+    <tr><td>🚀 Ops</td><td>Autopilot, deploy, code</td><td>« Autopilot on », « Cherche repo github »</td></tr>
+  </table>
+  <p>Détail : <a href="../AGENTS-SPECIALISES.md">AGENTS-SPECIALISES.md</a></p>
+</section>
+
+<section id="savoir">
+  <h2>5 — Centre d'intelligence 🧠</h2>
+  <p>Cliquez <strong>🧠</strong> pour ouvrir le tiroir à droite. Tout est <strong>100 % local</strong>.</p>
+  <figure class="figure">
+    <img src="../validation/screenshots/minimal-ui/03-minimal-centre-intelligence.png" alt="Centre d'intelligence"/>
+    <figcaption>Ajouter, indexer, rechercher — fermer avec ✕ ou recliquer 🧠.</figcaption>
+  </figure>
+  <table>
+    <tr><th>Action</th><th>Dans le chat</th><th>Dans le tiroir</th></tr>
+    <tr><td>Ajouter</td><td>« Ajoute au savoir que… »</td><td>Zone texte + Ajouter</td></tr>
+    <tr><td>Indexer</td><td>« Indexe le savoir »</td><td>Indexer tout</td></tr>
+    <tr><td>Chercher</td><td>« Cherche dans le savoir : … »</td><td>Champ recherche + 🔍</td></tr>
+    <tr><td>Stats</td><td>« État du savoir »</td><td>Bandeau en haut</td></tr>
+  </table>
+  <p>Guide : <a href="../KNOWLEDGE.md">KNOWLEDGE.md</a></p>
+</section>
+
+<section id="media">
+  <h2>6 — Caméra et micro</h2>
+  <p>Cliquez <strong>📷</strong> en haut pour déplier le tiroir média en bas. Par défaut il est <strong>masqué</strong> pour laisser la place au chat.</p>
+  <ul>
+    <li>Caméra — aperçu live (ou mode SIM sans matériel)</li>
+    <li>Micro — niveau sonore</li>
+    <li>Recliquez 📷 pour replier</li>
+  </ul>
+  <p>Vision avancée (reconnaissance faciale) : mode expert → module <strong>Vision</strong>.</p>
+</section>
+
+<section id="autopilot">
+  <h2>7 — Mode autonome (Autopilot)</h2>
+  <p>Le toggle <strong>Auto</strong> active l'Autopilot. <strong>Recommandation novice : laisser désactivé.</strong></p>
+  <p>Commandes : <code>autopilot on</code> · <code>autopilot off</code> · <code>autopilot kill</code> · <code>goal &lt;texte&gt;</code></p>
+</section>
+
+<section id="expert">
+  <h2>8 — Mode expert</h2>
+  <p>Basculez <strong>Expert</strong> en haut à droite. Layout <strong>3 zones</strong> :</p>
+  <pre class="diagram">┌──────────┬────────────────────────────┬─────────────┐
+│ Sidebar  │  Module actif (24 apps)    │ Inspecteur  │
+│ 5 groupes│  Actions + résultat FR   │ État│Créat. │
+└──────────┴────────────────────────────┴─────────────┘</pre>
+  <table>
+    <tr><th>Groupe</th><th>Modules</th></tr>
+    <tr><td>💬 Parler &amp; Créer</td><td>Chat, Rêves, 3D, Voix, Images</td></tr>
+    <tr><td>📅 Quotidien</td><td>Agenda, Courriel, Fichiers, Savoir, Réseau</td></tr>
+    <tr><td>🏠 Environnement</td><td>Maison, Sense, World, Vision</td></tr>
+    <tr><td>🚀 Agent &amp; Ops</td><td>Autopilot, Skills, Fleet, Deploy</td></tr>
+    <tr><td>🔧 Technique</td><td>Terminal, Code Graph, Santé, GitHub, Unreal</td></tr>
+  </table>
+</section>
+
+<section id="modules">
+  <h2>9 — Les 24 modules</h2>
+  <table>
+    <tr><th>Module</th><th>En une phrase</th><th>Exemple chat</th></tr>
+    <tr><td>Agenda</td><td>Tâches et rappels</td><td>« Mon agenda »</td></tr>
+    <tr><td>Savoir</td><td>Centre d'intelligence</td><td>« Ajoute au savoir… »</td></tr>
+    <tr><td>Images</td><td>Génération locale qualité</td><td>« Génère une image de… »</td></tr>
+    <tr><td>Réseau</td><td>Wi-Fi / Bluetooth</td><td>« Scanne le wifi »</td></tr>
+    <tr><td>Fichiers</td><td>RAG documents</td><td>« Cherche dans mes docs »</td></tr>
+    <tr><td>Rêves</td><td>Texte + illustration</td><td>« Fais un rêve »</td></tr>
+    <tr><td>Vision</td><td>Caméras, visages</td><td>« Liste les caméras »</td></tr>
+    <tr><td>Courriel</td><td>Brouillons Trust=0</td><td>« Rédige un mail »</td></tr>
+    <tr><td>Santé</td><td>Diagnostic machine</td><td>« Diagnostic système »</td></tr>
+    <tr><td>Unreal</td><td>UE5 × Hermes</td><td>« Statut Unreal »</td></tr>
+    <tr><td colspan="3"><em>… et 14 autres — voir <a href="../APPS.md">APPS.md</a></em></td></tr>
+  </table>
+</section>
+
+<section id="commandes">
+  <h2>10 — Commandes utiles dans le chat</h2>
+  <table>
+    <tr><th>Commande</th><th>Effet</th></tr>
+    <tr><td><code>help</code></td><td>Aide complète</td></tr>
+    <tr><td><code>intentions</code></td><td>Phrases NL reconnues</td></tr>
+    <tr><td><code>tools</code> / <code>skills</code></td><td>Catalogues</td></tr>
+    <tr><td><code>status</code> / <code>cluster</code></td><td>État système</td></tr>
+    <tr><td><code>autopilot on/off/kill</code></td><td>Contrôle Autopilot</td></tr>
+    <tr><td><code>goal &lt;texte&gt;</code></td><td>Objectif Autopilot</td></tr>
+  </table>
+</section>
+
+<section id="exemples">
+  <h2>11 — Exemples au quotidien</h2>
+  <h3>Maison &amp; organisation</h3>
+  <ul>
+    <li>« Quel est mon agenda aujourd'hui ? »</li>
+    <li>« Ajoute à l'agenda : courses à 18h »</li>
+    <li>« Liste la domotique »</li>
+  </ul>
+  <h3>Savoir</h3>
+  <ul>
+    <li>« Ajoute au savoir que le PIN invité est sur le frigo »</li>
+    <li>« Cherche dans le savoir : procédure backup »</li>
+  </ul>
+  <h3>Création</h3>
+  <ul>
+    <li>« Génère une image d'une forêt au crépuscule »</li>
+    <li>« Fais un rêve sur les étoiles »</li>
+  </ul>
+  <h3>Système</h3>
+  <ul>
+    <li>« Scanne le wifi »</li>
+    <li>« Diagnostic système »</li>
+  </ul>
+</section>
+
+<section id="trust">
+  <h2>12 — Sécurité Trust=0</h2>
+  <p>Gaia ne fait <strong>jamais</strong> d'action sensible sans votre validation : envoi mail, connexion Wi-Fi, écriture Unreal, deploy…</p>
+  <p>Détail : <a href="../TRUST-AND-SECURITY.md">TRUST-AND-SECURITY.md</a></p>
+</section>
+
+<section id="depannage">
+  <h2>13 — Dépannage</h2>
+  <table>
+    <tr><th>Problème</th><th>Solution</th></tr>
+    <tr><td>Fenêtre ne s'ouvre pas</td><td><code>Install-Gaia.bat</code> puis relancer</td></tr>
+    <tr><td>Réponses vides</td><td><code>Lancer-GaiaOpal-Avec-Ollama.bat</code></td></tr>
+    <tr><td>Mode SIM partout</td><td>Normal sans matériel réel</td></tr>
+    <tr><td>Savoir vide</td><td>🧠 → Indexer tout</td></tr>
+    <tr><td>Retour mode simple</td><td>Bascule Simple en haut à droite</td></tr>
+  </table>
+</section>
+
+<footer>
+  <p>Gaia-Opal v1.2.0-opal · Guide HTML · <a href="../README.md">Documentation</a> · <a href="GUIDE-NOVICE-MINIMAL.md">Version Markdown</a></p>
+  <p>Généré pour la disposition interface v2 (chat plein écran, tiroirs savoir/média, inspecteur expert).</p>
+</footer>
+
+</div>
+</body>
+</html>
