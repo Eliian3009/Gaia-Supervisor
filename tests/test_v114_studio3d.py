@@ -32,7 +32,7 @@ class _FakeGC:
         return kw
     GAIA_BASE = ROOT
     PATHS = {}
-sys.modules.setdefault("gaia_common", _FakeGC)
+sys.modules["gaia_common"] = _FakeGC
 
 # Charge gaia_3d en standalone (contourne kernel/__init__ s'il casse en test)
 spec = importlib.util.spec_from_file_location("gaia_3d_standalone", str(ROOT / "modules" / "gaia_3d.py"))

@@ -34,7 +34,7 @@ class _FakeGC:
     def path(cls, name):
         return ROOT / "state"
 
-sys.modules.setdefault("gaia_common", _FakeGC)
+sys.modules["gaia_common"] = _FakeGC
 
 _spec = importlib.util.spec_from_file_location(
     "node_standalone_v110", str(ROOT / "kernel" / "node.py")

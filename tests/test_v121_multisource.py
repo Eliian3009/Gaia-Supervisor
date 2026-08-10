@@ -22,7 +22,28 @@ for p in (str(ROOT / "core"), str(ROOT / "modules")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-import modules.rag_docs as rd
+
+class _FakeGC:
+    """Stub complet gaia_common pour rag_docs (autonome, isolé des autres tests)."""
+    GAIA_BASE = ROOT
+    PATHS = {}
+
+    @classmethod
+    def cfg(cls, k, d=None):
+        return d
+
+    @classmethod
+    def path(cls, name):
+        d = ROOT / "state" / name
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+
+    @classmethod
+    def ollama_host_port(cls):
+        return "127.0.0.1", 11434
+
+sys.modules["gaia_common"] = _FakeGC  # force écrasement (isolation pytest)
+import modules.rag_docs as rd  # noqa: E402 — import APRÈS l'écrasement du stub
 
 
 def _make_sources():

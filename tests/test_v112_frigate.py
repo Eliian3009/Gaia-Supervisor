@@ -24,7 +24,7 @@ class _FakeGC:
     @classmethod
     def cfg(cls, k, d=None):
         return "" if k == "frigate_url" else d
-sys.modules.setdefault("gaia_common", _FakeGC)
+sys.modules["gaia_common"] = _FakeGC
 
 import modules.frigate_bridge as fb
 

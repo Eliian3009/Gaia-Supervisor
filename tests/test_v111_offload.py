@@ -38,7 +38,7 @@ class _FakeGC:
         return kw
 
 
-sys.modules.setdefault("gaia_common", _FakeGC)
+sys.modules["gaia_common"] = _FakeGC
 
 _node_spec = importlib.util.spec_from_file_location("node_v111_t", str(ROOT / "kernel" / "node.py"))
 nd = importlib.util.module_from_spec(_node_spec)

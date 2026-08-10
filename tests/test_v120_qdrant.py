@@ -32,7 +32,7 @@ class _FakeGC:
     @classmethod
     def err(cls, msg, code=None):
         return {"ok": False, "error": msg, "code": code}
-sys.modules.setdefault("gaia_common", _FakeGC)
+sys.modules["gaia_common"] = _FakeGC
 
 import modules.qdrant_index as qi
 

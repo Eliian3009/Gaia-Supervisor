@@ -73,30 +73,46 @@ def ollama_available(timeout: float = 2.0) -> bool:
     return is_online(port=_cfg_port(), timeout=timeout)
 
 
-def cluster_available(timeout: float = 2.0) -> bool:
+def cluster_available(timeout: float = 2.0, registry_getter=None) -> bool:
     """V113 (Edge Farm) : True si au moins un nœud du cluster (registry V110)
     est en ligne ET possède Ollama. Interroge le NodeRegistry de façon lazy
     (tolère son absence). Permet de dégrader 'offline' -> 'degraded' même si
     le nœud compute tombe mais le head (Mini-PC) reste joignable.
+
+    registry_getter : injectable (tests) — défaut = get_node_registry du kernel.
     """
+    getter = registry_getter or _default_registry_getter()
+    if getter is None:
+        return False
     try:
-        from kernel.node import get_node_registry, NodeState
-        reg = get_node_registry()
+        reg = getter()
         online = reg.online()
         return any(n.capabilities.ollama for n in online)
     except Exception:
         return False
 
 
-def mode() -> str:
-    """'offline' | 'degraded' | 'online' (V113 : sensibilité cluster)."""
+def _default_registry_getter():
+    """Get_node_registry du kernel (lazy, tolère l'absence/erreur d'import)."""
+    try:
+        from kernel.node import get_node_registry
+        return get_node_registry
+    except Exception:
+        return None
+
+
+def mode(registry_getter=None) -> str:
+    """'offline' | 'degraded' | 'online' (V113 : sensibilité cluster).
+
+    registry_getter : injectable (tests) — transmis à cluster_available.
+    """
     if _forced_offline():
         return "offline"
     if is_online():
         return "online"
     if ollama_available():
         return "degraded"   # réseau externe ko mais LLM local ok
-    if cluster_available():
+    if cluster_available(registry_getter=registry_getter):
         return "degraded"   # nœud compute ko mais un autre nœud Ollama en ligne
     return "offline"
 
