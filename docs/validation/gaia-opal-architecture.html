@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gaia-Opal Architecture — appareils & logiciels</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background: #020617;
+      min-height: 100vh;
+      padding: 2rem;
+      color: white;
+    }
+    .container { max-width: 1300px; margin: 0 auto; }
+    .header { margin-bottom: 1.5rem; }
+    .header-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
+    .pulse-dot { width: 12px; height: 12px; background: #22d3ee; border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.025em; }
+    .subtitle { color: #94a3b8; font-size: 0.875rem; margin-left: 1.75rem; }
+    .diagram-container {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 1rem;
+      border: 1px solid #1e293b;
+      padding: 1.5rem;
+      overflow-x: auto;
+    }
+    svg { width: 100%; min-width: 1100px; display: block; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+    .card { background: rgba(15, 23, 42, 0.5); border-radius: 0.75rem; border: 1px solid #1e293b; padding: 1.25rem; }
+    .card-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .card-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .card-dot.cyan { background: #22d3ee; }
+    .card-dot.emerald { background: #34d399; }
+    .card-dot.violet { background: #a78bfa; }
+    .card-dot.amber { background: #fbbf24; }
+    .card-dot.rose { background: #fb7185; }
+    .card h3 { font-size: 0.875rem; font-weight: 600; }
+    .card ul { list-style: none; color: #94a3b8; font-size: 0.72rem; }
+    .card li { margin-bottom: 0.35rem; }
+    .footer { text-align: center; margin-top: 1.5rem; color: #475569; font-size: 0.75rem; }
+    .footer a { color: #22d3ee; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-row">
+        <div class="pulse-dot"></div>
+        <h1>Gaia-Opal Architecture — appareils & logiciels</h1>
+      </div>
+      <p class="subtitle">2 nœuds physiques RJ45 direct · qui tourne où · quel logiciel · détails V101-V142 · tag v1.3.0-opal</p>
+    </div>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1150 1280">
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#64748b" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- ══════════════ RANG 0 : LES 2 APPAREILS PHYSIQUES ══════════════ -->
+        <text x="40" y="30" fill="#94a3b8" font-size="9" font-weight="600">MATÉRIEL — 2 nœuds physiques, lien RJ45 direct (10.0.0.0/24), jamais Wi-Fi</text>
+
+        <!-- PC Puissance -->
+        <rect x="40" y="40" width="520" height="130" rx="12" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="2"/>
+        <text x="58" y="62" fill="#22d3ee" font-size="13" font-weight="700">🖥️ PC PUISSANCE — 10.0.0.1 · rôle: compute</text>
+        <text x="58" y="80" fill="#94a3b8" font-size="9">Hardware: RTX 4070 Ti 12 Go · Ryzen 9 · 16 cœurs (gc.cfg compute_*)</text>
+        <text x="58" y="96" fill="#94a3b8" font-size="9">Logiciels: Ollama 15 modèles · Docker (Qdrant + Frigate) · Python venv</text>
+        <text x="58" y="112" fill="#94a3b8" font-size="9">Rôles: inference IA lourde · RAG (embeddings + Qdrant) · supervision NVR</text>
+        <text x="58" y="128" fill="#94a3b8" font-size="9">Hermes: agent principal (venv hermes-agent) · lance Gaia-Opal</text>
+        <text x="58" y="144" fill="#22d3ee" font-size="8">tâches IA → Puissance (dispatch_by_capability ollama)</text>
+        <text x="58" y="160" fill="#22d3ee" font-size="8">LoRA readiness = ready (GPU dispo) · site_ext D:\Gaia</text>
+
+        <!-- Mini-PC -->
+        <rect x="590" y="40" width="520" height="130" rx="12" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="2"/>
+        <text x="608" y="62" fill="#fbbf24" font-size="13" font-weight="700">📟 MINI-PC — 10.0.0.2 · rôle: head</text>
+        <text x="608" y="80" fill="#94a3b8" font-size="9">Hardware: Ryzen 9 8845HS · Radeon 780M · 16 cœurs (gc.cfg head_*)</text>
+        <text x="608" y="96" fill="#94a3b8" font-size="9">Logiciels: Hermes VPS · Python venv · capture caméra (MJPEG)</text>
+        <text x="608" y="112" fill="#94a3b8" font-size="9">Rôles: capture caméra · reconnaissance faciale · présence · tête 24/7</text>
+        <text x="608" y="128" fill="#94a3b8" font-size="9">Délègue l'inférence au PC Puissance (bootstrap_minipc.ps1 V103)</text>
+        <text x="608" y="144" fill="#fbbf24" font-size="8">tâches capture/face/présence → Mini-PC (dispatch camera/face_reco)</text>
+        <text x="608" y="160" fill="#fbbf24" font-size="8">config: config/gaia.minipc.json · ollama_host=10.0.0.1:11434</text>
+
+        <!-- Flèche RJ45 entre les 2 -->
+        <line x1="560" y1="105" x2="588" y2="105" stroke="#fb923c" stroke-width="2.5" marker-end="url(#arrowhead)"/>
+        <line x1="588" y1="95" x2="560" y2="95" stroke="#fb923c" stroke-width="2.5" marker-end="url(#arrowhead)"/>
+        <text x="574" y="90" fill="#fb923c" font-size="8" font-weight="600" text-anchor="middle">RJ45</text>
+        <text x="574" y="122" fill="#fb923c" font-size="7" text-anchor="middle">direct</text>
+
+        <!-- ══════════════ COUCHE 1 : UI ══════════════ -->
+        <text x="40" y="210" fill="#94a3b8" font-size="9" font-weight="600">COUCHE 1 — INTERFACE UTILISATEUR</text>
+        <rect x="330" y="220" width="490" height="64" rx="8" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="350" y="242" fill="white" font-size="12" font-weight="600">UI Gaia-Opal (PyQt6) — gaia_opal.py</text>
+        <text x="350" y="258" fill="#94a3b8" font-size="9">24 apps (imagegen, knowledge, studio3d, vision…) · modes Simple/Expert</text>
+        <text x="350" y="272" fill="#94a3b8" font-size="9">démarre via os.py native → boot_os() · splash visuel (V1)</text>
+        <text x="830" y="242" fill="#22d3ee" font-size="9" font-weight="600">◂ APPAREIL: PC + Mini-PC</text>
+        <text x="830" y="258" fill="#94a3b8" font-size="8">logiciel: PyQt6 + QSS themes</text>
+
+        <!-- ══════════════ COUCHE 2 : KERNEL ══════════════ -->
+        <rect x="30" y="330" width="1090" height="100" rx="12" fill="rgba(251, 191, 36, 0.04)" stroke="#fbbf24" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="44" y="350" fill="#fbbf24" font-size="10" font-weight="600">COUCHE 2 — KERNEL (kernel/ · boot_os · cycle INIT→MOUNT→START→READY)</text>
+        <text x="44" y="364" fill="#94a3b8" font-size="8">APPAREIL: les 2 nœuds (chaque instance boote son kernel) · logiciel: Python 3.11</text>
+
+        <rect x="50" y="372" width="140" height="48" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="120" y="391" fill="white" font-size="10" font-weight="600" text-anchor="middle">kernel.py</text>
+        <text x="120" y="406" fill="#94a3b8" font-size="8" text-anchor="middle">service · eventbus</text>
+        <text x="120" y="417" fill="#94a3b8" font-size="7" text-anchor="middle">cycles services</text>
+
+        <rect x="205" y="372" width="140" height="48" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="275" y="391" fill="white" font-size="10" font-weight="600" text-anchor="middle">ipc · scheduler</text>
+        <text x="275" y="406" fill="#94a3b8" font-size="8" text-anchor="middle">bus interne</text>
+        <text x="275" y="417" fill="#94a3b8" font-size="7" text-anchor="middle">tâches périodiques</text>
+
+        <rect x="360" y="372" width="180" height="48" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="450" y="391" fill="white" font-size="10" font-weight="600" text-anchor="middle">node.py — NodeRegistry</text>
+        <text x="450" y="406" fill="#94a3b8" font-size="8" text-anchor="middle">V110: add/remove/discover</text>
+        <text x="450" y="417" fill="#22d3ee" font-size="7" text-anchor="middle">les 2 nœuds · RJ45 guard</text>
+
+        <rect x="555" y="372" width="180" height="48" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="645" y="391" fill="white" font-size="10" font-weight="600" text-anchor="middle">tool.py — ToolRegistry</text>
+        <text x="645" y="406" fill="#94a3b8" font-size="8" text-anchor="middle">singleton ~150 outils</text>
+        <text x="645" y="417" fill="#22d3ee" font-size="7" text-anchor="middle">register_fn(name, desc, fn)</text>
+
+        <rect x="750" y="372" width="160" height="48" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="830" y="391" fill="white" font-size="10" font-weight="600" text-anchor="middle">gaia_common</text>
+        <text x="830" y="406" fill="#94a3b8" font-size="8" text-anchor="middle">gc.cfg · gc.path · gc.ok</text>
+        <text x="830" y="417" fill="#22d3ee" font-size="7" text-anchor="middle">NORME: 0 chemin en dur</text>
+
+        <rect x="925" y="372" width="180" height="48" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="1015" y="391" fill="white" font-size="10" font-weight="600" text-anchor="middle">boot/ + os.py</text>
+        <text x="1015" y="406" fill="#94a3b8" font-size="8" text-anchor="middle">config · gaia · agent_loop</text>
+        <text x="1015" y="417" fill="#94a3b8" font-size="7" text-anchor="middle">crash_guard · splash</text>
+
+        <!-- ══════════════ COUCHE 3 : EDGE FARM ══════════════ -->
+        <rect x="30" y="480" width="1090" height="120" rx="12" fill="rgba(251, 191, 36, 0.04)" stroke="#fbbf24" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="44" y="500" fill="#fbbf24" font-size="10" font-weight="600">COUCHE 3 — EDGE FARM (V110-V114) · cluster N nœuds</text>
+        <text x="44" y="514" fill="#94a3b8" font-size="8">APPAREIL: logique sur les 2 nœuds, inférence sur Puissance · logiciel: Python + Ollama + Docker</text>
+
+        <rect x="50" y="524" width="250" height="64" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="70" y="544" fill="white" font-size="10" font-weight="600">NodeRegistry — V110</text>
+        <text x="70" y="560" fill="#94a3b8" font-size="8">add_node(RJ45 guard) · remove_node (canonique protégé)</text>
+        <text x="70" y="574" fill="#94a3b8" font-size="8">discover_rj45 (scan 10.0.0.x) · dispatch_by_capability</text>
+        <text x="70" y="586" fill="#22d3ee" font-size="7">PC + Mini-PC · state/nodes.json persisté</text>
+
+        <rect x="315" y="524" width="250" height="64" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="335" y="544" fill="white" font-size="10" font-weight="600">gaia_offload — V111</text>
+        <text x="335" y="560" fill="#94a3b8" font-size="8">select_backend(task): lourd→compute, simple→head</text>
+        <text x="335" y="574" fill="#94a3b8" font-size="8">fallback silencieux si nœud down · 0 IP en dur</text>
+        <text x="335" y="586" fill="#22d3ee" font-size="7">branche NodeRegistry → Ollama URL 10.0.0.1:11434</text>
+
+        <rect x="580" y="524" width="250" height="64" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="600" y="544" fill="white" font-size="10" font-weight="600">offline_resilience — V113</text>
+        <text x="600" y="560" fill="#94a3b8" font-size="8">cluster_available() via registry_getter injectable</text>
+        <text x="600" y="574" fill="#94a3b8" font-size="8">mode: online / degraded / offline (GAIA_OFFLINE=1)</text>
+        <text x="600" y="586" fill="#22d3ee" font-size="7">degraded = compute down mais head Ollama up</text>
+
+        <rect x="845" y="524" width="260" height="64" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="865" y="544" fill="white" font-size="10" font-weight="600">Frigate NVR — V112 · Studio 3D — V114</text>
+        <text x="865" y="560" fill="#94a3b8" font-size="8">frigate_bridge.py: NVR Docker (Puissance) → creations_bus</text>
+        <text x="865" y="574" fill="#94a3b8" font-size="8">studio3d: gaia_3d _guard_spec (anti-code LLM, sandbox)</text>
+        <text x="865" y="586" fill="#22d3ee" font-size="7">logiciel: Docker (Puissance) · CadQuery · detections→bus</text>
+
+        <!-- ══════════════ COUCHE 4 : RAG & CONNAISSANCE ══════════════ -->
+        <rect x="30" y="650" width="1090" height="170" rx="12" fill="rgba(251, 191, 36, 0.04)" stroke="#fbbf24" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="44" y="670" fill="#fbbf24" font-size="10" font-weight="600">COUCHE 4 — RAG & CONNAISSANCE (V120-V122) · ingestion + recherche hybride</text>
+        <text x="44" y="684" fill="#94a3b8" font-size="8">APPAREIL: tout sur PC Puissance (venv Hermes) · logiciel: MarkItDown, Qdrant (Docker), Ollama embeddings</text>
+
+        <rect x="50" y="696" width="230" height="112" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="70" y="716" fill="white" font-size="10" font-weight="600">MarkItDown (ingestion)</text>
+        <text x="70" y="732" fill="#94a3b8" font-size="8">docx · pptx · xlsx · html</text>
+        <text x="70" y="746" fill="#94a3b8" font-size="8">rtf · epub · msg · xml</text>
+        <text x="70" y="760" fill="#94a3b8" font-size="8">markitdown[docx,pptx,xlsx]</text>
+        <text x="70" y="774" fill="#94a3b8" font-size="8">venv Hermes · 4 outils @tool</text>
+        <text x="70" y="790" fill="#fbbf24" font-size="7">appareil: PC Puissance</text>
+        <text x="70" y="802" fill="#fbbf24" font-size="7">logiciel: pip markitdown MIT</text>
+
+        <rect x="295" y="696" width="270" height="112" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="315" y="716" fill="white" font-size="10" font-weight="600">rag_docs.py — RAG ACTIF</text>
+        <text x="315" y="732" fill="#94a3b8" font-size="8">index_docs · index_sources (V121 multi-dirs)</text>
+        <text x="315" y="746" fill="#94a3b8" font-size="8">ingest_capture (V122 temps-réel, append)</text>
+        <text x="315" y="760" fill="#94a3b8" font-size="8">query: hybride BM25 + embeddings cosinus</text>
+        <text x="315" y="774" fill="#94a3b8" font-size="8">chunks → rag_index.json (gc.path memory)</text>
+        <text x="315" y="790" fill="#22d3ee" font-size="7">appareil: PC Puissance (venv Hermes)</text>
+        <text x="315" y="802" fill="#22d3ee" font-size="7">embeddings: Ollama nomic-embed-text</text>
+
+        <rect x="580" y="696" width="270" height="112" rx="6" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="600" y="716" fill="white" font-size="10" font-weight="600">qdrant_index.py — V120 (v2.0)</text>
+        <text x="600" y="732" fill="#94a3b8" font-size="8">collection gaia_rag · vecteurs 768 cosinus</text>
+        <text x="600" y="746" fill="#94a3b8" font-size="8">upsert() · search() sémantique</text>
+        <text x="600" y="760" fill="#94a3b8" font-size="8">garde qdrant_enabled=False (opt-in)</text>
+        <text x="600" y="774" fill="#94a3b8" font-size="8">fallback rag_docs si Qdrant down</text>
+        <text x="600" y="790" fill="#a78bfa" font-size="7">appareil: PC Puissance</text>
+        <text x="600" y="802" fill="#a78bfa" font-size="7">logiciel: requests REST · gc.cfg qdrant_url</text>
+
+        <rect x="865" y="696" width="240" height="112" rx="6" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="885" y="716" fill="white" font-size="10" font-weight="600">Qdrant (base vectorielle)</text>
+        <text x="885" y="732" fill="#94a3b8" font-size="8">Docker container gaia-qdrant</text>
+        <text x="885" y="746" fill="#94a3b8" font-size="8">127.0.0.1:6333 · /healthz UP ✅</text>
+        <text x="885" y="760" fill="#94a3b8" font-size="8">volume gaia-qdrant-storage</text>
+        <text x="885" y="774" fill="#94a3b8" font-size="8">(persistant entre sessions)</text>
+        <text x="885" y="790" fill="#a78bfa" font-size="7">appareil: PC Puissance</text>
+        <text x="885" y="802" fill="#a78bfa" font-size="7">logiciel: qdrant/qdrant:latest</text>
+
+        <!-- ══════════════ COUCHE 5 : MODÈLE MAISON ══════════════ -->
+        <rect x="30" y="870" width="1090" height="130" rx="12" fill="rgba(251, 191, 36, 0.04)" stroke="#fbbf24" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="44" y="890" fill="#fbbf24" font-size="10" font-weight="600">COUCHE 5 — MODÈLE MAISON (V130-V132) · routage + fine-tuning + évaluation</text>
+        <text x="44" y="904" fill="#94a3b8" font-size="8">APPAREIL: PC Puissance (GPU RTX 4070 Ti) · logiciel: Ollama 15 modèles, torch CUDA 2.4.1</text>
+
+        <rect x="50" y="916" width="260" height="72" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="70" y="936" fill="white" font-size="10" font-weight="600">model_distill — V130 (routage)</text>
+        <text x="70" y="952" fill="#94a3b8" font-size="8">select_route(task): wake→edge (qwen2.5:0.5b q4_K_M)</text>
+        <text x="70" y="966" fill="#94a3b8" font-size="8">code→puissant (qwen2.5:14b q8_0) · tables offline</text>
+        <text x="70" y="978" fill="#22d3ee" font-size="7">appareil: PC Puissance · logiciel: Ollama</text>
+
+        <rect x="325" y="916" width="260" height="72" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="345" y="936" fill="white" font-size="10" font-weight="600">lora_ready — V131 (fine-tuning)</text>
+        <text x="345" y="952" fill="#94a3b8" font-size="8">readiness(): torch+CUDA+nvidia-smi VRAM</text>
+        <text x="345" y="966" fill="#94a3b8" font-size="8">verdict=ready ✅ (4070 Ti 12 Go, cu121)</text>
+        <text x="345" y="978" fill="#22d3ee" font-size="7">appareil: PC Puissance · logiciel: torch 2.4.1</text>
+
+        <rect x="600" y="916" width="260" height="72" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="620" y="936" fill="white" font-size="10" font-weight="600">eval_loop — V132 (évaluation)</text>
+        <text x="620" y="952" fill="#94a3b8" font-size="8">run_benchmark (30 questions, notation 0..1)</text>
+        <text x="620" y="966" fill="#94a3b8" font-size="8">cache temporel · history JSON (gc.path bench)</text>
+        <text x="620" y="978" fill="#22d3ee" font-size="7">appareil: PC Puissance · logiciel: eval_models</text>
+
+        <rect x="875" y="916" width="230" height="72" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="895" y="936" fill="white" font-size="10" font-weight="600">Ollama — inference</text>
+        <text x="895" y="952" fill="#94a3b8" font-size="8">15 modèles: lfm2.5, huihui×4, qwen2.5</text>
+        <text x="895" y="966" fill="#94a3b8" font-size="8">nemotron-nano, gemma4, nomic-embed</text>
+        <text x="895" y="978" fill="#fbbf24" font-size="7">appareil: PC Puissance · port 11434</text>
+
+        <!-- ══════════════ COUCHE 6 : ÉCOSYSTÈME ══════════════ -->
+        <rect x="30" y="1050" width="1090" height="90" rx="12" fill="rgba(251, 191, 36, 0.04)" stroke="#fbbf24" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="44" y="1070" fill="#fbbf24" font-size="10" font-weight="600">COUCHE 6 — ÉCOSYSTÈME & QUALITÉ (V140-V142)</text>
+        <text x="44" y="1084" fill="#94a3b8" font-size="8">APPAREIL: PC Puissance (repo + venv) · logiciel: Python, git, PowerShell</text>
+
+        <rect x="50" y="1094" width="260" height="40" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="70" y="1111" fill="white" font-size="9" font-weight="600">plugin_loader — V140</text>
+        <text x="70" y="1125" fill="#94a3b8" font-size="8">plugins tiers dir · whitelist *_tool · Trust=0</text>
+
+        <rect x="325" y="1094" width="260" height="40" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="345" y="1111" fill="white" font-size="9" font-weight="600">ci_local — V141</text>
+        <text x="345" y="1125" fill="#94a3b8" font-size="8">py_compile 174 fichiers · pytest · git propre</text>
+
+        <rect x="600" y="1094" width="260" height="40" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="620" y="1111" fill="white" font-size="9" font-weight="600">preset_market — V142</text>
+        <text x="620" y="1125" fill="#94a3b8" font-size="8">presets signés sha256 · anti-code · export/import</text>
+
+        <rect x="875" y="1094" width="230" height="40" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="895" y="1111" fill="white" font-size="9" font-weight="600">tests/ — 15 suites v1xx</text>
+        <text x="895" y="1125" fill="#94a3b8" font-size="8">56 tests ordre-indépendant ✅</text>
+
+        <!-- Flèches verticales entre couches -->
+        <line x1="575" y1="284" x2="575" y2="328" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <line x1="575" y1="430" x2="575" y2="478" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <line x1="575" y1="600" x2="575" y2="648" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <line x1="575" y1="820" x2="575" y2="868" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <line x1="575" y1="1000" x2="575" y2="1048" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+
+        <!-- LEGEND -->
+        <text x="40" y="1170" fill="white" font-size="10" font-weight="600">Legend</text>
+        <rect x="40" y="1182" width="16" height="10" rx="2" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1"/>
+        <text x="62" y="1190" fill="#94a3b8" font-size="8">PC Puissance (compute, 10.0.0.1)</text>
+        <rect x="40" y="1198" width="16" height="10" rx="2" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1"/>
+        <text x="62" y="1206" fill="#94a3b8" font-size="8">Mini-PC (head, 10.0.0.2)</text>
+        <rect x="260" y="1182" width="16" height="10" rx="2" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1"/>
+        <text x="282" y="1190" fill="#94a3b8" font-size="8">Backend / modules</text>
+        <rect x="260" y="1198" width="16" height="10" rx="2" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1"/>
+        <text x="282" y="1206" fill="#94a3b8" font-size="8">Base vectorielle (Qdrant)</text>
+        <rect x="480" y="1182" width="16" height="10" rx="2" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1"/>
+        <text x="502" y="1190" fill="#94a3b8" font-size="8">Sécurité / écosystème</text>
+        <rect x="480" y="1198" width="16" height="10" rx="2" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1"/>
+        <text x="502" y="1206" fill="#94a3b8" font-size="8">Kernel / infra</text>
+        <line x1="700" y1="1187" x2="716" y2="1187" stroke="#fb923c" stroke-width="2"/>
+        <text x="722" y="1190" fill="#94a3b8" font-size="8">RJ45 direct (lien exclusif)</text>
+
+        <text x="40" y="1240" fill="#475569" font-size="8">Note: Qdrant/Frigate/Docker tournent sur PC Puissance ; Hermes VPS + capture sur Mini-PC ; le kernel + NodeRegistry tournent sur les 2 nœuds (chaque instance boote son kernel et annonce son rôle).</text>
+      </svg>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot cyan"></div>
+          <h3>🖥️ PC Puissance (10.0.0.1) — compute</h3>
+        </div>
+        <ul>
+          <li>• Ollama 15 modèles (lfm2.5, huihui×4, qwen2.5, gemma4, nomic-embed…)</li>
+          <li>• Docker: Qdrant (gaia-qdrant :6333) + Frigate NVR</li>
+          <li>• RAG complet: MarkItDown + rag_docs + embeddings</li>
+          <li>• Modèle maison: distill V130, LoRA V131 (ready), eval V132</li>
+          <li>• Écosystème: plugins V140, CI V141, presets V142</li>
+          <li>• Hermes agent principal (venv hermes-agent)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot amber"></div>
+          <h3>📟 Mini-PC (10.0.0.2) — head</h3>
+        </div>
+        <ul>
+          <li>• Hermes VPS (24/7) + Python venv</li>
+          <li>• Capture caméra (MJPEG), face reco, présence</li>
+          <li>• Délègue l'inférence au Puissance (bootstrap V103)</li>
+          <li>• Config: gaia.minipc.json → ollama_host=10.0.0.1:11434</li>
+          <li>• Kernel + NodeRegistry (annonce son rôle head)</li>
+          <li>• Tâches simples (wake/triage) → modèle edge local</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot emerald"></div>
+          <h3>Les deux (partagé)</h3>
+        </div>
+        <ul>
+          <li>• Kernel (kernel/) : chaque nœud boote son instance</li>
+          <li>• NodeRegistry V110 : heartbeat + dispatch bidirectionnel</li>
+          <li>• UI Gaia-Opal PyQt6 : lançable sur les 2</li>
+          <li>• Lien: RJ45 direct exclusif (jamais Wi-Fi)</li>
+          <li>• Norme: 0 chemin/IP/port en dur (gc.cfg + GAIA_BASE)</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="footer">
+      Gaia-Opal-Work · main @ 8c546f2 · tag v1.3.0-opal · <a href="PLAN-DEVELOPPEMENT-LONG-TERME.md">docs/PLAN-DEVELOPPEMENT-LONG-TERME.md</a> · 17/17 volumes implémentés
+    </p>
+  </div>
+</body>
+</html>
