@@ -99,6 +99,61 @@ def status() -> Dict[str, Any]:
     }
 
 
+# ── V130 : routage d'intents par modèle léger (petit modèle de routage) ─────
+# Tables locales offline (éditables) : type de tâche -> device / modèle.
+_TASK_DEVICE = {
+    "wake": "edge", "triage": "edge", "nom": "edge", "classification": "edge",
+    "chat": "mini_pc", "rappel": "mini_pc", "extraction": "mini_pc",
+    "resume": "puissant", "analyse": "puissant", "code": "puissant",
+    "raisonnement": "puissant", "vision": "puissant",
+}
+# Sous-ensemble de tâches routables par le modèle LE PLUS LÉGER (edge)
+_LIGHT_ROUTABLE = {"wake", "triage", "nom", "classification"}
+
+
+def select_route(task: str = "chat", device: str = "") -> Dict[str, Any]:
+    """V130 : route une tâche vers le modèle le plus léger adapté.
+
+    Retourne {task, device, model, quant, ollama_url, via_offload}.
+    - task -> device via _TASK_DEVICE (tâches simples -> edge/mini_pc, lourdes
+      -> puissant) ; `device` explicite prend le dessus.
+    - model = 1er choix de la table device (recommand()).
+    - quant recommandée par device (q4_K_M pour edge/mini_pc, q8_0 puissant).
+    - ollama_url via l'offload V111 si dispo (routage cluster réel).
+
+    C'est la fondation d'un "petit modèle de routage" : sans training, on
+    choisit le modèle le plus léger qui couvre la tâche (économie RAM/VRAM).
+    """
+    t = (task or "chat").lower()
+    dev = (device or _TASK_DEVICE.get(t, "mini_pc")).lower()
+    rec = recommend(dev, t)
+    quant = "q4_K_M" if dev in ("edge", "mini_pc") else "q8_0"
+    # offload V111 (cluster réel) si dispo
+    url = ""
+    via = False
+    try:
+        from modules.gaia_offload import select_backend
+        complexity = "simple" if dev in ("edge", "mini_pc") else "lourd"
+        url = select_backend(task=t, complexity=complexity) or ""
+        via = bool(url)
+    except Exception:
+        pass
+    return {
+        "task": t,
+        "device": dev,
+        "model": rec["recommended"],
+        "quant": quant,
+        "light_routable": t in _LIGHT_ROUTABLE,
+        "ollama_url": url,
+        "via_offload": via,
+    }
+
+
+def light_route_tasks() -> List[str]:
+    """Tâches routables par le modèle le plus léger (edge)."""
+    return sorted(_LIGHT_ROUTABLE)
+
+
 if __name__ == "__main__":
     print(recommend("edge"))
     print(quant_estimate(30, "q4_K_M"))
