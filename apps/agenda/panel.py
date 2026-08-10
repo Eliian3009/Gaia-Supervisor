@@ -138,8 +138,12 @@ class AgendaPanel(BaseAppPanel):
         )
 
     def _update_month_label(self) -> None:
-        y, m = self.calendar.current_year_month()
-        self.month_label.setText(f"{MONTH_NAMES[m]} {y}")
+        table = self.calendar.month_table()
+        if table:
+            self.month_label.setText(table.title)
+        else:
+            y, m = self.calendar.current_year_month()
+            self.month_label.setText(f"{MONTH_NAMES[m]} {y}")
 
     def _on_day_selected(self, d: date) -> None:
         self._selected_date = d

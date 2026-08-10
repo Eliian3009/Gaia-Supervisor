@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-10 23:05 — agenda-calendrier-gmail
+- **Résultat** : PASS
+- **Commande / action** : calendrier mensuel grille 7×6 · CRUD événements datés · sync Google Calendar · `pytest tests/test_calendar.py -q` · import `AgendaPanel`
+- **Attendu** : stockage `events.json` · outils `calendar_*` · scope OAuth Google Calendar · grille classique · dialogue ajout/édition
+- **Observé** : **5 passed** · import panel OK
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/agenda-calendrier-gmail-56e3` · ré-auth Google requise pour sync (nouveau scope calendar)
+
 ## 2026-08-10 22:50 — expert-mode-novice-style
 - **Résultat** : PASS
 - **Commande / action** : refonte mode expert v4 (`ui/expert_shell.py`, `ui/shell_chrome.py`) — même chrome que novice + chips modules + tiroirs ⚡🎨 · `pytest tests/test_expert_shell.py tests/test_expert_sidebar.py tests/gui/` (hors shots)

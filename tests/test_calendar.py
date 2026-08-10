@@ -14,7 +14,7 @@ import bootstrap  # noqa: F401
 
 
 def test_calendar_store_crud(tmp_path, monkeypatch):
-    import calendar_store as cs
+    from modules import calendar_store as cs
 
     monkeypatch.setattr(cs, "EVENTS_FILE", tmp_path / "events.json")
     monkeypatch.setattr(cs, "LEGACY_FILE", tmp_path / "agenda.json")
@@ -44,9 +44,27 @@ def test_month_grid_shape():
     assert grid[0][5] == date(2026, 8, 1)
 
 
+def test_calendar_format_classic_table():
+    from apps.agenda.calendar_format import build_month_table, table_to_ascii
+
+    table = build_month_table(2026, 8, today=date(2026, 8, 10))
+    assert table.row_count == 6
+    assert table.col_count == 7
+    assert table.title == "Août 2026"
+    # Grille classique : inclut jours juillet/août/septembre
+    flat = [c for week in table.weeks for c in week]
+    assert len(flat) == 42
+    assert any(c.date.month == 7 and not c.in_month for c in flat)
+    assert any(c.in_month and c.day == 1 for c in flat)
+    assert any(c.is_today for c in flat)
+    ascii_txt = table_to_ascii(table)
+    assert "Août 2026" in ascii_txt
+    assert "Lun" in ascii_txt
+
+
 def test_calendar_agent_tools(tmp_path, monkeypatch):
-    import calendar_store as cs
     from modules import calendar_agent as ca
+    from modules import calendar_store as cs
 
     monkeypatch.setattr(cs, "EVENTS_FILE", tmp_path / "events.json")
     monkeypatch.setattr(cs, "LEGACY_FILE", tmp_path / "agenda.json")
