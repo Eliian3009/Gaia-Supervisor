@@ -258,6 +258,37 @@ def _collect_entries(docs_dir) -> tuple:
     return entries, n_docs
 
 
+def _qdrant():
+    """Module qdrant_index paresseux (anti-cycle : qdrant_index.search
+    importe rag_docs._embed_texts). None si indisponible/offline."""
+    try:
+        from modules import qdrant_index
+        return qdrant_index
+    except Exception:
+        return None
+
+
+def _push_qdrant(entries):
+    """V120 : pousse les chunks (avec embeddings) dans Qdrant si activé.
+
+    Non bloquant : toute erreur Qdrant est ignorée (le JSON local reste la
+    source de vérité). Retourne {ok, upserted} ou {ok: False}.
+    """
+    qd = _qdrant()
+    if not qd or not qd.enabled():
+        return {"ok": False, "reason": "qdrant_disabled"}
+    chunks = [{"id": abs(hash(c.get("text", ""))), "text": c["text"],
+               "embedding": c["vec"], "source": c.get("source", c.get("src", "")),
+               "chunk_index": c.get("chunk", 0)}
+              for c in entries if c.get("vec")]
+    if not chunks:
+        return {"ok": False, "reason": "no_embedding"}
+    try:
+        return qd.upsert(chunks)
+    except Exception as e:
+        return {"ok": False, "reason": f"upsert_error: {e}"}
+
+
 def _finalize_index(entries, n_docs, t0, docs_dir) -> dict:
     """Ajoute les embeddings (si Ollama up), écrit l'index JSON, retourne le résumé."""
     index = {
@@ -286,6 +317,8 @@ def _finalize_index(entries, n_docs, t0, docs_dir) -> dict:
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(index, f, ensure_ascii=False, indent=1)
     os.replace(tmp, idx_file)
+    # V120 : push Qdrant optionnel (non bloquant, JSON local = source de vérité)
+    qd_res = _push_qdrant(entries)
     return {
         "n_docs": n_docs,
         "n_chunks": len(entries),
@@ -295,6 +328,7 @@ def _finalize_index(entries, n_docs, t0, docs_dir) -> dict:
         "updated": index["updated"],
         "docs_dir": str(docs_dir),
         "index_file": idx_file,
+        "qdrant": qd_res,
     }
 
 
@@ -368,6 +402,8 @@ def ingest_capture(path, source_label=None):
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(idx, f, ensure_ascii=False, indent=1)
     os.replace(tmp, idx_file)
+    # V122 : push Qdrant temps-réel (non bloquant)
+    _push_qdrant(new_entries)
     return {"ok": True, "added": len(new_entries), "source": rel, "mode": idx["mode"]}
 
 
@@ -395,7 +431,22 @@ def query(q, top_k=5):
 
     Citations sourcees : chaque resultat porte 'source' (chemin relatif du
     fichier d'origine, extrait de l'index — jamais invente) + 'src' (compat).
+
+    V120 : si Qdrant active (qdrant_enabled) et disponible, la recherche
+    semantique passe par lui (backend 'qdrant') ; toute erreur Qdrant
+    retombe sur le hybride local (zero regression).
     """
+    qd = _qdrant()
+    if qd and qd.enabled():
+        try:
+            sr = qd.search(q, limit=top_k)
+            if sr.get("ok"):
+                return [{"src": r.get("source", ""), "source": r.get("source", ""),
+                         "chunk": 0, "text": r["text"], "quality": None,
+                         "score": r.get("score", 0.0), "mode": "qdrant"}
+                        for r in sr.get("results", [])]
+        except Exception:
+            pass  # fallback local
     idx = _load_index()
     chunks = idx.get("chunks", [])
     mode = idx.get("mode", "lexical")
