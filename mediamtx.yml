@@ -1,0 +1,5 @@
+# mediamtx.yml — relais RTSP cam USB (Gaia-Opal, V112 Frigate)
+# Le path /usb accepte le push ffmpeg (source) ; Frigate consomme en lecture.
+paths:
+  usb:
+    source: publisher

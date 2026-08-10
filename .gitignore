@@ -96,3 +96,7 @@ state/*_sim.json
 
 resources/textures/wasteland/.palette
 resources/textures/wasteland/surface_master.png
+
+# Frigate auto-generated TLS certs (secrets)
+auto.crt
+auto.key
