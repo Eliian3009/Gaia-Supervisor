@@ -48,7 +48,7 @@ Ce document fixe le point de départ officiel après reset. Les branches `cursor
 | [`APPS.md`](APPS.md) | Catalogue **24 apps** |
 | [`AGENTS-SPECIALISES.md`](AGENTS-SPECIALISES.md) | 7 agents spécialisés |
 | [`KNOWLEDGE.md`](KNOWLEDGE.md) | Centre d'intelligence |
-| [`validation/screenshots/minimal-ui/`](validation/screenshots/minimal-ui/index.html) | Galerie captures minimal-ui |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Architecture v1.2 — couches, modes, chat, kernel |
 
 ---
 
