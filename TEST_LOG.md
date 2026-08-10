@@ -1,8 +1,24 @@
 # TEST_LOG — Gaia-OS / Gaia-Opal
 
-**État référence :** v1.2.0-opal · **24 apps** · UI minimaliste Gaia Minimal (thème défaut)
+**État référence :** v1.2.0-opal · **24 apps** · UI minimaliste Gaia Minimal (thème défaut) · baseline `main` @ `25c16f0`
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
+
+## 2026-08-10 15:20 — reprise-zero-docs-agents-knowledge
+- **Résultat** : PASS
+- **Commande / action** : ajout `docs/AGENTS-SPECIALISES.md`, `docs/KNOWLEDGE.md` · alignement README/GETTING-STARTED (24 apps) · galerie `minimal-ui/index.html` · `pytest` hors/gui + gui
+- **Attendu** : doc complète agents+savoir · liens croisés · tests verts
+- **Observé** : **165 passed, 1 skipped** (hors gui) · **7 passed, 1 skipped** (gui)
+- **Erreurs** : (aucune)
+- **Notes** : suite PR #19 · PDF 21→24 modules reste hors scope
+
+## 2026-08-10 01:55 — reprise-zero-baseline
+- **Résultat** : PASS
+- **Commande / action** : checkout `main` propre → branche `cursor/reprise-zero-56e3` · `pytest tests/ --ignore=tests/gui -q` · `pytest tests/gui/ -q` · `scripts/capture_minimal_ui.py`
+- **Attendu** : baseline validée · doc alignée 24 apps · guide novice MD+HTML · captures minimal-ui
+- **Observé** : **165 passed, 1 skipped** (hors gui) · **7 passed, 1 skipped** (gui) · **5 PNG** régénérés dans `docs/validation/screenshots/minimal-ui/`
+- **Erreurs** : (aucune)
+- **Notes** : `docs/REPRISE-ZERO.md` fixe le point de départ · branches `cursor/docs-*` et `cursor/ui-refonte-*` en archive
 
 ## 2026-08-09 21:50 — audit-fonctionnel-24-apps
 - **Résultat** : PASS

@@ -34,6 +34,8 @@
 | Document | Contenu |
 |----------|---------|
 | [**REPRISE-ZERO.md**](REPRISE-ZERO.md) | **Baseline officielle** — état validé depuis `main` |
+| [**AGENTS-SPECIALISES.md**](AGENTS-SPECIALISES.md) | **7 agents** — routage, mots-clés, apps liées |
+| [**KNOWLEDGE.md**](KNOWLEDGE.md) | **Centre d'intelligence** — mémoire, RAG, ingest |
 | [**GUIDE-NOVICE-MINIMAL.md**](tuto/GUIDE-NOVICE-MINIMAL.md) | **Tutoriel interface minimaliste** — 7 agents, savoir, 24 modules |
 | [**guide-novice-minimal.html**](tuto/guide-novice-minimal.html) | Même guide en HTML autonome |
 | [GETTING-STARTED.md](GETTING-STARTED.md) | Installation, lancement, prérequis |
@@ -46,7 +48,8 @@
 | [**COMPAGNON-VIVANT.md**](COMPAGNON-VIVANT.md) | **11 ambiances · usages marché → Gaia local** |
 | [**presentation-ergonomie.html**](presentation/presentation-ergonomie.html) | **Comparaison ergonomique 21 modules** |
 | [MODULES-UTILISATEUR.md](presentation/MODULES-UTILISATEUR.md) | Guide par module (Mermaid) |
-| [**validation/screenshots/**](validation/screenshots/index.html) | **Galerie captures 21 modules** |
+| [**validation/screenshots/**](validation/screenshots/index.html) | Galerie captures modules expert |
+| [**validation/screenshots/minimal-ui/**](validation/screenshots/minimal-ui/index.html) | **Galerie interface minimaliste** |
 
 ---
 

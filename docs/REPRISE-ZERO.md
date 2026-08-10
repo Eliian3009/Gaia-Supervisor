@@ -48,7 +48,9 @@ Ce document fixe le point de départ officiel après reset. Les branches `cursor
 | [`tuto/GUIDE-NOVICE-MINIMAL.md`](tuto/GUIDE-NOVICE-MINIMAL.md) | Tutoriel novice — interface actuelle |
 | [`tuto/guide-novice-minimal.html`](tuto/guide-novice-minimal.html) | Même contenu en HTML autonome |
 | [`APPS.md`](APPS.md) | Catalogue **24 apps** |
-| [`validation/screenshots/minimal-ui/`](validation/screenshots/minimal-ui/) | Captures interface minimaliste |
+| [`AGENTS-SPECIALISES.md`](AGENTS-SPECIALISES.md) | 7 agents spécialisés |
+| [`KNOWLEDGE.md`](KNOWLEDGE.md) | Centre d'intelligence |
+| [`validation/screenshots/minimal-ui/`](validation/screenshots/minimal-ui/index.html) | Galerie captures minimal-ui |
 
 ---
 
@@ -62,10 +64,11 @@ Ce document fixe le point de départ officiel après reset. Les branches `cursor
 
 ## Prochaines étapes possibles
 
-1. **Valider** le guide novice + captures avec un utilisateur réel
-2. **Décider** si la refonte disposition v2 doit être reprise ou réécrite from scratch
-3. **Aligner** les PDF présentations (21 → 24 modules)
-4. **Clôturer** les branches `cursor/*` obsolètes après merge de cette base doc
+1. ~~**Valider** le guide novice + captures~~ ✅ fait (PR #19)
+2. ~~**Aligner** docs agents + savoir + README~~ ✅ fait (cette itération)
+3. **Décider** si la refonte disposition v2 doit être reprise ou réécrite from scratch
+4. **Aligner** les PDF présentations (21 → 24 modules)
+5. **Clôturer** les branches `cursor/*` obsolètes après merge de cette base doc
 
 ---
 
