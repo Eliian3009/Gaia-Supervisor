@@ -1,7 +1,7 @@
-"""Gaia-Opal — Interface desktop native pour Gaia-OS (style Hermes Desktop).
-Layout 3 Panels : Sidebar + Zone centrale + Preview.
-Thèmes commutable à chaud — défaut Orange Rouille.
-PyQt6 / offline / Trust=0.
+"""Gaia-Opal — Interface desktop native pour Gaia-OS.
+Layout expert : Sidebar + CenterStage + InspectorColumn (État/Créations).
+Mode simple : GaiaMinimalShell (chat plein écran, tiroirs savoir/média).
+Thème défaut Orange Rouille · PyQt6 · offline · Trust=0.
 """
 import bootstrap  # premier import — sys.path repo/core/modules, kernel/ hors path
 import sys, os, json, time

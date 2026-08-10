@@ -13,7 +13,7 @@
 | **Usage quotidien** | [MODE-NOVICE.md](tuto/MODE-NOVICE.md) | [Tuto fonctionnement PDF](presentation/exports/Gaia-Opal-Tuto-Fonctionnement.pdf) |
 | **Maison** | [COMPAGNON-VIVANT.md](COMPAGNON-VIVANT.md) | [Guide famille PDF](presentation/exports/Gaia-Opal-Presentation-Famille.pdf) |
 | **Entreprise / IT** | [TRUST-AND-SECURITY.md](TRUST-AND-SECURITY.md) | [Guide entreprise PDF](presentation/exports/Gaia-Opal-Presentation-Entreprise.pdf) |
-| **Développeur** | [ARCHITECTURE.md](ARCHITECTURE.md) · [APPS.md](APPS.md) | [Interfaces PDF](presentation/exports/Gaia-Opal-Interfaces-21-modules.pdf) |
+| **Développeur** | [ARCHITECTURE.md](ARCHITECTURE.md) · [APPS.md](APPS.md) · [ENTRYPOINTS.md](ENTRYPOINTS.md) | [Interfaces PDF](presentation/exports/Gaia-Opal-Interfaces-21-modules.pdf) |
 | **Apprendre à coder** | [**formation/index.html**](formation/index.html) | [Formation PDF](formation/exports/Gaia-Formation-Developpeur-Complet.pdf) |
 
 ---
@@ -74,7 +74,7 @@ Design system : [DESIGN.md](presentation/DESIGN.md) · données : `modules_tutor
 
 | Document | Contenu |
 |----------|---------|
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Boot, couches, flux données |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | **Architecture v1.2** — couches, modes UI, chat, savoir, kernel |
 | [ENTRYPOINTS.md](ENTRYPOINTS.md) | Points d'entrée et règles d'import |
 | [CONFIG.md](CONFIG.md) | `GAIA_BASE`, `gaia.json`, variables d'environnement |
 | [APPS.md](APPS.md) | Les **24** applications (`apps/registry.py`) |
