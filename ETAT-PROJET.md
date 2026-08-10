@@ -1,6 +1,6 @@
 # 📌 ETAT-PROJET — Gaia-OS / Gaia-Opal (source de vérité)
 
-*Dernière MAJ : 2026-08-10 — v1.2.0-opal · reprise à zéro depuis `main` · 24 apps · UI Gaia Minimal.*
+*Dernière MAJ : 2026-08-10 — v1.4.0-opal · Edge Farm + RAG temps-réel · 24 apps · UI Gaia Minimal.*
 
 ## Architecture
 
@@ -15,7 +15,7 @@
 | **Autopilot** | Queue goals + O‑R‑A‑V (policy autonomous) | `core/autopilot.py` + `modules/agent_loop.py` |
 | **ToolRegistry** | ~151 outils modules | `kernel/tool.py` |
 
-## ✅ Livré (v1.2.0-opal)
+## ✅ Livré (v1.4.0-opal)
 
 - [x] **Mode simple** — chat, bulles, caméra/micro, suggestions, Autopilot toggle
 - [x] **Mode expert** — 5 groupes sidebar, 24 panneaux, inspecteur fusionné (État + Créations)
@@ -26,7 +26,7 @@
 - [x] **PDF présentations** — Ergonomie (15 p.), Tuto fonctionnement (32 p.), Famille (29 p.), Entreprise (30 p.)
 - [x] **Captures** — 21 modules + mode simple (`docs/validation/screenshots/`)
 - [x] **Validation** — `Lancer-Phase-Correction.bat` · tests ergonomie + modules
-- [x] **Build versionné** — `Gaia-Opal-1.2.0-opal.exe` · MSI · version visible UI + `VERSION`
+- [x] **Build versionné** — `Gaia-Opal-1.4.0-opal.exe` · MSI · version visible UI + `VERSION`
 
 ## ✅ Livré (v1.0.0 → v1.1.1)
 
@@ -40,7 +40,7 @@
 
 - [x] **Gate A SIM/CI** — phase_correction 0 échec · bench 26/26 · pytest 165+10 · tag `v1.2.0-opal`
 - [ ] **Gate B Windows** — `Lancer-Checklist-V1.2.0.bat` sections 2, 4, 5, 6 (réseau RJ45 + Graph M365 réel)
-- [ ] Build MSI `Gaia-Opal-Setup-1.2.0-opal.exe` (optionnel post-gate B)
+- [ ] Build MSI `Gaia-Opal-Setup-1.4.0-opal.exe` (optionnel post-gate B)
 
 ## Présentations (consultation)
 
