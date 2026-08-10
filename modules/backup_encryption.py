@@ -9,7 +9,7 @@ Conception (robuste) :
   * Si `cryptography` est installé -> Fernet (AES-128-CBC + HMAC-SHA256).
   * Sinon -> fallback AES-256-CBC pure stdlib (hashlib + secrets, PKCS7 maison)
     pour garantir un chiffrement réel même sans dépendance externe.
-  * La clé vient du coffre-fort (`core.secrets.get_secret('backup_key')`) ou d'un
+  * La clé vient du coffre-fort (`core.gaia_secrets.get_secret('backup_key')`) ou d'un
     paramètre caller. Jamais en clair dans le code / les logs.
   * subprocess / IO : encoding='utf-8', errors='replace' (NORME gaia_common).
   * Graceful : toute erreur -> retourne False / None (jamais de raise au caller).
@@ -111,7 +111,7 @@ def _get_key(key: Optional[str] = None) -> Optional[str]:
     if key:
         return key
     try:
-        from core.secrets import get_secret, SENSITIVE_OPS_REQUIRE_CONFIRMATION
+        from core.gaia_secrets import get_secret, SENSITIVE_OPS_REQUIRE_CONFIRMATION
         if SENSITIVE_OPS_REQUIRE_CONFIRMATION:
             k = get_secret("backup_key", None)
             if k:

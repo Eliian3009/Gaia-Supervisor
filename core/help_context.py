@@ -109,7 +109,7 @@ def seed_defaults() -> int:
                    ["docs/roadmap/volet-07-vision.md"]),
         "backup": ("Sauvegardes chiffrées",
                    "Modules/backup_encryption.py chiffre at-rest (Fernet si présent, sinon "
-                   "AES-CBC stdlib). La clé vient du coffre-fort (core/secrets.get_secret).",
+                   "AES-CBC stdlib). La clé vient du coffre-fort (core/gaia_secrets.get_secret).",
                    ["modules/backup_encryption.py"]),
         "frigate": ("Supervision IP (Frigate NVR)",
                     "modules/frigate_bridge.py consomme l'API REST Frigate (/api/events, "
@@ -120,9 +120,9 @@ def seed_defaults() -> int:
                  "Mode sim via GAIA_VISION_BACKEND=sim.",
                  ["modules/face_uniface.py"]),
         "security": ("Confidentialité & audit",
-                     "secrets.py (coffre-fort, SENSITIVE_OPS_REQUIRE_CONFIRMATION), "
+                     "gaia_secrets.py (coffre-fort, SENSITIVE_OPS_REQUIRE_CONFIRMATION), "
                      "audit_trail.py (log immuable SHA-256), security_utils.safe_join.",
-                     ["core/secrets.py", "modules/audit_trail.py"]),
+                     ["core/gaia_secrets.py", "modules/audit_trail.py"]),
         "cluster": ("Cluster RJ45 (2 nœuds)",
                     "Setup SMB via network_force_recovery.py ; mapping lecteur via "
                     "modules/mount_smb.py (scan/mount/unmount, host via gc.cfg).",

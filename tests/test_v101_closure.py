@@ -37,7 +37,7 @@ def test_delivered_volumes_present() -> None:
 
 def test_partial_integration_present() -> None:
     """V60/V77 intégrés dans des modules existants (pas de fichier dédié)."""
-    v60 = [ROOT / "core" / "secrets.py", ROOT / "core" / "confirm_tokens.py"]
+    v60 = [ROOT / "core" / "gaia_secrets.py", ROOT / "core" / "confirm_tokens.py"]
     v77 = [ROOT / "modules" / "creations_bus.py"]
     assert any(p.is_file() for p in v60), "V60 (gouvernance) introuvable"
     assert any(p.is_file() for p in v77), "V77 (dedup) introuvable"

@@ -14,7 +14,7 @@ Contrat V42 :
 Trust=0 / Règles Gaia :
   * Aucun chemin dur : `host`/`share` viennent de gc.cfg (mini_pc 10.0.0.2) ou
     paramètre appelant. Aucun `C:\\` ou `10.0.0.x` en dur.
-  * Le mot de passe est demandé via getpass (prompt) ou lu de core.secrets.get_secret —
+  * Le mot de passe est demandé via getpass (prompt) ou lu de core.gaia_secrets.get_secret —
     JAMAIS mis en ligne de commande `net use`.
   * subprocess : text=True, encoding='utf-8', errors='replace' (NORME gaia_common).
   * Degrade silencieusement si `net` absent (jamais de raise → caller-safe).
@@ -117,7 +117,7 @@ def _resolve_password(password: Optional[str]) -> Optional[str]:
     if password:
         return password
     try:
-        from core.secrets import get_secret, SENSITIVE_OPS_REQUIRE_CONFIRMATION
+        from core.gaia_secrets import get_secret, SENSITIVE_OPS_REQUIRE_CONFIRMATION
         if SENSITIVE_OPS_REQUIRE_CONFIRMATION:
             pw = get_secret("smb_password", None)
             if pw:

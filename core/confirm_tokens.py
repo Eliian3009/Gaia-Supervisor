@@ -13,7 +13,7 @@ import time
 from typing import Optional
 
 # NOTE (Volume 47) : on utilise os.urandom et NON le module stdlib `secrets` :
-# core/secrets.py (coffre-fort de secrets Gaia) est importe via sys.path et
+# core/gaia_secrets.py (coffre-fort de secrets Gaia) est importe via sys.path et
 # masque le module standard. os.urandom(32).hex() == secrets.token_hex(32)
 # (meme CSPRNG), sans collision de nom de module.
 # Secret process-wide via env (évite double-import core vs flat = secrets différents).
