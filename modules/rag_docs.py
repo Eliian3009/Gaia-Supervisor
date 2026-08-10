@@ -316,6 +316,58 @@ def index_sources(dirs=None):
     return _finalize_index(all_entries, n_docs, t0, "+".join(str(x) for x in dirs))
 
 
+def ingest_capture(path, source_label=None):
+    """V122 (RAG capture temps-réel) : indexe UN fichier capturé à la volée.
+
+    Lut le fichier via _read_file (natif + PDF + MarkItDown docx/pptx/...),
+    chunk, et AJOUTE les chunks à l'index existant (append — pas de rebuild
+    complet, donc temps-reel viable). Tente l'embedding si Ollama up.
+    Retourne {ok, added, source}.
+    """
+    if not path or not os.path.isfile(path):
+        return {"ok": False, "error": "fichier introuvable", "added": 0}
+    text = _read_file(path)
+    if not text or not text.strip():
+        return {"ok": False, "error": "texte vide / illisible", "added": 0}
+    rel = source_label or os.path.basename(path)
+    try:
+        rel = os.path.relpath(path, _gaia_base())
+    except ValueError:
+        pass
+    if rel.startswith(".."):
+        rel = os.path.basename(path)
+    chunks = list(_chunk_text(text))
+    if not chunks:
+        return {"ok": False, "error": "aucun chunk", "added": 0}
+    # embeddings (optionnels)
+    vecs = None
+    try:
+        if _embed_available():
+            vecs = _embed_texts(chunks[:200])
+    except Exception:
+        vecs = None
+    new_entries = []
+    for i, ch in enumerate(chunks):
+        e = {"src": rel, "source": rel, "chunk": i, "text": ch, "quality": 0.5}
+        if vecs and i < len(vecs):
+            e["vec"] = vecs[i]
+        new_entries.append(e)
+    # append à l'index existant
+    idx = _load_index()
+    idx.setdefault("chunks", [])
+    idx["chunks"].extend(new_entries)
+    idx["count"] = len(idx["chunks"])
+    idx["mode"] = "embed" if any("vec" in c for c in new_entries) else idx.get("mode", "lexical")
+    idx["updated"] = datetime.now().isoformat(timespec="seconds")
+    idx_file = _index_file()
+    os.makedirs(os.path.dirname(idx_file), exist_ok=True)
+    tmp = idx_file + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(idx, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, idx_file)
+    return {"ok": True, "added": len(new_entries), "source": rel, "mode": idx["mode"]}
+
+
 def _load_index():
     idx_file = _index_file()
     if os.path.exists(idx_file):
