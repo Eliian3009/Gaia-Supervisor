@@ -104,6 +104,16 @@ _FALLBACKS: dict[str, tuple[str, str]] = {
     "agenda_update": ("daily_agent", "agenda_update"),
     "agenda_due_now": ("daily_agent", "agenda_due_now"),
     "overview": ("smart_agenda", "overview"),
+    # Calendrier (grille + Google Calendar)
+    "calendar_list": ("calendar_agent", "calendar_list"),
+    "calendar_get": ("calendar_agent", "calendar_get"),
+    "calendar_add": ("calendar_agent", "calendar_add"),
+    "calendar_update": ("calendar_agent", "calendar_update"),
+    "calendar_delete": ("calendar_agent", "calendar_delete"),
+    "calendar_month_grid": ("calendar_agent", "calendar_month_grid"),
+    "calendar_sync_pull": ("calendar_agent", "calendar_sync_pull"),
+    "calendar_sync_push": ("calendar_agent", "calendar_sync_push"),
+    "calendar_push_event": ("calendar_agent", "calendar_push_event"),
     # Health / presence / telemetry
     "diagnose": ("hardware_diag", "diagnose"),
     "get_status": ("presence", "get_status"),
@@ -200,6 +210,8 @@ def _resolve_fallback(name: str) -> tuple[str, str] | None:
         return _FALLBACKS[short]
     if short.startswith("agenda_"):
         return ("daily_agent", short)
+    if short.startswith("calendar_"):
+        return ("calendar_agent", short)
     if short.startswith("dream_"):
         return ("gaia_dreams", short)
     if short.startswith("wifi_"):

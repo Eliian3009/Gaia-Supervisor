@@ -32,7 +32,8 @@ PROVIDERS = {
         "token": "https://oauth2.googleapis.com/token",
         "scope": "https://www.googleapis.com/auth/gmail.readonly "
                  "https://www.googleapis.com/auth/gmail.send "
-                 "https://www.googleapis.com/auth/gmail.labels",
+                 "https://www.googleapis.com/auth/gmail.labels "
+                 "https://www.googleapis.com/auth/calendar",
         "redirect": f"http://127.0.0.1:{gc.cfg('server_port')}/oauth/callback",
     },
     "microsoft": {

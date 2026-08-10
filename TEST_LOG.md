@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-10 22:50 — expert-mode-novice-style
+- **Résultat** : PASS
+- **Commande / action** : refonte mode expert v4 (`ui/expert_shell.py`, `ui/shell_chrome.py`) — même chrome que novice + chips modules + tiroirs ⚡🎨 · `pytest tests/test_expert_shell.py tests/test_expert_sidebar.py tests/gui/` (hors shots)
+- **Attendu** : plus de sidebar 284px ni colonne fixe · header+rail+chips · tiroirs latéraux
+- **Observé** : **7+14 passed** (expert_shell + sidebar + gui partiel)
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/equipe-agents-reorg-56e3`
+
 ## 2026-08-10 22:40 — ui-v3-agent-aligned
 - **Résultat** : PASS
 - **Commande / action** : refonte UI v3 alignée équipe agents · `core/agents/nav.py` · `ui/expert_sidebar.py` (6 groupes agents) · `ui/center_stage.py` (badge agent) · `ui/inspector_column.py` · `ui/gaia_minimal.py` (rail pills) · `pytest` agents+ui
