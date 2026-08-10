@@ -55,8 +55,22 @@ def _gaia_base():
     return str(gc.GAIA_BASE)
 
 
+# Extensions natives (extracteurs internes). Le reste -> MarkItDown (fallback).
+_NATIVE_EXTS = (".txt", ".md", ".csv", ".json", ".log")
+
+# Extensions que MarkItDown sait convertir (hors PDF géré par fitz + natifs).
+_MARKITDOWN_EXTS = (
+    ".docx", ".pptx", ".xlsx", ".html", ".htm", ".rtf",
+    ".epub", ".msg", ".xml", ".wav", ".mp3",
+)
+
+
 def _read_file(path):
-    """Retourne le texte brut d'un fichier (pdf ou texte). None si incompressible."""
+    """Retourne le texte brut d'un fichier (pdf, texte, ou docx/pptx/xlsx via MarkItDown).
+
+    None si incompressible. MarkItDown est optionnel : si indisponible, seuls
+    les formats natifs (pdf/txt/md/csv/json/log) sont extraits — zéro regression.
+    """
     ext = os.path.splitext(path)[1].lower()
     try:
         if ext == ".pdf":
@@ -65,11 +79,18 @@ def _read_file(path):
             txt = "\n".join(page.get_text() for page in doc)
             doc.close()
             return txt
-        elif ext in (".txt", ".md", ".csv", ".json", ".log"):
+        elif ext in _NATIVE_EXTS:
             with open(path, "r", encoding="utf-8", errors="replace") as f:
                 return f.read()
     except Exception:
         return None
+    # Formats Office/HTML/RTF/EPUB/MSG -> MarkItDown (optionnel)
+    if ext in _MARKITDOWN_EXTS:
+        try:
+            from markitdown_ingest import read as _md_read
+            return _md_read(path)
+        except Exception:
+            return None
     return None
 
 
@@ -196,7 +217,14 @@ def index_docs(docs_dir=None):
     for root, _, files in os.walk(docs_dir):
         for fn in files:
             ext = os.path.splitext(fn)[1].lower()
-            if ext not in (".pdf", ".txt", ".md", ".csv", ".json", ".log"):
+            # Natifs + PDF (fitz) + MarkItDown (docx/pptx/xlsx/html/rtf/epub/msg/xml)
+            _SUPPORTED = (".pdf", ".txt", ".md", ".csv", ".json", ".log")
+            try:
+                from markitdown_ingest import supported_extensions
+                _SUPPORTED = _SUPPORTED + tuple(supported_extensions())
+            except Exception:
+                pass
+            if ext not in _SUPPORTED:
                 continue
             full = os.path.join(root, fn)
             text = _read_file(full)
