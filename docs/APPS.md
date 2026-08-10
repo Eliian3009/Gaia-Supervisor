@@ -1,4 +1,4 @@
-# Applications Gaia-Opal — 21 apps
+# Applications Gaia-Opal — 24 apps
 
 **Version :** v1.2.0-opal · Registre : `apps/registry.py` · Ergonomie : `core/module_ergonomics.py`
 
@@ -8,25 +8,28 @@
 | 2 | `chat` | Chat | 🟢 Quotidien | ✓ chat-first |
 | 3 | `agenda` | Agenda | 🟢 Quotidien | ✓ 2 clics |
 | 4 | `files` | Fichiers | 🟢 Quotidien | ✓ chercher/indexer |
-| 5 | `voice` | Voix | 🟢 Quotidien | ✓ parler |
-| 6 | `world` | World | 🟢 Quotidien | ✓ brief |
-| 7 | `dreams` | Rêves | 🎨 Créer | ✓ rêver/illustrer |
-| 8 | `studio3d` | 3D | 🎨 Créer | ✓ générer STL |
-| 9 | `mail` | Courriel | 📬 Communication | confirmation Trust |
-| 10 | `network` | Réseau | 📬 Communication | scanner/connecter |
-| 11 | `home` | Maison | 🏠 Maison | ✓ lister/basculer |
-| 12 | `sense` | Sense | 🏠 Maison | ✓ présence |
-| 13 | `vision` | Vision | 🏠 Maison | ✓ caméras |
-| 14 | `autopilot` | Autopilot | 🚀 Avancé | activer consciemment |
-| 15 | `skills` | Skills | 🚀 Avancé | ✓ catalogue |
-| 16 | `fleet` | Fleet | 🚀 Avancé | Autopilot requis |
-| 17 | `deploy` | Deploy | 🚀 Avancé | IT uniquement |
-| 18 | `terminal` | Terminal | 🔧 Technique | outils bruts |
-| 19 | `codegraph` | Code Graph | 🔧 Technique | impact code |
-| 20 | `health` | Santé | 🔧 Technique | ✓ diagnostiquer |
-| 21 | `github` | GitHub | 🔧 Technique | ✓ chercher repos |
+| 5 | `knowledge` | Savoir | 🟢 Quotidien | ✓ centre 🧠 + chat |
+| 6 | `voice` | Voix | 🟢 Quotidien | ✓ parler |
+| 7 | `world` | World | 🟢 Quotidien | ✓ brief |
+| 8 | `dreams` | Rêves | 🎨 Créer | ✓ rêver/illustrer |
+| 9 | `studio3d` | 3D | 🎨 Créer | ✓ générer STL |
+| 10 | `imagegen` | Images | 🎨 Créer | ✓ générer image |
+| 11 | `mail` | Courriel | 📬 Communication | confirmation Trust |
+| 12 | `network` | Réseau | 📬 Communication | scanner/connecter |
+| 13 | `home` | Maison | 🏠 Maison | ✓ lister/basculer |
+| 14 | `sense` | Sense | 🏠 Maison | ✓ présence |
+| 15 | `vision` | Vision | 🏠 Maison | ✓ caméras |
+| 16 | `autopilot` | Autopilot | 🚀 Avancé | activer consciemment |
+| 17 | `skills` | Skills | 🚀 Avancé | ✓ catalogue |
+| 18 | `fleet` | Fleet | 🚀 Avancé | Autopilot requis |
+| 19 | `deploy` | Deploy | 🚀 Avancé | IT uniquement |
+| 20 | `terminal` | Terminal | 🔧 Technique | outils bruts |
+| 21 | `codegraph` | Code Graph | 🔧 Technique | impact code |
+| 22 | `health` | Santé | 🔧 Technique | ✓ diagnostiquer |
+| 23 | `github` | GitHub | 🔧 Technique | ✓ chercher repos |
+| 24 | `unreal` | Unreal | 🔧 Technique | pilotage UE |
 
-> PDF comparaison : [`Gaia-Opal-Presentation-Ergonomie.pdf`](presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf)
+> PDF comparaison (21 modules — à mettre à jour) : [`Gaia-Opal-Presentation-Ergonomie.pdf`](presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf)
 
 ---
 
@@ -34,26 +37,13 @@
 
 | Groupe | Apps |
 |--------|------|
-| 💬 **Parler & Créer** | chat, dreams, studio3d, voice |
-| 📅 **Quotidien** | agenda, mail, files, network |
+| 💬 **Parler & Créer** | chat, dreams, studio3d, voice, imagegen |
+| 📅 **Quotidien** | agenda, mail, files, knowledge, network |
 | 🏠 **Environnement** | home, sense, world, vision |
 | 🚀 **Agent & Ops** | autopilot, skills, fleet, deploy |
-| 🔧 **Technique** | terminal, codegraph, health, github |
+| 🔧 **Technique** | terminal, codegraph, health, github, unreal |
 
 Source : `EXPERT_NAV_GROUPS` dans `apps/registry.py` · accès rapide mode simple : `nav_groups_simple()` dans `core/module_ergonomics.py`
-
----
-
-## Groupes fonctionnels (legacy)
-
-| Groupe | Apps |
-|--------|------|
-| **Hub & agent** | cube, chat, autopilot, skills, terminal |
-| **Dev & déploiement** | codegraph, deploy, github |
-| **SIM / intégrations** | sense, world, fleet |
-| **Quotidien** | agenda, mail, files, dreams |
-| **Système** | network, health, vision, voice, home |
-| **Création** | studio3d |
 
 ---
 
@@ -61,10 +51,10 @@ Source : `EXPERT_NAV_GROUPS` dans `apps/registry.py` · accès rapide mode simpl
 
 La plupart des panneaux appellent le registre via `BaseAppPanel.call_tool(name, **kwargs)`.
 
-Exemples notables :
-
 | App | Outils / modules |
 |-----|------------------|
+| knowledge | `query`, `index_docs` · centre d'intelligence local |
+| imagegen | génération image qualité · `friendly_result` |
 | network | `wifi_scan`, `wifi_connect`, `bt_scan`, `bt_pair`… |
 | mail | `draft`, `confirm_send`, `save_credentials` |
 | terminal | accès direct à tout outil enregistré |
@@ -80,7 +70,7 @@ Catalogue détaillé : `apps/tool_catalog.py`, `REGISTRE.md`
 2. Ajouter un `AppSpec` dans `apps/registry.py`
 3. Entrée dans `core/module_ergonomics.py` (tier, actions simples)
 4. Optionnel : outils dans `modules/` (auto-découverts)
-5. Test : `Lancer-Tests-GUI.bat` ou `pytest tests/test_apps_smoke.py`
+5. Test : `pytest tests/test_apps_smoke.py`
 
 ---
 
@@ -88,6 +78,6 @@ Catalogue détaillé : `apps/tool_catalog.py`, `REGISTRE.md`
 
 | Module | Classe | Rôle |
 |--------|--------|------|
-| `ui/novice_home.py` | `NoviceHome` | **Mode simple** — chat Ga-ia |
-| `ui_cube.py` | `CubeHome` | Accueil mode simple (wrapper `NoviceHome`) |
+| `ui/gaia_minimal.py` | `GaiaMinimalShell` | **Mode simple** — chat + agents + savoir |
+| `ui_cube.py` | `CubeHome` | Wrapper accueil mode simple |
 | `gaia_chat.py` | `GaiaChatPanel` | Chat Ga-ia + tools (mode expert) |

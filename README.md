@@ -14,7 +14,7 @@
 |----------|--------|
 | **Offline-first** | Modèles et données sous `GAIA_BASE` — aucun cloud obligatoire |
 | **Trust=0** | Aucune action réseau/mail/deploy sans confirmation humaine ou Autopilot explicite |
-| **Deux modes** | **Simple** (chat Ga-ia) · **Expert** (21 modules groupés) |
+| **Deux modes** | **Simple** (chat Ga-ia + 7 agents) · **Expert** (24 modules groupés) |
 | **Ergonomie** | Actions en 1–2 clics · résultat en français · JSON repliable (`GAIA_SIMPLE_UI=1`) |
 | **Thème UI** | **Orange Rouille** par défaut — texture cuivre homogène, cartes verre |
 | **Compagnon vivant** | 11 ambiances — suggestions adaptées au style d'usage |

@@ -9,7 +9,7 @@
 
 | Profil | Document | PDF |
 |--------|----------|-----|
-| **Famille / débutant** | [TUTO-FONCTIONNEMENT.md](tuto/TUTO-FONCTIONNEMENT.md) | [Ergonomie PDF](presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf) |
+| **Famille / débutant** | [**GUIDE-NOVICE-MINIMAL.md**](tuto/GUIDE-NOVICE-MINIMAL.md) · [HTML](tuto/guide-novice-minimal.html) | [Ergonomie PDF](presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf) |
 | **Usage quotidien** | [MODE-NOVICE.md](tuto/MODE-NOVICE.md) | [Tuto fonctionnement PDF](presentation/exports/Gaia-Opal-Tuto-Fonctionnement.pdf) |
 | **Maison** | [COMPAGNON-VIVANT.md](COMPAGNON-VIVANT.md) | [Guide famille PDF](presentation/exports/Gaia-Opal-Presentation-Famille.pdf) |
 | **Entreprise / IT** | [TRUST-AND-SECURITY.md](TRUST-AND-SECURITY.md) | [Guide entreprise PDF](presentation/exports/Gaia-Opal-Presentation-Entreprise.pdf) |
@@ -23,7 +23,7 @@
 | Nom | Rôle |
 |-----|------|
 | **Gaia-OS** | Noyau (`kernel/`), boot (`os.py`), services, ToolRegistry, config, cluster |
-| **Gaia-Opal** | Interface bureau PyQt6 — **mode simple** (chat) + **mode expert** (21 apps) |
+| **Gaia-Opal** | Interface bureau PyQt6 — **mode simple** (chat + 7 agents) + **mode expert** (24 apps) |
 | **Gaia-Supervisor** | Nom historique du dépôt ; API web `supervisor.py` **opt-in** |
 | **Ga-ia** | Persona / compagnon dans le chat — ambiances « compagnon vivant » |
 
@@ -33,6 +33,9 @@
 
 | Document | Contenu |
 |----------|---------|
+| [**REPRISE-ZERO.md**](REPRISE-ZERO.md) | **Baseline officielle** — état validé depuis `main` |
+| [**GUIDE-NOVICE-MINIMAL.md**](tuto/GUIDE-NOVICE-MINIMAL.md) | **Tutoriel interface minimaliste** — 7 agents, savoir, 24 modules |
+| [**guide-novice-minimal.html**](tuto/guide-novice-minimal.html) | Même guide en HTML autonome |
 | [GETTING-STARTED.md](GETTING-STARTED.md) | Installation, lancement, prérequis |
 | [**TUTO-FONCTIONNEMENT.md**](tuto/TUTO-FONCTIONNEMENT.md) | **Tutoriel illustré — 21 modules + screens** |
 | [**tuto-fonctionnement.html**](tuto/tuto-fonctionnement.html) | Version HTML navigateur |
@@ -71,7 +74,7 @@ Design system : [DESIGN.md](presentation/DESIGN.md) · données : `modules_tutor
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Boot, couches, flux données |
 | [ENTRYPOINTS.md](ENTRYPOINTS.md) | Points d'entrée et règles d'import |
 | [CONFIG.md](CONFIG.md) | `GAIA_BASE`, `gaia.json`, variables d'environnement |
-| [APPS.md](APPS.md) | Les 21 applications (`apps/registry.py`) |
+| [APPS.md](APPS.md) | Les **24** applications (`apps/registry.py`) |
 | [TRUST-AND-SECURITY.md](TRUST-AND-SECURITY.md) | Trust=0, jetons, Autopilot |
 | [**PHASES-CORRECTION-LIMITES.md**](PHASES-CORRECTION-LIMITES.md) | Plan phases correction limites v1.2→v2.5 |
 | [INTEGRATIONS.md](INTEGRATIONS.md) | 10 intégrations offline |

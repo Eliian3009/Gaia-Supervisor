@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Guide novice — Gaia-Opal (interface minimaliste)</title>
+  <style>
+    :root {
+      --bg: #0f0d0b;
+      --panel: #1a1614;
+      --ink: #e8e0d8;
+      --muted: #8a8078;
+      --accent: #c87840;
+      --line: #2a2420;
+      --green: #7dd3c0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      font-size: 16px;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1 { font-weight: 300; letter-spacing: 0.02em; color: var(--accent); margin-bottom: 0.25rem; }
+    h2 { margin-top: 2.5rem; border-bottom: 1px solid var(--line); padding-bottom: 0.4rem; color: var(--green); font-size: 1.25rem; }
+    h3 { color: var(--ink); font-size: 1.05rem; margin-top: 1.5rem; }
+    p, li { color: var(--muted); }
+    strong { color: var(--ink); }
+    a { color: var(--accent); }
+    .tag { font-size: 0.85rem; color: var(--muted); margin-bottom: 2rem; }
+    pre, code {
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 0.85rem;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    pre { padding: 1rem; overflow-x: auto; color: var(--ink); }
+    code { padding: 0.15rem 0.4rem; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--line); padding: 0.5rem 0.75rem; text-align: left; }
+    th { background: var(--panel); color: var(--accent); }
+    td { color: var(--muted); }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.75rem 0; }
+    .chip {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .note {
+      background: var(--panel);
+      border-left: 3px solid var(--accent);
+      padding: 0.75rem 1rem;
+      margin: 1rem 0;
+      border-radius: 0 8px 8px 0;
+    }
+    nav.toc { background: var(--panel); border-radius: 12px; padding: 1rem 1.25rem; margin: 1.5rem 0; }
+    nav.toc ol { margin: 0; padding-left: 1.25rem; }
+    nav.toc a { text-decoration: none; }
+    nav.toc a:hover { text-decoration: underline; }
+    footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Guide novice — Gaia-Opal</h1>
+  <p class="tag">Gaia-Opal · v1.2.0-opal · interface minimaliste (baseline main)</p>
+
+  <div class="note">
+    <strong>Pour qui ?</strong> Toute personne qui veut utiliser Ga-ia <strong>sans connaître le code</strong>, en parlant naturellement en français.
+  </div>
+
+  <nav class="toc">
+    <strong>Sommaire</strong>
+    <ol>
+      <li><a href="#lancement">Premier lancement</a></li>
+      <li><a href="#ecran">L'écran d'accueil</a></li>
+      <li><a href="#parler">Parler à Ga-ia</a></li>
+      <li><a href="#agents">Les 7 agents</a></li>
+      <li><a href="#savoir">Centre d'intelligence 🧠</a></li>
+      <li><a href="#media">Caméra et micro</a></li>
+      <li><a href="#autopilot">Autopilot</a></li>
+      <li><a href="#expert">Mode expert</a></li>
+      <li><a href="#modules">24 modules</a></li>
+      <li><a href="#trust">Trust=0</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="lancement">1 — Premier lancement</h2>
+  <table>
+    <tr><th>Étape</th><th>Action</th></tr>
+    <tr><td>1</td><td>Double-cliquez sur <strong>Install-Gaia.bat</strong> (une fois)</td></tr>
+    <tr><td>2</td><td>Lancez <strong>Lancer-GaiaOpal.bat</strong> ou <strong>Lancer-GaiaOpal-Mode-Simple.bat</strong></td></tr>
+  </table>
+  <p>La fenêtre s'ouvre en <strong>mode simple</strong> : un grand chat avec Ga-ia. Ollama (optionnel) améliore le langage naturel ; les intentions NL (wifi, agenda, savoir…) fonctionnent sans.</p>
+
+  <h2 id="ecran">2 — L'écran d'accueil</h2>
+  <pre>┌─────────────────────────────────────────────────────────────────────┐
+│  Ga-ia  v1.2.0   [✨][🧠][🎨][⚙][👁][📅][🚀]   🧠  Auto ☐  Expert  │
+│  Agent : Ga-ia (auto)                                                 │
+├─────────────────────────────────────────────────────────────────────┤
+│  [bulles chat — Vous / Ga-ia / Action / Savoir / Erreur]            │
+├─────────────────────────────────────────────────────────────────────┤
+│  [suggestions]  [champ de saisie + →]  [Caméra · Micro]            │
+└─────────────────────────────────────────────────────────────────────┘</pre>
+
+  <table>
+    <tr><th>Zone</th><th>Rôle</th></tr>
+    <tr><td>Chips agents</td><td>✨ auto · 🧠 savoir · 🎨 création · ⚙️ système · 👁 vision · 📅 quotidien · 🚀 ops</td></tr>
+    <tr><td>🧠 (en-tête)</td><td>Ouvre le <strong>centre d'intelligence</strong> (panneau latéral)</td></tr>
+    <tr><td>Auto</td><td>Active/désactive l'<strong>Autopilot</strong></td></tr>
+    <tr><td>Expert</td><td>Bascule vers les 24 modules</td></tr>
+    <tr><td>Suggestions</td><td>Phrases prêtes à cliquer</td></tr>
+    <tr><td>MediaBar</td><td>Caméra et micro en bas</td></tr>
+  </table>
+
+  <h2 id="parler">3 — Parler à Ga-ia</h2>
+  <p>Tapez en français courant et appuyez sur <strong>Entrée</strong> ou <strong>→</strong>.</p>
+  <div class="chips">
+    <span class="chip">Scanne le wifi</span>
+    <span class="chip">Mon agenda</span>
+    <span class="chip">Cherche dans le savoir</span>
+    <span class="chip">Ajoute au savoir que…</span>
+    <span class="chip">Diagnostic système</span>
+  </div>
+  <p>Types de bulles : <strong>Vous</strong> (vous) · <strong>Ga-ia</strong> (réponse) · <strong>Action</strong> (outil exécuté) · <strong>Savoir</strong> (mémoire) · <strong>Erreur</strong>.</p>
+
+  <h2 id="agents">4 — Les 7 agents spécialisés</h2>
+  <table>
+    <tr><th>Icône</th><th>Agent</th><th>Domaine</th></tr>
+    <tr><td>✨</td><td>Ga-ia (auto)</td><td>Routage automatique</td></tr>
+    <tr><td>🧠</td><td>Savoir</td><td>Mémoire, documents, RAG</td></tr>
+    <tr><td>🎨</td><td>Création</td><td>Images, 3D, rêves</td></tr>
+    <tr><td>⚙️</td><td>Système</td><td>Réseau, santé, diagnostic</td></tr>
+    <tr><td>👁</td><td>Vision</td><td>Caméras, présence</td></tr>
+    <tr><td>📅</td><td>Quotidien</td><td>Agenda, mail, domotique</td></tr>
+    <tr><td>🚀</td><td>Ops</td><td>Autopilot, deploy, GitHub</td></tr>
+  </table>
+  <p>Laissez <strong>✨ auto</strong> pour que Ga-ia choisisse, ou cliquez un chip pour forcer un agent.</p>
+
+  <h2 id="savoir">5 — Centre d'intelligence 🧠</h2>
+  <p>Cliquez <strong>🧠</strong> dans l'en-tête pour ouvrir le panneau latéral :</p>
+  <ul>
+    <li><strong>Ajouter</strong> du texte au savoir local</li>
+    <li><strong>Indexer tout</strong> pour le RAG</li>
+    <li><strong>Rechercher</strong> dans la mémoire</li>
+    <li>Voir les <strong>faits récents</strong></li>
+  </ul>
+  <p>Tout est <strong>100 % local</strong> — rien ne part sur Internet sans votre accord.</p>
+
+  <h2 id="media">6 — Caméra et micro</h2>
+  <p>La <strong>MediaBar</strong> en bas de fenêtre permet d'activer caméra et micro. Utile pour la vision et la voix locale.</p>
+
+  <h2 id="autopilot">7 — Autopilot</h2>
+  <p>Le toggle <strong>Auto</strong> active le mode autonome (file d'objectifs). À utiliser en connaissance de cause — Trust=0 s'applique aux actions sensibles.</p>
+
+  <h2 id="expert">8 — Mode expert</h2>
+  <p>Basculez via le switch <strong>Expert</strong> pour accéder aux <strong>24 modules</strong> organisés en 5 groupes dans la sidebar.</p>
+
+  <h2 id="modules">9 — Les 24 modules</h2>
+  <table>
+    <tr><th>Groupe</th><th>Modules</th></tr>
+    <tr><td>💬 Parler & Créer</td><td>chat, dreams, studio3d, voice, imagegen</td></tr>
+    <tr><td>📅 Quotidien</td><td>agenda, mail, files, knowledge, network</td></tr>
+    <tr><td>🏠 Environnement</td><td>home, sense, world, vision</td></tr>
+    <tr><td>🚀 Agent & Ops</td><td>autopilot, skills, fleet, deploy</td></tr>
+    <tr><td>🔧 Technique</td><td>terminal, codegraph, health, github, unreal</td></tr>
+  </table>
+  <p>Détail : <a href="../APPS.md">docs/APPS.md</a></p>
+
+  <h2 id="trust">10 — Sécurité Trust=0</h2>
+  <p>Aucun envoi mail, déploiement ou action réseau critique sans <strong>confirmation humaine</strong>. Ga-ia propose — vous validez.</p>
+
+  <footer>
+    <p>Guide aligné sur <code>main</code> · <code>ui/gaia_minimal.py</code> (GaiaMinimalShell) · voir aussi <a href="GUIDE-NOVICE-MINIMAL.md">GUIDE-NOVICE-MINIMAL.md</a> et <a href="../REPRISE-ZERO.md">REPRISE-ZERO.md</a></p>
+    <p>Captures : <code>docs/validation/screenshots/minimal-ui/</code></p>
+  </footer>
+</div>
+</body>
+</html>
