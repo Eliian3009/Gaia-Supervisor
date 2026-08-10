@@ -73,6 +73,12 @@
 - `modules/frigate_bridge.py` : bridge NVR local (Frigate en conteneur Docker sur Puissance).
 - RTSP local uniquement (Trust=0), détection objets via Ollama vision (`huihui4`).
 - **Critère** : flux cam local → alertes sans appel externe.
+- ✅ **Réalisé 2026-08-10 (cam réelle)** : UVC HD Camera USB → ffmpeg (dshow) →
+  mediamtx (RTSP :8554/usb) → conteneur Frigate 0.17.2 (port 5000, config
+  `installer/frigate-config.yml`, cam `usb` 640x480@5fps, détecteur CPU SSD COCO,
+  track person/dog/cat/car) → `frigate_bridge.py` (frigate_url=127.0.0.1:5000).
+  E2E vérifié : list_cameras → ['usb'], latest_snapshot → frame réelle 26 Ko,
+  get_events → API live. Détection active (chat endormi sous le seuil).
 
 ### V113 — Résilience offline renforcée (V59)
 - `core/offline_resilience.py` : dégradation gracieuse si un nœud tombe
