@@ -1,6 +1,31 @@
 # CHANGELOG — Gaia-Supervisor / Gaia-OS
 
-## [1.2.0-opal] — 2026-08-07 · **En cours** (UI friendly livrée)
+## [1.3.0-opal] — 2026-08-10 · **Livré** (clôture V100 + fondations post-V100)
+
+### RAG & ingestion documents
+- **`modules/rag_docs.py`** : MarkItDown branché dans `index_docs`/`_read_file`
+  (docx/pptx/xlsx/html/rtf/epub/msg/xml via fallback MarkItDown ; natif pdf/txt/md/csv/json/log préservé).
+- **`markitdown[docx,pptx,xlsx]`** installé (venv Hermes) — couverture Office réelle.
+- **`tests/test_rag_markitdown.py`** : 4 tests (routing natif, docx→MarkItDown, extensions, index/query isolé).
+
+### Plan long terme (post-V100)
+- **`docs/PLAN-DEVELOPPEMENT-LONG-TERME.md`** : 5 volumes (clôture V100, edge farm, RAG temps-réel,
+  modèle maison, écosystème), 3 horizons, jalons v1.3→v2.1, risques/mitigations.
+
+### Déploiement Mini-PC (tête RJ45 10.0.0.2)
+- **`installer/bootstrap_minipc.ps1`** : bootstrap idempotent, offline-friendly.
+  Copie `config/gaia.minipc.json`→`gaia.json` (Ollama→10.0.0.1:11434), valide Ollama remote + import.
+- **`config/gaia.minipc.json`** + **`config/.env.gaia-real.minipc.example`** : délégation inférence PC Puissance.
+
+### Nettoyage dépôt (V102)
+- **`main` propre** : working tree sans modification hors `presence.py` (NON commité, règle).
+- **Branches `cursor/*` évaluées** : `merge-p1-portabilite-eabd` et `relecture-v100-suite-eabd`
+  contiennent du vrai code (image_gen, image_perf, rag_docs, markitdown_ingest) avec **conflits
+  sur 7 fichiers actifs** (dry-run merge failed). Décision : **reportées** — merge au cas par cas
+  après résolution de conflits, pas de suppression aveugle (pas de perte de code).
+- **Tag `v1.3.0-opal`** posé sur `main` après ce commit.
+
+## [1.2.0-opal] — 2026-08-07 · **Livré** (UI friendly + roadmap V1-V100)
 
 ### Refonte UI expert (août 2026)
 - **`ui/expert_sidebar.py`** — sidebar 284 px : accès rapide, filtre, groupes repliables
