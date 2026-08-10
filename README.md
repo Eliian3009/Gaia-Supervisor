@@ -30,7 +30,7 @@ Thème **Gaia Minimal** : fond sombre, accents cuivre, interface chat-first. **O
 
 | Ressource | Lien |
 |-----------|------|
-| **Guide novice (nouveau)** | [`docs/tuto/GUIDE-NOVICE-MINIMAL.md`](docs/tuto/GUIDE-NOVICE-MINIMAL.md) |
+| **Guide novice (nouveau)** | [`docs/tuto/guide-novice-minimal.html`](docs/tuto/guide-novice-minimal.html) |
 | **7 agents spécialisés** | [`docs/AGENTS-SPECIALISES.md`](docs/AGENTS-SPECIALISES.md) |
 | **Centre d'intelligence** | [`docs/KNOWLEDGE.md`](docs/KNOWLEDGE.md) |
 | **24 modules** | [`docs/APPS.md`](docs/APPS.md) |

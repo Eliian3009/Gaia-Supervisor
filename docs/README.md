@@ -36,7 +36,8 @@
 | Document | Contenu |
 |----------|---------|
 | [GETTING-STARTED.md](GETTING-STARTED.md) | Installation, lancement, prérequis |
-| [**GUIDE-NOVICE-MINIMAL.md**](tuto/GUIDE-NOVICE-MINIMAL.md) | **Tutoriel principal v1.2 — interface minimaliste** |
+| [**GUIDE-NOVICE-MINIMAL.md**](tuto/GUIDE-NOVICE-MINIMAL.md) | Tutoriel principal v1.2 — Markdown |
+| [**guide-novice-minimal.html**](tuto/guide-novice-minimal.html) | **Tutoriel HTML** — même contenu, captures intégrées |
 | [AGENTS-SPECIALISES.md](AGENTS-SPECIALISES.md) | 7 agents — quand les utiliser, exemples |
 | [KNOWLEDGE.md](KNOWLEDGE.md) | Centre d'intelligence 🧠 |
 | [APPS.md](APPS.md) | Les **24** applications détaillées |
