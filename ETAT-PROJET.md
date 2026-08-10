@@ -18,8 +18,8 @@
 ## ✅ Livré (v1.2.0-opal)
 
 - [x] **Mode simple** — chat, bulles, caméra/micro, suggestions, Autopilot toggle
-- [x] **Mode expert** — 5 groupes sidebar, 24 panneaux
-- [x] **Mode simple Gaia Minimal** — chat NL, 7 agents, centre savoir, MediaBar
+- [x] **Mode expert** — 5 groupes sidebar, 24 panneaux, inspecteur fusionné (État + Créations)
+- [x] **Mode simple v2** — chat plein écran, combo agents, tiroirs 🧠/📷
 - [x] **Refonte UI expert** — `ExpertSidebar` (accès rapide, filtre, 284 px) + `CenterStage` (fil d'Ariane, chrome module)
 - [x] **11 ambiances** compagnon vivant (`COMPANION_VIBES`)
 - [x] **Ergonomie** — `module_ergonomics.py`, panneaux `GAIA_SIMPLE_UI`, accès rapide

@@ -29,7 +29,7 @@
 | 23 | `github` | GitHub | 🔧 Technique | ✓ chercher repos |
 | 24 | `unreal` | Unreal | 🔧 Technique | pilotage UE |
 
-> PDF comparaison (21 modules — à mettre à jour) : [`Gaia-Opal-Presentation-Ergonomie.pdf`](presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf)
+> PDF comparaison (24 modules) : [`Gaia-Opal-Presentation-Ergonomie.pdf`](presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf)
 
 ---
 

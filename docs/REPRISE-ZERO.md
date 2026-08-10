@@ -20,24 +20,22 @@ Ce document fixe le point de départ officiel après reset. Les branches `cursor
 
 ---
 
-## Interface mode simple (référence)
+## Interface mode simple (référence v2)
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│  Ga-ia  v1.2.0   [✨][🧠][🎨][⚙][👁][📅][🚀]   🧠  Auto ☐  Expert  │
-│  Agent : Ga-ia (auto)                                                 │
+│  Ga-ia  v1.2.0   [Agent ▼]   📷  🧠  Auto ☐  Expert                 │
 ├─────────────────────────────────────────────────────────────────────┤
-│  [bulles chat — Vous / Ga-ia / Action / Savoir / Erreur]            │
-├─────────────────────────────────────────────────────────────────────┤
-│  [suggestions cliquables]                                            │
-│  [champ de saisie + →]                                               │
-│  [MediaBar — caméra · micro]                                         │
+│  [chat plein écran — bulles Vous / Ga-ia / Action / Savoir]         │
+│  [suggestions] · [champ de saisie + →]                              │
+│  📷 tiroir média (masqué par défaut) · 🧠 tiroir savoir (droite)    │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Chips agents** en en-tête (pas de combo déroulant)
-- **Centre d'intelligence** 🧠 : panneau latéral coulissant (splitter)
-- **MediaBar** visible en bas (pas de tiroir masqué)
+- **Combo agent** en en-tête (7 agents)
+- **Centre d'intelligence** 🧠 : tiroir latéral 360px
+- **Média** 📷 : tiroir bas (masqué par défaut)
+- **Mode expert** : inspecteur fusionné (État + Créations en onglets)
 
 ---
 
@@ -56,7 +54,6 @@ Ce document fixe le point de départ officiel après reset. Les branches `cursor
 
 ## Hors périmètre (pour l'instant)
 
-- Disposition UI v2 (combo agent, tiroirs média, inspecteur fusionné) — branche `cursor/ui-refonte-disposition-56e3`, **non mergée**
 - Ancienne `NoviceHome` — code legacy, plus l'écran d'accueil
 - Tag Git `v1.2.0-opal` — en attente validation terrain P0
 
@@ -64,11 +61,11 @@ Ce document fixe le point de départ officiel après reset. Les branches `cursor
 
 ## Prochaines étapes possibles
 
-1. ~~**Valider** le guide novice + captures~~ ✅ fait (PR #19)
-2. ~~**Aligner** docs agents + savoir + README~~ ✅ fait (cette itération)
-3. **Décider** si la refonte disposition v2 doit être reprise ou réécrite from scratch
-4. **Aligner** les PDF présentations (21 → 24 modules)
-5. **Clôturer** les branches `cursor/*` obsolètes après merge de cette base doc
+1. ~~**Merger** baseline doc (PR #19)~~ ✅
+2. ~~**UI v2** — combo, tiroirs, inspecteur~~ ✅ (branche `cursor/ui-v2-complete-56e3`)
+3. ~~**PDF ergonomie 24 modules**~~ ✅
+4. **Clôturer** les branches `cursor/*` obsolètes
+5. **Tag** `v1.2.0-opal` après validation terrain P0
 
 ---
 

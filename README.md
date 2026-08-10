@@ -52,10 +52,9 @@ python scripts\capture_all_modules_screenshots.py
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│  Ga-ia · [7 agents] · 🧠 Savoir · Auto · Expert                     │
-│  Chat (bulles Vous / Ga-ia / Action / Savoir)                       │
-│  Suggestions cliquables · champ de saisie                           │
-│  MediaBar — Caméra · Micro                                          │
+│  Ga-ia · [Agent ▼] · 📷 · 🧠 · Auto · Expert                        │
+│  Chat plein écran + suggestions + champ de saisie                   │
+│  Tiroirs : 📷 média (bas) · 🧠 savoir (droite)                      │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -63,23 +62,20 @@ python scripts\capture_all_modules_screenshots.py
 Lancer-GaiaOpal-Mode-Simple.bat
 ```
 
-- **7 agents** : chips ✨🧠🎨⚙👁📅🚀 — [`docs/AGENTS-SPECIALISES.md`](docs/AGENTS-SPECIALISES.md)
-- **Centre d'intelligence** 🧠 : ajout, indexation, recherche — [`docs/KNOWLEDGE.md`](docs/KNOWLEDGE.md)
+- **7 agents** : combo en en-tête — [`docs/AGENTS-SPECIALISES.md`](docs/AGENTS-SPECIALISES.md)
+- **Tiroirs** 🧠 savoir · 📷 caméra/micro (masqués par défaut)
 - **Guide novice** : [`docs/tuto/GUIDE-NOVICE-MINIMAL.md`](docs/tuto/GUIDE-NOVICE-MINIMAL.md) · [HTML](docs/tuto/guide-novice-minimal.html)
-- **Autopilot** : toggle « Auto » dans l'en-tête (activation consciente)
+- **Autopilot** : toggle « Auto » dans l'en-tête
 
 ---
 
-## ⚙ Mode expert — 24 modules · 5 groupes
+## ⚙ Mode expert — 24 modules · 2 colonnes
 
 ```
 ┌──────────────────┬──────────────────────────────┬──────────────────┐
-│ GAUCHE (284 px)  │         CENTRE               │     DROITE       │
-│ ExpertSidebar    │   CenterStage                │  status_column   │
-│ · accès rapide   │   fil d'Ariane Gaia · Groupe │  CPU · réseau ·  │
-│ · filtre modules │   titre module + apps/panel  │  cluster · USB   │
-│ · 5 groupes      │   vue simple ou complète     │  état live       │
-│ · 8 thèmes       │                              │                  │
+│ GAUCHE (284 px)  │         CENTRE               │  INSPECTEUR      │
+│ ExpertSidebar    │   CenterStage                │  État · Créations│
+│ · 5 groupes      │   fil d'Ariane · module      │  (onglets 300px) │
 └──────────────────┴──────────────────────────────┴──────────────────┘
 ```
 

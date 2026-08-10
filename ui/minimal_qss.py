@@ -1,11 +1,10 @@
-"""QSS partagé — interface minimaliste Gaia-Opal (shell + extensions globales)."""
+"""QSS partagé — interface minimaliste Gaia-Opal v2."""
 from __future__ import annotations
 
 from ui.themes import get_t
 
 
 def minimal_shell_qss(t: dict | None = None) -> str:
-    """Styles du shell chat minimal (header, chips, input, savoir)."""
     t = t or get_t()
     bg, panel, panel2 = t["bg"], t["panel"], t["panel2"]
     line, accent, ink, muted = t["line"], t["accent"], t["ink"], t["muted"]
@@ -14,35 +13,66 @@ def minimal_shell_qss(t: dict | None = None) -> str:
     red = t.get("red", "#e06050")
 
     return f"""
-    QWidget#gaia_minimal_root, QWidget#gaia_minimal_main {{
+    QWidget#gaia_minimal_root {{
         background: {bg};
     }}
     QFrame#minimal_header {{
         background: {panel};
         border-bottom: 1px solid {line};
     }}
-    QPushButton#agent_chip {{
+    QLabel#minimal_brand {{
+        font-size: 18px;
+        font-weight: 300;
+        letter-spacing: 0.5px;
+        color: {ink};
+    }}
+    QLabel#minimal_muted {{
+        color: {muted};
+        font-size: 10px;
+    }}
+    QComboBox#agent_combo {{
+        background: {panel2};
+        color: {ink};
+        border: 1px solid {line};
+        border-radius: 10px;
+        padding: 4px 10px;
+        min-height: 28px;
+        font-size: 12px;
+    }}
+    QComboBox#agent_combo:hover {{
+        border-color: {accent};
+    }}
+    QComboBox#agent_combo::drop-down {{
+        border: none;
+        width: 22px;
+    }}
+    QPushButton#header_tool_btn {{
         background: transparent;
         border: 1px solid {line};
-        border-radius: 18px;
-        font-size: 16px;
-        min-width: 36px;
-        min-height: 36px;
-        padding: 0;
+        border-radius: 10px;
+        font-size: 15px;
     }}
-    QPushButton#agent_chip:hover {{
+    QPushButton#header_tool_btn:hover {{
         border-color: {accent};
         background: {panel2};
     }}
-    QPushButton#agent_chip:checked {{
+    QPushButton#header_tool_btn:checked {{
         background: {accent}33;
         border-color: {accent};
+    }}
+    QScrollArea#minimal_chat_scroll {{
+        background: {bg};
+        border: none;
+    }}
+    QScrollArea#suggestion_scroll {{
+        background: {panel};
+        border-top: 1px solid {line};
     }}
     QPushButton#suggestion_chip {{
         background: {panel2};
         border: 1px solid {line};
-        border-radius: 14px;
-        padding: 4px 12px;
+        border-radius: 12px;
+        padding: 3px 10px;
         color: {muted};
         font-size: 11px;
     }}
@@ -50,16 +80,27 @@ def minimal_shell_qss(t: dict | None = None) -> str:
         border-color: {accent};
         color: {ink};
     }}
-    QFrame#minimal_input_bar {{
+    QFrame#minimal_composer {{
         background: {panel};
         border-top: 1px solid {line};
+    }}
+    QLineEdit#minimal_input {{
+        background: {panel2};
+        color: {ink};
+        border: 1px solid {line};
+        border-radius: 12px;
+        padding: 8px 14px;
+        font-size: 14px;
+    }}
+    QLineEdit#minimal_input:focus {{
+        border-color: {accent};
     }}
     QPushButton#send_btn {{
         background: {accent};
         border: none;
-        border-radius: 22px;
+        border-radius: 21px;
         color: {on_accent};
-        font-size: 18px;
+        font-size: 17px;
         font-weight: 700;
     }}
     QPushButton#send_btn:hover {{
@@ -69,73 +110,89 @@ def minimal_shell_qss(t: dict | None = None) -> str:
         background: {panel2};
         color: {muted};
     }}
-    QFrame#knowledge_center {{
+    QFrame#media_drawer {{
+        background: {panel};
+        border-top: 1px solid {line};
+    }}
+    QFrame#knowledge_drawer {{
         background: {panel};
         border-left: 1px solid {line};
     }}
-    QFrame#knowledge_center QLabel {{
+    QFrame#knowledge_drawer QLabel {{
         color: {ink};
     }}
-    QFrame#knowledge_center QTextEdit,
-    QFrame#knowledge_center QPlainTextEdit {{
+    QFrame#knowledge_drawer QTextEdit,
+    QFrame#knowledge_drawer QPlainTextEdit {{
         background: {panel2};
         color: {ink};
         border: 1px solid {line};
-        border-radius: 10px;
-        padding: 8px;
+        border-radius: 8px;
+        padding: 6px;
         font-size: 12px;
     }}
-    QFrame#knowledge_center QLineEdit {{
+    QFrame#knowledge_drawer QLineEdit {{
         background: {panel2};
         color: {ink};
         border: 1px solid {line};
-        border-radius: 10px;
-        padding: 6px 10px;
+        border-radius: 8px;
+        padding: 5px 8px;
     }}
-    QFrame#knowledge_center QPushButton {{
+    QFrame#knowledge_drawer QPushButton {{
         background: {panel2};
         color: {ink};
         border: 1px solid {line};
-        border-radius: 10px;
-        padding: 6px 12px;
+        border-radius: 8px;
+        padding: 5px 10px;
     }}
-    QFrame#knowledge_center QPushButton:hover {{
+    QFrame#knowledge_drawer QPushButton:hover {{
         border-color: {accent};
+    }}
+    QPushButton#drawer_close {{
+        background: transparent;
+        border: 1px solid {line};
+        border-radius: 8px;
+        color: {muted};
+    }}
+    QLabel#knowledge_stats {{
+        font-size: 10px;
+        color: {muted};
+        padding: 6px 8px;
+        background: {panel2};
+        border-radius: 8px;
     }}
     QFrame#min_inner_user {{
         background: {panel2};
-        border-radius: 16px;
-        border: 1px solid {line};
+        border-radius: 14px;
+        border: 1px solid {accent}55;
     }}
     QFrame#min_inner_agent {{
         background: {panel};
-        border-radius: 16px;
+        border-radius: 14px;
         border: 1px solid {line};
     }}
     QFrame#min_inner_tool {{
         background: #1a1814;
-        border-radius: 16px;
+        border-radius: 14px;
         border: 1px solid {gold};
     }}
     QFrame#min_inner_knowledge {{
         background: #18141f;
-        border-radius: 16px;
+        border-radius: 14px;
         border: 1px solid #a78bfa;
     }}
     QFrame#min_inner_error {{
         background: {panel2};
-        border-radius: 16px;
+        border-radius: 14px;
         border: 1px solid {red};
     }}
     QFrame#min_inner_thought {{
         background: transparent;
         border: none;
     }}
-    """
+  """
 
 
 def minimal_global_qss(t: dict | None = None) -> str:
-    """Extensions globales quand le thème « Gaia Minimal » est actif."""
     t = t or get_t()
     if not t.get("minimal"):
         return ""
@@ -151,18 +208,31 @@ def minimal_global_qss(t: dict | None = None) -> str:
         background: {panel};
         border-bottom: 1px solid {line};
     }}
-    QFrame#status_column {{
-        background: {panel};
-        border-left: 1px solid {line};
-    }}
+    QFrame#inspector_column,
+    QFrame#status_column,
     QFrame#live_creations {{
         background: {panel};
         border-left: 1px solid {line};
     }}
-    QPushButton#nav {{
-        border-radius: 10px;
-        padding: 8px 12px;
-        border: 1px solid transparent;
+    QTabWidget#inspector_tabs::pane {{
+        border: none;
+        background: {panel};
+    }}
+    QTabBar::tab {{
+        background: {panel2};
+        color: {muted};
+        padding: 6px 12px;
+        border: 1px solid {line};
+        border-bottom: none;
+        border-top-left-radius: 6px;
+        border-top-right-radius: 6px;
+        margin-right: 2px;
+        font-size: 10px;
+    }}
+    QTabBar::tab:selected {{
+        background: {panel};
+        color: {accent};
+        border-color: {accent};
     }}
     QPushButton#nav:checked {{
         background: {accent}22;
@@ -170,17 +240,16 @@ def minimal_global_qss(t: dict | None = None) -> str:
         color: {accent};
     }}
     QScrollBar:vertical {{
-        width: 8px;
+        width: 6px;
         background: {bg};
     }}
     QScrollBar::handle:vertical {{
         background: {line};
-        border-radius: 4px;
+        border-radius: 3px;
     }}
     QStatusBar {{
         border-top: 1px solid {line};
         background: {panel};
         color: {muted};
-        font-family: 'Segoe UI', sans-serif;
     }}
     """

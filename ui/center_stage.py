@@ -35,8 +35,9 @@ class CenterStage(QFrame):
 
         self._topbar = QFrame()
         self._topbar.setObjectName("center_topbar")
+        self._topbar.setFixedHeight(40)
         top_lay = QHBoxLayout(self._topbar)
-        top_lay.setContentsMargins(20, 14, 20, 12)
+        top_lay.setContentsMargins(16, 6, 16, 6)
         top_lay.setSpacing(12)
 
         crumb_col = QVBoxLayout()
@@ -45,6 +46,7 @@ class CenterStage(QFrame):
         self._crumb.setObjectName("center_crumb")
         self._module_title = QLabel("—")
         self._module_title.setObjectName("center_module_title")
+        self._module_title.setVisible(False)
         crumb_col.addWidget(self._crumb)
         crumb_col.addWidget(self._module_title)
         top_lay.addLayout(crumb_col, 1)
@@ -53,11 +55,13 @@ class CenterStage(QFrame):
         self._module_hint.setObjectName("center_module_hint")
         self._module_hint.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self._module_hint.setWordWrap(True)
+        self._module_hint.setVisible(False)
         top_lay.addWidget(self._module_hint, 1)
 
         self._version_badge = QLabel(f"v{GAIA_VERSION}")
         self._version_badge.setObjectName("center_version_badge")
         self._version_badge.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        self._version_badge.setVisible(False)
         top_lay.addWidget(self._version_badge, 0, Qt.AlignmentFlag.AlignTop)
 
         root.addWidget(self._topbar)
@@ -93,10 +97,7 @@ class CenterStage(QFrame):
             return
         spec = self._apps[index]
         group = _group_for_app(spec.app_id)
-        self._crumb.setText(f"Gaia  ·  {group}")
-        self._module_title.setText(f"{spec.icon}  {spec.title}")
-        hint = (spec.description or "")[:120]
-        self._module_hint.setText(hint)
+        self._crumb.setText(f"Gaia  ·  {group}  ·  {spec.icon} {spec.title}")
 
     def apply_theme(self, panel: str, line: str) -> None:
         sync_from_theme()

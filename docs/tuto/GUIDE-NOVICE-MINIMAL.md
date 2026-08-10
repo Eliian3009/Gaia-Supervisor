@@ -3,6 +3,8 @@
 **Version :** v1.2.0-opal · **Août 2026**  
 **Pour qui ?** Toute personne qui veut utiliser Ga-ia **sans connaître le code**, en parlant naturellement en français.
 
+> **Version HTML (recommandée) :** [guide-novice-minimal.html](guide-novice-minimal.html) — captures intégrées, navigation par sommaire.
+
 > Ce guide décrit l'interface **actuelle** : chat unique, 7 agents spécialisés, centre d'intelligence 🧠, 24 modules en mode expert.  
 > L'ancienne interface « ambiances + accès rapide » (`NoviceHome`) est conservée dans le code mais **n'est plus l'écran d'accueil**.
 
