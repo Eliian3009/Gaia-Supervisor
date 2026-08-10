@@ -80,6 +80,10 @@ _AGENT_LAYERS: Dict[str, Any] = {
         "module": "modules/gaia_agents.py",
         "role": "Routeur intent → cyber/vision/domotic/agenda/voice",
     },
+    "specialist_ui": {
+        "module": "core/specialist_agents.py",
+        "role": "7 agents UI — routage chat minimal (detect_agent, APP_AGENT_MAP)",
+    },
     "orca": {
         "module": "modules/orca_orchestrator.py",
         "role": "Fan-out parallèle goals (Fleet)",

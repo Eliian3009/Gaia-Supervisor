@@ -25,6 +25,30 @@ def test_specialist_forced():
     assert agent.id == "creative"
 
 
+def test_specialist_agent_order():
+    from core.specialist_agents import AGENTS
+
+    ids = [a.id for a in AGENTS]
+    assert ids == ["auto", "knowledge", "creative", "life", "vision", "system", "ops"]
+
+
+def test_specialist_app_coverage():
+    from apps.registry import APP_COUNT
+    from core.specialist_agents import APP_AGENT_MAP, uncovered_app_ids
+
+    assert uncovered_app_ids() == []
+    assert len(APP_AGENT_MAP) == APP_COUNT - 1  # hors shell cube
+
+
+def test_agent_for_app():
+    from core.specialist_agents import agent_for_app
+
+    assert agent_for_app("terminal").id == "ops"
+    assert agent_for_app("world").id == "vision"
+    assert agent_for_app("voice").id == "creative"
+    assert agent_for_app("cube").id == "auto"
+
+
 def test_knowledge_add_and_search(tmp_path, monkeypatch):
     from core import gaia_common as gc
     from core import knowledge as kn

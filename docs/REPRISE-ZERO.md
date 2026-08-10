@@ -47,6 +47,7 @@ Ce document fixe le point de départ officiel après reset. Les branches `cursor
 | [`tuto/guide-novice-minimal.html`](tuto/guide-novice-minimal.html) | Même contenu en HTML autonome |
 | [`APPS.md`](APPS.md) | Catalogue **24 apps** |
 | [`AGENTS-SPECIALISES.md`](AGENTS-SPECIALISES.md) | 7 agents spécialisés |
+| [`EQUIPE-AGENTS.md`](EQUIPE-AGENTS.md) | Matrice équipe × 24 apps |
 | [`KNOWLEDGE.md`](KNOWLEDGE.md) | Centre d'intelligence |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Architecture v1.2 — couches, modes, chat, kernel |
 

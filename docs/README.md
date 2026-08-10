@@ -35,6 +35,7 @@
 |----------|---------|
 | [**REPRISE-ZERO.md**](REPRISE-ZERO.md) | **Baseline officielle** — état validé depuis `main` |
 | [**AGENTS-SPECIALISES.md**](AGENTS-SPECIALISES.md) | **7 agents** — routage, mots-clés, apps liées |
+| [**EQUIPE-AGENTS.md**](EQUIPE-AGENTS.md) | **Équipe agents** — matrice apps × sidebar × backend |
 | [**KNOWLEDGE.md**](KNOWLEDGE.md) | **Centre d'intelligence** — mémoire, RAG, ingest |
 | [**GUIDE-NOVICE-MINIMAL.md**](tuto/GUIDE-NOVICE-MINIMAL.md) | **Tutoriel interface minimaliste** — 7 agents, savoir, 24 modules |
 | [**guide-novice-minimal.html**](tuto/guide-novice-minimal.html) | Même guide en HTML autonome |

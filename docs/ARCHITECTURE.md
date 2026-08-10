@@ -210,15 +210,15 @@ GaiaAgent.process()          ← gaia_chat.py
 
 | Agent | Domaine | Apps liées |
 |-------|---------|------------|
-| ✨ auto | Routage automatique | Toutes |
+| ✨ auto | Routage automatique | Toutes (détection) |
 | 🧠 Savoir | Mémoire, RAG | files, knowledge |
-| 🎨 Création | Images, 3D | imagegen, studio3d, dreams |
+| 🎨 Création | Chat, images, 3D, voix | chat, imagegen, studio3d, dreams, voice |
+| 📅 Quotidien | Agenda, mail, maison | agenda, mail, home |
+| 👁 Vision | Caméras, présence, monde | vision, sense, world |
 | ⚙ Système | Réseau, santé | network, health |
-| 👁 Vision | Caméras | vision, sense |
-| 📅 Quotidien | Agenda, mail | agenda, mail, home |
-| 🚀 Ops | Autopilot, deploy | autopilot, github, fleet |
+| 🚀 Ops | Autopilot, deploy, dev | autopilot, deploy, github, fleet, codegraph, terminal, skills, unreal |
 
-Détail : [`AGENTS-SPECIALISES.md`](AGENTS-SPECIALISES.md)
+Détail : [`EQUIPE-AGENTS.md`](EQUIPE-AGENTS.md) · [`AGENTS-SPECIALISES.md`](AGENTS-SPECIALISES.md)
 
 ---
 
@@ -418,6 +418,7 @@ Voir [`BUILD-AND-INSTALL.md`](BUILD-AND-INSTALL.md) · [`installer/README-INSTAL
 
 | Document | Sujet |
 |----------|-------|
+| [**architecture-visuelle.html**](architecture-visuelle.html) | **Schéma visuel** — couches, layouts, captures |
 | [`FEUILLE-DE-ROUTE-DEVELOPPEMENT.md`](FEUILLE-DE-ROUTE-DEVELOPPEMENT.md) | Roadmap V1–V100 |
 | [`HISTORIQUE-V100.md`](HISTORIQUE-V100.md) | Matrice volumes |
 | [`TRUST-AND-SECURITY.md`](TRUST-AND-SECURITY.md) | Trust=0, jetons |
