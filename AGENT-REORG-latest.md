@@ -1,6 +1,6 @@
 # Audit réorganisation — Gaia-Opal (agents)
 
-**Généré :** 2026-08-10 20:03 UTC  
+**Généré :** 2026-08-10 20:34 UTC  
 **Script :** `scripts/agent_reorg_audit.py`  
 **Manifest :** `config/gaia_apps_manifest.json`  
 
@@ -16,7 +16,7 @@
 | `autopilot` | `core/autopilot.py` | Policy + file goals + Trust=0 bypass agent_loop |
 | `agent_loop` | `modules/agent_loop.py` | Boucle O-R-A-V (Observer → Reason → Act → Verify) |
 | `gaia_agents` | `modules/gaia_agents.py` | Routeur intent → cyber/vision/domotic/agenda/voice |
-| `specialist_ui` | `core/specialist_agents.py` | 7 agents UI — routage chat minimal (detect_agent, APP_AGENT_MAP) |
+| `specialist_ui` | `core/agents/` | 7 agents UI par domaine — routage chat (detect_agent, APP_AGENT_MAP) |
 | `orca` | `modules/orca_orchestrator.py` | Fan-out parallèle goals (Fleet) |
 | `skills` | `core/skills.py` | Catalogue SKILL.md offline + pont Jarvis |
 | `task_canvas` | `modules/task_canvas.py` | Mémoire court terme agent (v2.1) |

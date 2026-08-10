@@ -29,27 +29,10 @@ AGENT_COLOR = "#a8ffd0"
 TOOL_COLOR = "#d4a853"
 ERROR_COLOR = "#cf6b5a"
 
-# Intent → Opal app_id
-_APP_HINTS = [
-    (("wifi", "réseau", "reseau", "scan", "bluetooth", "bt "), "network"),
-    (("agenda", "rappel", "rendez-vous"), "agenda"),
-    (("mail", "email", "courriel"), "mail"),
-    (("santé", "sante", "health", "diagnose", "cluster"), "health"),
-    (("3d", "stl"), "studio3d"),
-    (("rêve", "reve", "dream"), "dreams"),
-    (("fichier", "rag", "document"), "files"),
-    (("vision", "caméra", "camera", "face"), "vision"),
-    (("voix", "tts", "speak"), "voice"),
-    (("github", "repo"), "github"),
-    (("maison", "domotique"), "home"),
-    (("autopilot", "autonomie", "goal "), "autopilot"),
-    (("skill", "adhd"), "skills"),
-    (("code graph", "blast", "impact"), "codegraph"),
-    (("deploy", "openship"), "deploy"),
-    (("ruview", "presence", "csi", "sense"), "sense"),
-    (("worldmonitor", "brief", "géopolit"), "world"),
-    (("fleet", "orca", "worktree"), "fleet"),
-]
+# Intent → Opal app_id (délégué à core.agents.routing)
+from core.agents.routing import app_hints as _app_hints_list
+
+_APP_HINTS = _app_hints_list()
 
 _ADHD_MODE = False
 
@@ -218,9 +201,13 @@ class GaiaAgent:
 
         # Agent spécialisé : prioriser le domaine détecté
         try:
-            from core.specialist_agents import detect_agent
+            from core.agents import detect_agent, resolve_app_id
+
             agent = detect_agent(text, self._specialist_id)
-            if agent.id != "auto" and agent.app_ids:
+            resolved = resolve_app_id(text, self._specialist_id)
+            if resolved:
+                self.last_app_id = resolved
+            elif agent.id != "auto" and agent.app_ids:
                 self.last_app_id = agent.app_ids[0]
         except Exception:
             pass
@@ -380,7 +367,7 @@ class GaiaAgent:
                 return None
         try:
             from core.function_calling import fc_system_prompt, run_function_calling
-            from core.specialist_agents import detect_agent, get_agent, system_prefix
+            from core.agents import detect_agent, get_agent, system_prefix
 
             agent = detect_agent(text, self._specialist_id)
             tools_hint = ""

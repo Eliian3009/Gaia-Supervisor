@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from apps.registry import EXPERT_NAV_GROUPS, get_app
+from core.agents import agent_for_app
 
 
 @dataclass(frozen=True)
@@ -270,6 +271,20 @@ def tier_info(tier: str) -> tuple[str, str]:
     return _tier_meta().get(tier, (tier, ""))
 
 
+def agent_id_for_module(app_id: str) -> str:
+    """Agent UI responsable du module (aligné core/agents/)."""
+    return agent_for_app(app_id).id
+
+
+def modules_by_agent() -> dict[str, list[ModuleErgonomics]]:
+    """Modules regroupés par agent UI."""
+    out: dict[str, list[ModuleErgonomics]] = {}
+    for m in _MODULES:
+        aid = agent_id_for_module(m.app_id)
+        out.setdefault(aid, []).append(m)
+    return out
+
+
 def comparison_matrix() -> list[dict]:
     """Lignes pour tableau PDF."""
     rows: list[dict] = []
@@ -280,6 +295,7 @@ def comparison_matrix() -> list[dict]:
             "title": app.title if app else m.app_id,
             "icon": app.icon if app else "□",
             "tier": m.tier_label,
+            "agent": agent_id_for_module(m.app_id),
             "complexity": m.complexity,
             "chat": "✓" if m.chat_first else "—",
             "clicks": m.clicks_typical,

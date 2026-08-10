@@ -4,6 +4,22 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-10 20:35 — equipe-agents-code-structure
+- **Résultat** : PASS
+- **Commande / action** : package `core/agents/` (7 modules domaine + team/coverage/routing/bridge) · shim `specialist_agents.py` · `gaia_chat`/`gaia_minimal`/`module_ergonomics` alignés · `pytest tests/test_agents_team.py tests/test_knowledge_ui.py -q`
+- **Attendu** : code agencé par agent · hints centralisés · API `resolve_app_id` · tests verts
+- **Observé** : **16 passed**
+- **Erreurs** : (aucune)
+- **Notes** : suite PR #20 · branche `cursor/equipe-agents-reorg-56e3`
+
+## 2026-08-10 20:05 — equipe-agents-reorg
+- **Résultat** : PASS
+- **Commande / action** : réorganisation `core/specialist_agents.py` (ordre logique, couverture 23 apps) · `docs/EQUIPE-AGENTS.md` · MAJ AGENTS-SPECIALISES/ARCHITECTURE/AGENT-STACK · `agent_reorg_audit.py --build-only` · `pytest tests/test_knowledge_ui.py -q`
+- **Attendu** : ordre auto→Savoir→Création→Quotidien→Vision→Système→Ops · 23 apps mappées (hors cube) · tests verts · manifest aligné 24 apps
+- **Observé** : **9 passed** (test_knowledge_ui) · audit aligné ✅ · `uncovered_app_ids()` → `[]`
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/equipe-agents-reorg-56e3`
+
 ## 2026-08-10 17:18 — ui-v2-complete-merge
 - **Résultat** : PASS
 - **Commande / action** : UI v2 (knowledge_drawer, inspector_column, gaia_minimal combo/tiroirs) · `build_ergonomie_presentation.py` + `export_ergonomie_pdf.py` (24 modules) · captures minimal-ui · pytest

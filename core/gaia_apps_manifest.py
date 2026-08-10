@@ -81,8 +81,8 @@ _AGENT_LAYERS: Dict[str, Any] = {
         "role": "Routeur intent → cyber/vision/domotic/agenda/voice",
     },
     "specialist_ui": {
-        "module": "core/specialist_agents.py",
-        "role": "7 agents UI — routage chat minimal (detect_agent, APP_AGENT_MAP)",
+        "module": "core/agents/",
+        "role": "7 agents UI par domaine — routage chat (detect_agent, APP_AGENT_MAP)",
     },
     "orca": {
         "module": "modules/orca_orchestrator.py",

@@ -16,7 +16,7 @@ from PyQt6.QtWidgets import (
 )
 
 from core.gaia_common import GAIA_VERSION
-from core.specialist_agents import AGENTS, detect_agent, get_agent
+from core.agents import AGENTS, detect_agent, get_agent
 from core.ui_mode import MODE_NOVICE
 from gaia_chat import GaiaAgent
 from ui.controls import ModeSwitch, ToggleSwitch

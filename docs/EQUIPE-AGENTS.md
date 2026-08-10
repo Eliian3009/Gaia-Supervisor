@@ -1,6 +1,6 @@
 # Équipe d'agents Gaia-Opal
 
-**Version :** v1.2.0-opal · Code : `core/specialist_agents.py` · UI : combo mode simple (`ui/gaia_minimal.py`)
+**Version :** v1.2.0-opal · Code : `core/agents/` · UI : combo mode simple (`ui/gaia_minimal.py`)
 
 Ce document décrit l'**équipe des 7 agents UI**, leur ordre logique, la couverture des **24 apps** et le lien avec la sidebar expert et la pile backend.
 
@@ -105,13 +105,33 @@ L'ordre dans `AGENTS` suit le parcours utilisateur :
 
 ---
 
-## 6. API technique
+## 6. Structure code
+
+```
+core/agents/
+  auto.py        → Agent 0 ✨ Ga-ia
+  knowledge.py   → Agent 1 🧠 Savoir
+  creative.py    → Agent 2 🎨 Création
+  life.py        → Agent 3 📅 Quotidien
+  vision.py      → Agent 4 👁 Vision
+  system.py      → Agent 5 ⚙ Système
+  ops.py         → Agent 6 🚀 Ops
+  team.py        → assemblage ordonné AGENTS
+  coverage.py    → APP_AGENT_MAP, agent_for_app
+  routing.py     → detect_agent, app_hints, resolve_app_id
+  bridge.py      → pont gaia_agents backend
+```
+
+`core/specialist_agents.py` réexporte l'API pour compatibilité.
+
+## 7. API technique
 
 ```python
-from core.specialist_agents import (
+from core.agents import (
     AGENTS, APP_AGENT_MAP,
     detect_agent, get_agent, agent_for_app,
     apps_for_agent, uncovered_app_ids, system_prefix,
+    app_hints, resolve_app_id,
 )
 
 agent = detect_agent("mémorise ce fait")          # → knowledge
@@ -129,7 +149,7 @@ missing = uncovered_app_ids()                     # → [] si couverture complè
 
 ---
 
-## 7. Voir aussi
+## 8. Voir aussi
 
 - [`AGENTS-SPECIALISES.md`](AGENTS-SPECIALISES.md) — mots-clés et phrases types par agent
 - [`APPS.md`](APPS.md) — catalogue des 24 modules
