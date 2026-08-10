@@ -1,27 +1,37 @@
 # 📌 ETAT-PROJET — Gaia-OS / Gaia-Opal (source de vérité)
 
-*Dernière MAJ : 2026-08-07 — v1.2.0-opal · refonte UI sidebar/centre · ergonomie modules · présentations PDF.*
+*Dernière MAJ : 2026-08-10 — v1.2.0-opal · interface minimaliste · 24 apps · centre d'intelligence.*
 
 ## Architecture
 
 | Couche | Rôle | Entry |
 |--------|------|-------|
 | **Gaia-OS** | Boot kernel + services (config, gaia, agent_loop, auto_eval) | `os.py` |
-| **Gaia-Opal** | UI native **mode simple + expert** (21 apps) | `gaia_opal.py` (via `os.py native`) |
-| **Mode simple** | Chat Ga-ia, ambiances, accès rapide | `ui/novice_home.py` |
-| **Mode expert** | 21 modules · `ExpertSidebar` (284 px) + `CenterStage` | `gaia_opal.py` + `apps/registry.py` |
+| **Gaia-Opal** | UI native **mode simple + expert** (24 apps) | `gaia_opal.py` (via `os.py native`) |
+| **Mode simple** | Chat Ga-ia, 7 agents, savoir 🧠, suggestions | `ui/gaia_minimal.py` (`GaiaMinimalShell`) |
+| **Mode expert** | 24 modules · `ExpertSidebar` (284 px) + `CenterStage` | `gaia_opal.py` + `apps/registry.py` |
+| **Agents** | Routage Savoir / Création / Système / Vision / Quotidien / Ops | `core/specialist_agents.py` |
+| **Savoir** | Mémoire + RAG + ingest unifiés | `core/knowledge.py` |
 | **Ergonomie** | Comparaison modules, vue simplifiée panneaux | `core/module_ergonomics.py` |
-| **Compagnon vivant** | 11 ambiances + suggestions | `core/companion_vibes.py` |
+| **Thème défaut** | Gaia Minimal (9 thèmes cyclables) | `ui/themes.py` |
 | **Autopilot** | Queue goals + O‑R‑A‑V (policy autonomous) | `core/autopilot.py` + `modules/agent_loop.py` |
 | **ToolRegistry** | ~151 outils modules | `kernel/tool.py` |
 
-## ✅ Livré (v1.2.0-opal)
+## ✅ Livré (v1.2.0-opal — interface minimaliste)
+
+- [x] **GaiaMinimalShell** — chat unique, 7 agents, centre d'intelligence 🧠
+- [x] **24 apps** — knowledge, imagegen, unreal ajoutés au registre
+- [x] **Thème Gaia Minimal** par défaut
+- [x] **NL savoir** — ajouter, chercher, indexer via chat
+- [x] **Docs utilisateur** — `GUIDE-NOVICE-MINIMAL.md`, `AGENTS-SPECIALISES.md`, `KNOWLEDGE.md`
+- [x] **Mode expert** — 5 groupes sidebar, panneaux `GAIA_SIMPLE_UI`
+- [x] **Validation** — tests 24 panneaux · `TEST_LOG.md`
+
+## ✅ Livré (v1.2.0-opal — précédent)
 
 - [x] **Mode simple** — chat, bulles, caméra/micro, suggestions, Autopilot toggle
-- [x] **Mode expert** — 5 groupes sidebar, 21 panneaux
-- [x] **Refonte UI expert** — `ExpertSidebar` (accès rapide, filtre, 284 px) + `CenterStage` (fil d'Ariane, chrome module)
-- [x] **11 ambiances** compagnon vivant (`COMPANION_VIBES`)
-- [x] **Ergonomie** — `module_ergonomics.py`, panneaux `GAIA_SIMPLE_UI`, accès rapide
+- [x] **Refonte UI expert** — `ExpertSidebar` + `CenterStage`
+- [x] **11 ambiances** compagnon vivant (`COMPANION_VIBES`) — legacy `novice_home`
 - [x] **PDF présentations** — Ergonomie (15 p.), Tuto fonctionnement (32 p.), Famille (29 p.), Entreprise (30 p.)
 - [x] **Captures** — 21 modules + mode simple (`docs/validation/screenshots/`)
 - [x] **Validation** — `Lancer-Phase-Correction.bat` · tests ergonomie + modules

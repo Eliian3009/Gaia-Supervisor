@@ -14,8 +14,6 @@
 > **Installation en une commande :** `Install-Gaia.bat`  
 > **MSI complet :** voir [`installer/README-INSTALLATION.md`](../installer/README-INSTALLATION.md)
 
-> **PYTHONPATH** : laisser vide. `bootstrap.py` et `core/env_guard.py` gèrent les chemins.
-
 ---
 
 ## Lancement utilisateur
@@ -26,12 +24,12 @@
 Lancer-GaiaOpal-Mode-Simple.bat
 ```
 
-- Chat Ga-ia en une fenêtre — pas besoin de choisir parmi 21 apps
-- **Ambiances** compagnon vivant (suggestions adaptées)
-- **Accès rapide** : 5 groupes pour ouvrir un module expert en un clic
-- Caméra et micro à droite
+- **Un seul écran** : chat Ga-ia + 7 agents + centre d'intelligence 🧠
+- **Suggestions** cliquables (wifi, agenda, savoir, diagnostic…)
+- **Caméra et micro** en bas de fenêtre
+- **Pas besoin** de choisir parmi 24 apps — parlez naturellement
 
-### Mode expert (21 modules)
+### Mode expert (24 modules)
 
 ```bat
 Lancer-GaiaOpal-Mode-Expert.bat
@@ -45,25 +43,18 @@ Sidebar avec 5 groupes · panneaux simplifiés (`GAIA_SIMPLE_UI=1` par défaut).
 Lancer-GaiaOpal.bat
 ```
 
-L'installateur MSI place `Gaia-Opal-<version>.exe` dans `Program Files\Gaia-Opal`.
-
 ---
 
 ## Quel guide lire ?
 
-| Besoin | Document | PDF |
-|--------|----------|-----|
-| Comprendre les 21 modules rapidement | — | [**Ergonomie**](presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf) |
-| Tutoriel pas à pas illustré | [TUTO-FONCTIONNEMENT.md](tuto/TUTO-FONCTIONNEMENT.md) | [Tuto fonctionnement](presentation/exports/Gaia-Opal-Tuto-Fonctionnement.pdf) |
-| Premiers pas mode simple | [MODE-NOVICE.md](tuto/MODE-NOVICE.md) | [Modes novice/expert](presentation/exports/Gaia-Opal-Modes-Novice-Expert.pdf) |
-| Ambiances & compagnon vivant | [COMPAGNON-VIVANT.md](COMPAGNON-VIVANT.md) | [Guide famille](presentation/exports/Gaia-Opal-Presentation-Famille.pdf) |
-
-Générer les PDF localement :
-
-```bat
-Creer-Presentation-Ergonomie.bat
-Creer-Tuto-Fonctionnement.bat
-```
+| Besoin | Document |
+|--------|----------|
+| **Première utilisation — tutoriel complet** | [**GUIDE-NOVICE-MINIMAL.md**](tuto/GUIDE-NOVICE-MINIMAL.md) |
+| Comprendre les 7 agents | [AGENTS-SPECIALISES.md](AGENTS-SPECIALISES.md) |
+| Centre d'intelligence (savoir) | [KNOWLEDGE.md](KNOWLEDGE.md) |
+| Liste des 24 modules | [APPS.md](APPS.md) |
+| Pas à pas illustré (complément) | [MODE-NOVICE.md](tuto/MODE-NOVICE.md) |
+| Sécurité Trust=0 | [TRUST-AND-SECURITY.md](TRUST-AND-SECURITY.md) |
 
 ---
 
@@ -87,31 +78,32 @@ Lancer-GaiaOpal.bat
   → os.py native
       → kernel.boot_os()
       → GaiaOpalWindow (PyQt6)
-          → ui_mode = novice → NoviceHome (chat)
-          → ui_mode = expert → ExpertSidebar + CenterStage (21 modules)
+          → ui_mode = novice → GaiaMinimalShell (chat minimal)
+          → ui_mode = expert → ExpertSidebar + CenterStage (24 modules)
 ```
 
 ---
 
 ## Interface — deux expériences
 
-### Mode simple
+### Mode simple (`GaiaMinimalShell`)
 
 | Zone | Rôle |
 |------|------|
-| **En-tête** | Ga-ia · Mode autonome · Mode expert |
-| **Ambiances** | Barre scrollable — change les suggestions |
-| **Accès rapide** | 5 groupes → module expert |
-| **Chat** | Bulles Vous / Réflexion / Ga-ia |
-| **Média** | Caméra + micro |
+| **En-tête** | Ga-ia · **7 agents** (chips) · 🧠 Savoir · **Auto** · **Expert** |
+| **Chat** | Bulles Vous / Ga-ia / Action / Savoir / Erreur |
+| **Suggestions** | Phrases prêtes à l'emploi |
+| **Input** | Langage courant + bouton → |
+| **Média** | Caméra + micro (barre basse) |
+| **Panneau 🧠** | Ajout, indexation, recherche savoir (latéral) |
 
 ### Mode expert (3 colonnes)
 
 | Colonne | Contenu |
 |---------|---------|
-| **Gauche** (`ui/expert_sidebar.py`, 284 px) | Accès rapide (Chat, Agenda, Fichiers, Réseau) · filtre modules · 5 groupes repliables · badge Autopilot · 8 thèmes |
-| **Centre** (`ui/center_stage.py`) | Fil d'Ariane `Gaia · Groupe` · titre module · panneau actif — vue simple ou complète |
-| **Droite** (`ui/status_column.py`) | CPU, cluster, Wi‑Fi/BT, état live |
+| **Gauche** (284 px) | 5 groupes · 24 apps · filtre · thèmes |
+| **Centre** | Panneau actif — actions + résultat français |
+| **Droite** | CPU, cluster, Wi‑Fi/BT, créations live |
 
 ---
 
@@ -121,14 +113,14 @@ Variable `GAIA_SIMPLE_UI=1` (défaut) : gros boutons, résultat en français, JS
 
 | Tier | Exemples |
 |------|----------|
-| 🟢 Quotidien | Chat, Agenda, Fichiers, Voix |
-| 🎨 Créer | Rêves, 3D |
+| 🟢 Quotidien | Chat, Agenda, Fichiers, Savoir, Voix |
+| 🎨 Créer | Rêves, 3D, Images, Unreal |
 | 📬 Communication | Courriel, Réseau (confirmation Trust) |
 | 🏠 Maison | Domotique, Sense, Vision |
 | 🚀 Avancé | Autopilot, Skills, Fleet |
 | 🔧 Technique | Terminal, Santé, GitHub |
 
-Référence code : `core/module_ergonomics.py` · PDF : `Gaia-Opal-Presentation-Ergonomie.pdf`
+Référence : `core/module_ergonomics.py` · [APPS.md](APPS.md)
 
 ---
 
@@ -138,10 +130,12 @@ Toutes les données vivent sous **`GAIA_BASE`** (voir [CONFIG.md](CONFIG.md)) :
 
 ```text
 {GAIA_BASE}/
-├── config/gaia.json       # config unique (ui_mode, oauth, etc.)
-├── config/email.json      # identifiants chiffrés (optionnel)
+├── config/gaia.json
+├── knowledge_ingest/      # notes ajoutées au savoir
+├── memory/                # faits mémorisés
+├── docs/knowledge/        # sync index savoir
 ├── state/network_sim.json
-├── faces/, models/, memory/, logs/, agenda/
+├── faces/, models/, logs/, agenda/
 ```
 
 ---
@@ -150,7 +144,6 @@ Toutes les données vivent sous **`GAIA_BASE`** (voir [CONFIG.md](CONFIG.md)) :
 
 ```bat
 Lancer-Tests-GUI.bat
-Lancer-Phase-Correction.bat
 pytest tests/test_module_ergonomics.py -v
 ```
 
@@ -160,7 +153,7 @@ Skip forcé : `set GAIA_SKIP_GUI_TESTS=1`
 
 ## Suite
 
+- [**GUIDE-NOVICE-MINIMAL.md**](tuto/GUIDE-NOVICE-MINIMAL.md) — tutoriel principal
 - [ARCHITECTURE.md](ARCHITECTURE.md) — couches système
-- [APPS.md](APPS.md) — les 21 applications
-- [tuto/TUTO-FONCTIONNEMENT.md](tuto/TUTO-FONCTIONNEMENT.md) — tutoriel illustré v1.2
-- [COMPAGNON-VIVANT.md](COMPAGNON-VIVANT.md) — ambiances compagnon vivant
+- [APPS.md](APPS.md) — les 24 applications
+- [AGENTS-SPECIALISES.md](AGENTS-SPECIALISES.md) — les 7 agents

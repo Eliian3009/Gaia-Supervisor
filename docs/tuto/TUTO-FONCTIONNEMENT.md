@@ -1,22 +1,25 @@
 # Tutoriel de fonctionnement — Gaia-Opal v1.2
 
-*Guide illustré · mode simple · mode expert · 21 modules · compagnon vivant*
+*Guide illustré · interface minimaliste · mode expert · 24 modules*
 
-> **Pour qui ?** Famille, télétravail, curieux — sans connaître le code.  
-> **Visuels :** captures **Orange Rouille** (août 2026) — [`wasteland-premium.html`](wasteland-premium.html)
+> **📘 Tutoriel principal :** [**GUIDE-NOVICE-MINIMAL.md**](GUIDE-NOVICE-MINIMAL.md) — chat, 7 agents, centre d'intelligence, exemples quotidiens.  
+> **Pour qui ?** Famille, télétravail, curieux — sans connaître le code.
+
+> **Note :** ce document contient des sections historiques (ambiances `NoviceHome`, 21 modules, Orange Rouille). L'interface **actuelle** utilise `GaiaMinimalShell` et **24 apps**. Voir aussi [AGENTS-SPECIALISES.md](../AGENTS-SPECIALISES.md) et [KNOWLEDGE.md](../KNOWLEDGE.md).
 
 ---
 
 ## Sommaire
 
 1. [Démarrage rapide](#1-démarrage-rapide)
-2. [Mode simple — le chat](#2-mode-simple--le-chat)
-3. [Ambiances compagnon vivant](#3-ambiances-compagnon-vivant)
-4. [Caméra et micro](#4-caméra-et-micro)
-5. [Mode expert — 5 groupes](#5-mode-expert--5-groupes)
-6. [Les 21 modules en détail](#6-les-21-modules-en-détail)
-7. [Trust et sécurité](#7-trust-et-sécurité)
-8. [Commandes utiles](#8-commandes-utiles)
+2. [Mode simple — interface minimaliste](#2-mode-simple--interface-minimaliste)
+3. [Les 7 agents spécialisés](#3-les-7-agents-spécialisés)
+4. [Centre d'intelligence](#4-centre-dintelligence)
+5. [Caméra et micro](#5-caméra-et-micro)
+6. [Mode expert — 5 groupes](#6-mode-expert--5-groupes)
+7. [Les 24 modules en détail](#7-les-24-modules-en-détail)
+8. [Trust et sécurité](#8-trust-et-sécurité)
+9. [Commandes utiles](#9-commandes-utiles)
 
 ---
 
@@ -29,13 +32,123 @@
 | **Hors ligne** | Agenda, fichiers, 3D, voix — sans Internet |
 | **Ollama** | Optionnel — améliore le chat (`Lancer-GaiaOpal-Avec-Ollama.bat`) |
 
-**Résultat attendu :** fenêtre sombre **Orange Rouille**, chat à gauche, média à droite.
+**Résultat attendu :** fenêtre sombre **Gaia Minimal**, chat central, agents en haut, média en bas.
 
 ![Mode simple — fenêtre principale](screenshots/01-fenetre-mode-simple.png)
 
+> Captures à jour : `docs/validation/screenshots/minimal-ui/` · générer avec `python scripts/capture_minimal_ui.py`
+
 ---
 
-## 2. Mode simple — le chat
+## 2. Mode simple — interface minimaliste
+
+L'écran d'accueil actuel (`GaiaMinimalShell`) est un **chat unique** enrichi de :
+
+| Élément | Rôle |
+|---------|------|
+| **Chips agents** (✨🧠🎨⚙👁📅🚀) | Forcer ou laisser router un domaine (Savoir, Création, Système…) |
+| **🧠** | Ouvre le **centre d'intelligence** (ajout, index, recherche) |
+| **Auto** | Toggle Autopilot (mode autonome — désactivé par défaut) |
+| **Expert** | Bascule vers les 24 modules |
+| **Suggestions** | Wifi, agenda, savoir, diagnostic… |
+| **Bulles** | Vous · Ga-ia · Action · Savoir · Erreur |
+
+### Exemples à essayer
+
+```
+Scanne le wifi
+Mon agenda
+Ajoute au savoir que le code invité est sur le frigo
+Génère une image d'une forêt au crépuscule
+Diagnostic système
+help
+```
+
+Guide complet : [**GUIDE-NOVICE-MINIMAL.md**](GUIDE-NOVICE-MINIMAL.md)
+
+---
+
+## 3. Les 7 agents spécialisés
+
+| Icône | Agent | Exemples |
+|-------|-------|----------|
+| ✨ | Ga-ia (auto) | Tout — routage automatique |
+| 🧠 | Savoir | « Retiens que… », « Cherche dans le savoir » |
+| 🎨 | Création | Images, rêves, STL |
+| ⚙ | Système | Wifi, diagnostic, cluster |
+| 👁 | Vision | Caméras, visages |
+| 📅 | Quotidien | Agenda, mail, domotique |
+| 🚀 | Ops | Autopilot, GitHub, deploy |
+
+Détail : [AGENTS-SPECIALISES.md](../AGENTS-SPECIALISES.md)
+
+---
+
+## 4. Centre d'intelligence
+
+Le savoir Gaia regroupe faits, documents indexés et notes — **100 % local**.
+
+| Action | Chat | Panneau 🧠 |
+|--------|------|------------|
+| Ajouter | « Ajoute au savoir que… » | Zone texte + Ajouter |
+| Indexer | « Indexe le savoir » | Indexer tout |
+| Chercher | « Cherche dans le savoir : … » | Champ recherche |
+| Stats | « État du savoir » | Bandeau stats |
+
+Détail : [KNOWLEDGE.md](../KNOWLEDGE.md)
+
+---
+
+## 5. Caméra et micro
+
+La **barre média** est en **bas** de la fenêtre mode simple (caméra + micro). Pour la reconnaissance faciale avancée : mode expert → **Vision**.
+
+---
+
+## 6. Mode expert — 5 groupes
+
+| Groupe | Modules |
+|--------|---------|
+| 💬 Parler & Créer | Chat, Rêves, 3D, Voix, **Images** |
+| 📅 Quotidien | Agenda, Courriel, Fichiers, **Savoir**, Réseau |
+| 🏠 Environnement | Maison, Sense, World, Vision |
+| 🚀 Agent & Ops | Autopilot, Skills, Fleet, Deploy |
+| 🔧 Technique | Terminal, Code Graph, Santé, GitHub, **Unreal** |
+
+Liste complète : [APPS.md](../APPS.md)
+
+---
+
+## 7. Les 24 modules en détail
+
+Voir le tableau complet dans [APPS.md](../APPS.md) et le [GUIDE-NOVICE-MINIMAL.md](GUIDE-NOVICE-MINIMAL.md#9--les-24-modules--que-fait-chacun-).
+
+---
+
+## 8. Trust et sécurité
+
+Trust=0 : mail, wifi, deploy et écritures Unreal demandent **votre confirmation**. Détail : [TRUST-AND-SECURITY.md](../TRUST-AND-SECURITY.md)
+
+---
+
+## 9. Commandes utiles
+
+| Commande | Effet |
+|----------|-------|
+| `help` | Aide |
+| `intentions` | Phrases NL reconnues |
+| `tools` / `skills` | Catalogues |
+| `autopilot on/off/kill` | Autopilot |
+| `goal <texte>` | Objectif Autopilot |
+| `status` / `cluster` | État système |
+
+---
+
+## Annexe — Interface historique (NoviceHome)
+
+*Les sections ci-dessous décrivent l'ancienne interface « ambiances + accès rapide ». Elle reste dans le code (`ui/novice_home.py`) mais n'est plus l'écran par défaut.*
+
+## 2 bis. Mode simple — le chat (historique)
 
 Ga-ia est votre assistant dans **une seule fenêtre** — pas besoin de choisir parmi 21 apps.
 

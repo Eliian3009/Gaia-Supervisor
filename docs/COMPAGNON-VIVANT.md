@@ -1,10 +1,12 @@
 # Compagnon vivant — Gaia-Opal en local
 
+> **Note v1.2 (interface minimaliste) :** l'écran d'accueil actuel (`GaiaMinimalShell`) utilise des **7 agents spécialisés** et des **suggestions** fixes à la place de la barre d'ambiances. Les ambiances ci-dessous restent disponibles dans `ui/novice_home.py` (legacy) et via `core/companion_vibes.py`. Voir [AGENTS-SPECIALISES.md](AGENTS-SPECIALISES.md) et [GUIDE-NOVICE-MINIMAL.md](tuto/GUIDE-NOVICE-MINIMAL.md).
+
 Gaia-Opal regroupe les usages que l'on trouve dans les assistants IA populaires — **voix, images, mémoire, scénarios, personnages** — mais **sur votre PC**, en français, avec **Trust=0** par défaut.
 
-## Dans l'application
+## Dans l'application (legacy NoviceHome)
 
-En **mode simple**, une rangée d'**ambiances** apparaît sous l'en-tête :
+En **mode simple** (ancienne interface `NoviceHome`), une rangée d'**ambiances** apparaît sous l'en-tête :
 
 | Ambiance | Équivalent marché (inspiration) | Modules Gaia |
 |----------|----------------------------------|--------------|

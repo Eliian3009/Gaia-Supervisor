@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-10 01:10 — docs-interface-minimal-v1.2
+- **Résultat** : PASS (rédaction)
+- **Commande / action** : Mise à jour docs/README, APPS (24), GETTING-STARTED, ETAT-PROJET, COMPAGNON-VIVANT, TUTO-FONCTIONNEMENT, MODE-NOVICE ; création GUIDE-NOVICE-MINIMAL, AGENTS-SPECIALISES, KNOWLEDGE
+- **Attendu** : Tutoriel novice complet · 7 agents documentés · savoir · 24 modules · liens cohérents
+- **Observé** : 3 nouveaux guides + 8 fichiers mis à jour
+- **Erreurs** : (aucune)
+- **Notes** : PDF historiques (21 modules) signalés dans docs/README
+
 ## 2026-08-09 21:50 — audit-fonctionnel-24-apps
 - **Résultat** : PASS
 - **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_NET_BACKEND=sim python3 -m pytest tests/ --ignore=tests/gui -q` ; `pytest tests/gui/ -q` ; `test_expert_window_switches_all_modules` ; boot `GaiaOpalWindow(app)`

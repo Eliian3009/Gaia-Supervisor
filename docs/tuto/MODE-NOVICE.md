@@ -2,8 +2,10 @@
 
 *Guide pas à pas · v1.2 · Août 2026*
 
-> **Interface :** thème **Orange Rouille** par défaut (texture cuivre, cartes verre, 3 colonnes en mode expert).  
-> Galerie : [`wasteland-premium.html`](wasteland-premium.html)
+> **📘 Tutoriel principal :** [**GUIDE-NOVICE-MINIMAL.md**](GUIDE-NOVICE-MINIMAL.md)  
+> **Interface actuelle :** Gaia Minimal · GaiaMinimalShell · 7 agents · savoir 🧠 · 24 modules expert.
+
+> **Interface (historique) :** thème Orange Rouille — galerie [`wasteland-premium.html`](wasteland-premium.html)
 
 Ce tutoriel vous accompagne **de l’installation à l’utilisation quotidienne** de Gaia-Opal avec l’interface **mode simple** (chat type ChatGPT) et le **mode expert** (21 modules organisés).
 

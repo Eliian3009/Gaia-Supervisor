@@ -14,34 +14,32 @@
 |----------|--------|
 | **Offline-first** | Modèles et données sous `GAIA_BASE` — aucun cloud obligatoire |
 | **Trust=0** | Aucune action réseau/mail/deploy sans confirmation humaine ou Autopilot explicite |
-| **Deux modes** | **Simple** (chat Ga-ia) · **Expert** (21 modules groupés) |
+| **Deux modes** | **Simple** (chat Ga-ia + 7 agents + savoir 🧠) · **Expert** (24 modules groupés) |
 | **Ergonomie** | Actions en 1–2 clics · résultat en français · JSON repliable (`GAIA_SIMPLE_UI=1`) |
-| **Thème UI** | **Orange Rouille** par défaut — texture cuivre homogène, cartes verre |
-| **Compagnon vivant** | 11 ambiances — suggestions adaptées au style d'usage |
-| **Langage courant** | Chat NL → outils via `core/nl_intents.py` (21 modules) |
+| **Thème UI** | **Gaia Minimal** par défaut — sombre cuivre ; 9 thèmes cyclables en expert |
+| **Agents** | 7 spécialistes (Savoir, Création, Système, Vision, Quotidien, Ops) — routage auto |
+| **Langage courant** | Chat NL → outils via `core/nl_intents.py` (24 modules) |
 | **Robustesse** | Mode SIM auto si matériel absent |
 | **Langue** | Interface 100 % française |
 
 ---
 
-## 🎨 Interface — Orange Rouille
+## 🎨 Interface — Gaia Minimal (défaut)
 
-Thème par défaut **Wasteland** : grain cuivre brossé, colonnes et cartes en verre, une texture continue sur toute la fenêtre.
-
-| Capture | Description |
-|---------|-------------|
-| ![Mode simple](docs/tuto/screenshots/01-fenetre-mode-simple.png) | Mode simple — chat + média |
-| ![Mode expert](docs/tuto/screenshots/04-fenetre-mode-expert.png) | Mode expert — 3 colonnes |
+Thème **Gaia Minimal** : fond sombre, accents cuivre, interface chat-first. **Orange Rouille** et 7 autres thèmes restent disponibles en mode expert.
 
 | Ressource | Lien |
 |-----------|------|
-| **Galerie thème** | [`docs/tuto/wasteland-premium.html`](docs/tuto/wasteland-premium.html) |
-| **Captures tutoriel** | [`docs/tuto/screenshots/`](docs/tuto/screenshots/) |
-| **21 modules** | [`docs/validation/screenshots/index.html`](docs/validation/screenshots/index.html) |
-| **Tokens UI** | [`ui/themes.py`](ui/themes.py) · [`ui/card_styles.py`](ui/card_styles.py) |
+| **Guide novice (nouveau)** | [`docs/tuto/GUIDE-NOVICE-MINIMAL.md`](docs/tuto/GUIDE-NOVICE-MINIMAL.md) |
+| **7 agents spécialisés** | [`docs/AGENTS-SPECIALISES.md`](docs/AGENTS-SPECIALISES.md) |
+| **Centre d'intelligence** | [`docs/KNOWLEDGE.md`](docs/KNOWLEDGE.md) |
+| **24 modules** | [`docs/APPS.md`](docs/APPS.md) |
+| **Captures minimal UI** | [`docs/validation/screenshots/minimal-ui/`](docs/validation/screenshots/minimal-ui/) |
+| **Galerie Orange Rouille** | [`docs/tuto/wasteland-premium.html`](docs/tuto/wasteland-premium.html) |
+| **Tokens UI** | [`ui/themes.py`](ui/themes.py) · [`ui/minimal_qss.py`](ui/minimal_qss.py) |
 
 ```bat
-python scripts\capture_tuto_screenshots.py
+python scripts\capture_minimal_ui.py
 python scripts\capture_all_modules_screenshots.py
 ```
 
@@ -50,24 +48,27 @@ python scripts\capture_all_modules_screenshots.py
 ## 🧊 Mode simple — recommandé (famille)
 
 ```
-┌────────────────────────────────────────────┬──────────────────┐
-│  Ga-ia · Ambiances · Accès rapide (5 grp)  │  Caméra · Micro  │
-│  Chat (bulles Vous / Réflexion / Ga-ia)    │  (panneau média) │
-│  Suggestions cliquables                    │                  │
-└────────────────────────────────────────────┴──────────────────┘
+┌──────────────────────────────────────────────────────────────────┐
+│  Ga-ia  [✨🧠🎨⚙👁📅🚀]  🧠 Savoir  Auto ☐  Expert              │
+│  Chat · bulles Vous / Ga-ia / Action / Savoir                    │
+│  [Suggestions] · champ NL · →                                    │
+│  [Caméra · Micro]                                                │
+└──────────────────────────────────────────────────────────────────┘
 ```
 
 ```bat
 Lancer-GaiaOpal-Mode-Simple.bat
 ```
 
-- **Ambiances** : Romance · Créatif · Productif · Maison… → [`docs/COMPAGNON-VIVANT.md`](docs/COMPAGNON-VIVANT.md)
-- **Accès rapide** : 5 groupes ouvrent un module en mode expert en un clic
-- **Autopilot** : case « Mode autonome » dans l'en-tête (activation consciente)
+- **7 agents** : Savoir, Création, Système, Vision, Quotidien, Ops — ou routage **auto** ✨
+- **Centre d'intelligence 🧠** : ajouter, indexer, chercher dans le savoir local
+- **Suggestions** : wifi, agenda, savoir, diagnostic…
+- **Autopilot** : toggle **Auto** dans l'en-tête (activation consciente)
+- **Tutoriel complet** : [`docs/tuto/GUIDE-NOVICE-MINIMAL.md`](docs/tuto/GUIDE-NOVICE-MINIMAL.md)
 
 ---
 
-## ⚙ Mode expert — 21 modules · 5 groupes
+## ⚙ Mode expert — 24 modules · 5 groupes
 
 ```
 ┌──────────────────┬──────────────────────────────┬──────────────────┐
@@ -86,11 +87,11 @@ Lancer-GaiaOpal-Mode-Expert.bat
 
 | Groupe | Modules |
 |--------|---------|
-| 💬 Parler & Créer | Chat, Rêves, 3D, Voix |
-| 📅 Quotidien | Agenda, Courriel, Fichiers, Réseau |
+| 💬 Parler & Créer | Chat, Rêves, 3D, Voix, **Images** |
+| 📅 Quotidien | Agenda, Courriel, Fichiers, **Savoir**, Réseau |
 | 🏠 Environnement | Maison, Sense, World, Vision |
 | 🚀 Agent & Ops | Autopilot, Skills, Fleet, Deploy |
-| 🔧 Technique | Terminal, Code Graph, Santé, GitHub |
+| 🔧 Technique | Terminal, Code Graph, Santé, GitHub, **Unreal** |
 
 **Comparaison ergonomique** (tier, complexité, actions simples) : [`core/module_ergonomics.py`](core/module_ergonomics.py)
 
