@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-  Build-Installer.ps1 — Pipeline complet : PyInstaller EXE + MSI Inno Setup.
+  Build-Installer.ps1 -- Pipeline complet : PyInstaller EXE + MSI Inno Setup.
 
 .DESCRIPTION
-  1. pyinstaller build_opal.spec → dist/Gaia-Opal-<version>/Gaia-Opal-<version>.exe
-  2. iscc installer\gaia_opal.iss → dist/installer/Gaia-Opal-Setup-<version>.exe
+  1. pyinstaller build_opal.spec -> dist/Gaia-Opal-<version>/Gaia-Opal-<version>.exe
+  2. iscc installer\gaia_opal.iss -> dist/installer/Gaia-Opal-Setup-<version>.exe
 
 .EXAMPLE
   powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\Build-Installer.ps1
@@ -48,7 +48,7 @@ if ($Clean) {
 }
 
 if (-not $SkipPyInstaller) {
-    Write-Host "[1/2] PyInstaller build_opal.spec…" -ForegroundColor Cyan
+    Write-Host "[1/2] PyInstaller build_opal.spec..." -ForegroundColor Cyan
     & $VenvPy -m pip install pyinstaller -q
     $env:GAIA_BASE = $Repo
     Push-Location $Repo
@@ -67,11 +67,11 @@ if (-not $SkipMsi) {
         if (Test-Path $isccPath) { $iscc = @{ Source = $isccPath } }
     }
     if (-not $iscc) {
-        Write-Warn "Inno Setup 6 (iscc) absent — installe : https://jrsoftware.org/isdl.php"
+        Write-Warn "Inno Setup 6 (iscc) absent -- installe : https://jrsoftware.org/isdl.php"
         Write-Host "EXE seul disponible : dist\$DistStamp\$ExeName"
         exit 0
     }
-    Write-Host "[2/2] Inno Setup gaia_opal.iss…" -ForegroundColor Cyan
+    Write-Host "[2/2] Inno Setup gaia_opal.iss..." -ForegroundColor Cyan
     & $iscc.Source (Join-Path $Here "gaia_opal.iss") "/DMyAppVersion=$Version"
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     $msi = Join-Path $Repo "dist\installer\$MsiName"
