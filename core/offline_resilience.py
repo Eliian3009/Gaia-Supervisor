@@ -61,7 +61,19 @@ def _cfg(key: str, default=None):
 
 
 def _cfg_host() -> str:
-    return _cfg("ollama_host", "127.0.0.1")
+    """Host Ollama NU (sans port) — passe par gc.ollama_host_port() (NORME).
+
+    gc.cfg('ollama_host') peut contenir '127.0.0.1:11434' (format host:port hérité
+    de OLLAMA_HOST) ; le passer tel quel à socket.create_connection → hostname
+    invalide → is_online() faux même quand Ollama répond (bug V113 réel).
+    """
+    try:
+        import gaia_common as gc
+        host, _port = gc.ollama_host_port()
+        return host
+    except Exception:
+        raw = _cfg("ollama_host", "127.0.0.1")
+        return str(raw).replace("http://", "").replace("https://", "").rsplit(":", 1)[0]
 
 
 def _cfg_port() -> int:
