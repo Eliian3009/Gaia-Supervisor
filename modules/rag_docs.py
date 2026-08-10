@@ -270,9 +270,12 @@ def _finalize_index(entries, n_docs, t0, docs_dir) -> dict:
     try:
         texts = [c["text"] for c in entries]
         if texts and _embed_available():
-            vecs = _embed_texts(texts[:200])  # garde-fou taille
-            if vecs and len(vecs) == len(texts):
-                for c, v in zip(entries, vecs):
+            batch = texts[:200]  # garde-fou taille (batch Ollama)
+            vecs = _embed_texts(batch)
+            # compare avec la taille du BATCH (pas texts complet : sinon la
+            # condition 200==2553 est toujours False -> mode lexical à tort)
+            if vecs and len(vecs) == len(batch):
+                for c, v in zip(entries[: len(vecs)], vecs):
                     c["vec"] = v
                 index["mode"] = "embed"
     except Exception:
