@@ -1,6 +1,6 @@
 # Release — Gaia-Opal v1.2.0-opal
 
-**Statut :** ✅ **TAGUÉ** — validation automatisée SIM/CI PASS · sections terrain manuelles Windows en attente  
+**Statut :** ✅ **TAGUÉ** `v1.2.0-opal` @ `3d7ac83` (repositionné 2026-08-10) · gate A SIM/CI PASS  
 **Date :** 2026-08-10  
 **Commit :** `main` @ tag `v1.2.0-opal`  
 **Branche :** `main`
