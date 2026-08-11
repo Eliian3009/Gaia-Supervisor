@@ -63,10 +63,10 @@ Lancer-Checklist-V1.2.0.bat
 
 | # | Test | OK |
 |---|------|-----|
-| 4.1 | Scanner Wi‑Fi → SSID réels | ☐ |
-| 4.2 | Scanner BT → appareils réels | ☐ |
-| 4.3 | Connecter WPA → demande mot de passe | ☐ |
-| 4.4 | **Forcer** → dialogue Trust=0 | ☐ |
+| 4.1 | Scanner Wi‑Fi → SSID réels | ✅ (10 SSID réels : Mon TBNK, BELL765, zenab212…) |
+| 4.2 | Scanner BT → appareils réels | ✅ (4 appareils BT réels) |
+| 4.3 | Connecter WPA → demande mot de passe | ☐ (interactif — faire devant UI) |
+| 4.4 | **Forcer** → dialogue Trust=0 | ☐ (interactif — faire devant UI) |
 
 ---
 
@@ -74,8 +74,8 @@ Lancer-Checklist-V1.2.0.bat
 
 | # | Test | OK |
 |---|------|-----|
-| 5.1 | `ping 10.0.0.2` depuis Puissance | ☐ |
-| 5.2 | Inspecteur expert : nœud Mini-PC vert | ☐ |
+| 5.1 | `ping 10.0.0.2` depuis Puissance | ✅ (1 ms, TTL=128 — + Ollama Mini-PC 3 modèles) |
+| 5.2 | Inspecteur expert : nœud Mini-PC vert | ✅ (registry `ping(mini-pc)` → alive=True, state=online, method=icmp) |
 
 ---
 
