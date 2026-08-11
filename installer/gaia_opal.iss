@@ -7,8 +7,8 @@
 #endif
 #define MyAppName "Gaia-Opal"
 #define MyAppPublisher "Gaia"
-#define MyAppDistName "Gaia-Opal-{#MyAppVersion}"
-#define MyAppExeName "Gaia-Opal-{#MyAppVersion}.exe"
+#define MyAppDistName "Gaia-Opal-" + MyAppVersion
+#define MyAppExeName "Gaia-Opal-" + MyAppVersion + ".exe"
 #define MyAppURL "https://github.com/Eliian3009/Gaia-Supervisor"
 
 [Setup]
@@ -35,9 +35,9 @@ UninstallDisplayIcon={app}\{#MyAppExeName}
 Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "Créer une icône Ga-ia sur le Bureau"; GroupDescription: "Raccourcis:"; Flags: checked
-Name: "installprereqs"; Description: "Installer Ollama + FFmpeg + configurer GAIA_BASE"; GroupDescription: "Prérequis:"; Flags: checked
-Name: "pullmodels"; Description: "Télécharger le modèle chat Ollama (nemotron-nano:9b)"; GroupDescription: "Prérequis:"; Flags: checked
+Name: "desktopicon"; Description: "Créer une icône Ga-ia sur le Bureau"; GroupDescription: "Raccourcis:"
+Name: "installprereqs"; Description: "Installer Ollama + FFmpeg + configurer GAIA_BASE"; GroupDescription: "Prérequis:"
+Name: "pullmodels"; Description: "Télécharger le modèle chat Ollama (nemotron-nano:9b)"; GroupDescription: "Prérequis:"
 Name: "startup"; Description: "Lancer Ga-ia au démarrage Windows"; GroupDescription: "Raccourcis:"; Flags: unchecked
 
 [Files]
