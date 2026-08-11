@@ -150,6 +150,7 @@ def load(name: str) -> Dict[str, Any]:
     # Import + whitelist tools
     if str(d) not in sys.path:
         sys.path.insert(0, str(d))
+    sys.modules.pop(name, None)  # import FRAIS (jamais de cache inter-dossier)
     try:
         mod = importlib.import_module(name)
     except Exception as e:
@@ -203,6 +204,7 @@ def unload(name: str) -> bool:
     """Retire un plugin du registre interne (pas de suppression disque)."""
     if name in _registry:
         del _registry[name]
+        sys.modules.pop(name, None)  # purge cache import (rechargement frais)
         return True
     return False
 

@@ -19,11 +19,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-for p in (str(ROOT / "core"), str(ROOT / "modules"), str(ROOT / "kernel")):
+for p in (str(ROOT / "core"), str(ROOT / "modules")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
 import core.plugin_loader as pl
+
+_ORIG_PLUGINS_DIR = pl._plugins_dir  # restauration systématique (session-safe)
 
 
 def _temp_plugins():
@@ -45,6 +47,11 @@ def _temp_plugins():
     return d
 
 
+def _restore_plugins_dir():
+    """Restaure _plugins_dir original pour ne pas polluer les autres tests."""
+    pl._plugins_dir = _ORIG_PLUGINS_DIR
+
+
 def test_discover_finds_plugins():
     d = _temp_plugins()
     try:
@@ -53,6 +60,7 @@ def test_discover_finds_plugins():
         assert "broken_plugin" in names
     finally:
         import shutil; shutil.rmtree(d, ignore_errors=True)
+        _restore_plugins_dir()
 
 
 def test_load_registers_tools_only():
@@ -66,6 +74,7 @@ def test_load_registers_tools_only():
         assert pl.unload("meteo_plugin") is True
     finally:
         import shutil; shutil.rmtree(d, ignore_errors=True)
+        _restore_plugins_dir()
 
 
 def test_broken_plugin_graceful():
@@ -76,6 +85,7 @@ def test_broken_plugin_graceful():
         assert "error" in r
     finally:
         import shutil; shutil.rmtree(d, ignore_errors=True)
+        _restore_plugins_dir()
 
 
 def test_loaded_and_unload():
@@ -87,6 +97,7 @@ def test_loaded_and_unload():
         assert "meteo_plugin" not in pl.loaded()
     finally:
         import shutil; shutil.rmtree(d, ignore_errors=True)
+        _restore_plugins_dir()
 
 
 if __name__ == "__main__":
