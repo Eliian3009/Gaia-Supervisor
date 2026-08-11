@@ -116,7 +116,119 @@ _CATALOG: Dict[str, Dict[str, str]] = {
         "msg.rule_created": "Rule created: {nom}",
         "msg.mem_recorded": "Event remembered",
     },
+    "es": {
+        "ui.refresh": "Actualizar",
+        "ui.search": "Buscar",
+        "ui.close": "Cerrar",
+        "ui.save": "Guardar",
+        "ui.cancel": "Cancelar",
+        "ui.delete": "Eliminar",
+        "ui.load": "Cargar",
+        "ui.unload": "Descargar",
+        "ui.on": "Activado",
+        "ui.off": "Desactivado",
+        "ui.status": "Estado",
+        "ui.actions": "Acciones",
+        "ui.permissions": "Permisos",
+        "ui.plugins": "Complementos",
+        "ui.settings": "Ajustes",
+        "ui.help": "Ayuda",
+        "ui.error": "Error",
+        "ui.ok": "OK",
+        "ui.pending": "Pendiente",
+        "ui.done": "Hecho",
+        "ui.running": "En curso",
+        "ui.paused": "En pausa",
+        "ui.unknown": "Desconocido",
+        "state.nominal": "Nominal",
+        "state.degraded": "Degradado",
+        "state.critical": "Crítico",
+        "state.online": "En línea",
+        "state.offline": "Fuera de línea",
+        "state.up": "Activo",
+        "state.down": "Inactivo",
+        "action.allume_lumiere": "Enciende la luz",
+        "action.eteint_lumiere": "Apaga la luz",
+        "action.envoie_mail": "Envía un correo",
+        "action.ajoute_rdv": "Añade una cita",
+        "action.generer_3d": "Genera un objeto 3D",
+        "action.scan_reseau": "Escanea la red",
+        "action.lance_backup": "Ejecuta una copia",
+        "action.diagnostic": "Ejecuta el diagnóstico",
+        "msg.backup_ok": "Copia terminada ({n} archivos)",
+        "msg.backup_stale": "Última copia hace {jours} d",
+        "msg.plugin_loaded": "Complemento cargado: {name}",
+        "msg.plugin_unloaded": "Complemento descargado: {name}",
+        "msg.peer_down": "Nodo remoto fuera de línea",
+        "msg.peer_up": "Nodo remoto en línea",
+        "msg.rule_created": "Regla creada: {nom}",
+        "msg.mem_recorded": "Evento recordado",
+    },
+    "de": {
+        "ui.refresh": "Aktualisieren",
+        "ui.search": "Suchen",
+        "ui.close": "Schließen",
+        "ui.save": "Speichern",
+        "ui.cancel": "Abbrechen",
+        "ui.delete": "Löschen",
+        "ui.load": "Laden",
+        "ui.unload": "Entladen",
+        "ui.on": "Ein",
+        "ui.off": "Aus",
+        "ui.status": "Status",
+        "ui.actions": "Aktionen",
+        "ui.permissions": "Berechtigungen",
+        "ui.plugins": "Plugins",
+        "ui.settings": "Einstellungen",
+        "ui.help": "Hilfe",
+        "ui.error": "Fehler",
+        "ui.ok": "OK",
+        "ui.pending": "Ausstehend",
+        "ui.done": "Fertig",
+        "ui.running": "Läuft",
+        "ui.paused": "Pausiert",
+        "ui.unknown": "Unbekannt",
+        "state.nominal": "Nominal",
+        "state.degraded": "Degradiert",
+        "state.critical": "Kritisch",
+        "state.online": "Online",
+        "state.offline": "Offline",
+        "state.up": "Aktiv",
+        "state.down": "Inaktiv",
+        "action.allume_lumiere": "Schaltet das Licht ein",
+        "action.eteint_lumiere": "Schaltet das Licht aus",
+        "action.envoie_mail": "Sendet eine E-Mail",
+        "action.ajoute_rdv": "Fügt einen Termin hinzu",
+        "action.generer_3d": "Generiert ein 3D-Objekt",
+        "action.scan_reseau": "Scannt das Netzwerk",
+        "action.lance_backup": "Führt ein Backup aus",
+        "action.diagnostic": "Führt die Diagnose aus",
+        "msg.backup_ok": "Backup fertig ({n} Dateien)",
+        "msg.backup_stale": "Letztes Backup vor {jours} T",
+        "msg.plugin_loaded": "Plugin geladen: {name}",
+        "msg.plugin_unloaded": "Plugin entladen: {name}",
+        "msg.peer_down": "Remote-Knoten offline",
+        "msg.peer_up": "Remote-Knoten online",
+        "msg.rule_created": "Regel erstellt: {nom}",
+        "msg.mem_recorded": "Ereignis gemerkt",
+    },
 }
+
+# Ordre de repli si une clé manque dans la langue active : la langue
+# demandée -> fr (référence) -> clé brute (jamais de KeyError).
+_FALLBACK_ORDER = ["fr"]
+
+
+def _resolve(key: str, lng: str) -> str | None:
+    """Résout une clé avec repli : langue active -> fr -> None."""
+    cat = _CATALOG.get(lng)
+    if cat and key in cat:
+        return cat[key]
+    for fb in _FALLBACK_ORDER:
+        fcat = _CATALOG.get(fb)
+        if fcat and key in fcat:
+            return fcat[key]
+    return None
 
 _forced_lang: str | None = None
 
@@ -160,12 +272,15 @@ def reset_lang() -> None:
 
 
 def t(key: str, **kwargs: Any) -> str:
-    """Traduit une clé dans la langue active. Jamais de KeyError."""
+    """Traduit une clé dans la langue active.
+
+    Repli : langue active -> fr (référence) -> clé brute.
+    Jamais de KeyError.
+    """
     lng = lang()
-    cat = _CATALOG.get(lng, _CATALOG["fr"])
-    tmpl = cat.get(key)
+    tmpl = _resolve(key, lng)
     if tmpl is None:
-        return key  # clé manquante : visible pour compléter le catalogue
+        return key  # clé absente de toutes les langues : visible
     try:
         return tmpl.format(**kwargs) if kwargs else tmpl
     except (KeyError, IndexError, ValueError):
