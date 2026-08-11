@@ -14,11 +14,15 @@ from __future__ import annotations
 import json
 from typing import Optional
 
-from PyQt6.QtCore import Qt, pyqtSignal, QUrl, QObject, QThread
+from PyQt6.QtCore import Qt, pyqtSignal, QUrl, QObject, QThread, QMetaObject
 from PyQt6.QtWidgets import (QWidget, QPushButton, QComboBox, QHBoxLayout, QLabel,
                               QFrame)
 from PyQt6.QtGui import QColor
 from PyQt6.QtNetwork import QNetworkAccessManager, QNetworkRequest, QNetworkReply
+try:
+    import sip  # PyQt6 : vérifie si un widget est détruit avant d'accéder à ses slots (anti-crash V166)
+except ImportError:  # pragma: no cover
+    sip = None  # fallback si sip absent
 
 # Configuration centralisée (source unique)
 try:
@@ -98,6 +102,20 @@ class ModelSwitcher(QFrame):
     online_toggled = pyqtSignal(bool)   # émis quand on bascule offline/online
     models_loaded = pyqtSignal(list)    # émis quand la liste est rafraîchie (label, id)
 
+    def _guard_slot(self, fn):
+        """Décore un slot PyQt : anti-crash cross-thread (V166-style).
+
+        Vérifie sip.isdeleted(self) avant exécution → si le widget est détruit
+        pendant un slot déclenché par un thread, on ignore silencieusement
+        au lieu de lever RuntimeError.
+        """
+        def wrapper(*args, **kwargs):
+            if sip is not None and sip.isdeleted(self):
+                return None  # widget détruit → no-op
+            return fn(*args, **kwargs)
+        return wrapper
+
+
     def __init__(self, parent: Optional[QWidget] = None):
         super().__init__(parent)
         cfg = get_config()
@@ -169,8 +187,8 @@ class ModelSwitcher(QFrame):
         self._loader.moveToThread(self._loader_thread)
 
         self._loader_thread.started.connect(self._loader.load)
-        self._loader.finished.connect(self._on_models_loaded)
-        self._loader.error.connect(self._on_models_error)
+        self._loader.finished.connect(self._guard_slot(self._on_models_loaded))
+        self._loader.error.connect(self._guard_slot(self._on_models_error))
         self._loader.finished.connect(self._loader_thread.quit)
         self._loader.error.connect(self._loader_thread.quit)
         self._loader_thread.finished.connect(self._loader_thread.deleteLater)
