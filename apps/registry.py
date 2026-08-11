@@ -33,6 +33,7 @@ _APPS: list[AppSpec] = [
     AppSpec("chat", "Chat", "Conversation avec Ga-ia", "💬", "gaia_chat", "GaiaChatPanel"),
     AppSpec("autopilot", "Autopilot", "File d'objectifs autonome", "🚀", "apps.autopilot.panel", "AutopilotPanel"),
     AppSpec("skills", "Skills", "Hub Agent Skills", "🧩", "apps.skills_hub.panel", "SkillsPanel"),
+    AppSpec("plugins", "Plugins", "Écosystème open-source (V140)", "🧰", "apps.plugins.panel", "PluginsPanel"),
     AppSpec("codegraph", "Code Graph", "Impact radius code", "🕸", "apps.codegraph.panel", "CodeGraphPanel"),
     AppSpec("deploy", "Deploy", "Openship SIM", "📦", "apps.deploy.panel", "DeployPanel"),
     AppSpec("sense", "Sense", "RuView présence SIM", "📡", "apps.sense.panel", "SensePanel"),
@@ -59,7 +60,7 @@ _APPS: list[AppSpec] = [
 # Mode expert — sidebar regroupée (Cube masqué)
 EXPERT_NAV_GROUPS: list[tuple[str, list[str]]] = [
     ("💬 Parler & Créer", ["chat", "dreams", "studio3d", "voice", "imagegen"]),
-    ("📅 Quotidien", ["agenda", "mail", "files", "knowledge", "network"]),
+    ("📅 Quotidien", ["agenda", "mail", "files", "knowledge", "network", "plugins"]),
     ("🏠 Environnement", ["home", "sense", "world", "vision"]),
     ("🚀 Agent & Ops", ["autopilot", "skills", "fleet", "deploy"]),
     ("🔧 Technique", ["terminal", "codegraph", "health", "github", "unreal"]),
