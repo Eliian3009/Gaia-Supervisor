@@ -50,10 +50,10 @@ def check_py_compile() -> tuple:
     return (not errors, len(files), errors)
 
 
-def check_pytest(target: str = "") -> tuple:
-    """pytest sur la cible (défaut tests/). Retourne (ok, sortie)."""
-    t = target or "tests/"
-    code, out, err = _run([PY, "-m", "pytest", t, "-q", "--tb=short"])
+def check_pytest(targets: list[str] | None = None) -> tuple:
+    """pytest sur les cibles (défaut tests/). Retourne (ok, sortie)."""
+    t = targets or ["tests/"]
+    code, out, err = _run([PY, "-m", "pytest", *t, "-q", "--tb=short"])
     return (code == 0, (out or "") + (err or ""))
 
 
@@ -71,7 +71,7 @@ def check_git_clean() -> tuple:
     return (not dirty, dirty)
 
 
-def run(target: str = "") -> dict:
+def run(targets: list[str] | None = None) -> dict:
     """Exécute les 3 étapes. Retourne le rapport détaillé."""
     report = {"py_compile": None, "pytest": None, "git_clean": None, "ok": False}
     # 1) py_compile
@@ -81,7 +81,7 @@ def run(target: str = "") -> dict:
         report["ok"] = False
         return report
     # 2) pytest
-    ok, out = check_pytest(target)
+    ok, out = check_pytest(targets)
     report["pytest"] = {"ok": ok, "output": out[-800:]}
     if not ok:
         report["ok"] = False
@@ -95,9 +95,9 @@ def run(target: str = "") -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="CI locale Gaia (V141)")
-    ap.add_argument("target", nargs="?", default="", help="cible pytest (défaut tests/)")
+    ap.add_argument("targets", nargs="*", default=[], help="cibles pytest (défaut tests/)")
     args = ap.parse_args()
-    rep = run(args.target)
+    rep = run(args.targets or None)
     print(f"=== CI LOCALE (V141) ===")
     pc = rep["py_compile"]
     print(f"  1. py_compile : {'OK' if pc['ok'] else 'FAIL'} ({pc['count']} fichiers)"

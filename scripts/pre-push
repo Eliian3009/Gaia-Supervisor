@@ -32,18 +32,20 @@ if [ -n "$BASE" ]; then
   FILES=$(git diff --name-only "$BASE"..HEAD 2>/dev/null | grep '\.py$' || true)
 fi
 
-TARGET=""
+TARGET_ARGS=()
 if [ -n "$FILES" ]; then
-  TEST_HITS=$(echo "$FILES" | sed -n 's#^tests/\(test_[^/]*\.py\)$#tests/\1#p' | sort -u | tr '\n' ' ')
+  TEST_HITS=$(echo "$FILES" | sed -n 's#^tests/\(test_[^/]*\.py\)$#tests/\1#p' | sort -u)
   if [ -n "$TEST_HITS" ]; then
-    TARGET="$TEST_HITS"
+    while IFS= read -r f; do TARGET_ARGS+=("$f"); done <<< "$TEST_HITS"
   fi
 fi
-[ -z "$TARGET" ] && TARGET="tests/"
+if [ "${#TARGET_ARGS[@]}" -eq 0 ]; then
+  TARGET_ARGS=("tests/")
+fi
 
-echo "[V141] pre-push: CI locale (py_compile + pytest $TARGET)"
+echo "[V141] pre-push: CI locale (py_compile + pytest ${TARGET_ARGS[*]})"
 cd "$ROOT" || exit 1
-"$PY" automation/ci_local.py "$TARGET"
+"$PY" automation/ci_local.py "${TARGET_ARGS[@]}"
 rc=$?
 if [ $rc -ne 0 ]; then
   echo "[V141] CI locale ÉCHEC — push bloqué (voir rapport ci-dessus)."
