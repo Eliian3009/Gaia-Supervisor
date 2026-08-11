@@ -40,7 +40,7 @@
 
 - [x] **Gate A SIM/CI** — phase_correction 0 échec · bench 26/26 · pytest 165+10 · tag `v1.2.0-opal`
 - [ ] **Gate B Windows** — `Lancer-Checklist-V1.2.0.bat` sections 2, 4, 5, 6 (réseau RJ45 + Graph M365 réel)
-- [ ] Build MSI `Gaia-Opal-Setup-1.4.0-opal.exe` (optionnel post-gate B)
+- [x] Build MSI `Gaia-Opal-Setup-1.4.0-opal.exe` (243 Mo, lzma2/ultra64 — fix .iss `ed8b6ed` : defines imbriqués + flag Tasks)
 
 ## Présentations (consultation)
 
