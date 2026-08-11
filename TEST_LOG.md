@@ -4,7 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
-## 2026-08-11 02:30 — ui-tabs-v5-cinq-onglets
+## 2026-08-11 02:22 — fix-layout-call-tool
+- **Résultat** : PASS
+- **Commande / action** : `ensure_registry_apps_in_layout()` · nav auto→gaia_hub · `call_tool`/`ToolRegistry.call` sans conflit `name=` · QSS pills agents · `pytest tests/ -q -k "not image_perf and not installer"`
+- **Attendu** : hubs accessibles avec ancien layout.json · contacts_add OK · 186 tests
+- **Observé** : **186 passed** · migration layout 24→30 apps confirmée
+- **Erreurs** : (aucune)
+- **Notes** : supprimer `state/layout.json` si problème persiste (régénéré auto au boot)
+
 - **Résultat** : PASS
 - **Commande / action** : refonte 5 onglets (Ga-ia, Création, Connexion, Quotidien, Paramètres) · hubs + notes/contacts/sync · `pytest tests/ -q -k "not image_perf and not installer"`
 - **Attendu** : 30 apps · agents visibles alignés · tests verts

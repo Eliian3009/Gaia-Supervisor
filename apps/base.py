@@ -248,10 +248,10 @@ def _import_module(module_name: str):
         raise
 
 
-def _call_module_fallback(name: str, **kwargs: Any) -> dict[str, Any]:
-    target = _resolve_fallback(name)
+def _call_module_fallback(tool: str, **kwargs: Any) -> dict[str, Any]:
+    target = _resolve_fallback(tool)
     if not target:
-        return _err(f"outil '{name}' inconnu", code="tool_not_found")
+        return _err(f"outil '{tool}' inconnu", code="tool_not_found")
     module_name, func_name = target
     try:
         mod = _import_module(module_name)
@@ -558,25 +558,25 @@ class BaseAppPanel(QWidget):
     def refresh(self) -> None:
         self.set_status("Rafraîchi.")
 
-    def call_tool(self, name: str, **kwargs: Any) -> dict[str, Any]:
+    def call_tool(self, tool: str, /, **kwargs: Any) -> dict[str, Any]:
         _ensure_kernel_package()
         try:
             from core.action_log import log_action
 
-            log_action(self.APP_ID, f"call_tool:{name}", detail=str(kwargs)[:300])
+            log_action(self.APP_ID, f"call_tool:{tool}", detail=str(kwargs)[:300])
         except Exception:
             pass
         try:
             from kernel.tool import get_tool_registry
 
             registry = get_tool_registry()
-            result = _repair_registry_result(registry.call(name.split(".")[-1], **kwargs))
+            result = _repair_registry_result(registry.call(tool.split(".")[-1], **kwargs))
             if isinstance(result, dict) and result.get("ok"):
                 return result
-            fallback = _call_module_fallback(name, **kwargs)
+            fallback = _call_module_fallback(tool, **kwargs)
             return fallback if fallback.get("ok") else result
         except Exception:
-            return _call_module_fallback(name, **kwargs)
+            return _call_module_fallback(tool, **kwargs)
 
     def emit_preview(self, text: str, kind: str = "text") -> None:
         """Push human-readable text to the main window preview pane."""

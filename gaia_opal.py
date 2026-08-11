@@ -275,6 +275,7 @@ class GaiaOpalWindow(QMainWindow):
         # === LAYOUT DYNAMIQUE (V33) — ordre persisté appliqué avant construction ===
         self._built_apps: set[str] = set()   # panneaux réellement construits (lazy)
         self._panel_last_switch_ms = 0.0     # dernier temps de switch mesuré
+        self._layout_migrated = False
         self._load_layout_state()            # restaure ordre + apps dynamiques
 
         self.all_app_specs = list_apps()
@@ -325,6 +326,8 @@ class GaiaOpalWindow(QMainWindow):
         self._pulse_timer.start(900)
         self._update_status()
         self._apply_kernel_status()
+        if self._layout_migrated:
+            self._save_layout_state()
 
     def _build_kernel_banner(self) -> QLabel:
         """Bannière de mode dégradé (kernel indisponible) — masquée par défaut."""
@@ -505,8 +508,11 @@ class GaiaOpalWindow(QMainWindow):
         self._switch_panel(idx)
 
     def _on_agent_nav_changed(self, agent_id: str) -> None:
-        """Sélection d'un agent → ouvre son module principal (ex. Quotidien → Agenda)."""
-        if agent_id in ("", "auto"):
+        """Sélection d'un agent → ouvre son module principal (ex. Quotidien → Calendrier)."""
+        if not agent_id:
+            return
+        if agent_id == "auto":
+            self.switch_app_by_id("gaia_hub")
             return
         from core.agents.coverage import apps_for_agent
 
@@ -684,6 +690,10 @@ class GaiaOpalWindow(QMainWindow):
             ids = data.get("panel_order")
             if isinstance(ids, list) and ids:
                 set_panel_order([str(i) for i in ids])
+            from apps.registry import ensure_registry_apps_in_layout
+
+            if ensure_registry_apps_in_layout():
+                self._layout_migrated = True
         except Exception as e:
             print(f"[Gaia-Opal] layout ignoré: {e}")
 

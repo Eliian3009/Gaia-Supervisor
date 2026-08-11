@@ -177,7 +177,14 @@ class GaiaExpertShell(QFrame):
                 break
 
     def _open_primary_module(self, agent_id: str) -> None:
-        if not agent_id or agent_id == "auto":
+        if not agent_id:
+            return
+        if agent_id == "auto":
+            from apps.registry import panel_index
+
+            idx = panel_index("gaia_hub")
+            if idx >= 0:
+                self.module_requested.emit(idx)
             return
         idx = self.module_bar.primary_module_index()
         if idx is not None and idx >= 0:

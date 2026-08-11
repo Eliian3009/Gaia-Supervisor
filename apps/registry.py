@@ -107,6 +107,38 @@ def set_panel_order(ids: list[str]) -> None:
     _panel_order = valid
 
 
+def ensure_registry_apps_in_layout() -> bool:
+    """Ajoute les apps du registre absentes du layout persisté (migration).
+
+    Corrige les installations dont state/layout.json date d'avant l'ajout
+    de nouveaux hubs (ex. gaia_hub) — sans cela panel_index() renvoie -1.
+    """
+    default = [a.app_id for a in _APPS]
+    current = panel_order()
+    if not current:
+        return False
+    missing = [aid for aid in default if aid not in current]
+    if not missing:
+        return False
+    new_order = list(current)
+    for aid in missing:
+        default_idx = default.index(aid)
+        insert_at = len(new_order)
+        for j in range(default_idx - 1, -1, -1):
+            pred = default[j]
+            if pred in new_order:
+                insert_at = new_order.index(pred) + 1
+                break
+        else:
+            for succ in default[default_idx + 1 :]:
+                if succ in new_order:
+                    insert_at = new_order.index(succ)
+                    break
+        new_order.insert(insert_at, aid)
+    set_panel_order(new_order)
+    return True
+
+
 def panel_order() -> list[str]:
     """Ordre courant des panneaux (défaut : ordre d'enregistrement _APPS)."""
     return list(_panel_order) if _panel_order else [a.app_id for a in _APPS]
