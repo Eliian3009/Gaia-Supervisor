@@ -1,9 +1,9 @@
 ; Inno Setup — Gaia-Opal / Ga-ia — installateur complet Windows
 ; Build : powershell -File installer\Build-Installer.ps1
-; Ou    : iscc installer\gaia_opal.iss /DMyAppVersion=2.8.0-opal
+; Ou    : iscc installer\gaia_opal.iss /DMyAppVersion=2.9.0-opal
 
 #ifndef MyAppVersion
-  #define MyAppVersion "2.8.0-opal"
+  #define MyAppVersion "2.9.0-opal"
 #endif
 #define MyAppName "Gaia-Opal"
 #define MyAppPublisher "Gaia"

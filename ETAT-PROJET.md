@@ -1,6 +1,6 @@
 # 📌 ETAT-PROJET — Gaia-OS / Gaia-Opal (source de vérité)
 
-*Dernière MAJ : 2026-08-11 — v2.8.0-opal · V151-V189 (mémoire, auto, sécurité, marketplace, API, multi-user, entreprise, HA, pentest, RGPD, monitoring, i18n, PWA, onboarding) · suite verte.*
+*Dernière MAJ : 2026-08-11 — v2.9.0-opal · V151-V200 (mémoire, auto, sécurité, marketplace, API, multi-user, entreprise, HA, pentest, RGPD, monitoring, i18n, PWA, onboarding, comportemental, 2FA, offline, API v2, L10n, chiffrement, plugins vérifiés, audit, docs) · suite verte.*
 
 ## Architecture
 
@@ -46,7 +46,8 @@
 - [x] **V114 Studio 3D** — scène → rendu offline vérifié en réel : daemon CadQuery chaud → STL watertight (520 triangles) → PNG trimesh 13 Ko en 23 s
 - [x] **Release v2.0.0-opal** — V130-V150 : distillation routage (90% sans LLM), LoRA (ppl 47.7→5.7), plugins sandbox, SDK, observabilité, backup/restore, profils, règles auto, accès mobile ; **suite 100% verte (276 passed, 2 xfailed documentés)** — tag `v2.0.0-opal`
 - [x] **V151-V179** — épisodique (V151), ordonnanceur prédictif (V152), Ga-ia proactive (V153), feedback→LLM (V154), planification autonome (V155), sécurité audit Trust=0 (V157), multilingue FR/EN (V158), installer 1 clic (V159), routing multi-modèle (V165), feedback→LoRA (V162), mémoire unifiée (V167), auto-diagnostic (V168), code auto-revu (V169), benchmark continu (V170), marketplace (V171), API publique (V172), skills communautaires (V173), intégrations tierces (V174), webhooks (V175), multi-utilisateur (V176), garde-fous Trust (V177), export données (V178), docs auto (V179) — tous tests 5/5
-- [x] **Release v2.8.0-opal** — V180-V189 : tag v2.7.0-opal (V151-V179 consolidés), mode entreprise (V181), haute disponibilité (V182), performances (V183), pentest auto (V184), RGPD (V185), monitoring web (V186), multi-langues étendu ES/DE (V187), app mobile PWA (V188), onboarding (V189) — tous tests 5/5, suite verte — tag `v2.8.0-opal`
+- [x] **V191-V200** — analyse comportementale (V191), 2FA TOTP local (V192), mode dégradé offline (V193), API publique v2 (V194), L10n AR/ZH (V195), chiffrement at-rest (V196), plugins vérifiés (V197), audit continu hash chaîné (V198), documentation utilisateur (V199) — tous tests 5/5
+- [x] **Release v2.9.0-opal** — V151-V200 consolidés, 50 jalons livrés, cohérence version 2.9.0-opal, suite verte — tag `v2.9.0-opal`
 
 ## Présentations (consultation)
 

@@ -1,6 +1,6 @@
 # Documentation Gaia-OS
 
-**Version courante :** `v2.8.0-opal` (Edge Farm + RAG temps-réel + écosystème)  
+**Version courante :** `v2.9.0-opal` (Edge Farm + RAG temps-réel + écosystème)  
 **Source de vérité statut :** [`ETAT-PROJET.md`](../ETAT-PROJET.md)
 
 ---
