@@ -596,7 +596,11 @@ def build_viewer_html() -> str:
   <span class="badge">{VERSION}</span>
   <h1>5 interfaces unifiées</h1>
   <p class="sub">Fusion mode simple (7 agents) + mode expert (24 modules) en un seul parcours.</p>
-  <a class="cta" href="lire.html">▶ Lire les 5 concepts (page unique, texte grand)</a>
+  <div class="warn" style="background:rgba(224,128,112,0.15);border:2px solid #e08070;border-radius:10px;padding:1rem;margin:1rem 0;font-size:0.95rem;color:#f0c0b0">
+    <strong>⚠ Dépôt GitHub privé</strong> — les liens « prévisualisation en ligne » ne fonctionnent pas.
+    Utilisez <strong>LIRE.md sur GitHub</strong> (connecté) ou le bouton ci-dessous sur votre PC.
+  </div>
+  <a class="cta" href="lire.html">▶ Ouvrir sur ce PC (lire.html)</a>
   <p style="color:var(--muted);font-size:0.95rem;margin-bottom:0.5rem">Ou aller directement à :</p>
   <div class="links">{concept_links}</div>
   <div class="tip">
@@ -709,6 +713,84 @@ def build_lire_html() -> str:
 </html>"""
 
 
+def build_lire_markdown() -> str:
+    """Markdown lisible sur GitHub (dépôt privé — les liens externes ne marchent pas)."""
+    zones = "\n".join(f"| {e} **{n}** | {d} |" for e, n, d in ZONES)
+    parts = [
+        f"# Gaia-Opal {VERSION} — 5 interfaces unifiées\n",
+        "> **Comment lire ce document**\n"
+        "> - **Sur GitHub** (connecté) : ce fichier s'affiche directement, lisible.\n"
+        "> - **Sur votre PC** : double-cliquez `Lancer-Presentations-UI-Unifiee.bat` "
+        "ou ouvrez `docs/presentation/alternatives-unifiees/lire.html`.\n"
+        "> - Les liens htmlpreview **ne fonctionnent pas** — dépôt privé.\n",
+        "## Contexte\n",
+        "Gaia-Opal propose aujourd'hui **deux interfaces** :\n",
+        "- **Mode simple** : chat + combo **7 agents** + tiroirs 🧠📷\n",
+        f"- **Mode expert** : **{len(APPS_V3)} modules** en 5 groupes sidebar\n",
+        "Objectif : **un seul mode**, 5 zones, sans bascule Simple/Expert visible.\n",
+        "### Les 5 zones proposées\n",
+        "| Zone | Rôle |\n|------|------|\n" + zones + "\n",
+        "Nouveautés v3 : Mesh RJ45 (V224), sync iPhone (V227), OAuth QR (V228), "
+        "settings_hub (V232), audit sécurité (V235).\n",
+        "---\n",
+    ]
+    for c in CONCEPTS:
+        nav = "\n".join(f"- {n}" for n in c.navigation)
+        mod = "\n".join(f"- {m}" for m in c.modules_access)
+        pros = "\n".join(f"- {p}" for p in c.pros)
+        cons = "\n".join(f"- {x}" for x in c.cons)
+        parts.append(f"""## Concept {c.num} — {c.title}
+
+*{c.tagline}*
+
+### Principe
+{c.philosophy}
+
+### Navigation
+{nav}
+
+### Accès aux {len(APPS_V3)} modules
+{mod}
+
+### Fusion agents
+{c.agent_strategy}
+
+**Avantages**
+{pros}
+
+**Limites**
+{cons}
+
+**Idéal pour :** {c.best_for}
+
+---
+""")
+    compare = "\n".join(
+        f"| {c.num} | **{c.title}** | {c.tagline} | {c.best_for} |"
+        for c in CONCEPTS
+    )
+    parts.append(f"""## Synthèse
+
+| # | Concept | Approche | Public |
+|---|---------|----------|--------|
+{compare}
+
+### Recommandation hybride
+
+Combiner :
+1. **Rail contextuel** (concept 3) — structure desktop proche expert v3
+2. **Chat Ga-ia par défaut** (concept 1) — écran d'accueil conversationnel
+3. **Recherche rapide** (concept 4) — accès direct aux modules
+
+S'appuyer sur `settings_hub` V232 pour la zone Paramètres. Supprimer le toggle Simple/Expert.
+
+---
+
+*Gaia-Opal {VERSION} · Document de conception · Eliian3009/Gaia-Supervisor*
+""")
+    return "\n".join(parts)
+
+
 def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     index_path = OUT_DIR / "index.html"
@@ -720,6 +802,9 @@ def main() -> int:
     lire_path = OUT_DIR / "lire.html"
     lire_path.write_text(build_lire_html(), encoding="utf-8")
     print(f"OK: {lire_path.relative_to(ROOT)} (lisible écran)")
+    md_path = OUT_DIR / "LIRE.md"
+    md_path.write_text(build_lire_markdown(), encoding="utf-8")
+    print(f"OK: {md_path.relative_to(ROOT)} (GitHub privé)")
     for c in CONCEPTS:
         path = OUT_DIR / f"concept-{c.num:02d}-{c.slug}.html"
         path.write_text(build_concept_html(c), encoding="utf-8")

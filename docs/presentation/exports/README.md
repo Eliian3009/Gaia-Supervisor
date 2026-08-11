@@ -22,21 +22,15 @@ Fichiers visuels prêts à consulter (sans navigateur).
 | **Gaia-Opal-UI-Concept-04-onglets-recherche.pdf** | 5 | Concept 4 — Onglets + recherche ⌘K |
 | **Gaia-Opal-UI-Concept-05-flux-unique.pdf** | 5 | Concept 5 — Flux unique (scroll) |
 
-### Interface unifiée — voir en ligne (HTML, pas PDF GitHub)
+### Interface unifiée — lire (dépôt **privé**)
 
-GitHub **ne prévisualise pas** les PDF — utilisez ces liens HTML :
+Les liens web publics (htmlpreview, raw GitHub, PDF GitHub) **ne fonctionnent pas** — le repo est privé.
 
-| Lien | Contenu |
-|------|---------|
-| [**★ Page d'accueil**](https://htmlpreview.github.io/?https://raw.githubusercontent.com/Eliian3009/Gaia-Supervisor/cursor/ui-unifiee-pdf-56e3/docs/presentation/alternatives-unifiees/voir.html) | Menu des 5 concepts |
-| [Synthèse](https://htmlpreview.github.io/?https://raw.githubusercontent.com/Eliian3009/Gaia-Supervisor/cursor/ui-unifiee-pdf-56e3/docs/presentation/alternatives-unifiees/index.html) | Comparaison + recommandation |
-| [Concept 1 — Chat](https://htmlpreview.github.io/?https://raw.githubusercontent.com/Eliian3009/Gaia-Supervisor/cursor/ui-unifiee-pdf-56e3/docs/presentation/alternatives-unifiees/concept-01-chat-first.html) | Chat d'abord |
-| [Concept 2 — Tuiles](https://htmlpreview.github.io/?https://raw.githubusercontent.com/Eliian3009/Gaia-Supervisor/cursor/ui-unifiee-pdf-56e3/docs/presentation/alternatives-unifiees/concept-02-hub-tuiles.html) | Hubs en tuiles |
-| [Concept 3 — Rail](https://htmlpreview.github.io/?https://raw.githubusercontent.com/Eliian3009/Gaia-Supervisor/cursor/ui-unifiee-pdf-56e3/docs/presentation/alternatives-unifiees/concept-03-rail-contextuel.html) | Rail contextuel |
-| [Concept 4 — Onglets](https://htmlpreview.github.io/?https://raw.githubusercontent.com/Eliian3009/Gaia-Supervisor/cursor/ui-unifiee-pdf-56e3/docs/presentation/alternatives-unifiees/concept-04-onglets-recherche.html) | Onglets + ⌘K |
-| [Concept 5 — Flux](https://htmlpreview.github.io/?https://raw.githubusercontent.com/Eliian3009/Gaia-Supervisor/cursor/ui-unifiee-pdf-56e3/docs/presentation/alternatives-unifiees/concept-05-flux-unique.html) | Flux unique |
-
-Aligné **v3.0.0-opal** : 24 modules, Orange Rouille, Mesh/mobile, settings_hub V232.
+| Méthode | Lien / action |
+|---------|----------------|
+| **★ GitHub (connecté)** | [LIRE.md](../alternatives-unifiees/LIRE.md) dans le repo — Markdown rendu nativement |
+| **PC Windows** | `Lancer-Presentations-UI-Unifiee.bat` à la racine |
+| **PC manuel** | `docs\presentation\alternatives-unifiees\lire.html` |
 
 ### Contenu PDF Ergonomie (inspiration doc)
 
