@@ -18,6 +18,7 @@ AGENT = SpecialistAgent(
         "Tu es l'agent Vision. Caméras locales, reconnaissance faciale, "
         "présence RuView et briefs WorldMonitor."
     ),
+    ui_visible=False,
 )
 
 APP_HINTS: tuple[tuple[tuple[str, ...], str], ...] = (

@@ -30,6 +30,12 @@ def _lazy(path: str, cls: str) -> Callable:
 
 _APPS: list[AppSpec] = [
     AppSpec("cube", "Cube", "Accueil Ga-ia — interface minimaliste", "🧊", "ui_cube", "CubeHome", []),
+    AppSpec("gaia_hub", "Ga-ia", "Chat, modèle et mode auto", "✨", "apps.gaia_hub.panel", "GaiaHubPanel"),
+    AppSpec("creation_hub", "Création", "Hub création multimédia", "🎨", "apps.creation_hub.panel", "CreationHubPanel"),
+    AppSpec("connection_hub", "Connexion", "Wi-Fi, Bluetooth, USB", "📶", "apps.connection_hub.panel", "ConnectionHubPanel"),
+    AppSpec("settings", "Paramètres", "Sync comptes et métadonnées", "⚙", "apps.settings.panel", "SettingsPanel"),
+    AppSpec("notes", "Bloc-notes", "Notes locales", "📝", "apps.notes.panel", "NotesPanel"),
+    AppSpec("contacts", "Contacts", "Carnet d'adresses", "👤", "apps.contacts.panel", "ContactsPanel"),
     AppSpec("chat", "Chat", "Conversation avec Ga-ia", "💬", "gaia_chat", "GaiaChatPanel"),
     AppSpec("autopilot", "Autopilot", "File d'objectifs autonome", "🚀", "apps.autopilot.panel", "AutopilotPanel"),
     AppSpec("skills", "Skills", "Hub Agent Skills", "🧩", "apps.skills_hub.panel", "SkillsPanel"),
@@ -58,11 +64,14 @@ _APPS: list[AppSpec] = [
 
 # Mode expert — sidebar regroupée (Cube masqué)
 EXPERT_NAV_GROUPS: list[tuple[str, list[str]]] = [
-    ("💬 Parler & Créer", ["chat", "dreams", "studio3d", "voice", "imagegen"]),
-    ("📅 Quotidien", ["agenda", "mail", "files", "knowledge", "network"]),
+    ("✨ Ga-ia", ["gaia_hub"]),
+    ("🎨 Création", ["creation_hub", "imagegen", "dreams", "studio3d", "voice"]),
+    ("📶 Connexion", ["connection_hub", "network"]),
+    ("📅 Quotidien", ["agenda", "mail", "notes", "contacts"]),
+    ("⚙ Paramètres", ["settings"]),
+    ("🚀 Agent & Ops", ["autopilot", "skills", "fleet", "deploy", "terminal", "codegraph", "health", "github", "unreal"]),
+    ("📁 Fichiers & Savoir", ["files", "knowledge"]),
     ("🏠 Environnement", ["home", "sense", "world", "vision"]),
-    ("🚀 Agent & Ops", ["autopilot", "skills", "fleet", "deploy"]),
-    ("🔧 Technique", ["terminal", "codegraph", "health", "github", "unreal"]),
 ]
 
 _APP_BY_ID = {a.app_id: a for a in _APPS}

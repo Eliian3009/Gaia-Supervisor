@@ -193,8 +193,10 @@ class ModuleChipBar(QFrame):
 
         specs: list[AppSpec] = []
         if self._agent_id == "auto":
-            for _agent, group in agent_nav_groups():
-                specs.extend(group)
+            for agent, group in agent_nav_groups():
+                if agent.id == "auto":
+                    specs = list(group)
+                    break
         else:
             for agent, group in agent_nav_groups():
                 if agent.id == self._agent_id:

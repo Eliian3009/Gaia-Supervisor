@@ -10,7 +10,7 @@ def agent_nav_groups() -> list[tuple[SpecialistAgent, list[AppSpec]]]:
     """Groupes sidebar expert — un bloc par agent spécialiste (hors auto)."""
     out: list[tuple[SpecialistAgent, list[AppSpec]]] = []
     for agent in AGENTS:
-        if agent.id == "auto" or not agent.ui_visible:
+        if not agent.ui_visible:
             continue
         specs = [s for aid in agent.app_ids if (s := get_app(aid)) is not None]
         if specs:

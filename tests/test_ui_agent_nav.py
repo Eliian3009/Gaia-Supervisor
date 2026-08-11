@@ -3,17 +3,18 @@ from __future__ import annotations
 
 
 def test_agent_nav_groups_cover_apps():
-    from apps.registry import APP_COUNT
+    from core.agents import ui_agents
     from core.agents.nav import agent_nav_groups
 
     ids: set[str] = set()
     for _agent, specs in agent_nav_groups():
         for spec in specs:
             ids.add(spec.app_id)
-    # hors cube + modules Savoir internes (files, knowledge) gérés par Ga-ia
+    expected = {aid for a in ui_agents() for aid in a.app_ids}
+    assert ids == expected
     assert "files" not in ids
     assert "knowledge" not in ids
-    assert len(ids) == APP_COUNT - 3
+    assert "chat" not in ids
 
 
 def test_quick_pin_one_per_agent():

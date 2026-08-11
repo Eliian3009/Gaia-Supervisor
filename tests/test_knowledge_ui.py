@@ -15,7 +15,7 @@ def test_specialist_detect_system():
     from core.specialist_agents import detect_agent
 
     agent = detect_agent("scanne le wifi autour de moi")
-    assert agent.id == "system"
+    assert agent.id == "connection"
 
 
 def test_specialist_forced():
@@ -29,7 +29,10 @@ def test_specialist_agent_order():
     from core.specialist_agents import AGENTS
 
     ids = [a.id for a in AGENTS]
-    assert ids == ["auto", "knowledge", "creative", "life", "vision", "system", "ops"]
+    assert ids == [
+        "auto", "creative", "connection", "life", "settings",
+        "knowledge", "vision", "system", "ops",
+    ]
 
 
 def test_ui_agents_hide_internal_knowledge():
@@ -39,6 +42,8 @@ def test_ui_agents_hide_internal_knowledge():
     assert "knowledge" not in ids
     assert "auto" in ids
     assert "creative" in ids
+    assert "connection" in ids
+    assert "settings" in ids
 
 
 def test_specialist_app_coverage():
@@ -46,7 +51,7 @@ def test_specialist_app_coverage():
     from core.specialist_agents import APP_AGENT_MAP, uncovered_app_ids
 
     assert uncovered_app_ids() == []
-    assert len(APP_AGENT_MAP) == APP_COUNT - 1  # hors shell cube
+    assert len(APP_AGENT_MAP) == APP_COUNT - 1  # hors shell cube (chat → auto via alias)
 
 
 def test_agent_for_app():

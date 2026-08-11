@@ -6,7 +6,8 @@ def test_agents_package_order():
     from core.agents import AGENTS
 
     assert [a.id for a in AGENTS] == [
-        "auto", "knowledge", "creative", "life", "vision", "system", "ops",
+        "auto", "creative", "connection", "life", "settings",
+        "knowledge", "vision", "system", "ops",
     ]
 
 
@@ -29,7 +30,7 @@ def test_app_hints_target_valid_apps():
 def test_resolve_app_id_wifi():
     from core.agents import resolve_app_id
 
-    assert resolve_app_id("scanne le wifi") == "network"
+    assert resolve_app_id("scanne le wifi") == "connection_hub"
 
 
 def test_resolve_app_id_knowledge():

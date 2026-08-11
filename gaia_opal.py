@@ -460,7 +460,7 @@ class GaiaOpalWindow(QMainWindow):
             self._verify_novice_ui()
         else:
             if self.panels.currentIndex() == panel_index("cube"):
-                self.switch_app_by_id("chat")
+                self.switch_app_by_id("gaia_hub")
             self.statusBar().showMessage("⚙ Mode expert — ergonomie Ga-ia · 24 modules · tiroirs ⚡🎨")
 
     def _expand_novice_layout(self) -> None:

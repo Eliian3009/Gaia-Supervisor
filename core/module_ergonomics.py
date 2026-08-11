@@ -56,6 +56,48 @@ _MODULES: tuple[ModuleErgonomics, ...] = (
         "../validation/screenshots/chat.png",
     ),
     ModuleErgonomics(
+        "gaia_hub", "quotidien", "🟢 Quotidien", 1, True, 0,
+        "Chat, modèle et mode auto — tout depuis un seul écran.",
+        (SimpleAction("Parler", "Posez votre question"), SimpleAction("Auto", "Mode auto activé")),
+        (),
+        "screenshots/gaia-hub.png",
+    ),
+    ModuleErgonomics(
+        "creation_hub", "creer", "🎨 Créer", 2, True, 2,
+        "Photo, vidéo, musique et retouches — réglages R18 et qualité.",
+        (SimpleAction("Créer", "Génère une image"), SimpleAction("Retravailler", "Reprends ma dernière création")),
+        ("HF cloud",),
+        "screenshots/creation-hub.png",
+    ),
+    ModuleErgonomics(
+        "connection_hub", "maison", "🏠 Maison", 2, False, 2,
+        "Wi-Fi, Bluetooth et USB — connexion et appairage assistés.",
+        (SimpleAction("Scanner", "Scanne le wifi"), SimpleAction("USB", "Analyse les périphériques USB")),
+        ("Reprogrammation caméra",),
+        "screenshots/connection-hub.png",
+    ),
+    ModuleErgonomics(
+        "settings", "communication", "📬 Communication", 2, False, 2,
+        "Synchronise courriel, agenda, contacts et métadonnées.",
+        (SimpleAction("Sync", "Synchronise mes comptes"),),
+        ("OAuth avancé",),
+        "screenshots/settings.png",
+    ),
+    ModuleErgonomics(
+        "notes", "quotidien", "🟢 Quotidien", 2, True, 2,
+        "Bloc-notes local — Office 365 à venir.",
+        (SimpleAction("Noter", "Ajoute une note"),),
+        ("Office 365",),
+        "screenshots/notes.png",
+    ),
+    ModuleErgonomics(
+        "contacts", "quotidien", "🟢 Quotidien", 2, True, 2,
+        "Carnet d'adresses — sync via Paramètres.",
+        (SimpleAction("Ajouter", "Ajoute un contact"),),
+        (),
+        "screenshots/contacts.png",
+    ),
+    ModuleErgonomics(
         "agenda", "quotidien", "🟢 Quotidien", 2, True, 2,
         "Ajouter une tâche en 2 clics — ou via le chat.",
         (

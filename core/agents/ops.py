@@ -21,6 +21,7 @@ AGENT = SpecialistAgent(
         "Tu es l'agent Ops. Autopilot, déploiement, outils développeur "
         "et pilotage Unreal × Hermes."
     ),
+    ui_visible=False,
 )
 
 APP_HINTS: tuple[tuple[tuple[str, ...], str], ...] = (

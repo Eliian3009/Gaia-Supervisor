@@ -5,10 +5,18 @@ from core.agents.team import AGENTS, BY_ID
 from core.agents.types import SpecialistAgent, SHELL_APP_IDS
 
 
+# Apps legacy / embarquées — même agent que le hub parent
+_EXTRA_APP_AGENT: dict[str, str] = {
+    "chat": "auto",  # chat intégré dans gaia_hub
+}
+
+
 def build_app_agent_map() -> dict[str, str]:
-    m: dict[str, str] = {}
+    m: dict[str, str] = dict(_EXTRA_APP_AGENT)
     for agent in AGENTS:
         if agent.id == "auto":
+            for app_id in agent.app_ids:
+                m.setdefault(app_id, agent.id)
             continue
         for app_id in agent.app_ids:
             m[app_id] = agent.id

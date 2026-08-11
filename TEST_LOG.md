@@ -4,7 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
-## 2026-08-11 00:35 — savoir-interne-gaia
+## 2026-08-11 02:30 — ui-tabs-v5-cinq-onglets
+- **Résultat** : PASS
+- **Commande / action** : refonte 5 onglets (Ga-ia, Création, Connexion, Quotidien, Paramètres) · hubs + notes/contacts/sync · `pytest tests/ -q -k "not image_perf and not installer"`
+- **Attendu** : 30 apps · agents visibles alignés · tests verts
+- **Observé** : **185 passed**, 1 skipped
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/ui-tabs-v5-56e3` · Wi-Fi = appairage assisté (pas de crack)
+
 - **Résultat** : PASS
 - **Commande / action** : agent Savoir `ui_visible=False` · retrait rail/combo/tiroir 🧠 · routage interne conservé · `pytest tests/test_knowledge_ui.py tests/test_expert_shell.py tests/test_ui_agent_nav.py tests/test_agents_team.py -q`
 - **Attendu** : plus de pill Savoir ni bouton 🧠 · mémoire gérée par Ga-ia en auto

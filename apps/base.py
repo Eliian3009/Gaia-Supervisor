@@ -114,6 +114,16 @@ _FALLBACKS: dict[str, tuple[str, str]] = {
     "calendar_sync_pull": ("calendar_agent", "calendar_sync_pull"),
     "calendar_sync_push": ("calendar_agent", "calendar_sync_push"),
     "calendar_push_event": ("calendar_agent", "calendar_push_event"),
+    # Notes / contacts / sync comptes
+    "notes_list": ("notes_agent", "notes_list"),
+    "notes_add": ("notes_agent", "notes_add"),
+    "notes_update": ("notes_agent", "notes_update"),
+    "notes_delete": ("notes_agent", "notes_delete"),
+    "contacts_list": ("contacts_agent", "contacts_list"),
+    "contacts_add": ("contacts_agent", "contacts_add"),
+    "contacts_delete": ("contacts_agent", "contacts_delete"),
+    "account_sync_status": ("account_sync", "status"),
+    "account_sync_metadata": ("account_sync", "sync_metadata"),
     # Health / presence / telemetry
     "diagnose": ("hardware_diag", "diagnose"),
     "get_status": ("presence", "get_status"),
@@ -212,6 +222,13 @@ def _resolve_fallback(name: str) -> tuple[str, str] | None:
         return ("daily_agent", short)
     if short.startswith("calendar_"):
         return ("calendar_agent", short)
+    if short.startswith("notes_"):
+        return ("notes_agent", short)
+    if short.startswith("contacts_"):
+        return ("contacts_agent", short)
+    if short.startswith("account_sync_"):
+        fn = "status" if short.endswith("_status") else "sync_metadata"
+        return ("account_sync", fn)
     if short.startswith("dream_"):
         return ("gaia_dreams", short)
     if short.startswith("wifi_"):

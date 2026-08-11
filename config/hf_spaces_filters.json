@@ -1,5 +1,5 @@
 {
-  "_comment": "Stack fonctionnelle Gaia-OS — 24 apps × local × HF Spaces. Doc: docs/GAIA-OS-SPACES-STACK.md",
+  "_comment": "Stack fonctionnelle Gaia-OS — 30 apps × local × HF Spaces. Doc: docs/GAIA-OS-SPACES-STACK.md",
   "integration": {
     "flag_gaia_json": "hf_spaces_enabled",
     "allowlist_key": "hf_spaces_allowlist",
@@ -22,7 +22,55 @@
       "status": "ok",
       "local": ["gaia_chat", "ollama_chat", "ToolRegistry"],
       "hf_spaces": [],
-      "note": "Ollama local — pas d'endpoint chat cloud par défaut"
+      "note": "Ollama local — intégré dans gaia_hub"
+    },
+    {
+      "app_id": "gaia_hub",
+      "title": "Ga-ia",
+      "status": "ok",
+      "local": ["apps/gaia_hub", "gaia_chat", "ollama_chat"],
+      "hf_spaces": [],
+      "note": "Hub chat + modèle + mode auto"
+    },
+    {
+      "app_id": "creation_hub",
+      "title": "Création",
+      "status": "ok",
+      "local": ["apps/creation_hub", "image_gen", "image_quality"],
+      "hf_spaces": [],
+      "note": "Hub photo / vidéo / musique / retouches"
+    },
+    {
+      "app_id": "connection_hub",
+      "title": "Connexion",
+      "status": "partial",
+      "local": ["apps/connection_hub", "network_devices", "bluetooth_devices", "usb_watch", "cam_ext"],
+      "hf_spaces": [],
+      "note": "Wi-Fi, Bluetooth, USB — appairage assisté"
+    },
+    {
+      "app_id": "settings",
+      "title": "Paramètres",
+      "status": "ok",
+      "local": ["apps/settings", "account_sync", "oauth_qr", "oauth_graph"],
+      "hf_spaces": [],
+      "note": "Sync comptes et métadonnées"
+    },
+    {
+      "app_id": "notes",
+      "title": "Bloc-notes",
+      "status": "ok",
+      "local": ["modules/notes_store", "modules/notes_agent"],
+      "hf_spaces": [],
+      "note": "Notes locales — Office 365 à venir"
+    },
+    {
+      "app_id": "contacts",
+      "title": "Contacts",
+      "status": "ok",
+      "local": ["modules/contacts_store", "modules/contacts_agent"],
+      "hf_spaces": [],
+      "note": "Carnet local — sync via Paramètres"
     },
     {
       "app_id": "autopilot",

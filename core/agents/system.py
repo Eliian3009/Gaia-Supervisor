@@ -12,8 +12,9 @@ AGENT = SpecialistAgent(
         "wifi", "réseau", "reseau", "bluetooth", "cluster", "diagnostic", "santé",
         "sante", "health", "ping", "noeud", "nœud", "ollama", "status",
     ),
-    app_ids=("network", "health"),
+    app_ids=("network", "health", "home"),
     system_hint="Tu es l'agent Système. Réseau RJ45, diagnostics et cluster 2 nœuds.",
+    ui_visible=False,
 )
 
 APP_HINTS: tuple[tuple[tuple[str, ...], str], ...] = (

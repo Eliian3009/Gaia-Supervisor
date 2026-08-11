@@ -7,17 +7,18 @@ AGENT = SpecialistAgent(
     "life",
     "Quotidien",
     "📅",
-    "Agenda, mail, domotique, maison.",
+    "Calendrier, courriel, bloc-notes et contacts.",
     keywords=(
         "agenda", "rappel", "mail", "email", "courriel", "domotique", "maison",
         "lumière", "lumiere", "thermostat", "rendez-vous", "rendez vous",
     ),
-    app_ids=("agenda", "mail", "home"),
-    system_hint="Tu es l'agent Quotidien. Agenda, courriel et domotique Trust=0.",
+    app_ids=("agenda", "mail", "notes", "contacts"),
+    system_hint="Tu es l'agent Quotidien. Calendrier, courriel, bloc-notes et contacts.",
 )
 
 APP_HINTS: tuple[tuple[tuple[str, ...], str], ...] = (
-    (("agenda", "rappel", "rendez-vous"), "agenda"),
+    (("contact", "contacts", "carnet"), "contacts"),
+    (("note", "bloc", "bloc-note"), "notes"),
+    (("agenda", "rappel", "rendez-vous", "calendrier"), "agenda"),
     (("mail", "email", "courriel"), "mail"),
-    (("maison", "domotique", "lumière", "lumiere", "thermostat"), "home"),
 )

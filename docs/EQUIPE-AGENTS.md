@@ -1,6 +1,6 @@
 # Équipe d'agents Gaia-Opal
 
-**Version :** v1.2.0-opal · Code : `core/agents/` · UI : combo mode simple (`ui/gaia_minimal.py`)
+**Version :** v1.2.0-opal · Code : `core/agents/` · UI v3 : `ui/expert_sidebar.py`, `ui/gaia_minimal.py`
 
 Ce document décrit l'**équipe des 7 agents UI**, leur ordre logique, la couverture des **24 apps** et le lien avec la sidebar expert et la pile backend.
 
@@ -123,6 +123,18 @@ core/agents/
 ```
 
 `core/specialist_agents.py` réexporte l'API pour compatibilité.
+
+### Interface v3 (alignée équipe)
+
+| Zone | Fichier | Comportement |
+|------|---------|--------------|
+| Sidebar expert | `ui/expert_sidebar.py` | 6 groupes par agent, rails colorés, quick pins (1/agent) |
+| Centre | `ui/center_stage.py` | Badge agent + titre module visible |
+| Inspecteur | `ui/inspector_column.py` | Onglets ⚡ État / 🎨 Créations thématisés |
+| Mode simple | `ui/gaia_minimal.py` | Rail pills colorées (7 agents) sous l'en-tête |
+| Tokens | `ui/agent_tokens.py` | Couleurs et badges par agent |
+
+Navigation : `core/agents/nav.py` (`agent_nav_groups`, `quick_pin_apps`).
 
 ## 7. API technique
 
