@@ -287,7 +287,12 @@ class AgendaPanel(BaseAppPanel):
             return
         connected = has_token("google")
         st = oauth_status()
-        g = (st.get("providers") or {}).get("google", {})
+        prov_val = st.get("providers") or {}
+        if isinstance(prov_val, list):
+            prov_dict = {p: {} for p in prov_val}
+        else:
+            prov_dict = prov_val
+        g = prov_dict.get("google", {})
         if connected:
             self.google_status.setText("Google : connecté ✓")
             self.google_connect_btn.setText("Révoquer")
