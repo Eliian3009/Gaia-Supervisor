@@ -285,6 +285,23 @@ def boot_os(root: Optional[str] = None, discover: bool = True) -> Dict[str, Any]
 
     degraded = bool(getattr(kernel, "state", None) == "degraded")
     _boot_log(f"Boot terminé — state={getattr(kernel, 'state', '?')}")
+
+    # ── V140 : plugins tiers (écosystème) — après le kernel, jamais bloquant ──
+    try:
+        from core.plugin_loader import discover, load
+        found = discover()
+        loaded_ok = []
+        for p in found:
+            r = load(p["name"])
+            if r.get("ok"):
+                loaded_ok.append(p["name"])
+            else:
+                _boot_log(f"[plugin:{p['name']}] échec: {r.get('error')}", level="WARN")
+        if loaded_ok:
+            _boot_log(f"Plugins chargés: {', '.join(loaded_ok)}")
+    except Exception as e:
+        _boot_log(f"[plugins] indisponible ({e})", level="WARN")
+
     return {
         "kernel": kernel,
         "audit": audit_report,

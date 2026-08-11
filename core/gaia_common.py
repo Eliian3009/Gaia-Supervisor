@@ -98,6 +98,7 @@ PATHS = {
     "logs": str(GAIA_BASE / "logs"),
     "agenda": str(GAIA_BASE / "agenda"),
     "repos": str(GAIA_BASE / "repos"),
+    "plugins": str(GAIA_BASE / "plugins"),  # V140 : plugins tiers (écosystème)
 }
 
 # schema de config autorise (toute cle hors schema est ignoree)
@@ -133,6 +134,8 @@ DEFAULTS = {
     "base_logs": PATHS["logs"],
     "base_agenda": PATHS["agenda"],
     "base_repos": PATHS["repos"],
+    # V140 : plugins tiers (écosystème) — dossier dédié, jamais dans le core
+    "plugins_dir": PATHS.get("plugins", str(GAIA_BASE / "plugins")),
     # Courriel SMTP/IMAP (v1.0 — OAuth Microsoft en v1.1)
     "smtp_host": "smtp.gmail.com",
     "smtp_port": 587,

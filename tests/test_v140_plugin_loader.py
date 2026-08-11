@@ -28,12 +28,19 @@ import core.plugin_loader as pl
 
 def _temp_plugins():
     d = Path(tempfile.mkdtemp(prefix="hv_plugins_"))
+    # Plugin valide avec manifest
     (d / "meteo_plugin.py").write_text(
         "def meteo_tool(ville: str):\n    return f'meteo {ville}: 20C'\n"
         "def helper(): return 'pas un outil'\n",
         encoding="utf-8",
     )
+    (d / "manifest.json").write_text(
+        '{"name": "meteo_plugin", "version": "1.0.0", "permissions": ["fs_read"]}',
+        encoding="utf-8",
+    )
+    # Plugin cassé sans manifest (pour test graceful error)
     (d / "broken_plugin.py").write_text("raise RuntimeError('casse')\n", encoding="utf-8")
+    # Pas de manifest pour broken_plugin -> load doit échouer proprement
     pl._plugins_dir = lambda: d
     return d
 
