@@ -16,6 +16,9 @@ uvicorn>=0.29.0,<1
 numpy>=1.26.4,<2
 PyYAML>=6.0,<7
 
+# V130 — routage d'intents (distillation légère)
+scikit-learn>=1.5,<2
+
 # Audio (voix locale)
 sounddevice>=0.4.6,<1
 
