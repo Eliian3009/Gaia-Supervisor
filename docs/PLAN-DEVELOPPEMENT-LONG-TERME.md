@@ -134,9 +134,16 @@
 - Plugins tiers via `~/.hermes/plugins/` (séparation core/edges respectée).
 - **Critère** : 1er plugin externe chargé sans toucher au core.
 
-### V141 — CI local (V67)
-- `automation/ci_local.py` : lint + `py_compile` + tests ad-hoc sur commit local.
-- **Critère** : commit cassant → bloqué avant push.
+### V141 — CI local (V67) ✅ réalisé (0c3f98e)
+- `automation/ci_local.py` : `py_compile` (core/modules/kernel) + pytest ciblé + git propre.
+- Hook git `scripts/pre-push` (installé via `scripts/install-git-hooks.sh`) : venv CI prioritaire
+  (`/d/Gaia/.venv`), PYTHONPATH de session nettoyé (pointait vers venv Hermes → crash
+  torchvision `0xc0000139`), cible = tests des fichiers modifiés du push (merge-base).
+- **Critère validé en réel** : test cassant (collecte) → push bloqué, exit 1 ;
+  push sain → `TOUT OK ✅`, `721ab28..0c3f98e` poussé.
+- Au passage : fix `sys.skip`→`pytest.skip` (test_rag_markitdown) + test_installer adapté
+  au format ISPP (concaténation) ; suite complète 229 passed / 2 failed (échecs d'ordre
+  pré-existants, passent isolés).
 
 ### V142 — Marketplace presets (V65, si réseau inter-instances)
 - Partage de presets/personas entre instances locales (chiffré, opt-in).
