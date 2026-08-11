@@ -49,14 +49,17 @@ DEFAULTS: Dict[str, Any] = {
 
 
 def _state_path() -> Path:
+    env = os.environ.get("GAIA_BASE")
+    if env:
+        return Path(env) / "state" / "profiles.json"
     try:
         if gc is not None:
             p = gc.cfg("base", "")
             base = Path(str(p)) if p else Path.cwd()
         else:
-            base = Path(os.environ.get("GAIA_BASE", str(Path.cwd())))
+            base = Path.cwd()
     except Exception:
-        base = Path(os.environ.get("GAIA_BASE", str(Path.cwd())))
+        base = Path.cwd()
     return base / "state" / "profiles.json"
 
 
