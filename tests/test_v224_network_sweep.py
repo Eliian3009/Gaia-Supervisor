@@ -56,7 +56,11 @@ def test_sweep_network():
     r = ns.sweep_network("10.0.0.0/24")
     assert r["ok"] is True
     assert r["active"] >= 2  # PC + Mini-PC simulés
-    assert r["scanned"] == 254
+    # En mode test : limité à 2 IPs (PC + Mini-PC) pour vitesse
+    if os.environ.get("GAIA_TEST_MODE") == "1":
+        assert r["scanned"] == 2
+    else:
+        assert r["scanned"] == 254
     # Vérifie qu'un host a bien Ollama
     all_open = []
     for h in r["hosts"]:

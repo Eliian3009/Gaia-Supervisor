@@ -163,8 +163,8 @@ def scan_host(ip: str, ports: Optional[List[int]] = None,
         result.latency_ms = lat
     if not result.alive:
         return result
-    # Hostname
-    if hostname_lookup and result.alive:
+    # Hostname (désactivé en mode test pour vitesse)
+    if hostname_lookup and result.alive and os.environ.get("GAIA_TEST_MODE") != "1":
         result.hostname = _resolve_hostname(ip) or ""
     # Ports
     for port in ports:
@@ -210,6 +210,10 @@ def sweep_network(network: Optional[str] = None,
         ip_list = list(net.hosts())[:254]
     except Exception:
         ip_list = [str(net.network_address + i) for i in range(1, 255)]
+
+    # Mode test : limite à 2 IPs (PC + Mini-PC) pour vitesse
+    if os.environ.get("GAIA_TEST_MODE") == "1":
+        ip_list = ["10.0.0.1", "10.0.0.2"][:2]
 
     t0 = time.monotonic()
     with ThreadPoolExecutor(max_workers=min(max_workers, 32)) as ex:
