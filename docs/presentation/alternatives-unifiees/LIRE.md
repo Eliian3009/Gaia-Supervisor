@@ -1,4 +1,4 @@
-# Gaia-Opal v3.0.0-opal — 5 interfaces unifiées
+# Gaia-Opal v5.0.0-opal — 5 interfaces unifiées
 
 > **Comment lire ce document**
 > - **Sur GitHub** (connecté) : ce fichier s'affiche directement, lisible.
@@ -11,7 +11,7 @@ Gaia-Opal propose aujourd'hui **deux interfaces** :
 
 - **Mode simple** : chat + combo **7 agents** + tiroirs 🧠📷
 
-- **Mode expert** : **26 modules** en 5 groupes sidebar
+- **Mode expert** : **300 modules** en 5 groupes sidebar
 
 Objectif : **un seul mode**, 5 zones, sans bascule Simple/Expert visible.
 
@@ -42,7 +42,7 @@ L'utilisateur ne choisit jamais d'agent. Ga-ia route en silence vers Création, 
 - Clic pastille → ouvre le hub sans quitter le chat
 - Pas de sidebar, pas de mode expert visible
 
-### Accès aux 26 modules
+### Accès aux 300 modules
 - NL : « scan wifi », « montre mon agenda » → core/nl_intents.py
 - Pastille 🎨 → imagegen, dreams, studio3d, voice, vision_3d
 - Paramètres › Avancé : terminal, deploy, fleet, autopilot (Trust=0)
@@ -76,8 +76,8 @@ L'accueil affiche 5 grandes tuiles égales. Un clic ouvre une sous-grille filtr�
 - Fil d'Ariane : Accueil › Création › Images
 - Bouton « Parler à Ga-ia » flottant en bas à droite
 
-### Accès aux 26 modules
-- 26 modules répartis sous 5 zones (+ Avancé repliable)
+### Accès aux 300 modules
+- 300 modules répartis sous 5 zones (+ Avancé repliable)
 - Tuiles icône + libellé · thème Orange Rouille homogène
 - Favoris épinglables (agenda, chat, images…)
 
@@ -110,7 +110,7 @@ Inspiré des apps modernes (mail, musique). Rail fixe de 5 zones. Le centre affi
 - Centre : module actif (GAIA_SIMPLE_UI=1 par défaut)
 - Inspecteur droit repliable — comme expert v3 actuel
 
-### Accès aux 26 modules
+### Accès aux 300 modules
 - Zone Connexion : network, mesh V224, mobile_sync V227, oauth_qr V228
 - Recherche : accès direct aux 24 apps
 - Accents cuivre par zone (ui/agent_tokens.py · Orange Rouille)
@@ -144,7 +144,7 @@ Onglets horizontaux classiques. La recherche ⌘K est le raccourci principal pou
 - Sous chaque onglet : chips modules + panneau actif
 - Historique récent sous la recherche
 
-### Accès aux 26 modules
+### Accès aux 300 modules
 - ⌘K : « plugins », « audit sécurité », « sync iphone » → saut direct
 - Chips : modules du groupe expert correspondant
 - Paramètres = settings_hub V232 (comptes, Mesh, 2FA, UI)
@@ -178,7 +178,7 @@ Fini les modes et sidebars. Une colonne centrale avec sections : Aujourd'hui, Cr
 - Section ouverte = grille modules + chat intégré
 - En-tête fixe : logo + recherche + profil sync
 
-### Accès aux 26 modules
+### Accès aux 300 modules
 - « Aujourd'hui » : agenda, mail, fichiers (80 % usage familial)
 - « Avancé » replié : terminal, deploy, fleet, codegraph, unreal
 - settings_hub V232 accessible depuis section Paramètres
@@ -220,4 +220,4 @@ S'appuyer sur `settings_hub` V232 pour la zone Paramètres. Supprimer le toggle 
 
 ---
 
-*Gaia-Opal v3.0.0-opal · Document de conception · Eliian3009/Gaia-Supervisor*
+*Gaia-Opal v5.0.0-opal · Document de conception · Eliian3009/Gaia-Supervisor*
