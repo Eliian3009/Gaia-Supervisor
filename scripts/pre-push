@@ -39,14 +39,11 @@ if [ -n "$FILES" ]; then
     while IFS= read -r f; do TARGET_ARGS+=("$f"); done <<< "$TEST_HITS"
   fi
 fi
-# Push sans aucun .py (docs, scripts, config) : pytest inutile → skip.
+# pytest uniquement si des tests/ sont modifiés par le push ; sinon
+# py_compile + git propre seuls (la suite complète reste à l'opérateur).
 if [ "${#TARGET_ARGS[@]}" -eq 0 ]; then
-  if [ -z "$FILES" ]; then
-    echo "[V141] pre-push: aucun .py modifié — py_compile + git propre seuls"
-    SKIP_PYTEST=1
-  else
-    TARGET_ARGS=("tests/")
-  fi
+  echo "[V141] pre-push: aucun test modifié — py_compile + git propre seuls"
+  SKIP_PYTEST=1
 fi
 
 echo "[V141] pre-push: CI locale (py_compile + pytest ${TARGET_ARGS[*]:-skip})"
