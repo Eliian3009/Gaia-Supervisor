@@ -522,7 +522,12 @@ class MailPanel(BaseAppPanel):
 
         st = oauth_status()
         ui_on = bool(st.get("ui_enabled"))
-        ms = (st.get("providers") or {}).get("microsoft") or {}
+        prov_val = st.get("providers") or {}
+        if isinstance(prov_val, list):
+            prov_dict = {p: {} for p in prov_val}
+        else:
+            prov_dict = prov_val
+        ms = prov_dict.get("microsoft") or {}
         deps = st.get("deps") or {}
 
         lines = [

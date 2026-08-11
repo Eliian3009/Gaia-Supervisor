@@ -41,6 +41,9 @@ _PROVIDERS = {
     },
 }
 
+# Alias pour compatibilité descendante (tests + modules existants)
+PROVIDERS = _PROVIDERS
+
 
 def _get_client_id(provider: str) -> str:
     """Récupère le client_id depuis la config (jamais hardcodé)."""

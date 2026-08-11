@@ -7,7 +7,9 @@ from core.agents.types import SpecialistAgent, SHELL_APP_IDS
 
 # Apps legacy / embarquées — même agent que le hub parent
 _EXTRA_APP_AGENT: dict[str, str] = {
-    "chat": "auto",  # chat intégré dans gaia_hub
+    "chat": "auto",          # chat intégré dans gaia_hub
+    "plugins": "ops",        # plugins → agent ops (paramètres avancés)
+    "system": "system",      # system → agent system (observabilité)
 }
 
 
