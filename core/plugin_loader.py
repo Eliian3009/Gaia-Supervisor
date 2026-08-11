@@ -309,7 +309,9 @@ def execute_sandboxed(name: str, fn: str, *args,
         return {"ok": False, "error": "plugins_dir introuvable"}
     p = d / f"{name}.py"
     if not p.is_file():
-        return {"ok": False, "error": f"plugin {name} introuvable"}
+        pkg = d / name
+        if not (pkg.is_dir() and (pkg / "__init__.py").is_file()):
+            return {"ok": False, "error": f"plugin {name} introuvable"}
     # script enfant : importe le plugin depuis plugins_dir et appelle fn
     code = (
         "import sys, json\n"
