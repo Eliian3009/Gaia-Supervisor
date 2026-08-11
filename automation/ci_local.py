@@ -53,7 +53,7 @@ def check_py_compile() -> tuple:
 def check_pytest(targets: list[str] | None = None) -> tuple:
     """pytest sur les cibles (défaut tests/). Retourne (ok, sortie)."""
     t = targets or ["tests/"]
-    code, out, err = _run([PY, "-m", "pytest", *t, "-q", "--tb=short"])
+    code, out, err = _run([PY, "-m", "pytest", "--import-mode=append", *t, "-q", "--tb=short"])
     return (code == 0, (out or "") + (err or ""))
 
 
