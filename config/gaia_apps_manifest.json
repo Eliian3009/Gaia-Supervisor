@@ -33,6 +33,10 @@
       "module": "modules/gaia_agents.py",
       "role": "Routeur intent → cyber/vision/domotic/agenda/voice"
     },
+    "specialist_ui": {
+      "module": "core/agents/",
+      "role": "7 agents UI par domaine — routage chat (detect_agent, APP_AGENT_MAP)"
+    },
     "orca": {
       "module": "modules/orca_orchestrator.py",
       "role": "Fan-out parallèle goals (Fleet)"
@@ -61,9 +65,9 @@
   "apps": [
     {
       "app_id": "agenda",
-      "title": "Agenda",
-      "description": "Planification quotidienne et overview",
-      "icon": "📋",
+      "title": "Calendrier",
+      "description": "Calendrier mensuel et événements",
+      "icon": "📅",
       "factory_path": "apps.agenda.panel",
       "class_name": "AgendaPanel",
       "status": "ok",
@@ -185,7 +189,7 @@
           ]
         }
       ],
-      "note": "Ollama local — pas d'endpoint chat cloud par défaut",
+      "note": "Ollama local — intégré dans gaia_hub",
       "gap": null
     },
     {
@@ -221,6 +225,64 @@
         }
       ],
       "note": "SIM — compléter via repo local, pas Space GUI",
+      "gap": null
+    },
+    {
+      "app_id": "connection_hub",
+      "title": "Connexion",
+      "description": "Wi-Fi, Bluetooth, USB",
+      "icon": "📶",
+      "factory_path": "apps.connection_hub.panel",
+      "class_name": "ConnectionHubPanel",
+      "status": "partial",
+      "local_modules": [
+        "apps/connection_hub",
+        "network_devices",
+        "bluetooth_devices",
+        "usb_watch",
+        "cam_ext"
+      ],
+      "hf_spaces": [],
+      "integrations": [],
+      "integration_details": [],
+      "note": "Wi-Fi, Bluetooth, USB — appairage assisté",
+      "gap": null
+    },
+    {
+      "app_id": "contacts",
+      "title": "Contacts",
+      "description": "Carnet d'adresses",
+      "icon": "👤",
+      "factory_path": "apps.contacts.panel",
+      "class_name": "ContactsPanel",
+      "status": "ok",
+      "local_modules": [
+        "modules/contacts_store",
+        "modules/contacts_agent"
+      ],
+      "hf_spaces": [],
+      "integrations": [],
+      "integration_details": [],
+      "note": "Carnet local — sync via Paramètres",
+      "gap": null
+    },
+    {
+      "app_id": "creation_hub",
+      "title": "Création",
+      "description": "Hub création multimédia",
+      "icon": "🎨",
+      "factory_path": "apps.creation_hub.panel",
+      "class_name": "CreationHubPanel",
+      "status": "ok",
+      "local_modules": [
+        "apps/creation_hub",
+        "image_gen",
+        "image_quality"
+      ],
+      "hf_spaces": [],
+      "integrations": [],
+      "integration_details": [],
+      "note": "Hub photo / vidéo / musique / retouches",
       "gap": null
     },
     {
@@ -388,6 +450,59 @@
       "gap": null
     },
     {
+      "app_id": "gaia_hub",
+      "title": "Ga-ia",
+      "description": "Chat, modèle et mode auto",
+      "icon": "✨",
+      "factory_path": "apps.gaia_hub.panel",
+      "class_name": "GaiaHubPanel",
+      "status": "ok",
+      "local_modules": [
+        "apps/gaia_hub",
+        "gaia_chat",
+        "ollama_chat"
+      ],
+      "hf_spaces": [],
+      "integrations": [
+        "omniroute",
+        "ai-agent-book"
+      ],
+      "integration_details": [
+        {
+          "id": "omniroute",
+          "title": "OmniRoute local gateway",
+          "source": "https://github.com/diegosouzapw/OmniRoute",
+          "kind": "bridge",
+          "status": "wired",
+          "trust": "safe",
+          "skill": "omniroute-local",
+          "module": "omniroute_local",
+          "notes": "Ollama + mesh RJ45 only; no cloud providers",
+          "tags": [
+            "llm",
+            "routing"
+          ]
+        },
+        {
+          "id": "ai-agent-book",
+          "title": "AI Agent Book formula",
+          "source": "https://github.com/bojieli/ai-agent-book",
+          "kind": "skill",
+          "status": "wired",
+          "trust": "safe",
+          "skill": "agent-formula",
+          "module": null,
+          "notes": "Agent=LLM+Context+Tools wired to O-R-A-V budgets",
+          "tags": [
+            "theory",
+            "orav"
+          ]
+        }
+      ],
+      "note": "Hub chat + modèle + mode auto",
+      "gap": null
+    },
+    {
       "app_id": "github",
       "title": "GitHub",
       "description": "Recherche et métadonnées repo",
@@ -528,6 +643,24 @@
       "gap": "Validation Windows terrain"
     },
     {
+      "app_id": "notes",
+      "title": "Bloc-notes",
+      "description": "Notes locales",
+      "icon": "📝",
+      "factory_path": "apps.notes.panel",
+      "class_name": "NotesPanel",
+      "status": "ok",
+      "local_modules": [
+        "modules/notes_store",
+        "modules/notes_agent"
+      ],
+      "hf_spaces": [],
+      "integrations": [],
+      "integration_details": [],
+      "note": "Notes locales — Office 365 à venir",
+      "gap": null
+    },
+    {
       "app_id": "plugins",
       "title": "Plugins",
       "description": "Écosystème open-source (V140)",
@@ -578,6 +711,26 @@
       ],
       "note": "Matériel requis — aucun Space trending",
       "gap": "ESP32 RuView live"
+    },
+    {
+      "app_id": "settings",
+      "title": "Paramètres",
+      "description": "Sync comptes et métadonnées",
+      "icon": "⚙",
+      "factory_path": "apps.settings.panel",
+      "class_name": "SettingsPanel",
+      "status": "ok",
+      "local_modules": [
+        "apps/settings",
+        "account_sync",
+        "oauth_qr",
+        "oauth_graph"
+      ],
+      "hf_spaces": [],
+      "integrations": [],
+      "integration_details": [],
+      "note": "Sync comptes et métadonnées",
+      "gap": null
     },
     {
       "app_id": "skills",
@@ -879,9 +1032,9 @@
     }
   ],
   "counts": {
-    "apps": 26,
-    "registry": 26,
-    "stack": 26,
+    "apps": 32,
+    "registry": 32,
+    "stack": 32,
     "integrations": 11
   }
 }
