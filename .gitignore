@@ -101,3 +101,4 @@ resources/textures/wasteland/surface_master.png
 auto.crt
 auto.key
 .tmp_test*/
+*.png
