@@ -1,137 +1,148 @@
-"""
-core/observability.py — Observabilité LLM (Volume 30).
+"""core/observability.py — V145 : observabilité locale (2 nœuds temps réel).
 
-Branche le collecteur télémétrie (modules/telemetry.py) sur les appels LLM
-sans toucher à core/gaia_common.py : on expose un wrapper `observe_llm`
-qui enregistre chaque appel (modèle, tokens, latence, succès) puis délègue
-à gc.ollama_chat.
+Agrège l'état santé des DEUX nœuds du mesh (PC Puissance local + Mini-PC tête)
+en un snapshot unique, rafraîchissable à chaud :
 
-Fournit aussi un rapport agrégé (core/observability.report()) et un export
-JSON dans gc.path('telemetry') (jamais en dur).
+  - Local : modules/health_dash.snapshot() (face, voix, mémoire, domotique,
+    agenda, matériel) + latence services (plugin_loader, intent_router, RAG).
+  - Distant : sondage HTTP du Mini-PC via kernel.transport (heartbeat + ping)
+    ou repli direct sur son endpoint /api/kernel/status si exposé.
 
-Normes : FR, zéro chemin en dur (gc.path), subprocess utf-8 errors=replace.
+Critère V145 : une coupure d'un service est visible en < 5 s dans l'UI.
+
+Trust=0 : zéro dépendance réseau obligatoire (si le pair est down, le snapshot
+le marque 'down' sans crasher), aucun chemin en dur (config peer_ip/peer_port).
 """
 from __future__ import annotations
 
 import time
-import threading
 from typing import Any, Dict, List, Optional
 
 try:
-    from core.gaia_common import cfg, path as gc_path, ollama_chat
-except Exception:  # import direct (tests)
-    from gaia_common import cfg, path as gc_path, ollama_chat
-
-try:
-    from modules.telemetry import get_telemetry, record_llm_call, record_action
-    _HAS_TELEMETRY = True
-except Exception:
-    _HAS_TELEMETRY = False
-
-_lock = threading.Lock()
+    import gaia_common as gc
+except Exception:  # pragma: no cover
+    gc = None
 
 
-def _safe_path(name: str) -> str:
-    """Résolution de chemin via gc.path (jamais en dur)."""
+def _cfg(key: str, default: Any = "") -> Any:
+    if gc is not None and hasattr(gc, "cfg"):
+        try:
+            return gc.cfg(key, default)
+        except Exception:
+            pass
+    return default
+
+
+def local_snapshot() -> Dict[str, Any]:
+    """État santé local (health_dash.snapshot + latences)."""
+    snap = {"ok": False, "score": 0, "etat": "indisponible", "systems": {}, "latencies": {}}
     try:
-        return str(gc_path(name))
+        from modules.health_dash import snapshot as hd_snapshot
+        s = hd_snapshot()
+        if isinstance(s, dict):
+            snap.update({k: s.get(k) for k in ("score", "etat", "systems")})
+            snap["ok"] = True
+    except Exception as exc:
+        snap["error"] = f"health_dash: {exc}"
+    # latences des services clés (critère : coupure visible < 5 s)
+    lat = {}
+    t0 = time.perf_counter()
+    try:
+        from core import plugin_loader
+        plugin_loader.discover()
+        lat["plugin_loader"] = round((time.perf_counter() - t0) * 1000, 1)
     except Exception:
-        return name
-
-
-def observe_llm(messages, model=None, source: str = "llm", **kwargs) -> Any:
-    """Wrapper autour de ollama_chat qui enregistre la télémétrie.
-
-    - Latence mesurée (ms).
-    - Tokens extraits de meta si return_meta=True.
-    - Succès = réponse non vide.
-    Retourne le même type que ollama_chat (str ou tuple si return_meta).
-    """
-    t0 = time.time()
-    kwargs.setdefault("return_meta", True)
+        lat["plugin_loader"] = -1
+    t0 = time.perf_counter()
     try:
-        result = ollama_chat(messages, model=model, **kwargs)
-    except Exception as e:  # jamais de crash de l'appelant
-        dt_ms = int((time.time() - t0) * 1000)
-        if _HAS_TELEMETRY:
-            record_llm_call(source, model or "", 0, 0, dt_ms, success=False, error=str(e))
-        raise
-
-    dt_ms = int((time.time() - t0) * (1000))
-    content = result
-    tokens_in = tokens_out = 0
-    if isinstance(result, tuple):
-        content, meta = result
-        if isinstance(meta, dict):
-            tokens_in = int(meta.get("tokens_prompt", meta.get("tokens_in", 0)) or 0)
-            tokens_out = int(meta.get("tokens_completion", meta.get("tokens_out", 0)) or 0)
-    success = bool(content) and content != ""
-    if _HAS_TELEMETRY:
-        record_llm_call(source, model or "", tokens_in, tokens_out, dt_ms, success=success)
-    # On rend le même contrat qu'ollama_chat(meta)
-    if kwargs.get("return_meta", True):
-        return result
-    return content
+        from core.intent_router import get_router
+        r = get_router()
+        r.route("test")
+        lat["intent_router"] = round((time.perf_counter() - t0) * 1000, 1)
+    except Exception:
+        lat["intent_router"] = -1
+    snap["latencies"] = lat
+    return snap
 
 
-def report() -> Dict[str, Any]:
-    """Rapport agrégé des appels LLM (latence moyenne, tokens, succès)."""
-    if not _HAS_TELEMETRY:
-        return {"observability": "telemetry indisponible", "events": 0}
-    tel = get_telemetry()
-    events = [e for e in tel._events if e.kind == "llm_call"] if hasattr(tel, "_events") else []
-    if not events:
-        return {"events": 0, "avg_latency_ms": 0, "total_tokens": 0, "success_rate": 1.0}
-    lat = [e.duration_ms for e in events]
-    toks = sum((e.tokens_in + e.tokens_out) for e in events)
-    ok = sum(1 for e in events if e.success)
-    return {
-        "events": len(events),
-        "avg_latency_ms": sum(lat) // len(lat),
-        "max_latency_ms": max(lat),
-        "total_tokens": toks,
-        "success_rate": ok / len(events),
-        "models": sorted({e.model for e in events if e.model}),
+def peer_status(peer_ip: str = "", peer_port: int = 0, timeout: float = 2.0,
+                transport: Any = None) -> Dict[str, Any]:
+    """Sonde le nœud distant via kernel.transport (heartbeat HTTP)."""
+    ip = peer_ip or str(_cfg("peer_ip", "10.0.0.2"))
+    port = int(peer_port or _cfg("peer_port", 18991) or 18991)
+    out = {"ok": False, "peer": ip, "port": port, "state": "down"}
+    try:
+        if transport is not None:
+            tr = transport
+        else:
+            from kernel.transport import get_transport_if_exists
+            tr = get_transport_if_exists()
+        if tr is None:
+            out["note"] = "transport non démarré — ping direct"
+            # repli : heartbeat HTTP direct
+            import urllib.request
+            url = f"http://{ip}:{port}/heartbeat"
+            with urllib.request.urlopen(url, timeout=timeout) as resp:
+                import json
+                body = json.loads(resp.read().decode("utf-8", errors="replace"))
+            out["ok"] = True
+            out["state"] = "online"
+            out["node"] = body.get("node", ip)
+            out["latency_ms"] = None
+            return out
+        # transport démarré : sonde le lien (dernier heartbeat reçu)
+        st = tr.status()
+        link = str(st.get("link", "down")).lower()
+        out["ok"] = link in ("up", "online")
+        out["state"] = "online" if out["ok"] else "down"
+        out["node"] = tr.node_name
+        out["peer_target"] = st.get("peer")
+        out["last_seen_age_s"] = round(max(0.0, time.time() - float(st.get("last_seen", 0) or 0)), 1)
+        return out
+    except Exception as exc:
+        out["error"] = str(exc)[:120]
+        return out
+
+
+def snapshot(include_peer: bool = True) -> Dict[str, Any]:
+    """Snapshot observabilité complet : local + pair distant."""
+    t0 = time.perf_counter()
+    out: Dict[str, Any] = {
+        "ts": time.time(),
+        "ok": True,
+        "local": local_snapshot(),
+        "elapsed_ms": None,
     }
+    if include_peer:
+        out["peer"] = peer_status()
+    out["elapsed_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+    # état global : 0 = tout vert, 1 = dégradé, 2 = critique (down local)
+    local_ok = out["local"].get("ok", False)
+    peer_ok = out.get("peer", {}).get("ok", False)
+    if not local_ok:
+        out["global"] = "critique"
+    elif not peer_ok:
+        out["global"] = "degrade"
+    else:
+        out["global"] = "nominal"
+    return out
 
 
-def export_json() -> str:
-    """Exporte le rapport dans gc.path('telemetry')/report.json."""
-    import json
-    from pathlib import Path
-    out_dir = Path(_safe_path("telemetry"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out_file = out_dir / "report.json"
-    data = report()
-    try:
-        out_file.write_text(json.dumps(data, ensure_ascii=False, indent=2),
-                            encoding="utf-8", errors="replace")
-    except Exception:
-        pass
-    return str(out_file)
+def services_status() -> Dict[str, Any]:
+    """Liste des services surveillés + état (pour le panneau Système)."""
+    s = local_snapshot()
+    systems = s.get("systems", {})
+    rows = []
+    for name, info in systems.items():
+        ok = bool(info.get("ok") or info.get("configured"))
+        rows.append({"service": name, "ok": ok, "detail": info})
+    return {"ok": True, "services": rows, "latencies": s.get("latencies", {})}
 
 
-def get_summary() -> Dict[str, Any]:
-    """Point d'entrée pour l'UI / API."""
-    return report()
-
-
-# Intégration transparente : si FastAPI est dispo, branche les endpoints
-def mount_endpoints(app) -> None:
-    """Ajoute /api/observability/* à l'app FastAPI (si telemetry présent)."""
-    if not _HAS_TELEMETRY:
-        return
-    try:
-        from modules.telemetry import get_telemetry_endpoints
-        get_telemetry_endpoints(app)
-    except Exception:
-        pass
+def status() -> Dict[str, Any]:
+    return {"module": "observability.py", "peer_default": str(_cfg("peer_ip", "10.0.0.2"))}
 
 
 if __name__ == "__main__":
-    # Test ad-hoc rapide (sans réseau réel : on simule un appel)
-    class _Fake:
-        def __init__(self):
-            self._events = []
-    print("observe_llm prêt ; telemetry disponible =", _HAS_TELEMETRY)
-    print("report():", report())
+    import json
+    print(json.dumps(snapshot(), indent=2, default=str))

@@ -51,6 +51,7 @@ _APPS: list[AppSpec] = [
     AppSpec("dreams", "Rêves", "Rêves de Gaia et illustration", "💭", "apps.dreams.panel", "DreamsPanel"),
     AppSpec("imagegen", "Images", "Génération d'images qualité", "🖼", "apps.imagegen.panel", "ImageGenPanel"),
     AppSpec("health", "Santé", "Diagnostic système", "💚", "apps.health.panel", "HealthPanel"),
+    AppSpec("system", "Système", "Observabilité 2 nœuds (V145)", "🖥", "apps.system_panel.panel", "SystemPanel"),
     AppSpec("github", "GitHub", "Recherche et métadonnées repo", "🐙", "apps.github.panel", "GithubPanel"),
     AppSpec("vision", "Vision", "Caméras et seuil facial", "👁", "apps.vision.panel", "VisionPanel"),
     AppSpec("voice", "Voix", "Audio local et synthèse vocale", "🔊", "apps.voice.panel", "VoicePanel"),
@@ -63,7 +64,7 @@ EXPERT_NAV_GROUPS: list[tuple[str, list[str]]] = [
     ("📅 Quotidien", ["agenda", "mail", "files", "knowledge", "network", "plugins"]),
     ("🏠 Environnement", ["home", "sense", "world", "vision"]),
     ("🚀 Agent & Ops", ["autopilot", "skills", "fleet", "deploy"]),
-    ("🔧 Technique", ["terminal", "codegraph", "health", "github", "unreal"]),
+    ("🔧 Technique", ["terminal", "codegraph", "health", "system", "github", "unreal"]),
 ]
 
 _APP_BY_ID = {a.app_id: a for a in _APPS}
