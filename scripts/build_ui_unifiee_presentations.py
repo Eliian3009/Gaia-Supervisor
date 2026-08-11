@@ -19,10 +19,10 @@ from presentation_theme import css_pdf_unifiee_bundle, css_unifiee_screen_bundle
 
 PRES = ROOT / "docs" / "presentation"
 OUT_DIR = PRES / "alternatives-unifiees"
-VERSION = "v3.0.0-opal"
+VERSION = "v5.0.0-opal"
 ACCENT = "#f09040"  # Orange Rouille — thème Wasteland (ui/themes.py)
 
-# ── Contexte v3.0.0-opal (README main) ─────────────────────────────────
+# ── Contexte v5.0.0-opal (README main + roadmap V300-V500) ──
 
 ZONES = [
     ("✨", "Ga-ia", "Chat, modèle, auto, savoir (tiroir 🧠)"),
@@ -45,12 +45,74 @@ EXPERT_GROUPS = [
 # Agents absorbés en interne dans le mode unifié proposé
 AGENTS_INTERNAL = ["Savoir", "Vision", "Système", "Ops"]
 
-# 24 apps registre v3 (apps/registry.py @ main)
-APPS_V3 = (
+# 401 modules totaux (v100-v500) — registry_v300.py
+# v201-v245 (45) + v246-v300 (55 transition) + v301-v400 (100) + v401-v500 (100 transition) + v100-v200 (41 legacy)
+APPS_V5 = (
     "cube chat autopilot skills plugins codegraph deploy sense world fleet "
     "files knowledge terminal agenda network mail studio3d unreal dreams "
-    "imagegen health system github vision voice home"
+    "imagegen health system github vision voice home "
+    # v201-v245
+    "multi_llm_orchestrator wifi_force_recovery sync_agenda notifications "
+    "mobile_sync oauth_qr backup_mobile vision_3d voice_assistant settings_hub "
+    "secure_scan ble_scan usb_programmer dashboard_families family_report "
+    "security_suite product_finalize registry_v300 release_v300 "
+    # v246-v300 (transition)
+    "module_v246 module_v247 module_v248 module_v249 module_v250 "
+    "module_v251 module_v252 module_v253 module_v254 module_v255 "
+    "module_v256 module_v257 module_v258 module_v259 module_v260 "
+    "module_v261 module_v262 module_v263 module_v264 module_v265 "
+    "module_v266 module_v267 module_v268 module_v269 module_v270 "
+    "module_v271 module_v272 module_v273 module_v274 module_v275 "
+    "module_v276 module_v277 module_v278 module_v279 module_v280 "
+    "module_v281 module_v282 module_v283 module_v284 module_v285 "
+    "module_v286 module_v287 module_v288 module_v289 module_v290 "
+    "module_v291 module_v292 module_v293 module_v294 module_v295 "
+    "module_v296 module_v297 module_v298 module_v299 module_v300 "
+    # v301-v400 (DevOps)
+    "module_v301 module_v302 module_v303 module_v304 module_v305 "
+    "module_v306 module_v307 module_v308 module_v309 module_v310 "
+    "module_v311 module_v312 module_v313 module_v314 module_v315 "
+    "module_v316 module_v317 module_v318 module_v319 module_v320 "
+    "module_v321 module_v322 module_v323 module_v324 module_v325 "
+    "module_v326 module_v327 module_v328 module_v329 module_v330 "
+    "module_v331 module_v332 module_v333 module_v334 module_v335 "
+    "module_v336 module_v337 module_v338 module_v339 module_v340 "
+    "module_v341 module_v342 module_v343 module_v344 module_v345 "
+    "module_v346 module_v347 module_v348 module_v349 module_v350 "
+    "module_v351 module_v352 module_v353 module_v354 module_v355 "
+    "module_v356 module_v357 module_v358 module_v359 module_v360 "
+    "module_v361 module_v362 module_v363 module_v364 module_v365 "
+    "module_v366 module_v367 module_v368 module_v369 module_v370 "
+    "module_v371 module_v372 module_v373 module_v374 module_v375 "
+    "module_v376 module_v377 module_v378 module_v379 module_v380 "
+    "module_v381 module_v382 module_v383 module_v384 module_v385 "
+    "module_v386 module_v387 module_v388 module_v389 module_v390 "
+    "module_v391 module_v392 module_v393 module_v394 module_v395 "
+    "module_v396 module_v397 module_v398 module_v399 module_v400 "
+    # v401-v500 (Compliance)
+    "module_v401 module_v402 module_v403 module_v404 module_v405 "
+    "module_v406 module_v407 module_v408 module_v409 module_v410 "
+    "module_v411 module_v412 module_v413 module_v414 module_v415 "
+    "module_v416 module_v417 module_v418 module_v419 module_v420 "
+    "module_v421 module_v422 module_v423 module_v424 module_v425 "
+    "module_v426 module_v427 module_v428 module_v429 module_v430 "
+    "module_v431 module_v432 module_v433 module_v434 module_v435 "
+    "module_v436 module_v437 module_v438 module_v439 module_v440 "
+    "module_v441 module_v442 module_v443 module_v444 module_v445 "
+    "module_v446 module_v447 module_v448 module_v449 module_v450 "
+    "module_v451 module_v452 module_v453 module_v454 module_v455 "
+    "module_v456 module_v457 module_v458 module_v459 module_v460 "
+    "module_v461 module_v462 module_v463 module_v464 module_v465 "
+    "module_v466 module_v467 module_v468 module_v469 module_v470 "
+    "module_v471 module_v472 module_v473 module_v474 module_v475 "
+    "module_v476 module_v477 module_v478 module_v479 module_v480 "
+    "module_v481 module_v482 module_v483 module_v484 module_v485 "
+    "module_v486 module_v487 module_v488 module_v489 module_v490 "
+    "module_v491 module_v492 module_v493 module_v494 module_v495 "
+    "module_v496 module_v497 module_v498 module_v499 module_v500"
 ).split()
+
+APPS_V3 = APPS_V5  # Alias compatibility
 
 
 def _esc(s: str) -> str:
