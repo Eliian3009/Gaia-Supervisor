@@ -81,11 +81,16 @@ def _model_id() -> str:
 
 
 def _out_dir() -> Path:
-    try:
-        import gaia_common as gc
-        base = Path(str(gc.cfg("base", "")) or str(gc.GAIA_BASE))
-    except Exception:
-        base = Path(os.environ.get("GAIA_BASE", str(Path.cwd())))
+    env = os.environ.get("GAIA_BASE")
+    if env:
+        base = Path(env)
+    else:
+        try:
+            import gaia_common as gc2
+            p = gc2.cfg("base", "")
+            base = Path(str(p)) if p else Path.cwd()
+        except Exception:
+            base = Path.cwd()
     d = base / "models" / "lora_gaia"
     d.mkdir(parents=True, exist_ok=True)
     return d

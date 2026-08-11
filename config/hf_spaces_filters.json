@@ -12,7 +12,10 @@
       "app_id": "cube",
       "title": "Cube",
       "status": "ok",
-      "local": ["ui_cube", "apps/registry"],
+      "local": [
+        "ui_cube",
+        "apps/registry"
+      ],
       "hf_spaces": [],
       "note": "Navigation native — aucun Space requis"
     },
@@ -20,7 +23,11 @@
       "app_id": "chat",
       "title": "Chat",
       "status": "ok",
-      "local": ["gaia_chat", "ollama_chat", "ToolRegistry"],
+      "local": [
+        "gaia_chat",
+        "ollama_chat",
+        "ToolRegistry"
+      ],
       "hf_spaces": [],
       "note": "Ollama local — pas d'endpoint chat cloud par défaut"
     },
@@ -28,9 +35,16 @@
       "app_id": "autopilot",
       "title": "Autopilot",
       "status": "ok",
-      "local": ["agent_loop", "autopilot"],
+      "local": [
+        "agent_loop",
+        "autopilot"
+      ],
       "hf_spaces": [
-        {"space": "trace-commons/agent-traces", "tool": "hf_trace_donate", "role": "eval"}
+        {
+          "space": "trace-commons/agent-traces",
+          "tool": "hf_trace_donate",
+          "role": "eval"
+        }
       ],
       "note": "Boucle O-R-A-V locale"
     },
@@ -38,9 +52,16 @@
       "app_id": "skills",
       "title": "Skills",
       "status": "ok",
-      "local": ["skills/*", "integrations_registry"],
+      "local": [
+        "skills/*",
+        "integrations_registry"
+      ],
       "hf_spaces": [
-        {"space": "trace-commons/agent-traces", "tool": "hf_trace_donate", "role": "patterns"}
+        {
+          "space": "trace-commons/agent-traces",
+          "tool": "hf_trace_donate",
+          "role": "patterns"
+        }
       ],
       "note": "19 skills offline"
     },
@@ -48,7 +69,9 @@
       "app_id": "codegraph",
       "title": "Code Graph",
       "status": "sim",
-      "local": ["code_review_graph_bridge"],
+      "local": [
+        "code_review_graph_bridge"
+      ],
       "hf_spaces": [],
       "note": "SIM — compléter via repo local, pas Space GUI"
     },
@@ -56,7 +79,9 @@
       "app_id": "deploy",
       "title": "Deploy",
       "status": "sim",
-      "local": ["openship_deploy"],
+      "local": [
+        "openship_deploy"
+      ],
       "hf_spaces": [],
       "note": "Openship SIM — terrain Trust=0"
     },
@@ -64,7 +89,9 @@
       "app_id": "sense",
       "title": "Sense",
       "status": "sim",
-      "local": ["ruview_bridge"],
+      "local": [
+        "ruview_bridge"
+      ],
       "hf_spaces": [],
       "gap": "ESP32 RuView live",
       "note": "Matériel requis — aucun Space trending"
@@ -73,7 +100,9 @@
       "app_id": "world",
       "title": "World",
       "status": "sim",
-      "local": ["worldmonitor_feed"],
+      "local": [
+        "worldmonitor_feed"
+      ],
       "hf_spaces": [],
       "note": "Briefs SIM offline"
     },
@@ -81,9 +110,15 @@
       "app_id": "fleet",
       "title": "Fleet",
       "status": "sim",
-      "local": ["orca_orchestrator"],
+      "local": [
+        "orca_orchestrator"
+      ],
       "hf_spaces": [
-        {"space": "semianalysisai/cc-traces-weka-with-subagents-052726", "tool": null, "role": "subagent_patterns"}
+        {
+          "space": "semianalysisai/cc-traces-weka-with-subagents-052726",
+          "tool": null,
+          "role": "subagent_patterns"
+        }
       ],
       "note": "Orca SIM — patterns subagents via traces HF (doc)"
     },
@@ -91,9 +126,18 @@
       "app_id": "files",
       "title": "Fichiers",
       "status": "partial",
-      "local": ["rag_docs", "archive_manager", "memory_store"],
+      "local": [
+        "rag_docs",
+        "archive_manager",
+        "memory_store"
+      ],
       "hf_spaces": [
-        {"space": "baidu/Unlimited-OCR", "tool": "hf_ocr", "role": "ocr_pdf_images", "priority": "P1"}
+        {
+          "space": "baidu/Unlimited-OCR",
+          "tool": "hf_ocr",
+          "role": "ocr_pdf_images",
+          "priority": "P1"
+        }
       ],
       "gap": "OCR documents M8",
       "functional_when": "RAG local OK · OCR via hf_ocr si activé"
@@ -102,7 +146,11 @@
       "app_id": "knowledge",
       "title": "Savoir",
       "status": "ok",
-      "local": ["core/knowledge.py", "memory_store", "rag_docs"],
+      "local": [
+        "core/knowledge.py",
+        "memory_store",
+        "rag_docs"
+      ],
       "hf_spaces": [],
       "note": "Centre d'intelligence — mémoire + documents 100% local"
     },
@@ -110,7 +158,10 @@
       "app_id": "terminal",
       "title": "Terminal",
       "status": "ok",
-      "local": ["kernel/tool.py", "ToolRegistry"],
+      "local": [
+        "kernel/tool.py",
+        "ToolRegistry"
+      ],
       "hf_spaces": [],
       "note": "Appels outils directs"
     },
@@ -118,7 +169,10 @@
       "app_id": "agenda",
       "title": "Agenda",
       "status": "ok",
-      "local": ["daily_agent", "smart_agenda"],
+      "local": [
+        "daily_agent",
+        "smart_agenda"
+      ],
       "hf_spaces": [],
       "note": "100% local"
     },
@@ -126,7 +180,10 @@
       "app_id": "network",
       "title": "Réseau",
       "status": "partial",
-      "local": ["network_devices", "bluetooth_devices"],
+      "local": [
+        "network_devices",
+        "bluetooth_devices"
+      ],
       "hf_spaces": [],
       "gap": "Validation Windows terrain",
       "note": "netsh réel — jamais cloud"
@@ -135,7 +192,10 @@
       "app_id": "mail",
       "title": "Courriel",
       "status": "ok",
-      "local": ["email_client", "oauth_graph"],
+      "local": [
+        "email_client",
+        "oauth_graph"
+      ],
       "hf_spaces": [],
       "note": "Graph + SMTP local — jamais Space"
     },
@@ -143,9 +203,16 @@
       "app_id": "studio3d",
       "title": "3D",
       "status": "partial",
-      "local": ["gaia_3d"],
+      "local": [
+        "gaia_3d"
+      ],
       "hf_spaces": [
-        {"space": "microsoft/TRELLIS.2", "tool": "hf_mesh_3d", "role": "image_to_mesh", "priority": "P1"}
+        {
+          "space": "microsoft/TRELLIS.2",
+          "tool": "hf_mesh_3d",
+          "role": "image_to_mesh",
+          "priority": "P1"
+        }
       ],
       "gap": "STL lourd / Device Guard",
       "functional_when": "gaia_3d local · mesh HQ via hf_mesh_3d cloud opt-in"
@@ -154,7 +221,9 @@
       "app_id": "unreal",
       "title": "Unreal",
       "status": "sim",
-      "local": ["unreal_bridge"],
+      "local": [
+        "unreal_bridge"
+      ],
       "hf_spaces": [],
       "note": "Pilotage UE5 × Hermes — SIM par défaut"
     },
@@ -162,12 +231,36 @@
       "app_id": "dreams",
       "title": "Rêves",
       "status": "ok",
-      "local": ["gaia_dreams", "gaia_dreams_image", "image_gen"],
+      "local": [
+        "gaia_dreams",
+        "gaia_dreams_image",
+        "image_gen"
+      ],
       "hf_spaces": [
-        {"space": "selfit-camera/Omni-Image-Editor", "tool": "hf_image_edit", "role": "edit_txt2img_upscale", "priority": "P1"},
-        {"space": "selfit-camera/Omni-Image-Editor", "tool": "hf_image_upscale", "role": "upscale_watermark", "priority": "P1"},
-        {"space": "mrfakename/Z-Image-Turbo", "tool": "hf_image_gen", "role": "illustration_fast", "priority": "P3"},
-        {"space": "prithivMLmods/FireRed-Image-Edit-1.0-Fast", "tool": "hf_image_edit_fast", "role": "edit_fast_fallback", "priority": "P3"}
+        {
+          "space": "selfit-camera/Omni-Image-Editor",
+          "tool": "hf_image_edit",
+          "role": "edit_txt2img_upscale",
+          "priority": "P1"
+        },
+        {
+          "space": "selfit-camera/Omni-Image-Editor",
+          "tool": "hf_image_upscale",
+          "role": "upscale_watermark",
+          "priority": "P1"
+        },
+        {
+          "space": "mrfakename/Z-Image-Turbo",
+          "tool": "hf_image_gen",
+          "role": "illustration_fast",
+          "priority": "P3"
+        },
+        {
+          "space": "prithivMLmods/FireRed-Image-Edit-1.0-Fast",
+          "tool": "hf_image_edit_fast",
+          "role": "edit_fast_fallback",
+          "priority": "P3"
+        }
       ],
       "functional_when": "SD local · Omni-Image-Editor cloud opt-in (edit/gen/upscale)"
     },
@@ -175,9 +268,18 @@
       "app_id": "imagegen",
       "title": "Images",
       "status": "ok",
-      "local": ["image_gen", "image_quality", "image_models"],
+      "local": [
+        "image_gen",
+        "image_quality",
+        "image_models"
+      ],
       "hf_spaces": [
-        {"space": "mrfakename/Z-Image-Turbo", "tool": "hf_image_gen", "role": "illustration_fast", "priority": "P2"}
+        {
+          "space": "mrfakename/Z-Image-Turbo",
+          "tool": "hf_image_gen",
+          "role": "illustration_fast",
+          "priority": "P2"
+        }
       ],
       "note": "Génération image locale + HF opt-in"
     },
@@ -185,9 +287,17 @@
       "app_id": "health",
       "title": "Santé",
       "status": "ok",
-      "local": ["hardware_diag", "health_dash", "telemetry"],
+      "local": [
+        "hardware_diag",
+        "health_dash",
+        "telemetry"
+      ],
       "hf_spaces": [
-        {"space": "pagarsky/agent-trace", "tool": null, "role": "telemetry_schema"}
+        {
+          "space": "pagarsky/agent-trace",
+          "tool": null,
+          "role": "telemetry_schema"
+        }
       ],
       "note": "Diag local"
     },
@@ -195,7 +305,9 @@
       "app_id": "github",
       "title": "GitHub",
       "status": "ok",
-      "local": ["github_search"],
+      "local": [
+        "github_search"
+      ],
       "hf_spaces": [],
       "note": "Métadonnées repos — API GitHub directe"
     },
@@ -203,9 +315,18 @@
       "app_id": "vision",
       "title": "Vision",
       "status": "partial",
-      "local": ["face_engine", "devices", "presence"],
+      "local": [
+        "face_engine",
+        "devices",
+        "presence"
+      ],
       "hf_spaces": [
-        {"space": "microsoft/Mage-VL", "tool": "hf_scene_describe", "role": "scene_vqa", "priority": "P1"}
+        {
+          "space": "microsoft/Mage-VL",
+          "tool": "hf_scene_describe",
+          "role": "scene_vqa",
+          "priority": "P1"
+        }
       ],
       "gap": "Caméra matériel + scène lourde",
       "functional_when": "face_engine local · scène via Mage-VL opt-in"
@@ -214,10 +335,23 @@
       "app_id": "voice",
       "title": "Voix",
       "status": "ok",
-      "local": ["voice_engine", "devices"],
+      "local": [
+        "voice_engine",
+        "devices"
+      ],
       "hf_spaces": [
-        {"space": "microsoft/VibeVoice-ASR-BitNet", "tool": "hf_transcribe", "role": "stt_fallback", "priority": "P1"},
-        {"space": "owensong/Inflect-v2-Tiny-Local-TTS", "tool": "hf_tts", "role": "tts_fallback", "priority": "P1"}
+        {
+          "space": "microsoft/VibeVoice-ASR-BitNet",
+          "tool": "hf_transcribe",
+          "role": "stt_fallback",
+          "priority": "P1"
+        },
+        {
+          "space": "owensong/Inflect-v2-Tiny-Local-TTS",
+          "tool": "hf_tts",
+          "role": "tts_fallback",
+          "priority": "P1"
+        }
       ],
       "functional_when": "voice_engine prioritaire · HF si modèle local absent"
     },
@@ -225,9 +359,29 @@
       "app_id": "home",
       "title": "Maison",
       "status": "ok",
-      "local": ["domotic"],
+      "local": [
+        "domotic"
+      ],
       "hf_spaces": [],
       "note": "Home Assistant local — jamais Space cloud"
+    },
+    {
+      "app_id": "plugins",
+      "status": "local",
+      "local": [
+        "plugin_loader"
+      ],
+      "hf_spaces": [],
+      "note": "Écosystème plugins tiers (V140)"
+    },
+    {
+      "app_id": "system",
+      "status": "local",
+      "local": [
+        "observability"
+      ],
+      "hf_spaces": [],
+      "note": "Observabilité 2 nœuds (V145)"
     }
   ],
   "tool_bindings": {
@@ -356,9 +510,24 @@
     }
   ],
   "skip": [
-    {"reason": "cloud_chat_replaces_ollama", "examples": ["DeepSeek-V4-Flash endpoints"]},
-    {"reason": "gui_automation_conflict", "examples": ["computer-use-agent-mcp"]},
-    {"reason": "no_offline_path", "examples": ["spaces sans agents.md ni MCP"]}
+    {
+      "reason": "cloud_chat_replaces_ollama",
+      "examples": [
+        "DeepSeek-V4-Flash endpoints"
+      ]
+    },
+    {
+      "reason": "gui_automation_conflict",
+      "examples": [
+        "computer-use-agent-mcp"
+      ]
+    },
+    {
+      "reason": "no_offline_path",
+      "examples": [
+        "spaces sans agents.md ni MCP"
+      ]
+    }
   ],
   "mcp_hub": {
     "doc": "https://huggingface.co/docs/hub/spaces-mcp-servers",

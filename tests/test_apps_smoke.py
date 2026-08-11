@@ -44,10 +44,13 @@ def test_apps_registry_lists_expected_apps():
     apps = registry.list_apps()
     app_ids = [app.app_id for app in apps]
     assert len(apps) == registry.APP_COUNT
-    assert app_ids[:6] == ["cube", "chat", "autopilot", "skills", "codegraph", "deploy"]
+    assert app_ids[:6] == ["cube", "chat", "autopilot", "skills", "plugins", "codegraph"]
     assert "knowledge" in app_ids
     assert "home" in app_ids
     assert "fleet" in app_ids
+    # V140/V145 : panneaux plugins + système enregistrés
+    assert "plugins" in app_ids
+    assert "system" in app_ids
 
 
 @skip_gui

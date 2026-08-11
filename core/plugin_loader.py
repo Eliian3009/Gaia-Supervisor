@@ -126,15 +126,29 @@ def _check_approval(name: str, plugin_path: Path, requested: List[str]) -> Optio
 
 
 def _plugins_dir() -> Optional[Path]:
+    """Dossier plugins : config `plugins_dir`, sinon <GAIA_BASE>/plugins.
+
+    Robustesse (V150) : si la config pointe vers un dossier INEXISTANT
+    (ex. GAIA_BASE env posé par un test), on retombe sur le dossier
+    plugins/ du repo courant — jamais « introuvable » à cause d'une
+    config résiduelle.
+    """
+    candidates = []
     if gc is not None and hasattr(gc, "cfg"):
         try:
             d = gc.cfg("plugins_dir", "")
             if d:
-                return Path(str(d))
+                candidates.append(Path(str(d)))
         except Exception:
             pass
-    base = os.environ.get("GAIA_BASE", str(Path.cwd()))
-    return Path(base) / "plugins"
+    base = os.environ.get("GAIA_BASE", "")
+    if base:
+        candidates.append(Path(base) / "plugins")
+    candidates.append(Path.cwd() / "plugins")
+    for c in candidates:
+        if c.is_dir():
+            return c
+    return candidates[0] if candidates else None
 
 
 def _read_manifest(plugin_path: Path) -> Optional[Dict[str, Any]]:

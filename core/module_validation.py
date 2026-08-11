@@ -169,6 +169,20 @@ MODULE_CONTRACTS: tuple[ModuleContract, ...] = (
         callable_attrs=("refresh",),
         smoke_tools=("list_devices",),
     ),
+    ModuleContract(
+        "plugins",
+        "Plugins",
+        required_attrs=("plugins_host", "refresh_btn"),
+        callable_attrs=("refresh", "_toggle"),
+        notes="Écosystème plugins tiers (V140)",
+    ),
+    ModuleContract(
+        "system",
+        "Système",
+        required_attrs=("global_label", "peer_card"),
+        callable_attrs=("refresh",),
+        notes="Observabilité 2 nœuds (V145)",
+    ),
 )
 
 _CONTRACT_BY_ID: dict[str, ModuleContract] = {c.app_id: c for c in MODULE_CONTRACTS}

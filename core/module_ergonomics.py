@@ -246,6 +246,20 @@ _MODULES: tuple[ModuleErgonomics, ...] = (
         (),
         "../validation/screenshots/github.png",
     ),
+    ModuleErgonomics(
+        "plugins", "quotidien", "📅 Quotidien", 1, True, 6,
+        "Écosystème open-source : plugins tiers (V140).",
+        (SimpleAction("Charger", "Charge le plugin meteo_plugin"),),
+        ("Manifest", "Sandbox"),
+        "../validation/screenshots/plugins.png",
+    ),
+    ModuleErgonomics(
+        "system", "technique", "🔧 Technique", 1, True, 6,
+        "Observabilité locale : services, latences, nœud distant (V145).",
+        (SimpleAction("Actualiser", "État du système"),),
+        ("Observabilité", "Pair"),
+        "../validation/screenshots/system.png",
+    ),
 )
 
 _BY_ID = {m.app_id: m for m in _MODULES}
