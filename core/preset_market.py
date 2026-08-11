@@ -114,6 +114,64 @@ def list_presets(dir: str) -> List[Dict[str, Any]]:
     return out
 
 
+# ── V142 : partage inter-instances via kernel.transport (RJ45) ────────────
+
+def _presets_dir() -> Path:
+    """Dossier presets par défaut (config presets_dir ou <base>/presets)."""
+    try:
+        import gaia_common as gc
+        base = Path(str(gc.cfg("base", "")) or str(gc.GAIA_BASE))
+    except Exception:
+        base = Path(os.environ.get("GAIA_BASE", str(Path.cwd())))
+    d = base / "presets"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def share_preset(preset: Dict[str, Any], transport: Any = None,
+                 timeout: float = 3.0) -> Dict[str, Any]:
+    """V142 : envoie un preset au pair via kernel.transport (message preset.share).
+
+    - preset : dict signé (export_preset).
+    - transport : instance PeerTransport démarrée ; sinon singleton si dispo.
+    - Retourne {ok, id} si envoyé (outbox si lien down -> rejoué à la reconnexion).
+    """
+    if not verify(preset):
+        return {"ok": False, "error": "hash invalide — partage refusé"}
+    try:
+        from kernel.transport import get_transport_if_exists
+        tr = transport or get_transport_if_exists()
+        if tr is None:
+            return {"ok": False, "error": "transport inter-nœuds indisponible"}
+        mid = tr.send("preset.share", preset, timeout=timeout)
+        return {"ok": True, "id": mid, "name": preset["name"]}
+    except Exception as exc:
+        return {"ok": False, "error": f"partage échoué : {exc}"}
+
+
+def receive_shared(preset: Dict[str, Any], dest_dir: Optional[str] = None,
+                   auto_import: bool = True) -> Dict[str, Any]:
+    """V142 : preset reçu d'un pair → validé puis importé (Trust=0).
+
+    - Si auto_import=False : seul le contrôle d'intégrité est fait.
+    - Retourne {ok, name, path, imported}.
+    """
+    if not verify(preset):
+        return {"ok": False, "error": "hash invalide — preset rejeté"}
+    if _contains_code(preset.get("payload")):
+        return {"ok": False, "error": "contenu exécutable refusé (Trust=0)"}
+    if not auto_import:
+        return {"ok": True, "name": preset.get("name"), "imported": False}
+    return import_preset(preset, dest_dir or str(_presets_dir()))
+
+
+def hook_preset_share(msg_type: str, payload: Any) -> Optional[Dict[str, Any]]:
+    """Hook branché sur le bus : importe automatiquement les preset.share reçus."""
+    if msg_type != "preset.share" or not isinstance(payload, dict):
+        return None
+    return receive_shared(payload)
+
+
 def status() -> Dict[str, Any]:
     return {"module": "preset_market.py", "preset_ext": PRESET_EXT}
 
