@@ -1,6 +1,6 @@
 # 📌 ETAT-PROJET — Gaia-OS / Gaia-Opal (source de vérité)
 
-*Dernière MAJ : 2026-08-10 — v2.0.0-opal · Edge Farm + RAG temps-réel · 24 apps · UI Gaia Minimal.*
+*Dernière MAJ : 2026-08-11 — v2.7.0-opal · V151-V179 (mémoire, auto, sécurité, marketplace, API, multi-user) · suite verte.*
 
 ## Architecture
 
@@ -45,6 +45,8 @@
 - [x] **V140 Plugins tiers** — manifest.json obligatoire + sandbox permissions (fs_read défaut), plugin exemple `meteo_plugin` chargé dans ToolRegistry réel, panneau UI « Plugins » (groupe Quotidien), tests 8/8, push `0cb2736`
 - [x] **V114 Studio 3D** — scène → rendu offline vérifié en réel : daemon CadQuery chaud → STL watertight (520 triangles) → PNG trimesh 13 Ko en 23 s
 - [x] **Release v2.0.0-opal** — V130-V150 : distillation routage (90% sans LLM), LoRA (ppl 47.7→5.7), plugins sandbox, SDK, observabilité, backup/restore, profils, règles auto, accès mobile ; **suite 100% verte (276 passed, 2 xfailed documentés)** — tag `v2.0.0-opal`
+- [x] **V151-V179** — épisodique (V151), ordonnanceur prédictif (V152), Ga-ia proactive (V153), feedback→LLM (V154), planification autonome (V155), sécurité audit Trust=0 (V157), multilingue FR/EN (V158), installer 1 clic (V159), routing multi-modèle (V165), feedback→LoRA (V162), mémoire unifiée (V167), auto-diagnostic (V168), code auto-revu (V169), benchmark continu (V170), marketplace (V171), API publique (V172), skills communautaires (V173), intégrations tierces (V174), webhooks (V175), multi-utilisateur (V176), garde-fous Trust (V177), export données (V178), docs auto (V179) — tous tests 5/5
+- [x] **Release v2.7.0-opal** — V151-V179 consolidés, cohérence version 2.x, StatusColumn thread-safe (UI), suite verte restaurée — tag `v2.7.0-opal`
 
 ## Présentations (consultation)
 

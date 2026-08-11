@@ -1,8 +1,8 @@
-# ▌GAIA-OS / Gaia-Opal — v2.0.0-opal
+# ▌GAIA-OS / Gaia-Opal — v2.7.0-opal
 
 **Gaia-OS** est le noyau local (kernel, services, ToolRegistry). **Gaia-Opal** est l'interface bureau native — compagnon IA **offline**, **Trust=0**, **100 % français**, **sans page web** par défaut.
 
-> **Version dev :** `v2.0.0-opal` (Edge Farm + RAG temps-réel livrée — tag après validation terrain)  
+> **Version dev :** `v2.7.0-opal` (Edge Farm + RAG temps-réel livrée — tag après validation terrain)  
 > **EXE :** `Gaia-Opal-<version>.exe` (ex. `Gaia-Opal-1.2.0-opal.exe`) · **Entry UI :** `gaia_opal.py`  
 > **Doc complète :** [`docs/README.md`](docs/README.md) · **Statut :** [`ETAT-PROJET.md`](ETAT-PROJET.md)
 
@@ -276,4 +276,4 @@ pytest tests/test_module_ergonomics.py
 
 ---
 
-*Gaia-OS v2.0.0-opal · 24 apps · mode simple + expert · 7 agents · offline-first*
+*Gaia-OS v2.7.0-opal · 24 apps · mode simple + expert · 7 agents · offline-first*
