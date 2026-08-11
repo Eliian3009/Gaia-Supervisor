@@ -42,6 +42,8 @@
 - [x] **Gate B Windows** — `Lancer-Checklist-V1.2.0.bat` sections 2, 4, 5, 6 (réseau RJ45 + Graph M365 réel)
 - [x] Build MSI `Gaia-Opal-Setup-1.4.0-opal.exe` (243 Mo, lzma2/ultra64 — fix .iss `ed8b6ed` : defines imbriqués + flag Tasks)
 - [x] **V141 CI locale** — hook `scripts/pre-push` (bloque push si py_compile/pytest échoue) : test cassant bloqué en réel, push sain `0c3f98e` poussé
+- [x] **V140 Plugins tiers** — manifest.json obligatoire + sandbox permissions (fs_read défaut), plugin exemple `meteo_plugin` chargé dans ToolRegistry réel, panneau UI « Plugins » (groupe Quotidien), tests 8/8, push `0cb2736`
+- [x] **V114 Studio 3D** — scène → rendu offline vérifié en réel : daemon CadQuery chaud → STL watertight (520 triangles) → PNG trimesh 13 Ko en 23 s
 
 ## Présentations (consultation)
 

@@ -85,9 +85,10 @@
   (SIM honnête, pas de crash). File de reprise au retour.
 - **Critère** : coupure Puissance → Mini-PC continue (présence + chat local léger).
 
-### V114 — Studio 3D complet (V94)
-- `apps/studio3d/` : éditeur scènes + export GGUF/q4_K_M si modèle 3D local.
-- **Critère** : scène → rendu offline.
+### V114 — Studio 3D complet (V94) ✅
+- `apps/studio3d/` : panneau Gaia-Opal (génération thread + watchdog, liste modèles, aperçu PNG).
+- `modules/gaia_3d.py` : daemon CadQuery chaud (build_from_spec, spec JSON sécurisé, 0 API LLM), rendu offline trimesh → PNG.
+- **Critère** : scène → rendu offline ✅ vérifié en réel — `verify_v114_box.stl` (26 Ko, 520 triangles, watertight) + PNG 13 Ko en 23 s.
 
 ---
 
