@@ -71,7 +71,7 @@ def check_git_clean() -> tuple:
     return (not dirty, dirty)
 
 
-def run(targets: list[str] | None = None) -> dict:
+def run(targets: list[str] | None = None, skip_pytest: bool = False) -> dict:
     """Exécute les 3 étapes. Retourne le rapport détaillé."""
     report = {"py_compile": None, "pytest": None, "git_clean": None, "ok": False}
     # 1) py_compile
@@ -80,12 +80,15 @@ def run(targets: list[str] | None = None) -> dict:
     if not ok:
         report["ok"] = False
         return report
-    # 2) pytest
-    ok, out = check_pytest(targets)
-    report["pytest"] = {"ok": ok, "output": out[-800:]}
-    if not ok:
-        report["ok"] = False
-        return report
+    # 2) pytest (skip si push sans .py)
+    if skip_pytest:
+        report["pytest"] = {"ok": True, "output": "skippé (aucun .py modifié)"}
+    else:
+        ok, out = check_pytest(targets)
+        report["pytest"] = {"ok": ok, "output": out[-800:]}
+        if not ok:
+            report["ok"] = False
+            return report
     # 3) git propre
     ok, dirty = check_git_clean()
     report["git_clean"] = {"ok": ok, "dirty": dirty[:5]}
@@ -96,8 +99,9 @@ def run(targets: list[str] | None = None) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description="CI locale Gaia (V141)")
     ap.add_argument("targets", nargs="*", default=[], help="cibles pytest (défaut tests/)")
+    ap.add_argument("--skip-pytest", action="store_true", help="sauter pytest (push sans .py)")
     args = ap.parse_args()
-    rep = run(args.targets or None)
+    rep = run(args.targets or None, skip_pytest=args.skip_pytest)
     print(f"=== CI LOCALE (V141) ===")
     pc = rep["py_compile"]
     print(f"  1. py_compile : {'OK' if pc['ok'] else 'FAIL'} ({pc['count']} fichiers)"

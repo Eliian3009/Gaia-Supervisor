@@ -39,13 +39,23 @@ if [ -n "$FILES" ]; then
     while IFS= read -r f; do TARGET_ARGS+=("$f"); done <<< "$TEST_HITS"
   fi
 fi
+# Push sans aucun .py (docs, scripts, config) : pytest inutile → skip.
 if [ "${#TARGET_ARGS[@]}" -eq 0 ]; then
-  TARGET_ARGS=("tests/")
+  if [ -z "$FILES" ]; then
+    echo "[V141] pre-push: aucun .py modifié — py_compile + git propre seuls"
+    SKIP_PYTEST=1
+  else
+    TARGET_ARGS=("tests/")
+  fi
 fi
 
-echo "[V141] pre-push: CI locale (py_compile + pytest ${TARGET_ARGS[*]})"
+echo "[V141] pre-push: CI locale (py_compile + pytest ${TARGET_ARGS[*]:-skip})"
 cd "$ROOT" || exit 1
-"$PY" automation/ci_local.py "${TARGET_ARGS[@]}"
+if [ "${SKIP_PYTEST:-0}" = "1" ]; then
+  "$PY" automation/ci_local.py --skip-pytest
+else
+  "$PY" automation/ci_local.py "${TARGET_ARGS[@]}"
+fi
 rc=$?
 if [ $rc -ne 0 ]; then
   echo "[V141] CI locale ÉCHEC — push bloqué (voir rapport ci-dessus)."
