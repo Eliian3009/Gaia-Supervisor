@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gaia-Opal-Work — Feuille de route V130 → V200</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background: #020617;
+      min-height: 100vh;
+      padding: 2rem;
+      color: white;
+    }
+    .container { max-width: 1280px; margin: 0 auto; }
+    .header { margin-bottom: 1.5rem; }
+    .header-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
+    .pulse-dot { width: 12px; height: 12px; background: #22d3ee; border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.025em; }
+    .subtitle { color: #94a3b8; font-size: 0.85rem; margin-left: 1.75rem; }
+    .diagram-container {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 1rem;
+      border: 1px solid #1e293b;
+      padding: 1.25rem;
+      overflow-x: auto;
+    }
+    svg { width: 100%; min-width: 1100px; display: block; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 0.75rem;
+      border: 1px solid #1e293b;
+      padding: 1.1rem 1.25rem;
+    }
+    .card-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+    .card-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .card-dot.cyan { background: #22d3ee; }
+    .card-dot.emerald { background: #34d399; }
+    .card-dot.violet { background: #a78bfa; }
+    .card-dot.amber { background: #fbbf24; }
+    .card-dot.rose { background: #fb7185; }
+    .card-dot.slate { background: #94a3b8; }
+    .card h3 { font-size: 0.85rem; font-weight: 600; }
+    .card ul { list-style: none; color: #94a3b8; font-size: 0.72rem; }
+    .card li { margin-bottom: 0.32rem; }
+    .footer { text-align: center; margin-top: 1.25rem; color: #475569; font-size: 0.72rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-row">
+        <div class="pulse-dot"></div>
+        <h1>Gaia-Opal-Work — Feuille de route V130 → V200</h1>
+      </div>
+      <p class="subtitle">12 blocs en 5 rangées : compléter · consolider · ouvrir · intelligence · écosystème · pro · v3.0</p>
+    </div>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1180 2580">
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#64748b" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- ═══════════ RANGÉE 1 — v1.8 → v2.0 ═══════════ -->
+        <!-- BLOC A — Compléter l'existant -->
+        <rect x="30" y="60" width="350" height="440" rx="12" fill="rgba(136, 19, 55, 0.05)" stroke="#fb7185" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="42" y="78" fill="#fb7185" font-size="10" font-weight="600">BLOC A — Compléter l'existant</text>
+
+        <rect x="55" y="90" width="300" height="76" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="205" y="109" fill="white" font-size="11" font-weight="600" text-anchor="middle">V130 · Distillation locale</text>
+        <text x="205" y="125" fill="#94a3b8" font-size="8" text-anchor="middle">routeur d'intents &lt; 2 GB, 90% sans le 9B</text>
+        <text x="205" y="140" fill="#fbbf24" font-size="8" text-anchor="middle">⛔ GPU 4070 Ti requis</text>
+        <text x="205" y="155" fill="#94a3b8" font-size="7" text-anchor="middle">core/model_distill.py existe</text>
+
+        <rect x="55" y="176" width="300" height="76" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="205" y="195" fill="white" font-size="11" font-weight="600" text-anchor="middle">V131 · Fine-tuning LoRA</text>
+        <text x="205" y="211" fill="#94a3b8" font-size="8" text-anchor="middle">unsloth sur Puissance, domaine Gaia</text>
+        <text x="205" y="226" fill="#fbbf24" font-size="8" text-anchor="middle">⛔ GPU + dataset</text>
+        <text x="205" y="241" fill="#94a3b8" font-size="7" text-anchor="middle">critère : perplexité ↓ vs base</text>
+
+        <rect x="55" y="262" width="300" height="76" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="205" y="281" fill="white" font-size="11" font-weight="600" text-anchor="middle">V132 · Évaluation continue</text>
+        <text x="205" y="297" fill="#94a3b8" font-size="8" text-anchor="middle">bench modèles + panel « Modèles » UI</text>
+        <text x="205" y="312" fill="#22d3ee" font-size="8" text-anchor="middle">⚠️ partie UI faisable sans GPU</text>
+        <text x="205" y="327" fill="#94a3b8" font-size="7" text-anchor="middle">core/eval_loop.py</text>
+
+        <rect x="55" y="348" width="300" height="76" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="205" y="367" fill="white" font-size="11" font-weight="600" text-anchor="middle">V142 · Marketplace presets</text>
+        <text x="205" y="383" fill="#94a3b8" font-size="8" text-anchor="middle">personas partagés, chiffré, opt-in</text>
+        <text x="205" y="398" fill="#34d399" font-size="8" text-anchor="middle">✅ FAISABLE — mesh RJ45 prêt</text>
+        <text x="205" y="413" fill="#94a3b8" font-size="7" text-anchor="middle">export/import entre 2 instances</text>
+
+        <!-- BLOC B — Consolider la base -->
+        <rect x="430" y="60" width="350" height="440" rx="12" fill="rgba(6, 78, 59, 0.05)" stroke="#34d399" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="442" y="78" fill="#34d399" font-size="10" font-weight="600">BLOC B — Consolider la base (100% autonome)</text>
+
+        <rect x="455" y="90" width="300" height="76" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="605" y="109" fill="white" font-size="11" font-weight="600" text-anchor="middle">V143 · Sandbox plugins durcie</text>
+        <text x="605" y="125" fill="#94a3b8" font-size="8" text-anchor="middle">sous-processus isolé + checksum manifest</text>
+        <text x="605" y="140" fill="#fb7185" font-size="8" text-anchor="middle">✅ autonome — post-V140</text>
+        <text x="605" y="155" fill="#94a3b8" font-size="7" text-anchor="middle">plugin malveillant ne peut pas ouvrir de socket</text>
+
+        <rect x="455" y="176" width="300" height="76" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="605" y="195" fill="white" font-size="11" font-weight="600" text-anchor="middle">V144 · Plugin SDK + générateur</text>
+        <text x="605" y="211" fill="#94a3b8" font-size="8" text-anchor="middle">gaia plugin new + docs + catalogue</text>
+        <text x="605" y="226" fill="#34d399" font-size="8" text-anchor="middle">✅ autonome</text>
+        <text x="605" y="241" fill="#94a3b8" font-size="7" text-anchor="middle">plugin fonctionnel en 2 min</text>
+
+        <rect x="455" y="262" width="300" height="76" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="605" y="281" fill="white" font-size="11" font-weight="600" text-anchor="middle">V145 · Observabilité locale</text>
+        <text x="605" y="297" fill="#94a3b8" font-size="8" text-anchor="middle">panel « Système » : latence, erreurs, GPU/CPU</text>
+        <text x="605" y="312" fill="#22d3ee" font-size="8" text-anchor="middle">✅ autonome</text>
+        <text x="605" y="327" fill="#94a3b8" font-size="7" text-anchor="middle">coupure visible &lt; 5 s dans l'UI</text>
+
+        <rect x="455" y="348" width="300" height="76" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="605" y="367" fill="white" font-size="11" font-weight="600" text-anchor="middle">V146 · Sauvegarde &amp; restauration</text>
+        <text x="605" y="383" fill="#94a3b8" font-size="8" text-anchor="middle">gaia backup / restore (cfg+state+RAG)</text>
+        <text x="605" y="398" fill="#34d399" font-size="8" text-anchor="middle">✅ autonome</text>
+        <text x="605" y="413" fill="#94a3b8" font-size="7" text-anchor="middle">wipe → restore → boot identique</text>
+
+        <!-- BLOC C — Ouvrir le produit -->
+        <rect x="830" y="60" width="320" height="440" rx="12" fill="rgba(8, 51, 68, 0.05)" stroke="#22d3ee" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="842" y="78" fill="#22d3ee" font-size="10" font-weight="600">BLOC C — Ouvrir le produit</text>
+
+        <rect x="850" y="90" width="280" height="76" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="990" y="109" fill="white" font-size="11" font-weight="600" text-anchor="middle">V147 · Profils utilisateurs</text>
+        <text x="990" y="125" fill="#94a3b8" font-size="8" text-anchor="middle">Trust + préférences + historique par profil</text>
+        <text x="990" y="140" fill="#22d3ee" font-size="8" text-anchor="middle">✅ autonome</text>
+        <text x="990" y="155" fill="#94a3b8" font-size="7" text-anchor="middle">switch à chaud, sans redémarrage</text>
+
+        <rect x="850" y="176" width="280" height="76" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="990" y="195" fill="white" font-size="11" font-weight="600" text-anchor="middle">V148 · Règles d'automatisation</text>
+        <text x="990" y="211" fill="#94a3b8" font-size="8" text-anchor="middle">règles visuelles : caméra → notif ntfy</text>
+        <text x="990" y="226" fill="#34d399" font-size="8" text-anchor="middle">✅ autonome</text>
+        <text x="990" y="241" fill="#94a3b8" font-size="7" text-anchor="middle">démo caméra V112 existante</text>
+
+        <rect x="850" y="262" width="280" height="76" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="990" y="281" fill="white" font-size="11" font-weight="600" text-anchor="middle">V149 · Accès mobile</text>
+        <text x="990" y="297" fill="#94a3b8" font-size="8" text-anchor="middle">UI web légère via Tailscale (iPhone)</text>
+        <text x="990" y="312" fill="#94a3b8" font-size="8" text-anchor="middle">✅ Tailscale déjà en place</text>
+        <text x="990" y="327" fill="#94a3b8" font-size="7" text-anchor="middle">pilotage depuis le téléphone</text>
+
+        <rect x="850" y="348" width="280" height="76" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="990" y="367" fill="white" font-size="11" font-weight="600" text-anchor="middle">V150 · Release v2.0</text>
+        <text x="990" y="383" fill="#94a3b8" font-size="8" text-anchor="middle">suite verte + EXE/MSI + audit + tag</text>
+        <text x="990" y="398" fill="#fb7185" font-size="8" text-anchor="middle">🚀 v2.0.0-opal</text>
+        <text x="990" y="413" fill="#94a3b8" font-size="7" text-anchor="middle">48 h sans crash + 100% vert</text>
+
+        <line x1="380" y1="280" x2="428" y2="280" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <line x1="780" y1="280" x2="828" y2="280" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+
+        <!-- ═══════════ RANGÉE 2 — v2.1 → v2.5 ═══════════ -->
+        <!-- BLOC D — Intelligence &amp; autonomie -->
+        <rect x="30" y="560" width="350" height="440" rx="12" fill="rgba(76, 29, 149, 0.05)" stroke="#a78bfa" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="42" y="578" fill="#a78bfa" font-size="10" font-weight="600">BLOC D — Intelligence &amp; autonomie (v2.1+)</text>
+
+        <rect x="55" y="590" width="300" height="76" rx="6" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="205" y="609" fill="white" font-size="11" font-weight="600" text-anchor="middle">V151 · Mémoire longue durée</text>
+        <text x="205" y="625" fill="#94a3b8" font-size="8" text-anchor="middle">hiérarchie RAG multi-niveaux, consolidation</text>
+        <text x="205" y="640" fill="#a78bfa" font-size="8" text-anchor="middle">⚠️ GPU léger / partiellement autonome</text>
+        <text x="205" y="655" fill="#94a3b8" font-size="7" text-anchor="middle">rappel de contexte vieux de 3 mois</text>
+
+        <rect x="55" y="676" width="300" height="76" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="205" y="695" fill="white" font-size="11" font-weight="600" text-anchor="middle">V152 · Ordonnanceur multi-nœuds</text>
+        <text x="205" y="711" fill="#94a3b8" font-size="8" text-anchor="middle">dispatch auto CPU/GPU, file + priorités</text>
+        <text x="205" y="726" fill="#34d399" font-size="8" text-anchor="middle">✅ autonome (RJ45 existant)</text>
+        <text x="205" y="741" fill="#94a3b8" font-size="7" text-anchor="middle">tâche GPU routée vers Puissance auto</text>
+
+        <rect x="55" y="762" width="300" height="76" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="205" y="781" fill="white" font-size="11" font-weight="600" text-anchor="middle">V153 · Ga-ia conversationnelle</text>
+        <text x="205" y="797" fill="#94a3b8" font-size="8" text-anchor="middle">personnalité persistante, ton appris</text>
+        <text x="205" y="812" fill="#22d3ee" font-size="8" text-anchor="middle">✅ autonome</text>
+        <text x="205" y="827" fill="#94a3b8" font-size="7" text-anchor="middle">conversation cohérente sur 30 jours</text>
+
+        <rect x="55" y="848" width="300" height="76" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="205" y="867" fill="white" font-size="11" font-weight="600" text-anchor="middle">V154 · Auto-apprentissage feedback</text>
+        <text x="205" y="883" fill="#94a3b8" font-size="8" text-anchor="middle">boucle préférences → LoRA incrémental (opt-in)</text>
+        <text x="205" y="898" fill="#fbbf24" font-size="8" text-anchor="middle">⚠️ GPU pour le LoRA incrémental</text>
+        <text x="205" y="913" fill="#94a3b8" font-size="7" text-anchor="middle">100 feedbacks → amélioration mesurable</text>
+
+        <!-- BLOC E — Mesh &amp; produit -->
+        <rect x="430" y="560" width="350" height="440" rx="12" fill="rgba(120, 53, 15, 0.05)" stroke="#fbbf24" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="442" y="578" fill="#fbbf24" font-size="10" font-weight="600">BLOC E — Mesh &amp; produit (v2.2+)</text>
+
+        <rect x="455" y="590" width="300" height="76" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="605" y="609" fill="white" font-size="11" font-weight="600" text-anchor="middle">V155 · Planification autonome</text>
+        <text x="605" y="625" fill="#94a3b8" font-size="8" text-anchor="middle">goal decomposition multi-étapes, Trust 0→1</text>
+        <text x="605" y="640" fill="#34d399" font-size="8" text-anchor="middle">✅ autonome</text>
+        <text x="605" y="655" fill="#94a3b8" font-size="7" text-anchor="middle">objectif complexe → ≥3 étapes + reprise</text>
+
+        <rect x="455" y="676" width="300" height="76" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="605" y="695" fill="white" font-size="11" font-weight="600" text-anchor="middle">V156 · 3ᵉ nœud extensible</text>
+        <text x="605" y="711" fill="#94a3b8" font-size="8" text-anchor="middle">n'importe quel PC du LAN, joignable à chaud</text>
+        <text x="605" y="726" fill="#34d399" font-size="8" text-anchor="middle">✅ autonome (mesh existant)</text>
+        <text x="605" y="741" fill="#94a3b8" font-size="7" text-anchor="middle">nœud rejoint / quitte sans redémarrage</text>
+
+        <rect x="455" y="762" width="300" height="76" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="605" y="781" fill="white" font-size="11" font-weight="600" text-anchor="middle">V157 · Sécurité avancée</text>
+        <text x="605" y="797" fill="#94a3b8" font-size="8" text-anchor="middle">chiffrement inter-nœuds, rotation de clés</text>
+        <text x="605" y="812" fill="#fb7185" font-size="8" text-anchor="middle">✅ autonome</text>
+        <text x="605" y="827" fill="#94a3b8" font-size="7" text-anchor="middle">audit trail complet de toute mutation</text>
+
+        <rect x="455" y="848" width="300" height="76" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="605" y="867" fill="white" font-size="11" font-weight="600" text-anchor="middle">V158 · Multilingue FR/EN</text>
+        <text x="605" y="883" fill="#94a3b8" font-size="8" text-anchor="middle">i18n UI + modèles, bascule à chaud</text>
+        <text x="605" y="891" fill="#22d3ee" font-size="8" text-anchor="middle">✅ autonome</text>
+        <text x="605" y="906" fill="#94a3b8" font-size="7" text-anchor="middle">FR ↔ EN sans redémarrage</text>
+
+        <!-- BLOC F — Distribuer &amp; GA -->
+        <rect x="830" y="560" width="320" height="440" rx="12" fill="rgba(136, 19, 55, 0.05)" stroke="#fb7185" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="842" y="578" fill="#fb7185" font-size="10" font-weight="600">BLOC F — Distribuer &amp; GA (v2.3+)</text>
+
+        <rect x="850" y="590" width="280" height="76" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="990" y="609" fill="white" font-size="11" font-weight="600" text-anchor="middle">V159 · Installer 1 clic</text>
+        <text x="990" y="625" fill="#94a3b8" font-size="8" text-anchor="middle">MSI + pack Mini-PC, setup guidé</text>
+        <text x="990" y="640" fill="#34d399" font-size="8" text-anchor="middle">✅ autonome (MSI existe)</text>
+        <text x="990" y="655" fill="#94a3b8" font-size="7" text-anchor="middle">install fraîche → boot OK en 10 min</text>
+
+        <rect x="850" y="676" width="280" height="76" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="990" y="695" fill="white" font-size="11" font-weight="600" text-anchor="middle">V160 · Release v2.5 / GA</text>
+        <text x="990" y="711" fill="#94a3b8" font-size="8" text-anchor="middle">docs complètes, support, benchmark</text>
+        <text x="990" y="726" fill="#fb7185" font-size="8" text-anchor="middle">🚀 v2.5.0-opal — disponibilité générale</text>
+        <text x="990" y="741" fill="#94a3b8" font-size="7" text-anchor="middle">7 jours uptime + suite 100% verte</text>
+
+        <line x1="380" y1="780" x2="428" y2="780" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <line x1="780" y1="780" x2="828" y2="780" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <line x1="600" y1="500" x2="600" y2="558" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <text x="614" y="534" fill="#94a3b8" font-size="8">v2.1+</text>
+
+        <!-- ═══════════ RANGÉE 3 — v2.6 → v2.8 ═══════════ -->
+        <!-- BLOC G — Autonomie avancée -->
+        <rect x="30" y="1060" width="350" height="400" rx="12" fill="rgba(76, 29, 149, 0.05)" stroke="#a78bfa" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="42" y="1078" fill="#a78bfa" font-size="10" font-weight="600">BLOC G — Autonomie avancée (v2.6+)</text>
+
+        <rect x="55" y="1090" width="300" height="66" rx="6" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="205" y="1108" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V161 · Mémoire épisodique</text>
+        <text x="205" y="1123" fill="#94a3b8" font-size="7.5" text-anchor="middle">souvenirs datés + contexte (quoi/quand)</text>
+        <text x="205" y="1137" fill="#a78bfa" font-size="7.5" text-anchor="middle">⚠️ GPU léger</text>
+
+        <rect x="55" y="1166" width="300" height="66" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="205" y="1184" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V162 · Feedback → LoRA</text>
+        <text x="205" y="1199" fill="#94a3b8" font-size="7.5" text-anchor="middle">préférences user apprises en continu</text>
+        <text x="205" y="1213" fill="#fbbf24" font-size="7.5" text-anchor="middle">⚠️ GPU (LoRA)</text>
+
+        <rect x="55" y="1242" width="300" height="66" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="205" y="1260" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V163 · Ordonnanceur prédictif</text>
+        <text x="205" y="1275" fill="#94a3b8" font-size="7.5" text-anchor="middle">anticipe les tâches (heure, habitudes)</text>
+        <text x="205" y="1289" fill="#34d399" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="55" y="1318" width="300" height="66" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="205" y="1336" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V164 · Ga-ia proactive</text>
+        <text x="205" y="1351" fill="#94a3b8" font-size="7.5" text-anchor="middle">propose avant la demande (opt-in)</text>
+        <text x="205" y="1365" fill="#22d3ee" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="55" y="1394" width="300" height="66" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="205" y="1412" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V165 · Routing multi-modèle</text>
+        <text x="205" y="1427" fill="#94a3b8" font-size="7.5" text-anchor="middle">choisit le modèle selon la tâche</text>
+        <text x="205" y="1441" fill="#34d399" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <!-- BLOC H — Apprentissage &amp; fiabilité -->
+        <rect x="430" y="1060" width="350" height="400" rx="12" fill="rgba(76, 29, 149, 0.05)" stroke="#a78bfa" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="442" y="1078" fill="#a78bfa" font-size="10" font-weight="600">BLOC H — Apprentissage &amp; fiabilité (v2.6+)</text>
+
+        <rect x="455" y="1090" width="300" height="66" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="605" y="1108" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V166 · Modèle maison v2</text>
+        <text x="605" y="1123" fill="#94a3b8" font-size="7.5" text-anchor="middle">fine-tune complet depuis base ouverte</text>
+        <text x="605" y="1137" fill="#fbbf24" font-size="7.5" text-anchor="middle">⛔ GPU 4070 Ti</text>
+
+        <rect x="455" y="1166" width="300" height="66" rx="6" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="605" y="1184" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V167 · Mémoire unifiée</text>
+        <text x="605" y="1199" fill="#94a3b8" font-size="7.5" text-anchor="middle">RAG + épisodique + sémantique fusionnés</text>
+        <text x="605" y="1213" fill="#a78bfa" font-size="7.5" text-anchor="middle">⚠️ GPU léger</text>
+
+        <rect x="455" y="1242" width="300" height="66" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="605" y="1260" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V168 · Auto-diagnostic</text>
+        <text x="605" y="1275" fill="#94a3b8" font-size="7.5" text-anchor="middle">détecte pannes + correctifs proposés</text>
+        <text x="605" y="1289" fill="#34d399" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="455" y="1318" width="300" height="66" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="605" y="1336" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V169 · Code auto-revu</text>
+        <text x="605" y="1351" fill="#94a3b8" font-size="7.5" text-anchor="middle">2ᵉ modèle relit, apply supervisé</text>
+        <text x="605" y="1365" fill="#34d399" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="455" y="1394" width="300" height="66" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="605" y="1412" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V170 · Benchmark continu</text>
+        <text x="605" y="1427" fill="#94a3b8" font-size="7.5" text-anchor="middle">amélioration mesurée sur jeu maison</text>
+        <text x="605" y="1441" fill="#22d3ee" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <!-- BLOC I — Écosystème ouvert -->
+        <rect x="830" y="1060" width="320" height="400" rx="12" fill="rgba(8, 51, 68, 0.05)" stroke="#22d3ee" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="842" y="1078" fill="#22d3ee" font-size="10" font-weight="600">BLOC I — Écosystème ouvert (v2.7+)</text>
+
+        <rect x="850" y="1090" width="280" height="66" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="990" y="1108" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V171 · Marketplace publique</text>
+        <text x="990" y="1123" fill="#94a3b8" font-size="7.5" text-anchor="middle">plugins/presets, opt-in, chiffré</text>
+        <text x="990" y="1137" fill="#34d399" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="850" y="1166" width="280" height="66" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="990" y="1184" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V172 · API publique</text>
+        <text x="990" y="1199" fill="#94a3b8" font-size="7.5" text-anchor="middle">SDK développeurs externes</text>
+        <text x="990" y="1213" fill="#22d3ee" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="850" y="1242" width="280" height="66" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="990" y="1260" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V173 · Skills communautaires</text>
+        <text x="990" y="1275" fill="#94a3b8" font-size="7.5" text-anchor="middle">partage de skills entre instances</text>
+        <text x="990" y="1289" fill="#34d399" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="850" y="1318" width="280" height="66" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="990" y="1336" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V174 · Intégrations tierces</text>
+        <text x="990" y="1351" fill="#94a3b8" font-size="7.5" text-anchor="middle">domotique étendue, cloud personnel</text>
+        <text x="990" y="1365" fill="#34d399" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="850" y="1394" width="280" height="66" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="990" y="1412" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V175 · Webhooks &amp; événements</text>
+        <text x="990" y="1427" fill="#94a3b8" font-size="7.5" text-anchor="middle">Gaia notifie des systèmes externes</text>
+        <text x="990" y="1441" fill="#22d3ee" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <line x1="380" y1="1260" x2="428" y2="1260" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <line x1="780" y1="1260" x2="828" y2="1260" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <line x1="600" y1="1000" x2="600" y2="1058" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <text x="614" y="1034" fill="#94a3b8" font-size="8">v2.6+</text>
+
+        <!-- ═══════════ RANGÉE 4 — v2.8 → v3.0 ═══════════ -->
+        <!-- BLOC J — Produit pro -->
+        <rect x="30" y="1520" width="350" height="400" rx="12" fill="rgba(6, 78, 59, 0.05)" stroke="#34d399" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="42" y="1538" fill="#34d399" font-size="10" font-weight="600">BLOC J — Produit pro (v2.8+)</text>
+
+        <rect x="55" y="1550" width="300" height="66" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="205" y="1568" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V176 · Multi-utilisateur complet</text>
+        <text x="205" y="1583" fill="#94a3b8" font-size="7.5" text-anchor="middle">permissions fines + audit par user</text>
+        <text x="205" y="1597" fill="#34d399" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="55" y="1626" width="300" height="66" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="205" y="1644" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V177 · Garde-fous Trust</text>
+        <text x="205" y="1659" fill="#94a3b8" font-size="7.5" text-anchor="middle">contrôle parental par catégorie</text>
+        <text x="205" y="1673" fill="#fb7185" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="55" y="1702" width="300" height="66" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="205" y="1720" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V178 · Export de données</text>
+        <text x="205" y="1735" fill="#94a3b8" font-size="7.5" text-anchor="middle">JSON/CSV, droit à l'oubli</text>
+        <text x="205" y="1749" fill="#22d3ee" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="55" y="1778" width="300" height="66" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="205" y="1796" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V179 · Docs développeurs</text>
+        <text x="205" y="1811" fill="#94a3b8" font-size="7.5" text-anchor="middle">tutoriels + exemples + SDK</text>
+        <text x="205" y="1825" fill="#22d3ee" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="55" y="1854" width="300" height="66" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="205" y="1872" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V180 · Release v2.7</text>
+        <text x="205" y="1887" fill="#94a3b8" font-size="7.5" text-anchor="middle">écosystème ouvert validé</text>
+        <text x="205" y="1901" fill="#fb7185" font-size="7.5" text-anchor="middle">🚀 v2.7.0-opal</text>
+
+        <!-- BLOC K — Entreprise &amp; conformité -->
+        <rect x="430" y="1520" width="350" height="400" rx="12" fill="rgba(120, 53, 15, 0.05)" stroke="#fbbf24" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="442" y="1538" fill="#fbbf24" font-size="10" font-weight="600">BLOC K — Entreprise &amp; conformité (v2.8+)</text>
+
+        <rect x="455" y="1550" width="300" height="66" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="605" y="1568" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V181 · Mode entreprise</text>
+        <text x="605" y="1583" fill="#94a3b8" font-size="7.5" text-anchor="middle">SSO + chiffrement complet</text>
+        <text x="605" y="1597" fill="#fbbf24" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="455" y="1626" width="300" height="66" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="605" y="1644" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V182 · Haute disponibilité</text>
+        <text x="605" y="1659" fill="#94a3b8" font-size="7.5" text-anchor="middle">failover nœud + reprise automatique</text>
+        <text x="605" y="1673" fill="#34d399" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="455" y="1702" width="300" height="66" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="605" y="1720" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V183 · Performances</text>
+        <text x="605" y="1735" fill="#94a3b8" font-size="7.5" text-anchor="middle">latence locale &lt; 100 ms</text>
+        <text x="605" y="1749" fill="#22d3ee" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="455" y="1778" width="300" height="66" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="605" y="1796" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V184 · Pentest auto</text>
+        <text x="605" y="1811" fill="#94a3b8" font-size="7.5" text-anchor="middle">audits de sécurité réguliers</text>
+        <text x="605" y="1825" fill="#fb7185" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="455" y="1854" width="300" height="66" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="605" y="1872" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V185 · RGPD</text>
+        <text x="605" y="1887" fill="#94a3b8" font-size="7.5" text-anchor="middle">journalisation + conformité</text>
+        <text x="605" y="1901" fill="#34d399" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <!-- BLOC L — Monitoring &amp; support -->
+        <rect x="830" y="1520" width="320" height="400" rx="12" fill="rgba(8, 51, 68, 0.05)" stroke="#22d3ee" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="842" y="1538" fill="#22d3ee" font-size="10" font-weight="600">BLOC L — Monitoring &amp; support (v2.8+)</text>
+
+        <rect x="850" y="1550" width="280" height="66" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="990" y="1568" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V186 · Monitoring web</text>
+        <text x="990" y="1583" fill="#94a3b8" font-size="7.5" text-anchor="middle">tableau de bord distant</text>
+        <text x="990" y="1597" fill="#22d3ee" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="850" y="1626" width="280" height="66" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="990" y="1644" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V187 · Multi-langues étendu</text>
+        <text x="990" y="1659" fill="#94a3b8" font-size="7.5" text-anchor="middle">ES / DE / IT</text>
+        <text x="990" y="1673" fill="#22d3ee" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="850" y="1702" width="280" height="66" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="990" y="1720" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V188 · App mobile native</text>
+        <text x="990" y="1735" fill="#94a3b8" font-size="7.5" text-anchor="middle">iOS / Android légère</text>
+        <text x="990" y="1749" fill="#94a3b8" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="850" y="1778" width="280" height="66" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="990" y="1796" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V189 · Onboarding</text>
+        <text x="990" y="1811" fill="#94a3b8" font-size="7.5" text-anchor="middle">tutoriels interactifs</text>
+        <text x="990" y="1825" fill="#22d3ee" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="850" y="1854" width="280" height="66" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="990" y="1872" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V190 · Release v2.8</text>
+        <text x="990" y="1887" fill="#94a3b8" font-size="7.5" text-anchor="middle">produit pro validé</text>
+        <text x="990" y="1901" fill="#fb7185" font-size="7.5" text-anchor="middle">🚀 v2.8.0-opal</text>
+
+        <line x1="380" y1="1720" x2="428" y2="1720" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <line x1="780" y1="1720" x2="828" y2="1720" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <line x1="600" y1="1460" x2="600" y2="1518" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <text x="614" y="1494" fill="#94a3b8" font-size="8">v2.8+</text>
+
+        <!-- ═══════════ RANGÉE 5 — v3.0 ═══════════ -->
+        <!-- BLOC M — v3.0 Intelligence -->
+        <rect x="30" y="1980" width="350" height="400" rx="12" fill="rgba(136, 19, 55, 0.05)" stroke="#fb7185" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="42" y="1998" fill="#fb7185" font-size="10" font-weight="600">BLOC M — v3.0 · Intelligence</text>
+
+        <rect x="55" y="2010" width="300" height="66" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="205" y="2028" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V191 · Gaia 3.0</text>
+        <text x="205" y="2043" fill="#94a3b8" font-size="7.5" text-anchor="middle">assistant personnel complet</text>
+        <text x="205" y="2057" fill="#22d3ee" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="55" y="2086" width="300" height="66" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="205" y="2104" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V192 · Ferme auto-scalée</text>
+        <text x="205" y="2119" fill="#94a3b8" font-size="7.5" text-anchor="middle">orchestration N nœuds complète</text>
+        <text x="205" y="2133" fill="#34d399" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="55" y="2162" width="300" height="66" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="205" y="2180" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V193 · Apprentissage fédéré</text>
+        <text x="205" y="2195" fill="#94a3b8" font-size="7.5" text-anchor="middle">entre instances, opt-in</text>
+        <text x="205" y="2209" fill="#fbbf24" font-size="7.5" text-anchor="middle">⚠️ GPU</text>
+
+        <rect x="55" y="2238" width="300" height="66" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="205" y="2256" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V194 · Connaissance partagée</text>
+        <text x="205" y="2271" fill="#94a3b8" font-size="7.5" text-anchor="middle">entre instances, opt-in</text>
+        <text x="205" y="2285" fill="#34d399" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="55" y="2314" width="300" height="66" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="205" y="2332" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V195 · Modèle maison v3</text>
+        <text x="205" y="2347" fill="#94a3b8" font-size="7.5" text-anchor="middle">entièrement local, dernière génération</text>
+        <text x="205" y="2361" fill="#fbbf24" font-size="7.5" text-anchor="middle">⛔ GPU 4070 Ti</text>
+
+        <!-- BLOC N — v3.0 Expérience &amp; GA -->
+        <rect x="430" y="1980" width="350" height="400" rx="12" fill="rgba(136, 19, 55, 0.05)" stroke="#fb7185" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="442" y="1998" fill="#fb7185" font-size="10" font-weight="600">BLOC N — v3.0 · Expérience &amp; GA</text>
+
+        <rect x="455" y="2010" width="300" height="66" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="605" y="2028" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V196 · Voix complète</text>
+        <text x="605" y="2043" fill="#94a3b8" font-size="7.5" text-anchor="middle">STT/TTS bidirectionnel</text>
+        <text x="605" y="2057" fill="#22d3ee" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="455" y="2086" width="300" height="66" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="605" y="2104" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V197 · Vision continue</text>
+        <text x="605" y="2119" fill="#94a3b8" font-size="7.5" text-anchor="middle">caméras multiples, temps réel</text>
+        <text x="605" y="2133" fill="#34d399" font-size="7.5" text-anchor="middle">✅ autonome (V112 existant)</text>
+
+        <rect x="455" y="2162" width="300" height="66" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="605" y="2180" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V198 · Autonomie supervisée</text>
+        <text x="605" y="2195" fill="#94a3b8" font-size="7.5" text-anchor="middle">Trust=1 avec garde-fous</text>
+        <text x="605" y="2209" fill="#34d399" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="455" y="2238" width="300" height="66" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="605" y="2256" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V199 · Robustesse 30 j</text>
+        <text x="605" y="2271" fill="#94a3b8" font-size="7.5" text-anchor="middle">tests endurance continus</text>
+        <text x="605" y="2285" fill="#34d399" font-size="7.5" text-anchor="middle">✅ autonome</text>
+
+        <rect x="455" y="2314" width="300" height="66" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="605" y="2332" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">V200 · Release v3.0 / GA</text>
+        <text x="605" y="2347" fill="#94a3b8" font-size="7.5" text-anchor="middle">tag v3.0.0-opal</text>
+        <text x="605" y="2361" fill="#fb7185" font-size="7.5" text-anchor="middle">🚀 GA complet</text>
+
+        <!-- ═══════════ INFRA + LÉGENDE ═══════════ -->
+        <rect x="30" y="2440" width="760" height="100" rx="10" fill="rgba(15, 23, 42, 0.6)" stroke="#1e293b" stroke-width="1"/>
+        <text x="410" y="2460" fill="white" font-size="10" font-weight="600" text-anchor="middle">Infrastructure cible (déjà en place)</text>
+        <text x="52" y="2482" fill="#fbbf24" font-size="8">PC Puissance · 10.0.0.1 · RTX 4070 Ti</text>
+        <text x="52" y="2498" fill="#94a3b8" font-size="8">compute GPU · Ollama · torch CUDA · distillation V130-131 · LoRA V154/162/166 · fédéré V193</text>
+        <text x="52" y="2520" fill="#22d3ee" font-size="8">Mini-PC tête · 10.0.0.2 · Ryzen 9 8845HS</text>
+        <text x="52" y="2536" fill="#94a3b8" font-size="8">capture / présence / supervision · lien RJ45 exclusif · V156 extensible à N nœuds · ferme V192</text>
+        <line x1="450" y1="2474" x2="450" y2="2532" stroke="#34d399" stroke-width="1.5"/>
+        <text x="464" y="2500" fill="#34d399" font-size="8">RJ45 direct</text>
+        <text x="464" y="2514" fill="#64748b" font-size="7">10.0.0.0/24</text>
+
+        <text x="830" y="2460" fill="white" font-size="10" font-weight="600">Légende</text>
+
+        <rect x="830" y="2472" width="16" height="10" rx="2" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1"/>
+        <text x="852" y="2480" fill="#94a3b8" font-size="8">UI Gaia-Opal</text>
+
+        <rect x="830" y="2490" width="16" height="10" rx="2" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1"/>
+        <text x="852" y="2498" fill="#94a3b8" font-size="8">Core / autonomie</text>
+
+        <rect x="830" y="2508" width="16" height="10" rx="2" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1"/>
+        <text x="852" y="2516" fill="#94a3b8" font-size="8">GPU / PC Puissance requis</text>
+
+        <rect x="1020" y="2472" width="16" height="10" rx="2" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1"/>
+        <text x="1042" y="2480" fill="#94a3b8" font-size="8">Intelligence / mémoire</text>
+
+        <rect x="1020" y="2490" width="16" height="10" rx="2" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1"/>
+        <text x="1042" y="2498" fill="#94a3b8" font-size="8">Sécurité / release</text>
+
+        <rect x="1020" y="2508" width="16" height="10" rx="2" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1"/>
+        <text x="1042" y="2516" fill="#94a3b8" font-size="8">Externe (mobile / cloud)</text>
+      </svg>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot rose"></div>
+          <h3>Rangées 1-2 — v1.8 → v2.5</h3>
+        </div>
+        <ul>
+          <li>• A : V130-132 (GPU) + V142 (✅ faisable — RJ45 OK)</li>
+          <li>• B : V143-146 — sandbox, SDK, observabilité, backup</li>
+          <li>• C : V147-150 — profils, règles, mobile, release v2.0</li>
+          <li>• D/E/F : V151-160 — mémoire, ordonnanceur, Ga-ia, 3ᵉ nœud, release v2.5</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot violet"></div>
+          <h3>Rangées 3-4 — v2.6 → v2.8</h3>
+        </div>
+        <ul>
+          <li>• G/H : V161-170 — mémoire épisodique, proactive, routing, auto-diagnostic</li>
+          <li>• I : V171-175 — marketplace, API publique, skills, webhooks</li>
+          <li>• J/K/L : V176-190 — pro, entreprise, RGPD, releases v2.7 + v2.8</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot amber"></div>
+          <h3>Rangée 5 + contraintes — v3.0</h3>
+        </div>
+        <ul>
+          <li>• M/N : V191-200 — Gaia 3.0, ferme, fédéré, voix, vision, v3.0.0-opal</li>
+          <li>• ⛔ GPU 4070 Ti : V130-131, V154, V162, V166, V193, V195</li>
+          <li>• ✅ Autonome : ~40 jalons sur 70</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="footer">
+      Gaia-Opal-Work · feuille de route V130 → V200 · 12 blocs en 5 rangées · jalons annotés par contrainte (GPU / autonomie / réseau) · rendu fidèle de docs/PLAN-DEVELOPPEMENT-LONG-TERME.md étendu
+    </p>
+  </div>
+</body>
+</html>
