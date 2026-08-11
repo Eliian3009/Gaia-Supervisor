@@ -1,9 +1,9 @@
-# ▌GAIA-OS / Gaia-Opal — v2.9.0-opal
+# ▌GAIA-OS / Gaia-Opal — v3.0.0-opal
 
 **Gaia-OS** est le noyau local (kernel, services, ToolRegistry). **Gaia-Opal** est l'interface bureau native — compagnon IA **offline**, **Trust=0**, **100 % français**, **sans page web** par défaut.
 
-> **Version dev :** `v2.9.0-opal` (Edge Farm + RAG temps-réel livrée — tag après validation terrain)  
-> **EXE :** `Gaia-Opal-<version>.exe` (ex. `Gaia-Opal-1.2.0-opal.exe`) · **Entry UI :** `gaia_opal.py`  
+> **Version :** `v3.0.0-opal` (GAIA-OS complète : Mesh + mobile + autonomie + sécurité + produits finaux)  
+> **EXE :** `Gaia-Opal-<version>.exe` (ex. `Gaia-Opal-3.0.0-opal.exe`) · **Entry UI :** `gaia_opal.py`  
 > **Doc complète :** [`docs/README.md`](docs/README.md) · **Statut :** [`ETAT-PROJET.md`](ETAT-PROJET.md)
 
 ---
@@ -21,6 +21,41 @@
 | **Langage courant** | Chat NL → outils via `core/nl_intents.py` (24 modules) |
 | **Robustesse** | Mode SIM auto si matériel absent |
 | **Langue** | Interface 100 % française |
+
+---
+
+## 🚀 Nouveautés v3.0.0-opal (V201→V237)
+
+### 🌐 Mesh réseau local (RJ45 direct 10.0.0.x)
+| Module | Vol | Fonction |
+|--------|-----|----------|
+| `core/network_sweep.py` | V224 | Scan réseau avancé : découverte ARP/ping, ports Mesh (22/80/443/445/3389/11434/6333/5000/8001), services + ports dangereux, refus réseaux publics |
+| `modules/wifi_force_recovery.py` | V223 | Forçage réseau automatisé : diagnose, reconnect, reset TCP/IP, flush DNS, set DNS, bridge RJ45 (Trust=0) |
+
+### 📱 Mobile & synchronisation (iPhone ↔ Mesh)
+| Module | Vol | Fonction |
+|--------|-----|----------|
+| `modules/sync_agenda.py` | V225 | Sync agenda/contacts Windows (Outlook COM + PowerShell + .contact) |
+| `modules/mobile_sync.py` | V227 | Sync mobile iPhone (présence + documents delta + agenda) |
+| `modules/notifications.py` | V226 | Notifications push (ntfy optionnel + WebSocket locale + audit) |
+| `modules/oauth_qr.py` | V228 | OAuth QR (device-code flow, Trust=0, QR PNG local, token chiffré) |
+| `modules/backup_mobile.py` | V229 | Backup mobile chiffré AES-256-GCM at-rest (V196) |
+
+### 🧠 IA & Autonomie
+| Module | Vol | Fonction |
+|--------|-----|----------|
+| `modules/multi_llm_orchestrator.py` | V201 | Orchestration multi-modèles (GPU/CPU/cloud par intent, fallback cascade) |
+| `modules/autonomy_suite.py` | V236 | Loop Engineering v2, planificateur prédictif, compagnon comportemental, feedback LoRA, agent spécialisé offline |
+| `modules/vision_3d.py` | V230 | Interface 3D webcam (capture Frigate/USB, détection objets, projection points 3D) |
+| `modules/voice_assistant.py` | V231 | Assistant vocal offline v2 (STT whisper + TTS edge-tts, 100% local) |
+
+### 🔐 Sécurité & Paramètres
+| Module | Vol | Fonction |
+|--------|-----|----------|
+| `core/security_audit.py` | V235 | Audit sécurité continu (ports dangereux, secrets hardcodés, intégrité backups), score 0-100 |
+| `modules/settings_hub.py` | V232 | Paramètres unifiés (comptes/sync/OAuth, réseau Mesh, sécurité 2FA, UI) |
+| `core/ui_model_switcher.py` | Fix | Cross-thread PyQt corrigé (V166 : `_guard_slot` + `sip.isdeleted`) |
+| `modules/product_suite.py` | V237 | PWA unifiée, API Gateway, docs, build v3, release v3.0.0-opal |
 
 ---
 
@@ -159,6 +194,13 @@ Phrases du type *« scan wifi »*, *« ouvre le courriel »*, *« montre mon age
 | **confirm_token** | Mail, réseau (forcer) — `QMessageBox` + jeton HMAC |
 | **Autopilot ON** | Trust=1 — mutations via `agent_loop` uniquement |
 
+| Module | Fonction |
+|--------|----------|
+| `core/security_audit.py` (V235) | Audit continu : ports dangereux, secrets hardcodés, intégrité backups |
+| `core/trust_guard.py` (V177) | Garde-fou Trust=0, niveau 3 par défaut |
+| `core/encryption_at_rest.py` (V196) | Chiffrement AES-256-GCM (backups, tokens OAuth) |
+| `core/gaia_secrets.py` | Secrets jamais en clair, source unique `gc.cfg()` |
+
 Détails : [`docs/TRUST-AND-SECURITY.md`](docs/TRUST-AND-SECURITY.md) · [`docs/presentation/trust_by_module.json`](docs/presentation/trust_by_module.json)
 
 ---
@@ -227,11 +269,13 @@ Creer-Bureau-Presentation.bat         REM raccourcis + copies Bureau
 
 ---
 
-## 🌐 Réseau · Courriel · Cluster
+## 🌐 Réseau · Courriel · Cluster · Mobile
 
-- **Réseau** : SIM / matériel réel / Forcer (Trust=0) — `apps/network/panel.py`
-- **Courriel** : brouillons + SMTP · **Microsoft Graph** (OAuth v1.1.1)
-- **Cluster RJ45** : `10.0.0.1` ↔ `10.0.0.2`
+- **Réseau** : SIM / matériel réel / Forcer (Trust=0) — `apps/network/panel.py` + `modules/wifi_force_recovery.py` (V223) + `core/network_sweep.py` (V224)
+- **Courriel** : brouillons + SMTP · **Microsoft Graph** (OAuth v1.1.1) · OAuth QR (V228)
+- **Cluster RJ45** : `10.0.0.1` ↔ `10.0.0.2` (PC Puissance ↔ Mini-PC)
+- **Mobile** : sync agenda/contacts (V225), sync iPhone (V227), notifications (V226), backup chiffré (V229)
+- **Vision** : interface 3D webcam (V230), vocal offline (V231)
 
 Détails : [`docs/CONFIG.md`](docs/CONFIG.md), [`docs/OAUTH-V1.1.md`](docs/OAUTH-V1.1.md)
 
@@ -245,6 +289,20 @@ Gaia-Supervisor/
 ├── ui/novice_home.py         ★ Mode simple — chat + ambiances
 ├── core/module_ergonomics.py ★ Comparaison 24 modules
 ├── core/companion_vibes.py   ★ Ambiances compagnon vivant
+├── core/network_sweep.py     ★ V224 scan réseau Mesh
+├── core/security_audit.py    ★ V235 audit sécurité continu
+├── modules/wifi_force_recovery.py ★ V223 forçage réseau
+├── modules/multi_llm_orchestrator.py ★ V201 orchestration multi-modèles
+├── modules/sync_agenda.py    ★ V225 sync agenda/contacts
+├── modules/mobile_sync.py     ★ V227 sync iPhone Mesh
+├── modules/notifications.py  ★ V226 notifications push
+├── modules/oauth_qr.py       ★ V228 OAuth QR device-code
+├── modules/backup_mobile.py  ★ V229 backup chiffré
+├── modules/vision_3d.py      ★ V230 vision 3D webcam
+├── modules/voice_assistant.py ★ V231 vocal offline
+├── modules/settings_hub.py   ★ V232 paramètres unifiés
+├── modules/autonomy_suite.py ★ V236 suite autonomie IA
+├── modules/product_suite.py  ★ V237 produits finaux (PWA, API, build v3)
 ├── apps/                     24 panneaux (vue simple GAIA_SIMPLE_UI)
 ├── docs/presentation/        Guides HTML + PDF exports
 ├── docs/tuto/                Tutoriels illustrés + screenshots
@@ -262,6 +320,17 @@ Lancer-Benchmark.bat              rem boucle complète
 pytest tests/test_module_ergonomics.py
 ```
 
+Nouveaux tests V201→V237 (15 modules, 5/5 chacun) :
+```bat
+pytest tests/test_v201_multi_llm_orchestrator.py tests/test_v223_wifi_force.py ^
+      tests/test_v224_network_sweep.py tests/test_v225_sync_agenda.py ^
+      tests/test_v226_notifications.py tests/test_v227_mobile_sync.py ^
+      tests/test_v228_oauth_qr.py tests/test_v229_backup_mobile.py ^
+      tests/test_v230_vision_3d.py tests/test_v231_voice_assistant.py ^
+      tests/test_v232_settings_hub.py tests/test_v235_security_audit.py ^
+      tests/test_v236_autonomy_suite.py tests/test_v237_product_suite.py
+```
+
 ---
 
 ## 📚 Documentation
@@ -276,4 +345,4 @@ pytest tests/test_module_ergonomics.py
 
 ---
 
-*Gaia-OS v2.9.0-opal · 24 apps · mode simple + expert · 7 agents · offline-first*
+*Gaia-OS v3.0.0-opal · 24 apps · mode simple + expert · 7 agents · offline-first · Mesh RJ45 · mobile iPhone · autonomie IA · sécurité Trust=0*
