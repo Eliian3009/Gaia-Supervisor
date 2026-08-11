@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from apps.registry import EXPERT_NAV_GROUPS, get_app
+from core.agents import agent_for_app
 
 
 @dataclass(frozen=True)
@@ -53,6 +54,48 @@ _MODULES: tuple[ModuleErgonomics, ...] = (
         (SimpleAction("Envoyer", "Posez votre question"),),
         ("Terminal", "JSON brut"),
         "../validation/screenshots/chat.png",
+    ),
+    ModuleErgonomics(
+        "gaia_hub", "quotidien", "🟢 Quotidien", 1, True, 0,
+        "Chat, modèle et mode auto — tout depuis un seul écran.",
+        (SimpleAction("Parler", "Posez votre question"), SimpleAction("Auto", "Mode auto activé")),
+        (),
+        "screenshots/gaia-hub.png",
+    ),
+    ModuleErgonomics(
+        "creation_hub", "creer", "🎨 Créer", 2, True, 2,
+        "Photo, vidéo, musique et retouches — réglages R18 et qualité.",
+        (SimpleAction("Créer", "Génère une image"), SimpleAction("Retravailler", "Reprends ma dernière création")),
+        ("HF cloud",),
+        "screenshots/creation-hub.png",
+    ),
+    ModuleErgonomics(
+        "connection_hub", "maison", "🏠 Maison", 2, False, 2,
+        "Wi-Fi, Bluetooth et USB — connexion et appairage assistés.",
+        (SimpleAction("Scanner", "Scanne le wifi"), SimpleAction("USB", "Analyse les périphériques USB")),
+        ("Reprogrammation caméra",),
+        "screenshots/connection-hub.png",
+    ),
+    ModuleErgonomics(
+        "settings", "communication", "📬 Communication", 2, False, 2,
+        "Synchronise courriel, agenda, contacts et métadonnées.",
+        (SimpleAction("Sync", "Synchronise mes comptes"),),
+        ("OAuth avancé",),
+        "screenshots/settings.png",
+    ),
+    ModuleErgonomics(
+        "notes", "quotidien", "🟢 Quotidien", 2, True, 2,
+        "Bloc-notes local — Office 365 à venir.",
+        (SimpleAction("Noter", "Ajoute une note"),),
+        ("Office 365",),
+        "screenshots/notes.png",
+    ),
+    ModuleErgonomics(
+        "contacts", "quotidien", "🟢 Quotidien", 2, True, 2,
+        "Carnet d'adresses — sync via Paramètres.",
+        (SimpleAction("Ajouter", "Ajoute un contact"),),
+        (),
+        "screenshots/contacts.png",
     ),
     ModuleErgonomics(
         "agenda", "quotidien", "🟢 Quotidien", 2, True, 2,
@@ -284,6 +327,20 @@ def tier_info(tier: str) -> tuple[str, str]:
     return _tier_meta().get(tier, (tier, ""))
 
 
+def agent_id_for_module(app_id: str) -> str:
+    """Agent UI responsable du module (aligné core/agents/)."""
+    return agent_for_app(app_id).id
+
+
+def modules_by_agent() -> dict[str, list[ModuleErgonomics]]:
+    """Modules regroupés par agent UI."""
+    out: dict[str, list[ModuleErgonomics]] = {}
+    for m in _MODULES:
+        aid = agent_id_for_module(m.app_id)
+        out.setdefault(aid, []).append(m)
+    return out
+
+
 def comparison_matrix() -> list[dict]:
     """Lignes pour tableau PDF."""
     rows: list[dict] = []
@@ -294,6 +351,7 @@ def comparison_matrix() -> list[dict]:
             "title": app.title if app else m.app_id,
             "icon": app.icon if app else "□",
             "tier": m.tier_label,
+            "agent": agent_id_for_module(m.app_id),
             "complexity": m.complexity,
             "chat": "✓" if m.chat_first else "—",
             "clicks": m.clicks_typical,

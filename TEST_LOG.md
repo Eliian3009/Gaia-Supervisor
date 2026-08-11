@@ -4,6 +4,88 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-11 02:22 — fix-layout-call-tool
+- **Résultat** : PASS
+- **Commande / action** : `ensure_registry_apps_in_layout()` · nav auto→gaia_hub · `call_tool`/`ToolRegistry.call` sans conflit `name=` · QSS pills agents · `pytest tests/ -q -k "not image_perf and not installer"`
+- **Attendu** : hubs accessibles avec ancien layout.json · contacts_add OK · 186 tests
+- **Observé** : **186 passed** · migration layout 24→30 apps confirmée
+- **Erreurs** : (aucune)
+- **Notes** : supprimer `state/layout.json` si problème persiste (régénéré auto au boot)
+
+- **Résultat** : PASS
+- **Commande / action** : refonte 5 onglets (Ga-ia, Création, Connexion, Quotidien, Paramètres) · hubs + notes/contacts/sync · `pytest tests/ -q -k "not image_perf and not installer"`
+- **Attendu** : 30 apps · agents visibles alignés · tests verts
+- **Observé** : **185 passed**, 1 skipped
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/ui-tabs-v5-56e3` · Wi-Fi = appairage assisté (pas de crack)
+
+- **Résultat** : PASS
+- **Commande / action** : agent Savoir `ui_visible=False` · retrait rail/combo/tiroir 🧠 · routage interne conservé · `pytest tests/test_knowledge_ui.py tests/test_expert_shell.py tests/test_ui_agent_nav.py tests/test_agents_team.py -q`
+- **Attendu** : plus de pill Savoir ni bouton 🧠 · mémoire gérée par Ga-ia en auto
+- **Observé** : tests agents/UI verts
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/agenda-calendrier-gmail-56e3`
+
+- **Résultat** : PASS
+- **Commande / action** : sélection Quotidien → `module_requested` direct vers 1er module (Calendrier) · rail sans re-navigation en boucle · chip renommé **Calendrier** 📅 · `pytest tests/test_expert_shell.py tests/test_ui_agent_nav.py -q`
+- **Attendu** : plus d'écran Maison quand on clique Quotidien
+- **Observé** : **12 passed**
+- **Erreurs** : (aucune)
+- **Notes** : relancer Gaia-Opal pour prendre en compte · branche `cursor/agenda-calendrier-gmail-56e3`
+
+- **Résultat** : PASS
+- **Commande / action** : clic agent Quotidien → ouverture auto module Agenda · mode simple bascule en expert pour afficher le calendrier · layout agenda sans zone résultat géante · `pytest tests/test_ui_agent_nav.py tests/test_calendar.py -q`
+- **Attendu** : calendrier visible depuis Quotidien (novice + expert)
+- **Observé** : **9 passed**
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/agenda-calendrier-gmail-56e3`
+
+- **Résultat** : PASS
+- **Commande / action** : `apps/agenda/calendar_format.py` (grille 6×7, jours adjacents) · refonte `calendar_widget.py` (cases jour dédiées) · `scripts/render_calendar_format.py` · `pytest tests/test_calendar.py -q`
+- **Attendu** : tableau classique Lun→Dim · 42 cases · aperçu ASCII+PNG
+- **Observé** : **6 passed** · `docs/validation/screenshots/agenda/calendar-format.{txt,png}`
+- **Erreurs** : (aucune)
+- **Notes** : format généré avant sync Google · branche `cursor/agenda-calendrier-gmail-56e3`
+
+- **Résultat** : PASS
+- **Commande / action** : calendrier mensuel grille 7×6 · CRUD événements datés · sync Google Calendar · `pytest tests/test_calendar.py -q` · import `AgendaPanel`
+- **Attendu** : stockage `events.json` · outils `calendar_*` · scope OAuth Google Calendar · grille classique · dialogue ajout/édition
+- **Observé** : **5 passed** · import panel OK
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/agenda-calendrier-gmail-56e3` · ré-auth Google requise pour sync (nouveau scope calendar)
+
+## 2026-08-10 22:50 — expert-mode-novice-style
+- **Résultat** : PASS
+- **Commande / action** : refonte mode expert v4 (`ui/expert_shell.py`, `ui/shell_chrome.py`) — même chrome que novice + chips modules + tiroirs ⚡🎨 · `pytest tests/test_expert_shell.py tests/test_expert_sidebar.py tests/gui/` (hors shots)
+- **Attendu** : plus de sidebar 284px ni colonne fixe · header+rail+chips · tiroirs latéraux
+- **Observé** : **7+14 passed** (expert_shell + sidebar + gui partiel)
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/equipe-agents-reorg-56e3`
+
+## 2026-08-10 22:40 — ui-v3-agent-aligned
+- **Résultat** : PASS
+- **Commande / action** : refonte UI v3 alignée équipe agents · `core/agents/nav.py` · `ui/expert_sidebar.py` (6 groupes agents) · `ui/center_stage.py` (badge agent) · `ui/inspector_column.py` · `ui/gaia_minimal.py` (rail pills) · `pytest` agents+ui
+- **Attendu** : sidebar par agent · chrome centre visible · mode simple avec pills colorées · tests verts
+- **Observé** : **22 passed**
+- **Erreurs** : (aucune)
+- **Notes** : PR #20 · branche `cursor/equipe-agents-reorg-56e3`
+
+## 2026-08-10 20:35 — equipe-agents-code-structure
+- **Résultat** : PASS
+- **Commande / action** : package `core/agents/` (7 modules domaine + team/coverage/routing/bridge) · shim `specialist_agents.py` · `gaia_chat`/`gaia_minimal`/`module_ergonomics` alignés · `pytest tests/test_agents_team.py tests/test_knowledge_ui.py -q`
+- **Attendu** : code agencé par agent · hints centralisés · API `resolve_app_id` · tests verts
+- **Observé** : **16 passed**
+- **Erreurs** : (aucune)
+- **Notes** : suite PR #20 · branche `cursor/equipe-agents-reorg-56e3`
+
+## 2026-08-10 20:05 — equipe-agents-reorg
+- **Résultat** : PASS
+- **Commande / action** : réorganisation `core/specialist_agents.py` (ordre logique, couverture 23 apps) · `docs/EQUIPE-AGENTS.md` · MAJ AGENTS-SPECIALISES/ARCHITECTURE/AGENT-STACK · `agent_reorg_audit.py --build-only` · `pytest tests/test_knowledge_ui.py -q`
+- **Attendu** : ordre auto→Savoir→Création→Quotidien→Vision→Système→Ops · 23 apps mappées (hors cube) · tests verts · manifest aligné 24 apps
+- **Observé** : **9 passed** (test_knowledge_ui) · audit aligné ✅ · `uncovered_app_ids()` → `[]`
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/equipe-agents-reorg-56e3`
+
 ## 2026-08-10 17:18 — ui-v2-complete-merge
 - **Résultat** : PASS
 - **Commande / action** : UI v2 (knowledge_drawer, inspector_column, gaia_minimal combo/tiroirs) · `build_ergonomie_presentation.py` + `export_ergonomie_pdf.py` (24 modules) · captures minimal-ui · pytest
@@ -342,3 +424,19 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Observé** : Agent A `test_network_bt_sim` OK ; Agent B `test_apps_smoke` 3 passed
 - **Erreurs** : (aucune)
 - **Notes** : sources apps reconstruites depuis bytecode perdu
+
+## 2026-08-11 16:57 — ui-unifiee-presentations-pdf
+- **Résultat** : PASS
+- **Commande / action** : `python3 scripts/build_ui_unifiee_presentations.py` · `python3 scripts/export_ui_unifiee_pdf.py`
+- **Attendu** : 5 concepts HTML + synthèse · 6 PDF exportés dans `docs/presentation/exports/`
+- **Observé** : 6/6 PDF générés (synthèse 4 p. + 5 concepts × 5 p.) · wireframes CSS · fusion agents documentée
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/ui-unifiee-pdf-56e3` · document de conception uniquement (pas d'implémentation UI)
+
+## 2026-08-11 17:40 — ui-unifiee-v3-alignement
+- **Résultat** : PASS
+- **Commande / action** : alignement présentations sur README `main` v3.0.0-opal · regen HTML/PDF · ajout `voir.html` + liens htmlpreview
+- **Attendu** : 24 modules · 7 agents simple + 5 groupes expert · Orange Rouille · Mesh/mobile/settings_hub V232
+- **Observé** : 6/6 PDF regénérés · wireframes cuivre · page voir.html avec liens navigateur
+- **Erreurs** : (aucune)
+- **Notes** : GitHub ne rend pas les PDF — utiliser htmlpreview ou HTML local

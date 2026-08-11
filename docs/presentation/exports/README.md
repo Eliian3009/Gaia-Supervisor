@@ -15,6 +15,22 @@ Fichiers visuels prêts à consulter (sans navigateur).
 | **Gaia-Opal-Modes-Novice-Expert.pdf** | 6 | Mode simple (chat) + mode expert (5 groupes) |
 | **Gaia-Opal-Interfaces-21-modules.pdf** | 32 | Wireframes + tutoriels + Trust (code + alternatives) |
 | **Gaia-Opal-Presentation-Modules.pdf** | 4 | Présentation utilisateur courte |
+| **Gaia-Opal-UI-Unifiee-Synthese.pdf** | 4 | **★ Synthèse — 5 concepts interface unifiée (fusion agents)** |
+| **Gaia-Opal-UI-Concept-01-chat-first.pdf** | 5 | Concept 1 — Chat d'abord |
+| **Gaia-Opal-UI-Concept-02-hub-tuiles.pdf** | 5 | Concept 2 — Hubs en tuiles |
+| **Gaia-Opal-UI-Concept-03-rail-contextuel.pdf** | 5 | Concept 3 — Rail contextuel |
+| **Gaia-Opal-UI-Concept-04-onglets-recherche.pdf** | 5 | Concept 4 — Onglets + recherche ⌘K |
+| **Gaia-Opal-UI-Concept-05-flux-unique.pdf** | 5 | Concept 5 — Flux unique (scroll) |
+
+### Interface unifiée — lire (dépôt **privé**)
+
+Les liens web publics (htmlpreview, raw GitHub, PDF GitHub) **ne fonctionnent pas** — le repo est privé.
+
+| Méthode | Lien / action |
+|---------|----------------|
+| **★ GitHub (connecté)** | [LIRE.md](../alternatives-unifiees/LIRE.md) dans le repo — Markdown rendu nativement |
+| **PC Windows** | `Lancer-Presentations-UI-Unifiee.bat` à la racine |
+| **PC manuel** | `docs\presentation\alternatives-unifiees\lire.html` |
 
 ### Contenu PDF Ergonomie (inspiration doc)
 
@@ -41,6 +57,7 @@ Fichiers visuels prêts à consulter (sans navigateur).
 ```bat
 Creer-Presentation-Ergonomie.bat       REM ergonomie HTML → PDF
 Creer-Tuto-Fonctionnement.bat          REM captures + tuto fonctionnement
+scripts\Build-UI-Unifiee-Presentations.bat  REM 5 concepts UI unifiée → PDF
 Creer-Bureau-Presentation.bat          REM raccourcis Bureau + copies PDF
 ```
 

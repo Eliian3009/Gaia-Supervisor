@@ -30,6 +30,12 @@ def _lazy(path: str, cls: str) -> Callable:
 
 _APPS: list[AppSpec] = [
     AppSpec("cube", "Cube", "Accueil Ga-ia — interface minimaliste", "🧊", "ui_cube", "CubeHome", []),
+    AppSpec("gaia_hub", "Ga-ia", "Chat, modèle et mode auto", "✨", "apps.gaia_hub.panel", "GaiaHubPanel"),
+    AppSpec("creation_hub", "Création", "Hub création multimédia", "🎨", "apps.creation_hub.panel", "CreationHubPanel"),
+    AppSpec("connection_hub", "Connexion", "Wi-Fi, Bluetooth, USB", "📶", "apps.connection_hub.panel", "ConnectionHubPanel"),
+    AppSpec("settings", "Paramètres", "Sync comptes et métadonnées", "⚙", "apps.settings.panel", "SettingsPanel"),
+    AppSpec("notes", "Bloc-notes", "Notes locales", "📝", "apps.notes.panel", "NotesPanel"),
+    AppSpec("contacts", "Contacts", "Carnet d'adresses", "👤", "apps.contacts.panel", "ContactsPanel"),
     AppSpec("chat", "Chat", "Conversation avec Ga-ia", "💬", "gaia_chat", "GaiaChatPanel"),
     AppSpec("autopilot", "Autopilot", "File d'objectifs autonome", "🚀", "apps.autopilot.panel", "AutopilotPanel"),
     AppSpec("skills", "Skills", "Hub Agent Skills", "🧩", "apps.skills_hub.panel", "SkillsPanel"),
@@ -43,7 +49,7 @@ _APPS: list[AppSpec] = [
     AppSpec("knowledge", "Savoir", "Centre d'intelligence — mémoire et documents", "🧠",
             "apps.knowledge.panel", "KnowledgePanel", ["query", "index_docs"]),
     AppSpec("terminal", "Terminal", "Appel direct du ToolRegistry", "⚙", "apps.terminal.panel", "TerminalPanel"),
-    AppSpec("agenda", "Agenda", "Planification quotidienne et overview", "📋", "apps.agenda.panel", "AgendaPanel"),
+    AppSpec("agenda", "Calendrier", "Calendrier mensuel et événements", "📅", "apps.agenda.panel", "AgendaPanel"),
     AppSpec("network", "Réseau", "Wi-Fi et Bluetooth", "🌐", "apps.network.panel", "NetworkPanel"),
     AppSpec("mail", "Courriel", "Brouillons et envoi confirmé", "✉", "apps.mail.panel", "MailPanel"),
     AppSpec("studio3d", "3D", "Génération STL", "🧊", "apps.studio3d.panel", "Studio3DPanel"),
@@ -60,11 +66,13 @@ _APPS: list[AppSpec] = [
 
 # Mode expert — sidebar regroupée (Cube masqué)
 EXPERT_NAV_GROUPS: list[tuple[str, list[str]]] = [
-    ("💬 Parler & Créer", ["chat", "dreams", "studio3d", "voice", "imagegen"]),
-    ("📅 Quotidien", ["agenda", "mail", "files", "knowledge", "network", "plugins"]),
-    ("🏠 Environnement", ["home", "sense", "world", "vision"]),
-    ("🚀 Agent & Ops", ["autopilot", "skills", "fleet", "deploy"]),
-    ("🔧 Technique", ["terminal", "codegraph", "health", "system", "github", "unreal"]),
+    ("✨ Ga-ia", ["cube", "gaia_hub"]),
+    ("💬 Parler & Créer", ["chat", "dreams", "studio3d", "voice", "imagegen", "creation_hub"]),
+    ("📅 Quotidien", ["agenda", "mail", "files", "knowledge", "network", "plugins", "notes", "contacts"]),
+    ("🏠 Environnement", ["home", "sense", "world", "vision", "connection_hub"]),
+    ("🚀 Agent & Ops", ["autopilot", "skills", "fleet", "deploy", "terminal", "codegraph", "health", "github", "unreal"]),
+    ("📁 Fichiers & Savoir", ["files", "knowledge"]),
+    ("⚙ Paramètres", ["settings"]),
 ]
 
 _APP_BY_ID = {a.app_id: a for a in _APPS}
@@ -98,6 +106,38 @@ def set_panel_order(ids: list[str]) -> None:
             valid.append(aid)
             seen.add(aid)
     _panel_order = valid
+
+
+def ensure_registry_apps_in_layout() -> bool:
+    """Ajoute les apps du registre absentes du layout persisté (migration).
+
+    Corrige les installations dont state/layout.json date d'avant l'ajout
+    de nouveaux hubs (ex. gaia_hub) — sans cela panel_index() renvoie -1.
+    """
+    default = [a.app_id for a in _APPS]
+    current = panel_order()
+    if not current:
+        return False
+    missing = [aid for aid in default if aid not in current]
+    if not missing:
+        return False
+    new_order = list(current)
+    for aid in missing:
+        default_idx = default.index(aid)
+        insert_at = len(new_order)
+        for j in range(default_idx - 1, -1, -1):
+            pred = default[j]
+            if pred in new_order:
+                insert_at = new_order.index(pred) + 1
+                break
+        else:
+            for succ in default[default_idx + 1 :]:
+                if succ in new_order:
+                    insert_at = new_order.index(succ)
+                    break
+        new_order.insert(insert_at, aid)
+    set_panel_order(new_order)
+    return True
 
 
 def panel_order() -> list[str]:

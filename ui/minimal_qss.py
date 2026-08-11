@@ -20,6 +20,10 @@ def minimal_shell_qss(t: dict | None = None) -> str:
         background: {panel};
         border-bottom: 1px solid {line};
     }}
+    QFrame#minimal_agent_rail {{
+        background: {panel2};
+        border-bottom: 1px solid {line};
+    }}
     QLabel#minimal_brand {{
         font-size: 18px;
         font-weight: 300;
@@ -79,6 +83,16 @@ def minimal_shell_qss(t: dict | None = None) -> str:
     QPushButton#suggestion_chip:hover {{
         border-color: {accent};
         color: {ink};
+    }}
+    QPushButton#module_chip {{
+        font-size: 11px;
+    }}
+    QFrame#module_chip_bar {{
+        background: {panel};
+        border-bottom: 1px solid {line};
+    }}
+    QFrame#gaia_expert_shell, QFrame#expert_stage_host {{
+        background: {bg};
     }}
     QFrame#minimal_composer {{
         background: {panel};

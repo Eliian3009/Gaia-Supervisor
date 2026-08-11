@@ -1,4 +1,4 @@
-"""Gaia-Opal v2 — shell conversation : chat plein écran, tiroirs savoir/média, agent unique."""
+"""Gaia-Opal v2 — shell conversation : chat plein écran, média, agent unique."""
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
@@ -16,11 +16,11 @@ from PyQt6.QtWidgets import (
 )
 
 from core.gaia_common import GAIA_VERSION
-from core.specialist_agents import AGENTS, detect_agent, get_agent
+from core.agents import detect_agent, get_agent, ui_agents
 from core.ui_mode import MODE_NOVICE
 from gaia_chat import GaiaAgent
+from ui.agent_tokens import agent_pill_qss
 from ui.controls import ModeSwitch, ToggleSwitch
-from ui.knowledge_drawer import KnowledgeDrawer
 from ui.media_bar import MediaBar
 from ui.themes import get_t
 
@@ -82,7 +82,7 @@ class GaiaMinimalShell(QWidget):
     _SUGGESTIONS = (
         "Scanne le wifi",
         "Mon agenda",
-        "Cherche dans le savoir",
+        "Mémorise une note importante",
         "Génère une image",
         "Diagnostic système",
         "help",
@@ -93,16 +93,15 @@ class GaiaMinimalShell(QWidget):
         self._agent = GaiaAgent()
         self._busy = False
         self._specialist_id = "auto"
-        self._knowledge_open = False
         self._media_open = False
         self._agent_buttons: dict[str, QPushButton] = {}
         self._build_ui()
         self._add_bubble(
             "agent",
             "Bonjour, je suis **Ga-ia**.\n\n"
-            "Écrivez en français : wifi, agenda, savoir, images, diagnostic…\n"
+            "Écrivez en français : wifi, agenda, mémoire, images, diagnostic…\n"
             "Choisissez un **agent** ou laissez le routage **automatique**.\n"
-            "🧠 ouvre le savoir · 📷/🎤 le média.",
+            "Je gère le savoir en interne · 📷/🎤 pour le média.",
         )
         self._refresh_autopilot()
         QTimer.singleShot(400, self._sync_autopilot)
@@ -128,7 +127,7 @@ class GaiaMinimalShell(QWidget):
         self._agent_combo = QComboBox()
         self._agent_combo.setObjectName("agent_combo")
         self._agent_combo.setMinimumWidth(160)
-        for agent in AGENTS:
+        for agent in ui_agents():
             label = f"{agent.icon}  {agent.label}"
             if agent.id == "auto":
                 label += "  (auto)"
@@ -146,14 +145,6 @@ class GaiaMinimalShell(QWidget):
         self._btn_media.clicked.connect(self._toggle_media)
         hl.addWidget(self._btn_media)
 
-        self._btn_knowledge = QPushButton("🧠")
-        self._btn_knowledge.setObjectName("header_tool_btn")
-        self._btn_knowledge.setCheckable(True)
-        self._btn_knowledge.setFixedSize(34, 34)
-        self._btn_knowledge.setToolTip("Centre d'intelligence")
-        self._btn_knowledge.clicked.connect(self._toggle_knowledge)
-        hl.addWidget(self._btn_knowledge)
-
         auto_lbl = QLabel("Auto")
         auto_lbl.setObjectName("minimal_muted")
         hl.addWidget(auto_lbl)
@@ -166,7 +157,26 @@ class GaiaMinimalShell(QWidget):
         hl.addWidget(self._mode_switch)
         root.addWidget(header)
 
-        # ── Corps : chat + tiroir savoir ──
+        # ── Rail agents (pills colorées) ──
+        agent_rail = QFrame()
+        agent_rail.setObjectName("minimal_agent_rail")
+        agent_rail.setFixedHeight(40)
+        ar_lay = QHBoxLayout(agent_rail)
+        ar_lay.setContentsMargins(16, 4, 16, 4)
+        ar_lay.setSpacing(6)
+        for agent in ui_agents():
+            pill = QPushButton(f"{agent.icon} {agent.label}")
+            pill.setObjectName(f"agent_pill_{agent.id}")
+            pill.setCursor(Qt.CursorShape.PointingHandCursor)
+            pill.setCheckable(True)
+            pill.setStyleSheet(agent_pill_qss(agent, selected=agent.id == "auto"))
+            pill.clicked.connect(lambda _, aid=agent.id: self._on_agent_chip(aid))
+            self._agent_buttons[agent.id] = pill
+            ar_lay.addWidget(pill)
+        ar_lay.addStretch()
+        root.addWidget(agent_rail)
+
+        # ── Corps : chat ──
         body = QHBoxLayout()
         body.setContentsMargins(0, 0, 0, 0)
         body.setSpacing(0)
@@ -241,21 +251,9 @@ class GaiaMinimalShell(QWidget):
         body_host.setLayout(chat_col)
         body.addWidget(body_host, 1)
 
-        self._knowledge = KnowledgeDrawer()
-        self._knowledge.setVisible(False)
-        self._knowledge.setFixedWidth(0)
-        self._knowledge.closed.connect(self._close_knowledge)
-        body.addWidget(self._knowledge)
-
         body_widget = QWidget()
         body_widget.setLayout(body)
         root.addWidget(body_widget, 1)
-
-        # Compat tests / scripts (chips fantômes)
-        for agent in AGENTS:
-            ghost = QPushButton()
-            ghost.setVisible(False)
-            self._agent_buttons[agent.id] = ghost
 
     def _on_agent_combo(self, _index: int) -> None:
         agent_id = self._agent_combo.currentData()
@@ -266,30 +264,21 @@ class GaiaMinimalShell(QWidget):
         self._specialist_id = agent_id
         agent = get_agent(agent_id)
         self._agent.set_specialist(agent_id)
+        for aid, pill in self._agent_buttons.items():
+            if isinstance(pill, QPushButton) and pill.isVisible():
+                pill.setStyleSheet(agent_pill_qss(get_agent(aid), selected=(aid == agent_id)))
+                pill.setChecked(aid == agent_id)
         for i in range(self._agent_combo.count()):
             if self._agent_combo.itemData(i) == agent_id:
                 self._agent_combo.blockSignals(True)
                 self._agent_combo.setCurrentIndex(i)
                 self._agent_combo.blockSignals(False)
                 break
-        btn = self._agent_buttons.get(agent_id)
-        if btn is not None:
-            btn.setChecked(True)
-
-    def _toggle_knowledge(self) -> None:
-        self._knowledge_open = self._btn_knowledge.isChecked()
-        if self._knowledge_open:
-            self._knowledge.setVisible(True)
-            self._knowledge.setFixedWidth(360)
-            self._knowledge.refresh_stats()
-        else:
-            self._close_knowledge()
-
-    def _close_knowledge(self) -> None:
-        self._knowledge_open = False
-        self._btn_knowledge.setChecked(False)
-        self._knowledge.setFixedWidth(0)
-        self._knowledge.setVisible(False)
+        pill = self._agent_buttons.get(agent_id)
+        if pill is not None and isinstance(pill, QPushButton):
+            pill.setChecked(True)
+        if agent_id != "auto" and agent.app_ids:
+            self.open_app_requested.emit(agent.app_ids[0])
 
     def _toggle_media(self) -> None:
         self._media_open = self._btn_media.isChecked()
@@ -333,9 +322,9 @@ class GaiaMinimalShell(QWidget):
         try:
             reply = self._agent.process(text)
             self._remove_last_thought()
-            role = "knowledge" if self._specialist_id == "knowledge" or any(
-                k in text.lower() for k in ("savoir", "mémorise", "memorise", "retiens", "indexe")
-            ) else "agent"
+            role = "agent"
+            if any(k in text.lower() for k in ("savoir", "mémorise", "memorise", "retiens", "indexe")):
+                role = "knowledge"
             if self._agent.last_tool_results:
                 for tr in self._agent.last_tool_results[:3]:
                     name = tr.get("name", "?")

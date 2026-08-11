@@ -152,13 +152,13 @@ def test_bascule_mode_simple_expert():
         win.set_ui_mode(MODE_NOVICE)
         _app().processEvents()
         assert get_ui_mode() == MODE_NOVICE
-        assert win.expert_sidebar.isHidden(), "sidebar doit être masquée en mode simple"
+        assert win.expert_shell._chrome.isHidden(), "chrome expert masqué en mode simple"
 
         win.set_ui_mode(MODE_EXPERT)
         _app().processEvents()
         assert get_ui_mode() == MODE_EXPERT
-        assert not win.expert_sidebar.isHidden(), "sidebar doit être visible en mode expert"
-        assert not win.status_column.isHidden()
+        assert not win.expert_shell._chrome.isHidden(), "chrome expert visible en mode expert"
+        assert win.status_column.maximumWidth() == 0 or not win.status_column.isVisible()
     finally:
         gaia_opal.QMessageBox.warning = orig_warning
 
@@ -241,7 +241,7 @@ def test_screenshots_optionnels():
     out.mkdir(parents=True, exist_ok=True)
     saved = []
     for name, widget in (
-        ("sidebar_expert", win.expert_sidebar),
+        ("expert_chrome", win.expert_shell._chrome),
         ("colonne_etat", win.status_column),
         ("live_creations", win.live_creations),
     ):

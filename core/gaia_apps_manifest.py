@@ -46,6 +46,12 @@ _APP_INTEGRATIONS: Dict[str, List[str]] = {
     "mail": [],
     "agenda": [],
     "cube": [],
+    "gaia_hub": ["omniroute", "ai-agent-book"],
+    "creation_hub": [],
+    "connection_hub": [],
+    "settings": [],
+    "notes": [],
+    "contacts": [],
     "studio3d": ["unreal-hermes"],
     "unreal": ["unreal-hermes"],
     "dreams": [],
@@ -79,6 +85,10 @@ _AGENT_LAYERS: Dict[str, Any] = {
     "gaia_agents": {
         "module": "modules/gaia_agents.py",
         "role": "Routeur intent → cyber/vision/domotic/agenda/voice",
+    },
+    "specialist_ui": {
+        "module": "core/agents/",
+        "role": "7 agents UI par domaine — routage chat (detect_agent, APP_AGENT_MAP)",
     },
     "orca": {
         "module": "modules/orca_orchestrator.py",

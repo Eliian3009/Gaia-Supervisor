@@ -3,7 +3,7 @@
 
 Enchaîne :
   1. Régénère config/gaia_apps_manifest.json
-  2. Valide registry ↔ stack HF (21 apps)
+  2. Valide registry ↔ stack HF (24 apps)
   3. Vérifie ponts agent_loop vs manifest
   4. Lance review_loop --extended (optionnel)
   5. Produit AGENT-REORG-latest.md
@@ -87,7 +87,7 @@ def main() -> int:
         f"**Script :** `scripts/agent_reorg_audit.py`  ",
         f"**Manifest :** `{manifest_path.relative_to(ROOT)}`  ",
         "",
-        "## Alignement 21 apps",
+        "## Alignement 24 apps",
         "",
         f"- **Aligné :** {'✅ oui' if alignment.get('aligned') else '❌ non'}  ",
         f"- **Registry :** {alignment.get('app_count')} apps  ",

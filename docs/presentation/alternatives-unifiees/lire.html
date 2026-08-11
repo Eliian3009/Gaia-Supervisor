@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Gaia-Opal v3.0.0-opal — 5 interfaces unifiées (lisible)</title>
+  <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #120c08;
+  --panel: #1e140e;
+  --panel2: #2a1c14;
+  --line: #6b4428;
+  --accent: #f09040;
+  --accent2: #ffc070;
+  --ink: #faf0e4;
+  --muted: #d4a882;
+  --green: #7dd3a8;
+  --red: #e08070;
+  --radius: 10px;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+.top-bar {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(18,12,8,0.97);
+  border-bottom: 2px solid var(--line);
+  padding: 0.75rem 1.25rem;
+  backdrop-filter: blur(8px);
+}
+.top-bar h1 { font-size: 1.15rem; color: var(--accent); font-weight: 700; }
+.top-bar p { font-size: 0.85rem; color: var(--muted); margin-top: 0.15rem; }
+.nav-pills {
+  display: flex; flex-wrap: wrap; gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+.nav-pills a {
+  display: inline-block;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.nav-pills a:hover, .nav-pills a.on {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(240,144,64,0.12);
+}
+.wrap { max-width: 920px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+.hero {
+  padding: 2rem 0 1.5rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 2rem;
+}
+.hero .tag {
+  display: inline-block;
+  font-size: 0.75rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--accent); border: 1px solid var(--accent);
+  padding: 0.2rem 0.6rem; border-radius: 999px;
+  margin-bottom: 0.75rem;
+}
+.hero h2 { font-size: 2rem; color: var(--ink); line-height: 1.2; margin-bottom: 0.5rem; }
+.hero p { color: var(--muted); font-size: 1.05rem; max-width: 40em; }
+.concept-block {
+  margin-bottom: 3rem;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.concept-block:last-child { border-bottom: none; }
+.concept-num {
+  font-size: 0.8rem; font-weight: 700;
+  color: var(--accent); text-transform: uppercase;
+  letter-spacing: 0.12em; margin-bottom: 0.35rem;
+}
+.concept-block h2 {
+  font-size: 1.65rem; color: var(--accent2);
+  margin-bottom: 0.35rem; line-height: 1.25;
+}
+.concept-tagline { font-size: 1.1rem; color: var(--muted); margin-bottom: 1.25rem; }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.35rem;
+  margin-bottom: 1rem;
+}
+.card h3 {
+  font-size: 1rem; color: var(--accent);
+  margin-bottom: 0.65rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.card p, .card li { color: var(--muted); font-size: 1rem; line-height: 1.6; }
+.card ul { margin: 0.5rem 0 0 1.25rem; }
+.card li { margin: 0.35rem 0; }
+.card li strong { color: var(--ink); }
+.wf-screen {
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #0e0805;
+  margin: 1rem 0;
+  font-size: 15px;
+}
+.wf-screen .wf-top {
+  padding: 0.65rem 1rem;
+  background: var(--panel2);
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1rem;
+}
+.wf-screen .wf-body { display: flex; min-height: 140px; }
+.wf-screen .wf-rail {
+  width: 64px; padding: 0.5rem;
+  background: var(--panel); border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 0.4rem; align-items: center;
+}
+.wf-screen .ico {
+  width: 44px; height: 44px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; background: var(--panel2);
+  border: 1px solid var(--line);
+}
+.wf-screen .ico.on { border-color: var(--accent); background: rgba(240,144,64,0.15); }
+.wf-screen .wf-main { flex: 1; padding: 0.75rem; }
+.wf-screen .wf-tiles {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 0.5rem; margin-top: 0.5rem;
+}
+.wf-screen .wf-tile {
+  padding: 0.65rem; text-align: center;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel2); color: var(--muted); font-size: 0.85rem;
+}
+.wf-screen .wf-tile strong { display: block; font-size: 1.1rem; color: var(--accent); }
+.wf-screen .wf-bottom {
+  display: flex; justify-content: center; gap: 0.5rem;
+  padding: 0.5rem; background: var(--panel); border-top: 1px solid var(--line);
+}
+.wf-screen .wf-pill {
+  padding: 0.3rem 0.75rem; border-radius: 12px;
+  border: 1px solid var(--line); font-size: 0.85rem; color: var(--muted);
+}
+.wf-screen .wf-pill.on { border-color: var(--accent); color: var(--accent); }
+.wf-screen .bubble {
+  border-radius: 8px; padding: 0.55rem 0.75rem;
+  margin-bottom: 0.45rem; font-size: 0.95rem; max-width: 90%;
+}
+.wf-screen .b-user { background: #2a1a10; color: #ffc070; margin-left: auto; }
+.wf-screen .b-agent { background: #1a2818; color: var(--green); border: 1px solid #3a5a40; }
+.wf-screen .b-thought { background: var(--panel2); color: var(--muted); font-size: 0.85rem; }
+.wf-screen.wf-chat-only, .wf-screen .wf-chat-only { display: flex; flex-direction: column; }
+.wf-screen .wf-tabs { display: flex; background: var(--panel); border-bottom: 1px solid var(--line); }
+.wf-screen .wf-tab { flex: 1; text-align: center; padding: 0.5rem; font-size: 0.9rem; color: var(--muted); border-right: 1px solid var(--line); }
+.wf-screen .wf-tab.on { color: var(--accent); border-bottom: 2px solid var(--accent); }
+.wf-screen .wf-search { padding: 0.5rem 0.75rem; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); font-size: 0.9rem; margin-bottom: 0.5rem; }
+.wf-screen .wf-scroll { padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.wf-screen .wf-section { border: 1px solid var(--line); border-radius: 8px; padding: 0.65rem; background: var(--panel2); }
+.wf-screen .wf-section h5 { color: var(--accent); font-size: 0.95rem; margin-bottom: 0.35rem; }
+.wf-screen .chip { padding: 0.25rem 0.6rem; border-radius: 999px; border: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); display: inline-block; margin: 0.15rem; }
+.pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+@media (max-width: 640px) { .pros-cons { grid-template-columns: 1fr; } }
+.pros { border: 1px solid rgba(125,211,168,0.4); background: rgba(125,211,168,0.08); }
+.cons { border: 1px solid rgba(224,128,112,0.4); background: rgba(224,128,112,0.08); }
+.pros h4 { color: var(--green); }
+.cons h4 { color: var(--red); }
+.pros h4, .cons h4 { font-size: 0.85rem; margin-bottom: 0.4rem; text-transform: uppercase; }
+table.matrix {
+  width: 100%; border-collapse: collapse;
+  font-size: 0.95rem; margin-top: 0.5rem;
+}
+table.matrix th, table.matrix td {
+  border: 1px solid var(--line);
+  padding: 0.55rem 0.65rem; text-align: left;
+}
+table.matrix th { background: var(--panel2); color: var(--accent); }
+table.matrix td { color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0; }
+.chip {
+  padding: 0.25rem 0.65rem; border-radius: 999px;
+  border: 1px solid var(--line); font-size: 0.85rem; color: var(--muted);
+}
+.chip.on { border-color: var(--accent); color: var(--accent); }
+.synth-box {
+  background: rgba(240,144,64,0.1);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-top: 1rem;
+}
+.synth-box h3 { color: var(--accent2); margin-bottom: 0.5rem; }
+footer {
+  text-align: center; padding: 2rem;
+  color: var(--muted); font-size: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+</style>
+</head>
+<body>
+  <header class="top-bar">
+    <h1>Gaia-Opal · 5 interfaces unifiées</h1>
+    <p>v3.0.0-opal · Orange Rouille · 26 modules · texte agrandi pour lecture écran</p>
+    <nav class="nav-pills"><a href="#intro" class="on">Intro</a><a href="#concept-1">1. Chat d&#x27;abord</a><a href="#concept-2">2. Hubs en tuiles</a><a href="#concept-3">3. Rail contextuel</a><a href="#concept-4">4. Onglets + recherche</a><a href="#concept-5">5. Flux unique</a><a href="#synthese">Synthèse</a></nav>
+  </header>
+  <div class="wrap">
+    <div class="hero" id="intro">
+      <span class="tag">Document de conception</span>
+      <h2>Un seul mode d'utilisation</h2>
+      <p>Aujourd'hui Gaia-Opal propose <strong>deux interfaces</strong> : mode simple (chat + 7 agents) et mode expert (24 modules en 5 groupes). Ces 5 concepts proposent de tout fusionner en <strong>5 zones</strong> sans bascule visible.</p>
+      <table class="matrix" style="margin-top:1.25rem">
+        <tr><th>Zone</th><th>Rôle</th></tr>
+        <tr><td>✨ Ga-ia</td><td>Chat, modèle, auto, savoir (tiroir 🧠)</td></tr><tr><td>🎨 Création</td><td>Images, rêves, 3D, voix, vision 3D</td></tr><tr><td>📶 Connexion</td><td>Wi-Fi, Mesh RJ45, iPhone, OAuth QR</td></tr><tr><td>📅 Quotidien</td><td>Agenda, courriel, fichiers, plugins</td></tr><tr><td>⚙ Paramètres</td><td>settings_hub V232, sync, sécurité, avancé</td></tr>
+      </table>
+    </div>
+    
+<section class="concept-block" id="concept-1">
+  <div class="concept-num">Concept 1 / 5</div>
+  <h2>Chat d&#x27;abord</h2>
+  <p class="concept-tagline">Une fenêtre, une conversation — tout le reste en second plan</p>
+  <div class="card">
+    <h3>Principe</h3>
+    <p>L&#x27;utilisateur ne choisit jamais d&#x27;agent. Ga-ia route en silence vers Création, Connexion, Quotidien ou Paramètres. Les 5 pastilles en bas servent de raccourcis directs vers les hubs.</p>
+  </div>
+  <div class="card">
+    <h3>Aperçu interface</h3>
+    
+<div class="wf-screen wf-chat-only">
+  <div class="wf-top">✨ Ga-ia · nemotron-nano · auto · Orange Rouille</div>
+  <div class="wf-main">
+    <div class="bubble b-user">Scan le réseau Mesh et montre mon agenda</div>
+    <div class="bubble b-thought">→ Connexion (V224) + Quotidien (agenda V225)</div>
+    <div class="bubble b-agent">3 nœuds Mesh détectés. 2 événements aujourd'hui.</div>
+    <div class="wf-preview" style="min-height:50px">📅 aperçu agenda</div>
+  </div>
+  <div class="wf-bottom">
+    <span class="wf-pill on">✨ Ga-ia</span>
+    <span class="wf-pill">🎨</span><span class="wf-pill">📶</span>
+    <span class="wf-pill">📅</span><span class="wf-pill">⚙</span>
+  </div>
+</div>
+  </div>
+  <div class="card">
+    <h3>Navigation</h3>
+    <ul><li>Écran unique : fil de chat + zone média contextuelle</li><li>Barre basse : 5 pastilles (zones), jamais 7 agents</li><li>Clic pastille → ouvre le hub sans quitter le chat</li><li>Pas de sidebar, pas de mode expert visible</li></ul>
+  </div>
+  <div class="card">
+    <h3>Accès aux 24 modules</h3>
+    <ul><li>NL : « scan wifi », « montre mon agenda » → core/nl_intents.py</li><li>Pastille 🎨 → imagegen, dreams, studio3d, voice, vision_3d</li><li>Paramètres › Avancé : terminal, deploy, fleet, autopilot (Trust=0)</li></ul>
+  </div>
+  <div class="card">
+    <h3>Fusion agents (v3)</h3>
+    <p>Les 7 agents simple (README v3) fusionnent en 5 zones : Savoir→tiroir Ga-ia, Vision→Création, Système→Connexion, Ops→Paramètres›Avancé</p>
+    <div class="chips">
+      <span class="chip on">Ga-ia</span><span class="chip on">Création</span>
+      <span class="chip on">Connexion</span><span class="chip on">Quotidien</span>
+      <span class="chip on">Paramètres</span>
+      <span class="chip">Savoir (interne)</span><span class="chip">Vision (interne)</span>
+      <span class="chip">Système (interne)</span><span class="chip">Ops (interne)</span>
+    </div>
+  </div>
+  <div class="pros-cons">
+    <div class="card pros"><h4>Avantages</h4><ul><li>Courbe d&#x27;apprentissage minimale</li><li>Cohérent avec « compagnon vivant »</li><li>Aucune charge cognitive (pas de combo agent)</li></ul></div>
+    <div class="card cons"><h4>Limites</h4><ul><li>Utilisateurs power moins de contrôle direct</li><li>Modules techniques peu visibles</li></ul></div>
+  </div>
+  <p style="color:var(--muted);margin-top:0.75rem"><strong>Idéal pour :</strong> Famille, télétravail, usage quotidien conversationnel</p>
+</section>
+<section class="concept-block" id="concept-2">
+  <div class="concept-num">Concept 2 / 5</div>
+  <h2>Hubs en tuiles</h2>
+  <p class="concept-tagline">5 portes d&#x27;entrée — chaque zone déploie ses modules</p>
+  <div class="card">
+    <h3>Principe</h3>
+    <p>L&#x27;accueil affiche 5 grandes tuiles égales. Un clic ouvre une sous-grille filtrée. Navigation en deux niveaux maximum : Zone → Module.</p>
+  </div>
+  <div class="card">
+    <h3>Aperçu interface</h3>
+    
+<div class="wf-screen">
+  <div class="wf-top">Gaia-Opal v3.0.0-opal · Accueil Wasteland</div>
+  <div class="wf-body" style="flex-direction:column;padding:8px">
+    <div class="wf-tiles" style="grid-template-columns:repeat(5,1fr)">
+      <div class="wf-tile"><strong>✨</strong>Ga-ia</div>
+      <div class="wf-tile" style="border-color:#f09040"><strong>🎨</strong>Création</div>
+      <div class="wf-tile"><strong>📶</strong>Connexion</div>
+      <div class="wf-tile"><strong>📅</strong>Quotidien</div>
+      <div class="wf-tile"><strong>⚙</strong>Param.</div>
+    </div>
+    <div style="margin-top:6px;font-size:0.5rem;color:#d4a882">🎨 Création — modules v3 :</div>
+    <div class="wf-tiles">
+      <div class="wf-tile"><strong>🖼</strong>Images</div>
+      <div class="wf-tile"><strong>💭</strong>Rêves</div>
+      <div class="wf-tile"><strong>🧊</strong>3D</div>
+      <div class="wf-tile"><strong>🔊</strong>Voix</div>
+      <div class="wf-tile"><strong>👁</strong>Vision 3D</div>
+      <div class="wf-tile"><strong>🧰</strong>Plugins</div>
+    </div>
+  </div>
+</div>
+  </div>
+  <div class="card">
+    <h3>Navigation</h3>
+    <ul><li>Écran d&#x27;accueil : 5 tuiles pleine largeur</li><li>Clic tuile → grille des modules de la zone</li><li>Fil d&#x27;Ariane : Accueil › Création › Images</li><li>Bouton « Parler à Ga-ia » flottant en bas à droite</li></ul>
+  </div>
+  <div class="card">
+    <h3>Accès aux 24 modules</h3>
+    <ul><li>26 modules répartis sous 5 zones (+ Avancé repliable)</li><li>Tuiles icône + libellé · thème Orange Rouille homogène</li><li>Favoris épinglables (agenda, chat, images…)</li></ul>
+  </div>
+  <div class="card">
+    <h3>Fusion agents (v3)</h3>
+    <p>Les 5 groupes expert (Parler&amp;Créer, Quotidien, Environnement, Ops, Technique) se replient en 5 tuiles d&#x27;accueil.</p>
+    <div class="chips">
+      <span class="chip on">Ga-ia</span><span class="chip on">Création</span>
+      <span class="chip on">Connexion</span><span class="chip on">Quotidien</span>
+      <span class="chip on">Paramètres</span>
+      <span class="chip">Savoir (interne)</span><span class="chip">Vision (interne)</span>
+      <span class="chip">Système (interne)</span><span class="chip">Ops (interne)</span>
+    </div>
+  </div>
+  <div class="pros-cons">
+    <div class="card pros"><h4>Avantages</h4><ul><li>Très lisible visuellement</li><li>Découverte naturelle des modules</li><li>Pas de texte à taper pour naviguer</li></ul></div>
+    <div class="card cons"><h4>Limites</h4><ul><li>Deux clics minimum pour un module profond</li><li>Écran d&#x27;accueil peut sembler chargé avec favoris</li></ul></div>
+  </div>
+  <p style="color:var(--muted);margin-top:0.75rem"><strong>Idéal pour :</strong> Tablette, écran tactile, utilisateurs visuels</p>
+</section>
+<section class="concept-block" id="concept-3">
+  <div class="concept-num">Concept 3 / 5</div>
+  <h2>Rail contextuel</h2>
+  <p class="concept-tagline">5 icônes à gauche — contenu et raccourcis à droite</p>
+  <div class="card">
+    <h3>Principe</h3>
+    <p>Inspiré des apps modernes (mail, musique). Rail fixe de 5 zones. Le centre affiche le hub ou module actif. Recherche globale en haut.</p>
+  </div>
+  <div class="card">
+    <h3>Aperçu interface</h3>
+    
+<div class="wf-screen">
+  <div class="wf-top">📶 Connexion · Mesh RJ45 10.0.0.x</div>
+  <div class="wf-body">
+    <div class="wf-rail">
+      <div class="ico">✨</div><div class="ico">🎨</div><div class="ico on">📶</div>
+      <div class="ico">📅</div><div class="ico">⚙</div>
+    </div>
+    <div class="wf-main">
+      <div class="wf-search">🔍 « scan wifi », « sync iphone », « oauth google »…</div>
+      <div class="wf-tiles" style="grid-template-columns:repeat(4,1fr)">
+        <div class="wf-tile" style="border-color:#f09040"><strong>🌐</strong>Réseau</div>
+        <div class="wf-tile"><strong>📡</strong>Mesh</div>
+        <div class="wf-tile"><strong>📱</strong>iPhone</div>
+        <div class="wf-tile"><strong>🔐</strong>OAuth QR</div>
+      </div>
+    </div>
+  </div>
+</div>
+  </div>
+  <div class="card">
+    <h3>Navigation</h3>
+    <ul><li>Rail gauche 52 px : 5 icônes (texture Wasteland)</li><li>Bandeau : titre zone + recherche NL + fil d&#x27;Ariane</li><li>Centre : module actif (GAIA_SIMPLE_UI=1 par défaut)</li><li>Inspecteur droit repliable — comme expert v3 actuel</li></ul>
+  </div>
+  <div class="card">
+    <h3>Accès aux 24 modules</h3>
+    <ul><li>Zone Connexion : network, mesh V224, mobile_sync V227, oauth_qr V228</li><li>Recherche : accès direct aux 24 apps</li><li>Accents cuivre par zone (ui/agent_tokens.py · Orange Rouille)</li></ul>
+  </div>
+  <div class="card">
+    <h3>Fusion agents (v3)</h3>
+    <p>Rail = 5 zones. Proche sidebar expert v3 mais réduite à 5 entrées au lieu de 5 groupes × N modules.</p>
+    <div class="chips">
+      <span class="chip on">Ga-ia</span><span class="chip on">Création</span>
+      <span class="chip on">Connexion</span><span class="chip on">Quotidien</span>
+      <span class="chip on">Paramètres</span>
+      <span class="chip">Savoir (interne)</span><span class="chip">Vision (interne)</span>
+      <span class="chip">Système (interne)</span><span class="chip">Ops (interne)</span>
+    </div>
+  </div>
+  <div class="pros-cons">
+    <div class="card pros"><h4>Avantages</h4><ul><li>Navigation rapide entre zones</li><li>Équilibre densité / lisibilité</li><li>Proche de l&#x27;architecture expert v3 (sidebar + centre + inspecteur)</li></ul></div>
+    <div class="card cons"><h4>Limites</h4><ul><li>Rail peut être étroit sur petits écrans</li><li>Inspecteur droit = complexité si toujours visible</li></ul></div>
+  </div>
+  <p style="color:var(--muted);margin-top:0.75rem"><strong>Idéal pour :</strong> Desktop quotidien, utilisateurs intermédiaires</p>
+</section>
+<section class="concept-block" id="concept-4">
+  <div class="concept-num">Concept 4 / 5</div>
+  <h2>Onglets + recherche</h2>
+  <p class="concept-tagline">5 onglets en haut — palette universelle pour tout atteindre</p>
+  <div class="card">
+    <h3>Principe</h3>
+    <p>Onglets horizontaux classiques. La recherche ⌘K est le raccourci principal pour power users. Les onglets structurent, la recherche accélère.</p>
+  </div>
+  <div class="card">
+    <h3>Aperçu interface</h3>
+    
+<div class="wf-screen">
+  <div class="wf-search" style="margin:6px;border-radius:6px">⌘K — « terminal », « plugins », « audit sécurité »…</div>
+  <div class="wf-tabs">
+    <div class="wf-tab">✨ Ga-ia</div>
+    <div class="wf-tab">🎨 Création</div>
+    <div class="wf-tab">📶</div>
+    <div class="wf-tab on">📅</div>
+    <div class="wf-tab">⚙</div>
+  </div>
+  <div class="wf-main">
+    <div class="wf-chips">
+      <span class="chip" style="border-color:#f09040;color:#f09040">📋 Agenda</span>
+      <span class="chip">✉ Courriel</span><span class="chip">📁 Fichiers</span>
+      <span class="chip">🧠 Savoir</span><span class="chip">🧰 Plugins</span>
+    </div>
+    <div class="wf-preview" style="margin-top:6px;min-height:90px">Panneau Agenda · sync V225</div>
+  </div>
+</div>
+  </div>
+  <div class="card">
+    <h3>Navigation</h3>
+    <ul><li>Barre recherche persistante (haut)</li><li>5 onglets : Ga-ia · Création · Connexion · Quotidien · Paramètres</li><li>Sous chaque onglet : chips modules + panneau actif</li><li>Historique récent sous la recherche</li></ul>
+  </div>
+  <div class="card">
+    <h3>Accès aux 24 modules</h3>
+    <ul><li>⌘K : « plugins », « audit sécurité », « sync iphone » → saut direct</li><li>Chips : modules du groupe expert correspondant</li><li>Paramètres = settings_hub V232 (comptes, Mesh, 2FA, UI)</li></ul>
+  </div>
+  <div class="card">
+    <h3>Fusion agents (v3)</h3>
+    <p>Onglet = zone. Routage NL (nl_intents.py) + detect_agent() en arrière-plan. Savoir via tiroir 🧠 ou recherche.</p>
+    <div class="chips">
+      <span class="chip on">Ga-ia</span><span class="chip on">Création</span>
+      <span class="chip on">Connexion</span><span class="chip on">Quotidien</span>
+      <span class="chip on">Paramètres</span>
+      <span class="chip">Savoir (interne)</span><span class="chip">Vision (interne)</span>
+      <span class="chip">Système (interne)</span><span class="chip">Ops (interne)</span>
+    </div>
+  </div>
+  <div class="pros-cons">
+    <div class="card pros"><h4>Avantages</h4><ul><li>Familier (navigateur, IDE)</li><li>Recherche compense la profondeur</li><li>Bonne scalabilité (nouveaux modules)</li></ul></div>
+    <div class="card cons"><h4>Limites</h4><ul><li>Onglets + chips = deux niveaux visuels</li><li>Recherche nécessaire pour modules rares</li></ul></div>
+  </div>
+  <p style="color:var(--muted);margin-top:0.75rem"><strong>Idéal pour :</strong> Power users légers, développeurs occasionnels</p>
+</section>
+<section class="concept-block" id="concept-5">
+  <div class="concept-num">Concept 5 / 5</div>
+  <h2>Flux unique</h2>
+  <p class="concept-tagline">Un seul défilement — sections repliables par intention</p>
+  <div class="card">
+    <h3>Principe</h3>
+    <p>Fini les modes et sidebars. Une colonne centrale avec sections : Aujourd&#x27;hui, Créer, Connecter, Savoir, Avancé. Scroll = carte mentale de l&#x27;app.</p>
+  </div>
+  <div class="card">
+    <h3>Aperçu interface</h3>
+    
+<div class="wf-screen">
+  <div class="wf-top">Gaia-Opal · Vue unique · v3.0.0-opal</div>
+  <div class="wf-scroll">
+    <div class="wf-section"><h5>📅 Aujourd'hui</h5><div class="wf-chips">
+      <span class="chip">Agenda</span><span class="chip">Courriel</span><span class="chip">Fichiers</span>
+    </div></div>
+    <div class="wf-section" style="border-color:#f09040"><h5>🎨 Créer</h5><div class="wf-chips">
+      <span class="chip">Images</span><span class="chip">Voix V231</span><span class="chip">Vision 3D</span>
+    </div></div>
+    <div class="wf-section"><h5>📶 Connecter</h5><div class="wf-chips">
+      <span class="chip">Mesh V224</span><span class="chip">iPhone V227</span><span class="chip">Wi-Fi V223</span>
+    </div></div>
+    <div class="wf-section"><h5>⚙ Paramètres (settings_hub V232)</h5><div class="wf-chips">
+      <span class="chip">Sync</span><span class="chip">Sécurité V235</span><span class="chip">Terminal</span>
+    </div></div>
+  </div>
+</div>
+  </div>
+  <div class="card">
+    <h3>Navigation</h3>
+    <ul><li>Colonne unique scrollable</li><li>Sections repliables (accordéon)</li><li>Section ouverte = grille modules + chat intégré</li><li>En-tête fixe : logo + recherche + profil sync</li></ul>
+  </div>
+  <div class="card">
+    <h3>Accès aux 24 modules</h3>
+    <ul><li>« Aujourd&#x27;hui » : agenda, mail, fichiers (80 % usage familial)</li><li>« Avancé » replié : terminal, deploy, fleet, codegraph, unreal</li><li>settings_hub V232 accessible depuis section Paramètres</li></ul>
+  </div>
+  <div class="card">
+    <h3>Fusion agents (v3)</h3>
+    <p>Sections = fusion des 5 groupes expert + 7 agents. Routage 100 % interne. Compagnon vivant (11 ambiances) sur section Ga-ia.</p>
+    <div class="chips">
+      <span class="chip on">Ga-ia</span><span class="chip on">Création</span>
+      <span class="chip on">Connexion</span><span class="chip on">Quotidien</span>
+      <span class="chip on">Paramètres</span>
+      <span class="chip">Savoir (interne)</span><span class="chip">Vision (interne)</span>
+      <span class="chip">Système (interne)</span><span class="chip">Ops (interne)</span>
+    </div>
+  </div>
+  <div class="pros-cons">
+    <div class="card pros"><h4>Avantages</h4><ul><li>Vue d&#x27;ensemble immédiate</li><li>Pas de navigation latérale</li><li>Sections repliables = épuré par défaut</li></ul></div>
+    <div class="card cons"><h4>Limites</h4><ul><li>Scroll long si tout déplié</li><li>Moins adapté aux workflows multi-fenêtres</li></ul></div>
+  </div>
+  <p style="color:var(--muted);margin-top:0.75rem"><strong>Idéal pour :</strong> Usage familial, premier contact, démo produit</p>
+</section>
+    <section class="concept-block" id="synthese">
+      <div class="concept-num">Synthèse</div>
+      <h2>Comparaison &amp; recommandation</h2>
+      <table class="matrix">
+        <tr><th>#</th><th>Approche</th><th>Public</th></tr>
+        <tr><td><strong>1. Chat d&#x27;abord</strong></td><td>Une fenêtre, une conversation — tout le reste en second plan</td><td>Famille, télétravail, usage quotidien conversationnel</td></tr><tr><td><strong>2. Hubs en tuiles</strong></td><td>5 portes d&#x27;entrée — chaque zone déploie ses modules</td><td>Tablette, écran tactile, utilisateurs visuels</td></tr><tr><td><strong>3. Rail contextuel</strong></td><td>5 icônes à gauche — contenu et raccourcis à droite</td><td>Desktop quotidien, utilisateurs intermédiaires</td></tr><tr><td><strong>4. Onglets + recherche</strong></td><td>5 onglets en haut — palette universelle pour tout atteindre</td><td>Power users légers, développeurs occasionnels</td></tr><tr><td><strong>5. Flux unique</strong></td><td>Un seul défilement — sections repliables par intention</td><td>Usage familial, premier contact, démo produit</td></tr>
+      </table>
+      <div class="synth-box">
+        <h3>Recommandation hybride</h3>
+        <p>Combiner le <strong>rail contextuel</strong> (concept 3) + le <strong>chat Ga-ia par défaut</strong> (concept 1) + la <strong>recherche rapide</strong> (concept 4). S'appuyer sur <code>settings_hub</code> V232 pour Paramètres. Supprimer le toggle Simple/Expert visible.</p>
+      </div>
+    </section>
+  </div>
+  <footer>Gaia-Opal v3.0.0-opal · github.com/Eliian3009/Gaia-Supervisor</footer>
+</body>
+</html>

@@ -8,7 +8,7 @@
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  UI PyQt6 (21 apps)  →  Autopilot  →  agent_loop O-R-A-V    │
+│  UI PyQt6 (24 apps)  →  Autopilot  →  agent_loop O-R-A-V    │
 │       ↓                        ↓              ↓              │
 │  ToolRegistry          goal_queue.json    Ollama + bridges   │
 │       ↓                        ↓              ↓              │
@@ -21,6 +21,7 @@
 |--------|---------|------|
 | **Policy** | `core/autopilot.py` | File goals, kill-switch, bypass Trust=0 |
 | **Boucle** | `modules/agent_loop.py` | Observer → Reason → Act → Verify |
+| **Routeur UI** | `core/specialist_agents.py` | 7 agents (Savoir, Création, …) — mode simple |
 | **Routeur** | `modules/gaia_agents.py` | 5 spécialistes (cyber, vision, …) |
 | **Fleet** | `modules/orca_orchestrator.py` | Goals parallèles |
 | **Skills** | `core/skills.py` | SKILL.md offline + Jarvis portable |
@@ -71,11 +72,11 @@
 | Jarvis portable | `jarvis-portable` | `skills_registry_status` |
 | Traces HF | trace-commons | `hf_trace_donate`, `gaia_trace_export` |
 | Spaces HF | OCR, TRELLIS, Omni-Image | `hf_*` (opt-in) |
-| Réorg agents | manifest 21 apps | `gaia_apps_manifest_status`, `gaia_reorg_audit` |
+| Réorg agents | manifest 24 apps | `gaia_apps_manifest_status`, `gaia_reorg_audit` |
 
 ---
 
-## 5. Manifest unifié 21 apps
+## 5. Manifest unifié 24 apps
 
 **Fichier :** `config/gaia_apps_manifest.json` (généré)
 
@@ -124,7 +125,8 @@ Fusionne :
 
 | Document | Contenu |
 |----------|---------|
-| `docs/GAIA-OS-SPACES-STACK.md` | 21 apps × Spaces |
+| `docs/EQUIPE-AGENTS.md` | 7 agents UI × 24 apps × sidebar |
+| `docs/GAIA-OS-SPACES-STACK.md` | 24 apps × Spaces |
 | `docs/AGENT-MEMORY-LAYERS.md` | Task canvas L0–L3 |
 | `docs/AGENT-TRACES-DATASETS.md` | Datasets HF |
 | `docs/INTEGRATIONS.md` | 10 intégrations |

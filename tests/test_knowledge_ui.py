@@ -15,7 +15,7 @@ def test_specialist_detect_system():
     from core.specialist_agents import detect_agent
 
     agent = detect_agent("scanne le wifi autour de moi")
-    assert agent.id == "system"
+    assert agent.id == "connection"
 
 
 def test_specialist_forced():
@@ -23,6 +23,44 @@ def test_specialist_forced():
 
     agent = detect_agent("n'importe quoi", forced="creative")
     assert agent.id == "creative"
+
+
+def test_specialist_agent_order():
+    from core.specialist_agents import AGENTS
+
+    ids = [a.id for a in AGENTS]
+    assert ids == [
+        "auto", "creative", "connection", "life", "settings",
+        "knowledge", "vision", "system", "ops",
+    ]
+
+
+def test_ui_agents_hide_internal_knowledge():
+    from core.agents import ui_agents
+
+    ids = [a.id for a in ui_agents()]
+    assert "knowledge" not in ids
+    assert "auto" in ids
+    assert "creative" in ids
+    assert "connection" in ids
+    assert "settings" in ids
+
+
+def test_specialist_app_coverage():
+    from apps.registry import APP_COUNT
+    from core.specialist_agents import APP_AGENT_MAP, uncovered_app_ids
+
+    assert uncovered_app_ids() == []
+    assert len(APP_AGENT_MAP) == APP_COUNT - 1  # hors shell cube (chat → auto via alias)
+
+
+def test_agent_for_app():
+    from core.specialist_agents import agent_for_app
+
+    assert agent_for_app("terminal").id == "ops"
+    assert agent_for_app("world").id == "vision"
+    assert agent_for_app("voice").id == "creative"
+    assert agent_for_app("cube").id == "auto"
 
 
 def test_knowledge_add_and_search(tmp_path, monkeypatch):

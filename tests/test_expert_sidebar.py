@@ -36,14 +36,14 @@ skip_gui = unittest.skipUnless(_PYQT6_OK and not _SKIP, "PyQt6 requis")
 def test_expert_sidebar_builds():
     from core.ui_mode import MODE_EXPERT
     from ui.expert_sidebar import ExpertSidebar
-    from apps.registry import APP_COUNT, list_nav_apps
+    from core.agents.nav import agent_nav_groups
 
     sb = ExpertSidebar(MODE_EXPERT, "Gaia Crystal")
     sb.show()
     _APP.processEvents()
     assert sb.WIDTH == 284
-    assert len(sb.nav_buttons) == len(list_nav_apps(MODE_EXPERT))
-    assert len(sb.nav_buttons) == APP_COUNT - 1  # cube masqué en expert
+    expected = sum(len(specs) for _, specs in agent_nav_groups())
+    assert len(sb.nav_buttons) == expected
 
 
 @skip_gui
@@ -53,11 +53,11 @@ def test_expert_sidebar_active_panel():
     from apps.registry import panel_index
 
     sb = ExpertSidebar(MODE_EXPERT, "Gaia Crystal")
-    idx = panel_index("network")
+    idx = panel_index("connection_hub")
     sb.set_active_panel(idx)
     active = [b for b in sb.nav_buttons if b.isChecked()]
     assert len(active) == 1
-    assert active[0].app_id == "network"
+    assert active[0].app_id == "connection_hub"
 
 
 @skip_gui
@@ -77,7 +77,7 @@ def test_nav_group_toggle():
     from apps.registry import expert_nav_groups
 
     groups = expert_nav_groups()
-    card = NavGroupCard(groups[0][0], list(groups[0][1]))
+    card = NavGroupCard("knowledge", groups[0][0], list(groups[0][1]))
     card._toggle()
     assert not card._expanded
     card._toggle()

@@ -1,6 +1,6 @@
 """Gaia-Opal — Interface desktop native pour Gaia-OS.
-Layout expert : Sidebar + CenterStage + InspectorColumn (État/Créations).
-Mode simple : GaiaMinimalShell (chat plein écran, tiroirs savoir/média).
+Layout expert v4 : shell type novice (header + agents + chips) + tiroirs ⚡🎨.
+Mode simple : GaiaMinimalShell (chat + rail agents + tiroirs savoir/média).
 Thème défaut Orange Rouille · PyQt6 · offline · Trust=0.
 """
 import bootstrap  # premier import — sys.path repo/core/modules, kernel/ hors path
@@ -30,15 +30,13 @@ from apps.registry import (
     set_panel_order,
     unregister_app,
 )
-from core.ui_mode import MODE_NOVICE, get_ui_mode, set_ui_mode
+from core.ui_mode import MODE_EXPERT, MODE_NOVICE, get_ui_mode, set_ui_mode
 from core.gaia_common import GAIA_BASE, GAIA_VERSION, cfg
 # V39 — anti-crash UI : hooks globaux + helpers (import sûrs, PyQt6 paresseux)
 from core.exceptions import install as install_anti_crash
 from core.exceptions import report_exception, run_async, safe_reload
-from ui.expert_sidebar import ExpertSidebar
+from ui.expert_shell import GaiaExpertShell
 from ui.center_stage import CenterStage
-from ui.controls import ModeSwitch
-from ui.inspector_column import InspectorColumn
 from ui.themes import (
     THEMES,
     THEME_NAMES,
@@ -259,50 +257,43 @@ class GaiaOpalWindow(QMainWindow):
         main_layout.setSpacing(0)
         outer.addLayout(main_layout, 1)
 
-        # === SIDEBAR EXPERT ===
-        self.expert_sidebar = ExpertSidebar(get_ui_mode(), THEME_DEFAULT)
-        self.expert_sidebar.module_requested.connect(self._switch_panel)
-        self.expert_sidebar.mode_changed.connect(self.set_ui_mode)
-        self.expert_sidebar.theme_cycle_requested.connect(self._cycle_theme)
-        self.sidebar = self.expert_sidebar  # alias compat
-        self.nav_buttons = self.expert_sidebar.nav_buttons
-        self._mode_switch = self.expert_sidebar.mode_switch
-        self.theme_btn = self.expert_sidebar.theme_btn
-        self.auto_badge = self.expert_sidebar.auto_badge
-        self.cluster_indicator = None  # legacy — chip RJ45 dans sidebar
+        # === SHELL EXPERT (chrome type novice + 24 modules) ===
+        self.expert_shell = GaiaExpertShell(get_ui_mode(), THEME_DEFAULT, ping_fn=portable_ping)
+        self.expert_shell.module_requested.connect(self._switch_panel)
+        self.expert_shell.agent_changed.connect(self._on_agent_nav_changed)
+        self.expert_shell.mode_changed.connect(self.set_ui_mode)
+        self.expert_shell.theme_cycle_requested.connect(self._cycle_theme)
+        self.expert_shell.status_column.module_requested.connect(self._on_status_module_requested)
+        self.expert_sidebar = self.expert_shell  # alias compat tests / scripts
+        self.sidebar = self.expert_shell
+        self.nav_buttons = self.expert_shell.nav_buttons
+        self._mode_switch = self.expert_shell.mode_switch
+        self.theme_btn = self.expert_shell.theme_btn
+        self.auto_badge = None
+        self.cluster_indicator = None
 
         # === LAYOUT DYNAMIQUE (V33) — ordre persisté appliqué avant construction ===
         self._built_apps: set[str] = set()   # panneaux réellement construits (lazy)
         self._panel_last_switch_ms = 0.0     # dernier temps de switch mesuré
+        self._layout_migrated = False
         self._load_layout_state()            # restaure ordre + apps dynamiques
 
         self.all_app_specs = list_apps()
         self.app_specs = list(self.all_app_specs)
         self._panel_ids = panel_order()
 
-        # === SPLITTER (Main + Preview) ===
-        self.splitter = QSplitter(Qt.Orientation.Horizontal)
-
-        # === ZONE CENTRALE ===
+        # === ZONE CENTRALE (dans le shell expert) ===
         self.center_stage = CenterStage()
         self.panels = self.center_stage.stack
         self._create_panels()
+        self.expert_shell.mount_stage(self.center_stage)
 
-        # === COLONNE INSPECTEUR (état + créations) ===
-        self.inspector = InspectorColumn(ping_fn=portable_ping)
-        self.status_column = self.inspector.status_column
-        self.live_creations = self.inspector.live_creations
+        self.inspector = self.expert_shell
+        self.status_column = self.expert_shell.status_column
+        self.live_creations = self.expert_shell.live_creations
         self.preview = self.status_column
-        self.inspector.module_requested.connect(self._on_status_module_requested)
 
-        self.splitter.addWidget(self.center_stage)
-        self.splitter.addWidget(self.inspector)
-        self.splitter.setStretchFactor(0, 5)
-        self.splitter.setStretchFactor(1, 1)
-        self.splitter.setSizes([760, InspectorColumn.WIDTH])
-
-        main_layout.addWidget(self.expert_sidebar)
-        main_layout.addWidget(self.splitter, 1)
+        main_layout.addWidget(self.expert_shell, 1)
 
         # Barre de statut
         self.statusBar().showMessage(f"🌱 Gaia-Opal {GAIA_VERSION} — colonne état active")
@@ -335,6 +326,8 @@ class GaiaOpalWindow(QMainWindow):
         self._pulse_timer.start(900)
         self._update_status()
         self._apply_kernel_status()
+        if self._layout_migrated:
+            self._save_layout_state()
 
     def _build_kernel_banner(self) -> QLabel:
         """Bannière de mode dégradé (kernel indisponible) — masquée par défaut."""
@@ -438,14 +431,14 @@ class GaiaOpalWindow(QMainWindow):
         return panel
 
     def _rebuild_sidebar(self) -> None:
-        """Reconstruit la navigation expert (groupes repliables)."""
-        if hasattr(self, "expert_sidebar"):
-            self.expert_sidebar.rebuild()
-            self.nav_buttons = self.expert_sidebar.nav_buttons
+        """Reconstruit la barre modules expert (chips par agent)."""
+        if hasattr(self, "expert_shell"):
+            self.expert_shell.rebuild()
+            self.nav_buttons = self.expert_shell.nav_buttons
 
     def _sync_mode_switches(self, mode: str) -> None:
-        if hasattr(self, "_mode_switch"):
-            self._mode_switch.sync_mode(mode)
+        if hasattr(self, "expert_shell"):
+            self.expert_shell.sync_mode(mode)
         try:
             cube = self.panels.widget(panel_index("cube"))
             if cube is not None and hasattr(cube, "_home") and hasattr(cube._home, "sync_mode"):
@@ -463,32 +456,19 @@ class GaiaOpalWindow(QMainWindow):
     def _apply_ui_mode(self, mode: str) -> None:
         self._rebuild_sidebar()
         novice = mode == MODE_NOVICE
-        self.expert_sidebar.setVisible(not novice)
-        self.inspector.setVisible(not novice)
+        self.expert_shell.set_chrome_visible(not novice)
         if novice:
             self.switch_app_by_id("cube")
-            self._expand_novice_layout()
-            self.statusBar().showMessage("🌱 Ga-ia — parlez naturellement · 🧠 Savoir · 📷 Média")
+            self.statusBar().showMessage("🌱 Ga-ia — parlez naturellement · 📷 Média")
             self._verify_novice_ui()
         else:
-            self.expert_sidebar.setFixedWidth(ExpertSidebar.WIDTH)
-            self.inspector.setVisible(True)
-            self.inspector.setFixedWidth(InspectorColumn.WIDTH)
-            self.inspector.setMaximumWidth(InspectorColumn.WIDTH)
-            self.splitter.setStretchFactor(0, 5)
-            self.splitter.setStretchFactor(1, 1)
-            self.splitter.setSizes([760, InspectorColumn.WIDTH])
             if self.panels.currentIndex() == panel_index("cube"):
-                self.switch_app_by_id("chat")
-            self.statusBar().showMessage("⚙ Mode expert — modules organisés")
+                self.switch_app_by_id("gaia_hub")
+            self.statusBar().showMessage("⚙ Mode expert — ergonomie Ga-ia · 24 modules · tiroirs ⚡🎨")
 
     def _expand_novice_layout(self) -> None:
-        """Mode simple : chat plein écran sans inspecteur."""
-        self.inspector.setMaximumWidth(0)
-        self.splitter.setStretchFactor(0, 1)
-        self.splitter.setStretchFactor(1, 0)
-        w = max(self.splitter.width(), self.width() - 40, 900)
-        self.splitter.setSizes([w, 0])
+        """Legacy — mode simple : shell sans chrome expert (no-op v4)."""
+        pass
 
     def _verify_novice_ui(self) -> None:
         """Avertit si l'ancien Cube 2.5D est encore chargé (build obsolète)."""
@@ -511,18 +491,34 @@ class GaiaOpalWindow(QMainWindow):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        if get_ui_mode() == MODE_NOVICE:
-            self._expand_novice_layout()
 
     def switch_app_by_id(self, app_id: str) -> None:
         """Bascule vers le panneau correspondant à app_id (lazy-load à l'ouverture)."""
-        if get_ui_mode() == MODE_NOVICE and app_id != "cube":
+        if not app_id or app_id == "cube":
+            idx = panel_index("cube")
+            if idx >= 0:
+                self._switch_panel(idx)
             return
+        if get_ui_mode() == MODE_NOVICE:
+            self.set_ui_mode(MODE_EXPERT)
         idx = panel_index(app_id)
         if idx < 0:
             self.statusBar().showMessage(f"⚠ Panneau « {app_id} » absent du layout")
             return
         self._switch_panel(idx)
+
+    def _on_agent_nav_changed(self, agent_id: str) -> None:
+        """Sélection d'un agent → ouvre son module principal (ex. Quotidien → Calendrier)."""
+        if not agent_id:
+            return
+        if agent_id == "auto":
+            self.switch_app_by_id("gaia_hub")
+            return
+        from core.agents.coverage import apps_for_agent
+
+        apps = apps_for_agent(agent_id)
+        if apps:
+            self.switch_app_by_id(apps[0])
 
     def _on_status_module_requested(self, app_id: str) -> None:
         """Ouvre un module depuis une carte de la colonne d'état."""
@@ -552,8 +548,8 @@ class GaiaOpalWindow(QMainWindow):
         t0 = time.perf_counter()
         self._build_panel_at(index)  # no-op si déjà construit
         self.center_stage.set_current_index(index)
-        if hasattr(self, "expert_sidebar"):
-            self.expert_sidebar.set_active_panel(index)
+        if hasattr(self, "expert_shell"):
+            self.expert_shell.set_active_panel(index)
         dt_ms = (time.perf_counter() - t0) * 1000.0
         self._panel_last_switch_ms = dt_ms
         app_id = self._panel_ids[index] if index < len(self._panel_ids) else "?"
@@ -694,6 +690,10 @@ class GaiaOpalWindow(QMainWindow):
             ids = data.get("panel_order")
             if isinstance(ids, list) and ids:
                 set_panel_order([str(i) for i in ids])
+            from apps.registry import ensure_registry_apps_in_layout
+
+            if ensure_registry_apps_in_layout():
+                self._layout_migrated = True
         except Exception as e:
             print(f"[Gaia-Opal] layout ignoré: {e}")
 
@@ -705,17 +705,17 @@ class GaiaOpalWindow(QMainWindow):
         self._apply_theme_and_zoom(theme_name)
         self._apply_widget_theme()
         self.theme_btn.setText(theme_name)
-        if hasattr(self, "expert_sidebar"):
-            self.expert_sidebar.set_theme_label(theme_name)
+        if hasattr(self, "expert_shell"):
+            self.expert_shell.set_theme_label(theme_name)
         self.statusBar().showMessage(f"🎨 Thème: {theme_name}")
 
     def _apply_widget_theme(self):
         """Réapplique le style aux widgets enfants."""
         t = get_t()
-        if hasattr(self, "expert_sidebar"):
-            self.expert_sidebar.apply_theme(t["panel"], t["line"])
-            if hasattr(self.expert_sidebar, "mode_switch"):
-                self.expert_sidebar.mode_switch.apply_theme()
+        if hasattr(self, "expert_shell"):
+            self.expert_shell.apply_theme(t["panel"], t["line"])
+            if hasattr(self.expert_shell, "mode_switch"):
+                self.expert_shell.mode_switch.apply_theme()
         if hasattr(self, "center_stage"):
             self.center_stage.apply_theme(t["panel"], t["line"])
         if hasattr(self.status_column, "apply_theme"):
@@ -814,14 +814,9 @@ class GaiaOpalWindow(QMainWindow):
                 line = w.findChild(QTextEdit) if w is not None else None
             except Exception:
                 line = None
-        # Repli : champ de recherche de la sidebar expert (filtre modules)
+        # Repli expert : focus module chips (pas de champ recherche dédié)
         if line is None and get_ui_mode() != MODE_NOVICE:
-            try:
-                side = getattr(self.expert_sidebar, "_search", None)
-                if side is not None:
-                    line = side
-            except Exception:
-                line = None
+            line = None
         if line is not None:
             line.setFocus()
             self.statusBar().showMessage("🔍 Recherche — champ du panneau actif")
@@ -877,8 +872,13 @@ class GaiaOpalWindow(QMainWindow):
             on = ap.is_enabled()
         except Exception:
             on = False
-        if hasattr(self, "expert_sidebar"):
-            self.expert_sidebar.set_autopilot_badge(on)
+        if hasattr(self, "expert_shell") and hasattr(self.expert_shell.header, "auto_toggle"):
+            try:
+                self.expert_shell.header.auto_toggle.blockSignals(True)
+                self.expert_shell.header.auto_toggle.setChecked(on)
+                self.expert_shell.header.auto_toggle.blockSignals(False)
+            except Exception:
+                pass
         elif hasattr(self, "auto_badge"):
             self._auto_pulse = (getattr(self, "_auto_pulse", 0) + 1) % 2
             if on:

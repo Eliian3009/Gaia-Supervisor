@@ -104,6 +104,26 @@ _FALLBACKS: dict[str, tuple[str, str]] = {
     "agenda_update": ("daily_agent", "agenda_update"),
     "agenda_due_now": ("daily_agent", "agenda_due_now"),
     "overview": ("smart_agenda", "overview"),
+    # Calendrier (grille + Google Calendar)
+    "calendar_list": ("calendar_agent", "calendar_list"),
+    "calendar_get": ("calendar_agent", "calendar_get"),
+    "calendar_add": ("calendar_agent", "calendar_add"),
+    "calendar_update": ("calendar_agent", "calendar_update"),
+    "calendar_delete": ("calendar_agent", "calendar_delete"),
+    "calendar_month_grid": ("calendar_agent", "calendar_month_grid"),
+    "calendar_sync_pull": ("calendar_agent", "calendar_sync_pull"),
+    "calendar_sync_push": ("calendar_agent", "calendar_sync_push"),
+    "calendar_push_event": ("calendar_agent", "calendar_push_event"),
+    # Notes / contacts / sync comptes
+    "notes_list": ("notes_agent", "notes_list"),
+    "notes_add": ("notes_agent", "notes_add"),
+    "notes_update": ("notes_agent", "notes_update"),
+    "notes_delete": ("notes_agent", "notes_delete"),
+    "contacts_list": ("contacts_agent", "contacts_list"),
+    "contacts_add": ("contacts_agent", "contacts_add"),
+    "contacts_delete": ("contacts_agent", "contacts_delete"),
+    "account_sync_status": ("account_sync", "status"),
+    "account_sync_metadata": ("account_sync", "sync_metadata"),
     # Health / presence / telemetry
     "diagnose": ("hardware_diag", "diagnose"),
     "get_status": ("presence", "get_status"),
@@ -200,6 +220,15 @@ def _resolve_fallback(name: str) -> tuple[str, str] | None:
         return _FALLBACKS[short]
     if short.startswith("agenda_"):
         return ("daily_agent", short)
+    if short.startswith("calendar_"):
+        return ("calendar_agent", short)
+    if short.startswith("notes_"):
+        return ("notes_agent", short)
+    if short.startswith("contacts_"):
+        return ("contacts_agent", short)
+    if short.startswith("account_sync_"):
+        fn = "status" if short.endswith("_status") else "sync_metadata"
+        return ("account_sync", fn)
     if short.startswith("dream_"):
         return ("gaia_dreams", short)
     if short.startswith("wifi_"):
@@ -219,10 +248,10 @@ def _import_module(module_name: str):
         raise
 
 
-def _call_module_fallback(name: str, **kwargs: Any) -> dict[str, Any]:
-    target = _resolve_fallback(name)
+def _call_module_fallback(tool: str, **kwargs: Any) -> dict[str, Any]:
+    target = _resolve_fallback(tool)
     if not target:
-        return _err(f"outil '{name}' inconnu", code="tool_not_found")
+        return _err(f"outil '{tool}' inconnu", code="tool_not_found")
     module_name, func_name = target
     try:
         mod = _import_module(module_name)
@@ -529,25 +558,25 @@ class BaseAppPanel(QWidget):
     def refresh(self) -> None:
         self.set_status("Rafraîchi.")
 
-    def call_tool(self, name: str, **kwargs: Any) -> dict[str, Any]:
+    def call_tool(self, tool: str, /, **kwargs: Any) -> dict[str, Any]:
         _ensure_kernel_package()
         try:
             from core.action_log import log_action
 
-            log_action(self.APP_ID, f"call_tool:{name}", detail=str(kwargs)[:300])
+            log_action(self.APP_ID, f"call_tool:{tool}", detail=str(kwargs)[:300])
         except Exception:
             pass
         try:
             from kernel.tool import get_tool_registry
 
             registry = get_tool_registry()
-            result = _repair_registry_result(registry.call(name.split(".")[-1], **kwargs))
+            result = _repair_registry_result(registry.call(tool.split(".")[-1], **kwargs))
             if isinstance(result, dict) and result.get("ok"):
                 return result
-            fallback = _call_module_fallback(name, **kwargs)
+            fallback = _call_module_fallback(tool, **kwargs)
             return fallback if fallback.get("ok") else result
         except Exception:
-            return _call_module_fallback(name, **kwargs)
+            return _call_module_fallback(tool, **kwargs)
 
     def emit_preview(self, text: str, kind: str = "text") -> None:
         """Push human-readable text to the main window preview pane."""

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Gaia-Opal v3.0.0-opal — 5 interfaces</title>
+  <style>
+    :root {
+      --bg: #120c08; --panel: #1e140e; --line: #6b4428;
+      --accent: #f09040; --ink: #faf0e4; --muted: #d4a882;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg); color: var(--ink);
+      font-size: 18px; line-height: 1.6;
+      padding: 2rem 1.5rem; max-width: 40rem; margin: 0 auto;
+    }
+    h1 { color: var(--accent); font-size: 1.75rem; margin: 0.5rem 0; }
+    .sub { color: var(--muted); margin-bottom: 1.5rem; font-size: 1.05rem; }
+    .badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      padding: 0.25rem 0.65rem; border-radius: 999px;
+      border: 1px solid var(--accent); color: var(--accent);
+    }
+    .cta {
+      display: block; text-align: center;
+      padding: 1.1rem 1.5rem; margin: 1.25rem 0;
+      background: rgba(240,144,64,0.15);
+      border: 2px solid var(--accent); border-radius: 12px;
+      color: var(--accent); font-size: 1.2rem; font-weight: 700;
+      text-decoration: none;
+    }
+    .cta:hover { background: rgba(240,144,64,0.25); }
+    .links { display: flex; flex-direction: column; gap: 0.5rem; }
+    .links a {
+      display: block; padding: 0.85rem 1rem;
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 10px; color: var(--ink); text-decoration: none;
+      font-size: 1.05rem; font-weight: 600;
+    }
+    .links a:hover { border-color: var(--accent); color: var(--accent); }
+    .tip {
+      margin-top: 1.5rem; padding: 1rem;
+      border-left: 4px solid var(--accent);
+      background: rgba(240,144,64,0.08);
+      font-size: 0.95rem; color: var(--muted);
+    }
+    code { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <span class="badge">v3.0.0-opal</span>
+  <h1>5 interfaces unifiées</h1>
+  <p class="sub">Fusion mode simple (7 agents) + mode expert (24 modules) en un seul parcours.</p>
+  <div class="warn" style="background:rgba(224,128,112,0.15);border:2px solid #e08070;border-radius:10px;padding:1rem;margin:1rem 0;font-size:0.95rem;color:#f0c0b0">
+    <strong>⚠ Dépôt GitHub privé</strong> — les liens « prévisualisation en ligne » ne fonctionnent pas.
+    Utilisez <strong>LIRE.md sur GitHub</strong> (connecté) ou le bouton ci-dessous sur votre PC.
+  </div>
+  <a class="cta" href="lire.html">▶ Ouvrir sur ce PC (lire.html)</a>
+  <p style="color:var(--muted);font-size:0.95rem;margin-bottom:0.5rem">Ou aller directement à :</p>
+  <div class="links"><a href="lire.html#concept-1">1. Chat d&#x27;abord</a><a href="lire.html#concept-2">2. Hubs en tuiles</a><a href="lire.html#concept-3">3. Rail contextuel</a><a href="lire.html#concept-4">4. Onglets + recherche</a><a href="lire.html#concept-5">5. Flux unique</a></div>
+  <div class="tip">
+    <strong>Sur votre PC :</strong> double-cliquez
+    <code>docs\presentation\alternatives-unifiees\lire.html</code>
+    — pas besoin d'internet.
+  </div>
+</body>
+</html>

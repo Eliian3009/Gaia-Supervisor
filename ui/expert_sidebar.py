@@ -1,7 +1,5 @@
-"""Sidebar expert — navigation groupée, accès rapide, identité compacte."""
+"""Sidebar expert v3 — navigation par équipe d'agents (6 domaines)."""
 from __future__ import annotations
-
-from typing import Optional
 
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
@@ -16,51 +14,60 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from apps.registry import AppSpec, expert_nav_groups, panel_index
+from apps.registry import AppSpec, panel_index
+from core.agents.nav import agent_nav_groups, quick_pin_apps
 from core.gaia_common import GAIA_VERSION
-from ui.card_styles import C_ACCENT, C_LINE, C_MUTED, C_PANEL2, chip_badge_style, shell_qss, status_dot_style, sync_from_theme
+from ui.agent_tokens import agent_rail_style, color_for_agent
+from ui.card_styles import chip_badge_style, shell_qss, sync_from_theme
 from ui.controls import ModeSwitch
 from ui.dpi import fluid_bounds
 
-# Accès rapide — 4 modules les plus utilisés
-_QUICK_APPS = ("chat", "agenda", "files", "network")
-
 
 class NavModuleButton(QPushButton):
-    """Entrée module — icône + titre, état actif marqué."""
+    """Entrée module — icône + titre, pastille agent."""
 
-    def __init__(self, spec: AppSpec, panel_idx: int, parent=None):
+    def __init__(self, spec: AppSpec, panel_idx: int, agent_id: str, parent=None):
         super().__init__(parent)
         self.app_id = spec.app_id
         self.panel_index = panel_idx
+        self.agent_id = agent_id
         self.setText(f" {spec.icon}   {spec.title}")
         self.setObjectName("nav_module")
         self.setCheckable(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setMinimumHeight(36)
         if spec.description:
-            self.setToolTip(spec.description[:220])
+            self.setToolTip(f"{spec.description[:180]}\n— agent {agent_id}")
 
 
 class NavQuickButton(QPushButton):
-    """Pastille accès rapide (haut de sidebar)."""
+    """Pastille accès rapide — une par agent."""
 
-    def __init__(self, spec: AppSpec, panel_idx: int, parent=None):
+    def __init__(self, spec: AppSpec, panel_idx: int, agent_id: str, parent=None):
         super().__init__(parent)
         self.app_id = spec.app_id
         self.panel_index = panel_idx
-        self.setText(f"{spec.icon}\n{spec.title}")
+        self.agent_id = agent_id
+        self.setText(f"{spec.icon}")
         self.setObjectName("nav_quick")
         self.setCheckable(True)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setToolTip(spec.description or spec.title)
+        self.setFixedSize(40, 40)
+        self.setToolTip(f"{spec.title} · {agent_id}")
+        c = color_for_agent(agent_id)
+        self.setStyleSheet(
+            f"QPushButton#nav_quick {{ border: 1px solid {c}66; border-radius: 10px; "
+            f"font-size: 16px; background: {c}18; }}"
+            f"QPushButton#nav_quick:checked {{ background: {c}44; border-color: {c}; }}"
+            f"QPushButton#nav_quick:hover {{ border-color: {c}; }}"
+        )
 
 
 class NavGroupCard(QFrame):
-    """Groupe repliable avec rail accent à gauche."""
+    """Groupe repliable — couleur rail = agent."""
 
-    def __init__(self, title: str, specs: list[AppSpec], parent=None):
+    def __init__(self, agent_id: str, title: str, specs: list[AppSpec], parent=None):
         super().__init__(parent)
+        self.agent_id = agent_id
         self.setObjectName("nav_group")
         self._expanded = True
 
@@ -71,6 +78,7 @@ class NavGroupCard(QFrame):
         self._rail = QFrame()
         self._rail.setObjectName("nav_group_rail")
         self._rail.setFixedWidth(3)
+        self._rail.setStyleSheet(agent_rail_style(agent_id))
         root.addWidget(self._rail)
 
         inner = QWidget()
@@ -105,7 +113,7 @@ class NavGroupCard(QFrame):
         self._buttons: list[NavModuleButton] = []
         for spec in specs:
             idx = panel_index(spec.app_id)
-            btn = NavModuleButton(spec, idx, self._body)
+            btn = NavModuleButton(spec, idx, agent_id, self._body)
             self._body_layout.addWidget(btn)
             self._buttons.append(btn)
         inner_lay.addWidget(self._body)
@@ -125,7 +133,7 @@ class NavGroupCard(QFrame):
 
 
 class ExpertSidebar(QFrame):
-    """Colonne gauche — identité, accès rapide, navigation filtrable."""
+    """Colonne gauche v3 — équipe d'agents + accès rapide."""
 
     WIDTH = 284
     module_requested = pyqtSignal(int)
@@ -135,9 +143,6 @@ class ExpertSidebar(QFrame):
     def __init__(self, initial_mode: str, theme_name: str, parent=None):
         super().__init__(parent)
         self.setObjectName("expert_sidebar")
-        # Volume 38 — largeur fluide : bornes proportionnelles au lieu d'un
-        # pixel dur ; le QSplitter garde la main (stretch factors). La largeur
-        # nominale reste WIDTH (lue par gaia_opal.py pour l'etat initial).
         min_w, max_w = fluid_bounds(self.WIDTH)
         self.setMinimumWidth(min_w)
         self.setMaximumWidth(max_w)
@@ -156,7 +161,6 @@ class ExpertSidebar(QFrame):
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
 
-        # ── En-tête marque ──
         brand_block = QFrame()
         brand_block.setObjectName("sidebar_brand")
         brand_lay = QVBoxLayout(brand_block)
@@ -177,7 +181,7 @@ class ExpertSidebar(QFrame):
         sub = QLabel("Ga-ia · compagnon local")
         sub.setObjectName("brand_sub")
         brand_lay.addWidget(sub)
-        self.identity = QLabel(f"v{GAIA_VERSION} · 21 modules")
+        self.identity = QLabel(f"v{GAIA_VERSION} · 24 modules · 7 agents")
         self.identity.setObjectName("brand_tagline")
         brand_lay.addWidget(self.identity)
         outer.addWidget(brand_block)
@@ -186,26 +190,21 @@ class ExpertSidebar(QFrame):
         sep.setObjectName("accent_sep")
         outer.addWidget(sep)
 
-        # ── Accès rapide ──
         quick_wrap = QFrame()
         quick_wrap.setObjectName("sidebar_quick_zone")
         quick_outer = QVBoxLayout(quick_wrap)
         quick_outer.setContentsMargins(12, 10, 12, 8)
         quick_outer.setSpacing(6)
-        qlbl = QLabel("ACCÈS RAPIDE")
+        qlbl = QLabel("ÉQUIPE — ACCÈS RAPIDE")
         qlbl.setObjectName("section_title")
         quick_outer.addWidget(qlbl)
-        quick_row = QHBoxLayout()
-        quick_row.setSpacing(6)
         self._quick_row_widget = QWidget()
         self._quick_row_layout = QHBoxLayout(self._quick_row_widget)
         self._quick_row_layout.setContentsMargins(0, 0, 0, 0)
         self._quick_row_layout.setSpacing(6)
-        quick_row.addWidget(self._quick_row_widget)
-        quick_outer.addLayout(quick_row)
+        quick_outer.addWidget(self._quick_row_widget)
         outer.addWidget(quick_wrap)
 
-        # ── Contrôles (mode + thème) ──
         ctrl = QFrame()
         ctrl.setObjectName("sidebar_controls")
         ctrl_lay = QVBoxLayout(ctrl)
@@ -226,13 +225,12 @@ class ExpertSidebar(QFrame):
         ctrl_lay.addLayout(theme_row)
         outer.addWidget(ctrl)
 
-        # ── Recherche modules ──
         search_wrap = QFrame()
         search_lay = QVBoxLayout(search_wrap)
         search_lay.setContentsMargins(12, 0, 12, 8)
         search_lay.setSpacing(4)
         nav_title_row = QHBoxLayout()
-        nav_title = QLabel("MODULES")
+        nav_title = QLabel("MODULES PAR AGENT")
         nav_title.setObjectName("section_title")
         nav_title_row.addWidget(nav_title)
         nav_title_row.addStretch()
@@ -244,7 +242,6 @@ class ExpertSidebar(QFrame):
         search_lay.addWidget(self._search)
         outer.addWidget(search_wrap)
 
-        # ── Liste groupes ──
         scroll = QScrollArea()
         scroll.setObjectName("nav_scroll")
         scroll.setWidgetResizable(True)
@@ -260,7 +257,6 @@ class ExpertSidebar(QFrame):
         scroll.setWidget(nav_body)
         outer.addWidget(scroll, 1)
 
-        # ── Pied cluster ──
         foot = QFrame()
         foot.setObjectName("sidebar_footer")
         foot_lay = QHBoxLayout(foot)
@@ -284,12 +280,15 @@ class ExpertSidebar(QFrame):
 
         from apps.registry import get_app
 
-        for app_id in _QUICK_APPS:
+        for app_id in quick_pin_apps():
             spec = get_app(app_id)
             if not spec:
                 continue
+            from core.agents import agent_for_app
+
+            aid = agent_for_app(app_id).id
             idx = panel_index(app_id)
-            btn = NavQuickButton(spec, idx, self._quick_row_widget)
+            btn = NavQuickButton(spec, idx, aid, self._quick_row_widget)
             self._quick_row_layout.addWidget(btn)
             self._quick_group.addButton(btn)
             btn.clicked.connect(lambda checked, i=idx: self.module_requested.emit(i))
@@ -307,8 +306,9 @@ class ExpertSidebar(QFrame):
         for _btn in self._button_group.buttons():
             self._button_group.removeButton(_btn)
 
-        for group_title, specs in expert_nav_groups():
-            card = NavGroupCard(group_title, list(specs), self)
+        for agent, specs in agent_nav_groups():
+            title = f"{agent.icon} {agent.label}"
+            card = NavGroupCard(agent.id, title, list(specs), self)
             self._group_cards.append(card)
             self._nav_layout.addWidget(card)
             for btn in card.buttons():
@@ -327,7 +327,12 @@ class ExpertSidebar(QFrame):
         for card in self._group_cards:
             visible_any = False
             for btn in card.buttons():
-                show = not needle or needle in btn.text().lower() or needle in btn.app_id.lower()
+                show = (
+                    not needle
+                    or needle in btn.text().lower()
+                    or needle in btn.app_id.lower()
+                    or needle in btn.agent_id.lower()
+                )
                 btn.setVisible(show)
                 visible_any = visible_any or show
             card.setVisible(visible_any or not needle)
@@ -360,15 +365,12 @@ class ExpertSidebar(QFrame):
             self.auto_badge.setStyleSheet(chip_badge_style())
 
     def set_cluster_status(self, text: str, level: str = "idle") -> None:
-        dot = "●"
-        self.cluster_chip.setText(f"{dot} {text}")
+        self.cluster_chip.setText(f"● {text}")
         self.cluster_chip.setStyleSheet(chip_badge_style(level))
 
     def apply_theme(self, panel: str, line: str) -> None:
         sync_from_theme()
         self.setStyleSheet(shell_qss(panel, line, border_side="right"))
-        if hasattr(self, "identity"):
-            self.identity.setStyleSheet("")
 
     @property
     def mode_switch(self) -> ModeSwitch:
