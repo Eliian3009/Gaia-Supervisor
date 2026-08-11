@@ -44,7 +44,10 @@ def test_setup_script_exists():
 def test_inno_setup_versioned_exe_name():
     iss = (INSTALLER / "gaia_opal.iss").read_text(encoding="utf-8")
     version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
-    assert 'MyAppExeName "Gaia-Opal-{#MyAppVersion}.exe"' in iss
+    # Format ISPP (concaténation évaluée à la définition — pas d'imbrication
+    # {#...} qui faisait échouer ISCC 7 sur les noms dérivés)
+    assert 'MyAppExeName "Gaia-Opal-" + MyAppVersion + ".exe"' in iss
+    assert 'MyAppDistName "Gaia-Opal-" + MyAppVersion' in iss
     assert f'#define MyAppVersion "{version}"' in iss or "MyAppVersion" in iss
     assert "Setup-Gaia.ps1" in iss
     assert "PostInstall" in iss

@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# pre-push — V141 : bloquer un push si la CI locale échoue (commit cassant).
+# Installé via scripts/install-git-hooks.sh (copie dans .git/hooks/pre-push).
+#
+# Stratégie : py_compile + pytest ciblé sur les fichiers modifiés du push
+# (rapide), puis git propre. La suite complète reste à la discrétion de
+# l'opérateur (python automation/ci_local.py) avant les jalons.
+set -u
+
+ROOT="$(git rev-parse --show-toplevel)"
+
+# Venv CI officiel en priorité (suite 231/2), sinon venv Hermes, sinon python
+if [ -x "$ROOT/.venv/Scripts/python.exe" ]; then
+  PY="$ROOT/.venv/Scripts/python.exe"
+elif [ -x "/d/Gaia/.venv/Scripts/python.exe" ]; then
+  PY="/d/Gaia/.venv/Scripts/python.exe"
+elif [ -x "C:/Users/sangoku/AppData/Local/hermes/hermes-agent/venv/Scripts/python.exe" ]; then
+  PY="C:/Users/sangoku/AppData/Local/hermes/hermes-agent/venv/Scripts/python.exe"
+else
+  PY="${PYTHON:-python}"
+fi
+echo "[V141] pre-push: venv = $PY"
+# PYTHONPATH de la session Hermes pointe vers le venv Hermes (torchvision
+# crashe 0xc0000139) — le nettoyer pour que pytest tourne avec le venv CI.
+unset PYTHONPATH
+
+# Cible pytest : fichiers .py modifiés par ce push (tests correspondants)
+# Détecte les chemins tests/ et module/tests, sinon défaut tests/.
+ZERO=$(git rev-parse --verify HEAD 2>/dev/null || echo "0000000000000000000000000000000000000000")
+FILES=$(git diff --name-only "$ZERO"..HEAD 2>/dev/null | grep '\.py$' || true)
+
+TARGET=""
+if [ -n "$FILES" ]; then
+  TEST_HITS=$(echo "$FILES" | sed -n 's#^tests/\(test_[^/]*\.py\)$#tests/\1#p' | sort -u | tr '\n' ' ')
+  if [ -n "$TEST_HITS" ]; then
+    TARGET="$TEST_HITS"
+  fi
+fi
+[ -z "$TARGET" ] && TARGET="tests/"
+
+echo "[V141] pre-push: CI locale (py_compile + pytest $TARGET)"
+cd "$ROOT" || exit 1
+"$PY" automation/ci_local.py "$TARGET"
+rc=$?
+if [ $rc -ne 0 ]; then
+  echo "[V141] CI locale ÉCHEC — push bloqué (voir rapport ci-dessus)."
+  echo "       Corrige, ou force avec: git push --no-verify"
+fi
+exit $rc

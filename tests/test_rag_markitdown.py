@@ -19,6 +19,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 for _p in (ROOT, ROOT / "core", ROOT / "modules"):
     if str(_p) not in sys.path:
@@ -49,7 +51,7 @@ def test_native_md_routing_preserved(tmp_path: Path) -> None:
 def test_markitdown_docx_routing(tmp_path: Path) -> None:
     """Un .docx est routé vers MarkItDown et le texte est extrait."""
     if not md_available():
-        sys.skip("markitdown non installé — skip")
+        pytest.skip("markitdown non installé — skip")
     d = tmp_path / "doc.docx"
     _make_docx(d, "Gaia supervisor rag markitdown proof")
     out = rd._read_file(str(d))
@@ -65,7 +67,7 @@ def test_index_docs_accepts_markitdown_extensions() -> None:
 def test_full_docx_index_query(tmp_path: Path) -> None:
     """Pipeline isolé : index_docs(tmp) + query retrouve le contenu docx."""
     if not md_available():
-        sys.skip("markitdown non installé — skip")
+        pytest.skip("markitdown non installé — skip")
     d = tmp_path / "doc.docx"
     _make_docx(d, "Gaia supervisor rag markitdown embed query")
     docs = tmp_path / "docs"
