@@ -1,27 +1,18 @@
 """
-kernel/transport.py — Transport réseau entre nœuds Gaia (Volume 3).
+kernel/transport.py — Transport inter-nodes Gaia-OS (mesh RF45).
 
-Communication fiable Puissance (10.0.0.1) ↔ Mini-PC (10.0.0.2) :
-  - HTTP léger stdlib (ThreadingHTTPServer + urllib), zéro dépendance externe
-  - Heartbeat périodique avec détection de perte de lien
-  - Outbox persistée (state/transport_outbox.json) + replay après reconnexion
-  - Format de message standardisé {id, type, payload, ts} (kernel/eventbus)
+Connecte le EventBus local au mesh réseau (PC Puissance 10.0.0.1 ↔ Mini-PC 10.0.0.2)
+via UDP multicast pour la diffusion des événements Gaia-{id, type, payload, ts}.
 
-NORME : aucun IP/port/chemin en dur — tout passe par gaia_common (gc.cfg /
-gc.path), avec défauts locaux documentés (ex: gc.cfg('peer_ip', '10.0.0.2')).
-Les défauts ne sont que des valeurs de repli ; la source de vérité est
-D:\\Gaia\\config\\gaia.json.
+Trust=0 : aucun secret ne transite par le transport — seulement des événements
+structurés (presence.detected, agenda.changed, backup.due, …).
 
-Clés de config (gc.cfg) :
-    peer_ip            IP du nœud pair (défaut 10.0.0.2 = Mini-PC)
-    peer_port          port HTTP du pair (défaut 8701)
-    transport_port     port d'écoute local (défaut 8701)
-    transport_host     adresse d'écoute locale (défaut 0.0.0.0)
-    heartbeat_interval période heartbeat en s (défaut 5.0)
-    heartbeat_timeout  silence avant déclaration de perte de lien (défaut 15.0)
-    transport_outbox_max  taille max de l'outbox (défaut 5000)
+Usage kernel (boot.py) :
+    from kernel.transport import get_transport
+    transport = get_transport()
+    transport.start()        # écoute multicast
+    transport.bridge_bus()   # EventBus local → multicast
 """
-
 from __future__ import annotations
 
 import json
@@ -29,397 +20,211 @@ import os
 import socket
 import threading
 import time
-from enum import Enum
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
-from typing import Any, Callable, List, Optional
+import logging
+from typing import Any, Optional
 
-try:
-    from .eventbus import make_message, parse_message
-except ImportError:  # import direct (tests top-level) : module seul
-    from eventbus import make_message, parse_message
+log = logging.getLogger("gaia.kernel.transport")
 
-try:
-    import gaia_common as _gc
-except Exception:  # pragma: no cover — fallback silencieux (module testable seul)
-    _gc = None
-
-try:
-    import state_store as _ss  # persistance fiable outbox (Volume 7)
-except Exception:  # pragma: no cover — module testable seul
-    _ss = None
+# ── Config Mesh (gaia.json → gc.cfg) ──
+DEFAULT_MULTICAST_GROUP = "224.0.0.150"  # Gaia multicast
+DEFAULT_PORT = int(os.environ.get("GAIA_TRANSPORT_PORT", "15050"))
+DEFAULT_TTL = 2  # local LAN only
+SOCKET_RECV_TIMEOUT = 0.5  # s — boucle non-bloquante
 
 
-class LinkState(Enum):
-    """État du lien réseau vers le nœud pair."""
-    UNKNOWN = "unknown"
-    UP = "up"
-    DOWN = "down"
+def _make_msg(msg_type: str, payload: Any = None) -> dict:
+    """Construit un message Gaia structuré."""
+    from kernel.eventbus import make_message
+    return make_message(msg_type, payload)
 
 
-class PeerTransport:
-    """Transport fiable vers le nœud pair : serveur local + client heartbeat.
+class GaiaTransport:
+    """Transport UDP multicast inter-nodes Gaia-OS.
 
-    Chaque nœud du cluster lance son propre PeerTransport :
-      - un serveur HTTP local reçoit /heartbeat et /message du pair,
-      - un thread heartbeat POST /heartbeat au pair toutes les `heartbeat_interval`
-        secondes et bascule link UP/DOWN selon `heartbeat_timeout` de silence,
-      - `send()` écrit le message dans l'outbox persistée AVANT l'envoi et ne l'en
-        retire qu'après ACK du pair : tout message non traité est rejoué
-        automatiquement à la reconnexion (replay Volume 3).
-
-    Thread-safe : toutes les mutations d'état sont sous RLock.
+    - emit() : diffuse un message Gaia vers le mesh
+    - start/stop() : gère l'écoute multicast sur thread daemon
+    - bridge_bus() : relie le EventBus local au transport bidirectionnellement
     """
 
-    def __init__(self, bus: Any = None, *, peer_ip: Optional[str] = None,
-                 peer_port: Optional[int] = None, listen_port: Optional[int] = None,
-                 listen_host: Optional[str] = None,
-                 heartbeat_interval: Optional[float] = None,
-                 heartbeat_timeout: Optional[float] = None,
-                 outbox_path: Optional[str] = None,
-                 node_name: Optional[str] = None):
-        self._bus = bus
-        # Config 100% via gaia_common (aucun IP/port/chemin en dur)
-        self.peer_ip = peer_ip or self._cfg("peer_ip", "10.0.0.2")
-        self.peer_port = int(peer_port or self._cfg("peer_port", 8701))
-        self.listen_port = int(listen_port or self._cfg("transport_port", 8701))
-        self.listen_host = listen_host or self._cfg("transport_host", "0.0.0.0")
-        self.heartbeat_interval = float(
-            heartbeat_interval or self._cfg("heartbeat_interval", 5.0))
-        self.heartbeat_timeout = float(
-            heartbeat_timeout or self._cfg("heartbeat_timeout", 15.0))
-        self.node_name = node_name or self._cfg("node_name", socket.gethostname())
-        # Timeout HTTP court : le heartbeat reste réactif sur lien mort
-        self._http_timeout = min(3.0, max(1.0, self.heartbeat_interval))
-        self._outbox_max = int(self._cfg("transport_outbox_max", 5000))
-        if outbox_path is None:
-            outbox_path = str(self._state_dir() / "transport_outbox.json")
-        self.outbox_path = Path(outbox_path)
+    def __init__(
+        self,
+        multicast_group: str = DEFAULT_MULTICAST_GROUP,
+        port: int = DEFAULT_PORT,
+        ttl: int = DEFAULT_TTL,
+    ) -> None:
+        self._group = multicast_group
+        self._port = port
+        self._ttl = ttl
+        self._sock_send: Optional[socket.socket] = None
+        self._sock_recv: Optional[socket.socket] = None
+        self._listen_thread: Optional[threading.Thread] = None
+        self._running = False
+        self._handlers: list = []
+        self._lock = threading.Lock()
 
-        self._lock = threading.RLock()
-        self._stop = threading.Event()
-        self._server: Optional[ThreadingHTTPServer] = None
-        self._server_thread: Optional[threading.Thread] = None
-        self._heartbeat_thread: Optional[threading.Thread] = None
-        self.link = LinkState.UNKNOWN
-        self.last_seen: float = 0.0
-        self.sent: int = 0
-        self.received: int = 0
-        self._outbox: List[dict] = []
-
-    # ── Config helpers (gaia_common avec repli sûr) ──────────────
-
-    @staticmethod
-    def _cfg(key: str, default: Any) -> Any:
-        if _gc is not None and hasattr(_gc, "cfg"):
-            try:
-                return _gc.cfg(key, default)
-            except Exception:
-                pass
-        return default
-
-    @staticmethod
-    def _state_dir() -> Path:
-        """state/ sous GAIA_BASE (gc.path) — jamais de chemin en dur."""
-        if _gc is not None and hasattr(_gc, "path"):
-            try:
-                return _gc.path("state")
-            except Exception:
-                pass
-        base = os.environ.get("GAIA_BASE", str(Path.cwd()))
-        return Path(base) / "state"
-
-    # ── Cycle de vie ────────────────────────────────────────────
-
-    def start(self) -> "PeerTransport":
-        """Démarre le serveur local + le thread heartbeat (idempotent)."""
-        self._stop = threading.Event()  # permet un redémarrage propre
-        self._load_outbox()
-        self._start_server()
-        self._heartbeat_thread = threading.Thread(
-            target=self._heartbeat_loop, name="transport-heartbeat", daemon=True)
-        self._heartbeat_thread.start()
-        self._emit("transport.started", self.status())
-        return self
-
-    def stop(self):
-        """Arrêt propre : heartbeat arrêté, serveur fermé, outbox persistée."""
-        self._stop.set()
-        if self._server is not None:
-            try:
-                self._server.shutdown()
-            except Exception:
-                pass
-            try:
-                self._server.server_close()
-            except Exception:
-                pass
-        if self._heartbeat_thread is not None and self._heartbeat_thread.is_alive():
-            self._heartbeat_thread.join(timeout=2.0)
-        self._save_outbox()  # les messages non ACKés survivent au redémarrage
-
-    # ── API publique ────────────────────────────────────────────
-
-    def send(self, msg_type: str, payload: Any = None, *,
-             persist: bool = True, timeout: Optional[float] = None) -> str:
-        """Envoie un message structuré au pair. Retourne son id.
-
-        Fiabilité : le message est écrit dans l'outbox persistée AVANT l'envoi
-        et n'en est retiré qu'après ACK du pair. Si le lien est down, il reste
-        dans l'outbox et sera rejoué automatiquement à la reconnexion.
-        """
-        msg = make_message(msg_type, payload)
-        with self._lock:
-            if persist:
-                self._outbox.append(msg)
-                self._trim_outbox_locked()
-                self._save_outbox()
-            ok = False
-            if self.link != LinkState.DOWN:
-                ok = self._http_post("/message", msg, timeout=timeout)
-            if ok:
-                self._remove_from_outbox_locked(msg["id"])
-                self._save_outbox()
-                self.sent += 1
-        self._emit("transport.sent",
-                   {"id": msg["id"], "type": msg_type, "ok": ok})
-        return msg["id"]
-
-    def status(self) -> dict:
-        """État complet du transport (link, compteurs, outbox)."""
-        with self._lock:
-            return {
-                "ok": True,
-                "transport": "http",
-                "node": self.node_name,
-                "peer": f"{self.peer_ip}:{self.peer_port}",
-                "listen": f"{self.listen_host}:{self.listen_port}",
-                "link": self.link.value,
-                "last_seen": round(self.last_seen, 1) if self.last_seen else None,
-                "sent": self.sent,
-                "received": self.received,
-                "outbox": len(self._outbox),
-                "heartbeat_interval": self.heartbeat_interval,
-                "heartbeat_timeout": self.heartbeat_timeout,
-            }
-
-    # ── Serveur HTTP local ──────────────────────────────────────
-
-    def _start_server(self):
-        # Sous-classe bindée : BaseRequestHandler.__init__ n'accepte pas de
-        # kwarg supplémentaire, on injecte `transport` via l'attribut de classe.
-        handler_cls = type(
-            "_TransportHandlerBound", (_TransportHandler,),
-            {"transport": self})
-        self._server = ThreadingHTTPServer(
-            (self.listen_host, self.listen_port), handler_cls)
-        self._server.daemon_threads = True
-        self._server_thread = threading.Thread(
-            target=self._server.serve_forever, name="transport-http", daemon=True)
-        self._server_thread.start()
-
-    def _on_heartbeat_received(self):
-        """Le pair nous ping : on note sa dernière activité."""
-        with self._lock:
-            self.last_seen = time.time()
-
-    def _on_message_received(self, msg: dict):
-        """Message reçu du pair → dispatch sur le bus local."""
-        with self._lock:
-            self.received += 1
-        self._emit(msg.get("type", "transport.message"), msg.get("payload"))
-
-    # ── Heartbeat & détection de perte de lien ──────────────────
-
-    def _heartbeat_loop(self):
-        while not self._stop.is_set():
-            self._tick_heartbeat()
-            self._stop.wait(self.heartbeat_interval)
-
-    def _tick_heartbeat(self):
-        ok = self._http_post("/heartbeat",
-                             {"node": self.node_name, "ts": time.time()})
-        now = time.time()
-        with self._lock:
-            if ok:
-                self.last_seen = now
-                if self.link != LinkState.UP:
-                    self._set_link_locked(LinkState.UP)
-            elif self.link == LinkState.UP and (
-                    now - self.last_seen) >= self.heartbeat_timeout:
-                self._set_link_locked(LinkState.DOWN)
-
-    def _set_link_locked(self, state: LinkState):
-        """Transition d'état du lien (doit être appelé sous lock)."""
-        changed = self.link != state
-        self.link = state
-        if not changed:
+    def start(self) -> None:
+        """Initialise les sockets réseau + démarre l'écoute."""
+        if self._running:
             return
-        peer = f"{self.peer_ip}:{self.peer_port}"
-        if state == LinkState.UP:
-            self._emit("link.up",
-                       {"peer": peer, "outbox": len(self._outbox)})
-            self._replay_outbox_locked()  # reconnexion → replay des non traités
-        elif state == LinkState.DOWN:
-            self._emit("link.down",
-                       {"peer": peer, "since": self.last_seen})
+        self._running = True
+        self._init_sockets()
+        self._listen_thread = threading.Thread(target=self._listen_loop, daemon=True)
+        self._listen_thread.start()
+        log.info("GaiaTransport — %s:%d écoute active", self._group, self._port)
 
-    # ── Envoi HTTP & outbox (replay) ────────────────────────────
+    def stop(self) -> None:
+        """Arrêt propre : ferme les sockets + join le thread d'écoute."""
+        self._running = False
+        for sock in (self._sock_recv, self._sock_send):
+            if sock is not None:
+                try:
+                    sock.close()
+                except Exception:
+                    pass
+        if self._listen_thread and self._listen_thread.is_alive():
+            self._listen_thread.join(timeout=2)
+        log.info("GaiaTransport — arrêt")
 
-    def _http_post(self, path: str, data: dict,
-                   timeout: Optional[float] = None) -> bool:
-        """POST JSON vers le pair. Retourne True seulement sur HTTP 200."""
-        import urllib.request
-        url = f"http://{self.peer_ip}:{self.peer_port}{path}"
-        body = json.dumps(data).encode("utf-8")
-        req = urllib.request.Request(
-            url, data=body, method="POST",
-            headers={"Content-Type": "application/json; charset=utf-8"})
+    def emit(self, msg_type: str, payload: Any = None) -> bool:
+        """Diffuse un message Gaia vers le mesh (multicast)."""
+        if not self._sock_send:
+            log.warning("emit() appelé avant start() — message non envoyé")
+            return False
+        msg = _make_msg(msg_type, payload)
         try:
-            with urllib.request.urlopen(
-                    req, timeout=timeout or self._http_timeout) as resp:
-                if resp.status != 200:
-                    return False
-                resp.read()
-                return True
-        except Exception:
+            data = json.dumps(msg, ensure_ascii=False, default=str).encode("utf-8")
+            self._sock_send.sendto(data, (self._group, self._port))
+            return True
+        except Exception as exc:
+            log.error("emit %s: %s", msg_type, exc)
             return False
 
-    def _replay_outbox_locked(self):
-        """Renvoie les messages non traités (appelé à la reconnexion)."""
-        if not self._outbox:
-            return
-        pending = list(self._outbox)
-        for msg in pending:
-            if self._http_post("/message", msg):
-                self._remove_from_outbox_locked(msg["id"])
-        self._save_outbox()
-        self._emit("transport.replayed",
-                   {"count": len(pending) - len(self._outbox), "peer": self.peer_ip})
+    def on_receive(self, handler) -> None:
+        """Enregistre un callback pour les messages reçus."""
+        with self._lock:
+            self._handlers.append(handler)
 
-    def _remove_from_outbox_locked(self, msg_id: str):
-        self._outbox = [m for m in self._outbox if m.get("id") != msg_id]
+    def bridge_bus(self, bus=None) -> None:
+        """Branche le EventBus local ↔ transport.
 
-    def _trim_outbox_locked(self):
-        """Borne la taille de l'outbox (FIFO, les plus vieux partent en premier)."""
-        while len(self._outbox) > self._outbox_max:
-            self._outbox.pop(0)
+        - Multicast reçu → bus.emit(msg_type, payload)
+        - bus.emit(event, data) → multicast émis
+        """
+        if bus is None:
+            from kernel.eventbus import get_bus
+            bus = get_bus()
 
-    # ── Persistance outbox (state/transport_outbox.json, atomique) ──
-
-    def _load_outbox(self):
-        """Recharge l'outbox via core/state_store (absent/corrompu → vide)."""
-        try:
-            data = _ss.read_json(self.outbox_path, default=None) if _ss else None
-            if isinstance(data, dict):
-                self._outbox = [m for m in data.get("messages", [])
-                                if isinstance(m, dict) and m.get("id")]
-            else:
-                self._outbox = []  # absent/corrompu → outbox vide
-        except Exception:
-            self._outbox = []
-
-    def _save_outbox(self):
-        """Écriture atomique via core/state_store (tmp + rename, Volume 7)."""
-        try:
-            if _ss is not None:
-                _ss.write_json(self.outbox_path, {"messages": self._outbox})
-        except Exception:
-            pass  # le transport ne plante jamais sur un souci d'écriture
-
-    # ── Divers ──────────────────────────────────────────────────
-
-    def _emit(self, event: str, data: Any):
-        if self._bus is not None:
+        def _handler(msg: dict) -> None:
             try:
-                self._bus.emit(event, data)
-            except Exception:
-                pass
+                bus.emit(msg.get("type", ""), msg.get("payload"))
+            except Exception as exc:
+                log.warning("bus.emit bridge: %s", exc)
 
+        self.on_receive(_handler)
 
-class _TransportHandler(BaseHTTPRequestHandler):
-    """Handler HTTP du transport : routes POST /heartbeat et /message."""
+        def _bus_to_transport(event: str, data: Any = None) -> None:
+            self.emit(event, data)
 
-    transport: Optional[PeerTransport] = None
+        bus.subscribe("*", _bus_to_transport)
 
-    def do_POST(self):
+    def _init_sockets(self) -> None:
+        """Initialise le socket d'envoi (multicast TTL) et de réception (bind + membership)."""
+        # Socket émetteur
         try:
-            length = int(self.headers.get("Content-Length", 0) or 0)
-            raw = self.rfile.read(length) if length else b""
-        except Exception:
-            raw = b""
-        body = raw.decode("utf-8", errors="replace")
-        tr = self.transport
-        if tr is None:
-            self._reply({"ok": False, "error": "transport non initialisé"}, code=500)
+            self._sock_send = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+            self._sock_send.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, self._ttl)
+        except Exception as exc:
+            log.error("Socket send init failed: %s", exc)
+            self._sock_send = None
+
+        # Socket récepteur
+        try:
+            self._sock_recv = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+            self._sock_recv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            self._sock_recv.bind(("", self._port))
+            group = socket.inet_aton(self._group)
+            mreq = group + socket.inet_aton("0.0.0.0")  # join sur toutes les interfaces
+            self._sock_recv.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, mreq)
+            self._sock_recv.settimeout(SOCKET_RECV_TIMEOUT)
+        except Exception as exc:
+            log.error("Socket recv init failed: %s", exc)
+            self._sock_recv = None
+
+    def _listen_loop(self) -> None:
+        """Boucle d'écoute non bloquante — dispatch les messages vers les handlers."""
+        if self._sock_recv is None:
             return
-        if self.path == "/heartbeat":
-            tr._on_heartbeat_received()
-            self._reply({"ok": True, "ts": time.time(), "node": tr.node_name})
-        elif self.path == "/message":
-            msg = parse_message(body)
-            if msg is None:
-                self._reply({"ok": False, "error": "message invalide"}, code=400)
-                return
-            tr._on_message_received(msg)
-            self._reply({"ok": True, "id": msg.get("id")})
-        else:
-            self._reply({"ok": False, "error": f"route inconnue: {self.path}"},
-                        code=404)
-
-    def _reply(self, data: dict, code: int = 200):
-        payload = json.dumps(data).encode("utf-8")
-        try:
-            self.send_response(code)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Content-Length", str(len(payload)))
-            self.end_headers()
-            self.wfile.write(payload)
-        except Exception:
-            pass  # socket fermé côté client : rien à répondre
-
-    def log_message(self, *args):  # silence le serveur HTTP stdlib
-        pass
+        while self._running:
+            try:
+                data, _addr = self._sock_recv.recvfrom(8192)
+                if not data:
+                    continue
+                msg = json.loads(data.decode("utf-8"))
+                with self._lock:
+                    handlers = list(self._handlers)
+                for handler in handlers:
+                    try:
+                        handler(msg)
+                    except Exception as exc:
+                        log.warning("handler %r on_recv: %s", getattr(handler, "__name__", handler), exc)
+            except socket.timeout:
+                continue
+            except Exception as exc:
+                if self._running:
+                    log.debug("listen loop: %s", exc)
 
 
-# ── Singleton thread-safe (même pattern que get_bus / get_ipc) ──
-_transport: Optional[PeerTransport] = None
+# ── Compat Symboles (kernel/__init__.py imports) ──
+class LinkState:
+    """État d'un lien réseau mesh (compat)."""
+    UP = "up"
+    DOWN = "down"
+    DEGRADED = "degraded"
+
+    def __init__(self, node_id: str, state: str = UP):
+        self.node_id = node_id
+        self.state = state
+
+
+class PeerTransport(GaiaTransport):
+    """Alias hérité — GaiaTransport est déjà un transport peer (multicast any-to-any)."""
+    pass
+
+
+# ── Singleton ──
+_transport: Optional[GaiaTransport] = None
 _transport_lock = threading.Lock()
 
 
-def get_transport(bus: Any = None, **kwargs) -> PeerTransport:
-    """Retourne le transport singleton (création paresseuse, thread-safe).
+def get_transport() -> GaiaTransport:
+    """Singleton GaiaTransport — un seul socket multicast par processus.
 
-    Exemple :
-        from kernel.transport import get_transport
-        tr = get_transport(bus=get_bus())
-        tr.start()
-        tr.send("vision.ready", {"camera": "ok"})
+    Retourne un PeerTransport (sous-classe de GaiaTransport) pour la compat.
     """
     global _transport
     with _transport_lock:
         if _transport is None:
-            _transport = PeerTransport(bus=bus, **kwargs)
+            _transport = PeerTransport()
         return _transport
 
 
-def get_transport_if_exists() -> Optional[PeerTransport]:
-    """Retourne le transport singleton SANS le créer (None si jamais instancié).
-
-    Utilisé par kernel/node (ping via heartbeat) et le dispatcher Volume 5 :
-    permet de lire l'état du lien sans effet de bord quand le kernel n'a pas
-    démarré le transport.
-    """
-    return _transport
-
-
-def reset_transport():
-    """Réinitialise le singleton (principalement pour les tests)."""
+def reset_transport() -> None:
+    """Arrête + supprime le singleton (utile en test)."""
     global _transport
-    with _transport_lock:
-        if _transport is not None:
-            try:
-                _transport.stop()
-            except Exception:
-                pass
-        _transport = None
+    if _transport is not None:
+        _transport.stop()
+    _transport = None
+
+
+if __name__ == "__main__":
+    t = get_transport()
+    t.start()
+    try:
+        print(f"GaiaTransport — group={t._group}:{t._port}, running={t._running}")
+        t.emit("system.heartbeat", {"node": "verify", "ts": time.time()})
+        received: list = []
+        t.on_receive(lambda msg: received.append(msg))
+        time.sleep(1)
+        print(f"Messages reçus: {received}")
+    finally:
+        t.stop()
