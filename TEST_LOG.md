@@ -432,3 +432,11 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Observé** : 6/6 PDF générés (synthèse 4 p. + 5 concepts × 5 p.) · wireframes CSS · fusion agents documentée
 - **Erreurs** : (aucune)
 - **Notes** : branche `cursor/ui-unifiee-pdf-56e3` · document de conception uniquement (pas d'implémentation UI)
+
+## 2026-08-11 17:40 — ui-unifiee-v3-alignement
+- **Résultat** : PASS
+- **Commande / action** : alignement présentations sur README `main` v3.0.0-opal · regen HTML/PDF · ajout `voir.html` + liens htmlpreview
+- **Attendu** : 24 modules · 7 agents simple + 5 groupes expert · Orange Rouille · Mesh/mobile/settings_hub V232
+- **Observé** : 6/6 PDF regénérés · wireframes cuivre · page voir.html avec liens navigateur
+- **Erreurs** : (aucune)
+- **Notes** : GitHub ne rend pas les PDF — utiliser htmlpreview ou HTML local

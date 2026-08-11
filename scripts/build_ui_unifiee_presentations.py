@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from presentation_theme import css_pdf_unifiee_bundle  # noqa: E402
+from presentation_theme import css_pdf_unifiee_bundle, css_unifiee_screen_bundle  # noqa: E402
 
 PRES = ROOT / "docs" / "presentation"
 OUT_DIR = PRES / "alternatives-unifiees"
@@ -535,28 +535,9 @@ def build_index_html() -> str:
 
 
 def build_viewer_html() -> str:
-    """Page navigateur avec liens HTML (GitHub ne prévisualise pas les PDF)."""
-    branch = "cursor/ui-unifiee-pdf-56e3"
-    base_raw = (
-        f"https://raw.githubusercontent.com/Eliian3009/Gaia-Supervisor/{branch}"
-        f"/docs/presentation/alternatives-unifiees"
-    )
-    preview = "https://htmlpreview.github.io/?"
-
-    def link(file: str, label: str, desc: str = "") -> str:
-        url = preview + base_raw + "/" + file
-        d = f'<p class="link-desc">{_esc(desc)}</p>' if desc else ""
-        return (
-            f'<a class="link-card" href="{_esc(url)}" target="_blank" rel="noopener">'
-            f"<strong>{_esc(label)}</strong>{d}</a>"
-        )
-
+    """Page d'accueil — liens relatifs vers lire.html (lisible à l'écran)."""
     concept_links = "".join(
-        link(
-            f"concept-{c.num:02d}-{c.slug}.html",
-            f"{c.num}. {c.title}",
-            c.tagline,
-        )
+        f'<a href="lire.html#concept-{c.num}">{c.num}. {_esc(c.title)}</a>'
         for c in CONCEPTS
     )
     return f"""<!DOCTYPE html>
@@ -564,59 +545,166 @@ def build_viewer_html() -> str:
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Gaia-Opal {VERSION} — 5 interfaces unifiées</title>
+  <title>Gaia-Opal {VERSION} — 5 interfaces</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap');
     :root {{
-      --bg: #0e0805; --panel: #181008; --line: #6b4428;
+      --bg: #120c08; --panel: #1e140e; --line: #6b4428;
       --accent: #f09040; --ink: #faf0e4; --muted: #d4a882;
     }}
     * {{ box-sizing: border-box; margin: 0; padding: 0; }}
     body {{
-      font-family: 'Source Sans 3', system-ui, sans-serif;
+      font-family: 'Segoe UI', system-ui, sans-serif;
       background: var(--bg); color: var(--ink);
-      line-height: 1.55; padding: 2rem 1.5rem; max-width: 52rem; margin: 0 auto;
+      font-size: 18px; line-height: 1.6;
+      padding: 2rem 1.5rem; max-width: 40rem; margin: 0 auto;
     }}
-    h1 {{ color: var(--accent); font-size: 1.75rem; margin-bottom: 0.35rem; }}
-    .sub {{ color: var(--muted); margin-bottom: 1.5rem; }}
+    h1 {{ color: var(--accent); font-size: 1.75rem; margin: 0.5rem 0; }}
+    .sub {{ color: var(--muted); margin-bottom: 1.5rem; font-size: 1.05rem; }}
     .badge {{
-      display: inline-block; font-size: 0.7rem; font-weight: 700;
+      display: inline-block; font-size: 0.75rem; font-weight: 700;
       text-transform: uppercase; letter-spacing: 0.1em;
       padding: 0.25rem 0.65rem; border-radius: 999px;
       border: 1px solid var(--accent); color: var(--accent);
-      margin-bottom: 0.75rem;
     }}
-    .links {{ display: flex; flex-direction: column; gap: 0.55rem; }}
-    .link-card {{
+    .cta {{
+      display: block; text-align: center;
+      padding: 1.1rem 1.5rem; margin: 1.25rem 0;
+      background: rgba(240,144,64,0.15);
+      border: 2px solid var(--accent); border-radius: 12px;
+      color: var(--accent); font-size: 1.2rem; font-weight: 700;
+      text-decoration: none;
+    }}
+    .cta:hover {{ background: rgba(240,144,64,0.25); }}
+    .links {{ display: flex; flex-direction: column; gap: 0.5rem; }}
+    .links a {{
       display: block; padding: 0.85rem 1rem;
       background: var(--panel); border: 1px solid var(--line);
-      border-radius: 8px; color: var(--ink); text-decoration: none;
-      transition: border-color 0.15s;
+      border-radius: 10px; color: var(--ink); text-decoration: none;
+      font-size: 1.05rem; font-weight: 600;
     }}
-    .link-card:hover {{ border-color: var(--accent); }}
-    .link-card strong {{ color: var(--accent); display: block; margin-bottom: 0.2rem; }}
-    .link-desc {{ font-size: 0.88rem; color: var(--muted); }}
+    .links a:hover {{ border-color: var(--accent); color: var(--accent); }}
     .tip {{
-      margin-top: 1.5rem; padding: 0.75rem 1rem;
-      border-left: 3px solid var(--accent);
-      background: rgba(240,144,64,0.08); font-size: 0.85rem; color: var(--muted);
+      margin-top: 1.5rem; padding: 1rem;
+      border-left: 4px solid var(--accent);
+      background: rgba(240,144,64,0.08);
+      font-size: 0.95rem; color: var(--muted);
     }}
-    code {{ color: var(--accent); font-size: 0.85em; }}
+    code {{ color: var(--accent); }}
   </style>
 </head>
 <body>
-  <span class="badge">{VERSION} · Orange Rouille</span>
-  <h1>5 interfaces unifiées Gaia-Opal</h1>
-  <p class="sub">Fusion mode simple (7 agents) + mode expert (24 modules). Cliquez pour ouvrir chaque concept dans le navigateur — <strong>les PDF GitHub ne s'affichent pas</strong>, utilisez ces liens HTML.</p>
-  <div class="links">
-    {link("index.html", "★ Synthèse comparative", "Comparaison des 5 concepts + recommandation hybride")}
-    {concept_links}
-  </div>
+  <span class="badge">{VERSION}</span>
+  <h1>5 interfaces unifiées</h1>
+  <p class="sub">Fusion mode simple (7 agents) + mode expert (24 modules) en un seul parcours.</p>
+  <a class="cta" href="lire.html">▶ Lire les 5 concepts (page unique, texte grand)</a>
+  <p style="color:var(--muted);font-size:0.95rem;margin-bottom:0.5rem">Ou aller directement à :</p>
+  <div class="links">{concept_links}</div>
   <div class="tip">
-    <strong>Sur votre PC :</strong> ouvrez <code>docs\\presentation\\alternatives-unifiees\\voir.html</code> ou lancez
-    <code>scripts\\Build-UI-Unifiee-Presentations.bat</code> puis double-cliquez les fichiers <code>.html</code>.
-    PDF locaux : <code>docs\\presentation\\exports\\Gaia-Opal-UI-Concept-*.pdf</code>
+    <strong>Sur votre PC :</strong> double-cliquez
+    <code>docs\\presentation\\alternatives-unifiees\\lire.html</code>
+    — pas besoin d'internet.
   </div>
+</body>
+</html>"""
+
+
+def _concept_screen_section(c: Concept) -> str:
+    nav = "".join(f"<li>{_esc(n)}</li>" for n in c.navigation)
+    mod = "".join(f"<li>{_esc(m)}</li>" for m in c.modules_access)
+    pros = "".join(f"<li>{_esc(p)}</li>" for p in c.pros)
+    cons = "".join(f"<li>{_esc(x)}</li>" for x in c.cons)
+    return f"""
+<section class="concept-block" id="concept-{c.num}">
+  <div class="concept-num">Concept {c.num} / 5</div>
+  <h2>{_esc(c.title)}</h2>
+  <p class="concept-tagline">{_esc(c.tagline)}</p>
+  <div class="card">
+    <h3>Principe</h3>
+    <p>{_esc(c.philosophy)}</p>
+  </div>
+  <div class="card">
+    <h3>Aperçu interface</h3>
+    {c.wireframe.replace('wf-unified', 'wf-screen').replace('class="wf-unified', 'class="wf-screen')}
+  </div>
+  <div class="card">
+    <h3>Navigation</h3>
+    <ul>{nav}</ul>
+  </div>
+  <div class="card">
+    <h3>Accès aux 24 modules</h3>
+    <ul>{mod}</ul>
+  </div>
+  <div class="card">
+    <h3>Fusion agents (v3)</h3>
+    <p>{_esc(c.agent_strategy)}</p>
+    <div class="chips">
+      <span class="chip on">Ga-ia</span><span class="chip on">Création</span>
+      <span class="chip on">Connexion</span><span class="chip on">Quotidien</span>
+      <span class="chip on">Paramètres</span>
+      <span class="chip">Savoir (interne)</span><span class="chip">Vision (interne)</span>
+      <span class="chip">Système (interne)</span><span class="chip">Ops (interne)</span>
+    </div>
+  </div>
+  <div class="pros-cons">
+    <div class="card pros"><h4>Avantages</h4><ul>{pros}</ul></div>
+    <div class="card cons"><h4>Limites</h4><ul>{cons}</ul></div>
+  </div>
+  <p style="color:var(--muted);margin-top:0.75rem"><strong>Idéal pour :</strong> {_esc(c.best_for)}</p>
+</section>"""
+
+
+def build_lire_html() -> str:
+    """Page unique lisible — polices grandes, scroll naturel."""
+    nav = '<a href="#intro" class="on">Intro</a>'
+    nav += "".join(f'<a href="#concept-{c.num}">{c.num}. {_esc(c.title)}</a>' for c in CONCEPTS)
+    nav += '<a href="#synthese">Synthèse</a>'
+    sections = "".join(_concept_screen_section(c) for c in CONCEPTS)
+    compare_rows = "".join(
+        f"<tr><td><strong>{c.num}. {_esc(c.title)}</strong></td>"
+        f"<td>{_esc(c.tagline)}</td>"
+        f"<td>{_esc(c.best_for)}</td></tr>"
+        for c in CONCEPTS
+    )
+    css = css_unifiee_screen_bundle()
+    return f"""<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Gaia-Opal {VERSION} — 5 interfaces unifiées (lisible)</title>
+  <style>{css}</style>
+</head>
+<body>
+  <header class="top-bar">
+    <h1>Gaia-Opal · 5 interfaces unifiées</h1>
+    <p>{VERSION} · Orange Rouille · {len(APPS_V3)} modules · texte agrandi pour lecture écran</p>
+    <nav class="nav-pills">{nav}</nav>
+  </header>
+  <div class="wrap">
+    <div class="hero" id="intro">
+      <span class="tag">Document de conception</span>
+      <h2>Un seul mode d'utilisation</h2>
+      <p>Aujourd'hui Gaia-Opal propose <strong>deux interfaces</strong> : mode simple (chat + 7 agents) et mode expert (24 modules en 5 groupes). Ces 5 concepts proposent de tout fusionner en <strong>5 zones</strong> sans bascule visible.</p>
+      <table class="matrix" style="margin-top:1.25rem">
+        <tr><th>Zone</th><th>Rôle</th></tr>
+        {''.join(f'<tr><td>{_esc(e)} {_esc(n)}</td><td>{_esc(d)}</td></tr>' for e, n, d in ZONES)}
+      </table>
+    </div>
+    {sections}
+    <section class="concept-block" id="synthese">
+      <div class="concept-num">Synthèse</div>
+      <h2>Comparaison &amp; recommandation</h2>
+      <table class="matrix">
+        <tr><th>#</th><th>Approche</th><th>Public</th></tr>
+        {compare_rows}
+      </table>
+      <div class="synth-box">
+        <h3>Recommandation hybride</h3>
+        <p>Combiner le <strong>rail contextuel</strong> (concept 3) + le <strong>chat Ga-ia par défaut</strong> (concept 1) + la <strong>recherche rapide</strong> (concept 4). S'appuyer sur <code>settings_hub</code> V232 pour Paramètres. Supprimer le toggle Simple/Expert visible.</p>
+      </div>
+    </section>
+  </div>
+  <footer>Gaia-Opal {VERSION} · github.com/Eliian3009/Gaia-Supervisor</footer>
 </body>
 </html>"""
 
@@ -629,6 +717,9 @@ def main() -> int:
     viewer_path = OUT_DIR / "voir.html"
     viewer_path.write_text(build_viewer_html(), encoding="utf-8")
     print(f"OK: {viewer_path.relative_to(ROOT)}")
+    lire_path = OUT_DIR / "lire.html"
+    lire_path.write_text(build_lire_html(), encoding="utf-8")
+    print(f"OK: {lire_path.relative_to(ROOT)} (lisible écran)")
     for c in CONCEPTS:
         path = OUT_DIR / f"concept-{c.num:02d}-{c.slug}.html"
         path.write_text(build_concept_html(c), encoding="utf-8")

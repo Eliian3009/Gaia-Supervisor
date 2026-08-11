@@ -3,58 +3,64 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Gaia-Opal v3.0.0-opal — 5 interfaces unifiées</title>
+  <title>Gaia-Opal v3.0.0-opal — 5 interfaces</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap');
     :root {
-      --bg: #0e0805; --panel: #181008; --line: #6b4428;
+      --bg: #120c08; --panel: #1e140e; --line: #6b4428;
       --accent: #f09040; --ink: #faf0e4; --muted: #d4a882;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Source Sans 3', system-ui, sans-serif;
+      font-family: 'Segoe UI', system-ui, sans-serif;
       background: var(--bg); color: var(--ink);
-      line-height: 1.55; padding: 2rem 1.5rem; max-width: 52rem; margin: 0 auto;
+      font-size: 18px; line-height: 1.6;
+      padding: 2rem 1.5rem; max-width: 40rem; margin: 0 auto;
     }
-    h1 { color: var(--accent); font-size: 1.75rem; margin-bottom: 0.35rem; }
-    .sub { color: var(--muted); margin-bottom: 1.5rem; }
+    h1 { color: var(--accent); font-size: 1.75rem; margin: 0.5rem 0; }
+    .sub { color: var(--muted); margin-bottom: 1.5rem; font-size: 1.05rem; }
     .badge {
-      display: inline-block; font-size: 0.7rem; font-weight: 700;
+      display: inline-block; font-size: 0.75rem; font-weight: 700;
       text-transform: uppercase; letter-spacing: 0.1em;
       padding: 0.25rem 0.65rem; border-radius: 999px;
       border: 1px solid var(--accent); color: var(--accent);
-      margin-bottom: 0.75rem;
     }
-    .links { display: flex; flex-direction: column; gap: 0.55rem; }
-    .link-card {
+    .cta {
+      display: block; text-align: center;
+      padding: 1.1rem 1.5rem; margin: 1.25rem 0;
+      background: rgba(240,144,64,0.15);
+      border: 2px solid var(--accent); border-radius: 12px;
+      color: var(--accent); font-size: 1.2rem; font-weight: 700;
+      text-decoration: none;
+    }
+    .cta:hover { background: rgba(240,144,64,0.25); }
+    .links { display: flex; flex-direction: column; gap: 0.5rem; }
+    .links a {
       display: block; padding: 0.85rem 1rem;
       background: var(--panel); border: 1px solid var(--line);
-      border-radius: 8px; color: var(--ink); text-decoration: none;
-      transition: border-color 0.15s;
+      border-radius: 10px; color: var(--ink); text-decoration: none;
+      font-size: 1.05rem; font-weight: 600;
     }
-    .link-card:hover { border-color: var(--accent); }
-    .link-card strong { color: var(--accent); display: block; margin-bottom: 0.2rem; }
-    .link-desc { font-size: 0.88rem; color: var(--muted); }
+    .links a:hover { border-color: var(--accent); color: var(--accent); }
     .tip {
-      margin-top: 1.5rem; padding: 0.75rem 1rem;
-      border-left: 3px solid var(--accent);
-      background: rgba(240,144,64,0.08); font-size: 0.85rem; color: var(--muted);
+      margin-top: 1.5rem; padding: 1rem;
+      border-left: 4px solid var(--accent);
+      background: rgba(240,144,64,0.08);
+      font-size: 0.95rem; color: var(--muted);
     }
-    code { color: var(--accent); font-size: 0.85em; }
+    code { color: var(--accent); }
   </style>
 </head>
 <body>
-  <span class="badge">v3.0.0-opal · Orange Rouille</span>
-  <h1>5 interfaces unifiées Gaia-Opal</h1>
-  <p class="sub">Fusion mode simple (7 agents) + mode expert (24 modules). Cliquez pour ouvrir chaque concept dans le navigateur — <strong>les PDF GitHub ne s'affichent pas</strong>, utilisez ces liens HTML.</p>
-  <div class="links">
-    <a class="link-card" href="https://htmlpreview.github.io/?https://raw.githubusercontent.com/Eliian3009/Gaia-Supervisor/cursor/ui-unifiee-pdf-56e3/docs/presentation/alternatives-unifiees/index.html" target="_blank" rel="noopener"><strong>★ Synthèse comparative</strong><p class="link-desc">Comparaison des 5 concepts + recommandation hybride</p></a>
-    <a class="link-card" href="https://htmlpreview.github.io/?https://raw.githubusercontent.com/Eliian3009/Gaia-Supervisor/cursor/ui-unifiee-pdf-56e3/docs/presentation/alternatives-unifiees/concept-01-chat-first.html" target="_blank" rel="noopener"><strong>1. Chat d&#x27;abord</strong><p class="link-desc">Une fenêtre, une conversation — tout le reste en second plan</p></a><a class="link-card" href="https://htmlpreview.github.io/?https://raw.githubusercontent.com/Eliian3009/Gaia-Supervisor/cursor/ui-unifiee-pdf-56e3/docs/presentation/alternatives-unifiees/concept-02-hub-tuiles.html" target="_blank" rel="noopener"><strong>2. Hubs en tuiles</strong><p class="link-desc">5 portes d&#x27;entrée — chaque zone déploie ses modules</p></a><a class="link-card" href="https://htmlpreview.github.io/?https://raw.githubusercontent.com/Eliian3009/Gaia-Supervisor/cursor/ui-unifiee-pdf-56e3/docs/presentation/alternatives-unifiees/concept-03-rail-contextuel.html" target="_blank" rel="noopener"><strong>3. Rail contextuel</strong><p class="link-desc">5 icônes à gauche — contenu et raccourcis à droite</p></a><a class="link-card" href="https://htmlpreview.github.io/?https://raw.githubusercontent.com/Eliian3009/Gaia-Supervisor/cursor/ui-unifiee-pdf-56e3/docs/presentation/alternatives-unifiees/concept-04-onglets-recherche.html" target="_blank" rel="noopener"><strong>4. Onglets + recherche</strong><p class="link-desc">5 onglets en haut — palette universelle pour tout atteindre</p></a><a class="link-card" href="https://htmlpreview.github.io/?https://raw.githubusercontent.com/Eliian3009/Gaia-Supervisor/cursor/ui-unifiee-pdf-56e3/docs/presentation/alternatives-unifiees/concept-05-flux-unique.html" target="_blank" rel="noopener"><strong>5. Flux unique</strong><p class="link-desc">Un seul défilement — sections repliables par intention</p></a>
-  </div>
+  <span class="badge">v3.0.0-opal</span>
+  <h1>5 interfaces unifiées</h1>
+  <p class="sub">Fusion mode simple (7 agents) + mode expert (24 modules) en un seul parcours.</p>
+  <a class="cta" href="lire.html">▶ Lire les 5 concepts (page unique, texte grand)</a>
+  <p style="color:var(--muted);font-size:0.95rem;margin-bottom:0.5rem">Ou aller directement à :</p>
+  <div class="links"><a href="lire.html#concept-1">1. Chat d&#x27;abord</a><a href="lire.html#concept-2">2. Hubs en tuiles</a><a href="lire.html#concept-3">3. Rail contextuel</a><a href="lire.html#concept-4">4. Onglets + recherche</a><a href="lire.html#concept-5">5. Flux unique</a></div>
   <div class="tip">
-    <strong>Sur votre PC :</strong> ouvrez <code>docs\presentation\alternatives-unifiees\voir.html</code> ou lancez
-    <code>scripts\Build-UI-Unifiee-Presentations.bat</code> puis double-cliquez les fichiers <code>.html</code>.
-    PDF locaux : <code>docs\presentation\exports\Gaia-Opal-UI-Concept-*.pdf</code>
+    <strong>Sur votre PC :</strong> double-cliquez
+    <code>docs\presentation\alternatives-unifiees\lire.html</code>
+    — pas besoin d'internet.
   </div>
 </body>
 </html>
