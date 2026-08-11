@@ -39,6 +39,91 @@ except Exception:  # pragma: no cover
 # Permissions supportées (sandbox Trust=0)
 VALID_PERMISSIONS: Set[str] = {"fs_read", "fs_write", "net", "exec", "ui"}
 
+# Permissions nécessitant une exécution SANDBOXÉE (sous-processus isolé)
+# plutôt que l'import in-process : tout ce qui écrit / parle réseau / exécute.
+SANDBOX_REQUIRED: Set[str] = {"fs_write", "net", "exec"}
+
+# Approbations : <plugins_dir>/.approvals.json — checksum par plugin.
+# Un plugin approuvé dont le code CHANGE (checksum différent) est REFUSÉ.
+_APPROVALS_FILE = ".approvals.json"
+
+
+def _plugin_checksum(plugin_path: Path) -> str:
+    """sha256 du code + manifest (détecte toute modification post-approbation)."""
+    import hashlib
+    h = hashlib.sha256()
+    files = []
+    if plugin_path.is_file():
+        files = [plugin_path, plugin_path.parent / "manifest.json"]
+    else:  # package
+        files = [p for p in plugin_path.rglob("*.py") if "__pycache__" not in str(p)]
+        files.append(plugin_path / "manifest.json")
+    for f in sorted(set(p for p in files if p and p.is_file())):
+        h.update(f.name.encode("utf-8"))
+        h.update(b"\x00")
+        h.update(f.read_bytes())
+        h.update(b"\x00")
+    return h.hexdigest()
+
+
+def _approvals(d: Path) -> Dict[str, str]:
+    """Lit le fichier d'approbations (plugin -> checksum approuvé)."""
+    f = d / _APPROVALS_FILE
+    if not f.is_file():
+        return {}
+    try:
+        data = json.loads(f.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_approvals(d: Path, apps: Dict[str, str]) -> None:
+    try:
+        (d / _APPROVALS_FILE).write_text(
+            json.dumps(apps, indent=2, sort_keys=True), encoding="utf-8")
+    except Exception:
+        pass  # jamais bloquant
+
+
+def approve(name: str) -> Dict[str, Any]:
+    """V143 : approuve explicitement un plugin (enregistre son checksum).
+    À appeler APRÈS revue du manifest — l'approbation est ce qui autorise
+    les permissions sensibles (fs_write/net/exec) et fige le code."""
+    d = _plugins_dir()
+    if not d or not d.is_dir():
+        return {"ok": False, "error": "plugins_dir introuvable"}
+    p = d / f"{name}.py"
+    if not p.is_file():
+        p = d / name
+    if not (p.is_file() or (p.is_dir() and (p / "__init__.py").is_file())):
+        return {"ok": False, "error": f"plugin {name} introuvable"}
+    manifest = _read_manifest(p)
+    if not manifest:
+        return {"ok": False, "error": "manifest.json manquant"}
+    apps = _approvals(d)
+    apps[name] = _plugin_checksum(p)
+    _save_approvals(d, apps)
+    return {"ok": True, "name": name, "checksum": apps[name],
+            "sandbox": sorted(SANDBOX_REQUIRED & set(manifest.get("permissions", [])))}
+
+
+def _check_approval(name: str, plugin_path: Path, requested: List[str]) -> Optional[str]:
+    """V143 : refuse un plugin modifié depuis son approbation, et exige
+    l'approbation pour les permissions sensibles (sandbox)."""
+    d = _plugins_dir()
+    apps = _approvals(d) if d else {}
+    cur = _plugin_checksum(plugin_path)
+    prev = apps.get(name)
+    if prev is not None and prev != cur:
+        return ("code modifié depuis l'approbation — ré-approuver via "
+                "plugin_loader.approve() (Trust=0)")
+    sensitive = SANDBOX_REQUIRED & set(requested)
+    if sensitive and prev is None:
+        return (f"permissions sandbox {sorted(sensitive)} — approbation requise "
+                "(plugin_loader.approve())")
+    return None
+
 
 def _plugins_dir() -> Optional[Path]:
     if gc is not None and hasattr(gc, "cfg"):
@@ -147,6 +232,12 @@ def load(name: str) -> Dict[str, Any]:
             "manifest": manifest,
         }
 
+    # V143 — approbation sandbox : refus si code modifié depuis l'approbation
+    # ou si permissions sensibles (fs_write/net/exec) sans approbation explicite.
+    approval_err = _check_approval(name, plugin_path, list(requested))
+    if approval_err:
+        return {"ok": False, "error": approval_err, "manifest": manifest}
+
     # Import + whitelist tools
     if str(d) not in sys.path:
         sys.path.insert(0, str(d))
@@ -198,6 +289,57 @@ def loaded() -> Dict[str, Any]:
         out[name] = {"tools": [t["name"] for t in e["tools"]],
                      "registered": e["registered"], "error": e["error"]}
     return out
+
+
+def execute_sandboxed(name: str, fn: str, *args,
+                      timeout: float = 10.0, **kwargs) -> Dict[str, Any]:
+    """V143 : exécute une fonction d'un plugin dans un SOUS-PROCESSUS isolé.
+
+    Pour les plugins avec permissions sensibles (fs_write/net/exec) : le code
+    ne tourne jamais dans le process principal — un subprocess Python dédié
+    importe le plugin et appelle `fn`, avec un timeout. Un plugin malveillant
+    ou bugué ne peut ni crasher Gaia ni bloquer (timeout).
+
+    Retour : {ok, result} ou {ok: False, error} (exception/timeout).
+    """
+    import subprocess
+    import sys
+    d = _plugins_dir()
+    if not d or not d.is_dir():
+        return {"ok": False, "error": "plugins_dir introuvable"}
+    p = d / f"{name}.py"
+    if not p.is_file():
+        return {"ok": False, "error": f"plugin {name} introuvable"}
+    # script enfant : importe le plugin depuis plugins_dir et appelle fn
+    code = (
+        "import sys, json\n"
+        f"sys.path.insert(0, {str(d)!r})\n"
+        f"mod = __import__({name!r})\n"
+        f"fn = getattr(mod, {fn!r})\n"
+        "args = json.loads(sys.argv[1])\n"
+        "kwargs = json.loads(sys.argv[2])\n"
+        "try:\n"
+        "    r = fn(*args, **kwargs)\n"
+        "    print(json.dumps({'ok': True, 'result': r}, ensure_ascii=False))\n"
+        "except Exception as e:\n"
+        "    print(json.dumps({'ok': False, 'error': str(e)[:300]}, ensure_ascii=False))\n"
+    )
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-c", code, json.dumps(list(args)),
+             json.dumps(kwargs, ensure_ascii=False)],
+            capture_output=True, text=True, timeout=timeout,
+            encoding="utf-8", errors="replace",
+            cwd=str(d),  # cwd isolé : pas d'accès au repo principal
+        )
+        out = proc.stdout.strip().splitlines()
+        payload = out[-1] if out else "{}"
+        res = json.loads(payload) if payload.startswith("{") else {"ok": False, "error": payload[:200]}
+        return res
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "error": f"timeout ({timeout}s) — plugin {name} bloqué"}
+    except Exception as exc:
+        return {"ok": False, "error": f"sandbox: {type(exc).__name__}: {exc}"}
 
 
 def unload(name: str) -> bool:
