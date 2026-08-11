@@ -73,8 +73,7 @@ class MetricsCollector(threading.Thread):
         if self._running:
             return
         self._running = True
-        # 1. Collecteur métriques (thread daemon)
-        threading.Thread.start(self)
+        threading.Thread.start(self)  # Thread.start() (not self.start)
         # 2. Serveur HTTP (thread daemon)
         self._start_http_server()
         log.info(f"MetricsCollector — HTTP {self._host}:{self._port}/metrics")
