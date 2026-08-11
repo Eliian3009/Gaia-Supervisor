@@ -729,9 +729,9 @@ html, body {
 
 
 <div class="page slide-cover">
-  <span class="aud-badge">Présentations UI · 5 alternatives</span>
+  <span class="aud-badge">{VERSION} · Présentations UI · 5 alternatives</span>
   <h1>Gaia-Opal — Interface unifiée</h1>
-  <p class="cover-sub">Cinq propositions pour fusionner les deux équipes d'agents en un seul mode d'utilisation : simple, épuré, lisible. Accès ergonomique aux modules sans jargon technique.</p>
+  <p class="cover-sub">Cinq propositions pour fusionner le <strong>mode simple</strong> (7 agents) et le <strong>mode expert</strong> ({len(APPS_V3)} modules) en un seul parcours : simple, épuré, Orange Rouille. Intègre Mesh RJ45, sync mobile, settings_hub et audit sécurité v3.</p>
   <div class="map-compact" style="margin-top:1.5rem">
     <div class="map-chip"><strong>1</strong>Chat d'abord</div>
     <div class="map-chip"><strong>2</strong>Hubs tuiles</div>
@@ -739,31 +739,31 @@ html, body {
     <div class="map-chip"><strong>4</strong>Onglets + ⌘K</div>
     <div class="map-chip"><strong>5</strong>Flux unique</div>
   </div>
-  <span class="cover-pill">Document de conception · pas d'implémentation code</span>
+  <span class="cover-pill">Document de conception · {VERSION} · pas d'implémentation code</span>
   <div class="cover-foot">
-    <span>5 zones · ~30 modules · agents internes</span>
-    <span>août 2026</span>
+    <span>5 zones · {len(APPS_V3)} modules · Trust=0 · offline-first</span>
+    <span>{VERSION} · août 2026</span>
   </div>
 </div>
 
 <div class="page slide">
-  <div class="slide-eyebrow">Contexte</div>
-  <h2>Deux équipes → un seul mode</h2>
-  <p class="slide-lead">Aujourd'hui Gaia-Opal mélange <strong>7 agents legacy</strong> (Savoir, Vision, Système, Ops…) et <strong>5 onglets UI</strong> (Ga-ia, Création, Connexion, Quotidien, Paramètres), plus un basculement simple/expert. L'objectif : <strong>une seule interface</strong>, sans jargon, accès ergonomique aux ~30 modules.</p>
+  <div class="slide-eyebrow">Contexte · v3.0.0-opal</div>
+  <h2>Deux modes → un seul mode</h2>
+  <p class="slide-lead">Gaia-Opal <strong>v3.0.0-opal</strong> propose aujourd'hui <strong>deux interfaces</strong> : mode <strong>simple</strong> (chat + combo 7 agents + tiroirs 🧠📷) et mode <strong>expert</strong> (26 modules en 5 groupes sidebar). Thème <strong>Orange Rouille</strong> (Wasteland). Objectif des 5 concepts : <strong>une seule interface</strong>, sans bascule visible, accès ergonomique aux 26 modules + nouveautés Mesh/mobile.</p>
   <div class="compare-grid">
     <div class="compare-box before">
-      <h4>Avant — double logique</h4>
-      Combo 7 agents · sidebar expert 8 groupes · mode novice vs expert · routage opaque
+      <h4>Avant — v3.0.0-opal actuel</h4>
+      Combo 7 agents (Ga-ia, Savoir, Création, Quotidien…) · expert : 💬 Parler & Créer · 📅 Quotidien · 🏠 Environnement · 🚀 Agent & Ops · 🔧 Technique · toggle Simple/Expert · Trust=0
     </div>
     <div class="compare-box after">
-      <h4>Après — mode unique</h4>
-      5 zones utilisateur · agents internes invisibles · modules accessibles en 1–2 clics · chat toujours disponible
+      <h4>Après — mode unifié proposé</h4>
+      5 zones · agents internes invisibles · settings_hub V232 · modules en 1–2 clics · chat toujours dispo
     </div>
   </div>
   <div class="map-compact">
     <div class="map-chip"><strong>✨</strong>Ga-ia</div><div class="map-chip"><strong>🎨</strong>Création</div><div class="map-chip"><strong>📶</strong>Connexion</div><div class="map-chip"><strong>📅</strong>Quotidien</div><div class="map-chip"><strong>⚙</strong>Paramètres</div>
   </div>
-  <p class="slide-lead" style="margin-top:0.5rem">Les 5 concepts suivants proposent des dispositions différentes pour atteindre ce but.</p>
+  <p class="slide-lead" style="margin-top:0.5rem">Nouveautés v3 intégrées : Mesh RJ45 (V224), sync iPhone (V227), OAuth QR (V228), vocal offline (V231), vision 3D (V230), audit sécurité (V235).</p>
 </div>
 <div class="page slide">
   <div class="slide-eyebrow">Sommaire</div>
@@ -799,9 +799,9 @@ html, body {
     <tr><th>#</th><th>Approche</th><th>Public cible</th></tr>
     <tr><td><strong>1. Chat d&#x27;abord</strong></td><td>Une fenêtre, une conversation — tout le reste en s…</td><td>Famille, télétravail, usage quotidien conversationnel</td></tr><tr><td><strong>2. Hubs en tuiles</strong></td><td>5 portes d&#x27;entrée — chaque zone déploie ses module…</td><td>Tablette, écran tactile, utilisateurs visuels</td></tr><tr><td><strong>3. Rail contextuel</strong></td><td>5 icônes à gauche — contenu et raccourcis à droite…</td><td>Desktop quotidien, utilisateurs intermédiaires</td></tr><tr><td><strong>4. Onglets + recherche</strong></td><td>5 onglets en haut — palette universelle pour tout …</td><td>Power users légers, développeurs occasionnels</td></tr><tr><td><strong>5. Flux unique</strong></td><td>Un seul défilement — sections repliables par inten…</td><td>Usage familial, premier contact, démo produit</td></tr>
   </table>
-  <h2 style="margin-top:0.75rem">Recommandation hybride</h2>
-  <p class="slide-lead">Combiner <strong>Rail contextuel</strong> (concept 3) comme structure desktop + <strong>Chat d'abord</strong> (concept 1) comme écran par défaut Ga-ia + <strong>Recherche ⌘K</strong> (concept 4) pour l'accès rapide. Un seul binaire, un seul mode — plus de bascule simple/expert visible.</p>
-  <ul class='bullet-list'><li>Supprimer le combo 7 agents et le toggle novice/expert de l&#x27;UI</li><li>Garder 5 zones comme seule taxonomie utilisateur</li><li>Agents Savoir, Vision, Système, Ops : routage interne uniquement</li><li>Modules Ops regroupés sous Paramètres › Avancé (repliable)</li><li>Chat Ga-ia accessible depuis n&#x27;importe quelle zone (bouton flottant ou onglet 1)</li></ul>
+  <h2 style="margin-top:0.75rem">Recommandation hybride (alignée v3.0.0-opal)</h2>
+  <p class="slide-lead">Combiner <strong>Rail contextuel</strong> (concept 3) — structure proche expert v3 — + <strong>Chat d'abord</strong> (concept 1) comme écran Ga-ia par défaut + <strong>Recherche ⌘K</strong> (concept 4). S'appuyer sur <code>settings_hub</code> V232 déjà présent pour la zone Paramètres. Un seul mode visible — plus de toggle Simple/Expert.</p>
+  <ul class='bullet-list'><li>Supprimer combo 7 agents et bascule Simple/Expert de l&#x27;en-tête</li><li>5 zones = seule taxonomie · thème Orange Rouille conservé</li><li>Agents Savoir, Vision, Système, Ops : routage interne (specialist_agents)</li><li>Groupe Technique expert → Paramètres › Avancé (repliable)</li><li>Mesh/mobile/OAuth intégrés dans zone Connexion (V223–V228)</li><li>Trust=0 conservé · confirm_token pour mail/réseau/deploy</li></ul>
   <div class="slide-end">
     <strong>Prochaine étape : choisir un concept ou l'hybride</strong>
     <span>github.com/Eliian3009/Gaia-Supervisor · docs/presentation/alternatives-unifiees/</span>
