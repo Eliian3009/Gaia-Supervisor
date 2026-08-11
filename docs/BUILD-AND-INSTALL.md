@@ -1,6 +1,6 @@
 # Build et installation — Gaia-Opal / Ga-ia
 
-**Version courante :** `1.4.0-opal` (fichier [`VERSION`](../VERSION) à la racine — source unique)
+**Version courante :** `2.0.0-opal` (fichier [`VERSION`](../VERSION) à la racine — source unique)
 
 | Artefact | Nom |
 |----------|-----|

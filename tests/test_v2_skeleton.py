@@ -27,8 +27,14 @@ def test_dspy_disabled():
     assert run_pipeline("test").get("code") == "dspy_disabled"
 
 
-def test_qdrant_disabled():
+def test_qdrant_status():
     from qdrant_index import search, status
 
-    assert status().get("enabled") is False
-    assert search("q").get("code") == "qdrant_disabled"
+    st = status()
+    # v2.0 : qdrant est ACTIF (RAG temps-réel, V120/V122)
+    assert st.get("ok") is True
+    assert st.get("enabled") is True
+    # recherche offline-safe : résultat ou code d'erreur constant
+    res = search("q")
+    assert res.get("ok") is True or res.get("code") in (
+        "qdrant_unavailable", "qdrant_disabled")

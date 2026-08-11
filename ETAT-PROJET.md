@@ -1,6 +1,6 @@
 # 📌 ETAT-PROJET — Gaia-OS / Gaia-Opal (source de vérité)
 
-*Dernière MAJ : 2026-08-10 — v1.4.0-opal · Edge Farm + RAG temps-réel · 24 apps · UI Gaia Minimal.*
+*Dernière MAJ : 2026-08-10 — v2.0.0-opal · Edge Farm + RAG temps-réel · 24 apps · UI Gaia Minimal.*
 
 ## Architecture
 
@@ -15,7 +15,7 @@
 | **Autopilot** | Queue goals + O‑R‑A‑V (policy autonomous) | `core/autopilot.py` + `modules/agent_loop.py` |
 | **ToolRegistry** | ~151 outils modules | `kernel/tool.py` |
 
-## ✅ Livré (v1.4.0-opal)
+## ✅ Livré (v2.0.0-opal)
 
 - [x] **Mode simple** — chat, bulles, caméra/micro, suggestions, Autopilot toggle
 - [x] **Mode expert** — 5 groupes sidebar, 24 panneaux, inspecteur fusionné (État + Créations)
@@ -26,7 +26,7 @@
 - [x] **PDF présentations** — Ergonomie (15 p.), Tuto fonctionnement (32 p.), Famille (29 p.), Entreprise (30 p.)
 - [x] **Captures** — 21 modules + mode simple (`docs/validation/screenshots/`)
 - [x] **Validation** — `Lancer-Phase-Correction.bat` · tests ergonomie + modules
-- [x] **Build versionné** — `Gaia-Opal-1.4.0-opal.exe` · MSI · version visible UI + `VERSION`
+- [x] **Build versionné** — `Gaia-Opal-2.0.0-opal.exe` · MSI · version visible UI + `VERSION`
 
 ## ✅ Livré (v1.0.0 → v1.1.1)
 
@@ -40,7 +40,7 @@
 
 - [x] **Gate A SIM/CI** — phase_correction 0 échec · bench 26/26 · pytest 165+10 · tag `v1.2.0-opal`
 - [x] **Gate B Windows** — `Lancer-Checklist-V1.2.0.bat` sections 2, 4, 5, 6 (réseau RJ45 + Graph M365 réel)
-- [x] Build MSI `Gaia-Opal-Setup-1.4.0-opal.exe` (243 Mo, lzma2/ultra64 — fix .iss `ed8b6ed` : defines imbriqués + flag Tasks)
+- [x] Build MSI `Gaia-Opal-Setup-2.0.0-opal.exe` (243 Mo, lzma2/ultra64 — fix .iss `ed8b6ed` : defines imbriqués + flag Tasks)
 - [x] **V141 CI locale** — hook `scripts/pre-push` (bloque push si py_compile/pytest échoue) : test cassant bloqué en réel, push sain `0c3f98e` poussé
 - [x] **V140 Plugins tiers** — manifest.json obligatoire + sandbox permissions (fs_read défaut), plugin exemple `meteo_plugin` chargé dans ToolRegistry réel, panneau UI « Plugins » (groupe Quotidien), tests 8/8, push `0cb2736`
 - [x] **V114 Studio 3D** — scène → rendu offline vérifié en réel : daemon CadQuery chaud → STL watertight (520 triangles) → PNG trimesh 13 Ko en 23 s

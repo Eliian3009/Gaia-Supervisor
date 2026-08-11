@@ -14,7 +14,7 @@ import subprocess
 import threading
 from typing import Any, Callable, Optional
 
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import Qt, QTimer, QMetaObject, Q_ARG, pyqtSignal
 from PyQt6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -205,14 +205,6 @@ class StatusColumn(QFrame):
     WIDTH = 300
     module_requested = pyqtSignal(str)
 
-    _sig_resources = pyqtSignal(object)
-    _sig_nodes = pyqtSignal(str)
-    _sig_network = pyqtSignal(str)
-    _sig_devices = pyqtSignal(str)
-    _sig_usb = pyqtSignal(str)
-    _sig_mail = pyqtSignal(str)
-    _sig_autopilot = pyqtSignal(bool)
-
     def __init__(self, ping_fn: Optional[Callable[[str, float], bool]] = None, parent=None):
         super().__init__(parent)
         self.setObjectName("status_column")
@@ -223,17 +215,27 @@ class StatusColumn(QFrame):
         self.setMaximumWidth(max_w)
         self._ping = ping_fn or self._default_ping
 
-        self._sig_resources.connect(self._apply_resources)
-        self._sig_nodes.connect(self._apply_nodes)
-        self._sig_network.connect(self._apply_network)
-        self._sig_devices.connect(self._apply_devices)
-        self._sig_usb.connect(self._apply_usb)
-        self._sig_mail.connect(self._apply_mail)
-        self._sig_autopilot.connect(self._apply_autopilot)
-
         self._build_ui()
         self._start_timers()
         QTimer.singleShot(150, self.refresh_all)
+
+    def _gui_apply(self, method: str, value: Any) -> None:
+        """Applique un update UI depuis un thread worker (QueuedConnection).
+
+        Ignore silencieusement si le widget a déjà été détruit (deleteLater),
+        ce qui arrive quand un poll résiduel se termine après la fermeture.
+        """
+        try:
+            import sip
+
+            if sip.isdeleted(self):
+                return
+            QMetaObject.invokeMethod(
+                self, method, Qt.ConnectionType.QueuedConnection, Q_ARG(type(value), value)
+            )
+        except Exception:
+            # widget détruit entre le check et l'appel, ou C++ object gone
+            pass
 
     def _default_ping(self, ip: str, timeout: float = 0.5) -> bool:
         try:
@@ -435,38 +437,38 @@ class StatusColumn(QFrame):
                 on = bool(ap.is_enabled())
             except Exception:
                 pass
-            self._sig_autopilot.emit(on)
+            self._gui_apply("_apply_autopilot", on)
 
         self._run_bg(work)
 
     def _poll_resources(self) -> None:
         def work():
-            self._sig_resources.emit(self._collect_resources())
+            self._gui_apply("_apply_resources", self._collect_resources())
 
         self._run_bg(work)
 
     def _poll_nodes(self) -> None:
         def work():
-            self._sig_nodes.emit(self._format_nodes())
+            self._gui_apply("_apply_nodes", self._format_nodes())
 
         self._run_bg(work)
 
     def _poll_devices_network(self) -> None:
         def work():
-            self._sig_devices.emit(self._format_devices())
-            self._sig_network.emit(self._format_network())
+            self._gui_apply("_apply_devices", self._format_devices())
+            self._gui_apply("_apply_network", self._format_network())
 
         self._run_bg(work)
 
     def _poll_usb(self) -> None:
         def work():
-            self._sig_usb.emit(self._format_usb())
+            self._gui_apply("_apply_usb", self._format_usb())
 
         self._run_bg(work)
 
     def _poll_mail(self) -> None:
         def work():
-            self._sig_mail.emit(self._format_mail())
+            self._gui_apply("_apply_mail", self._format_mail())
 
         self._run_bg(work)
 
