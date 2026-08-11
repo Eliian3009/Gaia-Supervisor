@@ -475,14 +475,21 @@
     {
       "app_id": "knowledge",
       "title": "Savoir",
+      "description": "Centre d'intelligence — mémoire et documents",
+      "icon": "🧠",
+      "factory_path": "apps.knowledge.panel",
+      "class_name": "KnowledgePanel",
       "status": "ok",
-      "orphan_stack": true,
       "local_modules": [
         "core/knowledge.py",
         "memory_store",
         "rag_docs"
       ],
-      "hf_spaces": []
+      "hf_spaces": [],
+      "integrations": [],
+      "integration_details": [],
+      "note": "Centre d'intelligence — mémoire + documents 100% local",
+      "gap": null
     },
     {
       "app_id": "mail",
@@ -522,13 +529,20 @@
     },
     {
       "app_id": "plugins",
-      "title": "plugins",
+      "title": "Plugins",
+      "description": "Écosystème open-source (V140)",
+      "icon": "🧰",
+      "factory_path": "apps.plugins.panel",
+      "class_name": "PluginsPanel",
       "status": "local",
-      "orphan_stack": true,
       "local_modules": [
         "plugin_loader"
       ],
-      "hf_spaces": []
+      "hf_spaces": [],
+      "integrations": [],
+      "integration_details": [],
+      "note": "Écosystème plugins tiers (V140)",
+      "gap": null
     },
     {
       "app_id": "sense",
@@ -684,13 +698,20 @@
     },
     {
       "app_id": "system",
-      "title": "system",
+      "title": "Système",
+      "description": "Observabilité 2 nœuds (V145)",
+      "icon": "🖥",
+      "factory_path": "apps.system_panel.panel",
+      "class_name": "SystemPanel",
       "status": "local",
-      "orphan_stack": true,
       "local_modules": [
         "observability"
       ],
-      "hf_spaces": []
+      "hf_spaces": [],
+      "integrations": [],
+      "integration_details": [],
+      "note": "Observabilité 2 nœuds (V145)",
+      "gap": null
     },
     {
       "app_id": "terminal",
@@ -859,7 +880,7 @@
   ],
   "counts": {
     "apps": 26,
-    "registry": 23,
+    "registry": 26,
     "stack": 26,
     "integrations": 11
   }

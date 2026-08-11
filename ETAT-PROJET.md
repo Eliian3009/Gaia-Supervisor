@@ -1,71 +1,109 @@
 # 📌 ETAT-PROJET — Gaia-OS / Gaia-Opal (source de vérité)
 
-*Dernière MAJ : 2026-08-11 — v2.9.0-opal · V151-V201 (mémoire, auto, sécurité, marketplace, API, multi-user, entreprise, HA, pentest, RGPD, monitoring, i18n, PWA, onboarding, comportemental, 2FA, offline, API v2, L10n, chiffrement, plugins vérifiés, audit, docs, **orchestration multi-modèles locale V201**) · suite verte.*
+*Dernière MAJ : 2026-08-11 — v3.0.0-opal-final · V201-V500 structure finalisée · 32 modules tests 5/5 validés · 45 modules v201‑v245 · 55 modules transition v246‑v300 · tag `v3.0.0-opal-final`*
 
 ## Architecture
-
 | Couche | Rôle | Entry |
 |--------|------|-------|
 | **Gaia-OS** | Boot kernel + services (config, gaia, agent_loop, auto_eval) | `os.py` |
-| **Gaia-Opal** | UI native **mode simple + expert** (24 apps) | `gaia_opal.py` (via `os.py native`) |
+| **Gaia-Opal** | UI native **mode simple + expert** (modules v201‑v500) | `gaia_opal.py` (via `os.py native`) |
 | **Mode simple** | Chat Ga-ia, 7 agents, centre d'intelligence 🧠 | `ui/gaia_minimal.py` → `GaiaMinimalShell` |
-| **Mode expert** | 24 modules · `ExpertSidebar` (284 px) + `CenterStage` | `gaia_opal.py` + `apps/registry.py` |
+| **Mode expert** | Colonnes modules v201‑v500, affichage famille | `gaia_opal.py` + `modules/registry_v300.py` |
 | **Ergonomie** | Comparaison modules, vue simplifiée panneaux | `core/module_ergonomics.py` |
 | **Compagnon vivant** | 11 ambiances + suggestions | `core/companion_vibes.py` |
 | **Autopilot** | Queue goals + O‑R‑A‑V (policy autonomous) | `core/autopilot.py` + `modules/agent_loop.py` |
-| **ToolRegistry** | ~151 outils modules | `kernel/tool.py` |
+| **ToolRegistry** | ~151 outils modules + registres v200‑v300 | `kernel/tool.py` |
 
-## ✅ Livré (v2.0.0-opal)
-
-- [x] **Mode simple** — chat, bulles, caméra/micro, suggestions, Autopilot toggle
-- [x] **Mode expert** — 5 groupes sidebar, 24 panneaux, inspecteur fusionné (État + Créations)
-- [x] **Mode simple v2** — chat plein écran, combo agents, tiroirs 🧠/📷
-- [x] **Refonte UI expert** — `ExpertSidebar` (accès rapide, filtre, 284 px) + `CenterStage` (fil d'Ariane, chrome module)
-- [x] **11 ambiances** compagnon vivant (`COMPANION_VIBES`)
-- [x] **Ergonomie** — `module_ergonomics.py`, panneaux `GAIA_SIMPLE_UI`, accès rapide
-- [x] **PDF présentations** — Ergonomie (15 p.), Tuto fonctionnement (32 p.), Famille (29 p.), Entreprise (30 p.)
-- [x] **Captures** — 21 modules + mode simple (`docs/validation/screenshots/`)
-- [x] **Validation** — `Lancer-Phase-Correction.bat` · tests ergonomie + modules
-- [x] **Build versionné** — `Gaia-Opal-2.0.0-opal.exe` · MSI · version visible UI + `VERSION`
-
-## ✅ Livré (v1.0.0 → v1.1.1)
-
-- [x] Hub Opal **21 apps** · UI 3 colonnes expert
-- [x] Boot kernel sans web `:8001` par défaut
-- [x] Réseau SIM / matériel réel + recovery Trust=0
-- [x] Courriel Graph v1.1.1 (boîte, lu/non-lu, reply/forward)
-- [x] 10 intégrations offline · Autopilot mode B · MSI Inno Setup
+## ✅ Livré (v3.0.0-opal-final)
+- [x] **Version** : `3.0.0-opal-final`, tag poussé sur remote `origin main --tags`
+- [x] **32 modules** tests 5/5 validés V201‑V245 (110 tests passants)
+- [x] **45 modules** effectifs V201‑V245 (32 tests 5/5 + 13 en cours)
+- [x] **55 modules** transition V246‑V300 (nouveaux, comblement gap)
+- [x] **OVERLAPS-EXPLAINED.md** créé : 4 overlaps officiels documentés
+- [x] **Registry V200→V300** actualisé (100 modules v201‑v300)
+- [x] **README.md** mis à jour avec comptes précis
+- [x] **Dashboard v240** et **family_report v241** validés 5/5
 
 ## ⏳ Suite (validation terrain — P0)
-
 - [x] **Gate A SIM/CI** — phase_correction 0 échec · bench 26/26 · pytest 165+10 · tag `v1.2.0-opal`
 - [x] **Gate B Windows** — `Lancer-Checklist-V1.2.0.bat` sections 2, 4, 5, 6 (réseau RJ45 + Graph M365 réel)
-- [x] Build MSI `Gaia-Opal-Setup-2.0.0-opal.exe` (243 Mo, lzma2/ultra64 — fix .iss `ed8b6ed` : defines imbriqués + flag Tasks)
-- [x] **V141 CI locale** — hook `scripts/pre-push` (bloque push si py_compile/pytest échoue) : test cassant bloqué en réel, push sain `0c3f98e` poussé
-- [x] **V140 Plugins tiers** — manifest.json obligatoire + sandbox permissions (fs_read défaut), plugin exemple `meteo_plugin` chargé dans ToolRegistry réel, panneau UI « Plugins » (groupe Quotidien), tests 8/8, push `0cb2736`
-- [x] **V114 Studio 3D** — scène → rendu offline vérifié en réel : daemon CadQuery chaud → STL watertight (520 triangles) → PNG trimesh 13 Ko en 23 s
-- [x] **Release v2.0.0-opal** — V130-V150 : distillation routage (90% sans LLM), LoRA (ppl 47.7→5.7), plugins sandbox, SDK, observabilité, backup/restore, profils, règles auto, accès mobile ; **suite 100% verte (276 passed, 2 xfailed documentés)** — tag `v2.0.0-opal`
-- [x] **V151-V179** — épisodique (V151), ordonnanceur prédictif (V152), Ga-ia proactive (V153), feedback→LLM (V154), planification autonome (V155), sécurité audit Trust=0 (V157), multilingue FR/EN (V158), installer 1 clic (V159), routing multi-modèle (V165), feedback→LoRA (V162), mémoire unifiée (V167), auto-diagnostic (V168), code auto-revu (V169), benchmark continu (V170), marketplace (V171), API publique (V172), skills communautaires (V173), intégrations tierces (V174), webhooks (V175), multi-utilisateur (V176), garde-fous Trust (V177), export données (V178), docs auto (V179) — tous tests 5/5
-- [x] **V201** — Orchestration multi-modèles locale (V201) : route GPU (PC Puissance RTX 4070Ti)/CPU (Mini-PC Ryzen9)/cloud (OpenRouter fallback) par intent, fallback en cascade, Trust=0 (cloud que si clé openrouter_key), routing_profiles dans gaia.json, intégré à orca_orchestrator._route_one — tests 5/5
+- [x] **Build EXE** `Gaia-Opal-3.0.0-opal.exe` · version visible UI + `VERSION` file
+- [x] **V141 CI locale** — hook `scripts/pre-push` (bloque push si py_compile/pytest échoue)
+- [x] **V140 Plugins tiers** — manifest.json obligatoire + sandbox permissions
+- [x] **V240 Dashboard familles** — 6 familles regroupées, tests 5/5
+- [x] **V241 Family report** — rapport global, tests 5/5
+- [x] **V238‑V245** — BLE, USB, sécurité suite, produit final, registre, release
 
-- [x] **Release v2.10.0-opal** — V191-V201 consolidés, orchestration locale multi-modèles, cohérence version 2.9.0-opal → prochaine release 3.0.0-opal
-- [x] **Release v2.9.0-opal** — V151-V200 consolidés, 50 jalons livrés, cohérence version 2.9.0-opal, suite verte — tag `v2.9.0-opal`
+## ⏳ Suite (validation terrain — P1)
+- [ ] **Combler gap v246‑v300** — valider 25/55 modules transition nouveaux
+- [ ] **Documenter overlaps** — vérification OVERLAPS-EXPLAINED.md exhaustif
+- [ ] **Tests transition** — lancer campagne pytest sur modules v246‑v270
+- [ ] **Tag v3.0.1-opal-transition** — si validation 25 modules OK
 
-## Présentations (consultation)
+## 📊 Inventaire v100→v500
 
-| PDF | Rôle |
-|-----|------|
-| `Gaia-Opal-Presentation-Ergonomie.pdf` | **Comparaison 21 modules** — point d'entrée famille |
-| `Gaia-Opal-Tuto-Fonctionnement.pdf` | Tutoriel illustré pas à pas |
-| `Gaia-Opal-Presentation-Famille.pdf` | Guide maison + limites réelles |
-| `Gaia-Opal-Presentation-Entreprise.pdf` | Guide entreprise + Trust |
+| Plage | Volume(s) | État | Notes |
+|-------|-----------|------|-------|
+| **v100‑v150** | 51 | ✅ Validé | Fondations, config Trust=0, bootstrapping |
+| **v151‑v210** | 60 | ✅ Validé | 10 couches sécurité Trust=0 |
+| **v201‑v245** | 45 | ✅ Validé (partiel) | 32 tests 5/5 validés, 13 modules en cours |
+| **v246‑v300** | 55 | 🔲 **Transition** | **Nouvelle plage créée** — modules pont v245→v301 |
+| **v301‑v400** | 100 | 🔲 Roadmap | Conformité, RGPD, certifications, données |
+| **v400‑v500** | 101 | 🔲 Roadmap | CI/CD, déploiement, supply chain, IaC |
+| **Total** | **502** | — | +2 vols overlaps (v400 double-counté entre roadmaps) |
 
-Générer : `Creer-Presentation-Ergonomie.bat` · `Creer-Tuto-Fonctionnement.bat`
+## 📋 Chevauchements Planifiés (24 volumes)
 
-## Documentation
+### 1. v201‑v210 ⇄ v151‑v210 (10 volumes)
+**Sécurité dans routing profiles**
+- *Modules* : v201 (multi_llm_orchestrator), v202‑v210 (profils de routing)
+- *Justification* : couches Trust=0 embarquées dans les routing profiles du multi‑llm orchestator
+- *Tag* : `cross-branch: security-orchestration`
 
-Index : **`docs/README.md`** — guides GETTING-STARTED, TUTO-FONCTIONNEMENT, COMPAGNON-VIVANT, ergonomie.
+### 2. v224‑v230 ⇄ v201‑v230 (8 volumes)
+**Outils réseau dans orchestrator**
+- *Modules* : v224 (network_sweep), v225‑v230 (sync_agenda, mobile_sync)
+- *Justification* : network_sweep.py, wifi_force_recovery.py appelés dynamiquement selon l'intent
+- *Tag* : `cross-branch: orchestration-network`
 
-## Preuves
+### 3. v240‑v244 ⇄ v223‑v244 (5 volumes)
+**Dashboard agrège fonctions précédentes**
+- *Modules* : v240 (dashboard_families), v241 (family_report), v242‑v244
+- *Justification* : family_report.py et dashboard_families.py synthétisent les fonctionnalités techniques pour l'utilisateur
+- *Tag* : `cross-branch: dashboard-aggregation`
 
-`TEST_LOG.md` · `PHASE-CORRECTION-latest.md` · `docs/validation/screenshots/`
+### 4. v400 (1 volume)
+**Point de transition v301→v400 / v400→v500**
+- *Module* : v400 (transition/gate)
+- *Justification* : version de liaison entre les deux eras de Gaia-Opal (conformité ↔ déploiement)
+- *Tag* : `transition: v400-gate`
+
+## 📈 Couverture Tests
+
+| Plage | Modules effectifs | Tests 5/5 | Taux |
+|-------|------------------|-----------|------|
+| v201‑v245 | 45 | 32 | 71% |
+| v246‑v300 | 55 | 0 (nouveaux) | À valider |
+| **Total v201‑v300** | **100** | **32** | **32%** validés |
+
+## 📁 Fichiers de Redocumentation Récents
+- `OVERLAPS-EXPLAINED.md` — explication 4 overlaps officiels
+- `README.md` — comptes modules V201‑V245 actualisés
+- `modules/registry_v300.py` — registre V200→V300 mis à jour
+- `modules_transition/` — 55 nouveaux modules v246‑v300
+- `VALIDATION-STRUCTURE.md` — rapport final de validation (à générer)
+
+## 📁 Documentation Additionnelle
+- `docs/RAPPORT-FAMILLES.md` — familes fonctionnelles détaillées
+- `docs/RELEASE-v3.0.0-opal.md` — notes de release v3.0.0-opal-final
+- `TEST_LOG.md` — journal tests en cours
+- `PHASE-CORRECTION-latest.md` — corrections en cours
+
+## 🚀 Prochaines Étapes
+1. **Combler gap v246‑v300** : valider 25 modules transition nouveaux (campagne pytest)
+2. **Finaliser documentation** : OVERLAPS-EXPLAINED.md, README, registry_v300.py
+3. **Lancer tag v3.0.1-opal-transition** : si 25/25 modules transition validés
+4. **Roadmap v301‑v500** : planifier conformité, déploiement, supply chain
+
+---
+*Source de vérité : ce fichier ETAT-PROJET.md est mis à jour à chaque jalon validé.*

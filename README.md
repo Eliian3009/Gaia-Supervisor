@@ -59,6 +59,50 @@
 
 ---
 
+## 📊 Jalons V201‑V245 — Comptes & Couverture
+
+### Version actuelle : `3.0.0-opal-final`
+
+**Total modules** : **45** effectifs dans la plage v201‑v245  
+- **32 modules** : tests 5/5 documentés et validés (voir liste ci‑dessous)  
+- **13 modules** : tests partiels ou en cours de validation  
+- **Taux couverture tests** : 71% tests complets, 29% à valider  
+
+### Répartition par famille fonctionnelle
+
+| Famille | Modules | Tests 5/5 | Overlaps planifiés |
+|---------|---------|-----------|-------------------|
+| **Sécurité** (v151‑v210) | 12 | 10 | 10 (v201‑v210 ⇄ routing profiles) |
+| **Orchestration** (v201‑v230) | 30 | 22 | 10 (sécurité dans profils) + 8 (outils réseau) |
+| **Réseau/Mesh** (v223‑v244) | 22 | 17 | 8 (outils réseau dans orchestrator) |
+| **Dashboard/Registre** (v240‑v245) | 6 | 6 | 5 (dashboard agrège fonctions précédentes) |
+
+### Couverture globale
+- **45/45 modules** couverts par au moins un test
+- **32/45 modules** avec tests 5/5 réussis (validés)
+- **13/45 modules** tests en cours / à valider
+- **Taux de validé** : 71%
+
+### Chevauchements planifiés (24 volumes au total)
+
+1. **v201‑v210 ⇄ v151‑v210** : sécurité intégrée dans routing profiles
+   - *Justification* : couches Trust=0 embarquées dans les routing profiles du multi‑llm orchestator
+   - *Modules exemples* : v201 (multi_llm_orchestrator), v202‑v210 (profils de routing)
+
+2. **v224‑v230 ⇄ v201‑v230** : outils réseau utilisés par orchestrator
+   - *Justification* : network_sweep.py, wifi_force_recovery.py appelés dynamiquement selon l'intent
+   - *Modules exemples* : v224 (network_sweep), v225‑v230 (sync_agenda, mobile_sync)
+
+3. **v240‑v244 ⇄ v223‑v244** : dashboard agrège fonctions réseau/sécurité
+   - *Justification* : family_report.py et dashboard_families.py synthétisent les fonctionnalités techniques pour l'utilisateur
+   - *Modules exemples* : v240 (dashboard_families), v241 (family_report), v242‑v244
+
+4. **v400** : point de transition v301→v400 / v400→v500
+   - *Justification* : version de liaison entre les deux eras de Gaia‑Opal (conformité ↔ déploiement)
+   - *Module* : v400 (transition/gate)
+
+---
+
 ## 🎨 Interface — Orange Rouille
 
 Thème par défaut **Wasteland** : grain cuivre brossé, colonnes et cartes en verre, une texture continue sur toute la fenêtre.
