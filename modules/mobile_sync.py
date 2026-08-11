@@ -26,9 +26,12 @@ except Exception:
 def _mesh_nodes() -> List[Dict[str, Any]]:
     try:
         if gc is not None:
-            return gc.cfg("mesh_nodes", []) or []
+            nodes = gc.cfg("mesh_nodes", None)
+            if nodes:  # non-vide
+                return nodes
     except Exception:
         pass
+    # Default Mesh (Trust=0 : RJ45 direct 10.0.0.x)
     return [{"ip": "10.0.0.1", "role": "puissance"}, {"ip": "10.0.0.2", "role": "tete"}]
 
 
