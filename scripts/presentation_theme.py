@@ -1158,6 +1158,227 @@ def css_ergonomie_slides() -> str:
 """
 
 
+def css_unifiee_slides() -> str:
+    """Slides concepts UI unifiée — fusion équipes d'agents."""
+    t = TOKENS
+    return f"""
+.concept-badge {{
+  display: inline-block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid {t['accent']};
+  color: {t['accent']};
+  background: rgba(94,234,212,0.08);
+  margin-bottom: 0.5rem;
+}}
+.concept-num {{
+  font-size: 3.2rem;
+  font-weight: 700;
+  color: rgba(94,234,212,0.18);
+  line-height: 1;
+  margin-bottom: -0.5rem;
+}}
+.compare-grid {{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 0.55rem 0;
+}}
+.compare-box {{
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  font-size: 0.68rem;
+  color: var(--muted);
+}}
+.compare-box h4 {{
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.3rem;
+}}
+.compare-box.before h4 {{ color: var(--red); }}
+.compare-box.after h4 {{ color: var(--green); }}
+.pros-cons {{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  margin: 0.5rem 0;
+}}
+.pros, .cons {{
+  padding: 0.45rem 0.55rem;
+  border-radius: var(--radius);
+  font-size: 0.68rem;
+  color: var(--muted);
+}}
+.pros {{ border: 1px solid rgba(95,211,138,0.35); background: rgba(95,211,138,0.06); }}
+.cons {{ border: 1px solid rgba(207,107,90,0.35); background: rgba(207,107,90,0.06); }}
+.pros strong {{ color: var(--green); display: block; margin-bottom: 0.2rem; font-size: 0.6rem; text-transform: uppercase; }}
+.cons strong {{ color: var(--red); display: block; margin-bottom: 0.2rem; font-size: 0.6rem; text-transform: uppercase; }}
+.pros ul, .cons ul {{ margin-left: 0.9rem; }}
+.pros li, .cons li {{ margin: 0.15rem 0; }}
+.wf-unified {{
+  border: 1px solid {t['line']};
+  border-radius: {t['radius_lg']};
+  overflow: hidden;
+  background: {t['bg_app']};
+  min-height: 180px;
+  font-size: 0.55rem;
+  margin: 0.5rem 0;
+}}
+.wf-top {{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: {t['panel']};
+  border-bottom: 1px solid {t['line']};
+  color: {t['accent']};
+  font-weight: 700;
+}}
+.wf-body {{ display: flex; min-height: 150px; }}
+.wf-rail {{
+  width: 52px;
+  background: {t['panel']};
+  border-right: 1px solid {t['line']};
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}}
+.wf-rail .ico {{
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  background: {t['panel2']};
+  border: 1px solid {t['line']};
+  color: {t['muted_on_dark']};
+}}
+.wf-rail .ico.on {{
+  border-color: {t['accent']};
+  color: {t['accent']};
+  background: rgba(94,234,212,0.1);
+}}
+.wf-main {{ flex: 1; padding: 8px; display: flex; flex-direction: column; gap: 6px; }}
+.wf-search {{
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px dashed {t['line']};
+  color: {t['muted_on_dark']};
+  font-size: 0.52rem;
+}}
+.wf-tiles {{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  flex: 1;
+}}
+.wf-tile {{
+  border: 1px solid {t['line']};
+  border-radius: 6px;
+  background: {t['panel2']};
+  padding: 6px;
+  text-align: center;
+  color: {t['muted_on_dark']};
+}}
+.wf-tile strong {{ display: block; color: {t['accent']}; font-size: 0.7rem; }}
+.wf-bottom {{
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px;
+  background: {t['panel']};
+  border-top: 1px solid {t['line']};
+}}
+.wf-pill {{
+  padding: 3px 8px;
+  border-radius: 12px;
+  border: 1px solid {t['line']};
+  background: {t['panel2']};
+  color: {t['muted_on_dark']};
+  font-size: 0.5rem;
+}}
+.wf-pill.on {{ border-color: {t['accent']}; color: {t['accent']}; }}
+.wf-chat-only {{
+  display: flex;
+  flex-direction: column;
+  min-height: 170px;
+}}
+.wf-chat-only .wf-main {{ flex: 1; }}
+.wf-tabs {{
+  display: flex;
+  gap: 0;
+  background: {t['panel']};
+  border-bottom: 1px solid {t['line']};
+}}
+.wf-tab {{
+  flex: 1;
+  text-align: center;
+  padding: 6px 4px;
+  font-size: 0.5rem;
+  color: {t['muted_on_dark']};
+  border-right: 1px solid {t['line']};
+}}
+.wf-tab.on {{ color: {t['accent']}; border-bottom: 2px solid {t['accent']}; }}
+.wf-scroll {{
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}}
+.wf-section {{
+  border: 1px solid {t['line']};
+  border-radius: 6px;
+  background: {t['panel2']};
+  padding: 5px 6px;
+}}
+.wf-section h5 {{
+  font-size: 0.52rem;
+  color: {t['accent']};
+  margin-bottom: 3px;
+}}
+.wf-chips {{ display: flex; flex-wrap: wrap; gap: 3px; }}
+.agent-fusion {{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0.45rem 0;
+}}
+.agent-chip {{
+  font-size: 0.55rem;
+  padding: 2px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+}}
+.agent-chip.visible {{ border-color: {t['accent']}; color: {t['accent']}; }}
+.agent-chip.hidden {{ opacity: 0.55; border-style: dashed; }}
+.nav-matrix {{
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.6rem;
+  margin: 0.45rem 0;
+}}
+.nav-matrix th, .nav-matrix td {{
+  border: 1px solid var(--line);
+  padding: 0.3rem 0.4rem;
+  text-align: left;
+}}
+.nav-matrix th {{ background: var(--panel); color: var(--accent); font-size: 0.55rem; }}
+"""
+
+
 def css_pdf_ergonomie_bundle() -> str:
     return "\n".join([
         css_base_pdf(),
@@ -1166,6 +1387,18 @@ def css_pdf_ergonomie_bundle() -> str:
         css_wireframe_app(),
         css_audience_slides(),
         css_ergonomie_slides(),
+        PRINT_RULES,
+    ])
+
+
+def css_pdf_unifiee_bundle() -> str:
+    return "\n".join([
+        css_base_pdf(),
+        css_cover_pdf(),
+        css_components_pdf(),
+        css_wireframe_app(),
+        css_audience_slides(),
+        css_unifiee_slides(),
         PRINT_RULES,
     ])
 

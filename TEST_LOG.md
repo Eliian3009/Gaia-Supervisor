@@ -424,3 +424,11 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Observé** : Agent A `test_network_bt_sim` OK ; Agent B `test_apps_smoke` 3 passed
 - **Erreurs** : (aucune)
 - **Notes** : sources apps reconstruites depuis bytecode perdu
+
+## 2026-08-11 16:57 — ui-unifiee-presentations-pdf
+- **Résultat** : PASS
+- **Commande / action** : `python3 scripts/build_ui_unifiee_presentations.py` · `python3 scripts/export_ui_unifiee_pdf.py`
+- **Attendu** : 5 concepts HTML + synthèse · 6 PDF exportés dans `docs/presentation/exports/`
+- **Observé** : 6/6 PDF générés (synthèse 4 p. + 5 concepts × 5 p.) · wireframes CSS · fusion agents documentée
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/ui-unifiee-pdf-56e3` · document de conception uniquement (pas d'implémentation UI)
