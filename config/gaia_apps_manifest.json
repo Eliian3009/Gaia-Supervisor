@@ -528,6 +528,23 @@
       "gap": "Validation Windows terrain"
     },
     {
+      "app_id": "plugins",
+      "title": "Plugins",
+      "description": "Écosystème open-source (V140)",
+      "icon": "🧰",
+      "factory_path": "apps.plugins.panel",
+      "class_name": "PluginsPanel",
+      "status": "local",
+      "local_modules": [
+        "plugin_loader"
+      ],
+      "hf_spaces": [],
+      "integrations": [],
+      "integration_details": [],
+      "note": "Écosystème plugins tiers (V140)",
+      "gap": null
+    },
+    {
       "app_id": "sense",
       "title": "Sense",
       "description": "RuView présence SIM",
@@ -678,6 +695,23 @@
       ],
       "note": "gaia_3d local · mesh HQ via hf_mesh_3d cloud opt-in",
       "gap": "STL lourd / Device Guard"
+    },
+    {
+      "app_id": "system",
+      "title": "Système",
+      "description": "Observabilité 2 nœuds (V145)",
+      "icon": "🖥",
+      "factory_path": "apps.system_panel.panel",
+      "class_name": "SystemPanel",
+      "status": "local",
+      "local_modules": [
+        "observability"
+      ],
+      "hf_spaces": [],
+      "integrations": [],
+      "integration_details": [],
+      "note": "Observabilité 2 nœuds (V145)",
+      "gap": null
     },
     {
       "app_id": "terminal",
@@ -845,9 +879,9 @@
     }
   ],
   "counts": {
-    "apps": 24,
-    "registry": 24,
-    "stack": 24,
+    "apps": 26,
+    "registry": 26,
+    "stack": 26,
     "integrations": 11
   }
 }
