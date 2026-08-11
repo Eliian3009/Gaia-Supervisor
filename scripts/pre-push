@@ -26,8 +26,11 @@ unset PYTHONPATH
 
 # Cible pytest : fichiers .py modifiés par ce push (tests correspondants)
 # Détecte les chemins tests/ et module/tests, sinon défaut tests/.
-ZERO=$(git rev-parse --verify HEAD 2>/dev/null || echo "0000000000000000000000000000000000000000")
-FILES=$(git diff --name-only "$ZERO"..HEAD 2>/dev/null | grep '\.py$' || true)
+BASE="$(git merge-base HEAD origin/main 2>/dev/null || git rev-parse HEAD~1 2>/dev/null || echo '')"
+FILES=""
+if [ -n "$BASE" ]; then
+  FILES=$(git diff --name-only "$BASE"..HEAD 2>/dev/null | grep '\.py$' || true)
+fi
 
 TARGET=""
 if [ -n "$FILES" ]; then
