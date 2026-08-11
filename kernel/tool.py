@@ -376,6 +376,16 @@ class ToolRegistry:
             return {"ok": False, "error": f"outil '{name}' inconnu"}
         return tool.call(**kwargs)
 
+    def unregister(self, name: str) -> bool:
+        """Retire un outil du registre (V140 : déchargement de plugin)."""
+        tool = self._tools.pop(name, None)
+        if tool is None:
+            return False
+        names = self._categories.get(tool.category, [])
+        if name in names:
+            names.remove(name)
+        return True
+
     def count(self) -> int:
         return len(self._tools)
 

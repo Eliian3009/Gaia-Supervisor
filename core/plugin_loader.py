@@ -201,12 +201,26 @@ def loaded() -> Dict[str, Any]:
 
 
 def unload(name: str) -> bool:
-    """Retire un plugin du registre interne (pas de suppression disque)."""
-    if name in _registry:
-        del _registry[name]
-        sys.modules.pop(name, None)  # purge cache import (rechargement frais)
-        return True
-    return False
+    """Retire un plugin du registre interne ET ses outils du ToolRegistry."""
+    entry = _registry.get(name)
+    if entry is None:
+        return False
+    # retire les outils réellement enregistrés dans le ToolRegistry kernel
+    reg = None
+    try:
+        from kernel.tool import get_tool_registry
+        reg = get_tool_registry()
+    except Exception:
+        reg = None
+    if reg is not None:
+        for t in entry.get("tools", []):
+            try:
+                reg.unregister(t["name"])
+            except Exception:
+                pass
+    del _registry[name]
+    sys.modules.pop(name, None)  # purge cache import (rechargement frais)
+    return True
 
 
 def status() -> Dict[str, Any]:

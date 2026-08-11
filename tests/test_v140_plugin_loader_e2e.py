@@ -78,9 +78,23 @@ def test_plugin_sans_manifest_refuse():
     assert r.get("ok") is True
 
 
+def test_plugin_unload_retire_outils_du_registry():
+    """unload() retire aussi les outils du ToolRegistry kernel (V140)."""
+    reg = get_tool_registry()
+    pl.load("meteo_plugin")
+    assert reg.find("meteo_tool"), "meteo_tool devrait être enregistré"
+    assert pl.unload("meteo_plugin") is True
+    assert not reg.find("meteo_tool"), "meteo_tool devrait être retiré au unload"
+    # rechargement possible après unload (import frais)
+    r = pl.load("meteo_plugin")
+    assert r.get("ok") is True, r
+    pl.unload("meteo_plugin")
+
+
 if __name__ == "__main__":
     test_plugin_reel_decouvert_avec_manifest()
     test_plugin_reel_charge_dans_registry_avec_permissions()
     test_plugin_reel_rechargement_idempotent()
     test_plugin_sans_manifest_refuse()
+    test_plugin_unload_retire_outils_du_registry()
     print("OK — test_v140_plugin_loader_e2e standalone passed")
