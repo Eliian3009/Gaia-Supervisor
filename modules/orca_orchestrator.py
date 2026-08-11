@@ -62,7 +62,13 @@ def _save_fleet(data: dict) -> None:
 
 
 def _route_one(goal: str) -> dict:
-    """Route un goal vers un agent Gaia ou Ollama local (100 % réel)."""
+    """Route un goal vers un agent Gaia ou modèle LLM (multi-nœuds V201).
+
+    Priorité :
+      1. gaia_agents.route (agents spécialisés V151-V199)
+      2. multi_llm_orchestrator.route_query (GPU/CPU/cloud V201)
+      3. _ollama_once (fallback simple Ollama local)
+    """
     try:
         from modules import gaia_agents
         if hasattr(gaia_agents, "route"):
@@ -71,6 +77,17 @@ def _route_one(goal: str) -> dict:
             return gaia_agents.AgentCoordinator().route(goal)
     except Exception:
         pass
+    # V201 : orchestration multi-modèles (GPU/CPU/cloud) en priorité
+    try:
+        from modules import multi_llm_orchestrator as mlo
+        r = mlo.route_query(goal, intent="externe")
+        if r.get("ok") and r.get("content"):
+            return {"ok": True, "goal": goal, "agent": "multi-llm",
+                    "model": r.get("model"), "endpoint": r.get("endpoint"),
+                    "source": r.get("source"), "result": r["content"]}
+    except Exception:
+        pass
+    # Fallback simple Ollama local
     out = _ollama_once(goal)
     if out is not None:
         return {"ok": True, "goal": goal, "agent": "local-llm", "result": out}

@@ -1,0 +1,54 @@
+{
+  "base": "D:\\Gaia",
+  "repo_path": "C:\\Users\\sangoku\\Documents\\Gaia-Opal-Work",
+  "server_host": "127.0.0.1",
+  "server_port": 8001,
+  "node_pc_ip": "10.0.0.1",
+  "node_minipc_ip": "10.0.0.2",
+  "chat_model": "huihui_ai/huihui-4:8b",
+  "ollama_host": "127.0.0.1:11434",
+  "ollama_base": "http://127.0.0.1:11434",
+  "ollama_port": 11434,
+  "embedding_model": "nomic-embed-text:latest",
+  "deepseek_base": "https://openrouter.ai/api/v1",
+  "reviewer_base": "https://openrouter.ai/api/v1",
+  "reviewer_model": "deepseek/deepseek-v4-flash:free",
+  "openrouter_key": "REMPLIR_PAR_LA_CLE_OPENROUTER",
+  "qdrant_enabled": true,
+  "qdrant_url": "http://127.0.0.1:6333",
+  "log_level": "INFO",
+  "frigate_url": "http://127.0.0.1:5000",
+  "ui_mode": "expert",
+  "routing_profiles": {
+    "light": {
+      "gpu": "qwen2.5:3b",
+      "cpu": "qwen2.5:3b",
+      "cloud": "meta-llama/llama-4-maverick:free"
+    },
+    "default": {
+      "gpu": "huihui_ai/huihui-4:8b",
+      "cpu": "phi3",
+      "cloud": "deepseek/deepseek-chat-v3-0324:free"
+    },
+    "code": {
+      "gpu": "qwen2.5-coder:14b",
+      "cpu": "qwen2.5-coder:7b",
+      "cloud": "deepseek/deepseek-coder:free"
+    },
+    "reasoning": {
+      "gpu": "nemotron-nano:9b",
+      "cpu": "qwen2.5:14b",
+      "cloud": "deepseek/deepseek-chat-v3-0324:free"
+    },
+    "vision": {
+      "gpu": "gemma4:12b",
+      "cpu": "gemma4:12b",
+      "cloud": "meta-llama/llama-4-maverick:free"
+    },
+    "heavy": {
+      "gpu": "qwen2.5:14b-instruct-q4_K_M",
+      "cpu": "qwen2.5-coder:7b",
+      "cloud": "deepseek/deepseek-chat-v3-0324:free"
+    }
+  }
+}
