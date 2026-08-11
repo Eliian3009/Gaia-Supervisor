@@ -427,6 +427,29 @@ def evaluate() -> Dict[str, Any]:
             "critere_v130": route_rate >= 0.90 and route_acc >= 0.90}
 
 
+def train_and_eval() -> tuple:
+    """Entraîne un routeur NEUF sur le dataset courant, retourne (router, acc).
+
+    Utilisé par core/feedback_learning (V154) pour ré-entraîner après
+    feedback. Le routeur retourné est prêt à route() (pas encore sauvegardé
+    — l'appelant décide). acc = précision en validation croisée 5-fold.
+    """
+    from sklearn.model_selection import cross_val_score
+    from sklearn.pipeline import make_pipeline
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.svm import LinearSVC
+
+    X, y = _build_dataset()
+    pipe = make_pipeline(
+        TfidfVectorizer(ngram_range=(1, 2), max_features=20000),
+        LinearSVC(class_weight="balanced", random_state=42),
+    )
+    scores = cross_val_score(pipe, X, y, cv=5, scoring="accuracy")
+    r = IntentRouter()
+    r.train()
+    return r, round(float(scores.mean()), 4)
+
+
 def status() -> Dict[str, Any]:
     r = IntentRouter()
     loaded = r.load()
