@@ -32,6 +32,15 @@ def test_specialist_agent_order():
     assert ids == ["auto", "knowledge", "creative", "life", "vision", "system", "ops"]
 
 
+def test_ui_agents_hide_internal_knowledge():
+    from core.agents import ui_agents
+
+    ids = [a.id for a in ui_agents()]
+    assert "knowledge" not in ids
+    assert "auto" in ids
+    assert "creative" in ids
+
+
 def test_specialist_app_coverage():
     from apps.registry import APP_COUNT
     from core.specialist_agents import APP_AGENT_MAP, uncovered_app_ids

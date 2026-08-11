@@ -35,7 +35,7 @@ from core.agents.routing import (
     resolve_app_id,
     system_prefix,
 )
-from core.agents.team import AGENTS, BY_ID, DOMAIN_MODULES
+from core.agents.team import AGENTS, BY_ID, DOMAIN_MODULES, ui_agents
 from core.agents.types import SHELL_APP_IDS, SpecialistAgent
 
 __all__ = [
@@ -60,4 +60,5 @@ __all__ = [
     "resolve_app_id",
     "system_prefix",
     "uncovered_app_ids",
+    "ui_agents",
 ]

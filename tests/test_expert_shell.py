@@ -65,8 +65,21 @@ def test_expert_shell_module_chips_by_agent():
     from ui.expert_shell import GaiaExpertShell
 
     sh = GaiaExpertShell(MODE_EXPERT, "Gaia Minimal")
-    sh.agent_rail.set_agent("knowledge")
-    sh.module_bar.set_agent("knowledge")
+    sh.agent_rail.set_agent("life")
+    sh.module_bar.set_agent("life")
     _APP.processEvents()
     labels = [b.text() for b in sh.module_bar._chip_group]
-    assert any("Savoir" in t or "Fichier" in t for t in labels)
+    assert any("Calendrier" in t or "Courriel" in t for t in labels)
+
+
+@skip_gui
+def test_expert_shell_hides_knowledge_agent():
+    from core.agents import ui_agents
+    from core.ui_mode import MODE_EXPERT
+    from ui.expert_shell import GaiaExpertShell
+
+    ids = [a.id for a in ui_agents()]
+    assert "knowledge" not in ids
+    sh = GaiaExpertShell(MODE_EXPERT, "Gaia Minimal")
+    rail_labels = [b.text() for b in sh.agent_rail._buttons.values()]
+    assert not any("Savoir" in t for t in rail_labels)

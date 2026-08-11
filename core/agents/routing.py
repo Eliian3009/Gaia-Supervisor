@@ -12,6 +12,7 @@ def list_agents() -> list[dict[str, str]]:
     return [
         {"id": a.id, "label": a.label, "icon": a.icon, "description": a.description}
         for a in AGENTS
+        if a.ui_visible
     ]
 
 

@@ -15,9 +15,10 @@ AGENT = SpecialistAgent(
     ),
     app_ids=("files", "knowledge"),
     system_hint=(
-        "Tu es l'agent Savoir. Tu gères la mémoire locale, l'indexation et la recherche. "
+        "Tu gères la mémoire locale, l'indexation et la recherche en interne pour Ga-ia. "
         "Propose d'ajouter au savoir ou d'indexer si pertinent."
     ),
+    ui_visible=False,
 )
 
 # Routage chat → app (priorité décroissante dans l'agent)

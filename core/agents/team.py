@@ -17,5 +17,10 @@ AGENTS: tuple[SpecialistAgent, ...] = (
 
 BY_ID: dict[str, SpecialistAgent] = {a.id: a for a in AGENTS}
 
+
+def ui_agents() -> tuple[SpecialistAgent, ...]:
+    """Agents affichés dans le rail / combo (hors modules internes Ga-ia)."""
+    return tuple(a for a in AGENTS if a.ui_visible)
+
 # Modules domaine dans le même ordre (pour routage)
 DOMAIN_MODULES = (auto, knowledge, creative, life, vision, system, ops)

@@ -4,7 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
-## 2026-08-10 23:45 — quotidien-force-calendrier
+## 2026-08-11 00:35 — savoir-interne-gaia
+- **Résultat** : PASS
+- **Commande / action** : agent Savoir `ui_visible=False` · retrait rail/combo/tiroir 🧠 · routage interne conservé · `pytest tests/test_knowledge_ui.py tests/test_expert_shell.py tests/test_ui_agent_nav.py tests/test_agents_team.py -q`
+- **Attendu** : plus de pill Savoir ni bouton 🧠 · mémoire gérée par Ga-ia en auto
+- **Observé** : tests agents/UI verts
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/agenda-calendrier-gmail-56e3`
+
 - **Résultat** : PASS
 - **Commande / action** : sélection Quotidien → `module_requested` direct vers 1er module (Calendrier) · rail sans re-navigation en boucle · chip renommé **Calendrier** 📅 · `pytest tests/test_expert_shell.py tests/test_ui_agent_nav.py -q`
 - **Attendu** : plus d'écran Maison quand on clique Quotidien

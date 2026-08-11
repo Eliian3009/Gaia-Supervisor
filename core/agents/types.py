@@ -16,3 +16,4 @@ class SpecialistAgent:
     keywords: tuple[str, ...] = ()
     app_ids: tuple[str, ...] = ()
     system_hint: str = ""
+    ui_visible: bool = True  # False = interne Ga-ia uniquement (ex. Savoir)

@@ -10,7 +10,10 @@ def test_agent_nav_groups_cover_apps():
     for _agent, specs in agent_nav_groups():
         for spec in specs:
             ids.add(spec.app_id)
-    assert len(ids) == APP_COUNT - 1  # hors cube
+    # hors cube + modules Savoir internes (files, knowledge) gérés par Ga-ia
+    assert "files" not in ids
+    assert "knowledge" not in ids
+    assert len(ids) == APP_COUNT - 3
 
 
 def test_quick_pin_one_per_agent():
@@ -23,4 +26,11 @@ def test_life_agent_opens_agenda():
     from core.agents.coverage import apps_for_agent
 
     assert apps_for_agent("life")[0] == "agenda"
+
+
+def test_knowledge_hidden_from_nav():
+    from core.agents.nav import agent_nav_groups
+
+    agent_ids = [a.id for a, _ in agent_nav_groups()]
+    assert "knowledge" not in agent_ids
 

@@ -456,7 +456,7 @@ class GaiaOpalWindow(QMainWindow):
         self.expert_shell.set_chrome_visible(not novice)
         if novice:
             self.switch_app_by_id("cube")
-            self.statusBar().showMessage("🌱 Ga-ia — parlez naturellement · 🧠 Savoir · 📷 Média")
+            self.statusBar().showMessage("🌱 Ga-ia — parlez naturellement · 📷 Média")
             self._verify_novice_ui()
         else:
             if self.panels.currentIndex() == panel_index("cube"):

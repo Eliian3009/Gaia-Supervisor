@@ -5,7 +5,6 @@ from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout, QWidget
 
 from core.ui_mode import MODE_EXPERT
-from ui.knowledge_drawer import KnowledgeDrawer
 from ui.live_creations import LiveCreations
 from ui.shell_chrome import AgentRail, ModuleChipBar, ShellHeader
 from ui.status_column import StatusColumn
@@ -62,12 +61,6 @@ class GaiaExpertShell(QFrame):
         stage_lay = QVBoxLayout(self._stage_host)
         stage_lay.setContentsMargins(0, 0, 0, 0)
         self._body.addWidget(self._stage_host, 1)
-
-        self.knowledge_drawer = KnowledgeDrawer()
-        self.knowledge_drawer.setVisible(False)
-        self.knowledge_drawer.setFixedWidth(0)
-        self.knowledge_drawer.closed.connect(lambda: self._close_drawer("knowledge"))
-        self._body.addWidget(self.knowledge_drawer)
 
         self.status_column = StatusColumn(ping_fn=ping_fn)
         self.status_column.setVisible(False)
@@ -192,7 +185,6 @@ class GaiaExpertShell(QFrame):
 
     def _on_drawer_toggle(self, key: str, on: bool) -> None:
         mapping = {
-            "knowledge": self.knowledge_drawer,
             "status": self.status_column,
             "creations": self.live_creations,
         }
@@ -211,7 +203,7 @@ class GaiaExpertShell(QFrame):
         if on:
             widget.setVisible(True)
             widget.setFixedWidth(self._drawer_width)
-            if key == "knowledge" and hasattr(widget, "refresh_stats"):
+            if key == "status" and hasattr(widget, "refresh_stats"):
                 widget.refresh_stats()
         else:
             widget.setFixedWidth(0)

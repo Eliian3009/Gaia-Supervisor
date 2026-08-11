@@ -14,7 +14,7 @@ from PyQt6.QtWidgets import (
 )
 
 from apps.registry import AppSpec, panel_index
-from core.agents import AGENTS, get_agent
+from core.agents import get_agent, ui_agents
 from core.agents.nav import agent_nav_groups
 from core.gaia_common import GAIA_VERSION
 from core.ui_mode import MODE_EXPERT, MODE_NOVICE
@@ -45,7 +45,7 @@ class ShellHeader(QFrame):
         self.agent_combo = QComboBox()
         self.agent_combo.setObjectName("agent_combo")
         self.agent_combo.setMinimumWidth(150)
-        for agent in AGENTS:
+        for agent in ui_agents():
             label = f"{agent.icon}  {agent.label}"
             if agent.id == "auto":
                 label += "  (auto)"
@@ -56,7 +56,6 @@ class ShellHeader(QFrame):
 
         for key, icon, tip in (
             ("media", "📷", "Caméra et micro"),
-            ("knowledge", "🧠", "Centre d'intelligence"),
             ("status", "⚡", "État système"),
             ("creations", "🎨", "Galerie créations"),
         ):
@@ -114,7 +113,7 @@ class AgentRail(QFrame):
         lay = QHBoxLayout(self)
         lay.setContentsMargins(16, 4, 16, 4)
         lay.setSpacing(6)
-        for agent in AGENTS:
+        for agent in ui_agents():
             pill = QPushButton(f"{agent.icon} {agent.label}")
             pill.setObjectName(f"agent_pill_{agent.id}")
             pill.setCheckable(True)
