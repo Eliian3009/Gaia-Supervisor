@@ -1,0 +1,49 @@
+# Gaia-Opal V1000 → V1300 — Feuilleau Final
+
+> Fresh verification: **11/11 ALL PASS ✅** (HEAD 6d4f03c, tag `v10.0.0-opal-gaiafinal`)
+
+## 📋 Roadmap V100→V1300
+
+```
+V100-V500 ──→ Fondation: 500 modules + UI 5 concepts + transition_bridge
+              │
+V600 ──→ RF45 Mesh UDP 224.0.0.150:15050  [kernel/transport.py]
+V601 ──→ Multi-Agent 5 agents            [kernel/multi_agent.py]
+V700-V704 ──→ Autonomie (OODA + self-tune + recovery + memory)
+V801 ──→ Edge hardware (Mini-PC 10.0.0.2)   [edge/node_agent.py]
+              │
+V1000 ──→ Build GA: tag + EXE 70MB          ✅ OFFICIELLE
+V1010 ──→ Edge LLM Q4_K_M :11435           [edge/edge_llm.py]      ✅
+V1020 ──→ Router Ollama→Edge→Nous          [kernel/llm_router.py]  ✅
+V1040 ──→ Installeurs (zero UAC)           [install_gaia_opal.{ps1,cmd}] ✅
+V1100 ──→ Service Windows bg 24/7          [edge/gaia_service.py]  ✅
+V1110 ──→ Vérif service + EventBus bridge  [edge/gaia_service.py]  ✅
+V1200 ──→ Updater diff binaire             [core/updater.py]       ✅
+V1300 ──→ Code signing (RSA-4096)         [certs/ + sign_gaia_exe.py] ✅
+```
+
+## 🏗 Architecture RF45 (V1000)
+
+| Device | IP | Rôle | Logiciels |
+|--------|----|------|-----------|
+| PC Puissance | 10.0.0.1 | COMPUTE — Ollama RTX4070Ti | Ollama :11434, Hermes, PyInstaller build |
+| Mini-PC tête | 10.0.0.2 | CAPTURE + PRESENCE + EDGE | uv4l, mediamtx, frigate, node_agent :11435 |
+| iPhone | Tailscale | Mobile access | ntfy, tailscale |
+
+## 📦 Modules par tranche<tool_call>write_file<arg_key>content</arg_key><arg_value>V100-V500|Fondation|skin_interface_unifiee.py, transition_bridge|UI 5 concepts + 500 modules
+V600|Mesh RF45|kernel/transport.py|UDP 224.0.0.150:15050
+V601|Multi-Agent|kernel/multi_agent.py|5 agents coordonnés
+V700|Outils|kernel/ora_loop.py|OODA Loop (6KB)
+V702|Self-tuning|modules/self_tuning.py|Auto réglage paramètres
+V703|Recovery|kernel/mesh_recovery.py|Fallback WiFi↔RJ45
+V704|Memory|modules/episodic_memory.py|RAG épisodique Chroma
+V801|Edge|edge/node_agent.py|Mini-PC tête (10.0.0.2)
+V900.1|Monitoring|core/monitoring.py|Health HTTP :5500
+V900.2|Dashboard|ui/status_column.py|Monitoring Live UI
+V1010|Edge LLM|edge/edge_llm.py|Q4_K_M :11435 + EventBus
+V1020|Router|kernel/llm_router.py|Ollama→Edge→Nous fallback
+V1040|Installeurs|install_gaia_opal.{ps1,cmd}|Zero UAC LocalAppData
+V1100|Vérif service|edge/gaia_service.py|EventBus bridge + lifecycle
+V1110|Service|edge/gaia_service.py|Windows Service 24/7
+V1200|Updater|core/updater.py|bsdiff/bspatch + rollback Trust=0
+V1300|Code signing|certs/sign_gaia_exe.py|RSA-4096 + osslsigncode authenticode
