@@ -30,6 +30,10 @@ class Tool:
         category    — domaine (vision, audio, 3d, code, archive, etc.)
         source      — d'où vient l'outil ("module:nom", "kernel:nom", "skill:nom")
         params      — dict {nom: {type, description, required}}
+        returns     — description du type de retour (P1 metadata)
+        examples    — liste d'exemples d'appel [{kwargs, result}]
+        tags        — tags explicites multi-domaines (P1 multi-tags)
+        deprecated  — booléen (outil à ne plus utiliser)
     """
     name: str
     description: str
@@ -37,6 +41,10 @@ class Tool:
     category: str = "general"
     source: str = "unknown"
     params: dict = field(default_factory=dict)
+    returns: str = ""
+    examples: list = field(default_factory=list)
+    tags: list = field(default_factory=list)
+    deprecated: bool = False
 
     def call(self, **kwargs) -> dict:
         """Exécute l'outil. Retourne dict norme CONVENTIONS.md."""
@@ -56,14 +64,19 @@ class Tool:
             "category": self.category,
             "source": self.source,
             "params": self.params,
+            "returns": self.returns,
+            "examples": self.examples,
+            "tags": self.tags,
+            "deprecated": self.deprecated,
         }
 
 
-def tool(category: str = "general"):
+def tool(category: str = "general", tags: list = None, returns: str = "",
+         examples: list = None, deprecated: bool = False):
     """Décorateur pour enregistrer une fonction comme outil Gaia.
 
     Usage:
-        @tool(category="documents")
+        @tool(category="documents", tags=["pdf", "ocr"], returns="dict{ok,text}")
         def pdf_extract_text(pdf_path: str, pages: str = "all") -> dict:
             ...
 
@@ -74,8 +87,42 @@ def tool(category: str = "general"):
         fn._gaia_tool = True
         fn._gaia_tool_category = category
         fn._gaia_tool_name = fn.__name__
+        fn._gaia_tool_tags = tags or []
+        fn._gaia_tool_returns = returns
+        fn._gaia_tool_examples = examples or []
+        fn._gaia_tool_deprecated = deprecated
         return fn
     return decorator
+
+
+# Mots-clés -> tags multi-domaines (P1 : un outil peut avoir plusieurs tags)
+_TAG_RULES = [
+    ("camera", "camera"), ("frigate", "frigate"), ("webcam", "camera"),
+    ("detect", "detection"), ("ocr", "ocr"), ("face", "face"),
+    ("list", "list"), ("get", "getter"), ("set", "setter"),
+    ("send", "messaging"), ("encrypt", "security"), ("decrypt", "security"),
+    ("backup", "backup"), ("restore", "backup"),
+    ("scan", "scanner"), ("bluetooth", "bluetooth"), ("wifi", "wifi"),
+    ("mesh", "mesh"), ("smb", "smb"), ("ssh", "ssh"),
+    ("oauth", "oauth"), ("graph", "microsoft_graph"), ("email", "email"),
+    ("tts", "tts"), ("stt", "stt"), ("voice", "voice"),
+    ("stl", "stl"), ("render", "render"), ("trimesh", "trimesh"),
+    ("dream", "dream"), ("narrative", "narrative"),
+    ("github", "github"), ("skill", "skill"), ("agent", "agent"),
+    ("eval", "evaluation"), ("router", "router"),
+    ("pdf", "pdf"), ("markdown", "markdown"), ("docx", "docx"),
+    ("rag", "rag"), ("qdrant", "qdrant"), ("ollama", "ollama"),
+]
+
+
+def _guess_tags(name: str, doc: str) -> list:
+    """Tags multi-domaines dérivés du nom + doc (en plus de la catégorie)."""
+    text = (name + " " + doc).lower()
+    out = []
+    for kw, tag in _TAG_RULES:
+        if kw in text and tag not in out:
+            out.append(tag)
+    return out
 
 
 def _guess_category(mod_name: str, fn_name: str, doc: str) -> str:
@@ -180,15 +227,17 @@ class ToolRegistry:
             self._categories[cat] = []
         if tool.name not in self._categories[cat]:
             self._categories[cat].append(tool.name)
-        # Auto-tags : catégorie + module source
+        # Auto-tags : catégorie + module source + tags explicites + guessed
         self.add_tag(tool.name, cat)
         mod_tag = tool.source.split(":")[-1] if ":" in tool.source else tool.source
         if mod_tag:
             self.add_tag(tool.name, mod_tag)
+        for t in tool.tags:
+            self.add_tag(tool.name, t)
 
     def register_fn(self, name: str, description: str, fn: Callable,
                     category: str = None, source: str = None):
-        """Enregistre une fonction comme outil (auto-détection des params)."""
+        """Enregistre une fonction comme outil (auto-détection des params + métadonnées)."""
         # Détecter les paramètres
         sig = inspect.signature(fn)
         params = {}
@@ -216,6 +265,15 @@ class ToolRegistry:
         doc = (fn.__doc__ or description)
         cat = category or _guess_category(source or "", name, doc)
 
+        # Métadonnées décorateur @tool (P1)
+        expl_tags = getattr(fn, "_gaia_tool_tags", []) or []
+        returns = getattr(fn, "_gaia_tool_returns", "")
+        examples = getattr(fn, "_gaia_tool_examples", []) or []
+        deprecated = getattr(fn, "_gaia_tool_deprecated", False)
+        # Tags guessed (multi-domaines en plus de la catégorie)
+        guessed = _guess_tags(name, doc)
+        all_tags = list(dict.fromkeys(expl_tags + guessed))
+
         tool = Tool(
             name=name,
             description=description or doc.strip()[:120],
@@ -223,6 +281,10 @@ class ToolRegistry:
             category=cat,
             source=source or f"fn:{name}",
             params=params,
+            returns=returns,
+            examples=examples,
+            tags=all_tags,
+            deprecated=deprecated,
         )
         self.register(tool)
 
@@ -410,12 +472,19 @@ class ToolRegistry:
             self.register_fn(tool_name, desc, fn, category=cat, source=f"alias:{mod_name}")
 
     def scan_all(self):
-        """Scan complet : modules/ + kernel/ + skills + manifest + integrations aliases."""
+        """Scan complet : modules/ + kernel/ + skills + manifest + integrations aliases.
+
+        Idempotent : reset les index avant de rescanner (evite doublons si appele 2x).
+        """
+        self._tools = {}
+        self._categories = {}
+        self._tags = {}
         self.scan_modules()
         self.scan_kernel()
         self.scan_skills()
         self.scan_gaia_manifest()
         self.scan_integrations()
+        self._scanned = True
 
     # ── Interrogation ──────────────────────────────────────────
 
@@ -467,6 +536,28 @@ class ToolRegistry:
     def count(self) -> int:
         self._ensure_scanned()
         return len(self._tools)
+
+    def export_json(self, path: str = None) -> dict:
+        """Exporte le registre en JSON versionné (P1 : detect drift / rollback / CI gate).
+
+        Contenu : total, categories, hash (sur le dump trié), generated_at, tools[].
+        Si `path` fourni, écrit le fichier. Retourne le dict.
+        """
+        self._ensure_scanned()
+        tools = [t.to_dict() for t in self._tools.values()]
+        payload = {
+            "total": len(tools),
+            "categories": {c: len(n) for c, n in _iter_categories(self._categories)},
+            "tools": sorted(tools, key=lambda t: t["name"]),
+        }
+        import hashlib
+        dump = json.dumps(payload, sort_keys=True, ensure_ascii=False)
+        payload["hash"] = hashlib.sha256(dump.encode("utf-8")).hexdigest()[:16]
+        from datetime import datetime, timezone
+        payload["generated_at"] = datetime.now(timezone.utc).isoformat()
+        if path:
+            Path(path).write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+        return payload
 
     def status(self) -> dict:
         self._ensure_scanned()
