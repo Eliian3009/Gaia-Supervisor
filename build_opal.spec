@@ -61,6 +61,13 @@ a = Analysis(
         'kernel.scheduler', 'kernel.sysapi', 'kernel.node',
         'kernel.gaia', 'kernel.boot', 'kernel.router',
         'kernel.audit', 'kernel.scaffolder', 'kernel.vault',
+        # V700 — autonomie
+        'kernel.ora_loop', 'kernel.mesh_recovery',
+        'modules.self_tuning', 'modules.episodic_memory',
+        # V801 — edge
+        'edge', 'edge.node_agent',
+        # V900 — observability
+        'core.monitoring',
         'numpy',
     ],
     hookspath=[],
