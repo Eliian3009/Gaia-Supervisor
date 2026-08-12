@@ -14,6 +14,8 @@ Fonctions:
 """
 
 import time
+import json
+import sys
 from pathlib import Path
 
 import gaia_common as gc
@@ -149,7 +151,16 @@ def generate(
     try:
         from diffusers import StableDiffusionPipeline, StableDiffusionImg2ImgPipeline
     except Exception as e:
-        return gc.err("diffusers indisponible: " + str(e)[:120])
+        # EXE gelé (PyInstaller one-folder) : diffusers non bundle -> delegue au
+        # venv Python complet via subprocess (image_gen_cli.py, pense pour ca).
+        # Fallback transparent : meme signature de retour (gc.ok/gc.err).
+        return _generate_via_cli(
+            text=text, name=name, model=model, width=width, height=height,
+            steps=steps, guidance_scale=guidance_scale, seed=seed,
+            negative_prompt=negative_prompt, output_dir=output_dir,
+            init_image=init_image, strength=strength, preset=preset,
+            enrich=enrich, lcm=lcm,
+        )
 
     # Resoudre le modele demandé (id ou label) -> recuperer ses defaults
     # LCM : si lcm=True et aucun modele explicite, bascule sur le modele LCM par defaut
@@ -313,6 +324,54 @@ def _fit_image(pil_img, width, height):
     nw = max(64, min(1024, nw))
     nh = max(64, min(1024, nh))
     return pil_img.resize((nw, nh), Image.LANCZOS)
+
+
+def _venv_python() -> str:
+    """Resout l'executable Python du venv complet (a torch/diffusers).
+
+    Norme: aucun chemin dur -> via gaia_common (GAIA_BASE/.venv). Fallback sur
+    sys.executable courant si introuvable.
+    """
+    try:
+        import gaia_common as gc
+        base = gc.cfg("GAIA_BASE", None) or str(Path(__file__).resolve().parent.parent)
+        cand = Path(base) / ".venv" / "Scripts" / "python.exe"
+        if cand.exists():
+            return str(cand)
+        cand2 = Path(base) / "venv" / "Scripts" / "python.exe"
+        if cand2.exists():
+            return str(cand2)
+    except Exception:
+        pass
+    return sys.executable
+
+
+def _generate_via_cli(**params):
+    """Fallback EXE gelé: delegue la generation au venv Python complet (subprocess).
+
+    Lance `python -m modules.image_gen_cli <json>` et renvoie son JSON
+    (gc.ok/gc.err). Permet a l'EXE (sans diffusers) de generer quand meme.
+    """
+    import subprocess
+    from pathlib import Path as _P
+    cli = _P(__file__).resolve().parent / "image_gen_cli.py"
+    py = _venv_python()
+    payload = {k: v for k, v in params.items() if v is not None}
+    try:
+        proc = subprocess.run(
+            [py, "-m", "modules.image_gen_cli", json.dumps(payload, ensure_ascii=False)],
+            capture_output=True, text=True,
+            cwd=str(_P(__file__).resolve().parent.parent),
+            timeout=600,
+        )
+    except Exception as e:
+        return gc.err("delegation image_gen_cli: " + str(e)[:160])
+    if proc.returncode != 0 and not proc.stdout.strip():
+        return gc.err("image_gen_cli exit %d: %s" % (proc.returncode, proc.stderr[:300]))
+    try:
+        return json.loads(proc.stdout.strip().splitlines()[-1])
+    except Exception:
+        return gc.err("reponse image_gen_cli illisible: " + proc.stdout[:200])
 
 
 def list_images():
