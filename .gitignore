@@ -7,7 +7,7 @@ venv/
 __pycache__/
 *.pyc
 
-# Donnees de fonctionnement (visages, archives) - sur GAIA_BASE, hors repo
+# Données de fonctionnement (visages, archives) - sur GAIA_BASE, hors repo
 faces/
 /archive/
 memory/
@@ -48,7 +48,7 @@ build_*/
 build_exe*.spec
 build_debug.spec
 
-# Modeles binaires lourds (poids DNN) - a garder hors git (D:\Gaia\models)
+# Modèles binaires lourds (poids DNN) - a garder hors git (D:\Gaia\models)
 models/
 *.caffemodel
 *.t7
@@ -62,9 +62,8 @@ mediamtx/
 # Binaires volumineux (ne pas versionner)
 *.zip
 !archives/Gaia-Opal-*-REFERENCE.zip
-*.exe
 
-# Fichiers volumineux / non versionnes
+# Fichiers volumineux / non versionnés
 .hermes/
 recovered/
 
@@ -77,11 +76,11 @@ D:\\Gaia/
 # Git worktrees (autres projets, build/dist inclus) - hors git
 .worktrees/
 
-# Rapports de test generes (batterie tests/)
+# Rapports de test générés (batterie tests/)
 tests/last_report.json
 tests/last_unit.json
 
-# Etat runtime du launcher (fenetre UI courante) - hors repo
+# État runtime du launcher (fenêtre UI courante) - hors repo
 ui_window.json
 
 # Logs
@@ -94,11 +93,23 @@ voix/
 # Runtime sim state (WiFi/BT)
 state/*_sim.json
 
+# Textures Wasteland artefacts
 resources/textures/wasteland/.palette
 resources/textures/wasteland/surface_master.png
 
 # Frigate auto-generated TLS certs (secrets)
 auto.crt
 auto.key
+
+# Temp tests
 .tmp_test*/
+
+# Screenshots/png (sauf archives)
 *.png
+
+# V1300 — Code-signing certs (autofinalisés, non-commités — Trust=0)
+certs/gaia-opal-codesign.pfx
+certs/gaia-opal-codesign.crt
+certs/gaia-opal-codesign.key
+certs/gaia-opal-codesign.cer
+certs/extracted.cer
