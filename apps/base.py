@@ -177,6 +177,7 @@ _FALLBACKS: dict[str, tuple[str, str]] = {
     "list_audio_devices": ("devices", "list_audio_devices"),
     "speak": ("voice_engine", "speak"),
     "list_cameras": ("devices", "list_cameras"),
+    "flash_firmware": ("cam_ext", "flash_firmware"),
     "recommended_threshold": ("face_config", "recommended_threshold"),
     # Network aliases expected by Gaia-Opal.
     "wifi_scan": ("network_devices", "wifi_networks"),
@@ -184,6 +185,9 @@ _FALLBACKS: dict[str, tuple[str, str]] = {
     "wifi_connect": ("network_devices", "wifi_connect"),
     "wifi_disconnect": ("network_devices", "wifi_disconnect"),
     "wifi_networks": ("network_devices", "wifi_networks"),
+    "connected_devices": ("network_devices", "connected_devices"),
+    "intrusions": ("network_devices", "intrusions"),
+    "scan": ("usb_watch", "scan"),
     "bt_scan": ("bluetooth_devices", "bt_scan"),
     "bt_status": ("bluetooth_devices", "bt_status"),
     "bt_pair": ("bluetooth_devices", "bt_pair"),

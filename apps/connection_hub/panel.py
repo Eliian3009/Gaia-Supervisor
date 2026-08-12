@@ -170,17 +170,18 @@ class ConnectionHubPanel(BaseAppPanel):
         self.present_result("Appairage assisté", res)
 
     def _usb_scan(self) -> None:
-        try:
-            from usb_watch import scan
-
-            res = scan()
-        except Exception as exc:
-            res = {"ok": False, "error": str(exc)}
+        # KISS : delegue au ToolRegistry (outil 'scan' -> usb_watch.scan),
+        # call_tool gere le fallback et l'erreur proprement.
+        res = self.call_tool("scan")
         self.usb_list.clear()
-        if res.get("ok"):
-            for dev in res.get("devices") or res.get("cameras") or []:
-                self.usb_list.addItem(str(dev))
-        self.present_result("Scan USB", res if isinstance(res, dict) and "ok" in res else {"ok": True, "result": res})
+        data = res.get("result") if res.get("ok") else res
+        items = []
+        if isinstance(data, dict):
+            items = data.get("devices") or data.get("cameras") or []
+        for dev in items:
+            label = dev.get("name") if isinstance(dev, dict) else str(dev)
+            self.usb_list.addItem(str(label))
+        self.present_result("Scan USB", res)
 
     def _usb_reprogram(self) -> None:
         fw, ok = QInputDialog.getText(
@@ -190,12 +191,8 @@ class ConnectionHubPanel(BaseAppPanel):
         )
         if not ok or not fw.strip():
             return
-        try:
-            from cam_ext import flash_firmware
-
-            res = flash_firmware(0, fw.strip())
-        except Exception as exc:
-            res = {"ok": False, "error": str(exc)}
+        # Garde-fou : flash_firmware renvoie une erreur explicite (brick risk).
+        res = self.call_tool("flash_firmware", camera_index=0, firmware=fw.strip())
         self.present_result("Reprogrammation caméra", res)
 
     def _auto_analyze(self) -> None:
@@ -203,3 +200,8 @@ class ConnectionHubPanel(BaseAppPanel):
         self._run("bt_scan", list_widget=self.bt_list)
         self._usb_scan()
         self.set_status("Analyse automatique Wi-Fi + Bluetooth + USB terminée.", True)
+
+
+def build_panel(parent=None) -> "ConnectionHubPanel":
+    """Factory : construit le panneau Connexion (point d'entrée testable)."""
+    return ConnectionHubPanel(parent)
