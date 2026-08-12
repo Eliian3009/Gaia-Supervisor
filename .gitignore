@@ -113,3 +113,6 @@ certs/gaia-opal-codesign.crt
 certs/gaia-opal-codesign.key
 certs/gaia-opal-codesign.cer
 certs/extracted.cer
+certs/gaia-opal-codesign.der
+certs/gaia-opal-codesign.pem
+.gitignore certs V1900-add-extracted.der-pem
