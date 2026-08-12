@@ -25,7 +25,7 @@ EXCLUDE_MODS = [
     'PyQt6.QtSvg', 'PyQt6.QtUiTools',
 ]
 
-BAD_PY = ('devices.py', 'face_engine.py', 'cam_ext.py', 'usb_watch.py', 'faces.py')
+BAD_PY = ('devices.py', 'face_engine.py', 'faces.py')
 # DLLs runtime a NE PAS bundliser (fournies par Windows) -> évite EXIT=127
 BAD_DLL = ('vcruntime', 'msvcp', 'api-ms-win', 'concrt', 'ucrtbase', 'vcruntime140_1')
 
@@ -80,6 +80,9 @@ a = Analysis(
         'kernel.orchestrator',
         # V1600 — UI Dashboard
         'ui.frigate_dashboard',
+        # Connexion — modules racine (wrappers PowerShell reels)
+        'network_devices', 'bluetooth_devices', 'usb_watch', 'cam_ext',
+        'devices',
     ],
     hookspath=[],
     hooksconfig={},
