@@ -110,12 +110,53 @@ class ToolRegistry:
     """Registre central de tous les outils Gaia-OS.
 
     Ga-ia interroge ce registre pour savoir ce qu'elle peut faire.
-    Les modules s'enregistrent automatiquement au boot.
+    Les modules s'enregistrent automatiquement au boot (ou lazy).
     """
 
-    def __init__(self):
+    def __init__(self, lazy: bool = True):
         self._tools: dict[str, Tool] = {}
         self._categories: dict[str, list[str]] = {}
+        self._scanned = False
+        self._lazy = lazy
+        # Index par tags (multi-catégories pour recherche sémantique)
+        self._tags: dict[str, list[str]] = {}
+
+    def _ensure_scanned(self):
+        """Lazy scan: ne scanne qu'à la première utilisation."""
+        if not self._scanned:
+            self.scan_all()
+            self._scanned = True
+
+    # ── Index & Tags ────────────────────────────────────────────
+
+    def tools_by_category(self, category: str) -> list[Tool]:
+        """Retourne les outils d'une catégorie (O(1) via index)."""
+        self._ensure_scanned()
+        names = self._categories.get(category, [])
+        return [self._tools[n] for n in names if n in self._tools]
+
+    def tools_by_tag(self, tag: str) -> list[Tool]:
+        """Retourne les outils tagués (O(1) via index)."""
+        self._ensure_scanned()
+        names = self._tags.get(tag, [])
+        return [self._tools[n] for n in names if n in self._tools]
+
+    def add_tag(self, tool_name: str, tag: str):
+        """Ajoute un tag à un outil (pour recherche multi-dimensionnelle)."""
+        if tag not in self._tags:
+            self._tags[tag] = []
+        if tool_name not in self._tags[tag]:
+            self._tags[tag].append(tool_name)
+
+    def all_categories(self) -> list[str]:
+        """Liste toutes les catégories (O(1))."""
+        self._ensure_scanned()
+        return sorted(self._categories.keys())
+
+    def all_tags(self) -> list[str]:
+        """Liste tous les tags (O(1))."""
+        self._ensure_scanned()
+        return sorted(self._tags.keys())
 
     # ── Enregistrement ─────────────────────────────────────────
 
@@ -124,7 +165,8 @@ class ToolRegistry:
 
         Collision de nom -> desambiguisation (module__nom) pour que LES DEUX
         outils restent joignables (aucun ecrasement silencieux). Le 1er enregistre
-        garde son nom ; les suivants deviennent `module__nom`."""
+        garde son nom ; les suivants deviennent `module__nom`.
+        """
         name = tool.name
         if name in self._tools:
             short = tool.source.split(":")[-1].split(".")[-1] or "dup"
@@ -138,6 +180,11 @@ class ToolRegistry:
             self._categories[cat] = []
         if tool.name not in self._categories[cat]:
             self._categories[cat].append(tool.name)
+        # Auto-tags : catégorie + module source
+        self.add_tag(tool.name, cat)
+        mod_tag = tool.source.split(":")[-1] if ":" in tool.source else tool.source
+        if mod_tag:
+            self.add_tag(tool.name, mod_tag)
 
     def register_fn(self, name: str, description: str, fn: Callable,
                     category: str = None, source: str = None):
@@ -236,7 +283,6 @@ class ToolRegistry:
             source = f"module:{mod_name.split('.')[-1]}"
             # Collision : un outil de meme nom existe deja -> warning (P1 coherence)
             if name in self._tools:
-                import logging
                 logging.getLogger("gaia.tool").warning(
                     "Outil '%s' ecrase (deja enregistre par %s) — collision silencieuse dans %s",
                     name, self._tools[name].source, source)
@@ -374,27 +420,34 @@ class ToolRegistry:
     # ── Interrogation ──────────────────────────────────────────
 
     def get(self, name: str) -> Optional[Tool]:
+        self._ensure_scanned()
         return self._tools.get(name)
 
-    def find(self, query: str = "", category: str = None) -> list[Tool]:
-        """Trouve des outils par texte ou catégorie."""
-        results = []
+    def find(self, query: str = "", category: str = None, tag: str = None) -> list[Tool]:
+        """Trouve des outils par texte, catégorie ou tag."""
+        self._ensure_scanned()
+        # Si catégorie ou tag spécifié, utiliser l'index O(1)
+        if category:
+            base = self.tools_by_category(category)
+        elif tag:
+            base = self.tools_by_tag(tag)
+        else:
+            base = list(self._tools.values())
+        if not query:
+            return base
         query_lower = query.lower()
-        for tool in self._tools.values():
-            if category and tool.category != category:
-                continue
-            if not query or query_lower in tool.name.lower() or query_lower in tool.description.lower():
-                results.append(tool)
-        return results
+        return [t for t in base if query_lower in t.name.lower() or query_lower in t.description.lower()]
 
     def list_by_category(self) -> dict[str, list[dict]]:
+        self._ensure_scanned()
         return {
-            cat: [self._tools[n].to_dict() for n in names]
-            for cat, names in sorted(self._categories.items())
+            cat: [self._tools[n].to_dict() for n in names if n in self._tools]
+            for cat, names in _iter_categories(self._categories)
         }
 
     def call(self, tool_name: str, /, **kwargs) -> dict:
         """Appelle un outil par son nom. Retour norme CONVENTIONS.md."""
+        self._ensure_scanned()
         tool = self._tools.get(tool_name)
         if not tool:
             return {"ok": False, "error": f"outil '{tool_name}' inconnu"}
@@ -402,6 +455,7 @@ class ToolRegistry:
 
     def unregister(self, name: str) -> bool:
         """Retire un outil du registre (V140 : déchargement de plugin)."""
+        self._ensure_scanned()
         tool = self._tools.pop(name, None)
         if tool is None:
             return False
@@ -411,15 +465,22 @@ class ToolRegistry:
         return True
 
     def count(self) -> int:
+        self._ensure_scanned()
         return len(self._tools)
 
     def status(self) -> dict:
+        self._ensure_scanned()
         cats = {cat: len(names) for cat, names in self._categories.items()}
         return {
             "total": self.count(),
             "categories": cats,
             "tools": [t.to_dict() for t in self._tools.values()],
         }
+
+
+def _iter_categories(cats: dict) -> list:
+    """Helper : itère (cat, names) trié."""
+    return sorted(cats.items())
 
 
 # Singleton
@@ -443,11 +504,6 @@ def get_tool_registry() -> ToolRegistry:
     sys.path.insert(0, str(root))
 
     if _registry is None:
-        _registry = ToolRegistry()
-        _registry.scan_all()
+        _registry = ToolRegistry(lazy=True)
+        # Scan différé (lazy) : déclenché au 1er get/find/count via _ensure_scanned()
     return _registry
-
-
-def reset_tool_registry():
-    global _registry
-    _registry = None

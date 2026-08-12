@@ -1,6 +1,1 @@
 * text=auto eol=lf
-*.py text eol=lf
-*.spec text eol=lf
-*.bat text eol=crlf
-*.html text eol=lf
-*.md text eol=lf

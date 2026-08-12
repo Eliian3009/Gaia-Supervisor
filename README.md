@@ -324,7 +324,11 @@ Creer-Bureau-Presentation.bat         REM raccourcis + copies Bureau
 
 ~**518 outils** auto-découverts au boot (`kernel/tool.py` : `modules/` + `kernel/` + `skills` + manifest + aliases). Inventaire : `REGISTRE.md`, `apps/tool_catalog.py`.
 
-> **Cohérence** : le scanner exclut désormais les re-exports `typing`/`builtins` (ex. `Any`, `Dict`, `Path`, `dataclass`) et **désambiguïse** les collisions de nom (anciennement écrasées silencieusement — ex. `generate`, `list_cameras`, `status`, `query`, `notify`). Le 1er enregistré garde son nom ; les suivants deviennent `module__nom`. 7 alias exposent la même fonction sous 2 noms (`crg_build`/`build_or_update`, `omniroute`/`route`, `orca_spawn`/`spawn_fleet`, …) — conservés volontairement (noms stables + noms internes).
+> **Cohérence & perf** (branche `audit-coherence-v1`) :
+> - **Lazy scan** : le registre s'instancie en ~0 ms ; le scan complet (518 outils) ne se déclenche qu'au 1er accès (`get`/`find`/`count`).
+> - **Index O(1)** : `tools_by_category(cat)` / `tools_by_tag(tag)` / `find(category=, tag=)` utilisent un index dict (pas de scan linéaire).
+> - **Tags auto** : chaque outil est tagué par sa catégorie + son module source (ex. `frigate_bridge`).
+> - Le scanner exclut les re-exports `typing`/`builtins` et **désambiguïse** les collisions de nom (ex. `generate`, `list_cameras`, `status`, `query`, `notify`) → `module__nom`. Le 1er enregistré garde son nom ; les suivants deviennent `module__nom`. 7 alias exposent la même fonction sous 2 noms (`crg_build`/`build_or_update`, `omniroute`/`route`, `orca_spawn`/`spawn_fleet`, …) — conservés volontairement.
 
 ---
 
