@@ -440,3 +440,11 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Observé** : 6/6 PDF regénérés · wireframes cuivre · page voir.html avec liens navigateur
 - **Erreurs** : (aucune)
 - **Notes** : GitHub ne rend pas les PDF — utiliser htmlpreview ou HTML local
+
+## 2026-08-11 18:15 — ui-unifiee-lire-html-lisible
+- **Résultat** : PASS
+- **Commande / action** : `build_lire_html()` · `css_unifiee_screen_bundle()` · police 18px · page unique `lire.html`
+- **Attendu** : texte lisible écran · pas de format A4 min-height · liens relatifs voir.html
+- **Observé** : lire.html 26 Ko · 5 concepts + synthèse en scroll · Orange Rouille
+- **Erreurs** : (aucune)
+- **Notes** : concept-*.html restent pour export PDF (texte petit) — utiliser lire.html pour lecture

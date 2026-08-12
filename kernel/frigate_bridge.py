@@ -13,6 +13,30 @@ DEFAULT_CAMERA = os.environ.get("GAIA_FRIDGE_CAM", "usb")
 DEFAULT_POLL = float(os.environ.get("GAIA_FRIDGE_POLL", "2.0"))
 HTTP_TIMEOUT = 5
 
+
+def _sim_mode() -> bool:
+    return os.environ.get("GAIA_FRIGATE_BACKEND", "").strip().lower() == "sim"
+
+
+def _sim_events(camera: str, limit: int = 10) -> list["FrigateEvent"]:
+    """Événements factices (zéro réseau) pour simulation V1600."""
+    labels = ["person", "cat", "car"]
+    out: list[FrigateEvent] = []
+    t = time.time()
+    for i in range(min(limit, 3)):
+        out.append(
+            FrigateEvent(
+                event_id=f"sim_{int(t)}_{i}",
+                camera=camera,
+                label=labels[i % len(labels)],
+                score=0.75 + 0.1 * i,
+                started_at=t - i * 2,
+                ended_at=None,
+                box={"x": 0.1 * i, "y": 0.2, "w": 0.2, "h": 0.3},
+            )
+        )
+    return out
+
 @dataclass
 class FrigateEvent:
     event_id: str
@@ -23,6 +47,11 @@ class FrigateEvent:
     ended_at: Optional[float]
     region: tuple = (0, 0, 0, 0)
     snapshot_url: str = ""
+    box: dict = None  # type: ignore[assignment]
+
+    def __post_init__(self) -> None:
+        if self.box is None:
+            self.box = {}
 
 @dataclass
 class FrigateHealth:
@@ -54,6 +83,14 @@ class FrigateBridge:
             return None
 
     def get_health(self) -> FrigateHealth:
+        if _sim_mode():
+            return FrigateHealth(
+                available=True,
+                container_up=True,
+                cameras={self.camera: {}},
+                uptime_s=3600,
+                detection_fps=5.0,
+            )
         stats = self._api_get("/api/stats")
         cameras = self._api_get("/api/cameras")
         return FrigateHealth(available=bool(stats), container_up=bool(stats),
@@ -62,6 +99,8 @@ class FrigateBridge:
                              detection_fps=float(stats.get("detection",{}).get("fps",0.0)) if stats else 0.0)
 
     def get_recent_events(self, after: float = 0.0, limit: int = 10) -> list[FrigateEvent]:
+        if _sim_mode():
+            return [e for e in _sim_events(self.camera, limit) if e.started_at > after]
         params = f"cameras={self.camera}&limit={limit}"
         if after > 0: params += f"&after={int(after)}"
         data = self._api_get("/api/events", params)
@@ -70,6 +109,7 @@ class FrigateBridge:
         for ev in data:
             try:
                 started = float(ev.get("started_at", 0)) or time.time()
+                box = ev.get("box") if isinstance(ev.get("box"), dict) else {}
                 events.append(FrigateEvent(
                     event_id=ev.get("id", str(time.time())),
                     camera=ev.get("camera", self.camera),
@@ -77,9 +117,11 @@ class FrigateBridge:
                     score=float(ev.get("score", 0.0)),
                     started_at=started,
                     ended_at=float(ev.get("ended_at")) if ev.get("ended_at") else None,
-                    region=tuple(ev.get("region", [0,0,0,0])),
+                    region=tuple(ev.get("region", [0, 0, 0, 0])),
                     snapshot_url=ev.get("snapshot", ""),
+                    box=box,
                 ))
+                events[-1].box = ev.get("box") if isinstance(ev.get("box"), dict) else {}
             except (TypeError, ValueError): continue
         return sorted(events, key=lambda e: e.started_at)
 
@@ -116,7 +158,7 @@ class FrigateBridge:
             t = "frigate.event.end" if ev.ended_at else "frigate.event.new"
             self._emit(t, {"event_id": ev.event_id, "camera": ev.camera, "label": ev.label,
                            "score": ev.score, "started_at": ev.started_at, "ended_at": ev.ended_at,
-                           "snapshot_url": ev.snapshot_url, "ts": time.time()})
+                           "snapshot_url": ev.snapshot_url, "box": ev.box, "ts": time.time()})
 
     def _emit(self, event_type: str, payload: dict):
         try:

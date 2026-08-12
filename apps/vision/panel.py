@@ -1,6 +1,8 @@
 """Vision app panel — vue simple."""
 from __future__ import annotations
 
+import os
+
 from PyQt6.QtWidgets import QFileDialog, QListWidget
 
 from apps.base import BaseAppPanel
@@ -9,6 +11,11 @@ try:
     from modules.vision_engine import vision_analyze_image
 except ImportError:  # module optionnel : ne casse pas l'UI si absent
     vision_analyze_image = None
+
+try:
+    from ui.frigate_dashboard import FrigateDashboardWidget
+except ImportError:
+    FrigateDashboardWidget = None  # type: ignore[misc, assignment]
 
 
 class VisionPanel(BaseAppPanel):
@@ -25,6 +32,17 @@ class VisionPanel(BaseAppPanel):
         self.camera_list = QListWidget()
         self.camera_list.setMaximumHeight(72)
         self.body_layout.addWidget(self.camera_list)
+
+        if FrigateDashboardWidget is not None:
+            use_poller = os.environ.get("GAIA_FRIGATE_BACKEND", "").strip().lower() != "sim"
+            self._frigate_dash = FrigateDashboardWidget(
+                width=480,
+                height=360,
+                use_eventbus=True,
+                use_poller=use_poller,
+                parent=self,
+            )
+            self.body_layout.addWidget(self._frigate_dash)
 
         self.add_action_row(
             [("📷 Lister caméras", self.refresh), ("👤 Présence", self._presence),
