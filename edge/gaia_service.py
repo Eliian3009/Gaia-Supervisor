@@ -62,6 +62,7 @@ class GaiaEdgeService(win32serviceutil.ServiceFramework if HAS_PYWIN32 else obje
         self._running = False
         self._agent: Optional[Any] = None
         self._llm: Optional[Any] = None
+        self._orch: Optional[Any] = None   # V1520 Orchestrateur EventBus
         self._threads: list[threading.Thread] = []
 
     def _start_components(self) -> None:
@@ -73,6 +74,16 @@ class GaiaEdgeService(win32serviceutil.ServiceFramework if HAS_PYWIN32 else obje
         self._agent.start()
         self._llm.start()
         log.info("GaiaEdgeService — NodeAgent + EdgeLLM démarrés")
+
+        # V1520 — Orchestrateur Frigate → LLM Edge → Action
+        try:
+            from kernel.orchestrator import get_orchestrator
+            self._orch = get_orchestrator(edge_llm_url="http://127.0.0.1:11435")
+            self._orch.start()
+            log.info("GaiaEdgeService — V1520 Orchestrateur démarré (fridge→LLM→action)")
+        except Exception as exc:
+            log.debug(f"Orchestrateur init: {exc}")
+            self._orch = None
 
         # Bridge mesh → LLM (EventBus)
         threading.Thread(
@@ -117,7 +128,10 @@ class GaiaEdgeService(win32serviceutil.ServiceFramework if HAS_PYWIN32 else obje
         if self._llm:
             try: self._llm.stop()
             except Exception as exc: log.debug(f"llm stop: {exc}")
-        log.info("GaiaEdgeService — arrêt complet")
+        if self._orch:
+            try: self._orch.stop()
+            except Exception as exc: log.debug(f"orch stop: {exc}")
+        log.info("GaiaEdgeService — arrêt complet (agent + llm + orchestrator)")
 
     # ── Service handlers ──
     def SvcStop(self) -> None:
