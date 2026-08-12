@@ -1,19 +1,16 @@
-# Gaia-Opal V1000 → V1600 — Architecture Complète
-
-> Fresh Final Verification: **4/4 ALL PASS ✅** (HEAD 28823e4)
-
-## 📋 Roadmap complète<tool_call>write_file<arg_key>contents</arg_key><arg_value>Version,Feature,Module,Fresh Verify
-V1000,Build GA,Tag + EXE 69.7MB,✅ 8/8 (hook V141)
-V1010,Edge LLM Q4_K_M,edge/edge_llm.py :11435,✅ 7/7
-V1020,LLM Router,Ollama→Edge→Nous fallback,✅ 6/6
-V1040,Installeurs zero UAC,.ps1 + .cmd,✅ 6/6
-V1110,Service Windows,bg 24/7,✅ 6/6
-V1200,Updater diff binaire,core/updater.py,✅ 5/5
-V1300,Code signing,Cert RSA-4096 + osslsigncode,✅ 7/7
-V1310,CI/CD,GH Actions build.yml,✅ 5/5
-V1450,Frigate Bridge,RTSP→EventBus,✅ 5/5
-V1500,Détection Vérif,cam config + EventBus check,✅ 6/6
-V1510,Orchestrateur rules,kernel/orchestrator.py,✅ 5/5
-V1520,Orchestrateur LLM,Frigate→LLM→Action,✅ 7/7
-V1530,Service+Orchestrator,lifecycle start/stop,✅ 6/6
-V1600,Build signed EXE,PyInstaller + signature 47MB,✅ 4/4 FINAL
+| Version | Feature | Module | Status |
+|---------|---------|--------|--------|
+| V1000 | Build GA | Tag + EXE 69.7MB | ✅ |
+| V1010 | Edge LLM | edge/edge_llm.py :11435 | ✅ |
+| V1020 | Router | kernel/llm_router.py | ✅ |
+| V1040 | Installeurs | Zero UAC | ✅ |
+| V1110 | Service Windows | bg 24/7 | ✅ |
+| V1200 | Updater | core/updater.py | ✅ |
+| V1300 | Code signing | certs + osslsigncode | ✅ |
+| V1310 | CI/CD | build.yml | ✅ |
+| V1450 | Frigate Bridge | RTSP→EventBus | ✅ |
+| V1500 | Détection Vérif | cam config | ✅ |
+| V1510 | Orchestrateur | fallback rules | ✅ |
+| V1520 | Orchestrateur LLM | Frigate→LLM→Action | ✅ |
+| V1530 | Service+Orchestrator | lifecycle | ✅ |
+| V1600 | UI Dashboard | PyQt6 live cam + heatmap | ✅ |
