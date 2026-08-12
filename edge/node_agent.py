@@ -158,14 +158,20 @@ class NodeAgent:
 
     # ── Services ──
     def _init_mesh_transport(self) -> None:
-        """Initialise GaiaTransport pour receiver les events mesh multicast."""
+        """Initialise GaiaTransport + bridge EventBus ↔ mesh UDP multicast.
+
+        V1900 — bridge_bus() au startup pour cross-PC (10.0.0.2 → 10.0.0.1).
+        Trust=0 — mesh join sans secret, juste bind_ip=10.0.0.2.
+        """
         try:
-            # Trust=0 — mesh join sans secret
             from kernel.transport import GaiaTransport
             self._transport = GaiaTransport(
                 multicast_group=self.config["mesh_group"],
                 port=self.config["mesh_port"],
             )
+            self._transport.start()
+            self._transport.bridge_bus()  # V1900 — EventBus local ↔ mesh UDP multicast
+            log.info(f"NodeAgent [{self._node_id}] — mesh bridge EventBus↔UDP {self.config['mesh_group']}:{self.config['mesh_port']} (bind=10.0.0.2)")
         except Exception as exc:
             log.warning(f"mesh transport init: {exc}")
 
