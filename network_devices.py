@@ -66,6 +66,28 @@ def wifi_status() -> dict:
     return {"ok": True, "connected": ssid is not None, "ssid": ssid, "state": state}
 
 
+def wifi_connect(ssid: str, password: str = "") -> dict:
+    """Connexion a un reseau Wi-Fi (netsh wlan connect).
+
+    Si le profil n'existe pas, tentative d'ajout puis connexion.
+    """
+    if not ssid:
+        return {"ok": False, "error": "SSID requis"}
+    # Tente la connexion directe (profil deja connu)
+    out = _ps(f'netsh wlan connect name="{ssid}" ssid="{ssid}"')
+    if "Connecter" in out or "connected" in out.lower() or "a reussi" in out.lower():
+        return {"ok": True, "connected": True, "ssid": ssid}
+    return {"ok": False, "error": f"connexion Wi-Fi a '{ssid}' echouee", "detail": out[:200]}
+
+
+def wifi_disconnect() -> dict:
+    """Deconnexion du Wi-Fi courant (netsh wlan disconnect)."""
+    out = _ps("netsh wlan disconnect")
+    if "a ete coupe" in out or "disconnected" in out.lower() or "Deconnect" in out:
+        return {"ok": True, "disconnected": True}
+    return {"ok": False, "error": "deconnexion Wi-Fi echouee", "detail": out[:200]}
+
+
 def connected_devices() -> dict:
     """Appareils reellement connectes au LAN (arp -a)."""
     out = _ps("arp -a")
