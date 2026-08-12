@@ -10,9 +10,11 @@ Poll tiered (threads + signaux Qt thread-safe) :
 from __future__ import annotations
 
 import shutil
+import json
 import subprocess
 import threading
 from typing import Any, Callable, Optional
+from urllib.request import urlopen
 
 from PyQt6.QtCore import Qt, QTimer, QMetaObject, Q_ARG, pyqtSignal
 from PyQt6.QtWidgets import (
@@ -49,6 +51,14 @@ from ui.card_styles import (
     sync_from_theme,
 )
 from ui.dpi import fluid_bounds
+
+# V900.2 — import config monitoring centralisé
+try:
+    from core.monitoring import MONITOR_HOST, MONITOR_PORT
+except Exception:
+    from os import environ
+    MONITOR_HOST = environ.get("GAIA_MONITOR_HOST", "127.0.0.1")
+    MONITOR_PORT = int(environ.get("GAIA_MONITOR_PORT", "5500"))
 
 
 def _safe_call(fn: Callable[..., Any], default: Any = None) -> Any:
@@ -291,7 +301,7 @@ class StatusColumn(QFrame):
         self._cards_layout.setContentsMargins(0, 0, 0, 0)
         self._cards_layout.setSpacing(8)
 
-        # ── Ressources ──
+        # ── Ressources (V900.1 monitoring.py intégré) ──
         self._card_res = StatusCard("💻", "Ressources", "health", show_summary=False)
         self._card_res.open_requested.connect(lambda: self.module_requested.emit("health"))
         res_lay = self._card_res.body_layout()
@@ -304,7 +314,17 @@ class StatusColumn(QFrame):
         self._disk_lbl = QLabel("💾 Disque : …")
         self._disk_lbl.setStyleSheet(f"color:{C_MUTED}; font-size:10px;")
         res_lay.addWidget(self._disk_lbl)
-        self._cards_layout.addWidget(self._card_res)
+
+        # V900.2 — Carte monitoring HTTP en temps réel (10s poll)
+        self._card_mon = StatusCard("📊", "Monitoring Live", show_summary=False)
+        mon_lay = self._card_mon.body_layout()
+        self._mon_status_lbl = QLabel("État : …")
+        self._mon_status_lbl.setStyleSheet(f"color:{C_MUTED}; font-size:10px;")
+        mon_lay.addWidget(self._mon_status_lbl)
+        self._mon_mesh_lbl = QLabel("Mesh : …")
+        self._mon_mesh_lbl.setStyleSheet(f"color:{C_MUTED}; font-size:10px;")
+        mon_lay.addWidget(self._mon_mesh_lbl)
+        self._cards_layout.addWidget(self._card_mon)
 
         # ── Cluster ──
         self._card_nodes = StatusCard("🖧", "Cluster RJ45", "health")
@@ -396,8 +416,14 @@ class StatusColumn(QFrame):
         self._t_auto.start(3000)
         self._poll_autopilot()
 
+        # V900.2 — poll HTTP monitoring (kernel.monitoring V901)
+        self._t_mon = QTimer(self)
+        self._t_mon.timeout.connect(self._poll_monitoring)
+        self._t_mon.start(10000)  # 10s
+        self._poll_monitoring()
+
     def stop_timers(self) -> None:
-        for name in ("_t_ping", "_t_res", "_t_dev", "_t_usb", "_t_mail", "_t_auto"):
+        for name in ("_t_ping", "_t_res", "_t_dev", "_t_usb", "_t_mail", "_t_auto", "_t_mon"):
             t = getattr(self, name, None)
             if t is not None:
                 t.stop()
@@ -472,6 +498,19 @@ class StatusColumn(QFrame):
 
         self._run_bg(work)
 
+    def _poll_monitoring(self) -> None:
+        """V900.2 — poll HTTP /health (kernel.monitoring V901)."""
+        def work():
+            try:
+                import urllib.request
+                with urlopen(f"http://{MONITOR_HOST}:{MONITOR_PORT}/health", timeout=3) as resp:
+                    health = json.loads(resp.read().decode("utf-8"))
+            except Exception:
+                health = {"ok": False, "mesh_nodes": 0, "gpu_available": False}
+            self._gui_apply("_apply_monitoring", health)
+
+        self._run_bg(work)
+
     # ── Apply UI ──
 
     def _apply_autopilot(self, on: bool) -> None:
@@ -481,6 +520,20 @@ class StatusColumn(QFrame):
         else:
             self._auto_chip.setText("Autopilot · OFF")
             self._auto_chip.setStyleSheet(chip_badge_style())
+
+    def _apply_monitoring(self, health: dict) -> None:
+        """Mets à jour la carte Monitoring Live depuis /health HTTP."""
+        ok = health.get("ok", False)
+        mesh = health.get("mesh_nodes", 0)
+        gpu = health.get("gpu_available", False)
+        status_text = "OK" if ok else "Down"
+        status_color = C_OK if ok else C_ERR
+        self._mon_status_lbl.setText(f"État : {status_text}")
+        self._mon_status_lbl.setStyleSheet(f"color:{status_color}; font-size:10px; font-weight:600;")
+        mesh_color = C_OK if mesh >= 2 else (C_WARN if mesh >= 1 else C_ERR)
+        self._mon_mesh_lbl.setText(f"Mesh : {mesh}/2 nodes")
+        self._mon_mesh_lbl.setStyleSheet(f"color:{mesh_color}; font-size:10px;")
+        self._card_mon.set_status("ok" if ok and mesh >= 1 else "warn")
 
     def _apply_resources(self, data: dict) -> None:
         self._cpu_row.set_value(data.get("cpu"))
