@@ -149,32 +149,62 @@ def _embed_model_name():
     return _EMBED_MODEL
 
 
+import functools
+
+_EMBED_AVAIL_CACHE = {"ts": 0.0, "ok": False}
+_EMBED_AVAIL_TTL = 5.0  # secondes — evite un ping Ollama a CHAQUE recherche
+
+
 def _embed_available() -> bool:
-    """Vrai si Ollama local repond (endpoint /api/tags)."""
+    """Vrai si Ollama local repond (endpoint /api/tags).
+
+    Cache TTL 5 s : le ping n'est plus fait a chaque appel de recherche
+    (corrige freeze/attente de 1.5 s si Ollama lent)."""
+    import time as _t
+    now = _t.time()
+    if now - _EMBED_AVAIL_CACHE["ts"] < _EMBED_AVAIL_TTL:
+        return _EMBED_AVAIL_CACHE["ok"]
     try:
-        import requests
-        r = requests.get(f"{_ollama_http_base()}/api/tags", timeout=1.5)
-        return r.status_code == 200
+        import httpx
+        r = httpx.get(f"{_ollama_http_base()}/api/tags", timeout=1.5)
+        ok = r.status_code == 200
     except Exception:
-        return False
+        ok = False
+    _EMBED_AVAIL_CACHE["ts"] = now
+    _EMBED_AVAIL_CACHE["ok"] = ok
+    return ok
 
 
-def _embed_texts(texts):
-    """Vecteurs locaux via Ollama /api/embed. None si down."""
+@functools.lru_cache(maxsize=1024)
+def _embed_texts_cached(texts_key: tuple) -> tuple:
+    """Embeddings (cache LRU) — texts_key = tuple des textes + modele."""
+    texts = list(texts_key)
+    model = _embed_model_name()
     try:
-        import requests
-        r = requests.post(
+        import httpx
+        r = httpx.post(
             f"{_ollama_http_base()}/api/embed",
-            json={"model": _embed_model_name(), "input": texts},
+            json={"model": model, "input": texts},
             timeout=30,
         )
         if r.status_code != 200:
-            return None
+            return ()
         data = r.json()
         emb = data.get("embeddings") or []
-        return [e for e in emb if e]
+        return tuple(tuple(e) for e in emb if e)
     except Exception:
+        return ()
+
+
+def _embed_texts(texts):
+    """Vecteurs locaux via Ollama /api/embed (cache LRU). None si down."""
+    import hashlib
+    model = _embed_model_name()
+    key = tuple(texts) + (model,)
+    res = _embed_texts_cached(key)
+    if not res:
         return None
+    return [list(e) for e in res]
 
 
 def _cosine(a, b):

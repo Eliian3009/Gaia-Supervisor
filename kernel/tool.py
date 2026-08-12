@@ -194,8 +194,11 @@ class ToolRegistry:
             obj = getattr(mod, name)
             if not callable(obj):
                 continue
-            # Éviter les builtins / classes trop génériques
-            if getattr(obj, "__module__", "").startswith(("builtins",)):
+            # Éviter les re-exports de typing/pathlib/dataclasses/builtins :
+            # leurs __module__ pointent hors du projet (ex. "typing", "pathlib").
+            # On n'enregistre QUE les fonctions définies dans ce module projet.
+            obj_mod = getattr(obj, "__module__", "") or ""
+            if obj_mod != mod_name and not obj_mod.startswith(("modules.", "core.", "kernel.")):
                 continue
 
             # Priorité 1 : décorateur @tool explicite
@@ -216,6 +219,12 @@ class ToolRegistry:
 
             desc = doc.split("\n")[0][:120]
             source = f"module:{mod_name.split('.')[-1]}"
+            # Collision : un outil de meme nom existe deja -> warning (P1 coherence)
+            if name in self._tools:
+                import logging
+                logging.getLogger("gaia.tool").warning(
+                    "Outil '%s' ecrase (deja enregistre par %s) — collision silencieuse dans %s",
+                    name, self._tools[name].source, source)
             self.register_fn(name, desc, obj, source=source)
 
     def scan_kernel(self):

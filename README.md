@@ -4,7 +4,9 @@
 
 > **Version :** `v3.0.0-opal` (GAIA-OS complète : Mesh + mobile + autonomie + sécurité + produits finaux)  
 > **EXE :** `Gaia-Opal-<version>.exe` (ex. `Gaia-Opal-3.0.0-opal.exe`) · **Entry UI :** `gaia_opal.py`  
-> **Doc complète :** [`docs/README.md`](docs/README.md) · **Statut :** [`ETAT-PROJET.md`](ETAT-PROJET.md)
+> **Repo cloné :** `C:\Users\sangoku\Gaia-Supervisor` (source de vérité)  
+> **Doc complète :** [`docs/README.md`](docs/README.md) · **Statut :** [`ETAT-PROJET.md`](ETAT-PROJET.md)  
+> **Arborescence :** [`ARBORESCENCE-FONCTIONNELLE.md`](ARBORESCENCE-FONCTIONNELLE.md)
 
 ---
 
@@ -14,11 +16,11 @@
 |----------|--------|
 | **Offline-first** | Modèles et données sous `GAIA_BASE` — aucun cloud obligatoire |
 | **Trust=0** | Aucune action réseau/mail/deploy sans confirmation humaine ou Autopilot explicite |
-| **Deux modes** | **Simple** (chat Ga-ia + 7 agents) · **Expert** (24 modules groupés) |
+| **Deux modes** | **Simple** (chat Ga-ia + 7 agents) · **Expert** (30 modules groupés) |
 | **Ergonomie** | Actions en 1–2 clics · résultat en français · JSON repliable (`GAIA_SIMPLE_UI=1`) |
 | **Thème UI** | **Orange Rouille** par défaut — texture cuivre homogène, cartes verre |
 | **Compagnon vivant** | 11 ambiances — suggestions adaptées au style d'usage |
-| **Langage courant** | Chat NL → outils via `core/nl_intents.py` (24 modules) |
+| **Langage courant** | Chat NL → outils via `core/nl_intents.py` (30 modules) |
 | **Robustesse** | Mode SIM auto si matériel absent |
 | **Langue** | Interface 100 % française |
 
@@ -105,20 +107,22 @@
 
 ## 🎨 Interface — Orange Rouille
 
-Thème par défaut **Wasteland** : grain cuivre brossé, colonnes et cartes en verre, une texture continue sur toute la fenêtre.
+Thème par défaut **Orange Rouille** : grain cuivre brossé, colonnes et cartes en verre, une texture continue sur toute la fenêtre (source unique : `ui/themes.py` → `THEME_DEFAULT`).
 
 | Capture | Description |
 |---------|-------------|
 | ![Mode simple](docs/tuto/screenshots/01-fenetre-mode-simple.png) | Mode simple — chat + média |
-| ![Mode expert](docs/tuto/screenshots/04-fenetre-mode-expert.png) | Mode expert — 3 colonnes |
+| ![Mode expert](docs/tuto/screenshots/04-fenetre-mode-expert.png) | Mode expert — pleine largeur |
 
 | Ressource | Lien |
 |-----------|------|
-| **Galerie thème** | [`docs/tuto/wasteland-premium.html`](docs/tuto/wasteland-premium.html) |
+| **Galerie thème** | [`ui/themes.py`](ui/themes.py) · [`ui/card_styles.py`](ui/card_styles.py) |
 | **Captures tutoriel** | [`docs/tuto/screenshots/`](docs/tuto/screenshots/) |
-| **24 modules** | [`docs/validation/screenshots/index.html`](docs/validation/screenshots/index.html) |
+| **30 modules** | [`docs/validation/screenshots/index.html`](docs/validation/screenshots/index.html) |
 | **Interface minimaliste** | [`docs/validation/screenshots/minimal-ui/`](docs/validation/screenshots/minimal-ui/index.html) |
 | **Tokens UI** | [`ui/themes.py`](ui/themes.py) · [`ui/card_styles.py`](ui/card_styles.py) |
+
+> **Captures** : `docs/tuto/screenshots/` (`01`–`06`) présentes. Pour les **régénérer à jour** après modif UI : `python scripts\capture_tuto_screenshots.py` (nécessite l'UI PyQt6 + affichage). Non régénérées dans cette passe d'audit.
 
 ```bat
 python scripts\capture_tuto_screenshots.py
@@ -148,14 +152,18 @@ Lancer-GaiaOpal-Mode-Simple.bat
 
 ---
 
-## ⚙ Mode expert — 24 modules · 2 colonnes
+## ⚙ Mode expert — 30 modules · pleine largeur
 
 ```
-┌──────────────────┬──────────────────────────────┬──────────────────┐
-│ GAUCHE (284 px)  │         CENTRE               │  INSPECTEUR      │
-│ ExpertSidebar    │   CenterStage                │  État · Créations│
-│ · 5 groupes      │   fil d'Ariane · module      │  (onglets 300px) │
-└──────────────────┴──────────────────────────────┴──────────────────┘
+┌─────────────────────────────────────────────────────────────────────┐
+│ HEADER : Ga-ia · [Agent ▼] · ⚡ (tiroir état) · 🎨 (tiroirs) · Expert  │
+├─────────────────────────────────────────────────────────────────────┤
+│ AGENT RAIL : chips agents (auto / chat / créa / …)                    │
+│ MODULE CHIP BAR : chips des 30 modules groupés (5 groupes)            │
+├─────────────────────────────────────────────────────────────────────┤
+│ CENTER STAGE : module courant (lazy-load à l'ouverture)               │
+│   + tiroirs latéraux (⚡ état 2 nœuds · 🎨 creations) à droite        │
+└─────────────────────────────────────────────────────────────────────┘
 ```
 
 ```bat
@@ -164,17 +172,20 @@ Lancer-GaiaOpal-Mode-Expert.bat
 
 | Groupe | Modules |
 |--------|---------|
-| 💬 Parler & Créer | Chat, Rêves, 3D, Voix, Images |
-| 📅 Quotidien | Agenda, Courriel, Fichiers, Savoir, Réseau |
-| 🏠 Environnement | Maison, Sense, World, Vision |
-| 🚀 Agent & Ops | Autopilot, Skills, Fleet, Deploy |
-| 🔧 Technique | Terminal, Code Graph, Santé, GitHub, Unreal |
+| ✨ Ga-ia | Cube, Ga-ia |
+| 💬 Parler & Créer | Chat, Rêves, 3D, Voix, Images, Création |
+| 📅 Quotidien | Agenda, Courriel, Fichiers, Savoir, Réseau, Plugins, Notes, Contacts |
+| 🏠 Environnement | Maison, Sense, World, Vision, Connexion |
+| 🚀 Agent & Ops | Autopilot, Skills, Fleet, Deploy, Terminal, Code Graph, Santé, GitHub, Unreal |
+| ⚙ Paramètres | Paramètres |
 
 **Comparaison ergonomique** (tier, complexité, actions simples) : [`core/module_ergonomics.py`](core/module_ergonomics.py)
 
 ---
 
 ## 🚀 Démarrage (Windows)
+
+> **`GAIA_BASE` résolu sans chemin en dur** : `env GAIA_BASE` > `gaia.json["base"]` > **racine du repo** (portable). Aucune dépendance à `D:\Gaia`.
 
 | Utilisateur | Développeur |
 |-------------|-------------|
@@ -184,7 +195,9 @@ Lancer-GaiaOpal-Mode-Expert.bat
 | `Gaia-Opal-Setup-<version>.exe` (MSI) | `installer\Build-Installer.ps1` |
 | `Lancer-GaiaOpal-Avec-Ollama.bat` | `Lancer-Tests-GUI.bat` (tests PyQt6) |
 
-**Boot :** `bootstrap` → `error_log` → réseau (SIM auto) → `kernel.boot_os()` → PyQt6
+**Boot :** `bootstrap` (chemins core/modules) → `gaia_opal_run.py` (crash guard + re-exec venv + boot splash + HiDPI) → `os.py` (`boot_os`) → `kernel` → PyQt6 (`gaia_opal.py`).
+
+> **Test isolé** : dossier `Desktop\Gaia-Opal-Test\Lancer-GaiaOpal-Test.bat` — `GAIA_BASE` forcé sur le dossier de test, logs isolés, ne touche pas l'instance principale.
 
 > Web legacy : `set GAIA_ALLOW_WEB=1` puis `python supervisor.py` — [docs/LEGACY.md](docs/LEGACY.md)
 
@@ -203,11 +216,11 @@ Lancer-GaiaOpal-Mode-Expert.bat
 
 ---
 
-## 📱 24 applications
+## 📱 30 applications (registre `apps/registry.py`)
 
-Registre : `apps/registry.py` — liste complète : [`docs/APPS.md`](docs/APPS.md)
+Registre : `apps/registry.py` — liste complète : [`docs/APPS.md`](docs/APPS.md) · arborescence : [`ARBORESCENCE-FONCTIONNELLE.md`](ARBORESCENCE-FONCTIONNELLE.md)
 
-cube · chat · autopilot · skills · codegraph · deploy · sense · world · fleet · files · **knowledge** · terminal · agenda · **network** · **mail** · studio3d · **imagegen** · dreams · health · github · vision · voice · home · **unreal**
+cube · gaia_hub · chat · autopilot · skills · codegraph · deploy · sense · world · fleet · files · **knowledge** · terminal · agenda · **network** · **mail** · studio3d · **imagegen** · dreams · health · github · vision · voice · home · **unreal** · connection_hub · notes · contacts · plugins · settings · creation_hub · system
 
 ### Niveaux d'usage (ergonomie)
 
@@ -297,7 +310,7 @@ Creer-Bureau-Presentation.bat         REM raccourcis + copies Bureau
 |-----------|-------------|
 | [`docs/tuto/TUTO-FONCTIONNEMENT.md`](docs/tuto/TUTO-FONCTIONNEMENT.md) | Tutoriel illustré v1.2 (source) |
 | [`docs/tuto/MODE-NOVICE.md`](docs/tuto/MODE-NOVICE.md) | Pas à pas mode simple & expert |
-| [**Galerie Orange Rouille**](tuto/wasteland-premium.html) | **Captures thème Wasteland homogène** |
+| [**Galerie Orange Rouille**](ui/themes.py) | **Tokens thème Orange Rouille homogènes** |
 | [`docs/tuto/screenshots/`](tuto/screenshots/) | Screenshots tutoriel (01–06) |
 | [`docs/COMPAGNON-VIVANT.md`](docs/COMPAGNON-VIVANT.md) | Ambiances compagnon vivant |
 | [`docs/presentation/MODULES-UTILISATEUR.md`](docs/presentation/MODULES-UTILISATEUR.md) | Guide par module (Mermaid) |
@@ -309,7 +322,9 @@ Creer-Bureau-Presentation.bat         REM raccourcis + copies Bureau
 
 ## 🛠️ ToolRegistry
 
-~**151 outils** auto-découverts au boot (`kernel/tool.py`). Inventaire : `REGISTRE.md`, `apps/tool_catalog.py`
+~**475 outils** auto-découverts au boot (`kernel/tool.py` : `modules/` + `kernel/` + `skills` + manifest + aliases). Inventaire : `REGISTRE.md`, `apps/tool_catalog.py`.
+
+> **Cohérence** : le scanner exclut désormais les re-exports `typing`/`builtins` (ex. `Any`, `Dict`, `Path`, `dataclass`) et **logge un warning** sur chaque collision de nom (anciennement écrasée silencieusement — ex. `generate`, `list_cameras`, `status`). 7 alias exposent la même fonction sous 2 noms (`crg_build`/`build_or_update`, `omniroute`/`route`, `orca_spawn`/`spawn_fleet`, …) — conservés volontairement (noms stables + noms internes).
 
 ---
 
@@ -331,7 +346,7 @@ Détails : [`docs/CONFIG.md`](docs/CONFIG.md), [`docs/OAUTH-V1.1.md`](docs/OAUTH
 Gaia-Supervisor/
 ├── gaia_opal.py              ★ UI native (modes simple/expert)
 ├── ui/novice_home.py         ★ Mode simple — chat + ambiances
-├── core/module_ergonomics.py ★ Comparaison 24 modules
+├── core/module_ergonomics.py ★ Comparaison 30 apps
 ├── core/companion_vibes.py   ★ Ambiances compagnon vivant
 ├── core/network_sweep.py     ★ V224 scan réseau Mesh
 ├── core/security_audit.py    ★ V235 audit sécurité continu
@@ -347,7 +362,7 @@ Gaia-Supervisor/
 ├── modules/settings_hub.py   ★ V232 paramètres unifiés
 ├── modules/autonomy_suite.py ★ V236 suite autonomie IA
 ├── modules/product_suite.py  ★ V237 produits finaux (PWA, API, build v3)
-├── apps/                     24 panneaux (vue simple GAIA_SIMPLE_UI)
+├── apps/                     30 panneaux (vue simple GAIA_SIMPLE_UI)
 ├── docs/presentation/        Guides HTML + PDF exports
 ├── docs/tuto/                Tutoriels illustrés + screenshots
 └── build_opal.spec           → dist/Gaia-Opal-<version>/Gaia-Opal-<version>.exe
@@ -358,7 +373,7 @@ Gaia-Supervisor/
 ## 🧪 Tests
 
 ```bat
-Lancer-Tests-GUI.bat              rem 24 panneaux PyQt6
+Lancer-Tests-GUI.bat              rem 30 panneaux PyQt6
 Lancer-Phase-Correction.bat       rem validation phases + modules
 Lancer-Benchmark.bat              rem boucle complète
 pytest tests/test_module_ergonomics.py
@@ -389,4 +404,4 @@ pytest tests/test_v201_multi_llm_orchestrator.py tests/test_v223_wifi_force.py ^
 
 ---
 
-*Gaia-OS v3.0.0-opal · 24 apps · mode simple + expert · 7 agents · offline-first · Mesh RJ45 · mobile iPhone · autonomie IA · sécurité Trust=0*
+*Gaia-OS v3.0.0-opal · 30 apps · mode simple + expert · 7 agents · offline-first · Mesh RJ45 · mobile iPhone · autonomie IA · sécurité Trust=0*

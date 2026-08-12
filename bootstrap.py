@@ -46,8 +46,24 @@ _DIRS = [_ROOT, os.path.join(_ROOT, "core"), os.path.join(_ROOT, "modules")]
 
 # Répertoire d'extensions externes (cv2/numpy hors-site-packages verrouillé par
 # l'antivirus). Ajouté en tête pour primer sur le site-packages du venv.
-_SITE_EXT = r"D:\Gaia\site_ext"
-if os.path.isdir(_SITE_EXT) and _SITE_EXT not in sys.path:
+# NORME : dérivé de GAIA_BASE (env > gaia.json['base'] > racine repo), jamais en dur.
+def _resolve_site_ext():
+    base = os.environ.get("GAIA_BASE")
+    if not base:
+        try:
+            import json
+            cfg_path = os.path.join(_ROOT, "config", "gaia.json")
+            with open(cfg_path, encoding="utf-8") as _f:
+                base = json.load(_f).get("base")
+        except Exception:
+            base = None
+    if not base:
+        base = _ROOT
+    cand = os.path.join(base, "site_ext")
+    return cand if os.path.isdir(cand) else None
+
+_SITE_EXT = _resolve_site_ext()
+if _SITE_EXT and _SITE_EXT not in sys.path:
     sys.path.insert(0, _SITE_EXT)
 
 
