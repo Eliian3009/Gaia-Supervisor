@@ -82,20 +82,24 @@ def _guess_category(mod_name: str, fn_name: str, doc: str) -> str:
     """Devine la catégorie d'un outil par son nom/doc."""
     doc_lower = (doc + " " + fn_name + " " + mod_name).lower()
     for kw, cat in [
-        ("3d", "3d"), ("stl", "3d"), ("cad", "3d"),
+        ("3d", "3d"), ("stl", "3d"), ("cad", "3d"), ("trimesh", "3d"), ("mesh", "3d"),
         ("face", "vision"), ("vision", "vision"), ("camera", "vision"), ("image", "vision"),
+        ("detect", "vision"), ("frigate", "vision"), ("ocr", "vision"), ("preview", "vision"),
         ("voice", "audio"), ("tts", "audio"), ("stt", "audio"), ("sound", "audio"),
+        ("transcri", "audio"),
         ("archive", "archive"), ("backup", "archive"), ("snapshot", "archive"),
-        ("search", "recherche"), ("github", "recherche"), ("find", "recherche"),
+        ("search", "recherche"), ("find", "recherche"),
         ("dream", "creatif"), ("narrative", "creatif"), ("story", "creatif"),
-        ("code", "code"), ("standardize", "code"), ("review", "code"),
-        ("config", "system"), ("audit", "system"), ("diag", "system"),
+        ("code", "code"), ("standardize", "code"), ("review", "code"), ("codereview", "code"),
+        ("config", "system"), ("audit", "system"), ("diag", "system"), ("diagnose", "system"),
         ("agent", "agent"), ("loop", "agent"), ("eval", "agent"),
-        ("mesh", "reseau"), ("notify", "reseau"), ("network", "reseau"),
-        ("email", "communication"),
-        ("presence", "presence"),
-        ("energy", "system"),
-        ("plan", "project"), ("project", "project"),
+        ("mesh", "reseau"), ("notify", "reseau"), ("network", "reseau"), ("wifi", "reseau"),
+        ("bluetooth", "reseau"), ("bt_", "reseau"), ("smb", "reseau"),
+        ("email", "communication"), ("mail", "communication"), ("oauth", "communication"),
+        ("github", "communication"), ("graph", "communication"),
+        ("presence", "presence"), ("sense", "sense"),
+        ("energy", "system"), ("plan", "project"), ("project", "project"),
+        ("publish", "project"), ("render", "3d"), ("request_device", "communication"),
     ]:
         if kw in doc_lower:
             return cat
@@ -116,7 +120,18 @@ class ToolRegistry:
     # ── Enregistrement ─────────────────────────────────────────
 
     def register(self, tool: Tool):
-        """Enregistre un outil."""
+        """Enregistre un outil.
+
+        Collision de nom -> desambiguisation (module__nom) pour que LES DEUX
+        outils restent joignables (aucun ecrasement silencieux). Le 1er enregistre
+        garde son nom ; les suivants deviennent `module__nom`."""
+        name = tool.name
+        if name in self._tools:
+            short = tool.source.split(":")[-1].split(".")[-1] or "dup"
+            new_name = f"{short}__{name}"
+            while new_name in self._tools:
+                new_name += "_"
+            tool.name = new_name
         self._tools[tool.name] = tool
         cat = tool.category
         if cat not in self._categories:
