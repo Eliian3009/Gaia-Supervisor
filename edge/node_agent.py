@@ -256,17 +256,28 @@ class NodeAgent:
             time.sleep(interval)
 
     def _start_frigate_bridge(self) -> None:
-        """Bridge vers Frigate (conteneur Docker) si disponible."""
-        frigate_cfg = self.config["frigate"]
-        bridge_url = frigate_cfg["bridge_url"]
-        log.debug(f"Frigate bridge URL: {bridge_url}")
-        # Vérification environnementale (Trust=0)
+        """Initialise le FrigateBridge V1450 (kernel/frigate_bridge.py).
+        Publie frigate.event.new / frigate.health sur l'EventBus local + mesh.
+
+        Trust=0 — Frigate API locale (127.0.0.1:5000), aucun token.
+        """
+        frigate_cfg = self.config.get("frigate", {})
+        bridge_url = frigate_cfg.get("bridge_url", "http://127.0.0.1:5000")
+        camera = frigate_cfg.get("camera_name", "usb")
+        poll = frigate_cfg.get("poll_interval", 2.0)
+        webhook_port = frigate_cfg.get("webhook_port", 5001)
         try:
-            import urllib.request as ur
-            ur.urlopen(f"{bridge_url}/version", timeout=2).read()
-            self._emit_local("frigate.available", {"url": bridge_url, "node": self._node_id})
-        except Exception:
-            log.debug("Frigate bridge non-disponible — sandbox (OK en prod)")
+            from kernel.frigate_bridge import FrigateBridge
+            self._fridge = FrigateBridge(bridge_url=bridge_url, camera=camera, poll_interval=poll)
+            self._fridge.start()
+            self._fridge.start_webhook_server(port=webhook_port)
+            self._emit_local("frigate.bridge_started", {
+                "url": bridge_url, "camera": camera, "node": self._node_id
+            })
+            log.info(f"NodeAgent — FrigateBridge V1450 démarré ({bridge_url}/cam={camera}/:{webhook_port})")
+        except Exception as exc:
+            log.debug(f"FrigateBridge init: {exc}")
+            self._fridge = None
 
     # ── Network + Mesh ──
     def _emit_local(self, event_type: str, payload: dict) -> None:
