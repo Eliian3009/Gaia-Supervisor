@@ -6071,6 +6071,16 @@
           "type": "boolean",
           "description": "",
           "required": false
+        },
+        "sandboxed": {
+          "type": "boolean",
+          "description": "",
+          "required": false
+        },
+        "sandbox_timeout": {
+          "type": "integer",
+          "description": "",
+          "required": false
         }
       },
       "returns": "",
@@ -6572,6 +6582,16 @@
         },
         "deprecated": {
           "type": "boolean",
+          "description": "",
+          "required": false
+        },
+        "sandboxed": {
+          "type": "boolean",
+          "description": "",
+          "required": false
+        },
+        "sandbox_timeout": {
+          "type": "integer",
           "description": "",
           "required": false
         }
@@ -7773,6 +7793,16 @@
         },
         "deprecated": {
           "type": "boolean",
+          "description": "",
+          "required": false
+        },
+        "sandboxed": {
+          "type": "boolean",
+          "description": "",
+          "required": false
+        },
+        "sandbox_timeout": {
+          "type": "integer",
           "description": "",
           "required": false
         }
@@ -10244,6 +10274,16 @@
           "type": "boolean",
           "description": "",
           "required": false
+        },
+        "sandboxed": {
+          "type": "boolean",
+          "description": "",
+          "required": false
+        },
+        "sandbox_timeout": {
+          "type": "integer",
+          "description": "",
+          "required": false
         }
       },
       "returns": "",
@@ -11478,6 +11518,6 @@
       "deprecated": false
     }
   ],
-  "hash": "2f36a8a9d89d7d20",
-  "generated_at": "2026-08-12T21:13:08.546429+00:00"
+  "hash": "a3d7ac88241ddf40",
+  "generated_at": "2026-08-12T21:23:56.333305+00:00"
 }

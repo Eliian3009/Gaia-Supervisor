@@ -45,17 +45,78 @@ class Tool:
     examples: list = field(default_factory=list)
     tags: list = field(default_factory=list)
     deprecated: bool = False
+    sandboxed: bool = False
+    sandbox_timeout: int = 30
 
     def call(self, **kwargs) -> dict:
-        """Exécute l'outil. Retourne dict norme CONVENTIONS.md."""
+        """Exécute l'outil. Retourne dict norme CONVENTIONS.md.
+
+        P2 #10 (observabilité) : log structuré (nom, args_hash, durée, succès/échec).
+        P2 #11 (sandbox) : si self.sandboxed, exécute dans un subprocess isolé
+        (timeout + capture) pour les outils sensibles (delete/flash_firmware/pentest).
+        """
+        import time, hashlib, logging
+        _log = logging.getLogger("gaia.tool.call")
+        args_repr = json.dumps(kwargs, default=str, ensure_ascii=False)
+        args_hash = hashlib.sha256(args_repr.encode("utf-8")).hexdigest()[:12]
+        t0 = time.perf_counter()
         try:
-            result = self.fn(**kwargs)
+            if getattr(self, "sandboxed", False):
+                result = self._call_sandboxed(kwargs)
+            else:
+                result = self.fn(**kwargs)
+            dt = (time.perf_counter() - t0) * 1000
             # Si déjà normé (ok/err), on passe
             if isinstance(result, dict) and "ok" in result:
+                ok = result.get("ok", True)
+                _log.info("TOOL_CALL name=%s args=%s dt_ms=%.1f ok=%s",
+                          self.name, args_hash, dt, ok)
                 return result
+            _log.info("TOOL_CALL name=%s args=%s dt_ms=%.1f ok=True",
+                      self.name, args_hash, dt)
             return {"ok": True, "result": result}
         except Exception as e:
+            dt = (time.perf_counter() - t0) * 1000
+            _log.warning("TOOL_CALL name=%s args=%s dt_ms=%.1f ok=False err=%s",
+                         self.name, args_hash, dt, type(e).__name__)
             return {"ok": False, "error": str(e)}
+
+    def _call_sandboxed(self, kwargs: dict) -> dict:
+        """Exécute l'outil dans un subprocess isolé (timeout, capture).
+
+        Sécurité P2 #11 : limite blast-radius des outils sensibles.
+        Le résultat doit être JSON-sérialisable (transmis via stdout).
+        """
+        import subprocess, tempfile, os
+        payload = json.dumps({"source": self.source, "name": self.name, "kwargs": kwargs},
+                             default=str, ensure_ascii=False)
+        # On ré-exécute la fonction via un微型 runner qui importe le module source.
+        runner = (
+            "import sys, json\n"
+            "sys.path.insert(0, sys.argv[1])\n"
+            "mod_name, fn_name = sys.argv[2].split(':')\n"
+            "mod = __import__(mod_name, fromlist=[fn_name])\n"
+            "fn = getattr(mod, fn_name)\n"
+            "kw = json.loads(sys.argv[3])\n"
+            "r = fn(**kw)\n"
+            "print(json.dumps(r, default=str, ensure_ascii=False)[:100000])\n"
+        )
+        with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8") as f:
+            f.write(runner)
+            rfile = f.name
+        try:
+            proc = subprocess.run(
+                [sys.executable, rfile, str(PROJECT), self.source, payload],
+                capture_output=True, text=True, timeout=getattr(self, "sandbox_timeout", 30),
+            )
+            if proc.returncode != 0:
+                return {"ok": False, "error": f"sandbox exit {proc.returncode}: {proc.stderr[:500]}"}
+            try:
+                return json.loads(proc.stdout)
+            except json.JSONDecodeError:
+                return {"ok": True, "result": proc.stdout}
+        finally:
+            os.unlink(rfile)
 
     def to_dict(self) -> dict:
         return {
@@ -72,12 +133,17 @@ class Tool:
 
 
 def tool(category: str = "general", tags: list = None, returns: str = "",
-         examples: list = None, deprecated: bool = False):
+         examples: list = None, deprecated: bool = False,
+         sandboxed: bool = False, sandbox_timeout: int = 30):
     """Décorateur pour enregistrer une fonction comme outil Gaia.
 
     Usage:
         @tool(category="documents", tags=["pdf", "ocr"], returns="dict{ok,text}")
         def pdf_extract_text(pdf_path: str, pages: str = "all") -> dict:
+            ...
+
+        @tool(category="system", sandboxed=True, sandbox_timeout=10)  # P2 #11
+        def delete(path: str) -> dict:
             ...
 
     La fonction sera auto-enregistrée dans ToolRegistry au scan_modules().
@@ -91,6 +157,8 @@ def tool(category: str = "general", tags: list = None, returns: str = "",
         fn._gaia_tool_returns = returns
         fn._gaia_tool_examples = examples or []
         fn._gaia_tool_deprecated = deprecated
+        fn._gaia_tool_sandboxed = sandboxed
+        fn._gaia_tool_sandbox_timeout = sandbox_timeout
         return fn
     return decorator
 
@@ -265,11 +333,19 @@ class ToolRegistry:
         doc = (fn.__doc__ or description)
         cat = category or _guess_category(source or "", name, doc)
 
-        # Métadonnées décorateur @tool (P1)
+        # Métadonnées décorateur @tool (P1 + P2 #11 sandbox)
         expl_tags = getattr(fn, "_gaia_tool_tags", []) or []
         returns = getattr(fn, "_gaia_tool_returns", "")
         examples = getattr(fn, "_gaia_tool_examples", []) or []
         deprecated = getattr(fn, "_gaia_tool_deprecated", False)
+        sandboxed = getattr(fn, "_gaia_tool_sandboxed", False)
+        sandbox_timeout = getattr(fn, "_gaia_tool_sandbox_timeout", 30)
+        # Auto-sandbox P2 #11 : outils sensibles (delete/flash/pentest/encrypt critique)
+        SENSITIVE = ("delete", "flash_firmware", "pentest", "encrypt_dir", "decrypt_bytes",
+                     "force_unpair", "pair_device", "bt_pair")
+        if name in SENSITIVE:
+            sandboxed = True
+            sandbox_timeout = sandbox_timeout or 30
         # Tags guessed (multi-domaines en plus de la catégorie)
         guessed = _guess_tags(name, doc)
         all_tags = list(dict.fromkeys(expl_tags + guessed))
@@ -285,6 +361,8 @@ class ToolRegistry:
             examples=examples,
             tags=all_tags,
             deprecated=deprecated,
+            sandboxed=sandboxed,
+            sandbox_timeout=sandbox_timeout,
         )
         self.register(tool)
 
