@@ -66,25 +66,28 @@ def find_signer():
     return (None, None)
 
 
+def _winpath(p):
+    """Normalise path en backslash pour osslsigncode sous cmd.exe."""
+    return str(p).replace("/", "\\")
+
+
 def sign_ossigncode(exe_path, out_path):
-    """Signe via osslsigncode (osslsigncode 2.x syntax)."""
-    cmd = [
-        "osslsigncode", "sign",
-        "-pkcs12", str(CERT_PFX),
-        "-pass", CERT_PASS,
-        "-t", TIMESTAMP_URL,
-        "-in", str(exe_path),
-        "-out", str(out_path),
-        "-n", "Gaia-Opal",
-        "-i", "https://gaia-opal.local",
-        "-d", "Gaia-Opal V1000 — Authenticode-signed (V1300)",
-        "-cp", "1000",
-    ]
-    print(f"[ossigncode] {' '.join(cmd[:4])} ... (commande complète)")
-    r = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    """Signe via osslsigncode (cmd.exe + backslash paths V1310-fix)."""
+    e, o, c = _winpath(exe_path), _winpath(out_path), _winpath(CERT_PFX)
+    osc = shutil.which("osslsigncode")
+    if not osc:
+        import glob
+        pattern = os.path.expandvars(r"%LOCALAPPDATA%\Microsoft\WinGet\Packages\MichalTrojnara.osslsigncode_*\bin\osslsigncode.exe")
+        m = glob.glob(pattern) or glob.glob(pattern.replace("\\","/"))
+        if m: osc = m[0]
+    if not osc:
+        print("[ERROR] osslsigncode.exe not found"); return False
+    cmd_line = f'cmd.exe /c "{_winpath(osc)}" sign -pkcs12 "{c}" -pass "{CERT_PASS}" -t "{TIMESTAMP_URL}" -in "{e}" -out "{o}" -n "Gaia-Opal"'
+    print(f"[osslsigncode] sign (cmd.exe) ...")
+    r = subprocess.run(cmd_line, shell=False, capture_output=True, text=True, encoding='utf-8', errors='replace')
     if r.returncode != 0:
-        print(f"❌ osslsigncode failed: {r.stderr[:500]}")
-        print("stdout:", r.stdout[:300])
+        print(f"❌ osslsigncode failed: {r.stderr[:800]}")
+        print(f"stdout: {r.stdout[:300]}")
         return False
     print(f"[OK] Signed → {out_path}")
     return True

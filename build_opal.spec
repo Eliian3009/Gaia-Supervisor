@@ -69,6 +69,17 @@ a = Analysis(
         # V900 — observability
         'core.monitoring',
         'numpy',
+        # V1110 — edge service
+        'edge.gaia_service',
+        # V1200 — updater
+        'core.updater',
+        # V1450 — Frigate Bridge
+        'edge.frigate_bridge',
+        'kernel.frigate_bridge',
+        # V1520 — Orchestrateur
+        'kernel.orchestrator',
+        # V1600 — UI Dashboard
+        'ui.frigate_dashboard',
     ],
     hookspath=[],
     hooksconfig={},
