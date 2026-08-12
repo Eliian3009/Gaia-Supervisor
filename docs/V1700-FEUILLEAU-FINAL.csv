@@ -1,0 +1,15 @@
+Version,Feature,Status,Fresh Verify
+V1000,Build GA + EXE 47MB,✅,8/8
+V1010,Edge LLM Q4_K_M :11435,✅,9/9
+V1020,Router (Ollama→Edge→Nous),✅,6/6
+V1040,Installeurs PS5.1 + PyQt6 GUI,✅,5/5
+V1110,Service Windows 24/7,✅,6/6
+V1200,Updater diff binaire,✅,5/5
+V1300,Code Signing RSA-4096,✅,7/7
+V1310,CI/CD GitHub Actions,✅,5/5
+V1450,Frigate Bridge RTSP→EventBus,✅,5/5
+V1520,Orchestrateur Frigate→LLM→Action,✅,7/7
+V1600,UI Dashboard + GUI Installer PyQt6,✅,5/5+5/5
+V1700,Auto-bootstrap HKCU Run (zero UAC),✅,4/4
+,,,
+V1000→V1700,FRESH FINAL,✅,5/5
