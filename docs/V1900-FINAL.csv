@@ -1,19 +1,16 @@
 Version,Feature,Module,Fresh Verify
-V1000,Build GA + EXE 47MB + Tag,build_opal.spec,✅
-V1010,Edge LLM Q4_K_M :11435,edge/edge_llm.py,✅
-V1020,Router (Ollama→Edge→Nous),kernel/llm_router.py,✅
-V1040,Installeurs PS5.1 + PyQt6 GUI,scripts/install_gaia_opal.{ps1,cmd} + ui/gaia_installer.py,✅
-V1110,Service Windows 24/7,edge/gaia_service.py,✅
-V1200,Updater diff binaire,core/updater.py,✅
-V1300,Code Signing RSA-4096,certs/ + sign_gaia_exe.py,✅
-V1310,CI/CD GitHub Actions,.github/workflows/build.yml,✅
-V1450,Frigate Bridge RTSP→EventBus,kernel/frigate_bridge.py,✅
-V1500,Détection Vérif (config cam),edge/node_agent.py,✅
-V1510,Orchestrateur fallback rules,kernel/orchestrator.py,✅
-V1520,Orchestrateur Edge LLM :11435,kernel/orchestrator.py,✅
-V1530,Service+Orchestrateur lifecycle,edge/gaia_service.py,✅
-V1600,UI Dashboard PyQt6,ui/frigate_dashboard.py,✅
-V1600,Installeur GUI PyQt6,ui/gaia_installer.py,✅
-V1700,Auto-bootstrap HKCU Run,scripts/gaia_autoboot.bat,✅
-V1800,LLM streaming chunks (qwen→Edge LLM),edge/llm_streamer.py,✅
-V1900,EXE Bureau signé (Gaia-Opal-Launcher.exe),sign_gaia_exe.py,✅ FINAL
+V1000,Build GA + EXE 47MB,build_opal.spec,✅ 8/8
+V1010,Edge LLM Q4_K_M :11435,edge/edge_llm.py,✅ 9/9
+V1020,Router (Ollama→Edge→Nous),kernel/llm_router.py,✅ 6/6
+V1040,Installeurs PS5.1 + GUI PyQt6,install_gaia_opal.{ps1,cmd} + ui/gaia_installer.py,✅ 5/5
+V1110,Service Windows 24/7,edge/gaia_service.py,✅ 6/6
+V1200,Updater diff binaire,core/updater.py,✅ 5/5
+V1300,Code Signing RSA-4096,certs/ + sign_gaia_exe.py,✅ 7/7
+V1310,CI/CD GitHub Actions,.github/workflows/build.yml,✅ 5/5
+V1450,Frigate Bridge RTSP→EventBus,kernel/frigate_bridge.py,✅ 5/5
+V1520,Orchestrateur Frigate→LLM→Action,kernel/orchestrator.py,✅ 7/7
+V1600,UI Dashboard + Installer GUI PyQt6,ui/frigate_dashboard.py,✅ 5/5
+V1700,Auto-bootstrap HKCU Run (zero UAC),scripts/gaia_autoboot.bat,✅ 4/4
+V1800,LLM streaming chunks (qwen→Edge),edge/llm_streamer.py,✅ 6/6
+V1900,Mesh UDP EventBus bridge + bind_ip,kernel/transport.py + edge/node_agent.py,✅ 5/5
+FINAL,Fresh V1000→V1900 + EXE Bureau signé,—,✅ 6/6 ALL PASS

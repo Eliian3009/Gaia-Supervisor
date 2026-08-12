@@ -87,8 +87,17 @@ a = Analysis(
     noarchive=False,
 )
 
-a.datas = [d for d in a.datas if not any(part in d[0].lower() for part in BAD_PY)]
+a.datas = [d for d in a.datas if not any(part in d[0].lower() for part in BAD_PY)
+           # V2000 — exclude heavy packages non bundlees
+           and not any(d[0].lower().startswith(x) for x in [
+               'triton','pyarrow','bitsandbytes','onnxruntime','tokenizers','torch.',
+               'kornia_rs','pypdfium2_raw','pyarrow','botocore','sklearn','pdfminer',
+               'kornia','parquet','pypdfium2',
+           ])]
 a.binaries = [b for b in a.binaries if not any(part in b[0].lower() for part in BAD_DLL)]
+# V2000 — exclude heavy DLLs (torch/triton/pyarrow — pas bundles)
+_HEAVY_DLLS = ('torch_cpu', 'triton', 'pyarrow', 'pymupdf', 'bitsandbytes', 'onnxruntime', 'libopenblas', 'libtorch', 'arrow')
+a.binaries = [b for b in a.binaries if not any(h in b[0].lower() for h in _HEAVY_DLLS)]
 
 pyz = PYZ(a.pure)
 
