@@ -133,7 +133,29 @@ def verify_signed(exe_path):
     return ok, r.stdout[:300] if r.stdout else r.stderr[:300]
 
 
-def main():
+def sign_exe(exe_path: Path, out_path: Path, cert_pfx: Path, cert_pass: str) -> bool:
+    """Signe n'importe quel EXE → n'importe quel output (V1300-core + V1900 reuse)."""
+    signer, signer_path = find_signer()
+    if signer is None:
+        print("[ERROR] Aucun signer (osslsigncode/signtool non trouvé)")
+        return False
+    e, o, c = _winpath(exe_path), _winpath(out_path), _winpath(cert_pfx)
+    if signer == "osslsigncode":
+        osc = signer_path or shutil.which("osslsigncode")
+        cmd = f'cmd.exe /c "{_winpath(osc)}" sign -pkcs12 "{c}" -pass "{cert_pass}" -t "{TIMESTAMP_URL}" -in "{e}" -out "{o}" -n "Gaia-Opal" -i "https://gaia-opal.local"'
+        r = subprocess.run(cmd, shell=False, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode != 0: print(f"❌ {cmd[:80]} failed: {r.stderr[:500]}"); return False
+        print(f"[OK] Signed → {out_path}")
+        return True
+    # signtool fallback
+    cmd = ["signtool","sign","/f",str(cert_pfx),"/p",cert_pass,"/t",TIMESTAMP_URL,"/n","Gaia-Opal","/v",str(exe_path)]
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0: print(f"❌ signtool failed: {r.stderr[:500]}"); return False
+    print(f"[OK] Signed → {out_path}")
+    return True
+
+
+def main(out_override: Path = None):
     print(f"=== V1300 — Signature authenticode ===")
     print(f"  Cert  : {CERT_PFX.name} (pass via GAIA_CERT_PASS env)")
     print(f"  Source: {EXE_PATH}")
@@ -152,30 +174,22 @@ def main():
     size_mb = os.path.getsize(EXE_PATH) / (1024*1024)
     print(f"[OK] EXE source trouvé ({size_mb:.1f} MB)")
 
+    # V1900 — CLI override: --out <dest.exe>
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", type=Path, help="Output signed EXE path (V1900)")
+    ap.add_argument("--in", dest="src", type=Path, help="Source EXE to sign (V1900)")
+    args, _ = ap.parse_known_args()
+    if args.src or args.out:
+        src = args.src or EXE_PATH
+        out = args.out or SIGNED_PATH
+        print(f"[V1900] sign {src.name} → {out}")
+        ok = sign_exe(src, out, CERT_PFX, CERT_PASS)
+        sys.exit(0 if ok else 1)
+    # V1300 default path (dist)
     signer, signer_path = find_signer()
-    if signer is None:
-        print("[ERROR] Aucun signer trouvé (osslsigncode/signtool non-installé)")
-        print("→ winget install MichalTrojnara.osslsigncode")
-        sys.exit(1)
-    print(f"[OK] Signer trouvé: {signer} ({signer_path or 'PATH'})")
-
-    # Sign
-    print(f"\n[...] Signature {EXE_NAME} (authenticode + timestamp)...")
-    signer, signer_path = find_signer()
-
     if signer == "osslsigncode":
-        # Build command — run via cmd.exe for proper DLL resolution (Windows)
-        cmd_parts = f'"{signer_path}" sign -pkcs12 "{CERT_PFX}" -pass "{CERT_PASS}" -t "{TIMESTAMP_URL}" -in "{EXE_PATH}" -out "{SIGNED_PATH}" -n "Gaia-Opal" -i "https://gaia-opal.local" -d "Gaia-Opal V1000" -cp 1000'
-        print(f"[osslsigncode] sign (via cmd.exe) ...")
-        r = subprocess.run(f'cmd.exe /c {cmd_parts}',
-                            shell=True, capture_output=True, text=True, encoding='utf-8', errors='replace')
-        if r.returncode != 0:
-            print(f"❌ osslsigncode failed: {r.stderr[:800]}")
-            print(f"stdout: {r.stdout[:300]}")
-            ok = False
-        else:
-            print(f"[OK] Signed → {SIGNED_PATH}")
-            ok = True
+        ok = sign_exe(EXE_PATH, SIGNED_PATH, CERT_PFX, CERT_PASS)
     else:
         ok = sign_signtool(EXE_PATH, SIGNED_PATH)
 
