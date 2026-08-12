@@ -440,3 +440,11 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Observé** : 6/6 PDF regénérés · wireframes cuivre · page voir.html avec liens navigateur
 - **Erreurs** : (aucune)
 - **Notes** : GitHub ne rend pas les PDF — utiliser htmlpreview ou HTML local
+
+## 2026-08-12 03:00 — ui-5-concepts-applied
+- **Résultat** : PASS
+- **Commande / action** : intégration 5 concepts UI dans `GaiaExpertShell` · `SkinSelector` · `apply_ui_concept()` · `pytest tests/test_ui_concepts.py` · `python3 scripts/capture_ui_concepts.py`
+- **Attendu** : 5 dispositions switchables · persistance `ui_concept` · rail vertical concept 3 · recherche concepts 4/5 · flux accordéon concept 5
+- **Observé** : **7 passed** (concepts + expert_shell) · 5 captures PNG dans `/opt/cursor/artifacts/ui-concepts/`
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/ui-5-themes-56e3` · `GAIA_UI_CONCEPT=<slug>` pour forcer · défaut `rail-contextuel`

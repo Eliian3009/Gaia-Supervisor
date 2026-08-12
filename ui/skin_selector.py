@@ -109,12 +109,6 @@ class SkinSelector(QFrame):
         self._buttons: dict[str, _ConceptButton] = {}
         self._build_buttons()
         self._layout.addStretch(1)
-        # Skin par défaut = conseil du module
-        rec = list_concepts() and __import__(
-            "skin_interface_unifiee", fromlist=["get_recommended"]
-        ).get_recommended()
-        if rec:
-            self.select_skin(rec.slug)
 
     def _build_buttons(self) -> None:
         concepts = list_concepts()
@@ -152,24 +146,15 @@ class SkinSelector(QFrame):
         return self._selected_slug
 
     def apply_skin(self, slug: str, panel: QFrame) -> None:
-        """Applique les styles CSS du concept au panel donné.
+        """Accent visuel du concept sur la zone centrale."""
+        from skin_interface_unifiee import get_concept
 
-        Hook à brancher depuis GaiaExpertShell.apply_skin().
-        """
-        variant = None
-        for v in list_concepts():
-            if v.slug == slug:
-                variant = v
-                break
-        if not variant:
-            return
-        accent = variant.accent
-        panel.setStyleSheet(f"""
-            QFrame#expert_stage_host {{
+        variant = get_concept(slug)
+        accent = variant.accent if variant else "#f09040"
+        panel.setStyleSheet(
+            f"""
+            QWidget#expert_stage_host {{
                 border-left: 3px solid {accent};
             }}
-            QPushButton {{
-                border-radius: 6px;
-            }}
-        """)
-        QToolTip.setTextFormat(panel, Qt.TextFormat.PlainText)
+            """
+        )

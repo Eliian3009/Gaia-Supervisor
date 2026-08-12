@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLineEdit, QVBoxLayout, QWidget
 
-from core.ui_mode import MODE_EXPERT
+from core.ui_concept import get_ui_concept, set_ui_concept
+from ui.concept_layout import ConceptFluxPanel, ZoneSideRail, apply_concept_to_shell
 from ui.live_creations import LiveCreations
 from ui.shell_chrome import AgentRail, ModuleChipBar, ShellHeader
+from ui.skin_selector import SkinSelector
 from ui.status_column import StatusColumn
 
 
@@ -18,6 +20,8 @@ class GaiaExpertShell(QFrame):
     mode_changed = pyqtSignal(str)
     theme_cycle_requested = pyqtSignal()
     agent_changed = pyqtSignal(str)
+    concept_changed = pyqtSignal(str)
+    search_requested = pyqtSignal(str)
 
     def __init__(self, initial_mode: str, theme_name: str, ping_fn=None, parent=None):
         super().__init__(parent)
@@ -25,6 +29,8 @@ class GaiaExpertShell(QFrame):
         self._chrome_visible = True
         self._drawer_width = 320
         self._ping_fn = ping_fn
+        self._current_concept = get_ui_concept()
+        self._applying_concept = False
 
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
@@ -41,6 +47,18 @@ class GaiaExpertShell(QFrame):
         self.header.drawer_toggled.connect(self._on_drawer_toggle)
         chrome_lay.addWidget(self.header)
 
+        self.skin_selector = SkinSelector()
+        self.skin_selector.skin_changed.connect(self.apply_ui_concept)
+        chrome_lay.addWidget(self.skin_selector)
+
+        self._search_bar = QLineEdit()
+        self._search_bar.setObjectName("concept_search")
+        self._search_bar.setPlaceholderText("Rechercher un module… (Entrée)")
+        self._search_bar.setClearButtonEnabled(True)
+        self._search_bar.returnPressed.connect(self._on_search)
+        self._search_bar.hide()
+        chrome_lay.addWidget(self._search_bar)
+
         self.agent_rail = AgentRail()
         self.agent_rail.agent_selected.connect(self._on_agent_selected)
         chrome_lay.addWidget(self.agent_rail)
@@ -49,6 +67,11 @@ class GaiaExpertShell(QFrame):
         self.module_bar.module_requested.connect(self.module_requested.emit)
         chrome_lay.addWidget(self.module_bar)
 
+        self._flux_panel = ConceptFluxPanel()
+        self._flux_panel.module_requested.connect(self.module_requested.emit)
+        self._flux_panel.hide()
+        chrome_lay.addWidget(self._flux_panel)
+
         self.header.agent_combo.currentIndexChanged.connect(self._on_combo_agent)
 
         root.addWidget(self._chrome)
@@ -56,6 +79,12 @@ class GaiaExpertShell(QFrame):
         self._body = QHBoxLayout()
         self._body.setContentsMargins(0, 0, 0, 0)
         self._body.setSpacing(0)
+
+        self._zone_rail = ZoneSideRail()
+        self._zone_rail.zone_selected.connect(self._on_zone_rail_selected)
+        self._zone_rail.hide()
+        self._body.addWidget(self._zone_rail)
+
         self._stage_host = QWidget()
         self._stage_host.setObjectName("expert_stage_host")
         stage_lay = QVBoxLayout(self._stage_host)
@@ -82,6 +111,43 @@ class GaiaExpertShell(QFrame):
         self.auto_badge = None
         self.nav_buttons: list = []
         self.cluster_chip = None
+
+        self.apply_ui_concept(self._current_concept, persist=False)
+        self.skin_selector.select_skin(self._current_concept)
+
+    def apply_ui_concept(self, slug: str, *, persist: bool = True) -> None:
+        """Applique un des 5 concepts UI unifiée."""
+        if self._applying_concept:
+            return
+        self._applying_concept = True
+        try:
+            if persist:
+                slug = set_ui_concept(slug)
+            self._current_concept = slug
+            apply_concept_to_shell(self, slug)
+            self.skin_selector.apply_skin(slug, self._stage_host)
+            if slug == "chat-first":
+                idx = self.module_bar.primary_module_index()
+                if idx is None or idx < 0:
+                    from apps.registry import panel_index
+
+                    hub = panel_index("gaia_hub")
+                    if hub >= 0:
+                        self.module_requested.emit(hub)
+            self.concept_changed.emit(slug)
+        finally:
+            self._applying_concept = False
+
+    def _on_zone_rail_selected(self, agent_id: str) -> None:
+        self.module_bar.set_agent(agent_id)
+        self._sync_agent_combo(agent_id)
+        self.agent_changed.emit(agent_id)
+        self._open_primary_module(agent_id)
+
+    def _on_search(self) -> None:
+        query = self._search_bar.text().strip()
+        if query:
+            self.search_requested.emit(query)
 
     def mount_stage(self, widget: QWidget) -> None:
         """Intègre CenterStage (ou pile de panneaux) dans le corps."""

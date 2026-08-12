@@ -263,6 +263,8 @@ class GaiaOpalWindow(QMainWindow):
         self.expert_shell.agent_changed.connect(self._on_agent_nav_changed)
         self.expert_shell.mode_changed.connect(self.set_ui_mode)
         self.expert_shell.theme_cycle_requested.connect(self._cycle_theme)
+        self.expert_shell.concept_changed.connect(self._on_concept_changed)
+        self.expert_shell.search_requested.connect(self._on_module_search)
         self.expert_shell.status_column.module_requested.connect(self._on_status_module_requested)
         self.expert_sidebar = self.expert_shell  # alias compat tests / scripts
         self.sidebar = self.expert_shell
@@ -519,6 +521,32 @@ class GaiaOpalWindow(QMainWindow):
         apps = apps_for_agent(agent_id)
         if apps:
             self.switch_app_by_id(apps[0])
+
+    def _on_concept_changed(self, slug: str) -> None:
+        from scripts.skin_interface_unifiee import get_concept
+
+        c = get_concept(slug)
+        title = c.title if c else slug
+        self.statusBar().showMessage(f"🎨 Concept UI : {title}")
+
+    def _on_module_search(self, query: str) -> None:
+        """Recherche module (concepts 4 et 5)."""
+        from apps.registry import list_apps
+        from core.agents.routing import resolve_app_id
+
+        q = query.strip().lower()
+        if not q:
+            return
+        resolved = resolve_app_id(q)
+        if resolved:
+            self.switch_app_by_id(resolved)
+            return
+        for spec in list_apps():
+            hay = f"{spec.app_id} {spec.title} {spec.description}".lower()
+            if q in hay:
+                self.switch_app_by_id(spec.app_id)
+                return
+        self.statusBar().showMessage(f"⚠ Aucun module pour « {query} »")
 
     def _on_status_module_requested(self, app_id: str) -> None:
         """Ouvre un module depuis une carte de la colonne d'état."""
