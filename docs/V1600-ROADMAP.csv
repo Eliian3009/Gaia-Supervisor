@@ -1,0 +1,15 @@
+Version,Feature,Module,Fresh Verify
+V1000,Build GA,Tag v10.0.0-opal-gaiafinal + EXE 70MB,✅ 8/8
+V1010,Edge LLM Q4_K_M,edge/edge_llm.py :11435,✅ 7/7
+V1020,Router Ollama→Edge→Nous,kernel/llm_router.py,✅ 6/6
+V1040,Installeurs zero UAC,install_gaia_opal.{ps1,cmd},✅ 6/6
+V1110,Service Windows bg 24/7,edge/gaia_service.py,✅ 6/6
+V1200,Updater diff binaire,core/updater.py,✅ 5/5
+V1300,Code signing RSA-4096,certs/ + sign_gaia_exe.py,✅ 7/7
+V1310,CI/CD GitHub Actions,.github/workflows/build.yml,✅ 5/5
+V1450,Frigate Bridge RTSP→EventBus,kernel/frigate_bridge.py,✅ 6/6
+V1510,Détection Frigate Vérif,kernel/frigate_bridge.py config cam,✅ 6/6
+V1520,Orchestrateur EventBus,kernel/orchestrator.py (fallback rules),✅ 5/5
+V1530,Orchestrateur V1520 complete,kernel/orchestrator.py + chain V1520→V1010,✅ 7/7
+V1540,Service intègre orchestrator,edge/gaia_service.py lifecycle,✅ 6/6
+V1600,UI Dashboard PyQt6,ui/frigate_dashboard.py,✅ 5/5
