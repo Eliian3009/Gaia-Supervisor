@@ -1,9 +1,9 @@
 {
-  "total": 518,
+  "total": 523,
   "categories": {
     "3d": 20,
     "agent": 36,
-    "archive": 16,
+    "archive": 17,
     "audio": 13,
     "audit": 1,
     "code": 28,
@@ -12,7 +12,7 @@
     "deploy": 3,
     "documents": 8,
     "fleet": 1,
-    "general": 178,
+    "general": 182,
     "learning": 3,
     "llm": 1,
     "presence": 5,
@@ -2955,6 +2955,19 @@
       "deprecated": false
     },
     {
+      "name": "check_ollama",
+      "description": "Vérifie que Ollama est accessible et retourne son état.",
+      "category": "general",
+      "source": "module:personal_tracker",
+      "params": {},
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "ollama"
+      ],
+      "deprecated": false
+    },
+    {
       "name": "choice_generate",
       "description": "Force la sortie à l'une des `choices` (classification contrainte).",
       "category": "general",
@@ -3315,6 +3328,28 @@
         },
         "few_shot_examples": {
           "type": "object",
+          "description": "",
+          "required": false
+        }
+      },
+      "returns": "",
+      "examples": [],
+      "tags": [],
+      "deprecated": false
+    },
+    {
+      "name": "create_snapshot",
+      "description": "Crée un snapshot de la session pour reprise automatique.",
+      "category": "archive",
+      "source": "module:personal_tracker",
+      "params": {
+        "context_preview": {
+          "type": "string",
+          "description": "",
+          "required": false
+        },
+        "notes": {
+          "type": "string",
           "description": "",
           "required": false
         }
@@ -6439,6 +6474,17 @@
       "deprecated": false
     },
     {
+      "name": "load_session_state",
+      "description": "Charge l'état de la session sauvegardée (si existe).",
+      "category": "general",
+      "source": "module:personal_tracker",
+      "params": {},
+      "returns": "",
+      "examples": [],
+      "tags": [],
+      "deprecated": false
+    },
+    {
       "name": "log_presence",
       "description": "Append atomique d'une ligne JSON horodatee (R4).",
       "category": "agent",
@@ -8669,6 +8715,19 @@
       "deprecated": false
     },
     {
+      "name": "restore_session",
+      "description": "Tente de restaurer la dernière session sauvegardée.",
+      "category": "general",
+      "source": "module:personal_tracker",
+      "params": {},
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "backup"
+      ],
+      "deprecated": false
+    },
+    {
       "name": "review_code",
       "description": "Relit et corrige un fichier source du projet via le correcteur configure.",
       "category": "code",
@@ -9048,6 +9107,23 @@
         },
         "app_password": {
           "type": "string",
+          "description": "",
+          "required": true
+        }
+      },
+      "returns": "",
+      "examples": [],
+      "tags": [],
+      "deprecated": false
+    },
+    {
+      "name": "save_session_state",
+      "description": "Sauvegarde l'état de la session dans session_state.json.",
+      "category": "general",
+      "source": "module:personal_tracker",
+      "params": {
+        "state": {
+          "type": "object",
           "description": "",
           "required": true
         }
@@ -11518,6 +11594,6 @@
       "deprecated": false
     }
   ],
-  "hash": "a3d7ac88241ddf40",
-  "generated_at": "2026-08-12T23:55:35.613104+00:00"
+  "hash": "1116b541b98f8260",
+  "generated_at": "2026-08-13T03:01:50.212015+00:00"
 }
