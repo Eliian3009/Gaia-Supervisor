@@ -1,6 +1,6 @@
 """Tests skills importés depuis Projet-JARVIS (MIT) — désormais natifs Gaia.
 
-Les skills JARVIS (kill_coding, network_sweep, cyber_audit, code_review,
+Les skills GAIA (kill_coding, network_sweep, cyber_audit, code_review,
 runbook_rag, quality_audit, loop_engineering) sont des Skills Gaia natifs sous
 skills/<id>/SKILL.md. Aucun pont externe ne subsiste.
 """
@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "core"))
 
 from core.skills import discover_skills, registry_status
 
-JARVIS_SKILLS = {
+GAIA_SKILLS = {
     "kill_coding",
     "network_sweep",
     "cyber_audit",
@@ -26,18 +26,18 @@ JARVIS_SKILLS = {
 }
 
 
-def test_jarvis_skills_present_as_native():
+def test_gaia_skills_present_as_native():
     merged = discover_skills()
     names = {s.name for s in merged}
-    assert JARVIS_SKILLS.issubset(names), f"skills JARVIS manquants: {JARVIS_SKILLS - names}"
+    assert GAIA_SKILLS.issubset(names), f"skills GAIA manquants: {GAIA_SKILLS - names}"
 
 
-def test_registry_status_has_no_jarvis_fields():
+def test_registry_status_has_no_gaia_fields():
     st = registry_status()
     assert st.get("ok") is True
-    # Tout résidu du pont Jarvis portable doit avoir disparu
-    assert "jarvis_enabled" not in st
-    assert "jarvis_registry_count" not in st
-    assert "jarvis_loaded_count" not in st
-    assert "jarvis_error" not in st
-    assert st.get("merged_count", 0) >= len(JARVIS_SKILLS)
+    # Tout résidu du pont Gaia doit avoir disparu
+    assert "gaia_enabled" not in st
+    assert "gaia_registry_count" not in st
+    assert "gaia_loaded_count" not in st
+    assert "gaia_error" not in st
+    assert st.get("merged_count", 0) >= len(GAIA_SKILLS)

@@ -107,7 +107,7 @@ This plugin does not support propagateSizeHints()
 
 | `tests/test_skills_agent.py` | PASS  |
 
-| `tests/test_skills_jarvis.py` | PASS  |
+| `tests/test_skills_gaia.py` | PASS  |
 
 | `tests/test_gaia_trace_export.py` | PASS  |
 

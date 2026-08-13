@@ -85,7 +85,7 @@
   "task_canvas_enabled": false,
   "task_canvas_offload_min_chars": 400,
   "ui_mode": "novice",
-  "jarvis_skills_enabled": true,
+  "gaia_skills_enabled": true,
   "openrouter_key": "",
   "openrouter_fallback_model": "nemotron-3-nano-omni-30b-a3b-reasoning:free",
 

@@ -46,7 +46,7 @@
 - M7 📋 presence proactive + alertes
 - M8 📋 multi-modalite + documents (RAG)
 - M9 📋 securite defensive locale
-- M10 📋 companion unifie JARVIS (Tailscale)
+- M10 📋 companion unifie GAIA (Tailscale)
 - M11 📋 memoire & apprentissage (RAG vault, par individu)
 
 ## Role du Mini-PC dans l'economie de tokens

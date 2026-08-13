@@ -69,7 +69,7 @@
 |------|----------|---------------------|
 | Skills SKILL.md | `wifi-force`, `orca-fleet`, `engineering/*` | `skills_list`, `skills_match` |
 | Intégrations | Pi, RuView, Openship, Orca, CRG | bridges + `integrations_status` |
-| Skills SKILL.md | `wifi-force`, `orca-fleet`, `engineering/*` + skills JARVIS importés | `skills_list`, `skills_match` |
+| Skills SKILL.md | `wifi-force`, `orca-fleet`, `engineering/*` + skills GAIA importés | `skills_list`, `skills_match` |
 | Traces HF | trace-commons | `hf_trace_donate`, `gaia_trace_export` |
 | Spaces HF | OCR, TRELLIS, Omni-Image | `hf_*` (opt-in) |
 | Réorg agents | manifest 24 apps | `gaia_apps_manifest_status`, `gaia_reorg_audit` |

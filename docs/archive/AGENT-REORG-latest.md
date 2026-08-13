@@ -18,7 +18,7 @@
 | `gaia_agents` | `modules/gaia_agents.py` | Routeur intent → cyber/vision/domotic/agenda/voice |
 | `specialist_ui` | `core/agents/` | 7 agents UI par domaine — routage chat (detect_agent, APP_AGENT_MAP) |
 | `orca` | `modules/orca_orchestrator.py` | Fan-out parallèle goals (Fleet) |
-| `skills` | `core/skills.py` | Catalogue SKILL.md offline + pont Jarvis |
+| `skills` | `core/skills.py` | Catalogue SKILL.md offline + pont Gaia |
 | `task_canvas` | `modules/task_canvas.py` | Mémoire court terme agent (v2.1) |
 | `tool_registry` | `kernel/tool.py` | ~151 outils modules — fallback agent_loop |
 

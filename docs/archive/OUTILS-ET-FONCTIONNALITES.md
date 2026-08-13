@@ -23,7 +23,7 @@ created: 2026-07-25
 | 5 | Wake-word | openWakeWord | Démarre l'écoute sur mot-clé — M3 |
 | 6 | LLM conversation | Ollama (qwen/nemotron) | Cerveau local déjà installé |
 | 7 | RAG sur vault | nomic-embed + AnythingLLM | Le compagnon « connaît » tes notes |
-| 8 | Agent JARVIS-like | AIlice (local general-purpose) | Exécution de tâches sur ton PC |
+| 8 | Agent GAIA-like | AIlice (local general-purpose) | Exécution de tâches sur ton PC |
 | 9 | Recherche profonde | Local Deep Research | Synthèse via tes LLM locaux |
 | 10 | Assistant code | Continue.dev / Tabby | Code assisté local (dev futurs projets) |
 | 11 | Diarization | who-speaks | Distinguer plusieurs voix |

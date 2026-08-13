@@ -210,7 +210,7 @@ modules/
 ├──── AGENT & QUOTIDIEN ───────────────────────────────────
 │   ├── daily_agent.py          Agenda + agent M4
 │   ├── smart_agenda.py         Overview agenda
-│   ├── gaia_agents.py          JARVIS AgentCoordinator
+│   ├── gaia_agents.py          GAIA AgentCoordinator
 │   ├── agent_loop.py           Boucle O-R-A-V
 │   ├── mcp_client.py / mcp_server.py
 │   └── chat_history.py

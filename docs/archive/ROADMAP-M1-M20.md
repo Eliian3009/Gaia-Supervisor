@@ -57,7 +57,7 @@ updated: 2026-07-28
 - Surveillance accès, détection intrusion réseau, verrouillage caméra, audit
 - 100% défensif, jamais offensif
 
-## M10 — Companion unifié (JARVIS-like) 🤖
+## M10 — Companion unifié (GAIA-like) 🤖
 - Une seule interface orchestre tout (voix + caméra + agenda + docs + sécu)
 - Briques présentes : gaia_3d, gaia_agents, gaia_coder, gaia_sim, gaia_mesh, gaia_notify, gaia_offload, gaia_dreams*
 - API unifiée + companion mobile/tablette (Tailscale, pas d'ouverture de port)
