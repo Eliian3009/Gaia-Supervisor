@@ -277,6 +277,14 @@ Capture du schéma du système de reconnexion automatique Ollama (100% offline, 
 - `OLLAMA_STATUS` / `OLLAMA_SESSION_READY` — variables d'environnement exposées
 - Fallback intelligient : `OLLAMA_HOST=0.0.0.0:11434` → auto-détection `localhost:11434`
 
+### 🧊 Cube 3D des outils (Prototype UI — Phase 9)
+
+Vue 3D de la répartition des **523 outils** dans les **25 catégories** du ToolRegistry (données RÉELLES, générées par `scripts/proto_cube_outils.py`, palette Orange Rouille canonique `ui/theme.py`).
+
+![Cube 3D des outils](captures/cube_outils_3d.png)
+
+**Légende :** chaque barre = une catégorie, hauteur = nombre d'outils, couleur = gradient Orange Rouille. Généré offline (preuve B1 `exit 0`).
+
 ---
 
 ## 🔒 Trust & sécurité
