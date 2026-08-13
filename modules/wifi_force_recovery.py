@@ -121,6 +121,9 @@ def force_reconnect(iface: str) -> Dict[str, Any]:
     """Déconnecte/reconnecte une interface réseau."""
     if not iface:
         return {"ok": False, "error": "interface non spécifiée"}
+    if os.environ.get("GAIA_TEST_MODE", "0") == "1":
+        _audit("force_reconnect", {"interface": iface, "ok": True, "simulated": True})
+        return {"ok": True, "interface": iface, "action": "disable+enable", "simulated": True}
     if _is_windows():
         # Trust=0 : demande confirmation
         r1 = _run(["netsh", "interface", "set", "interface", "admin=DISABLED", iface])

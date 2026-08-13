@@ -54,15 +54,15 @@ def main() -> int:
         app.processEvents()
         paths.append(_save(shell, "02-minimal-chat-shell.png"))
 
-        # Ouvrir centre d'intelligence
-        if hasattr(shell, "_btn_knowledge"):
-            shell._btn_knowledge.setChecked(True)
-            shell._toggle_knowledge()
+        # Tiroir média (remplace l'ancien centre savoir 🧠 retiré de l'en-tête)
+        if hasattr(shell, "_btn_media"):
+            shell._btn_media.setChecked(True)
+            shell._toggle_media()
             app.processEvents()
             time.sleep(0.2)
-            paths.append(_save(win, "03-minimal-centre-intelligence.png"))
-            shell._btn_knowledge.setChecked(False)
-            shell._toggle_knowledge()
+            paths.append(_save(win, "03-minimal-tiroir-media.png"))
+            shell._btn_media.setChecked(False)
+            shell._toggle_media()
 
         # Simuler une conversation
         if hasattr(shell, "_add_bubble"):

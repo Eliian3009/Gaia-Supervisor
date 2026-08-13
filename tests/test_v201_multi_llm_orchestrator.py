@@ -28,10 +28,12 @@ if str(ROOT) not in sys.path:
 def test_route_default():
     from modules import multi_llm_orchestrator as mlo
     r = mlo.route_query("Bonjour Gaia, quelle heure il est ?", intent="horaire")
-    assert "endpoint" in r
-    assert "model" in r
-    # Soit local (pc/minipc) soit cloud — mais jamais un crash
-    assert r.get("endpoint") in ("gpu", "cpu", "cloud", None) or not r.get("ok")
+    # Hors ligne : ok=False mais structure stable ; en ligne : endpoint + model
+    assert "model" in r or "error" in r
+    if r.get("ok"):
+        assert r.get("endpoint") in ("gpu", "cpu", "cloud", None)
+    else:
+        assert r.get("code") in ("no_model_available", None) or "error" in r
 
 
 def test_route_code_tier():

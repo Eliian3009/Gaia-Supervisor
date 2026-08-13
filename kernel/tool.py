@@ -656,6 +656,12 @@ def _iter_categories(cats: dict) -> list:
 _registry: Optional[ToolRegistry] = None
 
 
+def reset_tool_registry() -> None:
+    """Réinitialise le singleton (tests uniquement)."""
+    global _registry
+    _registry = None
+
+
 def get_tool_registry() -> ToolRegistry:
     """Retourne le registre, avec auto-bootstrap sys.path (modules + core + root)."""
     global _registry

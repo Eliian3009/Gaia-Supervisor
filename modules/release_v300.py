@@ -79,7 +79,7 @@ def bilan() -> Dict[str, Any]:
     return {
         "ok": True,
         "version": "3.0.0-opal",
-        "modules_total": reg["total"],
+        "modules_total": reg.get("total_modules", reg.get("total", 0)),
         "families": get_families_summary(),
         "tests": "5/5 par module (V201-V244)",
         "trust": "Trust=0 sur tous les modules",

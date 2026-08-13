@@ -17,10 +17,10 @@ from pathlib import Path
 os.environ["GAIA_TEST_MODE"] = "1"
 os.environ["PYTHONPATH"] = ""
 
-ROOT = Path(r"C:/Users/sangoku/Documents/Gaia-Opal-Work")
+ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-    sys.path.insert(0, f"{ROOT}/core")
+    sys.path.insert(0, str(ROOT / "core"))
 
 
 def test_status():

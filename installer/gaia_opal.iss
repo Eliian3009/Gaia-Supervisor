@@ -3,7 +3,7 @@
 ; Ou    : iscc installer\gaia_opal.iss /DMyAppVersion=2.9.0-opal
 
 #ifndef MyAppVersion
-  #define MyAppVersion "2.9.0-opal"
+  #define MyAppVersion "10.0.0-opal-gaiafinal"
 #endif
 #define MyAppName "Gaia-Opal"
 #define MyAppPublisher "Gaia"
