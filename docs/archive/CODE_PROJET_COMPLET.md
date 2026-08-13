@@ -298,7 +298,7 @@ _Coeur systeme_
 
   - _Liens_ : `gaia_common.cfg`
 
-- **`core/rag_judge.py`** — rag_judge.py - Juge isolé de qualité de chunk RAG (Gaia). Inspiré de Projet-JARVIS (MIT), 100% offline, SANS LLM. Attribue un score
+- **`core/rag_judge.py`** — rag_judge.py - Juge isolé de qualité de chunk RAG (Gaia). Inspiré de Projet-GAIA (MIT), 100% offline, SANS LLM. Attribue un score
 
   - _Liens_ : `gaia_common.cfg`
 
@@ -318,7 +318,7 @@ _Coeur systeme_
 
   - _Liens_ : `gaia_common`
 
-- **`core/skills.py`** — skills.py - Injection de règles/skills locaux dans un contexte (Gaia). Inspiré de Projet-JARVIS (MIT), 100% offline. Charge des fichiers de règles
+- **`core/skills.py`** — skills.py - Injection de règles/skills locaux dans un contexte (Gaia). Inspiré de Projet-GAIA (MIT), 100% offline. Charge des fichiers de règles
 
   - _Liens_ : `gaia_common.cfg`
 
@@ -448,7 +448,7 @@ _Modules metiers_
 
   - _Liens_ : `gaia_common`
 
-- **`modules/backup_integrity.py`** — backup_integrity.py - Sauvegarde locale avec vérification d'intégrité (Gaia). Inspiré de Projet-JARVIS (MIT), même ADN 100% offline / privacy.
+- **`modules/backup_integrity.py`** — backup_integrity.py - Sauvegarde locale avec vérification d'intégrité (Gaia). Inspiré de Projet-GAIA (MIT), même ADN 100% offline / privacy.
 
 - **`modules/cam_ext.py`** — cam_ext.py — Pilotage de camera distance comme extension Gaia (M23+). Permet a Ga-ia de :
 
@@ -546,7 +546,7 @@ _Modules metiers_
 
   - _Liens_ : `gaia_common`
 
-- **`modules/hardware_diag.py`** — hardware_diag.py - Diagnostic matériel local (Gaia). Inspiré de Projet-JARVIS (MIT), 100% offline. Renvoie un dict décrivant CPU /
+- **`modules/hardware_diag.py`** — hardware_diag.py - Diagnostic matériel local (Gaia). Inspiré de Projet-GAIA (MIT), 100% offline. Renvoie un dict décrivant CPU /
 
 - **`modules/health_dash.py`** — Synthese sante GLOBALE LOCAL (Gaia-Supervisor). Agrege l'etat de tous les sous-systemes deja presents (face_engine, voice,
 
@@ -8430,7 +8430,7 @@ rag_judge.py - Juge isolé de qualité de chunk RAG (Gaia).
 
 
 
-Inspiré de Projet-JARVIS (MIT), 100% offline, SANS LLM. Attribue un score
+Inspiré de Projet-GAIA (MIT), 100% offline, SANS LLM. Attribue un score
 
 0.0-1.0 à un chunk de texte selon trois critères heuristiques :
 
@@ -9712,7 +9712,7 @@ skills.py - Injection de règles/skills locaux dans un contexte (Gaia).
 
 
 
-Inspiré de Projet-JARVIS (MIT), 100% offline. Charge des fichiers de règles
+Inspiré de Projet-GAIA (MIT), 100% offline. Charge des fichiers de règles
 
 (.md / .txt) depuis un dossier `skills/` et permet de les injecter dans un
 
@@ -43988,7 +43988,7 @@ backup_integrity.py - Sauvegarde locale avec vérification d'intégrité (Gaia).
 
 
 
-Inspiré de Projet-JARVIS (MIT), même ADN 100% offline / privacy.
+Inspiré de Projet-GAIA (MIT), même ADN 100% offline / privacy.
 
 Sauvegarde les dossiers sensibles de gc.cfg("base", r"D:\Gaia") (faces / models / voix) vers un
 
@@ -54432,7 +54432,7 @@ hardware_diag.py - Diagnostic matériel local (Gaia).
 
 
 
-Inspiré de Projet-JARVIS (MIT), 100% offline. Renvoie un dict décrivant CPU /
+Inspiré de Projet-GAIA (MIT), 100% offline. Renvoie un dict décrivant CPU /
 
 RAM / disque via psutil quand disponible, sinon des fallbacks basés sur les
 
@@ -64516,7 +64516,7 @@ Harnais Docker isolé (`tests/Dockerfile` : `python:3.11-slim` + `opencv-contrib
 
 - **Run élargi** : 24/24 PASS (sécu, M3 voix, vrai visage Eliian, calibrage seuil).
 
-- **Run intégration** (inspiré Projet-JARVIS) : 42/42 PASS (backup intégrité, diag matériel,
+- **Run intégration** (inspiré Projet-GAIA) : 42/42 PASS (backup intégrité, diag matériel,
 
   `rag_judge` isolé, skills injection, `safe_join` renforcé).
 
@@ -64744,7 +64744,7 @@ stabilité/structure, prompt stabilité-first). 34 corrections appliquées (boot
 
 
 
-- **Projet-JARVIS** (MIT, même ADN offline) : RAG auto-apprenant + `rag_judge` isolé,
+- **Projet-GAIA** (MIT, même ADN offline) : RAG auto-apprenant + `rag_judge` isolé,
 
   architecture hexagonale, skills injectables, backup intégrité → M4/M6/M7/M9.
 
@@ -69980,7 +69980,7 @@ rag_judge.py - Juge isolé de qualité de chunk RAG (Gaia).
 
 
 
-Inspiré de Projet-JARVIS (MIT), 100% offline, SANS LLM. Attribue un score
+Inspiré de Projet-GAIA (MIT), 100% offline, SANS LLM. Attribue un score
 
 0.0-1.0 à un chunk de texte selon trois critères heuristiques :
 
@@ -70444,7 +70444,7 @@ skills.py - Injection de règles/skills locaux dans un contexte (Gaia).
 
 
 
-Inspiré de Projet-JARVIS (MIT), 100% offline. Charge des fichiers de règles
+Inspiré de Projet-GAIA (MIT), 100% offline. Charge des fichiers de règles
 
 (.md / .txt) depuis un dossier `skills/` et permet de les injecter dans un
 

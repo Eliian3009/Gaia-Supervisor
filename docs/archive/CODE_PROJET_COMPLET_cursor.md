@@ -254,7 +254,7 @@ Gaia-Supervisor/ (branche cursor/gaia-os-apps-fonctionnel-4a04)
 
   - _Liens_ : `gaia_common`
 
-- **`core/rag_judge.py`** — rag_judge.py - Juge isolé de qualité de chunk RAG (Gaia). Inspiré de Projet-JARVIS (MIT), 100% offline, SANS LLM. Attribue un score 0.0-1.0 à un chunk de texte selon trois critères heuristiques : - lo
+- **`core/rag_judge.py`** — rag_judge.py - Juge isolé de qualité de chunk RAG (Gaia). Inspiré de Projet-GAIA (MIT), 100% offline, SANS LLM. Attribue un score 0.0-1.0 à un chunk de texte selon trois critères heuristiques : - lo
 
 - **`core/routers/__init__.py`** — Routers package - modularisation de supervisor.py
 
@@ -268,7 +268,7 @@ Gaia-Supervisor/ (branche cursor/gaia-os-apps-fonctionnel-4a04)
 
 - **`core/security_utils.py`** — security_utils.py - Helpers de sécurité DÉFENSIVE pour Gaia-Supervisor. Principe Gaia : 100% défensif, jamais offensif. Tout reste local. Ce module est préventif : il n'est pas encore branché sur supe
 
-- **`core/skills.py`** — skills.py - Injection de règles/skills locaux dans un contexte (Gaia). Inspiré de Projet-JARVIS (MIT), 100% offline. Charge des fichiers de règles (.md / .txt) depuis un dossier `skills/` et permet de
+- **`core/skills.py`** — skills.py - Injection de règles/skills locaux dans un contexte (Gaia). Inspiré de Projet-GAIA (MIT), 100% offline. Charge des fichiers de règles (.md / .txt) depuis un dossier `skills/` et permet de
 
 
 
@@ -346,7 +346,7 @@ Gaia-Supervisor/ (branche cursor/gaia-os-apps-fonctionnel-4a04)
 
   - _Liens_ : `gaia_common`
 
-- **`modules/backup_integrity.py`** — backup_integrity.py - Sauvegarde locale avec vérification d'intégrité (Gaia). Inspiré de Projet-JARVIS (MIT), même ADN 100% offline / privacy. Sauvegarde les dossiers sensibles de gc.cfg("base", r"D:\
+- **`modules/backup_integrity.py`** — backup_integrity.py - Sauvegarde locale avec vérification d'intégrité (Gaia). Inspiré de Projet-GAIA (MIT), même ADN 100% offline / privacy. Sauvegarde les dossiers sensibles de gc.cfg("base", r"D:\
 
 - **`modules/bluetooth_devices.py`** — Backend Bluetooth Gaia: simulation VM et Windows defensif. Contrat Gaia: gc.ok/gc.err, jamais de liste nue pour les APIs publiques. Trust=0: adresse Bluetooth validee par regex, commandes Windows fixe
 
@@ -428,7 +428,7 @@ Gaia-Supervisor/ (branche cursor/gaia-os-apps-fonctionnel-4a04)
 
   - _Liens_ : `gaia_common`
 
-- **`modules/hardware_diag.py`** — hardware_diag.py - Diagnostic matériel local (Gaia). Inspiré de Projet-JARVIS (MIT), 100% offline. Renvoie un dict décrivant CPU / RAM / disque via psutil quand disponible, sinon des fallbacks basés s
+- **`modules/hardware_diag.py`** — hardware_diag.py - Diagnostic matériel local (Gaia). Inspiré de Projet-GAIA (MIT), 100% offline. Renvoie un dict décrivant CPU / RAM / disque via psutil quand disponible, sinon des fallbacks basés s
 
 - **`modules/health_dash.py`** — Synthese sante GLOBALE LOCAL (Gaia-Supervisor). Agrege l'etat de tous les sous-systemes deja presents (face_engine, voice, memoire, domotic, reseau, presence, agenda, materiel) en UN objectif de sante
 
@@ -6256,7 +6256,7 @@ rag_judge.py - Juge isolé de qualité de chunk RAG (Gaia).
 
 
 
-Inspiré de Projet-JARVIS (MIT), 100% offline, SANS LLM. Attribue un score
+Inspiré de Projet-GAIA (MIT), 100% offline, SANS LLM. Attribue un score
 
 0.0-1.0 à un chunk de texte selon trois critères heuristiques :
 
@@ -6986,7 +6986,7 @@ skills.py - Injection de règles/skills locaux dans un contexte (Gaia).
 
 
 
-Inspiré de Projet-JARVIS (MIT), 100% offline. Charge des fichiers de règles
+Inspiré de Projet-GAIA (MIT), 100% offline. Charge des fichiers de règles
 
 (.md / .txt) depuis un dossier `skills/` et permet de les injecter dans un
 
@@ -18428,7 +18428,7 @@ story += [card([
 
     "Run élargi : 24/24 PASS (sécu path-traversal, M3 voix, vrai visage Eliian, calibrage seuil).",
 
-    "Run intégration (inspiré Projet-JARVIS) : 42/42 PASS (backup intégrité, diag matériel,",
+    "Run intégration (inspiré Projet-GAIA) : 42/42 PASS (backup intégrité, diag matériel,",
 
     "    rag_judge isolé, skills injection, safe_join renforcé).",
 
@@ -18480,7 +18480,7 @@ story += [Spacer(1,6), Paragraph("Inspirations (recherche)", h2)]
 
 for b in [
 
-    "Projet-JARVIS (MIT, même ADN offline) : RAG auto-apprenant + rag_judge isolé,",
+    "Projet-GAIA (MIT, même ADN offline) : RAG auto-apprenant + rag_judge isolé,",
 
     "    architecture hexagonale, skills injectables, backup intégrité → M4/M6/M7/M9.",
 
@@ -20784,7 +20784,7 @@ backup_integrity.py - Sauvegarde locale avec vérification d'intégrité (Gaia).
 
 
 
-Inspiré de Projet-JARVIS (MIT), même ADN 100% offline / privacy.
+Inspiré de Projet-GAIA (MIT), même ADN 100% offline / privacy.
 
 Sauvegarde les dossiers sensibles de gc.cfg("base", r"D:\Gaia") (faces / models / voix) vers un
 
@@ -29420,7 +29420,7 @@ hardware_diag.py - Diagnostic matériel local (Gaia).
 
 
 
-Inspiré de Projet-JARVIS (MIT), 100% offline. Renvoie un dict décrivant CPU /
+Inspiré de Projet-GAIA (MIT), 100% offline. Renvoie un dict décrivant CPU /
 
 RAM / disque via psutil quand disponible, sinon des fallbacks basés sur les
 
@@ -37850,7 +37850,7 @@ Harnais Docker isolé (`tests/Dockerfile` : `python:3.11-slim` + `opencv-contrib
 
 - **Run élargi** : 24/24 PASS (sécu, M3 voix, vrai visage Eliian, calibrage seuil).
 
-- **Run intégration** (inspiré Projet-JARVIS) : 42/42 PASS (backup intégrité, diag matériel,
+- **Run intégration** (inspiré Projet-GAIA) : 42/42 PASS (backup intégrité, diag matériel,
 
   `rag_judge` isolé, skills injection, `safe_join` renforcé).
 
@@ -38010,7 +38010,7 @@ rem Le script fixe 10.0.0.2, ouvre les ports, mappe G: et ping 10.0.0.1.
 
 
 
-- **Projet-JARVIS** (MIT, même ADN offline) : RAG auto-apprenant + `rag_judge` isolé,
+- **Projet-GAIA** (MIT, même ADN offline) : RAG auto-apprenant + `rag_judge` isolé,
 
   architecture hexagonale, skills injectables, backup intégrité → M4/M6/M7/M9.
 

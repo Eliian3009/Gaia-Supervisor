@@ -2192,7 +2192,7 @@ async def available(timeout: int = 3) -> bool:
 """
 rag_judge.py - Juge isolé de qualité de chunk RAG (Gaia).
 
-Inspiré de Projet-JARVIS (MIT), 100% offline, SANS LLM. Attribue un score
+Inspiré de Projet-GAIA (MIT), 100% offline, SANS LLM. Attribue un score
 0.0-1.0 à un chunk de texte selon trois critères heuristiques :
   - longueur : ni trop court, ni trop long (fenêtre utile) ;
   - présence de mots-clés informatifs (densité de tokens significatifs) ;
@@ -2424,7 +2424,7 @@ def is_safe_under(base: str, path: str) -> bool:
 """
 skills.py - Injection de règles/skills locaux dans un contexte (Gaia).
 
-Inspiré de Projet-JARVIS (MIT), 100% offline. Charge des fichiers de règles
+Inspiré de Projet-GAIA (MIT), 100% offline. Charge des fichiers de règles
 (.md / .txt) depuis un dossier `skills/` et permet de les injecter dans un
 contexte texte. Aucune dépendance réseau ; tout est lu sur disque local.
 
