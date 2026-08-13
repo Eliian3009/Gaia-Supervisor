@@ -26,7 +26,7 @@
 
 ---
 
-## 🚀 Nouveautés v3.0.0-opal (V201→V237)
+## 🚀 Nouveautés v10.0.0-opal-gaiafinal (V201→V237)
 
 ### 🌐 Mesh réseau local (RJ45 direct 10.0.0.x)
 | Module | Vol | Fonction |
@@ -57,7 +57,7 @@
 | `core/security_audit.py` | V235 | Audit sécurité continu (ports dangereux, secrets hardcodés, intégrité backups), score 0-100 |
 | `modules/settings_hub.py` | V232 | Paramètres unifiés (comptes/sync/OAuth, réseau Mesh, sécurité 2FA, UI) |
 | `core/ui_model_switcher.py` | Fix | Cross-thread PyQt corrigé (V166 : `_guard_slot` + `sip.isdeleted`) |
-| `modules/product_suite.py` | V237 | PWA unifiée, API Gateway, docs, build v3, release v3.0.0-opal |
+| `modules/product_suite.py` | V237 | PWA unifiée, API Gateway, docs, build, release v10.0.0-opal-gaiafinal |
 
 ---
 
@@ -421,7 +421,7 @@ Détails : [`docs/CONFIG.md`](docs/CONFIG.md), [`docs/OAUTH-V1.1.md`](docs/OAUTH
 Gaia-Supervisor/
 ├── gaia_opal.py              ★ UI native (modes simple/expert)
 ├── ui/novice_home.py         ★ Mode simple — chat + ambiances
-├── core/module_ergonomics.py ★ Comparaison 30 apps
+├── core/module_ergonomics.py ★ Comparaison 32 apps
 ├── core/companion_vibes.py   ★ Ambiances compagnon vivant
 ├── core/network_sweep.py     ★ V224 scan réseau Mesh
 ├── core/security_audit.py    ★ V235 audit sécurité continu
