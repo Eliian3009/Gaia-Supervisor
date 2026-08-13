@@ -1,5 +1,23 @@
 # CHANGELOG — Gaia-Supervisor / Gaia-OS
 
+## [10.0.0-opal-gaiafinal] — 2026-08-13 · **Livré** (audit-coherence-v1, consolidation docs)
+
+> Version actuelle (`cat VERSION`). Tag `v10.0.0-opal-gaiafinal` créé ce jour.
+
+### Audit & cohérence (branche `audit-coherence-v1`)
+- **Phases 8→14** : report volumes env-blocked (V11,V12,V15,V19,V21,V24,V27,V39,V65), prototype Cube 3D outils, packaging reproductible (EXE 41,7 Mo), modules santé/domotique/voix validés B1, harnais B1 repo-wide (py_compile 1020/1020, 233/238 modules), 34 captures galerie, rapport final.
+- **Registre ToolRegistry** : **523 outils** / 25 catégories (hash `1116b541b98f8260`).
+- **Apps** : **32** (`apps/registry.py` → `_APPS`).
+- **Reconnexion Ollama** : module `modules/personal_tracker.py` + `_ollama_perso.ps1` + fallback `0.0.0.0:11434`→`localhost:11434`.
+
+### Documentation
+- `docs/INDEX.md` : index unique.
+- `docs/V1000-V1900-CONSOLIDE.md` : roadmap V1000→V1900 (15/15 modules vérifiés).
+- Ménage : `*-latest.md` + docs branches mortes → `docs/archive/`.
+- Alignement chiffres : 32 apps, 523 outils, v10.0.0-opal-gaiafinal.
+
+---
+
 ## [1.4.0-opal] — 2026-08-10 · **Livré** (Edge Farm + RAG temps-réel + écosystème)
 
 ### Edge Farm & supervision distribuée (Volume 2)

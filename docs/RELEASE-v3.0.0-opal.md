@@ -1,5 +1,7 @@
 # 🚀 GAIA-Opal v3.0.0-opal — Release Notes
 
+> ⚠️ **DOCUMENT HISTORIQUE** — version `v3.0.0-opal` (2026-08-11). La version actuelle est **`v10.0.0-opal-gaiafinal`** (voir [`CHANGELOG.md`](../CHANGELOG.md) + [`docs/INDEX.md`](INDEX.md)).
+
 *GAIA-OS complète : Mesh + mobile + autonomie + sécurité + produits*
 
 **Date :** 2026-08-11T13:49:17.594810

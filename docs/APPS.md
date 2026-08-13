@@ -1,83 +1,58 @@
-# Applications Gaia-Opal — 24 apps
+# Applications Gaia-Opal — 32 apps
 
-**Version :** v1.2.0-opal · Registre : `apps/registry.py` · Ergonomie : `core/module_ergonomics.py`
+**Version :** `10.0.0-opal-gaiafinal` · Registre : `apps/registry.py` (`_APPS`, 32 entrées) · Ergonomie : `core/module_ergonomics.py`
 
-| # | ID | Titre | Tier ergonomie | Mode simple |
-|---|-----|-------|----------------|-------------|
-| 1 | `cube` | Cube | 🟢 Quotidien | Accueil chat Ga-ia |
-| 2 | `chat` | Chat | 🟢 Quotidien | ✓ chat-first |
-| 3 | `agenda` | Agenda | 🟢 Quotidien | ✓ 2 clics |
-| 4 | `files` | Fichiers | 🟢 Quotidien | ✓ chercher/indexer |
-| 5 | `knowledge` | Savoir | 🟢 Quotidien | ✓ centre 🧠 + chat |
-| 6 | `voice` | Voix | 🟢 Quotidien | ✓ parler |
-| 7 | `world` | World | 🟢 Quotidien | ✓ brief |
-| 8 | `dreams` | Rêves | 🎨 Créer | ✓ rêver/illustrer |
-| 9 | `studio3d` | 3D | 🎨 Créer | ✓ générer STL |
-| 10 | `imagegen` | Images | 🎨 Créer | ✓ générer image |
-| 11 | `mail` | Courriel | 📬 Communication | confirmation Trust |
-| 12 | `network` | Réseau | 📬 Communication | scanner/connecter |
-| 13 | `home` | Maison | 🏠 Maison | ✓ lister/basculer |
-| 14 | `sense` | Sense | 🏠 Maison | ✓ présence |
-| 15 | `vision` | Vision | 🏠 Maison | ✓ caméras |
-| 16 | `autopilot` | Autopilot | 🚀 Avancé | activer consciemment |
-| 17 | `skills` | Skills | 🚀 Avancé | ✓ catalogue |
-| 18 | `fleet` | Fleet | 🚀 Avancé | Autopilot requis |
-| 19 | `deploy` | Deploy | 🚀 Avancé | IT uniquement |
-| 20 | `terminal` | Terminal | 🔧 Technique | outils bruts |
-| 21 | `codegraph` | Code Graph | 🔧 Technique | impact code |
-| 22 | `health` | Santé | 🔧 Technique | ✓ diagnostiquer |
-| 23 | `github` | GitHub | 🔧 Technique | ✓ chercher repos |
-| 24 | `unreal` | Unreal | 🔧 Technique | pilotage UE |
+> Source de vérité : `apps/registry.py`. Liste générée le 2026-08-13 (audit-coherence-v1) — **32 apps**.
 
-> PDF comparaison (24 modules) : [`Gaia-Opal-Presentation-Ergonomie.pdf`](presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf)
+| # | ID | Titre | Icône | Description |
+|---|-----|-------|-------|-------------|
+| 1 | `cube` | Cube | 🧊 | Accueil Ga-ia — interface minimaliste |
+| 2 | `gaia_hub` | Ga-ia | ✨ | Chat, modèle et mode auto |
+| 3 | `creation_hub` | Création | 🎨 | Hub création multimédia |
+| 4 | `connection_hub` | Connexion | 📶 | Wi-Fi, Bluetooth, USB |
+| 5 | `settings` | Paramètres | ⚙ | Sync comptes et métadonnées |
+| 6 | `notes` | Bloc-notes | 📝 | Notes locales |
+| 7 | `contacts` | Contacts | 👤 | Carnet d'adresses |
+| 8 | `chat` | Chat | 💬 | Conversation avec Ga-ia |
+| 9 | `autopilot` | Autopilot | 🚀 | File d'objectifs autonome |
+| 10 | `skills` | Skills | 🧩 | Compétences / outils |
+| 11 | `plugins` | Plugins | 🧰 | Extensions |
+| 12 | `codegraph` | Code Graph | 🕸 | Graphe de code |
+| 13 | `deploy` | Deploy | 📦 | Déploiement |
+| 14 | `sense` | Sense | 📡 | Capteurs / présence |
+| 15 | `world` | World | 🌍 | Brief monde |
+| 16 | `fleet` | Fleet | 🐋 | Gestion de flotte |
+| 17 | `files` | Fichiers | 📁 | Chercher / indexer |
+| 18 | `knowledge` | Savoir | 🧠 | Centre d'intelligence |
+| 19 | `terminal` | Terminal | ⚙ | Terminal intégré |
+| 20 | `agenda` | Calendrier | 📅 | Agenda |
+| 21 | `network` | Réseau | 🌐 | Scan / connexion réseau (Trust) |
+| 22 | `mail` | Courriel | ✉ | Courriel (Trust) |
+| 23 | `unreal` | Unreal | 🎮 | Pilotage Unreal Engine |
+| 24 | `dreams` | Rêves | 💭 | Rêver / illustrer |
+| 25 | `imagegen` | Images | 🖼 | Génération d'images |
+| 26 | `health` | Santé | 💚 | Tableau de bord santé |
+| 27 | `system` | Système | 🖥 | Panneau système |
+| 28 | `github` | GitHub | 🐙 | Intégration GitHub |
+| 29 | `vision` | Vision | 👁 | Vision / caméra |
+| 30 | `voice` | Voix | 🔊 | Assistant vocal |
+| 31 | `home` | Maison | 🏠 | Domotique |
+| 32 | `studio3d` | 3D | 🧊 | Génération STL |
 
----
+## Niveaux d'usage (ergonomie)
 
-## Groupes sidebar (mode expert — 5 groupes)
+| Tier | Exemples | Usage |
+|------|----------|-------|
+| 🟢 **Quotidien** | Chat, Agenda, Fichiers, Voix, World | Chat ou 1–2 clics |
+| 🎨 **Créer** | Rêves, 3D, Images, Création | Créativité — 2–3 clics |
+| 📬 **Communication** | Courriel, Réseau | Confirmation Trust requise |
+| 🏠 **Maison** | Maison, Sense, Vision | Environnement & capteurs |
+| 🚀 **Avancé** | Autopilot, Skills, Fleet, Deploy | Autopilot recommandé |
+| 🔧 **Technique** | Terminal, Code Graph, Santé, GitHub, Système | IT / développeurs |
 
-| Groupe | Apps |
-|--------|------|
-| 💬 **Parler & Créer** | chat, dreams, studio3d, voice, imagegen |
-| 📅 **Quotidien** | agenda, mail, files, knowledge, network |
-| 🏠 **Environnement** | home, sense, world, vision |
-| 🚀 **Agent & Ops** | autopilot, skills, fleet, deploy |
-| 🔧 **Technique** | terminal, codegraph, health, github, unreal |
+## Chat en langage courant
 
-Source : `EXPERT_NAV_GROUPS` dans `apps/registry.py` · accès rapide mode simple : `nav_groups_simple()` dans `core/module_ergonomics.py`
-
----
-
-## Apps avec outils ToolRegistry
-
-La plupart des panneaux appellent le registre via `BaseAppPanel.call_tool(name, **kwargs)`.
-
-| App | Outils / modules |
-|-----|------------------|
-| knowledge | `query`, `index_docs` · centre d'intelligence local |
-| imagegen | génération image qualité · `friendly_result` |
-| network | `wifi_scan`, `wifi_connect`, `bt_scan`, `bt_pair`… |
-| mail | `draft`, `confirm_send`, `save_credentials` |
-| terminal | accès direct à tout outil enregistré |
-| chat | function-calling `<<TOOL:…>>` via Ollama |
-
-Catalogue détaillé : `apps/tool_catalog.py`, `REGISTRE.md`
-
----
-
-## Ajouter une app
-
-1. Créer `apps/monapp/panel.py` héritant de `BaseAppPanel`
-2. Ajouter un `AppSpec` dans `apps/registry.py`
-3. Entrée dans `core/module_ergonomics.py` (tier, actions simples)
-4. Optionnel : outils dans `modules/` (auto-découverts)
-5. Test : `pytest tests/test_apps_smoke.py`
-
----
-
-## Apps spéciales (hors dossier `apps/`)
-
-| Module | Classe | Rôle |
-|--------|--------|------|
-| `ui/gaia_minimal.py` | `GaiaMinimalShell` | **Mode simple** — chat + agents + savoir |
-| `ui_cube.py` | `CubeHome` | Wrapper accueil mode simple |
-| `gaia_chat.py` | `GaiaChatPanel` | Chat Ga-ia + tools (mode expert) |
+Phrases du type *« scan wifi »*, *« ouvre le courriel »*, *« montre mon agenda »* sont routées vers les outils correspondants :
+- Routeur : [`core/nl_intents.py`](core/nl_intents.py)
+- Intégration chat : [`gaia_chat.py`](gaia_chat.py)
+- Autopilot : [`modules/agent_loop.py`](modules/agent_loop.py)

@@ -1,6 +1,6 @@
 # 🌳 Arborescence fonctionnelle — Gaia-Supervisor (Gaia-OS + Gaia-Opal)
 
-> **Source de vérité** : `apps/registry.py` (24 apps) + `kernel/` + `modules/` + `core/`
+> **Source de vérité** : `apps/registry.py` (**32 apps**) + `kernel/` + `modules/` + `core/`
 > **Généré le** : 2026-08-12 · **Audit** : 1007 `.py` compilent, pings RJ45 + Ollama ✅
 > **Légende** : 🟢 quotidien · 🎨 créer · 📬 comm (Trust) · 🏠 maison · 🚀 avancé · 🔧 technique
 
@@ -261,4 +261,4 @@ Action UI ──signal PyQt──▶ GaiaOpalWindow
 
 ---
 
-*Gaia-OS v3.0.0-opal · 24 apps · novice + expert · offline-first · Mesh RJ45 · Trust=0*
+*Gaia-OS v10.0.0-opal-gaiafinal · 32 apps · novice + expert · offline-first · Mesh RJ45 · Trust=0*
