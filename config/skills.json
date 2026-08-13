@@ -1,10 +1,5 @@
 {
-  "_comment": "Registre skills Gaia — pont Jarvis portable (Projet-JARVIS MIT). Doc: skills/jarvis-portable/SKILL.md",
-  "jarvis_portable": {
-    "enabled": true,
-    "skills_json": "D:/Jarvis portable/lib/config/skills.json",
-    "skills_dir": "D:/Jarvis portable/lib/skills"
-  },
+  "_comment": "Registre skills Gaia natif. Les skills importés depuis Projet-JARVIS (MIT) sont des Skills Gaia natifs sous skills/<id>/SKILL.md (attribution dans leur frontmatter).",
   "entries": [],
   "inherits": []
 }

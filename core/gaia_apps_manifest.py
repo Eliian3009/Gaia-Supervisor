@@ -96,7 +96,7 @@ _AGENT_LAYERS: Dict[str, Any] = {
     },
     "skills": {
         "module": "core/skills.py",
-        "role": "Catalogue SKILL.md offline + pont Jarvis",
+        "role": "Catalogue SKILL.md offline (skills natifs)",
     },
     "task_canvas": {
         "module": "modules/task_canvas.py",

@@ -319,7 +319,7 @@
 | `skills_get` | `skills` | Charger une skill SKILL.md par nom |
 | `skills_list` | `skills` | Lister les skills Agent Skills / legacy |
 | `skills_match` | `skills` | Matcher une intention vers des skills (description) |
-| `skills_registry_status` | `skills` | Registre skills + pont Jarvis portable |
+| `skills_registry_status` | `skills` | Registre skills Gaia natif |
 | `skills_status` | `skills` | Statut du catalogue skills local |
 
 ## 🎨 Créatif — 4
@@ -679,7 +679,7 @@
 | `skills_get` | 🧩 Skills | Charger une skill SKILL.md par nom |
 | `skills_list` | 🧩 Skills | Lister les skills Agent Skills / legacy |
 | `skills_match` | 🧩 Skills | Matcher une intention vers des skills (description) |
-| `skills_registry_status` | 🧩 Skills | Registre skills + pont Jarvis portable |
+| `skills_registry_status` | 🧩 Skills | Registre skills Gaia natif |
 | `skills_status` | 🧩 Skills | Statut du catalogue skills local |
 
 ## 📦 devices — 4

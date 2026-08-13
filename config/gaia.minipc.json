@@ -10,11 +10,9 @@
   "base_voix": "<GAIA_BASE>\\voix",
   "base_agenda": "<GAIA_BASE>\\agenda",
   "base_repos": "<GAIA_BASE>\\repos",
-
   "server_host": "0.0.0.0",
   "server_port": 8001,
   "mobile_allowed": true,
-
   "node_name": "mini-pc",
   "self_ip": "10.0.0.2",
   "self_role": "head",
@@ -33,7 +31,6 @@
   "ntfy_topic": "gaia-mesh",
   "ping_timeout": 2.0,
   "discovery_interval": 15.0,
-
   "ollama_host": "10.0.0.1",
   "ollama_base": "http://10.0.0.1:11434",
   "ollama_port": 11434,
@@ -45,9 +42,7 @@
   "embedding_model": "nomic-embed-text:latest",
   "rag_top_k": 4,
   "health_threshold": 50,
-
   "log_level": "INFO",
-
   "qdrant_enabled": false,
   "qdrant_url": "http://127.0.0.1:6333",
   "hf_spaces_enabled": false,
@@ -56,8 +51,6 @@
   "oauth_ui_enabled": false,
   "task_canvas_enabled": false,
   "ui_mode": "novice",
-  "jarvis_skills_enabled": true,
-
   "supervisor_max_iterations": 5,
   "supervisor_max_subtasks": 8
 }

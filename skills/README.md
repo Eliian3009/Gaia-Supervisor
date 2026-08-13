@@ -44,4 +44,4 @@ mkdir -p skills/ma-skill && $EDITOR skills/ma-skill/SKILL.md
 | trust-zero | sécurité / confirmations |
 | cluster-status | ping / santé / topo RJ45 |
 | maj1-inject | kit Maj1 LLM/RAG/Proxy |
-| jarvis-portable | Pont skills Projet-JARVIS (`lib/config/skills.json`) |
+| (skills JARVIS importés) | Skills natifs Gaia (ex-Projet-JARVIS MIT) |

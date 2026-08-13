@@ -1,7 +1,7 @@
 """
 rag_judge.py - Juge isolé de qualité de chunk RAG (Gaia).
 
-Inspiré de Projet-JARVIS (MIT), 100% offline, SANS LLM. Attribue un score
+100% offline, SANS LLM. Attribue un score
 0.0-1.0 à un chunk de texte selon trois critères heuristiques :
   - longueur : ni trop court, ni trop long (fenêtre utile) ;
   - présence de mots-clés informatifs (densité de tokens significatifs) ;

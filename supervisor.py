@@ -262,7 +262,7 @@ except Exception as _pr:
     PRESENCE_OK = False
     print(f"[WARN] presence indisponible: {_pr}")
 
-# --- skills pluggables (M15 : regles locales type JARVIS) ---
+# --- skills pluggables (regles locales offline) ---
 try:
     import skills as sk
     SKILLS_OK = True

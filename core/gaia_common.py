@@ -162,10 +162,6 @@ DEFAULTS = {
     "task_canvas_enabled": False,
     "task_canvas_offload_min_chars": 400,
     "task_canvas_mermaid_max_chars": 4000,
-    # Jarvis portable — pont skills Projet-JARVIS (lib/config/skills.json)
-    "jarvis_skills_enabled": True,
-    "jarvis_skills_json": r"D:\Jarvis portable\lib\config\skills.json",
-    "jarvis_skills_dir": r"D:\Jarvis portable\lib\skills",
     "skills_registry_path": "config/skills.json",
     # Interface Gaia-Opal : novice (GaiaMinimalShell) | expert (24 modules groupés)
     "ui_mode": "novice",

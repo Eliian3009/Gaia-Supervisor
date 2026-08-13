@@ -484,7 +484,7 @@ class ToolRegistry:
             ("skills_get", "Charger une skill SKILL.md par nom", skills_mod.get_skill),
             ("skills_match", "Matcher une intention vers des skills (description)", skills_mod.match_skills),
             ("skills_status", "Statut du catalogue skills local", skills_mod.status),
-            ("skills_registry_status", "Registre skills + pont Jarvis portable", skills_mod.registry_status),
+            ("skills_registry_status", "Registre skills Gaia natif", skills_mod.registry_status),
         ]:
             self.register_fn(name, desc, fn, category="skills", source="module:skills")
 

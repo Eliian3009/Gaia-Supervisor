@@ -169,7 +169,7 @@ gaia_opal.py  ── GaiaOpalWindow (PyQt6)
 ### 🧩 skills
 | Bouton | Conséquence |
 |--------|-------------|
-| `Exécuter skill` | `core/skills.py` → ToolRegistry / Jarvis portable (opt-in) |
+| `Exécuter skill` | `core/skills.py` → ToolRegistry (skills natifs Gaia) |
 
 ### 🐋 fleet (Orca multi-goals)
 | Bouton | Conséquence |
