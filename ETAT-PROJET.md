@@ -19,7 +19,7 @@
 - [x] **32 apps** (registre `apps/registry.py` → `_APPS`)
 - [x] **523 outils** ToolRegistry (25 catégories, hash `1116b541b98f8260`)
 - [x] **2025 fichiers .py**, py_compile 100 % (harnais B1 `scripts/b1_harness.py`)
-- [x] **EXE** `dist/Gaia-Opal-10.0.0-opal-gaiafinal/` (41,7 Mo, boot smoke OK)
+- [x] **EXE** `dist/Gaia-Opal-10.0.0-opal-gaiafinal/Gaia-Opal-10.0.0-opal-gaiafinal.exe` (41,7 Mo, boot smoke OK)
 - [x] **Tests Connexion** : 10/10 verts
 - [x] **Phases 8-14** audit-coherence-v1 : report env-blocked, Cube 3D, packaging, modules, harnais B1, docs, rapport
 

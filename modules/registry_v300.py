@@ -58,6 +58,12 @@ MODULES: List[Dict[str, Any]] = [
     {"vol": "V227", "famille": "organisation", "module": "modules.mobile_sync", "label": "Sync iPhone Mesh", "overlap": "orchestration-network"},
     {"vol": "V228", "famille": "parametres", "module": "modules.oauth_qr", "label": "OAuth QR device-code (Trust=0)", "overlap": "orchestration-network"},
     {"vol": "V229", "famille": "organisation", "module": "modules.backup_mobile", "label": "Backup mobile chiffré", "overlap": "orchestration-network"},
+    {"vol": "V230", "famille": "vision", "module": "modules.vision_3d", "label": "Interface 3D webcam", "overlap": "orchestration-network"},
+    {"vol": "V231", "famille": "ia_autonomie", "module": "modules.voice_assistant", "label": "Assistant vocal offline v2", "overlap": "orchestration-network"},
+    {"vol": "V232", "famille": "parametres", "module": "modules.settings_hub", "label": "Paramètres unifiés (comptes/sync/réseau)", "overlap": "orchestration-network"},
+    {"vol": "V235", "famille": "securite", "module": "core.security_audit", "label": "Audit sécurité continu", "overlap": "orchestration-network"},
+    {"vol": "V236", "famille": "ia_autonomie", "module": "modules.autonomy_suite", "label": "Suite autonomie IA", "overlap": "orchestration-network"},
+    {"vol": "V237", "famille": "ia_autonomie", "module": "modules.product_suite", "label": "PWA unifiée + release", "overlap": "orchestration-network"},
     {"vol": "V238", "famille": "reseau", "module": "modules.ble_scan", "label": "Scan/Forçage BLE", "overlap": "orchestration-network"},
     {"vol": "V239", "famille": "peripheriques", "module": "modules.usb_programmer", "label": "Reprogrammation/appairage USB", "overlap": "orchestration-network"},
     # -- Dashboard/Registre (6 modules, 6 tests 5/5) --
@@ -137,6 +143,7 @@ def get_registry() -> Dict[str, Any]:
         "ok": True,
         "version": "3.0.0-opal",
         "total_modules": len(MODULES),
+        "total": len(MODULES),  # alias rétrocompat tests / release_v300
         "families": families,
         "nota": "Registre V200→V300 actualisé : 45 modules validés v201‑v245 + 55 modules transition v246‑v300 = 100 modules v201‑v300\nOverlaps documentés : 24 volumes en double-count entre branches\nTransition gap comblé : v246‑v300 nouvellement créé",
         "at": dt.datetime.now().isoformat(),

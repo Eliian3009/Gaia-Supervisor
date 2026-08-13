@@ -55,6 +55,6 @@ def agent_pill_qss(agent: SpecialistAgent, *, selected: bool = False) -> str:
     border = c if selected else _hex_alpha(c, 140)
     return (
         f"QPushButton {{ background-color: {bg}; color: {c}; border: 1px solid {border}; "
-        "border-radius: 14px; padding: 4px 10px; font-size: 11px; }}"
+        f"border-radius: 14px; padding: 4px 10px; font-size: 11px; }}"
         f"QPushButton:hover {{ border-color: {c}; }}"
     )

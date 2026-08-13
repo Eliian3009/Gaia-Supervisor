@@ -1,8 +1,32 @@
 # TEST_LOG — Gaia-OS / Gaia-Opal
 
-**État référence :** v1.2.0-opal · **24 apps** · UI minimaliste Gaia Minimal (thème défaut) · baseline `main` @ `25c16f0`
+**État référence :** v10.0.0-opal-gaiafinal · **32 apps** · UI minimaliste Gaia Minimal (thème Orange Rouille) · commit `d42a9fa`
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
+
+## 2026-08-13 18:46 — rapport-etat-projet-audit
+- **Résultat** : PASS (partiel — 605/623 tests hors GUI)
+- **Commande / action** : audit complet · `pytest tests/ --ignore=tests/gui -q --timeout=120` · `scripts/capture_minimal_ui.py` · correctifs QSS/registry/wifi/version
+- **Attendu** : rapport état + 5 PNG minimal-ui · corrections bugs identifiés · ≥600 tests verts
+- **Observé** : **605 passed**, 18 failed (env: Qdrant/CUDA/mesh/OAuth), 3 skipped · **5/5 PNG** régénérés · QSS pills sans warning · `RAPPORT-ETAT-ACTUEL.md` créé
+- **Erreurs** : 18 échecs environnement (documentés dans rapport §5)
+- **Notes** : branche `cursor/rapport-etat-projet-055a` · fix `agent_tokens.py` accolade `}}` · capture tiroir média remplace centre 🧠
+
+## 2026-08-13 18:32 — fix-qss-agent-pills
+- **Résultat** : PASS
+- **Commande / action** : correction `agent_pill_qss()` — f-string unifiée (suppression `}}` littéral)
+- **Attendu** : plus de `Could not parse stylesheet` sur pills agents
+- **Observé** : QSS valide · `has_double_brace False`
+- **Erreurs** : (aucune)
+- **Notes** : cause = chaîne non-f-string avec `}}` au lieu de `}`
+
+## 2026-08-13 18:30 — capture-minimal-ui-v10
+- **Résultat** : PASS
+- **Commande / action** : `python3 scripts/capture_minimal_ui.py` (QT_QPA_PLATFORM=offscreen)
+- **Attendu** : 5 PNG interface minimaliste
+- **Observé** : 5 fichiers OK — `01` accueil · `02` shell · `03` tiroir média · `04` conversation · `05` agent savoir
+- **Erreurs** : (aucune)
+- **Notes** : `libegl1` requis sur Linux · script mis à jour (plus de `_btn_knowledge`)
 
 ## 2026-08-11 02:22 — fix-layout-call-tool
 - **Résultat** : PASS

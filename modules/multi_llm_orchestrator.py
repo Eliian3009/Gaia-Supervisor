@@ -289,6 +289,8 @@ class MultiLLMOrchestrator:
         if endpoint is None:
             return {
                 "ok": False,
+                "endpoint": None,
+                "model": None,
                 "error": "Aucun modèle local ou cloud disponible (Trust=0 : fallback désactivé ou clé manquante)",
                 "code": "no_model_available",
                 "latency_ms": int((time.monotonic() - t0) * 1000),
