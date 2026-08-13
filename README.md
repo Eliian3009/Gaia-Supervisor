@@ -306,6 +306,33 @@ Détails : [`docs/TRUST-AND-SECURITY.md`](docs/TRUST-AND-SECURITY.md) · [`docs/
 
 ---
 
+## 🗺️ Roadmap V1000 → V1900 (build, déploiement, mesh)
+
+> Détail complet + arborescence + vérification 15/15 modules : [`docs/V1000-V1900-CONSOLIDE.md`](docs/V1000-V1900-CONSOLIDE.md)
+
+| Version | Feature | Module | Verify |
+|---------|---------|--------|--------|
+| V1000 | Build GA + EXE 47 MB | `build_opal.spec` | ✅ 8/8 |
+| V1010 | Edge LLM Q4_K_M (:11435) | `edge/edge_llm.py` | ✅ 9/9 |
+| V1020 | Router 3 providers | `kernel/llm_router.py` | ✅ 6/6 |
+| V1040 | Installeurs PS5.1 + GUI PyQt6 | `install_gaia_opal.{ps1,cmd}` + `ui/gaia_installer.py` | ✅ 5/5 |
+| V1110 | Service Windows 24/7 | `edge/gaia_service.py` | ✅ 6/6 |
+| V1200 | Updater diff binaire | `core/updater.py` | ✅ 5/5 |
+| V1300 | Code Signing RSA-4096 (Trust=0) | `certs/` + `scripts/sign_gaia_exe.py` | ✅ 7/7 |
+| V1310 | CI/CD GitHub Actions | `.github/workflows/build.yml` | ✅ 5/5 |
+| V1450 | Frigate Bridge RTSP→EventBus | `kernel/frigate_bridge.py` | ✅ 5/5 |
+| V1510/V1520 | Orchestrateur fallback + LLM | `kernel/orchestrator.py` | ✅ 7/7 |
+| V1600 | UI Dashboard + GUI Installer | `ui/frigate_dashboard.py` / `ui/gaia_installer.py` | ✅ 5/5+5/5 |
+| V1700 | Auto-bootstrap HKCU (zero UAC) | `scripts/gaia_autoboot.bat` | ✅ 4/4 |
+| V1800 | LLM streaming chunks | `edge/llm_streamer.py` | ✅ 6/6 |
+| V1900 | Mesh UDP EventBus + bind_ip | `kernel/transport.py` + `edge/node_agent.py` | ✅ 5/5 |
+
+**Chaîne** : USB Camera → FFmpeg → mediamtx → Frigate → EventBus → Orchestrateur → qwen/Edge LLM → UI Dashboard → Autoboot → EXE signé → Mesh UDP.
+
+**Vérification ad-hoc** : 15/15 modules cités existent réellement dans le dépôt (test `-e` confirmé, commit `bdc6923`).
+
+---
+
 ## 🎓 Formation développeur (gratuite, en français)
 
 Parcours ultra-complet : **Python · Git · projets · conception de systèmes** (CS50P, freeCodeCamp, 7 annexes, programme 12 mois).
