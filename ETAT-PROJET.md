@@ -1,6 +1,6 @@
 # 📌 ETAT-PROJET — Gaia-OS / Gaia-Opal (source de vérité)
 
-*Dernière MAJ : 2026-08-11 — v3.0.0-opal-final · V201-V500 structure finalisée · 32 modules tests 5/5 validés · 45 modules v201‑v245 · 55 modules transition v246‑v300 · tag `v3.0.0-opal-final`*
+*Dernière MAJ : 2026-08-13 — v10.0.0-opal-gaiafinal · 32 apps (apps/registry.py) · 523 outils ToolRegistry · 2025 fichiers .py · EXE 41,7 Mo · audit-coherence-v1*
 
 ## Architecture
 | Couche | Rôle | Entry |
@@ -14,15 +14,14 @@
 | **Autopilot** | Queue goals + O‑R‑A‑V (policy autonomous) | `core/autopilot.py` + `modules/agent_loop.py` |
 | **ToolRegistry** | ~151 outils modules + registres v200‑v300 | `kernel/tool.py` |
 
-## ✅ Livré (v3.0.0-opal-final)
-- [x] **Version** : `3.0.0-opal-final`, tag poussé sur remote `origin main --tags`
-- [x] **32 modules** tests 5/5 validés V201‑V245 (110 tests passants)
-- [x] **45 modules** effectifs V201‑V245 (32 tests 5/5 + 13 en cours)
-- [x] **55 modules** transition V246‑V300 (nouveaux, comblement gap)
-- [x] **OVERLAPS-EXPLAINED.md** créé : 4 overlaps officiels documentés
-- [x] **Registry V200→V300** actualisé (100 modules v201‑v300)
-- [x] **README.md** mis à jour avec comptes précis
-- [x] **Dashboard v240** et **family_report v241** validés 5/5
+## ✅ Livré (v10.0.0-opal-gaiafinal)
+- [x] **Version** : `10.0.0-opal-gaiafinal` (`cat VERSION`)
+- [x] **32 apps** (registre `apps/registry.py` → `_APPS`)
+- [x] **523 outils** ToolRegistry (25 catégories, hash `1116b541b98f8260`)
+- [x] **2025 fichiers .py**, py_compile 100 % (harnais B1 `scripts/b1_harness.py`)
+- [x] **EXE** `dist/Gaia-Opal-10.0.0-opal-gaiafinal/` (41,7 Mo, boot smoke OK)
+- [x] **Tests Connexion** : 10/10 verts
+- [x] **Phases 8-14** audit-coherence-v1 : report env-blocked, Cube 3D, packaging, modules, harnais B1, docs, rapport
 
 ## ⏳ Suite (validation terrain — P0)
 - [x] **Gate A SIM/CI** — phase_correction 0 échec · bench 26/26 · pytest 165+10 · tag `v1.2.0-opal`

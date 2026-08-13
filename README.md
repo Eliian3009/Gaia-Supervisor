@@ -1,9 +1,9 @@
-# ▌GAIA-OS / Gaia-Opal — v3.0.0-opal
+# ▌GAIA-OS / Gaia-Opal — v10.0.0-opal-gaiafinal
 
 **Gaia-OS** est le noyau local (kernel, services, ToolRegistry). **Gaia-Opal** est l'interface bureau native — compagnon IA **offline**, **Trust=0**, **100 % français**, **sans page web** par défaut.
 
-> **Version :** `v3.0.0-opal` (GAIA-OS complète : Mesh + mobile + autonomie + sécurité + produits finaux)  
-> **EXE :** `Gaia-Opal-<version>.exe` (ex. `Gaia-Opal-3.0.0-opal.exe`) · **Entry UI :** `gaia_opal.py`  
+> **Version :** `v10.0.0-opal-gaiafinal` (GAIA-OS complète : Mesh + mobile + autonomie + sécurité + produits finaux)  `
+> **EXE :** `Gaia-Opal-<version>.exe` (ex. `Gaia-Opal-10.0.0-opal-gaiafinal.exe`) · **Entry UI :** `gaia_opal.py`  `
 > **Repo cloné :** `C:\Users\sangoku\Gaia-Supervisor` (source de vérité)  
 > **Doc complète :** [`docs/README.md`](docs/README.md) · **Statut :** [`ETAT-PROJET.md`](ETAT-PROJET.md)  
 > **Arborescence :** [`ARBORESCENCE-FONCTIONNELLE.md`](ARBORESCENCE-FONCTIONNELLE.md)
@@ -216,7 +216,7 @@ Lancer-GaiaOpal-Mode-Expert.bat
 
 ---
 
-## 📱 30 applications (registre `apps/registry.py`)
+## 📱 32 applications (registre `apps/registry.py`)
 
 Registre : `apps/registry.py` — liste complète : [`docs/APPS.md`](docs/APPS.md) · arborescence : [`ARBORESCENCE-FONCTIONNELLE.md`](ARBORESCENCE-FONCTIONNELLE.md)
 
@@ -259,7 +259,7 @@ Capture du panneau **ImageGen** — pipeline prompt → modèle (diffusers via v
 
 ![Panneau Image Generation](captures/panneau_image_gen.png)
 
-### 🌌 Vue globale — 24 apps + Kernel
+### 🌌 Vue globale — 32 apps + Kernel
 
 Capture de la vue d'ensemble Gaia-Opal avec les 25 catégories d'outils (523 outils) et les 14 panneaux mastery.
 
@@ -393,10 +393,10 @@ Creer-Bureau-Presentation.bat         REM raccourcis + copies Bureau
 
 ## 🛠️ ToolRegistry
 
-~**518 outils** auto-découverts au boot (`kernel/tool.py` : `modules/` + `kernel/` + `skills` + manifest + aliases). Inventaire : `REGISTRE.md`, `apps/tool_catalog.py`.
+~**523 outils** auto-découverts au boot (`kernel/tool.py` : `modules/` + `kernel/` + `skills` + manifest + aliases). Inventaire : `REGISTRE.md`, `apps/tool_catalog.py`.
 
 > **Cohérence & perf** (branche `audit-coherence-v1`) :
-> - **Lazy scan** : le registre s'instancie en ~0 ms ; le scan complet (518 outils) ne se déclenche qu'au 1er accès (`get`/`find`/`count`).
+> - **Lazy scan** : le registre s'instancie en ~0 ms ; le scan complet (523 outils) ne se déclenche qu'au 1er accès (`get`/`find`/`count`).
 > - **Index O(1)** : `tools_by_category(cat)` / `tools_by_tag(tag)` / `find(category=, tag=)` utilisent un index dict (pas de scan linéaire).
 > - **Tags auto** : chaque outil est tagué par sa catégorie + son module source (ex. `frigate_bridge`).
 > - Le scanner exclut les re-exports `typing`/`builtins` et **désambiguïse** les collisions de nom (ex. `generate`, `list_cameras`, `status`, `query`, `notify`) → `module__nom`. Le 1er enregistré garde son nom ; les suivants deviennent `module__nom`. 7 alias exposent la même fonction sous 2 noms (`crg_build`/`build_or_update`, `omniroute`/`route`, `orca_spawn`/`spawn_fleet`, …) — conservés volontairement.
@@ -479,4 +479,4 @@ pytest tests/test_v201_multi_llm_orchestrator.py tests/test_v223_wifi_force.py ^
 
 ---
 
-*Gaia-OS v3.0.0-opal · 30 apps · mode simple + expert · 7 agents · offline-first · Mesh RJ45 · mobile iPhone · autonomie IA · sécurité Trust=0*
+*Gaia-OS v10.0.0-opal-gaiafinal · 32 apps · mode simple + expert · 7 agents · offline-first · Mesh RJ45 · mobile iPhone · autonomie IA · sécurité Trust=0*
