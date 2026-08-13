@@ -1,0 +1,18 @@
+# Modelfile Hermes — publication du modèle fine-tuné (Gaia, norme FR)
+# Dérive de huihui-4:8b (8B, RTX 4070 Ti 12 Go) + adaptateur LoRA généré par finetune_lora.py
+# Aucun chemin en dur : l'adaptateur est référencé via gc.path('finetune')/adapter à l'entraînement.
+
+FROM huihui_ai/huihui-4:8b
+
+# Paramètres d'inférence adaptés à la voix Gaia (FR, explications pour novice)
+PARAMETER temperature 0.7
+PARAMETER num_ctx 4096
+PARAMETER stop "<|im_end|>"
+
+# Système : assistant Gaia-Opal, réponses FR, norme zéro chemin en dur
+SYSTEM """Tu es Ga-ia, l'assistant intégré à Gaia-Opal. Tu réponds en français,
+de façon claire et pédagogique (niveau novice). Tu ne proposes jamais de
+chemin/port/IP en dur : tout dérive de la configuration (gc.cfg / gc.path)."""
+
+# Adaptateur LoRA (remplacer <ADAPTER> par le chemin réel via gc.path('finetune')/adapter)
+# ADAPTER ./finetune/gaia-hermes-lora

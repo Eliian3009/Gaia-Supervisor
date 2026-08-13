@@ -1,0 +1,87 @@
+{
+  "id": "a1b2c3d4-1111-2222-3333-444455556666",
+  "name": "Gaia-Watch-Tests-ntfy",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [ { "field": "minutes", "minutesInterval": 30 } ] }
+      },
+      "id": "schedule1",
+      "name": "Schedule_30min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "command": "cd /data/gaia-project && git fetch --quiet && git status --porcelain=1 | head -5",
+        "options": { "cwd": "/data/gaia-project" }
+      },
+      "id": "gitstat",
+      "name": "Git_status",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [ { "value1": "={{ $json.stdout }}", "operation": "notEmpty" } ]
+        }
+      },
+      "id": "ifchanged",
+      "name": "If_changed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "command": "cd /data/gaia-project && PYTHONPATH=\".;./core;./modules;./kernel\" /d/Gaia/.venv/Scripts/python.exe -c \"import supervisor; print('IMPORT OK')\" 2>&1 | tail -3",
+        "options": { "cwd": "/data/gaia-project" }
+      },
+      "id": "runtests",
+      "name": "Run_tests",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [930, 200]
+    },
+    {
+      "parameters": {
+        "url": "http://host.docker.internal:8080/gaia-tests",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [ { "name": "Title", "value": "Gaia Tests" } ] },
+        "specifyBody": "json",
+        "jsonBody": "={{ $node['Run_tests'].json.stdout }}",
+        "options": {}
+      },
+      "id": "ntfy",
+      "name": "Post_ntfy",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1160, 200]
+    },
+    {
+      "parameters": { "command": "echo \"no changes - skip\"", "options": { "cwd": "/data/gaia-project" } },
+      "id": "skip",
+      "name": "Skip",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [930, 400]
+    }
+  ],
+  "connections": {
+    "Schedule_30min": { "main": [ [ { "node": "Git_status", "type": "main", "index": 0 } ] ] },
+    "Git_status": { "main": [ [ { "node": "If_changed", "type": "main", "index": 0 } ] ] },
+    "If_changed": {
+      "main": [
+        [ { "node": "Run_tests", "type": "main", "index": 0 } ],
+        [ { "node": "Skip", "type": "main", "index": 0 } ]
+      ]
+    },
+    "Run_tests": { "main": [ [ { "node": "Post_ntfy", "type": "main", "index": 0 } ] ] }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1" },
+  "versionId": 1
+}

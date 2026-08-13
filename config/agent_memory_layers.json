@@ -1,0 +1,59 @@
+{
+  "_comment": "Pyramide mémoire agent Gaia — inspirée TencentDB Agent Memory (MIT), implémentation Python native",
+  "reference": "https://github.com/TencentCloud/TencentDB-Agent-Memory",
+  "video_context": "YouTube 8FOLUR0Sc1s — offload + Mermaid task map + L0-L3",
+  "flags": {
+    "task_canvas_enabled": "gaia.json — mémoire court terme (Mermaid + refs/)",
+    "memory_layers_enabled": "futur v2.2 — pipeline async L0→L3"
+  },
+  "short_term": {
+    "module": "modules/task_canvas.py",
+    "storage": {
+      "canvas": "memory/canvas/{session_id}.json",
+      "refs": "memory/refs/{session_id}/{node_id}.md"
+    },
+    "compression": {
+      "offload_min_chars": 400,
+      "mermaid_max_chars": 4000,
+      "context_window_cap": "20% token budget (futur)"
+    }
+  },
+  "layers": [
+    {
+      "id": "L0",
+      "name": "Conversation",
+      "gaia_module": "learning_log.jsonl + task_canvas JSON",
+      "use": "Preuve brute, horodatage, sources exactes"
+    },
+    {
+      "id": "L1",
+      "name": "Atom",
+      "gaia_module": "memory_store.remember / recall",
+      "use": "Faits, préférences, contraintes extraites"
+    },
+    {
+      "id": "L2",
+      "name": "Scenario",
+      "gaia_module": "memory_store.query + qdrant_index (v2.0)",
+      "use": "Projets, contextes de travail récurrents"
+    },
+    {
+      "id": "L3",
+      "name": "Persona",
+      "gaia_module": "profiles.py + get_profile (M13)",
+      "use": "Profil stable utilisateur / équipe"
+    }
+  ],
+  "retrieval": {
+    "short_term": "Mermaid canvas → load_ref(node_id)",
+    "long_term": "L3 → L2 → L1 → L0 (futur hybrid BM25 + vector)",
+    "current": "memory_store FAISS + task_canvas drill-down"
+  },
+  "jalons": {
+    "L7.1": "task_canvas.py + hook agent_loop",
+    "L7.2": "Pipeline L0→L1 extraction async",
+    "L7.3": "Hybrid BM25 + Qdrant/FAISS",
+    "L7.4": "L3 = profiles.yaml M13",
+    "L7.5": "Bench tokens long horizon Autopilot"
+  }
+}

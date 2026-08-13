@@ -1,0 +1,54 @@
+# Gaia-OS Vocabulary — Table d'intentions du routeur
+# Chaque entrée associe des phrases NL à une route.
+# Le routeur match par priorité (plus d'intents = plus spécifique).
+vocabulary:
+  # === OS (kernel) ===
+  - intents: ["audit", "vérifie", "check", "lint", "gaialyzer", "valide"]
+    route: "os:audit"
+    confidence: high
+
+  - intents: ["route", "dispatch", "vocabulaire", "vocab"]
+    route: "os:router"
+    confidence: high
+
+  - intents: ["scaffold", "ajoute module", "nouveau module", "crée module"]
+    route: "os:scaffolder"
+    confidence: high
+
+  - intents: ["vault", "wiki", "connaissance"]
+    route: "os:vault"
+    confidence: medium
+
+  # === Boot (modules) ===
+  - intents: ["boucle", "agent loop", "autonomie"]
+    route: "boot:agent_loop"
+    confidence: high
+
+  - intents: ["évaluation", "auto eval", "note moi"]
+    route: "boot:auto_eval"
+    confidence: medium
+
+  - intents: ["camera", "vidéo", "stream", "mjpeg"]
+    route: "boot:face_engine"
+    confidence: high
+
+  - intents: ["visage", "reconnaissance", "face"]
+    route: "boot:face_engine"
+    confidence: medium
+
+  - intents: ["voix", "parole", "tts", "stt", "voice"]
+    route: "boot:voice_engine"
+    confidence: medium
+
+  - intents: ["mémoire", "rag", "souviens toi"]
+    route: "boot:memoire"
+    confidence: medium
+
+  # === Apps ===
+  - intents: ["dashboard", "hud", "interface", "ouvre app"]
+    route: "app:native:dashboard"
+    confidence: high
+
+  - intents: ["serveur", "web", "api", "fastapi"]
+    route: "app:web:server"
+    confidence: high

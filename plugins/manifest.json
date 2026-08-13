@@ -1,0 +1,10 @@
+{
+  "name": "meteo_plugin",
+  "version": "1.0.0",
+  "description": "Plugin météo/horloge démonstration V140 (écosystème open-source)",
+  "author": "Gaia-Opal team",
+  "license": "MIT",
+  "permissions": ["fs_read"],
+  "entry": "meteo_plugin.py",
+  "tools": ["meteo_tool", "horloge_tool"]
+}

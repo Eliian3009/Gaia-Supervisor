@@ -1,0 +1,5 @@
+{
+  "_comment": "Registre skills Gaia natif. Les skills importés depuis Projet-JARVIS (MIT) sont des Skills Gaia natifs sous skills/<id>/SKILL.md (attribution dans leur frontmatter).",
+  "entries": [],
+  "inherits": []
+}

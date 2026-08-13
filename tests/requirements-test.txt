@@ -1,0 +1,8 @@
+# Deps de test — versions figées pour reproductibilité.
+# opencv-contrib-python 4.9.0.80 == venv Gaia (Caffe/Torch pour face_engine).
+opencv-contrib-python==4.9.0.80
+numpy==1.26.4
+sounddevice==0.4.6
+fastapi==0.110.0
+uvicorn==0.29.0
+requests==2.31.0

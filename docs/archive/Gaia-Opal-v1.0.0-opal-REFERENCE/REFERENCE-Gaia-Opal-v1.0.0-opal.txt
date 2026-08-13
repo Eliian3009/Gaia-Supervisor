@@ -1,0 +1,279 @@
+================================================================================
+  GAIA-OPAL — FICHIER DE RÉFÉRENCE ARCHIVE
+  Version : 1.0.0-opal
+  Tag Git : v1.0.0-opal
+  Commit  : 5f457c4 (main)
+  Date    : 2026-08-04
+  Dépôt   : https://github.com/Eliian3009/Gaia-Supervisor
+================================================================================
+
+Ce fichier sert de référence unique pour retrouver l'état du projet après fusion
+des branches (fusion-totale, drop-web, hub apps) vers Gaia-Opal natif Windows.
+
+================================================================================
+1. VISION & PRINCIPES
+================================================================================
+
+- OS agentique local : Ga-ia-Opal (base Gaia-Supervisor).
+- 100 % offline, Trust=0 (aucune action réseau sans confirmation humaine).
+- Interface native PyQt6 — PAS de page web en usage normal.
+- Entry point unique : GaiaOpal.exe ou python gaia_opal.py
+- Langue UI : français.
+
+================================================================================
+2. ARCHITECTURE UI (3 COLONNES)
+================================================================================
+
+  GAUCHE          | CENTRE              | DROITE (permanente)
+  Sidebar modules | Panneau actif       | ui/status_column.py
+  apps/registry   | apps/*/panel.py     | CPU/RAM/GPU, nœuds RJ45,
+  21 applications | ou gaia_chat, cube  | Wi-Fi/BT, caméras, USB, aperçu
+
+Fichiers clés UI :
+  gaia_opal.py           — Entry point + GaiaOpalWindow
+  apps/registry.py       — Liste des 21 apps + build_panel()
+  apps/base.py           — BaseAppPanel, call_tool(), fallbacks modules
+  ui/status_column.py    — Colonne état permanente
+
+================================================================================
+3. APPLICATIONS (21) — apps/registry.py
+================================================================================
+
+  ID          | Titre        | Panneau
+  ------------|--------------|----------------------------------
+  cube        | Cube         | ui_cube.CubeHome
+  chat        | Chat         | gaia_chat.GaiaChatPanel
+  autopilot   | Autopilot    | apps.autopilot.panel
+  skills      | Skills       | apps.skills_hub.panel
+  codegraph   | Code Graph   | apps.codegraph.panel
+  deploy      | Deploy       | apps.deploy.panel (SIM)
+  sense       | Sense        | apps.sense.panel (SIM)
+  world       | World        | apps.world.panel (SIM)
+  fleet       | Fleet        | apps.fleet.panel
+  files       | Fichiers     | apps.files.panel
+  terminal    | Terminal     | apps.terminal.panel
+  agenda      | Agenda       | apps.agenda.panel
+  network     | Réseau       | apps.network.panel
+  mail        | Courriel     | apps.mail.panel
+  studio3d    | 3D           | apps.studio3d.panel
+  dreams      | Rêves        | apps.dreams.panel
+  health      | Santé        | apps.health.panel
+  github      | GitHub       | apps.github.panel
+  vision      | Vision       | apps.vision.panel
+  voice       | Voix         | apps.voice.panel
+  home        | Maison       | apps.home.panel
+
+================================================================================
+4. BOOT & ENTRY POINTS
+================================================================================
+
+UTILISATEUR (recommandé) :
+  Gaia-Opal.exe                    (PyInstaller build_opal.spec)
+  Lancer-GaiaOpal.bat
+  Lancer-GaiaOpal-Avec-Ollama.bat  (+ Ensure-Ollama.ps1)
+
+DÉVELOPPEUR :
+  python gaia_opal.py
+
+Séquence au lancement (gaia_opal.py) :
+  1. bootstrap (sys.path)
+  2. core.error_log
+  3. core.network_backend_pref (SIM auto si pas de matériel)
+  4. kernel.boot_os() — ToolRegistry, eventbus
+  5. PyQt6 GaiaOpalWindow
+  6. À la fermeture : kernel.shutdown()
+
+LEGACY (désactivé par défaut) :
+  supervisor.py :8001  → uniquement si GAIA_ALLOW_WEB=1
+  os.py                → boot kernel alternatif (dev)
+
+================================================================================
+5. RÉSEAU / BLUETOOTH
+================================================================================
+
+Modules :
+  modules/network_devices.py    — Wi-Fi scan/connect, intrusions ARP
+  modules/bluetooth_devices.py  — BT scan/pair/connect
+  modules/network_force_recovery.py — Patch si forçage échoue
+  core/network_backend_pref.py  — Préférence SIM vs matériel réel
+
+UI (apps/network/panel.py) :
+  [☑ Mode simulation (dev)]  — GAIA_NET_BACKEND=sim, state/network_sim.json
+  [☐ Matériel réel]          — netsh / Bluetooth Windows
+  [☐ Forcer (avertissement)] — Trust=0 + confirm_token
+
+Recovery forçage (ordre) :
+  1. Rescan + retry
+  2. Déconnexion Wi-Fi + retry
+  3. Fallback SIM documenté (warning utilisateur)
+
+Variables d'environnement :
+  GAIA_NET_BACKEND=sim|windows
+  GAIA_BT_BACKEND=sim|windows
+
+================================================================================
+6. COURRIEL (v1.0)
+================================================================================
+
+Module : modules/email_client.py
+UI     : apps/mail/panel.py
+
+  - Onglet Brouillon : draft local, envoi avec QMessageBox + confirm_token
+  - Onglet Configuration SMTP :
+      * Adresse + mot de passe d'application (chiffré AES-GCM)
+      * Serveurs smtp_host, smtp_port, imap_host dans gaia.json
+      * Tester connexion / Enregistrer
+
+Stockage identifiants :
+  {GAIA_BASE}/config/email.json      (chiffré)
+  {GAIA_BASE}/config/.email_key      (clé locale 0600)
+
+OAuth Microsoft Graph : prévu v1.1 (oauth_qr.py existant, app Azure requise).
+
+================================================================================
+7. CONFIGURATION — gaia.json
+================================================================================
+
+Emplacement runtime : {GAIA_BASE}/config/gaia.json
+Défaut GAIA_BASE    : D:\Gaia
+
+Clés importantes :
+  base              — Racine données (D:\Gaia)
+  node_pc_ip        — 10.0.0.1 (puissance)
+  node_minipc_ip    — 10.0.0.2 (tête Mini-PC)
+  ollama_host       — 127.0.0.1:11434
+  chat_model        — nemotron-nano:9b
+  smtp_host         — smtp.gmail.com
+  smtp_port         — 587
+  imap_host         — imap.gmail.com
+  imap_port         — 993
+  server_port       — 8001 (legacy web, non utilisé par défaut)
+
+Modifier via : core.gaia_common.set_cfg(key, value)
+
+================================================================================
+8. CLUSTER MINI-PC (RJ45)
+================================================================================
+
+  Puissance : 10.0.0.1
+  Mini-PC   : 10.0.0.2
+  Liaison   : câble RJ45 direct (pas Wi-Fi cluster)
+
+Colonne droite (StatusColumn) :
+  - Ping Mini-PC toutes les 8 s (timeout ~350 ms, thread)
+  - Test socket Ollama si nœud en ligne
+  - Indicateur sidebar : ClusterIndicator (points PC / Mini)
+
+Scripts PowerShell (racine dépôt) :
+  Configure-Puissance.ps1, Link-MiniPC.ps1, Make-Share.ps1, Diag-MiniPC.ps1
+
+================================================================================
+9. BUILD & INSTALLATION
+================================================================================
+
+EXE (PyInstaller one-folder) :
+  pyinstaller build_opal.spec
+  → dist/Gaia-Opal/Gaia-Opal.exe
+
+MSI (Inno Setup) :
+  iscc installer\gaia_opal.iss
+  → dist/installer/Gaia-Opal-Setup.exe
+  Installe aussi GaiaOpal-Sources\ (code lisible)
+
+Doc install : installer/README-INSTALLATION.md
+
+Prérequis Windows :
+  Python 3.11 venv D:\Gaia\.venv
+  PyQt6, Ollama local, FFmpeg (vision/caméra)
+  Device Guard : EXE peut bloquer DLL OCP → start_gaia.bat en secours
+
+================================================================================
+10. MODULES PRINCIPAUX (modules/)
+================================================================================
+
+Perception :
+  face_engine.py, voice_engine.py, vision_engine.py, devices.py
+  cam_ext.py, contextual_voice.py, presence.py, alerts.py
+
+Agent & mémoire :
+  daily_agent.py, smart_agenda.py, memory_store (core/), rag_docs.py
+  gaia_agents.py, agent_loop.py
+
+Réseau & sécurité :
+  network_devices.py, bluetooth_devices.py, api_security.py
+  network_force_recovery.py
+
+Créatif :
+  gaia_3d.py, image_gen.py, gaia_dreams.py, gaia_dreams_image.py
+
+Courriel :
+  email_client.py, oauth_qr.py (v1.1)
+
+Kernel / OS :
+  kernel/tool.py (ToolRegistry ~151 outils)
+  kernel/boot.py, os.py, gaia_opal.py
+
+Pipelines LLM (NON activés v1.0 — phase post-UI) :
+  litellm_pipeline.py, dspy_pipeline.py, outlines_pipeline.py
+  instructor_pipeline.py, vector_store.py, crawl4ai_store.py
+  proxy_manager.py
+
+SIM (développement, non bloquant) :
+  ruview_bridge.py, worldmonitor_feed.py, openship_deploy.py
+  orca_orchestrator.py
+
+================================================================================
+11. TESTS
+================================================================================
+
+  bash tests/run.sh              — Suite Docker
+  tests/test_network_bt_sim.py   — Réseau SIM
+  tests/test_apps_smoke.py       — Apps registry
+  tests/test_opal_plan.py        — Plan Opal
+  python os.py audit             — Gaialyzer
+
+================================================================================
+12. HISTORIQUE FUSION (référence branches)
+================================================================================
+
+Branche intégrée : integrate/fusion-opal-v1
+Sources fusionnées :
+  - cursor/fusion-totale-fonctionnel-4a04  (21 apps, modules LLM, tests)
+  - cursor/drop-web-8001-4a04            (pas de :8001 par défaut)
+  - Maj1 / hub apps                      (Wi-Fi/BT SIM Trust=0)
+
+Tag release : v1.0.0-opal sur main
+
+Branches cursor/* supprimées sur origin (2026-08-04) :
+  bench-cuda-verret, drop-web-8001, feuille-de-route-taches,
+  fusion-totale-fonctionnel, gaia-os-apps-fonctionnel, gaia-os-apps-hub,
+  loops-correction-opti, maj1-trust0-fixes, presentation-fonctionnalites,
+  readme-github-main
+
+Branches encore sur origin (non archivées) :
+  main, integrate/fusion-opal-v1, Maj1, creation-3d,
+  feat/scripts-modules*, Ia-principal-camera-voix-reco,
+  eliian3009-hardening-and-tests
+
+================================================================================
+13. ROADMAP POST-v1.0
+================================================================================
+
+  v1.1  — OAuth Microsoft Graph (courriel)
+  v1.1  — Pipelines LLM (LiteLLM, DSPy, Qdrant) après UI stable validée
+  v1.2  — Multi-caméra MediaMTX, présence→notify branché
+  v1.x  — Rust FFI optionnel (pipes FFmpeg, scan réseau)
+
+================================================================================
+14. CONTACTS & CONVENTIONS
+================================================================================
+
+  Projet    : Gaia-Supervisor / Ga-ia-Opal
+  GitHub    : Eliian3009/Gaia-Supervisor
+  Normes    : CONVENTIONS.md, core/gaia_common.py (cfg, ok/err)
+  Trust=0   : skills/trust-zero/SKILL.md
+  Tutoriel  : docs/tuto/TUTO-GAIA-OS-OPAL.md
+
+================================================================================
+  FIN DU FICHIER DE RÉFÉRENCE — Gaia-Opal v1.0.0-opal
+================================================================================

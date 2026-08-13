@@ -1,0 +1,49 @@
+# docker-compose.n8n.yml — n8n local + ntfy local (OFFLINE, sans télémétrie)
+# Usage : docker compose -f docker-compose.n8n.yml up -d
+# Puis :
+#   - n8n   -> http://localhost:5678
+#   - ntfy  -> http://localhost:8080  (topics locaux, ex: http://localhost:8080/gaia-tests)
+# IMPORTANT : n8n + ntfy sont EN MARGE de Gaia (automatisation perso), pas dans le kernel.
+# ntfy local = pas de dependance cloud (offline-friendly). iPhone pointe vers
+# http://10.0.0.1:8080/<topic> sur le meme reseau, ou via tunnel si externe.
+
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: gaia-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_SECURE_COOKIE=false
+      - N8N_DIAGNOSTICS_ENABLED=false          # pas de télémétrie
+      - N8N_PERSONALIZATION_ENABLED=false
+      # Mode owner unique : pas de login UI, activation via toggle dans l'UI
+      - N8N_USER_MANAGEMENT_DISABLED=true
+      - GENERIC_TIMEZONE=Europe/Paris
+      - TZ=Europe/Paris
+      - GAIA_PROJECT=/data/gaia-project
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ../:/data/gaia-project:ro               # projet en lecture seule pour les workflows
+    extra_hosts:
+      - "host.docker.internal:host-gateway"     # accès au host (Ollama :11434, Gaia :8001)
+    depends_on:
+      - ntfy
+
+  ntfy:
+    image: binwiederhier/ntfy:latest
+    container_name: gaia-ntfy
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    command: ["serve"]
+    environment:
+      - NTFY_BASE_URL=http://10.0.0.1:8080      # accessible depuis iPhone sur le LAN
+    volumes:
+      - ntfy_data:/var/lib/ntfy
+      - ./ntfy.yml:/etc/ntfy/server.yml         # config (cache, logs)
+
+volumes:
+  n8n_data:
+  ntfy_data:

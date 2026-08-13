@@ -1,0 +1,24 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+  "provider": {
+    "openrouter": {
+      "api_url": "https://openrouter.ai/api/v1",
+      "models": {
+        "nvidia/nemotron-3-ultra-550b-a55b:free": {},
+        "nvidia/nemotron-3-super-120b-a12b:free": {},
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": {}
+      }
+    }
+  },
+  "tools": {
+    "read": true,
+    "write": true,
+    "edit": true,
+    "bash": true,
+    "grep": true,
+    "task": true,
+    "ls": true,
+    "glob": true
+  }
+}

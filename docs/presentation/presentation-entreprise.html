@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <title>Gaia-Opal — Présentation Entreprise</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #0a0e12;
+  --bg-page: #0a0e12;
+  --paper: #1c2430;
+  --panel: #141a20;
+  --panel2: #1c2430;
+  --surface: #1c2430;
+  --line: #2a3548;
+  --line-soft: #2a3548;
+  --ink: #e0e4e8;
+  --muted: #8896a8;
+  --accent: #5eead4;
+  --accent-dark: #5eead4;
+  --accent-ink: #0d9488;
+  --accent-light: rgba(94, 234, 212, 0.35);
+  --accent-soft: rgba(94, 234, 212, 0.12);
+  --blue: #93c5fd;
+  --green: #5fd38a;
+  --gold: #d4a853;
+  --red: #cf6b5a;
+  --success-bg: rgba(15, 41, 34, 0.92);
+  --success-border: #0d9488;
+  --success-ink: #5eead4;
+  --warn-bg: rgba(212, 168, 83, 0.1);
+  --warn-border: #d4a853;
+  --warn-ink: #fcd34d;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-lg: 12px;
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  background: #0a0e12 !important;
+  color: #e0e4e8;
+  font-size: 10pt;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.page {
+  background: #0a0e12 !important;
+  color: #e0e4e8;
+  max-width: 210mm;
+  margin: 0 auto 1rem;
+  page-break-after: always;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.page-body { padding: 16mm 18mm; min-height: 277mm; }
+h2 {
+  color: var(--accent);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.4rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid var(--line);
+}
+h3 { color: var(--ink); }
+.lead { color: var(--muted); margin-bottom: 0.85rem; line-height: 1.55; max-width: 42em; }
+.lead strong { color: var(--ink); }
+code {
+  font-family: 'JetBrains Mono', 'Cascadia Code', monospace;
+  background: var(--panel2);
+  color: var(--accent);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.85em;
+  border: 1px solid var(--line);
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 0.5rem 0; }
+th, td { border: 1px solid var(--line); padding: 0.4rem 0.5rem; text-align: left; vertical-align: top; }
+th { background: var(--panel); color: var(--accent); font-weight: 600; }
+td { color: var(--muted); }
+
+
+.page-cover {
+  min-height: 277mm;
+  background: #0a0e12;
+  color: #fff;
+  padding: 22mm 20mm;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.page-cover::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 45%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(94, 234, 212, 0.08));
+  pointer-events: none;
+}
+.page-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 100% 0%, rgba(94,234,212,0.12), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 0% 100%, rgba(13,148,136,0.15), transparent 50%);
+  pointer-events: none;
+}
+.page-cover > * { position: relative; z-index: 1; }
+.page-cover .tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #5eead4;
+}
+.page-cover h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  margin: 1.25rem 0 0.65rem;
+}
+.page-cover .sub {
+  font-size: 1rem;
+  opacity: 0.92;
+  max-width: 34em;
+  line-height: 1.55;
+  font-weight: 400;
+}
+.kpis, .cover-kpis, .steps-preview {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1.75rem;
+}
+.kpis, .steps-preview { grid-template-columns: repeat(3, 1fr); }
+.cover-kpis { grid-template-columns: repeat(4, 1fr); }
+.kpi, .sp {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius);
+  padding: 0.7rem 0.75rem;
+  text-align: center;
+}
+.kpi strong, .sp strong { display: block; font-size: 1.15rem; font-weight: 700; }
+.kpi span, .sp { font-size: 0.65rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.06em; }
+
+
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; margin: 1rem 0; }
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 0.9rem 1rem;
+  background: var(--panel2);
+}
+.card h3 {
+  font-size: 0.78rem;
+  color: var(--accent);
+  margin-bottom: 0.45rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.card ul { margin-left: 1.1rem; color: var(--muted); font-size: 0.86rem; }
+.card li { margin: 0.22rem 0; }
+.phrase, .phrases .phrase {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 0.38rem 0.55rem;
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+.phrases { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.result {
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.65rem;
+  font-size: 0.82rem;
+  color: var(--success-ink);
+  margin: 0.45rem 0;
+}
+.tip {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-left-width: 3px;
+  border-radius: var(--radius);
+  padding: 0.42rem 0.62rem;
+  font-size: 0.82rem;
+  color: var(--warn-ink);
+  margin: 0.45rem 0;
+}
+.flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem; margin: 1rem 0; }
+.step {
+  text-align: center;
+  padding: 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel2);
+}
+.step .num {
+  width: 28px; height: 28px;
+  background: var(--accent-ink);
+  color: #fff;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  margin-bottom: 0.35rem;
+}
+.step p { font-size: 0.8rem; color: var(--muted); }
+.figure { margin: 0.55rem 0 0.75rem; text-align: center; }
+.figure img {
+  width: 100%;
+  max-height: 105mm;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.figure figcaption { font-size: 0.72rem; color: var(--muted); margin-top: 0.3rem; }
+.footer-note { margin-top: 1rem; font-size: 0.72rem; color: var(--muted); text-align: center; }
+ol.steps { margin: 0.45rem 0 0.7rem 1.2rem; }
+ol.steps > li { margin: 0.32rem 0; }
+ol.steps > li::marker { color: var(--accent); font-weight: 700; }
+.bubble-legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
+.bl { border-radius: var(--radius); padding: 0.35rem 0.5rem; font-size: 0.72rem; text-align: center; border: 1px solid var(--line); }
+.bl-user { background: #1e3a5f; color: #93c5fd; border-color: #334155; }
+.bl-thought { background: var(--panel2); color: var(--muted); }
+.bl-agent { background: var(--success-bg); color: var(--success-ink); border-color: var(--accent-ink); }
+
+
+.wf-novice {
+  display: grid;
+  grid-template-columns: 1.4fr 0.9fr;
+  gap: 0;
+  border: 1px solid #2a3548;
+  border-radius: 12px;
+  overflow: hidden;
+  min-height: 200px;
+  background: #0a0e12;
+  font-size: 0.62rem;
+}
+.wf-chat { padding: 10px; display: flex; flex-direction: column; gap: 6px; border-right: 1px solid #2a3548; }
+.wf-head { display: flex; justify-content: space-between; align-items: center; color: #5eead4; font-weight: 700; font-size: 0.7rem; padding-bottom: 6px; border-bottom: 1px solid #2a3548; }
+.bubble { border-radius: 8px; padding: 6px 8px; max-width: 85%; font-size: 0.58rem; line-height: 1.4; }
+.b-user { background: #1e3a5f; color: #93c5fd; align-self: flex-end; margin-left: auto; }
+.b-thought { background: #1c2430; color: #8896a8; border-left: 2px solid #64748b; }
+.b-agent { background: #0f2922; color: #5eead4; border: 1px solid #0d9488; }
+.wf-media { padding: 8px; background: #141a20; display: flex; flex-direction: column; gap: 4px; }
+.wf-preview { flex: 1; background: #0a0e12; border: 1px solid #2a3548; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #8896a8; min-height: 80px; }
+.wf-expert { display: grid; grid-template-columns: 140px 1fr; border: 1px solid #2a3548; border-radius: 12px; overflow: hidden; min-height: 220px; background: #0a0e12; font-size: 0.58rem; }
+.wf-side { background: #141a20; border-right: 1px solid #2a3548; padding: 8px 6px; }
+.wf-grp { color: #8896a8; font-size: 0.48rem; font-weight: 700; text-transform: uppercase; margin: 6px 0 2px; }
+.wf-nav { background: #1c2430; color: #8896a8; padding: 3px 5px; margin: 2px 0; border-radius: 4px; font-size: 0.52rem; }
+.wf-nav.on { border-left: 2px solid #5eead4; color: #5eead4; }
+.chip { background: #1c2430; color: #8896a8; border: 1px solid #2a3548; border-radius: 12px; padding: 2px 6px; font-size: 0.52rem; }
+.wf-send { background: #0d9488; color: #fff; border-radius: 4px; padding: 4px 8px; font-weight: 600; }
+
+
+/* ── Tutoriel friendly — thème sombre Gaia Crystal ── */
+.page-tuto {
+  padding: 14mm 16mm;
+  min-height: 277mm;
+  display: flex;
+  flex-direction: column;
+  background: #0a0e12;
+  color: #e0e4e8;
+  position: relative;
+}
+.page-tuto::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 55% 40% at 100% 0%, rgba(94,234,212,0.07), transparent 50%),
+    radial-gradient(ellipse 45% 35% at 0% 100%, rgba(13,148,136,0.1), transparent 45%);
+  pointer-events: none;
+}
+.page-tuto > * { position: relative; z-index: 1; }
+.page-tuto h2 { margin-bottom: 0.25rem; color: #5eead4; border-bottom-color: #2a3548; }
+.page-tuto h3 { color: #e0e4e8; }
+.eyebrow {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  margin-bottom: 0.2rem;
+}
+.hero-cover {
+  min-height: 277mm;
+  background: #0a0e12;
+  color: #fff;
+  padding: 18mm 18mm 16mm;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.hero-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 100% 0%, rgba(94,234,212,0.14), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 0% 100%, rgba(13,148,136,0.2), transparent 50%);
+  pointer-events: none;
+}
+.hero-cover > * { position: relative; z-index: 1; }
+.hero-brand { display: flex; align-items: center; gap: 0.65rem; margin-bottom: 1.5rem; }
+.hero-logo {
+  width: 48px; height: 48px;
+  background: rgba(94,234,212,0.15);
+  border: 1px solid rgba(94,234,212,0.35);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+}
+.hero-brand span { font-size: 0.8rem; font-weight: 600; color: #5eead4; letter-spacing: 0.06em; text-transform: uppercase; }
+.hero-cover h1 {
+  font-size: 2.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  margin-bottom: 0.75rem;
+  max-width: 11em;
+}
+.hero-cover .hero-sub {
+  font-size: 1.05rem;
+  color: #8896a8;
+  line-height: 1.55;
+  max-width: 28em;
+  margin-bottom: 1.5rem;
+}
+.hero-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: auto; }
+.pill {
+  background: #1c2430;
+  border: 1px solid #2a3548;
+  color: #e0e4e8;
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.pill.accent { border-color: #0d9488; color: #5eead4; background: rgba(13,148,136,0.15); }
+.hero-footer { display: flex; justify-content: space-between; align-items: flex-end; font-size: 0.72rem; color: #8896a8; padding-top: 1rem; border-top: 1px solid #2a3548; }
+.journey {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.45rem;
+  margin: 1rem 0;
+}
+.journey-item {
+  text-align: center;
+  padding: 0.65rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel2);
+}
+.journey-item .ji-num {
+  width: 26px; height: 26px;
+  background: var(--accent-ink);
+  color: #fff;
+  border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.75rem;
+  margin-bottom: 0.3rem;
+}
+.journey-item .ji-icon { font-size: 1.1rem; display: block; margin-bottom: 0.15rem; }
+.journey-item strong { display: block; font-size: 0.72rem; color: var(--ink); margin-bottom: 0.1rem; }
+.journey-item span { font-size: 0.62rem; color: var(--muted); line-height: 1.3; }
+.split {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 0.85rem;
+  align-items: start;
+  flex: 1;
+}
+.split-wide { grid-template-columns: 1fr 1fr; }
+.shot-frame {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #0a0e12;
+  box-shadow: var(--shadow);
+}
+.shot-frame img { width: 100%; display: block; }
+.shot-caption {
+  padding: 0.4rem 0.55rem;
+  font-size: 0.68rem;
+  color: var(--muted);
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}
+.step-cards { display: flex; flex-direction: column; gap: 0.45rem; }
+.step-card {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel2);
+}
+.step-card .sc-num {
+  flex-shrink: 0;
+  width: 24px; height: 24px;
+  background: rgba(94, 234, 212, 0.15);
+  color: var(--accent);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.72rem;
+}
+.step-card strong { display: block; font-size: 0.82rem; color: var(--ink); margin-bottom: 0.1rem; }
+.step-card p { font-size: 0.75rem; color: var(--muted); line-height: 1.4; margin: 0; }
+.say-box {
+  margin-top: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 1px dashed var(--accent);
+}
+.say-box .say-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+}
+.say-box p { font-size: 0.82rem; color: var(--ink); font-style: normal; margin: 0; }
+.chips-friendly {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  margin: 0.5rem 0;
+}
+.chip-f {
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius);
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  font-size: 0.78rem;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.chip-f em { color: var(--accent); font-style: normal; font-weight: 600; }
+.mode-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin: 0.65rem 0;
+}
+.mode-box {
+  border-radius: var(--radius-lg);
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+}
+.mode-box.simple { background: #0a0e12; color: #fff; border-color: #2a3548; }
+.mode-box.simple h3 { color: #5eead4; font-size: 0.85rem; margin-bottom: 0.35rem; }
+.mode-box.simple li { color: #8896a8; font-size: 0.75rem; margin: 0.2rem 0 0.2rem 1rem; }
+.mode-box.expert { background: var(--panel2); border-color: var(--line); }
+.mode-box.expert h3 { color: var(--accent); font-size: 0.85rem; margin-bottom: 0.35rem; }
+.mode-box.expert li { color: var(--muted); font-size: 0.75rem; margin: 0.2rem 0 0.2rem 1rem; }
+.help-item {
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel2);
+}
+.help-item strong { display: block; font-size: 0.78rem; color: var(--ink); margin-bottom: 0.15rem; }
+.help-item span { font-size: 0.72rem; color: var(--muted); }
+.recap-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.35rem;
+  margin: 0.65rem 0;
+}
+.recap-cell {
+  text-align: center;
+  padding: 0.45rem 0.3rem;
+  border-radius: var(--radius);
+  background: rgba(94, 234, 212, 0.1);
+  border: 1px solid rgba(94, 234, 212, 0.2);
+  font-size: 0.62rem;
+  color: var(--accent);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.page-end strong { display: block; font-size: 0.95rem; color: var(--accent); margin-bottom: 0.25rem; }
+.page-end span { font-size: 0.75rem; color: var(--muted); }
+
+/* ── Cartographie modules & outils ── */
+.stat-band {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.45rem;
+  margin: 1rem 0 0.75rem;
+}
+.page-end {
+  margin-top: auto;
+  text-align: center;
+  padding: 1rem;
+  border-top: 1px solid var(--line);
+}
+.help-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+.stat-box {
+  text-align: center;
+  padding: 0.55rem 0.4rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--panel2);
+}
+.stat-box strong { display: block; font-size: 1.35rem; color: var(--accent); font-weight: 700; line-height: 1.1; }
+.stat-box span { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.layout-map {
+  display: grid;
+  grid-template-columns: 1.5fr 0.75fr 0.55fr;
+  gap: 0.5rem;
+  margin: 0.65rem 0;
+  min-height: 118mm;
+}
+.layout-zone {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.layout-zone .lz-head {
+  padding: 0.45rem 0.6rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--line);
+}
+.layout-zone.chat { background: #0a0e12; color: #fff; }
+.layout-zone.chat .lz-head { background: #141a20; color: #5eead4; border-color: #2a3548; }
+.layout-zone.media { background: #141a20; }
+.layout-zone.media .lz-head { background: var(--panel); color: var(--accent); }
+.layout-zone.side { background: var(--panel); }
+.layout-zone.side .lz-head { background: rgba(94, 234, 212, 0.1); color: var(--accent); }
+.layout-zone.side .lz-item { background: var(--panel2); border: 1px solid var(--line); }
+.layout-zone .lz-body { padding: 0.55rem; flex: 1; font-size: 0.72rem; color: var(--muted); line-height: 1.45; }
+.layout-zone.chat .lz-body { color: #8896a8; }
+.lz-item {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.35rem;
+  margin: 0.15rem 0;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.04);
+  font-size: 0.68rem;
+}
+.lz-item em { font-style: normal; color: var(--accent); font-weight: 600; }
+.mod-matrix {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.4rem;
+  margin: 0.55rem 0;
+}
+.mod-col {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+}
+.mod-col-head {
+  padding: 0.42rem 0.45rem;
+  font-size: 0.58rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.25;
+  border-bottom: 1px solid var(--line);
+  background: rgba(94, 234, 212, 0.1);
+  color: var(--accent);
+  min-height: 2.4em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mod-col:nth-child(1) .mod-col-head { background: rgba(5, 150, 105, 0.2); color: #5eead4; }
+.mod-col:nth-child(2) .mod-col-head { background: rgba(59, 130, 246, 0.15); color: #93c5fd; }
+.mod-col:nth-child(3) .mod-col-head { background: rgba(234, 88, 12, 0.15); color: #fdba74; }
+.mod-col:nth-child(4) .mod-col-head { background: rgba(139, 92, 246, 0.15); color: #c4b5fd; }
+.mod-col:nth-child(5) .mod-col-head { background: rgba(148, 163, 184, 0.12); color: #cbd5e1; }
+.mod-tile {
+  padding: 0.38rem 0.42rem;
+  border-bottom: 1px solid var(--line);
+  flex: 1;
+}
+.mod-tile:last-child { border-bottom: none; }
+.mod-tile .mt-top { display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.12rem; }
+.mod-tile .mt-icon { font-size: 0.95rem; line-height: 1; }
+.mod-tile .mt-name { font-size: 0.72rem; font-weight: 700; color: var(--ink); }
+.mod-tile .mt-desc { font-size: 0.6rem; color: var(--muted); line-height: 1.35; margin-bottom: 0.2rem; }
+.mod-tile .mt-nl {
+  font-size: 0.58rem;
+  color: var(--accent);
+  background: rgba(94, 234, 212, 0.1);
+  border: 1px solid rgba(94, 234, 212, 0.15);
+  border-radius: 4px;
+  padding: 0.15rem 0.3rem;
+  display: inline-block;
+  line-height: 1.3;
+}
+.mod-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid #2a3548;
+  background: #0a0e12;
+  color: #fff;
+  margin-bottom: 0.55rem;
+}
+.mod-banner .mb-icon { font-size: 1.6rem; }
+.mod-banner strong { display: block; font-size: 0.85rem; color: #5eead4; }
+.mod-banner span { font-size: 0.72rem; color: #8896a8; }
+.group-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+  flex: 1;
+}
+.group-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.group-panel .gp-head {
+  padding: 0.45rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--accent);
+}
+.group-panel .gp-body { padding: 0.4rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; background: var(--panel); }
+.tool-row {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 0.4rem;
+  align-items: start;
+  padding: 0.4rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel2);
+}
+.tool-row .tr-icon { font-size: 1rem; text-align: center; }
+.tool-row .tr-body strong { display: block; font-size: 0.76rem; color: var(--ink); }
+.tool-row .tr-body p { font-size: 0.66rem; color: var(--muted); margin: 0; line-height: 1.35; }
+.tool-row .tr-nl {
+  font-size: 0.58rem;
+  color: var(--accent);
+  background: rgba(94, 234, 212, 0.1);
+  border: 1px solid rgba(94, 234, 212, 0.15);
+  border-radius: 4px;
+  padding: 0.2rem 0.35rem;
+  white-space: nowrap;
+  align-self: center;
+}
+.launcher {
+  padding: 0.45rem 0.55rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.launcher strong { color: var(--ink); }
+.launcher code { font-size: 0.68rem; color: var(--accent); font-family: 'JetBrains Mono', 'Cascadia Code', monospace; }
+.tools-cat {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin: 0.55rem 0 0.35rem;
+}
+.launcher-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+.recap-row.cols-6 { grid-template-columns: repeat(6, 1fr); }
+
+
+/* ── Présentations audience ── */
+.slide {
+  padding: 12mm 14mm;
+  min-height: 277mm;
+  display: flex;
+  flex-direction: column;
+  background: #0a0e12 !important;
+  color: #e0e4e8;
+  position: relative;
+}
+.slide::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 50% 40% at 100% 0%, rgba(94,234,212,0.06), transparent 50%),
+    radial-gradient(ellipse 40% 35% at 0% 100%, rgba(13,148,136,0.08), transparent 45%);
+  pointer-events: none;
+}
+.slide > * { position: relative; z-index: 1; }
+.slide-cover {
+  min-height: 277mm;
+  background: #0a0e12 !important;
+  color: #fff;
+  padding: 16mm 18mm;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.slide-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 100% 0%, rgba(94,234,212,0.14), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 0% 100%, rgba(13,148,136,0.2), transparent 50%);
+  pointer-events: none;
+}
+.slide-cover > * { position: relative; z-index: 1; }
+.slide-cover.family .aud-badge { border-color: #5fd38a; color: #5fd38a; background: rgba(95,211,138,0.1); }
+.slide-cover.enterprise .aud-badge { border-color: #93c5fd; color: #93c5fd; background: rgba(147,197,253,0.1); }
+.aud-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid #5eead4;
+  color: #5eead4;
+  background: rgba(94,234,212,0.1);
+  margin-bottom: 1rem;
+}
+.slide-cover h1 {
+  font-size: 2.4rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  margin-bottom: 0.75rem;
+  color: #fff;
+}
+.slide-cover .cover-sub {
+  font-size: 1.02rem;
+  color: #8896a8;
+  line-height: 1.55;
+  max-width: 30em;
+  margin-bottom: 1.5rem;
+}
+.slide-cover .cover-pill {
+  display: inline-block;
+  margin-top: auto;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid #2a3548;
+  background: #1c2430;
+  font-size: 0.78rem;
+  color: #e0e4e8;
+}
+.slide-cover .cover-foot {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #2a3548;
+  font-size: 0.72rem;
+  color: #8896a8;
+  display: flex;
+  justify-content: space-between;
+}
+.slide h2 {
+  color: #5eead4;
+  font-size: 1.2rem;
+  margin-bottom: 0.35rem;
+  border-bottom: 2px solid #2a3548;
+  padding-bottom: 0.3rem;
+}
+.slide .slide-lead { color: #8896a8; font-size: 0.88rem; margin-bottom: 0.65rem; line-height: 1.5; }
+.slide-eyebrow {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #5eead4;
+  margin-bottom: 0.15rem;
+}
+.slide-tag {
+  display: inline-block;
+  font-size: 0.58rem;
+  font-weight: 600;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  background: #1c2430;
+  border: 1px solid #2a3548;
+  color: #8896a8;
+  margin-bottom: 0.35rem;
+}
+.grid-4 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  margin: 0.55rem 0;
+}
+.point-card {
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel2);
+}
+.point-card .pc-icon { font-size: 1.1rem; margin-bottom: 0.2rem; }
+.point-card strong { display: block; font-size: 0.78rem; color: var(--ink); margin-bottom: 0.1rem; }
+.point-card span { font-size: 0.68rem; color: var(--muted); line-height: 1.35; }
+.bullet-list {
+  margin: 0.4rem 0 0.55rem 1.1rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.bullet-list li { margin: 0.22rem 0; }
+.slide-module h2 .mod-icon { margin-right: 0.35rem; }
+.slide-module .mod-headline {
+  font-size: 0.82rem;
+  color: var(--ink);
+  margin-bottom: 0.55rem;
+  font-weight: 500;
+}
+.slide-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.45rem;
+  flex: 1;
+}
+.slide-box {
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  padding: 0.5rem 0.55rem;
+  background: var(--panel2);
+  font-size: 0.72rem;
+}
+.slide-box h4 {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.35rem;
+}
+.slide-box.demo h4 { color: var(--blue); }
+.slide-box.can h4 { color: var(--green); }
+.slide-box.limit h4 { color: var(--gold); }
+.slide-box ol, .slide-box ul {
+  margin-left: 1rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.slide-box li { margin: 0.18rem 0; }
+.slide-phrase {
+  margin-top: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius);
+  background: rgba(94,234,212,0.08);
+  border: 1px solid rgba(94,234,212,0.2);
+  font-size: 0.78rem;
+  color: #5eead4;
+}
+.trust-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0.5rem 0;
+}
+.trust-item {
+  padding: 0.4rem 0.55rem;
+  border-left: 3px solid #0d9488;
+  background: var(--panel2);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.map-compact {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.35rem;
+  margin: 0.5rem 0;
+}
+.map-chip {
+  text-align: center;
+  padding: 0.35rem 0.25rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 0.58rem;
+  color: var(--muted);
+  line-height: 1.25;
+}
+.map-chip strong { display: block; font-size: 0.85rem; margin-bottom: 0.1rem; }
+.slide-end {
+  margin-top: auto;
+  text-align: center;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--line);
+}
+.slide-end strong { display: block; color: var(--accent); font-size: 1rem; margin-bottom: 0.3rem; }
+.slide-end span { font-size: 0.75rem; color: var(--muted); }
+
+
+html, body {
+  background: #0a0e12 !important;
+  color: #e0e4e8 !important;
+}
+.page, .page-body, .page-cover, .page-tuto, .page-module, .page-toc, .page-guide, .page-section {
+  background: #0a0e12 !important;
+  color: #e0e4e8 !important;
+}
+@media print {
+  html, body { background: #0a0e12 !important; }
+  .page, .page-body, .page-cover, .page-tuto, .page-module, .page-toc, .page-guide, .page-section {
+    background: #0a0e12 !important;
+    box-shadow: none !important;
+    margin: 0;
+    max-width: none;
+  }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}
+@page { size: A4; margin: 0; }
+</style>
+</head>
+<body>
+
+<div class="page slide-cover enterprise">
+  <span class="aud-badge">Guide entreprise</span>
+  <h1>Gaia-Opal<br>pour l'entreprise</h1>
+  <p class="cover-sub">Assistant local, 21 modules métier — chat self-service, ops avancées, déploiement et flotte d&#x27;agents. Trust=0 par défaut, audit Autopilot.</p>
+  <div class="stat-band">
+    <div class="stat-box"><strong>21</strong><span>Modules</span></div>
+    <div class="stat-box"><strong>2</strong><span>Modes</span></div>
+    <div class="stat-box"><strong>5</strong><span>Groupes</span></div>
+    <div class="stat-box"><strong>0</strong><span>Trust défaut</span></div>
+  </div>
+  <span class="cover-pill">🏢 Équipes &amp; IT · On-prem · Conformité Trust</span>
+  <div class="cover-foot">
+    <span>Gaia-Opal v1.2.0-opal · Août 2026</span>
+    <span>21 fiches modules incluses</span>
+  </div>
+</div>
+<div class="page slide">
+  <div class="slide-eyebrow">Présentation générale</div>
+  <h2>Ga-ia en entreprise</h2>
+  <p class="slide-lead">Gaia-Opal unifie support utilisateur (mode simple) et opérations (mode expert) : RAG documents, déploiement Openship, fleet Orca, diagnostic cluster, graphe de code.</p>
+  <div class="grid-4"><div class="point-card"><div class="pc-icon">💬</div><strong>Self-service</strong><span>Mode chat pour 80 % des demandes utilisateurs.</span></div><div class="point-card"><div class="pc-icon">🚀</div><strong>Ops</strong><span>Autopilot, Deploy, Fleet — avec garde-fous et audit.</span></div><div class="point-card"><div class="pc-icon">🔐</div><strong>Trust=0</strong><span>Mutations sensibles : jeton de confirmation ou Autopilot ON.</span></div><div class="point-card"><div class="pc-icon">📊</div><strong>Traçabilité</strong><span>Audit JSONL, Terminal ToolRegistry, Santé cluster.</span></div></div>
+</div>
+<div class="page slide">
+  <div class="slide-eyebrow">Public cible</div>
+  <h2>Cas d&#x27;usage métier</h2>
+  <ul class="bullet-list"><li>Support N1 — chat NL, RAG docs internes, agenda équipe</li><li>DevOps — deploy SSH/rsync, fleet parallèle, Code Graph</li><li>IT / infra — Wi-Fi, santé nœuds, diagnostic, Terminal</li><li>Direction — briefs WorldMonitor, mails brouillon validés</li></ul>
+</div>
+<div class="page slide">
+  <div class="slide-eyebrow">Deux modes de fonctionnement</div>
+  <h2>Mode simple &amp; Mode expert</h2>
+  <p class="slide-lead">Utilisateurs métier : mode simple. Admins et ops : mode expert + modules Agent &amp; Technique.</p>
+  <div class="split split-wide">
+    <div class="shot-frame">
+      <img src="../tuto/screenshots/01-fenetre-mode-simple.png" alt="Mode simple"/>
+      <div class="shot-caption">Mode simple — chat + média (défaut)</div>
+    </div>
+    <div class="shot-frame">
+      <img src="../tuto/screenshots/04-fenetre-mode-expert.png" alt="Mode expert"/>
+      <div class="shot-caption">Mode expert — 5 groupes · 20 modules</div>
+    </div>
+  </div>
+  <div class="mode-compare">
+    <div class="mode-box simple">
+      <h3>🧊 Mode simple</h3>
+      <ul>
+        <li>Chat Ga-ia type assistant personnel</li>
+        <li>Caméra, micro, autopilot intégrés</li>
+        <li>Aucun code · suggestions cliquables</li>
+        <li>Idéal : usage quotidien</li>
+      </ul>
+    </div>
+    <div class="mode-box expert">
+      <h3>⚙ Mode expert</h3>
+      <ul>
+        <li>Sidebar 5 domaines thématiques</li>
+        <li>Contrôle fin de chaque outil</li>
+        <li>Colonne statut système</li>
+        <li>Retour « Interface simple » en 1 clic</li>
+      </ul>
+    </div>
+  </div>
+</div>
+<div class="page slide">
+  <div class="slide-eyebrow">Scénario d'usage</div>
+  <h2>Workflow entreprise type</h2>
+  <div class="flow"><div class="step"><div class="num">📋</div><p><strong>Matin</strong><br>Brief monde · overview agenda équipe</p></div><div class="step"><div class="num">🔍</div><p><strong>Journée</strong><br>RAG « procédure VPN » · diagnostic nœud</p></div><div class="step"><div class="num">🚀</div><p><strong>Release</strong><br>Enqueue deploy · Autopilot ON · audit</p></div><div class="step"><div class="num">📧</div><p><strong>Communication</strong><br>Brouillon mail · confirmation avant envoi</p></div></div>
+</div>
+<div class="page slide">
+  <div class="slide-eyebrow">Sécurité</div>
+  <h2>Modèle Trust &amp; conformité</h2>
+  <div class="trust-list"><div class="trust-item">Trust=0 (défaut) — chat et UI manuelle : confirmations pour mail, Wi-Fi, deploy.</div><div class="trust-item">Trust=1 — Autopilot ON uniquement : allowlist stricte (deploy, fleet, wifi_force…).</div><div class="trust-item">Audit — data/autopilot/audit.jsonl trace chaque cycle agent.</div><div class="trust-item">Cloud opt-in — HF Spaces (OCR, image) désactivé sauf gaia.json explicite.</div><div class="trust-item">Kill-switch — arrêt d&#x27;urgence Autopilot depuis l&#x27;UI.</div></div>
+</div>
+<div class="page slide">
+  <div class="slide-eyebrow">Compagnon vivant</div>
+  <h2>Usages populaires → Gaia en local</h2>
+  <p class="slide-lead">Les assistants IA du marché inspirent nos <strong>ambiances</strong> dans le chat — tout s'exécute sur votre PC, sans abonnement cloud.</p>
+  <div class="hero-pills" style="margin-bottom:0.65rem"><span class="pill">🎙️ Voix & images</span><span class="pill">🖼️ Photos & style</span><span class="pill">📷 Images HD</span><span class="pill">🎬 Vidéo & mouvement</span><span class="pill">📞 Appels & mémoire</span><span class="pill">🔒 Mémoire privée</span><span class="pill">🎭 Scénarios & rôles</span><span class="pill">💬 Chat libre</span><span class="pill">⚡ Session rapide</span><span class="pill">👥 Personnages</span></div>
+  <table style="font-size:0.7rem">
+    <tr><th>Usage</th><th>Inspiration marché</th><th>Gaia-Opal</th></tr>
+    <tr><td>Parler, écouter et créer des visuels</td><td style='color:var(--muted);font-size:0.68rem'>Kalon AI — voix, images et chat réunis</td><td style='color:var(--accent);font-size:0.68rem'>Gaia : chat · voice · dreams</td></tr><tr><td>Illustrations soignées et rêves visuels</td><td style='color:var(--muted);font-size:0.68rem'>Candy AI / JOI AI — visuels soignés</td><td style='color:var(--accent);font-size:0.68rem'>Gaia : dreams · studio3d · vision</td></tr><tr><td>Qualité visuelle et échange d&#x27;idées</td><td style='color:var(--muted);font-size:0.68rem'>DreamGF — échange photo et qualité d&#x27;image</td><td style='color:var(--accent);font-size:0.68rem'>Gaia : dreams · vision · chat</td></tr><tr><td>Caméra live et scènes animées</td><td style='color:var(--muted);font-size:0.68rem'>OurDream AI — vidéo IA</td><td style='color:var(--accent);font-size:0.68rem'>Gaia : vision · voice · dreams</td></tr><tr><td>Voix naturelle et continuité</td><td style='color:var(--muted);font-size:0.68rem'>Kindroid — appels et mémoire stable</td><td style='color:var(--accent);font-size:0.68rem'>Gaia : voice · chat · agenda</td></tr><tr><td>Souvenirs locaux — vos données chez vous</td><td style='color:var(--muted);font-size:0.68rem'>Nomi AI — mémoire long terme et confidentialité</td><td style='color:var(--accent);font-size:0.68rem'>Gaia : files · chat · agenda</td></tr><tr><td>Histoires, personnages et rêves</td><td style='color:var(--muted);font-size:0.68rem'>Nectar AI — roleplay et scénarios profonds</td><td style='color:var(--accent);font-size:0.68rem'>Gaia : dreams · chat · skills</td></tr><tr><td>Conversation sans filtre — modèle local</td><td style='color:var(--muted);font-size:0.68rem'>CrushOn AI / SpicyChat — chat libre</td><td style='color:var(--accent);font-size:0.68rem'>Gaia : chat</td></tr><tr><td>Questions courtes, réponses directes</td><td style='color:var(--muted);font-size:0.68rem'>Chai AI — sessions mobiles rapides</td><td style='color:var(--accent);font-size:0.68rem'>Gaia : chat · agenda</td></tr><tr><td>Bibliothèque de compétences et personas</td><td style='color:var(--muted);font-size:0.68rem'>Character.AI — grande bibliothèque de personnages</td><td style='color:var(--accent);font-size:0.68rem'>Gaia : skills · dreams · chat</td></tr>
+  </table>
+  <div class="tip">Mode simple : barre d'ambiances sous l'en-tête · suggestions adaptées · docs/COMPAGNON-VIVANT.md</div>
+</div>
+<div class="page slide">
+  <div class="slide-eyebrow">Vue d'ensemble</div>
+  <h2>21 modules — 5 groupes</h2>
+  <p class="slide-lead">Chaque module dispose d'une fiche dédiée dans ce guide entreprise avec démo, possibilités et limites réelles.</p>
+  <div class="map-compact"><div class="map-chip"><strong>💬</strong>Parler &amp; Créer<br><span style="font-size:0.9rem">💬💭🧊🔊</span></div><div class="map-chip"><strong>📅</strong>Quotidien<br><span style="font-size:0.9rem">📋✉📁🌐</span></div><div class="map-chip"><strong>🏠</strong>Environnement<br><span style="font-size:0.9rem">🏠📡🌍👁</span></div><div class="map-chip"><strong>🚀</strong>Agent &amp; Ops<br><span style="font-size:0.9rem">🚀🧩🐋📦</span></div><div class="map-chip"><strong>🔧</strong>Technique<br><span style="font-size:0.9rem">⚙🕸💚🐙</span></div></div>
+  <div class="tip">Les fiches suivantes détaillent chaque outil dans l'ordre métier.</div>
+</div>
+<div class="page slide slide-module">
+  <div class="slide-eyebrow">Module · 🧊 Accueil</div>
+  <span class="slide-tag">cube</span>
+  <h2><span class="mod-icon">🧊</span> Cube</h2>
+  <p class="mod-headline">Point d&#x27;entrée utilisateur — réduit la charge support.</p>
+  <div class="slide-grid-3">
+    <div class="slide-box demo">
+      <h4>🎬 Démonstration</h4>
+      <ol><li>Lis les 6 faces du cube : agenda, réseau, 3D, documents, santé, autopilot.</li><li>Clique un raccourci du dock (ex. « 1. Preparation ») pour ouvrir le module lié.</li></ol>
+    </div>
+    <div class="slide-box can">
+      <h4>✅ Possibilités réelles</h4>
+      <ul><li>Interface unique pour utilisateurs non techniques.</li><li>Bascule expert pour admins sans redémarrer l&#x27;app.</li><li>Mémorisation du mode UI (novice/expert).</li></ul>
+    </div>
+    <div class="slide-box limit">
+      <h4>⚠ Limites réelles</h4>
+      <ul><li>Cube masqué en mode expert — navigation via sidebar.</li><li>Pas d&#x27;SSO intégré en v1.2 — session locale.</li><li>Lecture et navigation uniquement — aucune mutation système.</li></ul>
+    </div>
+  </div>
+  <div class="slide-phrase">💬 « accueil »</div>
+</div>
+<div class="page slide slide-module">
+  <div class="slide-eyebrow">Module · 💬 Parler &amp; Créer</div>
+  <span class="slide-tag">chat</span>
+  <h2><span class="mod-icon">💬</span> Chat</h2>
+  <p class="mod-headline">Self-service NL — réduit les tickets N1.</p>
+  <div class="slide-grid-3">
+    <div class="slide-box demo">
+      <h4>🎬 Démonstration</h4>
+      <ol><li>Vérifie le modèle Ollama en haut (ex. huihui-4:8b).</li><li>Tape une demande en français ou une commande (voir ci-dessous).</li></ol>
+    </div>
+    <div class="slide-box can">
+      <h4>✅ Possibilités réelles</h4>
+      <ul><li>Routage automatique vers 21 modules.</li><li>Commandes !outil pour power users.</li><li>Injection skills SKILL.md dans le contexte Ollama.</li></ul>
+    </div>
+    <div class="slide-box limit">
+      <h4>⚠ Limites réelles</h4>
+      <ul><li>TRUST_BLOCKED_TOOLS — deploy/mail/wifi mutatifs bloqués en chat.</li><li>Pas de RBAC multi-utilisateur — poste local.</li><li>Chat interactif reste Trust=0 — pas d&#x27;envoi mail, Wi-Fi/BT mutatif ni deploy direct.</li></ul>
+    </div>
+  </div>
+  <div class="slide-phrase">💬 « génère une image d'un chat sur la lune »</div>
+</div>
+<div class="page slide slide-module">
+  <div class="slide-eyebrow">Module · 💬 Parler &amp; Créer</div>
+  <span class="slide-tag">dreams</span>
+  <h2><span class="mod-icon">💭</span> Rêves</h2>
+  <p class="mod-headline">Génération créative locale — marketing léger.</p>
+  <div class="slide-grid-3">
+    <div class="slide-box demo">
+      <h4>🎬 Démonstration</h4>
+      <ol><li>Rêver — nouveau cycle onirique (texte JSON).</li><li>Dernier / Historique — consulter les rêves passés.</li><li>Illustrer — génère PNG local (SD-Turbo, GPU recommandé).</li></ol>
+    </div>
+    <div class="slide-box can">
+      <h4>✅ Possibilités réelles</h4>
+      <ul><li>dream_cycle JSON · historique.</li><li>Illustration locale sans fuite cloud.</li><li>Intégration NL via chat.</li></ul>
+    </div>
+    <div class="slide-box limit">
+      <h4>⚠ Limites réelles</h4>
+      <ul><li>Pas de droits d&#x27;auteur garantis sur les images.</li><li>HF haute qualité = opt-in + réseau sortant.</li><li>Illustration locale OK ; Image HF = opt-in cloud.</li></ul>
+    </div>
+  </div>
+  <div class="slide-phrase">💬 « génère une image d'un paysage onirique »</div>
+</div>
+<div class="page slide slide-module">
+  <div class="slide-eyebrow">Module · 💬 Parler &amp; Créer</div>
+  <span class="slide-tag">studio3d</span>
+  <h2><span class="mod-icon">🧊</span> 3D</h2>
+  <p class="mod-headline">Prototypage rapide — pièces techniques STL.</p>
+  <div class="slide-grid-3">
+    <div class="slide-box demo">
+      <h4>🎬 Démonstration</h4>
+      <ol><li>Décris la pièce en langage naturel (ex. « vis M6 longueur 20mm »).</li><li>Nom optionnel pour le fichier.</li><li>Générer STL — création locale CadQuery.</li></ol>
+    </div>
+    <div class="slide-box can">
+      <h4>✅ Possibilités réelles</h4>
+      <ul><li>Export models/*.stl traçable.</li><li>Génération via NL ou panneau dédié.</li><li>Backend real si CadQuery installé.</li></ul>
+    </div>
+    <div class="slide-box limit">
+      <h4>⚠ Limites réelles</h4>
+      <ul><li>Pas de CAO paramétrique avancée (assemblages).</li><li>Mesh HF pour meshes complexes = cloud opt-in.</li><li>Génération STL locale ; Mesh HF = opt-in cloud.</li></ul>
+    </div>
+  </div>
+  <div class="slide-phrase">💬 « génère un stl d'une vis M6 »</div>
+</div>
+<div class="page slide slide-module">
+  <div class="slide-eyebrow">Module · 💬 Parler &amp; Créer</div>
+  <span class="slide-tag">voice</span>
+  <h2><span class="mod-icon">🔊</span> Voix</h2>
+  <p class="mod-headline">TTS local — annonces et accessibilité poste.</p>
+  <div class="slide-grid-3">
+    <div class="slide-box demo">
+      <h4>🎬 Démonstration</h4>
+      <ol><li>Audio devices — liste micros et enceintes.</li><li>Saisis un texte → Speak — Gaia parle.</li><li>STT HF — transcription cloud opt-in.</li></ol>
+    </div>
+    <div class="slide-box can">
+      <h4>✅ Possibilités réelles</h4>
+      <ul><li>speak() sans confirm_token (non destructif).</li><li>Énumération périphériques audio.</li><li>Intégration agents vocaux (gaia_agents).</li></ul>
+    </div>
+    <div class="slide-box limit">
+      <h4>⚠ Limites réelles</h4>
+      <ul><li>Pas de téléphonie intégrée.</li><li>Transcription HF = opt-in cloud.</li><li>TTS local ; STT HF = opt-in cloud.</li></ul>
+    </div>
+  </div>
+  <div class="slide-phrase">💬 « dis bonjour Gaia »</div>
+</div>
+<div class="page slide slide-module">
+  <div class="slide-eyebrow">Module · 📅 Quotidien</div>
+  <span class="slide-tag">agenda</span>
+  <h2><span class="mod-icon">📋</span> Agenda</h2>
+  <p class="mod-headline">Planning quotidien équipe — local et rapide.</p>
+  <div class="slide-grid-3">
+    <div class="slide-box demo">
+      <h4>🎬 Démonstration</h4>
+      <ol><li>Remplis texte, heure HH:MM, catégorie, coche Rappel si besoin.</li><li>Ajouter — crée l&#x27;entrée.</li><li>Lister — affiche la liste · sélectionne une entrée.</li></ol>
+    </div>
+    <div class="slide-box can">
+      <h4>✅ Possibilités réelles</h4>
+      <ul><li>CRUD tâches · catégories · rappels.</li><li>Overview synthétique pour stand-up.</li><li>Export JSON via vue Brut.</li></ul>
+    </div>
+    <div class="slide-box limit">
+      <h4>⚠ Limites réelles</h4>
+      <ul><li>Pas de calendrier partagé multi-postes.</li><li>Persistance fichier local GAIA_BASE/data.</li><li>Modifications locales (fichier agenda) — pas de confirmation réseau.</li></ul>
+    </div>
+  </div>
+  <div class="slide-phrase">💬 « montre mon agenda »</div>
+</div>
+<div class="page slide slide-module">
+  <div class="slide-eyebrow">Module · 📅 Quotidien</div>
+  <span class="slide-tag">mail</span>
+  <h2><span class="mod-icon">✉</span> Courriel</h2>
+  <p class="mod-headline">Courriel professionnel avec double validation.</p>
+  <div class="slide-grid-3">
+    <div class="slide-box demo">
+      <h4>🎬 Démonstration</h4>
+      <ol><li>Onglet Brouillon : À, Sujet, Corps → Créer brouillon.</li><li>Confirmer l&#x27;envoi… — dialogue Trust=0 obligatoire.</li><li>Onglet Boîte : Actualiser, lire, Répondre/Transférer.</li></ol>
+    </div>
+    <div class="slide-box can">
+      <h4>✅ Possibilités réelles</h4>
+      <ul><li>Brouillon · boîte · réponse/transfert Graph.</li><li>confirm_token HMAC single-use TTL 300s.</li><li>Traçabilité : pas d&#x27;envoi silencieux depuis le chat.</li></ul>
+    </div>
+    <div class="slide-box limit">
+      <h4>⚠ Limites réelles</h4>
+      <ul><li>Autopilot seul peut mail_confirm_send (allowlist).</li><li>Pas de DLP intégré — politique mail externe requise.</li><li>Envoi / réponse / transfert / suppression → QMessageBox + confirm_token obligatoire.</li></ul>
+    </div>
+  </div>
+  <div class="slide-phrase">💬 « mes emails »</div>
+</div>
+<div class="page slide slide-module">
+  <div class="slide-eyebrow">Module · 📅 Quotidien</div>
+  <span class="slide-tag">files</span>
+  <h2><span class="mod-icon">📁</span> Fichiers</h2>
+  <p class="mod-headline">RAG documentaire — procédures et knowledge base.</p>
+  <div class="slide-grid-3">
+    <div class="slide-box demo">
+      <h4>🎬 Démonstration</h4>
+      <ol><li>Indexer docs — si le corpus a changé (première fois ou mise à jour).</li><li>Saisis une question en langage naturel.</li><li>Query — recherche RAG.</li></ol>
+    </div>
+    <div class="slide-box can">
+      <h4>✅ Possibilités réelles</h4>
+      <ul><li>Index corpus interne · scores de pertinence.</li><li>Snapshots et archives.</li><li>Chemins sources affichés dans les résultats.</li></ul>
+    </div>
+    <div class="slide-box limit">
+      <h4>⚠ Limites réelles</h4>
+      <ul><li>hf_spaces_enabled requis pour OCR HF cloud.</li><li>Pas d&#x27;ACL par dossier — index global poste.</li><li>Indexation locale ; cloud HF = opt-in explicite.</li></ul>
+    </div>
+  </div>
+  <div class="slide-phrase">💬 « cherche dans mes documents budget 2026 »</div>
+</div>
+<div class="page slide slide-module">
+  <div class="slide-eyebrow">Module · 📅 Quotidien</div>
+  <span class="slide-tag">network</span>
+  <h2><span class="mod-icon">🌐</span> Réseau</h2>
+  <p class="mod-headline">Gestion réseau poste — Wi-Fi/BT backends réels.</p>
+  <div class="slide-grid-3">
+    <div class="slide-box demo">
+      <h4>🎬 Démonstration</h4>
+      <ol><li>Onglet Wi-Fi : Scanner — liste les réseaux.</li><li>Sélectionne un SSID → Connecter (dialogue mot de passe).</li><li>Coche Forcer si connexion risquée — confirmation obligatoire.</li></ol>
+    </div>
+    <div class="slide-box can">
+      <h4>✅ Possibilités réelles</h4>
+      <ul><li>Backend windows/netsh affiché dans l&#x27;UI.</li><li>Toggle Trust=1 lie Autopilot pour ops réseau.</li><li>Scan BT · appairage avec confirmation.</li></ul>
+    </div>
+    <div class="slide-box limit">
+      <h4>⚠ Limites réelles</h4>
+      <ul><li>wifi_force uniquement via Autopilot ON.</li><li>Pas de gestion switch/routeur entreprise.</li><li>Mutations Wi-Fi/BT avec dialogue ; force nécessite confirm_token.</li></ul>
+    </div>
+  </div>
+  <div class="slide-phrase">💬 « scan wifi »</div>
+</div>
+<div class="page slide slide-module">
+  <div class="slide-eyebrow">Module · 🏠 Environnement</div>
+  <span class="slide-tag">home</span>
+  <h2><span class="mod-icon">🏠</span> Maison</h2>
+  <p class="mod-headline">Contrôle domotique bureaux — actions explicites.</p>
+  <div class="slide-grid-3">
+    <div class="slide-box demo">
+      <h4>🎬 Démonstration</h4>
+      <ol><li>Lister appareils — charge entity_id et états.</li><li>Sélectionne un appareil dans la liste.</li><li>Toggle — bascule on/off explicitement.</li></ol>
+    </div>
+    <div class="slide-box can">
+      <h4>✅ Possibilités réelles</h4>
+      <ul><li>entity_id · états en temps réel.</li><li>Pas d&#x27;automatisation silencieuse (sécurité).</li><li>Scénarios via goal Autopilot possible.</li></ul>
+    </div>
+    <div class="slide-box limit">
+      <h4>⚠ Limites réelles</h4>
+      <ul><li>Pas de scènes multi-sites centralisées.</li><li>Configuration domotic.py requise.</li><li>Chaque toggle est explicite — pas d&#x27;automatisation silencieuse.</li></ul>
+    </div>
+  </div>
+  <div class="slide-phrase">💬 « liste domotique »</div>
+</div>
+<div class="page slide slide-module">
+  <div class="slide-eyebrow">Module · 🏠 Environnement</div>
+  <span class="slide-tag">sense</span>
+  <h2><span class="mod-icon">📡</span> Sense</h2>
+  <p class="mod-headline">RuView CSI — présence sans caméra (bureaux).</p>
+  <div class="slide-grid-3">
+    <div class="slide-box demo">
+      <h4>🎬 Démonstration</h4>
+      <ol><li>Premier usage : Onboard (docker-demo RuView).</li><li>Saisis le nom de pièce (ex. salon).</li><li>Présence (réel) — lecture capteur.</li></ol>
+    </div>
+    <div class="slide-box can">
+      <h4>✅ Possibilités réelles</h4>
+      <ul><li>Onboard docker-demo RuView.</li><li>claim_check / Monitor avancé.</li><li>Intégration Autopilot pour automatisation.</li></ul>
+    </div>
+    <div class="slide-box limit">
+      <h4>⚠ Limites réelles</h4>
+      <ul><li>SIM si matériel absent — pas de faux « réel ».</li><li>Précision dépend du déploiement capteurs.</li><li>Lecture capteurs — pas de commande domotique ni réseau.</li></ul>
+    </div>
+  </div>
+  <div class="slide-phrase">💬 « présence salon »</div>
+</div>
+<div class="page slide slide-module">
+  <div class="slide-eyebrow">Module · 🏠 Environnement</div>
+  <span class="slide-tag">world</span>
+  <h2><span class="mod-icon">🌍</span> World</h2>
+  <p class="mod-headline">Veille géopolitique et tech — WorldMonitor.</p>
+  <div class="slide-grid-3">
+    <div class="slide-box demo">
+      <h4>🎬 Démonstration</h4>
+      <ol><li>Choisis catégorie : world / tech / energy.</li><li>Pays optionnel.</li><li>Brief — génère le résumé.</li></ol>
+    </div>
+    <div class="slide-box can">
+      <h4>✅ Possibilités réelles</h4>
+      <ul><li>Catégories world/tech/energy · filtre pays.</li><li>Cache local pour continuité.</li><li>Export JSON pour comité de direction.</li></ul>
+    </div>
+    <div class="slide-box limit">
+      <h4>⚠ Limites réelles</h4>
+      <ul><li>Sources RSS publiques — pas de flux payants intégrés.</li><li>Pas d&#x27;alertes push automatiques.</li><li>Lecture flux RSS — pas d&#x27;action mutante.</li></ul>
+    </div>
+  </div>
+  <div class="slide-phrase">💬 « brief monde »</div>
+</div>
+<div class="page slide slide-module">
+  <div class="slide-eyebrow">Module · 🏠 Environnement</div>
+  <span class="slide-tag">vision</span>
+  <h2><span class="mod-icon">👁</span> Vision</h2>
+  <p class="mod-headline">Vision locale — présence et sécurité périmètre.</p>
+  <div class="slide-grid-3">
+    <div class="slide-box demo">
+      <h4>🎬 Démonstration</h4>
+      <ol><li>Caméras — liste les périphériques USB (chargement différé).</li><li>Statut — présence détectée ou non.</li><li>Seuil recommandé — calibration faciale.</li></ol>
+    </div>
+    <div class="slide-box can">
+      <h4>✅ Possibilités réelles</h4>
+      <ul><li>USB cameras · statut présence booléen.</li><li>Intégration goal Autopilot pour alertes.</li><li>Chargement différé des périphériques.</li></ul>
+    </div>
+    <div class="slide-box limit">
+      <h4>⚠ Limites réelles</h4>
+      <ul><li>Pas de VMS enterprise (Genetec, etc.).</li><li>hf_scene_describe = cloud opt-in.</li><li>Lecture caméras locale ; Scène HF = opt-in cloud.</li></ul>
+    </div>
+  </div>
+  <div class="slide-phrase">💬 « liste les caméras »</div>
+</div>
+<div class="page slide slide-module">
+  <div class="slide-eyebrow">Module · 🚀 Agent &amp; Ops</div>
+  <span class="slide-tag">autopilot</span>
+  <h2><span class="mod-icon">🚀</span> Autopilot</h2>
+  <p class="mod-headline">Autopilot — boucle agent pour ops.</p>
+  <div class="slide-grid-3">
+    <div class="slide-box demo">
+      <h4>🎬 Démonstration</h4>
+      <ol><li>Saisis un objectif dans le champ (ex. « génère une image d&#x27;un dragon »).</li><li>Clique Enqueue — l&#x27;objectif entre dans la file.</li></ol>
+    </div>
+    <div class="slide-box can">
+      <h4>✅ Possibilités réelles</h4>
+      <ul><li>File d&#x27;objectifs · audit.jsonl.</li><li>allowlist stricte : deploy, fleet, wifi_force…</li><li>Badge sidebar « Autopilot ON ».</li></ul>
+    </div>
+    <div class="slide-box limit">
+      <h4>⚠ Limites réelles</h4>
+      <ul><li>Try deploy direct UI bloqué — enqueue + ON.</li><li>Trust=1 — politique sécurité à valider en comité.</li><li>OFF par défaut (Trust=0). ON = Trust=1 — mutations via agent_loop uniquement.</li></ul>
+    </div>
+  </div>
+  <div class="slide-phrase">💬 « active l'autopilot »</div>
+</div>
+<div class="page slide slide-module">
+  <div class="slide-eyebrow">Module · 🚀 Agent &amp; Ops</div>
+  <span class="slide-tag">skills</span>
+  <h2><span class="mod-icon">🧩</span> Skills</h2>
+  <p class="mod-headline">Hub Agent Skills — gouvernance des compétences.</p>
+  <div class="slide-grid-3">
+    <div class="slide-box demo">
+      <h4>🎬 Démonstration</h4>
+      <ol><li>Clique Lister — toutes les skills apparaissent à gauche.</li><li>Saisis un mot-clé dans match… puis Match.</li><li>Sélectionne une skill — le corps SKILL.md s&#x27;affiche à droite.</li></ol>
+    </div>
+    <div class="slide-box can">
+      <h4>✅ Possibilités réelles</h4>
+      <ul><li>Lister / matcher skills métier.</li><li>Corps SKILL.md pour revue conformité.</li><li>Mode ADHD pour prompts action-first.</li></ul>
+    </div>
+    <div class="slide-box limit">
+      <h4>⚠ Limites réelles</h4>
+      <ul><li>Lecture seule dans le hub.</li><li>Exécution via chat Ollama — pas de sandbox séparée.</li><li>Consultation SKILL.md uniquement — pas d&#x27;exécution directe de mutations.</li></ul>
+    </div>
+  </div>
+  <div class="slide-phrase">💬 « liste les skills »</div>
+</div>
+<div class="page slide slide-module">
+  <div class="slide-eyebrow">Module · 🚀 Agent &amp; Ops</div>
+  <span class="slide-tag">fleet</span>
+  <h2><span class="mod-icon">🐋</span> Fleet</h2>
+  <p class="mod-headline">Fleet Orca — parallélisation d&#x27;objectifs.</p>
+  <div class="slide-grid-3">
+    <div class="slide-box demo">
+      <h4>🎬 Démonstration</h4>
+      <ol><li>Saisis un objectif par ligne dans la zone texte.</li><li>Enqueue fleet — objectif dans Autopilot.</li><li>Autopilot ON — exécution parallèle.</li></ol>
+    </div>
+    <div class="slide-box can">
+      <h4>✅ Possibilités réelles</h4>
+      <ul><li>Multi-goals · status fleet.</li><li>orca_spawn via agent_loop Trust=1.</li><li>Orchestration pour releases complexes.</li></ul>
+    </div>
+    <div class="slide-box limit">
+      <h4>⚠ Limites réelles</h4>
+      <ul><li>Enqueue + Autopilot ON uniquement.</li><li>Dépend de la capacité Ollama/GPU du cluster.</li><li>Try spawn bloqué — orca_spawn uniquement via Autopilot.</li></ul>
+    </div>
+  </div>
+  <div class="slide-phrase">💬 « lance la fleet »</div>
+</div>
+<div class="page slide slide-module">
+  <div class="slide-eyebrow">Module · 🚀 Agent &amp; Ops</div>
+  <span class="slide-tag">deploy</span>
+  <h2><span class="mod-icon">📦</span> Deploy</h2>
+  <p class="mod-headline">Deploy Openship — SSH/rsync production.</p>
+  <div class="slide-grid-3">
+    <div class="slide-box demo">
+      <h4>🎬 Démonstration</h4>
+      <ol><li>Status — vérifie la connexion Openship.</li><li>List — liste les projets disponibles.</li><li>Enqueue deploy — place l&#x27;objectif dans Autopilot.</li></ol>
+    </div>
+    <div class="slide-box can">
+      <h4>✅ Possibilités réelles</h4>
+      <ul><li>openship_status · openship_list.</li><li>Enqueue deploy → Autopilot exécute.</li><li>Cibles dans state/openship_targets.json.</li></ul>
+    </div>
+    <div class="slide-box limit">
+      <h4>⚠ Limites réelles</h4>
+      <ul><li>Pas de deploy one-click sans Autopilot.</li><li>Credentials SSH à sécuriser hors repo.</li><li>Try deploy bloqué en UI — deploy réel uniquement via Autopilot (Trust=1).</li></ul>
+    </div>
+  </div>
+  <div class="slide-phrase">💬 « statut deploy »</div>
+</div>
+<div class="page slide slide-module">
+  <div class="slide-eyebrow">Module · 🔧 Technique</div>
+  <span class="slide-tag">terminal</span>
+  <h2><span class="mod-icon">⚙</span> Terminal</h2>
+  <p class="mod-headline">Terminal ToolRegistry — intégration et debug.</p>
+  <div class="slide-grid-3">
+    <div class="slide-box demo">
+      <h4>🎬 Démonstration</h4>
+      <ol><li>Saisis le nom d&#x27;outil (ex. agenda_list).</li><li>Args JSON : {} ou {&quot;question&quot;: &quot;…&quot;}.</li><li>Clique Exécuter.</li></ol>
+    </div>
+    <div class="slide-box can">
+      <h4>✅ Possibilités réelles</h4>
+      <ul><li>Appel direct tout outil du registre.</li><li>JSON ok/err normé pour scripts.</li><li>Debug avant intégration chat.</li></ul>
+    </div>
+    <div class="slide-box limit">
+      <h4>⚠ Limites réelles</h4>
+      <ul><li>Même garde-fous Trust que le chat.</li><li>openship_deploy/orca_spawn → Autopilot.</li><li>Outils mutatifs bloqués depuis le Terminal en mode manuel.</li></ul>
+    </div>
+  </div>
+  
+</div>
+<div class="page slide slide-module">
+  <div class="slide-eyebrow">Module · 🔧 Technique</div>
+  <span class="slide-tag">codegraph</span>
+  <h2><span class="mod-icon">🕸</span> Code Graph</h2>
+  <p class="mod-headline">Code Graph — impact radius avant merge.</p>
+  <div class="slide-grid-3">
+    <div class="slide-box demo">
+      <h4>🎬 Démonstration</h4>
+      <ol><li>Saisis les fichiers cibles séparés par virgules.</li><li>Build — indexe le graphe de dépendances.</li><li>Impact — vois le rayon d&#x27;effet.</li></ol>
+    </div>
+    <div class="slide-box can">
+      <h4>✅ Possibilités réelles</h4>
+      <ul><li>Build graphe · impact · context review.</li><li>Backend real · liste fichiers impactés.</li><li>Réduit risque régression.</li></ul>
+    </div>
+    <div class="slide-box limit">
+      <h4>⚠ Limites réelles</h4>
+      <ul><li>Heuristique — pas de substitute aux tests CI.</li><li>Chemins hors repo refusés.</li><li>Analyse locale — ne modifie jamais les fichiers sources.</li></ul>
+    </div>
+  </div>
+  <div class="slide-phrase">💬 « construis le graphe de code »</div>
+</div>
+<div class="page slide slide-module">
+  <div class="slide-eyebrow">Module · 🔧 Technique</div>
+  <span class="slide-tag">health</span>
+  <h2><span class="mod-icon">💚</span> Santé</h2>
+  <p class="mod-headline">Santé cluster — monitoring Gaia-OS.</p>
+  <div class="slide-grid-3">
+    <div class="slide-box demo">
+      <h4>🎬 Démonstration</h4>
+      <ol><li>Liste des nœuds RJ45 se charge au démarrage.</li><li>Sélectionne un nœud → Diagnose ou Telemetry.</li><li>Snapshot santé — instantané global.</li></ol>
+    </div>
+    <div class="slide-box can">
+      <h4>✅ Possibilités réelles</h4>
+      <ul><li>Nœuds online/offline · telemetry.</li><li>Stack OS backends real/partial.</li><li>Diagnostic avant intervention NOC.</li></ul>
+    </div>
+    <div class="slide-box limit">
+      <h4>⚠ Limites réelles</h4>
+      <ul><li>Pas de ticketing ITSM intégré.</li><li>Alerting externe à configurer.</li><li>Lecture et diagnostic — aucune mutation système.</li></ul>
+    </div>
+  </div>
+  <div class="slide-phrase">💬 « diagnostic système »</div>
+</div>
+<div class="page slide slide-module">
+  <div class="slide-eyebrow">Module · 🔧 Technique</div>
+  <span class="slide-tag">github</span>
+  <h2><span class="mod-icon">🐙</span> GitHub</h2>
+  <p class="mod-headline">GitHub — veille repos et métadonnées.</p>
+  <div class="slide-grid-3">
+    <div class="slide-box demo">
+      <h4>🎬 Démonstration</h4>
+      <ol><li>Recherche : saisis un terme → search_repos.</li><li>Ou Owner + Repo → repo_info.</li><li>Consulte le JSON (stars, description, URL).</li></ol>
+    </div>
+    <div class="slide-box can">
+      <h4>✅ Possibilités réelles</h4>
+      <ul><li>search_repos · repo_info.</li><li>Intégration revue de dépendances.</li></ul>
+    </div>
+    <div class="slide-box limit">
+      <h4>⚠ Limites réelles</h4>
+      <ul><li>Pas d&#x27;authentification GitHub Actions.</li><li>Lecture seule — pas d&#x27;écriture.</li><li>Lecture API publique — aucune écriture sur GitHub.</li></ul>
+    </div>
+  </div>
+  <div class="slide-phrase">💬 « cherche repo gaia sur github »</div>
+</div>
+<div class="page slide">
+  <div class="slide-eyebrow">Conclusion</div>
+  <h2>Déploiement &amp; support</h2>
+  <p class="slide-lead">Lancer-GaiaOpal-Mode-Expert.bat pour les ops. Ollama local recommandé. Backends réels : Wi-Fi Windows/netsh, Openship SSH, RAG local.</p>
+  <div class="launcher-grid">
+    <div class="launcher"><strong>Mode simple</strong><br><code>Lancer-GaiaOpal-Mode-Simple.bat</code></div>
+    <div class="launcher"><strong>Mode expert</strong><br><code>Lancer-GaiaOpal-Mode-Expert.bat</code></div>
+    <div class="launcher"><strong>Avec Ollama</strong><br><code>Lancer-GaiaOpal-Avec-Ollama.bat</code></div>
+    <div class="launcher"><strong>Tutoriel PDF</strong><br><code>Gaia-Opal-Tuto-Modes.pdf</code></div>
+  </div>
+  <div class="slide-end">
+    <strong>Ga-ia est prête — explorez module par module 🧊</strong>
+    <span>github.com/Eliian3009/Gaia-Supervisor</span>
+  </div>
+</div>
+</body>
+</html>

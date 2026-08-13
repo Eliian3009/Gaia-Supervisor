@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Gaia-Opal — Mode simple &amp; expert</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #0a0e12;
+  --bg-page: #0a0e12;
+  --paper: #1c2430;
+  --panel: #141a20;
+  --panel2: #1c2430;
+  --surface: #1c2430;
+  --line: #2a3548;
+  --line-soft: #2a3548;
+  --ink: #e0e4e8;
+  --muted: #8896a8;
+  --accent: #5eead4;
+  --accent-dark: #5eead4;
+  --accent-ink: #0d9488;
+  --accent-light: rgba(94, 234, 212, 0.35);
+  --accent-soft: rgba(94, 234, 212, 0.12);
+  --blue: #93c5fd;
+  --green: #5fd38a;
+  --gold: #d4a853;
+  --red: #cf6b5a;
+  --success-bg: rgba(15, 41, 34, 0.92);
+  --success-border: #0d9488;
+  --success-ink: #5eead4;
+  --warn-bg: rgba(212, 168, 83, 0.1);
+  --warn-border: #d4a853;
+  --warn-ink: #fcd34d;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-lg: 12px;
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  background: #0a0e12 !important;
+  color: #e0e4e8;
+  font-size: 10pt;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.page {
+  background: #0a0e12 !important;
+  color: #e0e4e8;
+  max-width: 210mm;
+  margin: 0 auto 1rem;
+  page-break-after: always;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.page-body { padding: 16mm 18mm; min-height: 277mm; }
+h2 {
+  color: var(--accent);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.4rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid var(--line);
+}
+h3 { color: var(--ink); }
+.lead { color: var(--muted); margin-bottom: 0.85rem; line-height: 1.55; max-width: 42em; }
+.lead strong { color: var(--ink); }
+code {
+  font-family: 'JetBrains Mono', 'Cascadia Code', monospace;
+  background: var(--panel2);
+  color: var(--accent);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.85em;
+  border: 1px solid var(--line);
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 0.5rem 0; }
+th, td { border: 1px solid var(--line); padding: 0.4rem 0.5rem; text-align: left; vertical-align: top; }
+th { background: var(--panel); color: var(--accent); font-weight: 600; }
+td { color: var(--muted); }
+
+
+.page-cover {
+  min-height: 277mm;
+  background: #0a0e12;
+  color: #fff;
+  padding: 22mm 20mm;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.page-cover::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 45%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(94, 234, 212, 0.08));
+  pointer-events: none;
+}
+.page-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 100% 0%, rgba(94,234,212,0.12), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 0% 100%, rgba(13,148,136,0.15), transparent 50%);
+  pointer-events: none;
+}
+.page-cover > * { position: relative; z-index: 1; }
+.page-cover .tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #5eead4;
+}
+.page-cover h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  margin: 1.25rem 0 0.65rem;
+}
+.page-cover .sub {
+  font-size: 1rem;
+  opacity: 0.92;
+  max-width: 34em;
+  line-height: 1.55;
+  font-weight: 400;
+}
+.kpis, .cover-kpis, .steps-preview {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1.75rem;
+}
+.kpis, .steps-preview { grid-template-columns: repeat(3, 1fr); }
+.cover-kpis { grid-template-columns: repeat(4, 1fr); }
+.kpi, .sp {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius);
+  padding: 0.7rem 0.75rem;
+  text-align: center;
+}
+.kpi strong, .sp strong { display: block; font-size: 1.15rem; font-weight: 700; }
+.kpi span, .sp { font-size: 0.65rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.06em; }
+
+
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; margin: 1rem 0; }
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 0.9rem 1rem;
+  background: var(--panel2);
+}
+.card h3 {
+  font-size: 0.78rem;
+  color: var(--accent);
+  margin-bottom: 0.45rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.card ul { margin-left: 1.1rem; color: var(--muted); font-size: 0.86rem; }
+.card li { margin: 0.22rem 0; }
+.phrase, .phrases .phrase {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 0.38rem 0.55rem;
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+.phrases { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.result {
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.65rem;
+  font-size: 0.82rem;
+  color: var(--success-ink);
+  margin: 0.45rem 0;
+}
+.tip {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-left-width: 3px;
+  border-radius: var(--radius);
+  padding: 0.42rem 0.62rem;
+  font-size: 0.82rem;
+  color: var(--warn-ink);
+  margin: 0.45rem 0;
+}
+.flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem; margin: 1rem 0; }
+.step {
+  text-align: center;
+  padding: 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel2);
+}
+.step .num {
+  width: 28px; height: 28px;
+  background: var(--accent-ink);
+  color: #fff;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  margin-bottom: 0.35rem;
+}
+.step p { font-size: 0.8rem; color: var(--muted); }
+.figure { margin: 0.55rem 0 0.75rem; text-align: center; }
+.figure img {
+  width: 100%;
+  max-height: 105mm;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.figure figcaption { font-size: 0.72rem; color: var(--muted); margin-top: 0.3rem; }
+.footer-note { margin-top: 1rem; font-size: 0.72rem; color: var(--muted); text-align: center; }
+ol.steps { margin: 0.45rem 0 0.7rem 1.2rem; }
+ol.steps > li { margin: 0.32rem 0; }
+ol.steps > li::marker { color: var(--accent); font-weight: 700; }
+.bubble-legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
+.bl { border-radius: var(--radius); padding: 0.35rem 0.5rem; font-size: 0.72rem; text-align: center; border: 1px solid var(--line); }
+.bl-user { background: #1e3a5f; color: #93c5fd; border-color: #334155; }
+.bl-thought { background: var(--panel2); color: var(--muted); }
+.bl-agent { background: var(--success-bg); color: var(--success-ink); border-color: var(--accent-ink); }
+
+
+.wf-novice {
+  display: grid;
+  grid-template-columns: 1.4fr 0.9fr;
+  gap: 0;
+  border: 1px solid #2a3548;
+  border-radius: 12px;
+  overflow: hidden;
+  min-height: 200px;
+  background: #0a0e12;
+  font-size: 0.62rem;
+}
+.wf-chat { padding: 10px; display: flex; flex-direction: column; gap: 6px; border-right: 1px solid #2a3548; }
+.wf-head { display: flex; justify-content: space-between; align-items: center; color: #5eead4; font-weight: 700; font-size: 0.7rem; padding-bottom: 6px; border-bottom: 1px solid #2a3548; }
+.bubble { border-radius: 8px; padding: 6px 8px; max-width: 85%; font-size: 0.58rem; line-height: 1.4; }
+.b-user { background: #1e3a5f; color: #93c5fd; align-self: flex-end; margin-left: auto; }
+.b-thought { background: #1c2430; color: #8896a8; border-left: 2px solid #64748b; }
+.b-agent { background: #0f2922; color: #5eead4; border: 1px solid #0d9488; }
+.wf-media { padding: 8px; background: #141a20; display: flex; flex-direction: column; gap: 4px; }
+.wf-preview { flex: 1; background: #0a0e12; border: 1px solid #2a3548; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #8896a8; min-height: 80px; }
+.wf-expert { display: grid; grid-template-columns: 140px 1fr; border: 1px solid #2a3548; border-radius: 12px; overflow: hidden; min-height: 220px; background: #0a0e12; font-size: 0.58rem; }
+.wf-side { background: #141a20; border-right: 1px solid #2a3548; padding: 8px 6px; }
+.wf-grp { color: #8896a8; font-size: 0.48rem; font-weight: 700; text-transform: uppercase; margin: 6px 0 2px; }
+.wf-nav { background: #1c2430; color: #8896a8; padding: 3px 5px; margin: 2px 0; border-radius: 4px; font-size: 0.52rem; }
+.wf-nav.on { border-left: 2px solid #5eead4; color: #5eead4; }
+.chip { background: #1c2430; color: #8896a8; border: 1px solid #2a3548; border-radius: 12px; padding: 2px 6px; font-size: 0.52rem; }
+.wf-send { background: #0d9488; color: #fff; border-radius: 4px; padding: 4px 8px; font-weight: 600; }
+
+
+/* ── Tutoriel friendly — thème sombre Gaia Crystal ── */
+.page-tuto {
+  padding: 14mm 16mm;
+  min-height: 277mm;
+  display: flex;
+  flex-direction: column;
+  background: #0a0e12;
+  color: #e0e4e8;
+  position: relative;
+}
+.page-tuto::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 55% 40% at 100% 0%, rgba(94,234,212,0.07), transparent 50%),
+    radial-gradient(ellipse 45% 35% at 0% 100%, rgba(13,148,136,0.1), transparent 45%);
+  pointer-events: none;
+}
+.page-tuto > * { position: relative; z-index: 1; }
+.page-tuto h2 { margin-bottom: 0.25rem; color: #5eead4; border-bottom-color: #2a3548; }
+.page-tuto h3 { color: #e0e4e8; }
+.eyebrow {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  margin-bottom: 0.2rem;
+}
+.hero-cover {
+  min-height: 277mm;
+  background: #0a0e12;
+  color: #fff;
+  padding: 18mm 18mm 16mm;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.hero-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 100% 0%, rgba(94,234,212,0.14), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 0% 100%, rgba(13,148,136,0.2), transparent 50%);
+  pointer-events: none;
+}
+.hero-cover > * { position: relative; z-index: 1; }
+.hero-brand { display: flex; align-items: center; gap: 0.65rem; margin-bottom: 1.5rem; }
+.hero-logo {
+  width: 48px; height: 48px;
+  background: rgba(94,234,212,0.15);
+  border: 1px solid rgba(94,234,212,0.35);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+}
+.hero-brand span { font-size: 0.8rem; font-weight: 600; color: #5eead4; letter-spacing: 0.06em; text-transform: uppercase; }
+.hero-cover h1 {
+  font-size: 2.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  margin-bottom: 0.75rem;
+  max-width: 11em;
+}
+.hero-cover .hero-sub {
+  font-size: 1.05rem;
+  color: #8896a8;
+  line-height: 1.55;
+  max-width: 28em;
+  margin-bottom: 1.5rem;
+}
+.hero-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: auto; }
+.pill {
+  background: #1c2430;
+  border: 1px solid #2a3548;
+  color: #e0e4e8;
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.pill.accent { border-color: #0d9488; color: #5eead4; background: rgba(13,148,136,0.15); }
+.hero-footer { display: flex; justify-content: space-between; align-items: flex-end; font-size: 0.72rem; color: #8896a8; padding-top: 1rem; border-top: 1px solid #2a3548; }
+.journey {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.45rem;
+  margin: 1rem 0;
+}
+.journey-item {
+  text-align: center;
+  padding: 0.65rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel2);
+}
+.journey-item .ji-num {
+  width: 26px; height: 26px;
+  background: var(--accent-ink);
+  color: #fff;
+  border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.75rem;
+  margin-bottom: 0.3rem;
+}
+.journey-item .ji-icon { font-size: 1.1rem; display: block; margin-bottom: 0.15rem; }
+.journey-item strong { display: block; font-size: 0.72rem; color: var(--ink); margin-bottom: 0.1rem; }
+.journey-item span { font-size: 0.62rem; color: var(--muted); line-height: 1.3; }
+.split {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 0.85rem;
+  align-items: start;
+  flex: 1;
+}
+.split-wide { grid-template-columns: 1fr 1fr; }
+.shot-frame {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #0a0e12;
+  box-shadow: var(--shadow);
+}
+.shot-frame img { width: 100%; display: block; }
+.shot-caption {
+  padding: 0.4rem 0.55rem;
+  font-size: 0.68rem;
+  color: var(--muted);
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}
+.step-cards { display: flex; flex-direction: column; gap: 0.45rem; }
+.step-card {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel2);
+}
+.step-card .sc-num {
+  flex-shrink: 0;
+  width: 24px; height: 24px;
+  background: rgba(94, 234, 212, 0.15);
+  color: var(--accent);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.72rem;
+}
+.step-card strong { display: block; font-size: 0.82rem; color: var(--ink); margin-bottom: 0.1rem; }
+.step-card p { font-size: 0.75rem; color: var(--muted); line-height: 1.4; margin: 0; }
+.say-box {
+  margin-top: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 1px dashed var(--accent);
+}
+.say-box .say-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+}
+.say-box p { font-size: 0.82rem; color: var(--ink); font-style: normal; margin: 0; }
+.chips-friendly {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  margin: 0.5rem 0;
+}
+.chip-f {
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius);
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  font-size: 0.78rem;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.chip-f em { color: var(--accent); font-style: normal; font-weight: 600; }
+.mode-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin: 0.65rem 0;
+}
+.mode-box {
+  border-radius: var(--radius-lg);
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+}
+.mode-box.simple { background: #0a0e12; color: #fff; border-color: #2a3548; }
+.mode-box.simple h3 { color: #5eead4; font-size: 0.85rem; margin-bottom: 0.35rem; }
+.mode-box.simple li { color: #8896a8; font-size: 0.75rem; margin: 0.2rem 0 0.2rem 1rem; }
+.mode-box.expert { background: var(--panel2); border-color: var(--line); }
+.mode-box.expert h3 { color: var(--accent); font-size: 0.85rem; margin-bottom: 0.35rem; }
+.mode-box.expert li { color: var(--muted); font-size: 0.75rem; margin: 0.2rem 0 0.2rem 1rem; }
+.help-item {
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel2);
+}
+.help-item strong { display: block; font-size: 0.78rem; color: var(--ink); margin-bottom: 0.15rem; }
+.help-item span { font-size: 0.72rem; color: var(--muted); }
+.recap-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.35rem;
+  margin: 0.65rem 0;
+}
+.recap-cell {
+  text-align: center;
+  padding: 0.45rem 0.3rem;
+  border-radius: var(--radius);
+  background: rgba(94, 234, 212, 0.1);
+  border: 1px solid rgba(94, 234, 212, 0.2);
+  font-size: 0.62rem;
+  color: var(--accent);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.page-end strong { display: block; font-size: 0.95rem; color: var(--accent); margin-bottom: 0.25rem; }
+.page-end span { font-size: 0.75rem; color: var(--muted); }
+
+/* ── Cartographie modules & outils ── */
+.stat-band {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.45rem;
+  margin: 1rem 0 0.75rem;
+}
+.page-end {
+  margin-top: auto;
+  text-align: center;
+  padding: 1rem;
+  border-top: 1px solid var(--line);
+}
+.help-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+.stat-box {
+  text-align: center;
+  padding: 0.55rem 0.4rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--panel2);
+}
+.stat-box strong { display: block; font-size: 1.35rem; color: var(--accent); font-weight: 700; line-height: 1.1; }
+.stat-box span { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.layout-map {
+  display: grid;
+  grid-template-columns: 1.5fr 0.75fr 0.55fr;
+  gap: 0.5rem;
+  margin: 0.65rem 0;
+  min-height: 118mm;
+}
+.layout-zone {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.layout-zone .lz-head {
+  padding: 0.45rem 0.6rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--line);
+}
+.layout-zone.chat { background: #0a0e12; color: #fff; }
+.layout-zone.chat .lz-head { background: #141a20; color: #5eead4; border-color: #2a3548; }
+.layout-zone.media { background: #141a20; }
+.layout-zone.media .lz-head { background: var(--panel); color: var(--accent); }
+.layout-zone.side { background: var(--panel); }
+.layout-zone.side .lz-head { background: rgba(94, 234, 212, 0.1); color: var(--accent); }
+.layout-zone.side .lz-item { background: var(--panel2); border: 1px solid var(--line); }
+.layout-zone .lz-body { padding: 0.55rem; flex: 1; font-size: 0.72rem; color: var(--muted); line-height: 1.45; }
+.layout-zone.chat .lz-body { color: #8896a8; }
+.lz-item {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.35rem;
+  margin: 0.15rem 0;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.04);
+  font-size: 0.68rem;
+}
+.lz-item em { font-style: normal; color: var(--accent); font-weight: 600; }
+.mod-matrix {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.4rem;
+  margin: 0.55rem 0;
+}
+.mod-col {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+}
+.mod-col-head {
+  padding: 0.42rem 0.45rem;
+  font-size: 0.58rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.25;
+  border-bottom: 1px solid var(--line);
+  background: rgba(94, 234, 212, 0.1);
+  color: var(--accent);
+  min-height: 2.4em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mod-col:nth-child(1) .mod-col-head { background: rgba(5, 150, 105, 0.2); color: #5eead4; }
+.mod-col:nth-child(2) .mod-col-head { background: rgba(59, 130, 246, 0.15); color: #93c5fd; }
+.mod-col:nth-child(3) .mod-col-head { background: rgba(234, 88, 12, 0.15); color: #fdba74; }
+.mod-col:nth-child(4) .mod-col-head { background: rgba(139, 92, 246, 0.15); color: #c4b5fd; }
+.mod-col:nth-child(5) .mod-col-head { background: rgba(148, 163, 184, 0.12); color: #cbd5e1; }
+.mod-tile {
+  padding: 0.38rem 0.42rem;
+  border-bottom: 1px solid var(--line);
+  flex: 1;
+}
+.mod-tile:last-child { border-bottom: none; }
+.mod-tile .mt-top { display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.12rem; }
+.mod-tile .mt-icon { font-size: 0.95rem; line-height: 1; }
+.mod-tile .mt-name { font-size: 0.72rem; font-weight: 700; color: var(--ink); }
+.mod-tile .mt-desc { font-size: 0.6rem; color: var(--muted); line-height: 1.35; margin-bottom: 0.2rem; }
+.mod-tile .mt-nl {
+  font-size: 0.58rem;
+  color: var(--accent);
+  background: rgba(94, 234, 212, 0.1);
+  border: 1px solid rgba(94, 234, 212, 0.15);
+  border-radius: 4px;
+  padding: 0.15rem 0.3rem;
+  display: inline-block;
+  line-height: 1.3;
+}
+.mod-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid #2a3548;
+  background: #0a0e12;
+  color: #fff;
+  margin-bottom: 0.55rem;
+}
+.mod-banner .mb-icon { font-size: 1.6rem; }
+.mod-banner strong { display: block; font-size: 0.85rem; color: #5eead4; }
+.mod-banner span { font-size: 0.72rem; color: #8896a8; }
+.group-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+  flex: 1;
+}
+.group-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.group-panel .gp-head {
+  padding: 0.45rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--accent);
+}
+.group-panel .gp-body { padding: 0.4rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; background: var(--panel); }
+.tool-row {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 0.4rem;
+  align-items: start;
+  padding: 0.4rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel2);
+}
+.tool-row .tr-icon { font-size: 1rem; text-align: center; }
+.tool-row .tr-body strong { display: block; font-size: 0.76rem; color: var(--ink); }
+.tool-row .tr-body p { font-size: 0.66rem; color: var(--muted); margin: 0; line-height: 1.35; }
+.tool-row .tr-nl {
+  font-size: 0.58rem;
+  color: var(--accent);
+  background: rgba(94, 234, 212, 0.1);
+  border: 1px solid rgba(94, 234, 212, 0.15);
+  border-radius: 4px;
+  padding: 0.2rem 0.35rem;
+  white-space: nowrap;
+  align-self: center;
+}
+.launcher {
+  padding: 0.45rem 0.55rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.launcher strong { color: var(--ink); }
+.launcher code { font-size: 0.68rem; color: var(--accent); font-family: 'JetBrains Mono', 'Cascadia Code', monospace; }
+.tools-cat {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin: 0.55rem 0 0.35rem;
+}
+.launcher-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+.recap-row.cols-6 { grid-template-columns: repeat(6, 1fr); }
+
+
+html, body {
+  background: #0a0e12 !important;
+  color: #e0e4e8 !important;
+}
+.page, .page-body, .page-cover, .page-tuto, .page-module, .page-toc, .page-guide, .page-section {
+  background: #0a0e12 !important;
+  color: #e0e4e8 !important;
+}
+@media print {
+  html, body { background: #0a0e12 !important; }
+  .page, .page-body, .page-cover, .page-tuto, .page-module, .page-toc, .page-guide, .page-section {
+    background: #0a0e12 !important;
+    box-shadow: none !important;
+    margin: 0;
+    max-width: none;
+  }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}
+@page { size: A4; margin: 0; }
+
+.wf-toggle { color: #94a3b8; font-size: .58rem; }
+.wf-chips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: auto; }
+.wf-input-row { display: flex; gap: 4px; margin-top: 4px; }
+.wf-input { flex: 1; background: #0f172a; border: 1px solid #2a3548; border-radius: 4px; padding: 4px; color: #64748b; }
+.wf-media-title { color: #e2e8f0; font-weight: 600; font-size: .6rem; }
+.wf-mic-bars { display: flex; gap: 2px; align-items: flex-end; justify-content: center; height: 60px; padding: 8px; }
+.bar { width: 6px; background: #0d9488; border-radius: 2px; }
+.wf-btns { display: flex; flex-wrap: wrap; gap: 3px; }
+.wf-mbtn { background: #1e293b; border: 1px solid #2a3548; color: #94a3b8; border-radius: 4px; padding: 2px 5px; font-size: .5rem; }
+.wf-main { padding: 12px; color: #64748b; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+
+<section class="page page-cover">
+  <div class="tag">Gaia-Opal v1.2.0-opal · Interface friendly</div>
+  <h1>Mode simple &amp; Mode expert</h1>
+  <p class="sub">Une interface pour tous — chat type ChatGPT en mode simple, 21 modules organisés en mode expert. Langage courant, sans code.</p>
+  <div class="kpis">
+    <div class="kpi"><strong>Mode simple</strong><span>Chat unique</span></div>
+    <div class="kpi"><strong>Caméra &amp; micro</strong><span>Intégrés</span></div>
+    <div class="kpi"><strong>Mode expert</strong><span>5 groupes</span></div>
+  </div>
+  <p style="margin-top:auto;font-size:.78rem;opacity:.75">Document de présentation · Août 2026</p>
+</section>
+
+<section class="page page-body">
+  <h2>Deux modes, une application</h2>
+  <p class="lead">Au démarrage, Gaia-Opal s'ouvre en <strong>mode simple</strong> : une seule page de conversation. Passez en <strong>mode expert</strong> pour accéder aux 21 modules, regroupés par domaine.</p>
+  <div class="compare">
+    <div class="card">
+      <h3>🧊 Mode simple (défaut)</h3>
+      <ul>
+        <li>Interface type ChatGPT / DeepSeek</li>
+        <li>Bulles : Vous → Réflexion → Réponse</li>
+        <li>Aucun code affiché</li>
+        <li>Caméra et micro à droite</li>
+        <li>Autopilot activable en un clic</li>
+        <li>Sidebar masquée</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>⚙ Mode expert</h3>
+      <ul>
+        <li>21 modules en 5 groupes</li>
+        <li>Parler &amp; Créer · Quotidien</li>
+        <li>Environnement · Agent &amp; Ops</li>
+        <li>Technique</li>
+        <li>Retour « Interface simple » en 1 clic</li>
+        <li>Colonne statut visible</li>
+      </ul>
+    </div>
+  </div>
+  <div class="flow">
+    <div class="step"><div class="num">1</div><p><strong>Ouvrir Gaia</strong><br>Mode simple par défaut</p></div>
+    <div class="step"><div class="num">2</div><p><strong>Parler à Ga-ia</strong><br>En langage courant</p></div>
+    <div class="step"><div class="num">3</div><p><strong>Expert si besoin</strong><br>Bouton ⚙ en haut</p></div>
+  </div>
+</section>
+
+<section class="page page-body">
+  <h2>Mode simple — Interface chat</h2>
+  <p class="lead">Plein écran conversationnel. Ga-ia affiche d'abord sa <em>réflexion</em> (ce qu'elle a compris), puis sa <em>réponse</em> en français simple.</p>
+  <div class="wf-novice">
+    <div class="wf-chat">
+      <div class="wf-head"><span>🧊 Ga-ia</span><span class="wf-toggle">☑ Mode autonome &nbsp; ⚙ Mode expert</span></div>
+      <div class="bubble b-user">Crée une image d'un chat sur la lune</div>
+      <div class="bubble b-thought">Réflexion — Vous voulez créer une image, je lance la génération.</div>
+      <div class="bubble b-agent">C'est fait ! Votre image a été créée. Vous la trouverez dans vos dossiers Gaia.</div>
+      <div class="wf-chips">
+        <span class="chip">Que peux-tu faire ?</span>
+        <span class="chip">Crée une image…</span>
+        <span class="chip">Montre ma caméra</span>
+      </div>
+      <div class="wf-input-row"><div class="wf-input">Décrivez ce que vous voulez…</div><div class="wf-send">Envoyer</div></div>
+    </div>
+    <div class="wf-media">
+      <div class="wf-media-title">📷 Caméra &amp; 🎤 Micro</div>
+      <div class="wf-preview">[ Aperçu caméra live ]</div>
+      <div class="wf-btns">
+        <span class="wf-mbtn">📷 Caméra active</span>
+        <span class="wf-mbtn">🎤 Micro</span>
+        <span class="wf-mbtn">↔ Switch</span>
+        <span class="wf-mbtn">Masquer</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page page-body">
+  <h2>Caméra, micro &amp; Autopilot</h2>
+  <p class="lead">Le panneau média à droite permet de voir la caméra, activer le micro (avec indicateur de niveau), couper le son ou masquer le panneau. Basculez entre vue caméra et micro.</p>
+  <div class="compare">
+    <div class="card">
+      <h3>📷 Caméra</h3>
+      <ul>
+        <li>Liste des caméras détectées</li>
+        <li>Aperçu vidéo en direct</li>
+        <li>*« Montre la caméra »* en langage courant</li>
+        <li>*« Cache la caméra »* pour masquer</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🎤 Micro</h3>
+      <ul>
+        <li>Activation en un clic</li>
+        <li>Barres de niveau sonore</li>
+        <li>Bouton couper le son</li>
+        <li>Switch caméra ↔ micro</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="margin-top:1rem">
+    <h3>🚀 Mode autonome (Autopilot)</h3>
+    <ul>
+      <li>Case à cocher <strong>Mode autonome</strong> dans l'en-tête</li>
+      <li>Ou dites : <em>« Active l'autopilot »</em> / <em>« Arrête l'autopilot »</em></li>
+      <li>Objectifs en français : <em>« Fais ceci pour moi : … »</em></li>
+      <li>Trust=0 conservé — confirmations pour actions sensibles</li>
+    </ul>
+  </div>
+  <div class="wf-media" style="margin-top:1rem;border-radius:10px;border:1px solid #334155">
+    <div class="wf-media-title">Vue micro active</div>
+    <div class="wf-mic-bars">
+      <div class="bar" style="height:20px"></div><div class="bar" style="height:35px"></div>
+      <div class="bar" style="height:50px"></div><div class="bar" style="height:30px"></div>
+      <div class="bar" style="height:45px"></div><div class="bar" style="height:25px"></div>
+      <div class="bar" style="height:40px"></div><div class="bar" style="height:55px"></div>
+    </div>
+    <p style="text-align:center;color:#94a3b8;font-size:.58rem;padding:4px">Micro actif — parlez</p>
+  </div>
+</section>
+
+<section class="page page-body">
+  <h2>Mode expert — Modules regroupés</h2>
+  <p class="lead">Cliquez <strong>⚙ Mode expert</strong> pour afficher la sidebar avec 5 domaines. Le Cube disparaît ; les 20 autres modules restent accessibles.</p>
+  <div class="wf-expert">
+    <div class="wf-side">
+      <div class="wf-grp">💬 Parler &amp; Créer</div>
+      <div class="wf-nav on">💬 Chat</div>
+      <div class="wf-nav">💭 Rêves</div>
+      <div class="wf-nav">🧊 3D</div>
+      <div class="wf-nav">🔊 Voix</div>
+      <div class="wf-grp">📅 Quotidien</div>
+      <div class="wf-nav">📋 Agenda</div>
+      <div class="wf-nav">✉ Courriel</div>
+      <div class="wf-grp">🚀 Agent &amp; Ops</div>
+      <div class="wf-nav">🚀 Autopilot</div>
+      <div style="margin-top:8px;color:#5eead4;font-size:.5rem">🧊 Interface simple</div>
+    </div>
+    <div class="wf-main">Module actif — panneau PyQt6</div>
+  </div>
+  <table style="width:100%;margin-top:1rem;border-collapse:collapse;font-size:.82rem">
+    <tr><th style="text-align:left;padding:8px;border:1px solid var(--line)">Groupe</th><th style="text-align:left;padding:8px;border:1px solid var(--line)">Modules</th></tr>
+    <tr><td style="padding:8px;border:1px solid var(--line)">💬 Parler &amp; Créer</td><td style="padding:8px;border:1px solid var(--line)">Chat, Rêves, 3D, Voix</td></tr>
+    <tr><td style="padding:8px;border:1px solid var(--line)">📅 Quotidien</td><td style="padding:8px;border:1px solid var(--line)">Agenda, Courriel, Fichiers, Réseau</td></tr>
+    <tr><td style="padding:8px;border:1px solid var(--line)">🏠 Environnement</td><td style="padding:8px;border:1px solid var(--line)">Maison, Sense, World, Vision</td></tr>
+    <tr><td style="padding:8px;border:1px solid var(--line)">🚀 Agent &amp; Ops</td><td style="padding:8px;border:1px solid var(--line)">Autopilot, Skills, Fleet, Deploy</td></tr>
+    <tr><td style="padding:8px;border:1px solid var(--line)">🔧 Technique</td><td style="padding:8px;border:1px solid var(--line)">Terminal, Code Graph, Santé, GitHub</td></tr>
+  </table>
+</section>
+
+<section class="page page-body">
+  <h2>Exemples — Langage courant</h2>
+  <p class="lead">Dites simplement ce que vous voulez. Ga-ia comprend et répond sans afficher de code.</p>
+  <div class="phrases">
+    <div class="phrase">« Crée une image d'un coucher de soleil »</div>
+    <div class="phrase">« Génère un objet 3D : une tasse »</div>
+    <div class="phrase">« Montre ma caméra »</div>
+    <div class="phrase">« Active le micro »</div>
+    <div class="phrase">« Scanne le Wi-Fi »</div>
+    <div class="phrase">« Montre mon agenda »</div>
+    <div class="phrase">« Prépare un mail à Jean »</div>
+    <div class="phrase">« Active le mode autonome »</div>
+    <div class="phrase">« Que peux-tu faire pour moi ? »</div>
+    <div class="phrase">« Écris un petit script pour renommer des fichiers »</div>
+  </div>
+  <div class="card" style="margin-top:1.5rem">
+    <h3>📂 Fichiers &amp; lancement</h3>
+    <ul>
+      <li><strong>PDF :</strong> docs/presentation/exports/Gaia-Opal-Modes-Novice-Expert.pdf</li>
+      <li><strong>HTML :</strong> docs/presentation/modes-novice-expert.html</li>
+      <li><strong>Lancer :</strong> Lancer-GaiaOpal.bat</li>
+      <li><strong>Roadmap :</strong> docs/ROADMAP-UI-NOVICE-EXPERT.md</li>
+    </ul>
+  </div>
+</section>
+
+</body>
+</html>

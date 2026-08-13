@@ -1,0 +1,71 @@
+name: Gaia-Opal V1310 Build
+
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v4
+        with: {python-version: '3.11'}
+
+      - name: Cache venv
+        uses: actions/cache@v4
+        with:
+          path: .venv-ci
+          key: venv-ci-${{ hashFiles('requirements.txt') }}
+
+      - name: Install deps
+        run: |
+          python -m venv .venv-ci
+          .venv-ci\Scripts\activate
+          python --version
+          pip install -r requirements.txt pyinstaller==6.21.0 pywin32
+
+      - name: PyInstaller build
+        run: |
+          .venv-ci\Scripts\activate
+          pyinstaller build_opal.spec --noconfirm --distpath dist-ci
+
+      - name: Upload artifact (unsigned)
+        uses: actions/upload-artifact@v4
+        with:
+          name: gaia-opal-unsigned
+          path: |
+            dist-ci/Gaia-Opal-*/Gaia-Opal-*.exe
+            dist-ci/Gaia-Opal-*/_internal/
+
+      - name: Verify exe exists
+        run: |
+          ls dist-ci/Gaia-Opal-*/Gaia-Opal-*.exe
+          echo "BUILD OK"
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: gaia-opal-unsigned
+          path: artifacts
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Gaia-Opal ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            artifacts/Gaia-Opal-*/Gaia-Opal-*.exe
+            artifacts/Gaia-Opal-*/_internal/**

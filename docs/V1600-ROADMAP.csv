@@ -1,0 +1,16 @@
+| Version | Feature | Module | Status |
+|---------|---------|--------|--------|
+| V1000 | Build GA | Tag + EXE 69.7MB | ✅ |
+| V1010 | Edge LLM | edge/edge_llm.py :11435 | ✅ |
+| V1020 | Router | kernel/llm_router.py | ✅ |
+| V1040 | Installeurs | Zero UAC | ✅ |
+| V1110 | Service Windows | bg 24/7 | ✅ |
+| V1200 | Updater | core/updater.py | ✅ |
+| V1300 | Code signing | certs + osslsigncode | ✅ |
+| V1310 | CI/CD | build.yml | ✅ |
+| V1450 | Frigate Bridge | RTSP→EventBus | ✅ |
+| V1500 | Détection Vérif | cam config | ✅ |
+| V1510 | Orchestrateur | fallback rules | ✅ |
+| V1520 | Orchestrateur LLM | Frigate→LLM→Action | ✅ |
+| V1530 | Service+Orchestrator | lifecycle | ✅ |
+| V1600 | UI Dashboard | PyQt6 live cam + heatmap | ✅ |

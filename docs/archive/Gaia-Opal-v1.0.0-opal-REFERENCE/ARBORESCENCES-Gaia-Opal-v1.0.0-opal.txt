@@ -1,0 +1,356 @@
+================================================================================
+  GAIA-OPAL v1.0.0-opal — ARBORESCENCES DE RÉFÉRENCE
+  Date : 2026-08-04 | Tag : v1.0.0-opal | Branche : main
+================================================================================
+
+
+================================================================================
+1. PROJET GLOBAL (dépôt Gaia-Supervisor)
+================================================================================
+
+Gaia-Supervisor/
+│
+├── gaia_opal.py              ★ ENTRY POINT UI (GaiaOpal.exe → ici)
+├── os.py                     Boot kernel alternatif (dev)
+├── supervisor.py             Legacy web :8001 (GAIA_ALLOW_WEB=1)
+├── bootstrap.py              sys.path core/ + modules/
+├── gaia_chat.py              Panneau Chat + ToolRegistry
+├── gaia_app.py               Legacy UI (à déprécier)
+├── ui_cube.py                App Cube / dashboard central
+├── devices.py                Énumération périphériques (racine, legacy)
+├── VERSION                   1.0.0-opal
+├── gaia.json                 Config dev (repo)
+│
+├── apps/                     ★ 21 applications UI (panneaux PyQt6)
+├── ui/                       Widgets + status_column + panels legacy
+├── core/                     Config, pipes, mémoire, sécurité
+├── kernel/                   OS agentique, ToolRegistry, boot
+├── modules/                  ★ Logique métier (~70 modules)
+│
+├── boot/                     Boucles agent, auto_eval
+├── installer/                Inno Setup MSI + README
+├── archives/                 Référence + zip v1.0.0-opal
+├── docs/                     Tutoriels, entrypoints, agents
+├── skills/                   Agent Skills (Trust=0, wifi-force…)
+├── scripts/                  Bench, launch
+├── tests/                    Tests unitaires / SIM
+├── deploy/                   Déploiement Mini-PC
+├── automation/               n8n workflows
+├── integrations/             Registre intégrations
+├── Maj1/                     Kit injection LLM (phase post-v1.0)
+├── templates/                Templates module / skill
+├── static/                   Assets statiques (legacy web)
+│
+├── build_opal.spec           PyInstaller → Gaia-Opal.exe
+├── Lancer-GaiaOpal.bat       Lanceur Windows
+├── Lancer-GaiaOpal-Avec-Ollama.bat
+├── Ensure-Ollama.ps1
+├── Configure-Puissance.ps1   Réseau RJ45 cluster
+├── Link-MiniPC.ps1
+└── README.md, CONVENTIONS.md, FEUILLE-DE-ROUTE.md, …
+
+
+================================================================================
+2. INTERFACE GAIA-OPAL (runtime — 3 colonnes)
+================================================================================
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  gaia_opal.py                                                               │
+│    └── GaiaOpalWindow                                                       │
+│          ├── [GAUCHE]  sidebar (apps/registry → 21 modules)                 │
+│          ├── [CENTRE]  QStackedWidget ← apps/*/panel.py                     │
+│          └── [DROITE]  ui/status_column.py (état permanent)                 │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+gaia_opal.py
+├── THEMES (Claude Sepia, Gaia Crystal, Ga-ia Violet)
+├── SidebarButton, ClusterIndicator
+├── PlaceholderPanel
+├── GaiaOpalWindow
+│     ├── sidebar          → nav_items() depuis apps/registry.py
+│     ├── panels           → build_panel(app_id) × 21
+│     ├── status_column    → ui/status_column.py
+│     └── preview          → alias status_column (aperçu bas de colonne)
+└── main()
+      ├── error_log
+      ├── network_backend_pref
+      ├── boot_os()        → kernel
+      └── QApplication
+
+
+ui/
+├── status_column.py        ★ Colonne droite permanente
+│     ├── Ressources (CPU/RAM/GPU)
+│     ├── Nœuds (10.0.0.1 / 10.0.0.2)
+│     ├── Réseau (Wi-Fi/BT)
+│     ├── Périphériques (cam/mic/USB)
+│     └── Aperçu module
+├── main_window.py          Legacy refactor (6 panneaux ui/panels)
+├── activity_bar.py         Barre gauche legacy
+├── sidebar.py, preview.py, themes.py
+├── panels/                 Panneaux legacy (caméra, 3D, dashboard…)
+│     ├── camera.py
+│     ├── dashboard.py
+│     ├── creator3d.py
+│     ├── image_gen.py
+│     ├── files.py
+│     └── placeholder.py
+└── widgets/
+      ├── crt.py            CRTWidget, MonitorStack
+      └── viewer3d.py       STL 2.5D
+
+
+================================================================================
+3. APPLICATIONS UI — apps/ (21 modules)
+================================================================================
+
+apps/
+├── registry.py             ★ AppSpec × 21 + build_panel()
+├── base.py                 BaseAppPanel, call_tool(), fallbacks
+├── tool_catalog.py         Inventaire outils par thème
+│
+├── network/                🌐 Réseau (Wi-Fi + BT + SIM + recovery)
+│     └── panel.py
+├── mail/                   ✉ Courriel (brouillon + SMTP)
+│     └── panel.py
+├── agenda/                 📋 Agenda quotidien
+├── vision/                 👁 Caméras + seuil facial
+├── voice/                  🔊 STT/TTS local
+├── health/                 💚 Diagnostic système
+├── home/                   🏠 Domotique
+├── files/                  📁 RAG + archives
+├── terminal/               ⚙ ToolRegistry direct
+├── dreams/                 💭 Rêves Gaia
+├── studio3d/               🧊 Génération STL
+├── github/                 🐙 Recherche repos
+├── chat/                   → gaia_chat.GaiaChatPanel (hors dossier)
+├── cube/                   → ui_cube.CubeHome (hors dossier)
+│
+├── autopilot/              🚀 Objectifs autonomes
+├── skills_hub/             🧩 Hub Agent Skills
+├── codegraph/              🕸 Impact code
+├── deploy/                 📦 Openship SIM
+├── sense/                  📡 RuView SIM
+├── world/                  🌍 WorldMonitor SIM
+└── fleet/                  🐋 Orca multi-goals
+
+
+================================================================================
+4. CORE — configuration & services partagés
+================================================================================
+
+core/
+├── gaia_common.py          ★ cfg(), set_cfg(), ok/err, Ollama client
+├── env_guard.py            Garde-fou cv2 4.9 / PYTHONPATH
+├── error_log.py            Journal erreurs runtime
+├── confirm_tokens.py       Jetons Trust=0 (wifi_force, confirm_send)
+├── network_backend_pref.py Préférence SIM vs matériel réel
+├── server_life.py          Cycle vie supervisor :8001 (legacy)
+├── memory_store.py         Mémoire RAG + profils
+├── rag_judge.py            Évaluation qualité réponses
+├── function_calling.py     Dispatch <<TOOL:…>> LLM
+├── pipes.py                IPC / pipes inter-modules
+├── skills.py               Injection Agent Skills
+├── autopilot.py            File objectifs autonome
+├── trace.py                Trace store node-aware
+├── security_utils.py       safe_join(), path traversal
+├── integrations_registry.py
+└── routers/                Routes FastAPI legacy
+      ├── faces.py
+      └── voice.py
+
+
+================================================================================
+5. KERNEL — OS agentique
+================================================================================
+
+kernel/
+├── boot.py                 boot_os() séquence INIT→MOUNT→START→READY
+├── kernel.py               KernelService, shutdown
+├── tool.py                 ★ ToolRegistry (~151 outils)
+├── gaia.py                 Façade kernel
+├── node.py                 portable_ping(), cluster
+├── eventbus.py             Bus événements
+├── scheduler.py            Planification tâches
+├── ipc.py                  Communication inter-process
+├── router.py               Dispatch requêtes
+├── sysapi.py               API système
+├── service.py              Services kernel
+├── audit.py                Gaialyzer (conformité code)
+├── scaffolder.py           Génération modules
+├── config.py               Config kernel
+└── vault.py                Vault kernel
+
+
+================================================================================
+6. MODULES — logique métier (par domaine)
+================================================================================
+
+modules/
+│
+├──── PERCEPTION ──────────────────────────────────────────
+│   ├── face_engine.py          Reconnaissance faciale (Haar + faceNet)
+│   ├── face_config.py          Seuils COS_MATCH
+│   ├── face_consolidate.py     Consolidation profils
+│   ├── vision_engine.py        Vision IA (Ollama gemma)
+│   ├── voice_engine.py         STT faster-whisper + TTS Piper
+│   ├── contextual_voice.py     Pipeline voix contextuel
+│   ├── devices.py              Caméras OpenCV + micros sounddevice
+│   ├── cam_ext.py              Extension caméra distante
+│   ├── presence.py             PresenceTracker
+│   └── alerts.py               Moteur alertes
+│
+├──── RÉSEAU & SÉCURITÉ ───────────────────────────────────
+│   ├── network_devices.py      ★ Wi-Fi scan/connect + intrusions ARP
+│   ├── bluetooth_devices.py    ★ BT scan/pair/connect (SIM + Windows)
+│   ├── network_force_recovery.py  Patch échec forçage
+│   ├── api_security.py         Garde-fous API
+│   └── usb_watch.py            Détection USB PnP
+│
+├──── AGENT & QUOTIDIEN ───────────────────────────────────
+│   ├── daily_agent.py          Agenda + agent M4
+│   ├── smart_agenda.py         Overview agenda
+│   ├── gaia_agents.py          GAIA AgentCoordinator
+│   ├── agent_loop.py           Boucle O-R-A-V
+│   ├── mcp_client.py / mcp_server.py
+│   └── chat_history.py
+│
+├──── MÉMOIRE & DOCUMENTS ─────────────────────────────────
+│   ├── rag_docs.py             RAG PDF/texte
+│   ├── image_rag.py            RAG images
+│   ├── archive_manager.py      Snapshots vault
+│   ├── pdf_tools.py            Outils PDF (@tool)
+│   └── files.py                Backend fichiers
+│
+├──── COMMUNICATION ───────────────────────────────────────
+│   ├── email_client.py         ★ SMTP/IMAP chiffré Trust=0
+│   ├── oauth_qr.py             OAuth QR (v1.1 Microsoft)
+│   └── gaia_notify.py          Notifications ntfy/desktop
+│
+├──── CRÉATIF ─────────────────────────────────────────────
+│   ├── gaia_3d.py              Génération STL CadQuery
+│   ├── image_gen.py            SD-Turbo diffusers
+│   ├── gaia_dreams.py          Cycles oniriques
+│   ├── gaia_dreams_image.py    Illustration rêves
+│   └── creative.py             Moteur narratif
+│
+├──── SYSTÈME & CLUSTER ───────────────────────────────────
+│   ├── hardware_diag.py        CPU/RAM/disque (psutil)
+│   ├── health_dash.py          Tableau santé global
+│   ├── telemetry.py            Métriques M11
+│   ├── energy_autonomy.py      Profil basse conso
+│   ├── gaia_mesh.py            Maillage cluster
+│   ├── gaia_offload.py         Offload tâches nœuds
+│   ├── backup.py / backup_integrity.py
+│   └── domotic.py              Appareils ON/OFF
+│
+├──── CODE & DEV ──────────────────────────────────────────
+│   ├── gaia_coder.py           Génération code LLM
+│   ├── gaia_standardizer.py    Normalisation conventions
+│   ├── code_reviewer.py
+│   ├── code_review_supervisor.py
+│   ├── code_review_graph_bridge.py
+│   └── github_search.py / github.py
+│
+└──── PIPELINES LLM (post-v1.0 UI) ────────────────────────
+    ├── litellm_pipeline.py
+    ├── dspy_pipeline.py
+    ├── outlines_pipeline.py
+    ├── instructor_pipeline.py
+    ├── vector_store.py         Qdrant-ready
+    ├── crawl4ai_store.py
+    ├── proxy_manager.py
+    ├── orca_orchestrator.py
+    ├── ruview_bridge.py        SIM
+    ├── worldmonitor_feed.py    SIM
+    └── openship_deploy.py      SIM
+
+
+================================================================================
+7. DONNÉES RUNTIME — D:\Gaia\ (hors dépôt git)
+================================================================================
+
+D:\Gaia\
+├── config/
+│   ├── gaia.json               ★ Config unique (cfg/set_cfg)
+│   ├── email.json              Identifiants chiffrés AES-GCM
+│   ├── .email_key              Clé locale 0600
+│   └── known_devices.json      Whitelist MAC réseau
+│
+├── state/
+│   ├── network_sim.json        État SIM Wi-Fi/BT
+│   └── network_backend_pref.json Toggle simulation/matériel
+│
+├── faces/                      Embeddings + registry visages
+├── models/                     STL, poids ML
+├── memory/                     Vault mémoire, rêves, usb_state
+├── memory_vault/               RAG Obsidian indexé
+├── logs/                       gaia_opal_errors.log
+├── share/                      GaiaShare SMB (10.0.0.1)
+├── voix/                       Modèles Piper / Whisper
+└── .venv/                      Python 3.11 (cv2 4.9)
+
+
+================================================================================
+8. FLUX DE DÉMARRAGE (GaiaOpal.exe)
+================================================================================
+
+GaiaOpal.exe
+    │
+    ├─► bootstrap.py          sys.path
+    ├─► core.error_log        install_error_log()
+    ├─► network_backend_pref  SIM auto si pas netsh
+    ├─► kernel.boot_os()
+    │       ├─ INIT    import services
+    │       ├─ MOUNT   fichiers, DB, IPC
+    │       ├─ START   threads, listeners
+    │       └─ READY   ToolRegistry découvert (modules/ + kernel/)
+    │
+    ├─► PyQt6 QApplication
+    ├─► GaiaOpalWindow
+    │       ├─ sidebar (21 apps)
+    │       ├─ panels (module actif)
+    │       └─ StatusColumn (poll 5–30 s)
+    │
+    └─► [fermeture] kernel.shutdown()
+
+    ✗ PAS de supervisor.py :8001 par défaut
+
+
+================================================================================
+9. CLUSTER RJ45 — topologie réseau
+================================================================================
+
+    ┌─────────────────┐         RJ45          ┌─────────────────┐
+    │  PUISSANCE      │◄─────────────────────►│  MINI-PC (tête) │
+    │  10.0.0.1       │      2.5 GbE direct   │  10.0.0.2       │
+    │  Gaia-Opal.exe  │                       │  Caméra / edge  │
+    │  Ollama / GPU   │                       │                 │
+    └────────┬────────┘                       └─────────────────┘
+             │
+             └── SMB GaiaShare → D:\Gaia\share
+                 (Make-Share.ps1, Link-MiniPC.ps1)
+
+
+================================================================================
+10. BUILD & DISTRIBUTION
+================================================================================
+
+Source (repo)
+    │
+    ├─► pyinstaller build_opal.spec
+    │       └── dist/Gaia-Opal/
+    │             ├── Gaia-Opal.exe
+    │             ├── apps/, core/, kernel/, modules/, ui/
+    │             └── …
+    │
+    └─► iscc installer/gaia_opal.iss
+            └── dist/installer/Gaia-Opal-Setup.exe
+                  ├── C:\Program Files\Gaia-Opal\Gaia-Opal.exe
+                  └── GaiaOpal-Sources\   (code lisible)
+
+
+================================================================================
+  FIN — ARBORESCENCES Gaia-Opal v1.0.0-opal
+  Voir aussi : archives/REFERENCE-Gaia-Opal-v1.0.0-opal.txt
+================================================================================

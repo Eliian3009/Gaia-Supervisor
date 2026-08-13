@@ -1,0 +1,35 @@
+# Frigate config — cam USB via relais RTSP mediamtx (Gaia-Opal V112)
+# Flux local : rtsp://host.docker.internal:8554/usb (ffmpeg pousse la UVC HD Camera)
+mqtt:
+  enabled: false
+
+detectors:
+  cpu:
+    type: cpu
+    num_threads: 2
+
+cameras:
+  usb:
+    ffmpeg:
+      inputs:
+        - path: rtsp://host.docker.internal:8554/usb
+          roles:
+            - detect
+    detect:
+      width: 640
+      height: 480
+      fps: 5
+    objects:
+      track:
+        - person
+        - dog
+        - cat
+        - car
+
+record:
+  enabled: false
+
+snapshots:
+  enabled: true
+  retain:
+    default: 2

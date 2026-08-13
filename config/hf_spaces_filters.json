@@ -1,0 +1,586 @@
+{
+  "_comment": "Stack fonctionnelle Gaia-OS — 30 apps × local × HF Spaces. Doc: docs/GAIA-OS-SPACES-STACK.md",
+  "integration": {
+    "flag_gaia_json": "hf_spaces_enabled",
+    "allowlist_key": "hf_spaces_allowlist",
+    "trust0_cloud": true,
+    "module_tools": "modules/hf_spaces_tools.py",
+    "module_bridge": "modules/hf_spaces_bridge.py"
+  },
+  "gaia_os_stack": [
+    {
+      "app_id": "cube",
+      "title": "Cube",
+      "status": "ok",
+      "local": [
+        "ui_cube",
+        "apps/registry"
+      ],
+      "hf_spaces": [],
+      "note": "Navigation native — aucun Space requis"
+    },
+    {
+      "app_id": "chat",
+      "title": "Chat",
+      "status": "ok",
+      "local": [
+        "gaia_chat",
+        "ollama_chat",
+        "ToolRegistry"
+      ],
+      "hf_spaces": [],
+      "note": "Ollama local — intégré dans gaia_hub"
+    },
+    {
+      "app_id": "gaia_hub",
+      "title": "Ga-ia",
+      "status": "ok",
+      "local": ["apps/gaia_hub", "gaia_chat", "ollama_chat"],
+      "hf_spaces": [],
+      "note": "Hub chat + modèle + mode auto"
+    },
+    {
+      "app_id": "creation_hub",
+      "title": "Création",
+      "status": "ok",
+      "local": ["apps/creation_hub", "image_gen", "image_quality"],
+      "hf_spaces": [],
+      "note": "Hub photo / vidéo / musique / retouches"
+    },
+    {
+      "app_id": "connection_hub",
+      "title": "Connexion",
+      "status": "partial",
+      "local": ["apps/connection_hub", "network_devices", "bluetooth_devices", "usb_watch", "cam_ext"],
+      "hf_spaces": [],
+      "note": "Wi-Fi, Bluetooth, USB — appairage assisté"
+    },
+    {
+      "app_id": "settings",
+      "title": "Paramètres",
+      "status": "ok",
+      "local": ["apps/settings", "account_sync", "oauth_qr", "oauth_graph"],
+      "hf_spaces": [],
+      "note": "Sync comptes et métadonnées"
+    },
+    {
+      "app_id": "notes",
+      "title": "Bloc-notes",
+      "status": "ok",
+      "local": ["modules/notes_store", "modules/notes_agent"],
+      "hf_spaces": [],
+      "note": "Notes locales — Office 365 à venir"
+    },
+    {
+      "app_id": "contacts",
+      "title": "Contacts",
+      "status": "ok",
+      "local": ["modules/contacts_store", "modules/contacts_agent"],
+      "hf_spaces": [],
+      "note": "Carnet local — sync via Paramètres"
+    },
+    {
+      "app_id": "autopilot",
+      "title": "Autopilot",
+      "status": "ok",
+      "local": [
+        "agent_loop",
+        "autopilot"
+      ],
+      "hf_spaces": [
+        {
+          "space": "trace-commons/agent-traces",
+          "tool": "hf_trace_donate",
+          "role": "eval"
+        }
+      ],
+      "note": "Boucle O-R-A-V locale"
+    },
+    {
+      "app_id": "skills",
+      "title": "Skills",
+      "status": "ok",
+      "local": [
+        "skills/*",
+        "integrations_registry"
+      ],
+      "hf_spaces": [
+        {
+          "space": "trace-commons/agent-traces",
+          "tool": "hf_trace_donate",
+          "role": "patterns"
+        }
+      ],
+      "note": "19 skills offline"
+    },
+    {
+      "app_id": "codegraph",
+      "title": "Code Graph",
+      "status": "sim",
+      "local": [
+        "code_review_graph_bridge"
+      ],
+      "hf_spaces": [],
+      "note": "SIM — compléter via repo local, pas Space GUI"
+    },
+    {
+      "app_id": "deploy",
+      "title": "Deploy",
+      "status": "sim",
+      "local": [
+        "openship_deploy"
+      ],
+      "hf_spaces": [],
+      "note": "Openship SIM — terrain Trust=0"
+    },
+    {
+      "app_id": "sense",
+      "title": "Sense",
+      "status": "sim",
+      "local": [
+        "ruview_bridge"
+      ],
+      "hf_spaces": [],
+      "gap": "ESP32 RuView live",
+      "note": "Matériel requis — aucun Space trending"
+    },
+    {
+      "app_id": "world",
+      "title": "World",
+      "status": "sim",
+      "local": [
+        "worldmonitor_feed"
+      ],
+      "hf_spaces": [],
+      "note": "Briefs SIM offline"
+    },
+    {
+      "app_id": "fleet",
+      "title": "Fleet",
+      "status": "sim",
+      "local": [
+        "orca_orchestrator"
+      ],
+      "hf_spaces": [
+        {
+          "space": "semianalysisai/cc-traces-weka-with-subagents-052726",
+          "tool": null,
+          "role": "subagent_patterns"
+        }
+      ],
+      "note": "Orca SIM — patterns subagents via traces HF (doc)"
+    },
+    {
+      "app_id": "files",
+      "title": "Fichiers",
+      "status": "partial",
+      "local": [
+        "rag_docs",
+        "archive_manager",
+        "memory_store"
+      ],
+      "hf_spaces": [
+        {
+          "space": "baidu/Unlimited-OCR",
+          "tool": "hf_ocr",
+          "role": "ocr_pdf_images",
+          "priority": "P1"
+        }
+      ],
+      "gap": "OCR documents M8",
+      "functional_when": "RAG local OK · OCR via hf_ocr si activé"
+    },
+    {
+      "app_id": "knowledge",
+      "title": "Savoir",
+      "status": "ok",
+      "local": [
+        "core/knowledge.py",
+        "memory_store",
+        "rag_docs"
+      ],
+      "hf_spaces": [],
+      "note": "Centre d'intelligence — mémoire + documents 100% local"
+    },
+    {
+      "app_id": "terminal",
+      "title": "Terminal",
+      "status": "ok",
+      "local": [
+        "kernel/tool.py",
+        "ToolRegistry"
+      ],
+      "hf_spaces": [],
+      "note": "Appels outils directs"
+    },
+    {
+      "app_id": "agenda",
+      "title": "Agenda",
+      "status": "ok",
+      "local": [
+        "daily_agent",
+        "smart_agenda"
+      ],
+      "hf_spaces": [],
+      "note": "100% local"
+    },
+    {
+      "app_id": "network",
+      "title": "Réseau",
+      "status": "partial",
+      "local": [
+        "network_devices",
+        "bluetooth_devices"
+      ],
+      "hf_spaces": [],
+      "gap": "Validation Windows terrain",
+      "note": "netsh réel — jamais cloud"
+    },
+    {
+      "app_id": "mail",
+      "title": "Courriel",
+      "status": "ok",
+      "local": [
+        "email_client",
+        "oauth_graph"
+      ],
+      "hf_spaces": [],
+      "note": "Graph + SMTP local — jamais Space"
+    },
+    {
+      "app_id": "studio3d",
+      "title": "3D",
+      "status": "partial",
+      "local": [
+        "gaia_3d"
+      ],
+      "hf_spaces": [
+        {
+          "space": "microsoft/TRELLIS.2",
+          "tool": "hf_mesh_3d",
+          "role": "image_to_mesh",
+          "priority": "P1"
+        }
+      ],
+      "gap": "STL lourd / Device Guard",
+      "functional_when": "gaia_3d local · mesh HQ via hf_mesh_3d cloud opt-in"
+    },
+    {
+      "app_id": "unreal",
+      "title": "Unreal",
+      "status": "sim",
+      "local": [
+        "unreal_bridge"
+      ],
+      "hf_spaces": [],
+      "note": "Pilotage UE5 × Hermes — SIM par défaut"
+    },
+    {
+      "app_id": "dreams",
+      "title": "Rêves",
+      "status": "ok",
+      "local": [
+        "gaia_dreams",
+        "gaia_dreams_image",
+        "image_gen"
+      ],
+      "hf_spaces": [
+        {
+          "space": "selfit-camera/Omni-Image-Editor",
+          "tool": "hf_image_edit",
+          "role": "edit_txt2img_upscale",
+          "priority": "P1"
+        },
+        {
+          "space": "selfit-camera/Omni-Image-Editor",
+          "tool": "hf_image_upscale",
+          "role": "upscale_watermark",
+          "priority": "P1"
+        },
+        {
+          "space": "mrfakename/Z-Image-Turbo",
+          "tool": "hf_image_gen",
+          "role": "illustration_fast",
+          "priority": "P3"
+        },
+        {
+          "space": "prithivMLmods/FireRed-Image-Edit-1.0-Fast",
+          "tool": "hf_image_edit_fast",
+          "role": "edit_fast_fallback",
+          "priority": "P3"
+        }
+      ],
+      "functional_when": "SD local · Omni-Image-Editor cloud opt-in (edit/gen/upscale)"
+    },
+    {
+      "app_id": "imagegen",
+      "title": "Images",
+      "status": "ok",
+      "local": [
+        "image_gen",
+        "image_quality",
+        "image_models"
+      ],
+      "hf_spaces": [
+        {
+          "space": "mrfakename/Z-Image-Turbo",
+          "tool": "hf_image_gen",
+          "role": "illustration_fast",
+          "priority": "P2"
+        }
+      ],
+      "note": "Génération image locale + HF opt-in"
+    },
+    {
+      "app_id": "health",
+      "title": "Santé",
+      "status": "ok",
+      "local": [
+        "hardware_diag",
+        "health_dash",
+        "telemetry"
+      ],
+      "hf_spaces": [
+        {
+          "space": "pagarsky/agent-trace",
+          "tool": null,
+          "role": "telemetry_schema"
+        }
+      ],
+      "note": "Diag local"
+    },
+    {
+      "app_id": "github",
+      "title": "GitHub",
+      "status": "ok",
+      "local": [
+        "github_search"
+      ],
+      "hf_spaces": [],
+      "note": "Métadonnées repos — API GitHub directe"
+    },
+    {
+      "app_id": "vision",
+      "title": "Vision",
+      "status": "partial",
+      "local": [
+        "face_engine",
+        "devices",
+        "presence"
+      ],
+      "hf_spaces": [
+        {
+          "space": "microsoft/Mage-VL",
+          "tool": "hf_scene_describe",
+          "role": "scene_vqa",
+          "priority": "P1"
+        }
+      ],
+      "gap": "Caméra matériel + scène lourde",
+      "functional_when": "face_engine local · scène via Mage-VL opt-in"
+    },
+    {
+      "app_id": "voice",
+      "title": "Voix",
+      "status": "ok",
+      "local": [
+        "voice_engine",
+        "devices"
+      ],
+      "hf_spaces": [
+        {
+          "space": "microsoft/VibeVoice-ASR-BitNet",
+          "tool": "hf_transcribe",
+          "role": "stt_fallback",
+          "priority": "P1"
+        },
+        {
+          "space": "owensong/Inflect-v2-Tiny-Local-TTS",
+          "tool": "hf_tts",
+          "role": "tts_fallback",
+          "priority": "P1"
+        }
+      ],
+      "functional_when": "voice_engine prioritaire · HF si modèle local absent"
+    },
+    {
+      "app_id": "home",
+      "title": "Maison",
+      "status": "ok",
+      "local": [
+        "domotic"
+      ],
+      "hf_spaces": [],
+      "note": "Home Assistant local — jamais Space cloud"
+    },
+    {
+      "app_id": "plugins",
+      "status": "local",
+      "local": [
+        "plugin_loader"
+      ],
+      "hf_spaces": [],
+      "note": "Écosystème plugins tiers (V140)"
+    },
+    {
+      "app_id": "system",
+      "status": "local",
+      "local": [
+        "observability"
+      ],
+      "hf_spaces": [],
+      "note": "Observabilité 2 nœuds (V145)"
+    }
+  ],
+  "tool_bindings": {
+    "hf_ocr": "baidu/Unlimited-OCR",
+    "hf_mesh_3d": "microsoft/TRELLIS.2",
+    "hf_scene_describe": "microsoft/Mage-VL",
+    "hf_transcribe": "microsoft/VibeVoice-ASR-BitNet",
+    "hf_tts": "owensong/Inflect-v2-Tiny-Local-TTS",
+    "hf_image_gen": "selfit-camera/Omni-Image-Editor",
+    "hf_image_edit": "selfit-camera/Omni-Image-Editor",
+    "hf_image_upscale": "selfit-camera/Omni-Image-Editor",
+    "hf_image_edit_fast": "prithivMLmods/FireRed-Image-Edit-1.0-Fast",
+    "hf_trace_donate": "trace-commons/agent-traces"
+  },
+  "default_allowlist": [
+    "baidu/Unlimited-OCR",
+    "microsoft/TRELLIS.2",
+    "microsoft/Mage-VL",
+    "microsoft/VibeVoice-ASR-BitNet",
+    "owensong/Inflect-v2-Tiny-Local-TTS"
+  ],
+  "p1_gaia_apps": [
+    {
+      "space": "microsoft/VibeVoice-ASR-BitNet",
+      "category": "Speech",
+      "gaia_app": "voice",
+      "gaia_module": "voice_engine",
+      "tool": "hf_transcribe",
+      "use": "STT CPU fallback",
+      "local_first": true,
+      "mcp": true
+    },
+    {
+      "space": "owensong/Inflect-v2-Tiny-Local-TTS",
+      "category": "Speech",
+      "gaia_app": "voice",
+      "gaia_module": "voice_engine",
+      "tool": "hf_tts",
+      "use": "TTS léger fallback",
+      "local_first": true,
+      "agents_md": true
+    },
+    {
+      "space": "baidu/Unlimited-OCR",
+      "category": "OCR",
+      "gaia_app": "files",
+      "gaia_module": "rag_docs",
+      "tool": "hf_ocr",
+      "use": "OCR PDF/images M8",
+      "local_first": false,
+      "agents_md": true
+    },
+    {
+      "space": "microsoft/Mage-VL",
+      "category": "Visual QA",
+      "gaia_app": "vision",
+      "gaia_module": "face_engine",
+      "tool": "hf_scene_describe",
+      "use": "Compréhension scène",
+      "local_first": true,
+      "agents_md": true
+    },
+    {
+      "space": "microsoft/TRELLIS.2",
+      "category": "3D",
+      "gaia_app": "studio3d",
+      "gaia_module": "gaia_3d",
+      "tool": "hf_mesh_3d",
+      "use": "Image → mesh 3D",
+      "local_first": false,
+      "agents_md": true
+    },
+    {
+      "space": "trace-commons/agent-traces",
+      "category": "Dataset",
+      "gaia_app": "skills",
+      "gaia_module": "gaia_trace_export",
+      "tool": "hf_trace_donate",
+      "use": "Traces agent open",
+      "local_first": true
+    },
+    {
+      "space": "selfit-camera/Omni-Image-Editor",
+      "category": "Image",
+      "gaia_app": "dreams",
+      "gaia_module": "gaia_dreams_image",
+      "tool": "hf_image_edit",
+      "use": "Edit txt2img upscale watermark removal",
+      "local_first": true,
+      "agents_md": true,
+      "mcp": true,
+      "note": "Code __lib__ obfusqué — Trust=0 upload confirmé"
+    }
+  ],
+  "p2_agent_patterns": [
+    {
+      "space": "AScythe/First_agent_template",
+      "category": "Agent template",
+      "use": "Référence smolagents",
+      "gaia_target": "agent_loop"
+    },
+    {
+      "space": "LiquidAI/Prompt-Routing",
+      "category": "Routing",
+      "use": "litellm_router",
+      "gaia_target": "litellm_router"
+    },
+    {
+      "space": "Agents-MCP-Hackathon/computer-use-agent-mcp",
+      "category": "Desktop MCP",
+      "use": "NE PAS ACTIVER",
+      "warning": "PyAutoGUI vs PyQt6"
+    }
+  ],
+  "p3_cloud_opt_in": [
+    {
+      "space": "mrfakename/Z-Image-Turbo",
+      "tool": "hf_image_gen",
+      "gaia_app": "dreams",
+      "note": "fallback rapide si Omni indispo"
+    },
+    {
+      "space": "prithivMLmods/FireRed-Image-Edit-1.0-Fast",
+      "tool": "hf_image_edit_fast",
+      "gaia_app": "dreams"
+    }
+  ],
+  "skip": [
+    {
+      "reason": "cloud_chat_replaces_ollama",
+      "examples": [
+        "DeepSeek-V4-Flash endpoints"
+      ]
+    },
+    {
+      "reason": "gui_automation_conflict",
+      "examples": [
+        "computer-use-agent-mcp"
+      ]
+    },
+    {
+      "reason": "no_offline_path",
+      "examples": [
+        "spaces sans agents.md ni MCP"
+      ]
+    }
+  ],
+  "mcp_hub": {
+    "doc": "https://huggingface.co/docs/hub/spaces-mcp-servers",
+    "settings": "https://huggingface.co/settings/mcp",
+    "sse_pattern": "https://{user}-{space}.hf.space/gradio_api/mcp/sse",
+    "agents_md_pattern": "https://huggingface.co/spaces/{user}/{space}/agents.md"
+  }
+}

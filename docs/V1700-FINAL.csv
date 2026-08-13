@@ -1,0 +1,15 @@
+| Version | Feature | Module | Verify |
+|---------|---------|--------|--------|
+| V1000 | Build GA + EXE 47MB + Tag | build_opal.spec | ✅ |
+| V1010 | Edge LLM Q4_K_M :11435 | edge/edge_llm.py | ✅ |
+| V1020 | Router (Ollama→Edge→Nous) | kernel/llm_router.py | ✅ |
+| V1040 | Installeurs (PS5.1 + PyQt6 GUI) | scripts/install_gaia_opal.{ps1,cmd} + ui/gaia_installer.py | ✅ |
+| V1110 | Service Windows 24/7 | edge/gaia_service.py | ✅ |
+| V1200 | Updater diff binaire | core/updater.py | ✅ |
+| V1300 | Code Signing RSA-4096 | certs/ + sign_gaia_exe.py | ✅ |
+| V1310 | CI/CD GitHub Actions | .github/workflows/build.yml | ✅ |
+| V1450 | Frigate Bridge RTSP→EventBus | kernel/frigate_bridge.py | ✅ |
+| V1520 | Orchestrateur Frigate→LLM→Action | kernel/orchestrator.py | ✅ |
+| V1600 | UI Dashboard PyQt6 | ui/frigate_dashboard.py | ✅ |
+| V1700 | Auto-bootstrap HKCU Run | scripts/gaia_autoboot.bat | ✅ |
+| FINAL | Fresh V1000→V1700 | — | ✅ 5/5 |

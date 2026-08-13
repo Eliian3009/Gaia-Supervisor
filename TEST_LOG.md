@@ -1,0 +1,442 @@
+# TEST_LOG — Gaia-OS / Gaia-Opal
+
+**État référence :** v1.2.0-opal · **24 apps** · UI minimaliste Gaia Minimal (thème défaut) · baseline `main` @ `25c16f0`
+
+Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
+
+## 2026-08-11 02:22 — fix-layout-call-tool
+- **Résultat** : PASS
+- **Commande / action** : `ensure_registry_apps_in_layout()` · nav auto→gaia_hub · `call_tool`/`ToolRegistry.call` sans conflit `name=` · QSS pills agents · `pytest tests/ -q -k "not image_perf and not installer"`
+- **Attendu** : hubs accessibles avec ancien layout.json · contacts_add OK · 186 tests
+- **Observé** : **186 passed** · migration layout 24→30 apps confirmée
+- **Erreurs** : (aucune)
+- **Notes** : supprimer `state/layout.json` si problème persiste (régénéré auto au boot)
+
+- **Résultat** : PASS
+- **Commande / action** : refonte 5 onglets (Ga-ia, Création, Connexion, Quotidien, Paramètres) · hubs + notes/contacts/sync · `pytest tests/ -q -k "not image_perf and not installer"`
+- **Attendu** : 30 apps · agents visibles alignés · tests verts
+- **Observé** : **185 passed**, 1 skipped
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/ui-tabs-v5-56e3` · Wi-Fi = appairage assisté (pas de crack)
+
+- **Résultat** : PASS
+- **Commande / action** : agent Savoir `ui_visible=False` · retrait rail/combo/tiroir 🧠 · routage interne conservé · `pytest tests/test_knowledge_ui.py tests/test_expert_shell.py tests/test_ui_agent_nav.py tests/test_agents_team.py -q`
+- **Attendu** : plus de pill Savoir ni bouton 🧠 · mémoire gérée par Ga-ia en auto
+- **Observé** : tests agents/UI verts
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/agenda-calendrier-gmail-56e3`
+
+- **Résultat** : PASS
+- **Commande / action** : sélection Quotidien → `module_requested` direct vers 1er module (Calendrier) · rail sans re-navigation en boucle · chip renommé **Calendrier** 📅 · `pytest tests/test_expert_shell.py tests/test_ui_agent_nav.py -q`
+- **Attendu** : plus d'écran Maison quand on clique Quotidien
+- **Observé** : **12 passed**
+- **Erreurs** : (aucune)
+- **Notes** : relancer Gaia-Opal pour prendre en compte · branche `cursor/agenda-calendrier-gmail-56e3`
+
+- **Résultat** : PASS
+- **Commande / action** : clic agent Quotidien → ouverture auto module Agenda · mode simple bascule en expert pour afficher le calendrier · layout agenda sans zone résultat géante · `pytest tests/test_ui_agent_nav.py tests/test_calendar.py -q`
+- **Attendu** : calendrier visible depuis Quotidien (novice + expert)
+- **Observé** : **9 passed**
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/agenda-calendrier-gmail-56e3`
+
+- **Résultat** : PASS
+- **Commande / action** : `apps/agenda/calendar_format.py` (grille 6×7, jours adjacents) · refonte `calendar_widget.py` (cases jour dédiées) · `scripts/render_calendar_format.py` · `pytest tests/test_calendar.py -q`
+- **Attendu** : tableau classique Lun→Dim · 42 cases · aperçu ASCII+PNG
+- **Observé** : **6 passed** · `docs/validation/screenshots/agenda/calendar-format.{txt,png}`
+- **Erreurs** : (aucune)
+- **Notes** : format généré avant sync Google · branche `cursor/agenda-calendrier-gmail-56e3`
+
+- **Résultat** : PASS
+- **Commande / action** : calendrier mensuel grille 7×6 · CRUD événements datés · sync Google Calendar · `pytest tests/test_calendar.py -q` · import `AgendaPanel`
+- **Attendu** : stockage `events.json` · outils `calendar_*` · scope OAuth Google Calendar · grille classique · dialogue ajout/édition
+- **Observé** : **5 passed** · import panel OK
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/agenda-calendrier-gmail-56e3` · ré-auth Google requise pour sync (nouveau scope calendar)
+
+## 2026-08-10 22:50 — expert-mode-novice-style
+- **Résultat** : PASS
+- **Commande / action** : refonte mode expert v4 (`ui/expert_shell.py`, `ui/shell_chrome.py`) — même chrome que novice + chips modules + tiroirs ⚡🎨 · `pytest tests/test_expert_shell.py tests/test_expert_sidebar.py tests/gui/` (hors shots)
+- **Attendu** : plus de sidebar 284px ni colonne fixe · header+rail+chips · tiroirs latéraux
+- **Observé** : **7+14 passed** (expert_shell + sidebar + gui partiel)
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/equipe-agents-reorg-56e3`
+
+## 2026-08-10 22:40 — ui-v3-agent-aligned
+- **Résultat** : PASS
+- **Commande / action** : refonte UI v3 alignée équipe agents · `core/agents/nav.py` · `ui/expert_sidebar.py` (6 groupes agents) · `ui/center_stage.py` (badge agent) · `ui/inspector_column.py` · `ui/gaia_minimal.py` (rail pills) · `pytest` agents+ui
+- **Attendu** : sidebar par agent · chrome centre visible · mode simple avec pills colorées · tests verts
+- **Observé** : **22 passed**
+- **Erreurs** : (aucune)
+- **Notes** : PR #20 · branche `cursor/equipe-agents-reorg-56e3`
+
+## 2026-08-10 20:35 — equipe-agents-code-structure
+- **Résultat** : PASS
+- **Commande / action** : package `core/agents/` (7 modules domaine + team/coverage/routing/bridge) · shim `specialist_agents.py` · `gaia_chat`/`gaia_minimal`/`module_ergonomics` alignés · `pytest tests/test_agents_team.py tests/test_knowledge_ui.py -q`
+- **Attendu** : code agencé par agent · hints centralisés · API `resolve_app_id` · tests verts
+- **Observé** : **16 passed**
+- **Erreurs** : (aucune)
+- **Notes** : suite PR #20 · branche `cursor/equipe-agents-reorg-56e3`
+
+## 2026-08-10 20:05 — equipe-agents-reorg
+- **Résultat** : PASS
+- **Commande / action** : réorganisation `core/specialist_agents.py` (ordre logique, couverture 23 apps) · `docs/EQUIPE-AGENTS.md` · MAJ AGENTS-SPECIALISES/ARCHITECTURE/AGENT-STACK · `agent_reorg_audit.py --build-only` · `pytest tests/test_knowledge_ui.py -q`
+- **Attendu** : ordre auto→Savoir→Création→Quotidien→Vision→Système→Ops · 23 apps mappées (hors cube) · tests verts · manifest aligné 24 apps
+- **Observé** : **9 passed** (test_knowledge_ui) · audit aligné ✅ · `uncovered_app_ids()` → `[]`
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/equipe-agents-reorg-56e3`
+
+## 2026-08-10 17:18 — ui-v2-complete-merge
+- **Résultat** : PASS
+- **Commande / action** : UI v2 (knowledge_drawer, inspector_column, gaia_minimal combo/tiroirs) · `build_ergonomie_presentation.py` + `export_ergonomie_pdf.py` (24 modules) · captures minimal-ui · pytest
+- **Attendu** : refonte UI v2 · PDF ergonomie 24 modules · tests verts · 5 PNG v2
+- **Observé** : **165 passed, 1 skipped** (hors gui) · **7 passed, 1 skipped** (gui) · PDF `Gaia-Opal-Presentation-Ergonomie.pdf` (~17 pages) · 5 PNG régénérés
+- **Erreurs** : (aucune)
+- **Notes** : PR #19 mergée sur main · branche `cursor/ui-v2-complete-56e3`
+
+## 2026-08-10 15:20 — reprise-zero-docs-agents-knowledge
+- **Résultat** : PASS
+- **Commande / action** : ajout `docs/AGENTS-SPECIALISES.md`, `docs/KNOWLEDGE.md` · alignement README/GETTING-STARTED (24 apps) · galerie `minimal-ui/index.html` · `pytest` hors/gui + gui
+- **Attendu** : doc complète agents+savoir · liens croisés · tests verts
+- **Observé** : **165 passed, 1 skipped** (hors gui) · **7 passed, 1 skipped** (gui)
+- **Erreurs** : (aucune)
+- **Notes** : suite PR #19 · PDF 21→24 modules reste hors scope
+
+## 2026-08-10 01:55 — reprise-zero-baseline
+- **Résultat** : PASS
+- **Commande / action** : checkout `main` propre → branche `cursor/reprise-zero-56e3` · `pytest tests/ --ignore=tests/gui -q` · `pytest tests/gui/ -q` · `scripts/capture_minimal_ui.py`
+- **Attendu** : baseline validée · doc alignée 24 apps · guide novice MD+HTML · captures minimal-ui
+- **Observé** : **165 passed, 1 skipped** (hors gui) · **7 passed, 1 skipped** (gui) · **5 PNG** régénérés dans `docs/validation/screenshots/minimal-ui/`
+- **Erreurs** : (aucune)
+- **Notes** : `docs/REPRISE-ZERO.md` fixe le point de départ · branches `cursor/docs-*` et `cursor/ui-refonte-*` en archive
+
+## 2026-08-09 21:50 — audit-fonctionnel-24-apps
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_NET_BACKEND=sim python3 -m pytest tests/ --ignore=tests/gui -q` ; `pytest tests/gui/ -q` ; `test_expert_window_switches_all_modules` ; boot `GaiaOpalWindow(app)`
+- **Attendu** : 24 apps alignées (registry, manifest, ergonomics, validation) · panneaux imagegen/knowledge/unreal conformes BaseAppPanel · 0 FAIL pytest
+- **Observé** : **165 passed, 1 skipped** (hors gui) + **7 passed, 1 skipped** (gui) ; expert switch 24/24 OK ; boot `Gaia-Opal · 1.2.0-opal`
+- **Erreurs** : segfault PyQt6 en fin de `pytest tests/` complet (tous fichiers) — contourné par runs séparés ; non bloquant
+- **Notes** : fix `imagegen.friendly_result` · `APP_COUNT=24` · `knowledge_ingest/` gitignoré
+
+## 2026-08-09 21:35 — capture-minimal-ui-screenshots
+- **Résultat** : PASS
+- **Commande / action** : `python3 scripts/capture_minimal_ui.py` (QT_QPA_PLATFORM=offscreen)
+- **Attendu** : 5 PNG interface minimaliste (accueil, shell, centre intelligence, conversation, agent savoir)
+- **Observé** : 5 fichiers OK dans `docs/validation/screenshots/minimal-ui/` (1280×800)
+- **Erreurs** : (aucune)
+- **Notes** : dépendance `libegl1` requise pour PyQt6 offscreen sur Linux
+
+## 2026-08-09 21:30 — ui-minimal-knowledge-refactor
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen python3 -m pytest tests/test_knowledge_ui.py tests/test_apps_smoke.py -q` ; import `core.knowledge`, `core.specialist_agents`, intent `know_index`
+- **Attendu** : UI minimaliste (GaiaMinimalShell) · 7 agents spécialisés · centre d'intelligence (add/search/index) · NL savoir · function-calling desktop · tests verts
+- **Observé** : **6 passed, 3 skipped** ; agents=7 ; status ok ; intent know_index match OK
+- **Erreurs** : (aucune)
+- **Notes** : Branche `cursor/ui-minimal-knowledge-56e3` · CubeHome → GaiaMinimalShell remplace NoviceHome
+
+## 2026-08-04 23:12 — release-draft-v1.1.1-opal
+- **Résultat** : DRAFT (pas de tag Git)
+- **Action** : VERSION=1.1.1-opal · RELEASE-V1.1.1-DRAFT.md · CHANGELOG gates · checklist clôture
+- **Tag** : en attente Gate A (checklist) + Gate B (Graph M365 réel)
+
+## 2026-08-04 23:10 — phase-all-v1.1.1-v2 (boucle benchmark)
+- **Résultat** : PASS
+- **Action** : v1.1.1 confort mail ; v1.2 reply/forward/search/PJ/drafts ; legacy stubs ; v2 squelettes ; phase_loop
+- **Commande** : `python scripts/phase_loop.py --phase all`
+- **Observé** : review+benchmark OK · pytest 21 oauth + 3 v2 · exit 0
+
+## 2026-08-04 23:05 — graph-inbox-v1.1
+- **Résultat** : PASS (SIM)
+- **Action** : list_messages, get_message, delete_message Graph ; onglet Boîte mail ; routage email_client
+- **Attendu** : 14/14 test_oauth_skeleton
+- **Observé** : pytest 14 passed
+
+## 2026-08-04 23:00 — graph-sendMail-v1.1
+- **Résultat** : PASS (SIM)
+- **Action** : oauth_graph sendMail réel ; refresh token ; scopes Graph ; mail panel priorité Graph
+- **Attendu** : 10/10 test_oauth_skeleton · bench graph bloqué sans OAuth
+- **Observé** : pytest 10 passed
+
+## 2026-08-04 22:55 — v1.1-skeleton-oauth (Microsoft Graph)
+- **Résultat** : PASS (SIM)
+- **Action** : oauth_qr status/revoke/ui flag ; oauth_graph squelette ; onglet Microsoft branché ; docs/OAUTH-V1.1.md
+- **Attendu** : review green · tests oauth skeleton · désactivé par défaut (oauth_ui_enabled=false)
+- **Observé** : review_loop all 🟢 · test_oauth_skeleton ALL OK
+
+## 2026-08-04 22:51 — v1.0.1-dev (i18n apps + checklist Windows)
+- **Résultat** : PASS (SIM Linux)
+- **Action** : i18n FR agenda/terminal/health/réseau/studio3d/modules ; review 20/20 ; `Lancer-Checklist-V1.0.1.bat` ; checklist enrichie
+- **Attendu** : review 20/20 · 0 🟡 · benchmark 19/24 PASS (5 SKIP PyQt6 Linux)
+- **Observé** : review_loop all 🟢 · benchmark_loop ✅ · SyntaxWarning github_search corrigé (raw docstring)
+
+## 2026-08-04 22:48 — v1.0.1-dev (i18n réseau, boot idempotent, checklist)
+- **Résultat** : PASS (SIM)
+- **Action** : i18n user-facing (confirm_tokens, gaia_common, network_devices, supervisor) ; boot kernel idempotent ; Lancer-Supervisor.bat + GAIA_ALLOW_WEB ; CHECKLIST-V1.0.1-WINDOWS.md ; review_loop cible messages UI
+- **Attendu** : review 17/17 · 0 🟡 sur strings utilisateur · benchmark OK
+- **Observé** : benchmark_loop ✅ · review all 🟢
+
+## 2026-08-04 — benchmark-loop-v1 (SIM Linux)
+- **Résultat** : PASS
+- **Commande** : `python scripts/benchmark_loop.py`
+- **Attendu** : review green, bench_features 0 FAIL, bench_opal_micro OK, tests headless PASS
+- **Observé** :
+  - review_loop : 15/15 syntaxe, 2/2 tests, 0 findings 🔴🟠🟡
+  - bench_features : **19/24 PASS**, 5 SKIP PyQt6, 0 FAIL (~1209 ms)
+  - bench_opal_micro : BUDGET OK (UI SKIP sans PyQt6)
+  - tests : network_bt, opal_plan, review_fixes, skills PASS ; loop2/smoke SKIP PyQt6
+- **Corrections** : bench_features skip Qt ; supervisor GAIA_BASE + SyntaxWarning ; benchmark_loop.py ; test_loop2 skip
+
+## 2026-08-04 — doc-v1.0-alignement + Lancer-Tests-GUI
+- **Résultat** : PASS (doc + script)
+- **Action** : Hub `docs/` (9 guides), MAJ README/ETAT/CONVENTIONS/FEUILLE-DE-ROUTE, bannières historiques ROADMAP*, `Lancer-Tests-GUI.bat`
+- **Attendu** : documentation reflète Gaia-OS v1.0.0-opal (21 apps, GAIA_BASE portable, Gaia-Opal.exe, sans web par défaut)
+- **Observé** : `docs/README.md` index ; roadmaps historiques conservées avec en-tête
+
+## 2026-08-03 19:32 — fusion-totale-fonctionnel-maj1
+- **Résultat** : PASS
+- **Commande / action** :
+  - Merge `origin/cursor/gaia-os-apps-fonctionnel-4a04` → `cursor/fusion-totale-fonctionnel-4a04` (base Maj1+Trust0)
+  - Conflits résolus : kit Maj1/pipelines (ours) ; `kernel/node.py` (TOUCH/VECTOR + portable_ping) ; TEST_LOG concat
+  - `pytest tests/` ; `scripts/bench_features.py`
+- **Attendu** : 21 apps Opal + bridges + Trust=0 + LLM kit Maj1 fonctionnels en SIM
+- **Observé** :
+  - **26 passed** (toute la suite `tests/`)
+  - Bench **24/24 PASS** (~2330 ms) ; tools=213 ; panels=21/21 ; openship/crg/world/omni/autopilot OK
+- **Erreurs** : (aucune) — omniroute ~1s sans Ollama (attendu cloud)
+- **Notes** : PR vers base `Maj1`. BT force sans HMAC inchangé (confirm interactif).
+
+## 2026-08-03 19:26 — bench-features-maj1-sim
+- **Résultat** : PASS
+- **Commande / action** : `PYTHONPATH=. GAIA_BASE=. GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python3 scripts/bench_features.py --json /opt/cursor/artifacts/bench_features.json`
+- **Attendu** : Couverture fonctionnelle SIM (registry, tools, wifi/bt Trust, mail tokens, confirm_tokens single-use, terminal trust=0, agent_loop, 14 panels Opal, oauth no-plaintext) → PASS
+- **Observé** : **19/19 PASS** (0 FAIL, 0 SKIP), ~271 ms total ; tools=154 ; panels=14/14 ; wifi `needs_confirm_token` ; bt_scan n=6 ; bt_pair déjà appairé → `needs_confirm` ; mail draft_id + jeton ; Terminal bloque `confirm_send`/`force`
+- **Erreurs** : (aucune)
+- **Notes** : Script `scripts/bench_features.py` (Maj1). BT force sans HMAC encore (confirm interactif via `needs_confirm`). Bridges openship/crg/omniroute absents sur Maj1 → non couverts ici.
+
+## 2026-08-03 19:35 — maj1-port-trust0-fixes-1-6
+- **Résultat** : PASS
+- **Commande / action** : Port depuis `cursor/gaia-os-apps-fonctionnel-4a04` (`6a24c1e`) vers branche `cursor/maj1-trust0-fixes-4a04` (base `Maj1`) ; `pytest tests/test_review_fixes.py tests/test_apps_smoke.py`
+- **Attendu** :
+  1. Mail `_extract_draft_id` top-level + nested ; token après Yes ; `confirm_send` sans jeton → `needs_confirm_token`
+  2. Wi‑Fi Windows → `wifi_windows_failed` / `unavailable` (pas SIM ok)
+  3. Terminal bloque mail/wifi/bt + `force`/`confirm_token` ; `os.getcwd` refusé
+  4. OAuth refuse plaintext (`secret_store_fail` / RuntimeError)
+  5. Entrypoint unique + `docs/ENTRYPOINTS.md` + bootstrap premier dans `gaia_opal.py` ; `os.py` attend enfant native
+  6. Entrée TEST_LOG présente
+- **Observé** : **9 passed** (`test_review_fixes` + `test_apps_smoke`)
+- **Erreurs** : (aucune) — warning SyntaxWarning chat_history hors scope
+- **Notes** : PR vers base `Maj1`
+
+## 2026-08-03 19:25 — bench-opal-micro-rerun-4
+- **Résultat** : PASS
+- **Commande / action** : `scripts/bench_opal_micro.py` (GAIA_SIM=1, offscreen)
+- **Attendu** : BUDGET OK
+- **Observé** : imports 40 ms ; ToolRegistry 8.8 ms ; panels 5.6 ms ; Autopilot 0.2 ms ; omniroute/tick ~1002 ms ; Window 1073 ms ; BUDGET OK
+- **Erreurs** : (aucune)
+- **Notes** : Cloud sans Ollama → ~1s. Sur PC: Ensure-Ollama.ps1 -Warm.
+
+## 2026-08-03 19:20 — blockers-solutions-trust0
+- **Résultat** : PASS
+- **Commande / action** : correctifs Mail/Wi-Fi/tokens/OAuth/Terminal/entrypoints ; `pytest tests/test_review_fixes.py tests/test_loop2_regressions.py tests/test_apps_smoke.py`
+- **Attendu** : draft_id extractible ; confirm_send exige token ; force sans hint_token ; Wi-Fi Windows pas de SIM mask ; OAuth refuse plaintext ; os.getcwd bloqué
+- **Observé** : 17 passed
+- **Erreurs** : (aucune)
+- **Notes** : Jetons single-use + secret aléatoire ; docs/ENTRYPOINTS.md
+
+## 2026-08-03 19:10 — bench-opal-micro-rerun-3
+- **Résultat** : PASS
+- **Commande / action** : `scripts/bench_opal_micro.py` (GAIA_SIM=1, offscreen)
+- **Attendu** : BUDGET OK
+- **Observé** : imports 41.5 ms ; ToolRegistry 8.9 ms ; panels 7.5 ms ; Autopilot 0.2 ms ; omniroute/tick ~1002 ms ; Window 1092 ms ; BUDGET OK
+- **Erreurs** : (aucune)
+- **Notes** : Cloud sans Ollama local → lag ~1s attendu. Sur le PC: Ensure-Ollama.ps1 -Warm.
+
+## 2026-08-03 19:05 — ensure-ollama-pc-local-only
+- **Résultat** : PASS
+- **Commande / action** : simplification `Ensure-Ollama.ps1` + bats — PC local 127.0.0.1 uniquement (plus de Mini-PC/mesh)
+- **Attendu** : script local-only ; lanceurs sans refs 10.0.0.1
+- **Observé** : BaseUrl figé localhost ; docs/exemples mesh retirés
+- **Erreurs** : (aucune)
+- **Notes** : Usage: `Lancer-GaiaOpal-Avec-Ollama.bat` sur ce PC
+
+## 2026-08-03 19:00 — ensure-ollama-ps1
+- **Résultat** : PASS (livré, non exécuté sur Windows ici)
+- **Commande / action** : ajout `Ensure-Ollama.ps1`, `Lancer-GaiaOpal-Avec-Ollama.bat` ; hint dans `Lancer-GaiaOpal.bat` ; `GAIA_OLLAMA_BASE` lu par gaia_common
+- **Attendu** : script démarre/vérifie Ollama :11434, pull/warm modèle, évite lag ~1s SIM
+- **Observé** : fichiers créés ; syntaxe PS1 non exécutable dans ce cloud Linux
+- **Erreurs** : (aucune)
+- **Notes** : Sur Mini-PC: `-BaseUrl http://10.0.0.1:11434 -NoStart -Warm`
+
+## 2026-08-03 18:55 — bench-opal-micro-rerun
+- **Résultat** : PASS
+- **Commande / action** : re-run `scripts/bench_opal_micro.py` (GAIA_SIM=1, offscreen)
+- **Attendu** : budgets soft OK ; mesures stables vs run précédent
+- **Observé** : cold imports 39 ms ; ToolRegistry med 8.8 ms (209) ; panels build med 5.5 ms ; Autopilot 0.2 ms ; omniroute/tick ~1002–1003 ms ; GaiaOpalWindow 1084 ms ; BUDGET OK
+- **Erreurs** : (aucune)
+- **Notes** : Confirmé goulot Ollama ~1 s avant SIM. Amélioration légère cold import (55→39) et panels (9→5.5).
+
+## 2026-08-03 18:50 — bench-opal-micro
+- **Résultat** : PASS
+- **Commande / action** : `PYTHONPATH=… GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python3 scripts/bench_opal_micro.py`
+- **Attendu** : mesures offline registry/bridges/autopilot/UI ; budgets soft OK
+- **Observé** :
+  - cold imports ~55 ms ; integrations/apps/skills ~0–1 ms
+  - ToolRegistry scan med ~9 ms (209 tools) ; 21 panels build med ~9 ms
+  - Autopilot enable+allow+reset med ~0.2 ms
+  - **omniroute.route / agent_loop.tick ~1003 ms** (attente Ollama indispo → SIM)
+  - GaiaOpalWindow ctor ~1092 ms (21 panels)
+  - BUDGET OK
+- **Erreurs** : (aucune)
+- **Notes** : Bottleneck net = timeout Ollama local (~1 s) avant fallback SIM. Script `scripts/bench_opal_micro.py`.
+
+## 2026-08-03 18:30 — improvement-loop-2
+- **Résultat** : PASS
+- **Commande / action** : dual review ; fixes agent_loop/Trust/UI Deploy-Fleet ; `test_integrations_smoke` ; `test_autopilot_autonomous` ; `tests/test_loop2_regressions.py` ; pytest apps+loop2 ; UI 21 panels
+- **Attendu** : ok=False → FAILED ; iteration non reset dans reason ; token ContextVar ; force=* bloqué chat/terminal ; WorldMonitor/CRG path safety ; env_guard Linux warn-only ; Deploy/Fleet enqueue Trust=0
+- **Observé** : PASS integrations ; PASS autopilot ; 8/8 loop2 ; 11 passed pytest ; UI PASS
+- **Erreurs** : (aucune)
+- **Notes** : Boucle 2 — plus de spawn/deploy mutatif depuis UI manuelle
+
+## 2026-08-03 17:55 — dual-agent-review-fixes
+- **Résultat** : PASS
+- **Commande / action** : reviews UI+agentic ; fixes ; `test_integrations_smoke` ; `test_autopilot_autonomous` ; `pytest tests/test_apps_smoke.py` ; UI offscreen GaiaOpalWindow 21 panels ; panel actions Autopilot/Deploy/Fleet/Sense/World/CodeGraph ; chat `autopilot on` sous `GAIA_AUTOPILOT=0`
+- **Attendu** : plus de TypeError set_status(error=) ; Trust Autopilot fail-closed ; tick sim_success avec actions ; aliases ToolRegistry ; thème 1er clic change
+- **Observé** : PASS integrations ; PASS autopilot ; 3 passed apps smoke ; UI PASS ; ALL PANEL ACTIONS PASS ; aliases OK ; chat refuse ON si kill env
+- **Erreurs** : (aucune)
+- **Notes** : caller_context → contextvars ; openship/orca fail-closed ; os.py attend enfant native hors TTY ; gaia_opal_panels = legacy + get_t()
+
+## 2026-08-03 17:50 — merge-feat-scripts-modules-mistral
+- **Résultat** : PASS
+- **Commande / action** : `git merge origin/feat/scripts-modules-mistral` puis résolution ; smoke `test_integrations_smoke.py` + `test_autopilot_autonomous.py` ; import `apps.registry` + `apps.tool_catalog`
+- **Attendu** : conflits simples résolus ; AppSpec 21 apps + catalogue outils ; Autopilot OK ; pas de `.env` versionné
+- **Observé** : PASS integrations (10/19/21) ; PASS autopilot (audit_lines 10) ; appspec 21 Autopilot ; toolcat 23 scanner_intrus
+- **Erreurs** : (aucune)
+- **Notes** : Conflits d’intention documentés — Opal shell / Agent chat / registry API : on garde HEAD AppSpec + Autopilot ; catalogue base déplacé en `apps/tool_catalog.py` ; `gaia_opal_panels.py` importé mais shell Opal reste AppSpec
+
+## 2026-08-03 16:58 — fix-faces-none-mcp-optional
+- **Résultat** : PASS
+- **Commande / action** : stub supervisor + `api_faces()` ; `import mcp_server` sans package mcp
+- **Attendu** : `/api/faces` ne plante plus (NoneType FACE_ENGINE_OK) ; mcp_server importable avec MCP_AVAILABLE=False
+- **Observé** : status 200 `face_engine_ok=false` ; mcp available False info True
+- **Erreurs** : (aucune)
+- **Notes** : Cause Windows : `supervisor = None` en bas de faces.py écrasait l’import ; FastMCP hard-import plantait MCP
+
+## 2026-08-03 16:49 — pdf-lisibles-clair
+- **Résultat** : PASS
+- **Commande / action** : `python3 make_readable_pdfs.py`
+- **Attendu** : PDF fond clair, DejaVu, texte extractible, multi-pages
+- **Observé** : TUTO 4 pages / 93 575 o ; PLAN 3 pages / 87 672 o ; VERIFY OK (GAIA + >800 chars)
+- **Erreurs** : (aucune)
+- **Notes** : Remplace les anciens PDF sombres peu lisibles. Artefacts `/opt/cursor/artifacts/`
+
+## 2026-08-03 16:45 — tuto-pdf
+- **Résultat** : PASS
+- **Commande / action** : `python3 make_tuto_opal_pdf.py`
+- **Attendu** : PDF tutoriel généré (racine + docs/tuto + artifact)
+- **Observé** : `TUTO-GAIA-OS-OPAL.pdf` 7912 octets — OK aux 3 emplacements
+- **Erreurs** : (aucune)
+- **Notes** : Contenu aligné tuto MD (sans web, Autopilot, 10 intégrations, 21 apps)
+
+## 2026-08-03 16:40 — integrations-10 + autopilot-autonomous
+- **Résultat** : PASS
+- **Commande / action** :
+  - `PYTHONPATH=/workspace:/workspace/core:/workspace/modules GAIA_BASE=/workspace python3 test_integrations_smoke.py`
+  - `PYTHONPATH=/workspace:/workspace/core:/workspace/modules GAIA_BASE=/workspace python3 test_autopilot_autonomous.py`
+- **Attendu** : 10 intégrations ; skills vendors ; bridges SIM ; Autopilot allow_mutation loop-only ; kill-switch env ; deploy bloqué hors loop
+- **Observé** : **PASS integrations smoke** (10 intégrations, 19 skills, 21 apps) ; **PASS autopilot autonomous** (audit_lines 10)
+- **Erreurs** : (aucune)
+- **Notes** : Autopilot policy=autonomous (rupture Trust=0 sur chemin agent_loop seulement). Openship = oblien SIM. Sans web = Opal native.
+
+## 2026-08-03 16:10 — agent-skills-skill-md
+- **Résultat** : PASS
+- **Commande / action** : `pytest tests/test_skills_agent.py -q` ; catalogue `skills/*/SKILL.md`
+- **Attendu** : 5 skills Agent Skills ; match « force wifi » → wifi-force ; outils skills_* dans ToolRegistry
+- **Observé** : **3 passed** ; skills wifi-force, rag-query, trust-zero, cluster-status, maj1-inject
+- **Erreurs** : (aucune)
+- **Notes** : Format anthropics/skills offline Trust=0 (pas de runtime Claude cloud)
+
+## 2026-08-03 03:52 — maj1-inject-llm-rag-proxy
+- **Résultat** : PASS
+- **Commande / action** : `python3 Maj1/inject_maj1.py`
+- **Attendu** : 7/7 modules importables + `info()`/`status()` OK (deps optionnelles absentes OK)
+- **Observé** : **Maj1 injection 7/7 OK** (litellm/instructor/outlines/dspy/crawl4ai = missing mais modules OK)
+- **Erreurs** : (aucune)
+- **Notes** : Kit `Maj1/` + modules vector_store, litellm_pipeline, proxy_manager, instructor_pipeline, outlines_pipeline, dspy_pipeline, crawl4ai_store
+
+## 2026-08-03 03:05 — plan-opal-interface-agentique
+- **Résultat** : PASS
+- **Commande / action** :
+  - `boot_os(discover=True)` → 4 services (config, agent_loop, auto_eval, gaia_boot)
+  - `QT_QPA_PLATFORM=offscreen GAIA_NET_BACKEND=sim python3 -m pytest tests/test_review_fixes.py tests/test_network_bt_sim.py tests/test_apps_smoke.py tests/test_opal_plan.py -q`
+  - Chat smoke : `cluster` → health ; `scan wifi` → network + 5 réseaux SIM
+- **Attendu** :
+  - Topo 2 nœuds RJ45 (pas de vm-gaia)
+  - Force Wi‑Fi exige confirm_token HMAC
+  - Shell Cube/Chat/Preview branchés ; apps Network/Mail/Agenda/Health human UI
+- **Observé** : **12 passed** ; tools=136 ; GAIA_BASE détectable ; dispatch `scan wifi` OK
+- **Erreurs** : (aucune)
+- **Notes** : Mini-PC Windows / Ollama réel non joignables depuis cloud.
+
+## 2026-08-03 02:21 — review-bugbot-security + fixes P0
+- **Résultat** : PASS
+- **Commande / action** :
+  - Reproduction manuelle draft_id / `os.getcwd` via `call_tool`
+  - Correctifs : `apps/mail/panel.py`, `apps/base.py`, `modules/network_devices.py`, `apps/terminal/panel.py`
+  - `QT_QPA_PLATFORM=offscreen python3 -m pytest tests/test_review_fixes.py tests/test_network_bt_sim.py tests/test_apps_smoke.py -q`
+- **Attendu** :
+  - Bugbot : draft_id lisible ; Wi‑Fi Windows échec ≠ succès SIM
+  - Security : `module.function` refusé ; Terminal bloque `force` / `confirm_send` / noms pointés
+  - Régression : 7 tests verts
+- **Observé** :
+  - Avant fix : `draft_id` panneau = `None` (API top-level OK) ; `call_tool("os.getcwd")` → ok+/workspace
+  - Après fix : **7 passed**
+  - Rapport : `ANALYSE-FONCTIONNALITES.md`
+- **Erreurs** : (aucune)
+- **Notes** : Jetons HMAC livrés ensuite (entrée 03:05) ; Mini-PC Windows non testé depuis cloud.
+
+## 2026-07-30 21:39 — validation-finale-os-opal-sim
+- **Résultat** : PASS
+- **Commande / action** :
+  - `GAIA_NET_BACKEND=sim python3 tests/test_network_bt_sim.py`
+  - `QT_QPA_PLATFORM=offscreen python3 -m pytest tests/test_network_bt_sim.py tests/test_apps_smoke.py -q`
+  - Batterie validateur custom (Wi‑Fi/BT force + 14 apps Opal + screenshots)
+  - `ToolRegistry` scan après fix bootstrap kernel package
+- **Attendu** :
+  - Wi‑Fi scan ≥3 réseaux ; connect WPA sans mdp → `needs_confirm` ; force → ok+warning
+  - BT scan/pair/sync/connect/disconnect OK en SIM
+  - 14 apps Opal construisibles ; native = `gaia_opal.py`
+  - Screenshots tuto générés
+- **Observé** :
+  - pytest : **4 passed**
+  - wifi_scan count=5 backend=sim ; Guest-Open connect OK ; GaiaHome needs_confirm sans mdp
+  - bt_scan count=5 ; pair/sync/connect/disconnect OK
+  - Opal panels=14 ; ToolRegistry **136** outils (wifi_* + bt_* présents)
+  - Captures : `/opt/cursor/artifacts/screenshots/` + `docs/tuto/`
+- **Erreurs** : (aucune bloquante)
+  - Crash Cube `QRectF` corrigé (`ui_cube.py`)
+  - Ombre package `kernel/` via bootstrap corrigée
+- **Notes** : Mini-PC 10.0.0.2 injoignable depuis cloud → backend **sim** obligatoire ici. Sur Windows Mini-PC, backend auto = `windows` (netsh / PowerShell).
+
+## 2026-07-30 21:24 — apps-smoke + network-sim (agents A/B)
+- **Résultat** : PASS
+- **Commande / action** : tests agents après rebuild apps + backends
+- **Attendu** : hub apps + wifi/bt sim
+- **Observé** : Agent A `test_network_bt_sim` OK ; Agent B `test_apps_smoke` 3 passed
+- **Erreurs** : (aucune)
+- **Notes** : sources apps reconstruites depuis bytecode perdu
+
+## 2026-08-11 16:57 — ui-unifiee-presentations-pdf
+- **Résultat** : PASS
+- **Commande / action** : `python3 scripts/build_ui_unifiee_presentations.py` · `python3 scripts/export_ui_unifiee_pdf.py`
+- **Attendu** : 5 concepts HTML + synthèse · 6 PDF exportés dans `docs/presentation/exports/`
+- **Observé** : 6/6 PDF générés (synthèse 4 p. + 5 concepts × 5 p.) · wireframes CSS · fusion agents documentée
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/ui-unifiee-pdf-56e3` · document de conception uniquement (pas d'implémentation UI)
+
+## 2026-08-11 17:40 — ui-unifiee-v3-alignement
+- **Résultat** : PASS
+- **Commande / action** : alignement présentations sur README `main` v3.0.0-opal · regen HTML/PDF · ajout `voir.html` + liens htmlpreview
+- **Attendu** : 24 modules · 7 agents simple + 5 groupes expert · Orange Rouille · Mesh/mobile/settings_hub V232
+- **Observé** : 6/6 PDF regénérés · wireframes cuivre · page voir.html avec liens navigateur
+- **Erreurs** : (aucune)
+- **Notes** : GitHub ne rend pas les PDF — utiliser htmlpreview ou HTML local

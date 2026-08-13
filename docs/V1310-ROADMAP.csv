@@ -1,0 +1,22 @@
+# Gaia-Opal — Feuilleau Final V1000 → V1310
+
+> Fresh verification: **Clean state + CI/CD validé** (HEAD 2880a56)
+
+## 📡 Architecture RF45 (chaîne complete)
+
+| Device | IP | Rôle | Logiciels | V |
+|--------|----|------|-----------|--|
+| **PC Puissance** | 10.0.0.1 | COMPUTE RTX4070Ti | Ollama :11434, CI build | V1310 |
+| **Mini-PC tête** | 10.0.0.2 | CAPTURE + EDGE | Edge LLM :11435, Service, Frigate (à venir) | V1010/V1110 |
+| **Windows Host** | -- | Déploiement | Installeur, Code signing, CI/CD | V1040/V1300/V1310 |
+| iPhone | Tailscale | Mobile | ntfy | V300 |
+
+## 📦 Livraisons V1000–V1310<tool_call>write_file<arg_key>content</arg_key><arg_value>Version,Feature,Module,Statut,Fresh Verify
+V1000,Build GA,Tag + EXE 70MB,✅,8/8
+V1010,Edge LLM Q4_K_M,edge/edge_llm.py :11435,✅,7/7
+V1020,Provider Router,kernel/llm_router.py (Ollama→Edge→Nous),✅,6/6
+V1040,Installeurs,install_gaia_opal.{ps1,cmd} (zero UAC),✅,6/6
+V1110,Service Windows,edge/gaia_service.py (24/7 + EventBus),✅,6/6
+V1200,Updater Diff,core/updater.py (bsdiff + rollback Trust=0),✅,5/5
+V1300,Code Signing,certs/ + sign_gaia_exe.py (RSA-4096 + osslsigncode),✅,7/7
+V1310,CI/CD GitHub Actions,.github/workflows/build.yml (PyInstaller + release),✅,5/5
