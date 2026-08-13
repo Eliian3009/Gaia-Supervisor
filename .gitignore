@@ -104,8 +104,11 @@ auto.key
 # Temp tests
 .tmp_test*/
 
-# Screenshots/png (sauf archives)
+# Screenshots/png (sauf documentation versionnée)
 *.png
+!docs/tuto/screenshots/**
+!docs/validation/screenshots/**
+!docs/validation/screenshots/minimal-ui/**
 
 # V1300 — Code-signing certs (autofinalisés, non-commités — Trust=0)
 certs/gaia-opal-codesign.pfx
@@ -117,3 +120,4 @@ certs/gaia-opal-codesign.der
 certs/gaia-opal-codesign.pem
 .gitignore certs V1900-add-extracted.der-pem
 modules/presence.py
+.gaia_splash_done

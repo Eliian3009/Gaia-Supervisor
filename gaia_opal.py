@@ -449,6 +449,9 @@ class GaiaOpalWindow(QMainWindow):
     def set_ui_mode(self, mode: str) -> None:
         """Bascule novice ↔ expert."""
         mode = set_ui_mode(mode)
+        if getattr(self, "_current_ui_mode", None) == mode:
+            return
+        self._current_ui_mode = mode
         self._apply_ui_mode(mode)
         self._sync_mode_switches(mode)
         self.mode_changed.emit(mode)
@@ -500,7 +503,14 @@ class GaiaOpalWindow(QMainWindow):
                 self._switch_panel(idx)
             return
         if get_ui_mode() == MODE_NOVICE:
-            self.set_ui_mode(MODE_EXPERT)
+            # Passer en expert sans ré-appeler set_ui_mode() (évite boucle gaia_hub).
+            from core.ui_mode import set_ui_mode as persist_ui_mode
+
+            persist_ui_mode(MODE_EXPERT)
+            self.expert_shell.set_chrome_visible(True)
+            self._rebuild_sidebar()
+            self._sync_mode_switches(MODE_EXPERT)
+            self.mode_changed.emit(MODE_EXPERT)
         idx = panel_index(app_id)
         if idx < 0:
             self.statusBar().showMessage(f"⚠ Panneau « {app_id} » absent du layout")

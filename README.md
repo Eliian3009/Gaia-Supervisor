@@ -16,7 +16,7 @@
 |----------|--------|
 | **Offline-first** | Modèles et données sous `GAIA_BASE` — aucun cloud obligatoire |
 | **Trust=0** | Aucune action réseau/mail/deploy sans confirmation humaine ou Autopilot explicite |
-| **Deux modes** | **Simple** (chat Ga-ia + 7 agents) · **Expert** (30 modules groupés) |
+| **Deux modes** | **Simple** (chat Ga-ia + 5 agents) · **Expert** (32 modules groupés) |
 | **Ergonomie** | Actions en 1–2 clics · résultat en français · JSON repliable (`GAIA_SIMPLE_UI=1`) |
 | **Thème UI** | **Orange Rouille** par défaut — texture cuivre homogène, cartes verre |
 | **Compagnon vivant** | 11 ambiances — suggestions adaptées au style d'usage |
@@ -63,7 +63,7 @@
 
 ## 📊 Jalons V201‑V245 — Comptes & Couverture
 
-### Version actuelle : `3.0.0-opal-final`
+### Version actuelle : `10.0.0-opal-gaiafinal`
 
 **Total modules** : **45** effectifs dans la plage v201‑v245  
 - **32 modules** : tests 5/5 documentés et validés (voir liste ci‑dessous)  
@@ -107,27 +107,66 @@
 
 ## 🎨 Interface — Orange Rouille
 
-Thème par défaut **Orange Rouille** : grain cuivre brossé, colonnes et cartes en verre, une texture continue sur toute la fenêtre (source unique : `ui/themes.py` → `THEME_DEFAULT`).
+Thème par défaut **Orange Rouille** : grain cuivre brossé, colonnes et cartes en verre (source : `ui/themes.py` → `THEME_DEFAULT`).
+
+### Mode simple (recommandé)
 
 | Capture | Description |
 |---------|-------------|
-| ![Mode simple](docs/tuto/screenshots/01-fenetre-mode-simple.png) | Mode simple — chat + média |
-| ![Mode expert](docs/tuto/screenshots/04-fenetre-mode-expert.png) | Mode expert — pleine largeur |
+| ![Mode simple](docs/tuto/screenshots/01-fenetre-mode-simple.png) | Accueil — chat Ga-ia + 5 agents |
+| ![Conversation](docs/tuto/screenshots/02-mode-simple-conversation.png) | Bulles utilisateur / agent / création |
+| ![Autopilot](docs/tuto/screenshots/03-mode-simple-autopilot.png) | Toggle Auto activé |
+| ![Tiroir média](docs/validation/screenshots/minimal-ui/03-minimal-tiroir-media.png) | Panneau 📷 caméra / micro |
+| ![Conversation outils](docs/validation/screenshots/minimal-ui/04-minimal-conversation.png) | Scan Wi-Fi + savoir en langage courant |
+
+### Mode expert (32 modules)
+
+| Capture | Description |
+|---------|-------------|
+| ![Mode expert](docs/tuto/screenshots/04-fenetre-mode-expert.png) | Vue expert — chips agents + modules |
+| ![Réseau](docs/tuto/screenshots/05-mode-expert-reseau.png) | Module Réseau (Wi-Fi / BT SIM) |
+| ![Agenda](docs/tuto/screenshots/06-mode-expert-agenda.png) | Module Agenda — grille calendrier |
 
 | Ressource | Lien |
 |-----------|------|
-| **Galerie thème** | [`ui/themes.py`](ui/themes.py) · [`ui/card_styles.py`](ui/card_styles.py) |
-| **Captures tutoriel** | [`docs/tuto/screenshots/`](docs/tuto/screenshots/) |
-| **30 modules** | [`docs/validation/screenshots/index.html`](docs/validation/screenshots/index.html) |
-| **Interface minimaliste** | [`docs/validation/screenshots/minimal-ui/`](docs/validation/screenshots/minimal-ui/index.html) |
+| **Galerie 32 modules** | [`docs/validation/screenshots/index.html`](docs/validation/screenshots/index.html) |
+| **Interface minimaliste** | [`docs/validation/screenshots/minimal-ui/index.html`](docs/validation/screenshots/minimal-ui/index.html) |
 | **Tokens UI** | [`ui/themes.py`](ui/themes.py) · [`ui/card_styles.py`](ui/card_styles.py) |
-
-> **Captures** : `docs/tuto/screenshots/` (`01`–`06`) présentes. Pour les **régénérer à jour** après modif UI : `python scripts\capture_tuto_screenshots.py` (nécessite l'UI PyQt6 + affichage). Non régénérées dans cette passe d'audit.
 
 ```bat
 python scripts\capture_tuto_screenshots.py
+python scripts\capture_minimal_ui.py
 python scripts\capture_all_modules_screenshots.py
 ```
+
+---
+
+## ✅ Validation fonctionnelle (2026-08-13)
+
+Batterie exécutée sur VM Linux (`GAIA_SIM=1`, `GAIA_NET_BACKEND=sim`) — commit `main` @ `10.0.0-opal-gaiafinal`.
+
+| Suite | Résultat | Détail |
+|-------|----------|--------|
+| **pytest** (hors GUI) | **604 passed** / 19 failed / 3 skipped | 6m43s — échecs = Qdrant, CUDA, mesh RJ45, OAuth réel |
+| **bench_features** | **26/26 PASS** | 32/32 panneaux · ToolRegistry · Trust=0 |
+| **Boot kernel** | **GREEN 8/8** | `python smoke_test.py --boot` |
+| **Intégrations** | **11/11** | `test_integrations_smoke.py` |
+| **Fonctionnel ciblé** | **11 passed** | Wi-Fi/BT SIM · agenda · connexion · apps smoke |
+| **Captures UI** | **45 PNG** | 6 tuto + 5 minimal + 34 modules expert |
+
+### Modules testés avec capture
+
+| Famille | Modules capturés | Test |
+|---------|------------------|------|
+| 💬 Ga-ia | `cube`, `gaia_hub`, `chat` | ✅ smoke + PNG |
+| 📅 Quotidien | `agenda`, `mail`, `files`, `notes`, `contacts` | ✅ calendrier 6 tests |
+| 🌐 Connexion | `network`, `connection_hub` | ✅ Wi-Fi/BT SIM 4 tests |
+| 🎨 Création | `imagegen`, `dreams`, `studio3d`, `voice` | ✅ panels build |
+| 🚀 Ops | `autopilot`, `terminal`, `deploy`, `fleet`, `github` | ✅ bench_features |
+| 🏠 Environnement | `home`, `sense`, `world`, `vision` | ✅ panels build |
+| ⚙ Paramètres | `settings`, `plugins`, `system` | ✅ panels build |
+
+> Rapport détaillé : [`RAPPORT-ETAT-ACTUEL.md`](RAPPORT-ETAT-ACTUEL.md) · journal : [`TEST_LOG.md`](TEST_LOG.md)
 
 ---
 
@@ -243,47 +282,27 @@ Phrases du type *« scan wifi »*, *« ouvre le courriel »*, *« montre mon age
 
 ---
 
-## 📸 Captures visuelles
+## 📸 Galerie modules (captures réelles)
 
-> **Vue d'ensemble** de l'application avec les panneaux principaux et le système de reconnexion Ollama.
+Générées par `scripts/capture_all_modules_screenshots.py` — **34 PNG** + galerie HTML.
 
-### 🔌 Panneau Connexion — USB / Wi-Fi / Bluetooth / OAuth
+| Module | Capture | Module | Capture |
+|--------|---------|--------|---------|
+| Chat | ![chat](docs/validation/screenshots/chat.png) | Réseau | ![network](docs/validation/screenshots/network.png) |
+| Agenda | ![agenda](docs/validation/screenshots/agenda.png) | Courriel | ![mail](docs/validation/screenshots/mail.png) |
+| Images | ![imagegen](docs/validation/screenshots/imagegen.png) | Autopilot | ![autopilot](docs/validation/screenshots/autopilot.png) |
+| Terminal | ![terminal](docs/validation/screenshots/terminal.png) | Vision | ![vision](docs/validation/screenshots/vision.png) |
 
-Capture du panneau **Connection Hub** — les 4 modules réseau (usb_watch, network_devices, bluetooth_devices, cam_ext) accessibles via `self.call_tool()` (SOLID-D), avec les 10 tests verts.
+Galerie complète : [`docs/validation/screenshots/index.html`](docs/validation/screenshots/index.html)
 
-![Panneau Connexion](captures/panneau_connexion.png)
+### Panneaux historiques (captures/)
 
-### 🖼️ Panneau Image Generation — avec fallback subprocess
-
-Capture du panneau **ImageGen** — pipeline prompt → modèle (diffusers via venv) → sortie PNG. Le fallback subprocess `image_gen_cli` est activé quand diffusers est indisponible dans l'EXE.
-
-![Panneau Image Generation](captures/panneau_image_gen.png)
-
-### 🌌 Vue globale — 32 apps + Kernel
-
-Capture de la vue d'ensemble Gaia-Opal avec les 25 catégories d'outils (523 outils) et les 14 panneaux mastery.
-
-![Vue globale Gaia-Opal](captures/vue_globale.png)
-
-### 🔄 Schéma du système de reconnexion Ollama
-
-Capture du schéma du système de reconnexion automatique Ollama (100% offline, fallback 0.0.0.0→localhost).
-
-![Schéma reconnexion Ollama](captures/schema_reconnection.png)
-
-**Légende :**
-- `modules/personal_tracker.py` — module Python de persistance (check/save/load/restore_session)
-- `_ollama_perso.ps1` — script PowerShell de connexion auto (Startup Windows)
-- `OLLAMA_STATUS` / `OLLAMA_SESSION_READY` — variables d'environnement exposées
-- Fallback intelligient : `OLLAMA_HOST=0.0.0.0:11434` → auto-détection `localhost:11434`
-
-### 🧊 Cube 3D des outils (Prototype UI — Phase 9)
-
-Vue 3D de la répartition des **523 outils** dans les **25 catégories** du ToolRegistry (données RÉELLES, générées par `scripts/proto_cube_outils.py`, palette Orange Rouille canonique `ui/theme.py`).
-
-![Cube 3D des outils](captures/cube_outils_3d.png)
-
-**Légende :** chaque barre = une catégorie, hauteur = nombre d'outils, couleur = gradient Orange Rouille. Généré offline (preuve B1 `exit 0`).
+| Capture | Description |
+|---------|-------------|
+| ![Connexion](captures/panneau_connexion.png) | Connection Hub — USB / Wi-Fi / BT / OAuth |
+| ![ImageGen](captures/panneau_image_gen.png) | Génération d'images avec fallback subprocess |
+| ![Vue globale](captures/vue_globale.png) | Vue d'ensemble 32 apps + kernel |
+| ![Cube 3D](captures/cube_outils_3d.png) | Cube 3D — 523 outils / 25 catégories |
 
 ---
 

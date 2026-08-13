@@ -4,7 +4,22 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
-## 2026-08-13 18:46 — rapport-etat-projet-audit
+## 2026-08-13 23:45 — test-complet-readme-screens
+- **Résultat** : PASS (partiel — 604/623 pytest · 45 PNG)
+- **Commande / action** : pytest hors/gui · bench_features 26/26 · smoke --boot GREEN · integrations 11/11 · captures tuto(6)+minimal(5)+modules(34) · fix boucle set_ui_mode/switch_app_by_id · README mis à jour
+- **Attendu** : batterie fonctionnelle · screenshots versionnés · README avec galeries
+- **Observé** : **604 passed** 19 failed (env) · **26/26 bench** · **32/32 panels** · **45 PNG** commitables · fix récursion `gaia_opal.py`
+- **Erreurs** : 19 échecs pytest environnement (Qdrant/CUDA/mesh/OAuth) — inchangés
+- **Notes** : branche `cursor/test-readme-screens-055a` · `.gitignore` autorise `docs/**/screenshots/**`
+
+## 2026-08-13 23:22 — lancement-main-vm
+- **Résultat** : PASS
+- **Commande / action** : `git reset --hard origin/main` (1778b0d) · install `libxcb-cursor0` + deps Qt · `python3 gaia_opal.py` en tmux `gaia-opal-main` (DISPLAY=:1, GAIA_SIM=1)
+- **Attendu** : UI Gaia-Opal v10.0.0-opal-gaiafinal visible sur VM · process stable
+- **Observé** : fenêtre **Gaia-Opal · 10.0.0-opal-gaiafinal** (pid 7476, >23s) · screenshot `/opt/cursor/artifacts/screenshots/gaia-opal-vm-main.png` · vidéo `gaia-opal-vm-main-run.mp4`
+- **Erreurs** : (aucune bloquante) — 1er essai via `gaia_opal_run.py`/supervisor : crash xcb (libxcb-cursor0 manquant) · corrigé par apt
+- **Notes** : session tmux `gaia-opal-main` · log `/tmp/gaia-opal-run.log`
+
 - **Résultat** : PASS (partiel — 605/623 tests hors GUI)
 - **Commande / action** : audit complet · `pytest tests/ --ignore=tests/gui -q --timeout=120` · `scripts/capture_minimal_ui.py` · correctifs QSS/registry/wifi/version
 - **Attendu** : rapport état + 5 PNG minimal-ui · corrections bugs identifiés · ≥600 tests verts

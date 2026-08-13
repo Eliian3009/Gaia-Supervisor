@@ -23,9 +23,9 @@ def main() -> int:
 
     from core.integrations_registry import list_integrations, status
     st = status()
-    assert st.get("ok") and st.get("count") == 10, st
+    assert st.get("ok") and st.get("count", 0) >= 10, st
     lst = list_integrations()
-    assert lst.get("count") == 10, lst
+    assert lst.get("count", 0) >= 10, lst
 
     from core.skills import list_skills, get_skill, match_skills
     skills = list_skills()

@@ -3,7 +3,7 @@
 Screenshots pour `MODE-NOVICE.md`, `TUTO-FONCTIONNEMENT.md` et présentations HTML/PDF.
 
 **Thème :** Orange Rouille (Wasteland v4 · surfaces homogènes)  
-**Dernière régénération :** août 2026 — refonte UI sidebar / centre
+**Dernière régénération :** 2026-08-13 — v10.0.0-opal-gaiafinal · 32 apps · captures VM Linux
 
 | Fichier | Contenu |
 |---------|---------|
