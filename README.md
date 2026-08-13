@@ -243,6 +243,42 @@ Phrases du type *« scan wifi »*, *« ouvre le courriel »*, *« montre mon age
 
 ---
 
+## 📸 Captures visuelles
+
+> **Vue d'ensemble** de l'application avec les panneaux principaux et le système de reconnexion Ollama.
+
+### 🔌 Panneau Connexion — USB / Wi-Fi / Bluetooth / OAuth
+
+Capture du panneau **Connection Hub** — les 4 modules réseau (usb_watch, network_devices, bluetooth_devices, cam_ext) accessibles via `self.call_tool()` (SOLID-D), avec les 10 tests verts.
+
+![Panneau Connexion](captures/panneau_connexion.png)
+
+### 🖼️ Panneau Image Generation — avec fallback subprocess
+
+Capture du panneau **ImageGen** — pipeline prompt → modèle (diffusers via venv) → sortie PNG. Le fallback subprocess `image_gen_cli` est activé quand diffusers est indisponible dans l'EXE.
+
+![Panneau Image Generation](captures/panneau_image_gen.png)
+
+### 🌌 Vue globale — 24 apps + Kernel
+
+Capture de la vue d'ensemble Gaia-Opal avec les 25 catégories d'outils (523 outils) et les 14 panneaux mastery.
+
+![Vue globale Gaia-Opal](captures/vue_globale.png)
+
+### 🔄 Schéma du système de reconnexion Ollama
+
+Capture du schéma du système de reconnexion automatique Ollama (100% offline, fallback 0.0.0.0→localhost).
+
+![Schéma reconnexion Ollama](captures/schema_reconnection.png)
+
+**Légende :**
+- `modules/personal_tracker.py` — module Python de persistance (check/save/load/restore_session)
+- `_ollama_perso.ps1` — script PowerShell de connexion auto (Startup Windows)
+- `OLLAMA_STATUS` / `OLLAMA_SESSION_READY` — variables d'environnement exposées
+- Fallback intelligient : `OLLAMA_HOST=0.0.0.0:11434` → auto-détection `localhost:11434`
+
+---
+
 ## 🔒 Trust & sécurité
 
 | Mode | Comportement |
