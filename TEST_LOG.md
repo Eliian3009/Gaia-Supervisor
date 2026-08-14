@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-14 23:35 — qwen3-14b-default-model
+- **Résultat** : PASS
+- **Commande / action** : `pytest tests/test_models_coherence.py tests/test_v201_multi_llm_orchestrator.py -q`
+- **Attendu** : chat_model défaut `qwen3:14b`, cohérence DEFAULTS/cfg/orchestrateur
+- **Observé** : **9/9 PASS** · `ollama_num_ctx` 4096 · profils `fast_model` qwen3:8b, `code_model` qwen2.5-coder:14b
+- **Erreurs** : (aucune)
+- **Notes** : demande utilisateur « le Qwen3-14B pour ga-ia »
+
 ## 2026-08-14 17:10 — validation-complete-build-ci
 - **Résultat** : PASS
 - **Commande / action** : pytest gui 7/7 · modules_validation 5/5 · UI 26/26 · verify_skin 5/5 · PyInstaller spec+build OK · fix smoke GAIA_FORCE_UI_MODE · contrat gaia_hub
