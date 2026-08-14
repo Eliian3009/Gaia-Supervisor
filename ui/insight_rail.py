@@ -9,8 +9,8 @@ from pathlib import Path
 from typing import Any, Callable, Optional
 from urllib.request import urlopen
 
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QFont
+from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QRectF
+from PyQt6.QtGui import QFont, QPainter
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from core.models_config import HERMES_MODEL, list_profile_status, model_is_available
@@ -29,13 +29,14 @@ except Exception:
     MONITOR_PORT = int(environ.get("GAIA_MONITOR_PORT", "5500"))
 
 
-class ModelStatusRow(QWidget):
+class ModelStatusRow(QFrame):
     """Ligne modèle avec pastille verte (actif) ou rouge (inactif)."""
 
     def __init__(self, label: str, model_id: str, parent=None):
         super().__init__(parent)
+        self.setObjectName("model_status_card")
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(0, 2, 0, 2)
+        lay.setContentsMargins(8, 5, 8, 5)
         lay.setSpacing(8)
         self._dot = QLabel("●")
         self._dot.setFixedWidth(14)
@@ -58,9 +59,12 @@ class ModelStatusRow(QWidget):
 
     def set_active(self, active: bool) -> None:
         color = C_OK if active else C_ERR
+        self.setProperty("active", active)
+        self.style().unpolish(self)
+        self.style().polish(self)
         self._dot.setStyleSheet(f"color:{color}; font-size: 11px;")
         self._name.setStyleSheet(
-            f"color:{'inherit' if active else C_MUTED}; font-size: 11px;"
+            f"color:{'inherit' if active else C_MUTED}; font-size: 11px; font-weight:{'600' if active else '400'};"
         )
 
 
@@ -93,7 +97,7 @@ class InsightRail(QFrame):
         outer.setContentsMargins(12, 12, 12, 12)
         outer.setSpacing(10)
 
-        models_title = QLabel("MODÈLES")
+        models_title = QLabel("◆  MODÈLES")
         models_title.setObjectName("section_title")
         from PyQt6.QtGui import QFont
         models_title.setFont(chrome_font(9, weight=QFont.Weight.DemiBold))
@@ -110,7 +114,7 @@ class InsightRail(QFrame):
         sep.setObjectName("insight_sep")
         outer.addWidget(sep)
 
-        metrics_title = QLabel("HARDWARE MONITORING")
+        metrics_title = QLabel("◆  HARDWARE MONITORING")
         metrics_title.setObjectName("section_title")
         metrics_title.setFont(chrome_font(9, weight=QFont.Weight.DemiBold))
         outer.addWidget(metrics_title)
@@ -136,6 +140,14 @@ class InsightRail(QFrame):
         self._updated.setStyleSheet(f"color:{C_MUTED}; font-size: 9px;")
         self._updated.setAlignment(Qt.AlignmentFlag.AlignRight)
         outer.addWidget(self._updated)
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        from ui.ambient_paint import paint_insight_rail_bg
+
+        painter = QPainter(self)
+        paint_insight_rail_bg(painter, QRectF(self.rect()))
+        painter.end()
+        super().paintEvent(event)
 
     def apply_theme(self, panel: str, line: str) -> None:
         from ui.minimal_qss import insight_rail_qss

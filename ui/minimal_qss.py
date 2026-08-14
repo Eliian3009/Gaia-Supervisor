@@ -1,8 +1,17 @@
 """QSS partagé — interface minimaliste Gaia-Opal v2."""
 from __future__ import annotations
 
+from ui.ambient_paint import ambient_stage_qss
 from ui.themes import get_t
 from ui.ui_typography import chrome_px, organic_family_css
+
+
+def _rgba(hex_color: str, alpha: float) -> str:
+    h = hex_color.lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    return f"rgba({r},{g},{b},{alpha})"
 
 
 def minimal_shell_qss(t: dict | None = None) -> str:
@@ -12,11 +21,13 @@ def minimal_shell_qss(t: dict | None = None) -> str:
     on_accent = t.get("on_accent", "#0c0a09")
     gold = t.get("gold", accent)
     red = t.get("red", "#e06050")
+    accent2 = t.get("accent2", accent)
     fam = organic_family_css()
+    amb = ambient_stage_qss(t)
 
     return f"""
+    {amb}
     QWidget#gaia_minimal_root {{
-        background: {bg};
         font-family: {fam};
     }}
     QFrame#minimal_header,
@@ -83,7 +94,6 @@ def minimal_shell_qss(t: dict | None = None) -> str:
         border-color: {accent};
     }}
     QScrollArea#minimal_chat_scroll {{
-        background: {bg};
         border: none;
     }}
     QScrollArea#suggestion_scroll {{
@@ -103,31 +113,36 @@ def minimal_shell_qss(t: dict | None = None) -> str:
         background: {bg};
     }}
     QFrame#minimal_composer {{
-        background: {panel};
         border-top: 1px solid {line};
     }}
     QLineEdit#minimal_input {{
-        background: {panel2};
+        background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+            stop:0 {panel2}, stop:1 {panel});
         color: {ink};
-        border: 1px solid {line};
-        border-radius: 12px;
-        padding: 8px 12px;
+        border: 1px solid {_rgba(line, 0.85)};
+        border-radius: 14px;
+        padding: 10px 14px;
         font-family: {fam};
         font-size: {chrome_px(14)}px;
     }}
     QLineEdit#minimal_input:focus {{
-        border-color: {accent};
+        border: 1px solid {accent};
+        background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+            stop:0 {_rgba(accent, 0.12)}, stop:1 {panel});
     }}
     QPushButton#send_btn {{
-        background: {accent};
-        border: none;
+        background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+            stop:0 {accent2}, stop:0.5 {accent}, stop:1 {_rgba(accent, 0.85)});
+        border: 1px solid {_rgba(accent2, 0.55)};
         border-radius: 21px;
         color: {on_accent};
         font-size: {chrome_px(16)}px;
         font-weight: 700;
     }}
     QPushButton#send_btn:hover {{
-        background: {t.get('accent2', accent)};
+        background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+            stop:0 {accent2}, stop:1 {accent});
+        border-color: {accent2};
     }}
     QPushButton#send_btn:disabled {{
         background: {panel2};
@@ -184,29 +199,34 @@ def minimal_shell_qss(t: dict | None = None) -> str:
         border-radius: 8px;
     }}
     QFrame#min_inner_user {{
-        background: {panel2};
-        border-radius: 14px;
-        border: 1px solid {accent}55;
+        background: qlineargradient(x1:0,y1:0,x2:1,y2:1,
+            stop:0 {_rgba(accent, 0.18)}, stop:1 {panel2});
+        border-radius: 16px;
+        border: 1px solid {_rgba(accent, 0.45)};
     }}
     QFrame#min_inner_agent {{
-        background: {panel};
-        border-radius: 14px;
-        border: 1px solid {line};
+        background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+            stop:0 {panel2}, stop:1 {panel});
+        border-radius: 16px;
+        border: 1px solid {_rgba(line, 0.9)};
     }}
     QFrame#min_inner_tool {{
-        background: #1a1814;
-        border-radius: 14px;
-        border: 1px solid {gold};
+        background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+            stop:0 {_rgba(gold, 0.14)}, stop:1 {panel});
+        border-radius: 16px;
+        border: 1px solid {_rgba(gold, 0.55)};
     }}
     QFrame#min_inner_knowledge {{
-        background: #18141f;
-        border-radius: 14px;
-        border: 1px solid #a78bfa;
+        background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+            stop:0 {_rgba(t.get('purple', '#a78bfa'), 0.16)}, stop:1 {panel});
+        border-radius: 16px;
+        border: 1px solid {_rgba(t.get('purple', '#a78bfa'), 0.5)};
     }}
     QFrame#min_inner_error {{
-        background: {panel2};
-        border-radius: 14px;
-        border: 1px solid {red};
+        background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+            stop:0 {_rgba(red, 0.14)}, stop:1 {panel2});
+        border-radius: 16px;
+        border: 1px solid {_rgba(red, 0.55)};
     }}
     QFrame#min_inner_thought {{
         background: transparent;
@@ -233,10 +253,13 @@ def minimal_global_qss(t: dict | None = None) -> str:
     }}
     QFrame#inspector_column,
     QFrame#status_column,
-    QFrame#insight_rail,
     QFrame#live_creations {{
         background: {panel};
         border-left: 1px solid {line};
+    }}
+    QFrame#insight_rail {{
+        background: transparent;
+        border: none;
     }}
     QFrame#npu_monitor_card,
     QFrame#freq_badge {{
@@ -270,16 +293,26 @@ def minimal_global_qss(t: dict | None = None) -> str:
         color: {accent};
     }}
     QScrollBar:vertical {{
-        width: 6px;
-        background: {bg};
+        width: 7px;
+        background: transparent;
+        margin: 2px;
     }}
     QScrollBar::handle:vertical {{
-        background: {line};
-        border-radius: 3px;
+        background: qlineargradient(x1:0,y1:0,x2:1,y2:0,
+            stop:0 {line}, stop:1 {accent});
+        border-radius: 4px;
+        min-height: 24px;
+    }}
+    QScrollBar::handle:vertical:hover {{
+        background: {accent};
+    }}
+    QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
+        height: 0;
     }}
     QStatusBar {{
         border-top: 1px solid {line};
-        background: {panel};
+        background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+            stop:0 {panel2}, stop:1 {panel});
         color: {muted};
     }}
     """
@@ -296,30 +329,48 @@ def insight_rail_qss(t: dict | None = None) -> str:
         t["ink"],
         t["muted"],
     )
+    accent2 = t.get("accent2", accent)
     fam = organic_family_css()
     return f"""
     QFrame#insight_rail {{
-        background: {panel};
-        border-left: 2px solid {accent};
+        background: transparent;
+        border: none;
     }}
     QLabel#section_title {{
         font-family: {fam};
-        color: {accent};
-        font-size: {chrome_px(9)}px;
+        color: {accent2};
+        font-size: {chrome_px(10)}px;
         font-weight: 700;
-        letter-spacing: 0.6px;
+        letter-spacing: 0.08em;
+        padding: 2px 0 4px 0;
         background: transparent;
     }}
     QFrame#insight_sep {{
-        background: {line};
+        background: qlineargradient(x1:0,y1:0,x2:1,y2:0,
+            stop:0 transparent, stop:0.2 {_rgba(accent, 0.35)},
+            stop:0.5 {accent}, stop:0.8 {_rgba(accent, 0.35)}, stop:1 transparent);
         max-height: 1px;
+        min-height: 1px;
         border: none;
+    }}
+    QFrame#model_status_card {{
+        background: qlineargradient(x1:0,y1:0,x2:1,y2:0,
+            stop:0 {_rgba(panel2, 0.95)}, stop:1 {_rgba(panel, 0.88)});
+        border: 1px solid {_rgba(line, 0.65)};
+        border-radius: 10px;
+        margin: 1px 0;
+    }}
+    QFrame#model_status_card[active="true"] {{
+        border-color: {_rgba(accent, 0.55)};
+        background: qlineargradient(x1:0,y1:0,x2:1,y2:0,
+            stop:0 {_rgba(accent, 0.14)}, stop:1 {_rgba(panel2, 0.9)});
     }}
     QFrame#npu_monitor_card,
     QFrame#freq_badge {{
-        background: {panel2};
-        border: 1px solid {accent}55;
-        border-radius: 12px;
+        background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+            stop:0 {panel2}, stop:1 {panel});
+        border: 1px solid {_rgba(accent, 0.35)};
+        border-radius: 14px;
     }}
     QFrame#insight_rail QLabel {{
         font-family: {fam};
@@ -327,13 +378,14 @@ def insight_rail_qss(t: dict | None = None) -> str:
         background: transparent;
     }}
     QProgressBar {{
-        background: {panel2};
-        border: 1px solid {line};
-        border-radius: 5px;
-        max-height: 7px;
+        background: {panel};
+        border: 1px solid {_rgba(line, 0.5)};
+        border-radius: 6px;
+        max-height: 8px;
     }}
     QProgressBar::chunk {{
-        background: {accent};
-        border-radius: 4px;
+        background: qlineargradient(x1:0,y1:0,x2:1,y2:0,
+            stop:0 {accent}, stop:0.5 {accent2}, stop:1 {accent});
+        border-radius: 5px;
     }}
     """

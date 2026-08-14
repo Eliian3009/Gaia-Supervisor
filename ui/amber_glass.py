@@ -62,10 +62,17 @@ def paint_chrome_stack(painter: QPainter, rect: QRectF, *, line_color: str | Non
         accent = QColor("#c87840")
 
     grad = QLinearGradient(QPointF(rect.left(), rect.top()), QPointF(rect.left(), rect.bottom()))
-    grad.setColorAt(0.0, panel2.lighter(108))
-    grad.setColorAt(0.45, panel2)
-    grad.setColorAt(1.0, panel.darker(108))
+    grad.setColorAt(0.0, panel2.lighter(112))
+    grad.setColorAt(0.35, panel2)
+    grad.setColorAt(1.0, panel.darker(105))
     painter.fillRect(rect, grad)
+
+    warm = QRadialGradient(QPointF(rect.center().x(), rect.top() + 8), rect.width() * 0.65)
+    warm_glow = QColor(accent)
+    warm_glow.setAlpha(22)
+    warm.setColorAt(0.0, warm_glow)
+    warm.setColorAt(1.0, QColor(0, 0, 0, 0))
+    painter.fillRect(rect, warm)
 
     vignette = QRadialGradient(rect.center(), max(rect.width(), rect.height()) * 0.72)
     vignette.setColorAt(0.0, QColor(0, 0, 0, 0))

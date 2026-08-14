@@ -4,6 +4,38 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-14 16:40 — ui-polish-ambiant-verre
+- **Résultat** : PASS
+- **Commande / action** : `ambient_paint.py` · QSS dégradés chat/composer/bulles · InsightRail cartes + paintEvent cuivré · jauge NPU halo · pytest 19
+- **Attendu** : interface plus raffinée ambre/verre, profondeur visuelle
+- **Observé** : **19/19 PASS** · captures `ui-polish/` + 5-modes régénérées
+- **Erreurs** : (aucune)
+- **Notes** : demande « rend plus jolie l'ensemble »
+
+## 2026-08-14 16:31 — demo-live-novice-expert-video
+- **Résultat** : PASS
+- **Commande / action** : lancement GUI DISPLAY :1 · bascule Simple↔Expert · captures demo-01..04 · vidéo `demo-bascule-novice-expert.mp4` · collage annoté
+- **Attendu** : démonstration visuelle concrète pour l'utilisateur
+- **Observé** : fenêtre Gaia-Opal visible · 4 PNG live + vidéo 3.8 Mo + `DEMO-novice-vs-expert.png`
+- **Erreurs** : (aucune)
+- **Notes** : demande « TU ME MONTRERAS »
+
+## 2026-08-14 16:10 — comparaison-novice-vs-expert-captures
+- **Résultat** : PASS
+- **Commande / action** : captures offscreen 1400×860 novice + expert + expert réseau · composite côte-à-côte
+- **Attendu** : montrer visuellement la faible différenciation entre modes
+- **Observé** : **3 PNG + 1 composite** dans `/opt/cursor/artifacts/screenshots/novice-vs-expert/` · InsightRail identique · expert = +1 ligne modules/skins + hub vs chat
+- **Erreurs** : (aucune) · démo GUI live : fenêtre non visible sur DISPLAY :1
+- **Notes** : réponse utilisateur « montre moi »
+
+## 2026-08-14 16:00 — homogeneisation-ambre-rail-contextuel
+- **Résultat** : PASS
+- **Commande / action** : THEME_DEFAULT Orange Rouille · layout rail-contextuel sur 5 skins · insight_rail_qss ambre · pytest 11 + verify 5/5
+- **Attendu** : chrome homogène ambre · barre modules partout · accent thème unifié
+- **Observé** : **11/11 PASS** · **5/5 verify** · capture `05-amber-rail-contextuel-expert.png`
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/organic-font-depth-055a`
+
 ## 2026-08-14 15:55 — insight-rail-tous-skins-versions
 - **Résultat** : PASS
 - **Commande / action** : `insight_mount` partagé · skin_layouts accent · novice_home · tests 5 skins + mode simple · captures 5-modes
