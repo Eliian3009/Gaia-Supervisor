@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-14 13:52 — verify-skin-button-logic
+- **Résultat** : PASS
+- **Commande / action** : `pytest tests/test_skin_button_logic.py` (10 tests) + `tests/test_ui_skin.py` (14 total) · `scripts/verify_skin_button_logic.py` (DISPLAY=:1)
+- **Attendu** : sélection exclusive · signaux `skin_changed` (selector→shell→statusBar) · pas de re-émission au re-clic · matrice layout (module_bar, rail, combo) · persistance · slug invalide → défaut
+- **Observé** : **14/14 pytest PASS** · **5/5 verify_skin_button_logic PASS** (signaux, layout, config, statusBar, re-clic)
+- **Erreurs** : (aucune) — pollution `_runtime_override` entre tests corrigée (fixture autouse)
+- **Notes** : branche `cursor/verify-skin-buttons-055a` · matrice LAYOUT_MATRIX documentée dans tests
+
 ## 2026-08-14 13:45 — merge-main-5-modes-real-vm
 - **Résultat** : PASS
 - **Commande / action** : `git merge cursor/integrate-5-modes-055a` → `main` (push `a7126a8`) · `pytest tests/test_ui_skin.py` · `scripts/verify_5_modes_real.py` (DISPLAY=:1 xcb) · `python3 gaia_opal.py` tmux `gaia-opal-main` · démo GUI 5 skins
