@@ -1,8 +1,16 @@
 # TEST_LOG — Gaia-OS / Gaia-Opal
 
-**État référence :** v10.0.0-opal-gaiafinal · **32 apps** · UI minimaliste Gaia Minimal (thème Orange Rouille) · commit `d42a9fa`
+**État référence :** v10.0.0-opal-gaiafinal · **32 apps** · UI minimaliste Gaia Minimal (thème Orange Rouille) · commit `a7126a8`
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
+
+## 2026-08-14 13:45 — merge-main-5-modes-real-vm
+- **Résultat** : PASS
+- **Commande / action** : `git merge cursor/integrate-5-modes-055a` → `main` (push `a7126a8`) · `pytest tests/test_ui_skin.py` · `scripts/verify_5_modes_real.py` (DISPLAY=:1 xcb) · `python3 gaia_opal.py` tmux `gaia-opal-main` · démo GUI 5 skins
+- **Attendu** : 5 modes sur main · clics réels · module_bar masqué (chat-first/hub-tuiles) · persistance `ui_skin` · app stable VM
+- **Observé** : **4/4 pytest PASS** · **5/5 verify_5_modes_real PASS** (clic + config + captures `/opt/cursor/artifacts/screenshots/5-modes-real/`) · **gaia_opal pid stable** · sélecteur visible mode expert · vidéo `gaia-5-modes-main-verification.mp4`
+- **Erreurs** : (aucune bloquante)
+- **Notes** : merge direct `main` · défaut `rail-contextuel` · hub-tuiles masque bien module_bar (confirmé programmatique)
 
 ## 2026-08-14 13:10 — integrate-5-ui-modes
 - **Résultat** : PASS
