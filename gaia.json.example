@@ -1,5 +1,6 @@
 {
-  "base": "D:\\Gaia",
+  "_doc": "Exemple racine — copier vers config/gaia.json ou fusionner. Ne pas y mettre de secrets réels.",
+  "base": "<GAIA_BASE>",
   "repo_path": "<GAIA_BASE>",
   "server_host": "127.0.0.1",
   "server_port": 8001,
@@ -7,8 +8,9 @@
   "node_minipc_ip": "10.0.0.2",
   "chat_model": "qwen3:14b",
   "ollama_host": "127.0.0.1:11434",
+  "ollama_num_ctx": 4096,
   "deepseek_base": "https://openrouter.ai/api/v1",
   "reviewer_base": "https://openrouter.ai/api/v1",
   "reviewer_model": "deepseek/deepseek-v4-flash:free",
-  "openrouter_key": "REMPLIR_PAR_LA_CLE_OPENROUTER"
+  "openrouter_key": ""
 }

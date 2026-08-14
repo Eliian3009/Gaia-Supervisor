@@ -336,7 +336,7 @@ def capture_reconnection():
     # Bottom info
     ax.text(6, 1.5, '100% OFFLINE — Pas de dépendance cloud — Pas de clé API',
             fontsize=10, color=GAIA_TEXT, ha='center', fontweight='bold')
-    ax.text(6, 0.8, 'Raccourci : C:\\Users\\sangoku\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\Gaia-Ollama-Reconnect.lnk',
+    ax.text(6, 0.8, 'Raccourci : C:\\Users\\USER\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\Gaia-Ollama-Reconnect.lnk',
             fontsize=7.5, color=GAIA_GRAY, ha='center', fontfamily='monospace')
     ax.text(6, 0.2, 'Module : modules/personal_tracker.py  |  Script : _ollama_perso.ps1  |  Commit : ea75cee',
             fontsize=7.5, color=GAIA_GRAY, ha='center', fontfamily='monospace')

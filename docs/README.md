@@ -1,7 +1,7 @@
 # Documentation Gaia-OS
 
-**Version courante :** `v2.9.0-opal` (Edge Farm + RAG temps-réel + écosystème)  
-**Source de vérité statut :** [`ETAT-PROJET.md`](../ETAT-PROJET.md)
+**Version courante :** `v10.0.0-opal-gaiafinal` (Mesh + mobile + autonomie + sécurité)  
+**Source de vérité statut :** [`ETAT-PROJET.md`](../ETAT-PROJET.md) · **English:** [`README.en.md`](../README.en.md)
 
 ---
 
@@ -39,6 +39,7 @@
 | [**GUIDE-NOVICE-MINIMAL.md**](tuto/GUIDE-NOVICE-MINIMAL.md) | **Tutoriel interface minimaliste** — 7 agents, savoir, 24 modules |
 | [**guide-novice-minimal.html**](tuto/guide-novice-minimal.html) | Même guide en HTML autonome |
 | [GETTING-STARTED.md](GETTING-STARTED.md) | Installation, lancement, prérequis |
+| [**PUBLICATION.md**](PUBLICATION.md) | **Publication publique GitHub** — structure du dépôt |
 | [**TUTO-FONCTIONNEMENT.md**](tuto/TUTO-FONCTIONNEMENT.md) | **Tutoriel illustré — 21 modules + screens** |
 | [**tuto-fonctionnement.html**](tuto/tuto-fonctionnement.html) | Version HTML navigateur |
 | [**MODE-NOVICE.md**](tuto/MODE-NOVICE.md) | Pas à pas mode simple & expert |

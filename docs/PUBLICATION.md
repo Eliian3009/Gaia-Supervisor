@@ -1,0 +1,63 @@
+# Guide de publication publique
+
+Ce document décrit la structure du dépôt **Gaia-Supervisor** pour une diffusion open source sur GitHub.
+
+## Fichiers essentiels (racine)
+
+| Fichier | Rôle |
+|---------|------|
+| [README.md](../README.md) | Présentation principale (français) |
+| [README.en.md](../README.en.md) | Résumé anglais + quick start |
+| [LICENSE](../LICENSE) | Licence MIT du projet |
+| [THIRD_PARTY_LICENSES.md](../THIRD_PARTY_LICENSES.md) | Attributions (Projet-JARVIS, etc.) |
+| [SECURITY.md](../SECURITY.md) | Politique de sécurité et signalement |
+| [CONTRIBUTING.md](../CONTRIBUTING.md) | Guide contributeur |
+| [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | Code de conduite |
+| [CHANGELOG.md](../CHANGELOG.md) | Historique des versions |
+| [VERSION](../VERSION) | Version canonique (`10.0.0-opal-gaiafinal`) |
+| [requirements.txt](../requirements.txt) | Dépendances Python |
+| [pyproject.toml](../pyproject.toml) | Métadonnées paquet (pip / outils) |
+
+## Configuration utilisateur (non versionnée)
+
+| Fichier | Action |
+|---------|--------|
+| `config/gaia.json` | Copier depuis `config/gaia.json.example` |
+| `gaia.json` (racine) | Optionnel — voir `gaia.json.example` |
+| `.env` | Copier depuis `.env.gaia-real.example` si besoin |
+
+Ces fichiers sont **gitignorés** ; ne jamais y committer de clés API.
+
+## Arborescence documentée
+
+```
+docs/
+├── README.md              # Index documentation
+├── GETTING-STARTED.md     # Installation
+├── ARCHITECTURE.md        # Architecture technique
+├── tuto/                  # Tutoriels + captures
+├── presentation/exports/  # PDF publics
+├── formation/             # Parcours développeur
+└── PUBLICATION.md         # Ce fichier
+```
+
+## Releases GitHub
+
+1. Tag : `v10.0.0-opal-gaiafinal`
+2. CI : `.github/workflows/build.yml` (build Windows EXE)
+3. Artefacts : publier via **GitHub Releases** (pas dans le dépôt git)
+
+## Checklist avant annonce publique
+
+- [ ] Aucun chemin personnel (`C:\Users\...`) dans les fichiers suivis
+- [ ] Aucune clé API réelle dans l'historique git
+- [ ] `LICENSE` et `SECURITY.md` présents
+- [ ] README avec lien clone + installation
+- [ ] Version alignée : `VERSION`, README, `installer/`, `CHANGELOG.md`
+- [ ] Modèles Ollama documentés (`ollama pull qwen3:14b`)
+
+## Liens
+
+- Dépôt : https://github.com/Eliian3009/Gaia-Supervisor
+- Branche principale : https://github.com/Eliian3009/Gaia-Supervisor/tree/main
+- Releases : https://github.com/Eliian3009/Gaia-Supervisor/releases

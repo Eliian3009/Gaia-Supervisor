@@ -350,5 +350,5 @@ if __name__ == "__main__":
     gc.log_event("auto", f"  logs: {PRESENCE_LOG}", "info")
     gc.log_event("auto", f"  agenda: {AGENDA_FILE}", "info")
     t = PresenceTracker()
-    ev = t.update([{"name": "sangoku"}], reco_done=True)
+    ev = t.update([{"name": "USER"}], reco_done=True)
     gc.log_event("auto", f"  immediate (debounce non atteint): {ev}", "info")

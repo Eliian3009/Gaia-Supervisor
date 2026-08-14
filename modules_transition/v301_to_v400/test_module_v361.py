@@ -1,5 +1,7 @@
 import sys
-sys.path.insert(0, r"C:\Users\sangoku\Documents\Gaia-Opal-Work")
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 
 from modules_transition.v301_to_v400.module_v361 import (
     handle_auth,

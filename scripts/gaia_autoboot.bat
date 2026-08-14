@@ -2,7 +2,7 @@
 REM Gaia-Opal V1700 — Auto-bootstrap services au login (zero UAC)
 REM Lance mediamtx + ffmpeg push + docker start frigate
 REM Trust=0 — aucun token
-set "WB=C:\Users\sangoku\Documents\Gaia-Opal-Work"
+set "WB=%CD%"
 set "MEDIAMTX=%USERPROFILE%\scrypted\mediamtx\mediamtx.exe"
 set "RTSP_URL=rtsp://127.0.0.1:8554/usb"
 

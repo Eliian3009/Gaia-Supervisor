@@ -119,6 +119,13 @@ certs/gaia-opal-codesign.cer
 certs/extracted.cer
 certs/gaia-opal-codesign.der
 certs/gaia-opal-codesign.pem
-.gitignore certs V1900-add-extracted.der-pem
+certs/V1900-add-extracted.der-pem
 modules/presence.py
 .gaia_splash_done
+
+# Publication publique — configs locales et journaux dev
+gaia.json
+security-audit-report.md
+RAPPORT-*.md
+TEST_LOG.md
+.pytest_cache/

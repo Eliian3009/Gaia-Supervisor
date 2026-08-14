@@ -2,8 +2,8 @@
 # V1600 — Build Gaia-Opal full (clean + PyInstaller .spec + sign)
 set -uo pipefail
 
-WB='/c/Users/sangoku/Documents/Gaia-Opal-Work'
-PY='D:/Gaia/.venv/Scripts/python.exe'
+WB='/c/Users/USER/Documents/Gaia-Opal-Work'
+PY='%GAIA_BASE%\.venv/Scripts/python.exe'
 cd "$WB"
 
 echo "=== V1600 Build (clean+spec) ==="

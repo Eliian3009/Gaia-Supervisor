@@ -226,7 +226,7 @@ def build_examples() -> list[dict]:
         ("D:\\\\Gaia\\\\config\\\\gaia.json",
          "gc.path('config') / 'gaia.json'",
          "lire la configuration"),
-        ("C:\\\\Users\\\\sangoku\\\\logs\\\\gaia.log",
+        ("C:\\\\Users\\\\USER\\\\logs\\\\gaia.log",
          "gc.path('logs') / 'gaia.log'",
          "ecrire dans les journaux"),
         ("/home/gaia/models/base.gguf",

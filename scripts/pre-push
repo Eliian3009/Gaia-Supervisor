@@ -14,8 +14,8 @@ if [ -x "$ROOT/.venv/Scripts/python.exe" ]; then
   PY="$ROOT/.venv/Scripts/python.exe"
 elif [ -x "/d/Gaia/.venv/Scripts/python.exe" ]; then
   PY="/d/Gaia/.venv/Scripts/python.exe"
-elif [ -x "C:/Users/sangoku/AppData/Local/hermes/hermes-agent/venv/Scripts/python.exe" ]; then
-  PY="C:/Users/sangoku/AppData/Local/hermes/hermes-agent/venv/Scripts/python.exe"
+elif [ -x "%LOCALAPPDATA%\hermes/hermes-agent/venv/Scripts/python.exe" ]; then
+  PY="%LOCALAPPDATA%\hermes/hermes-agent/venv/Scripts/python.exe"
 else
   PY="${PYTHON:-python}"
 fi

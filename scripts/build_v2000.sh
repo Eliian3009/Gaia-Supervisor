@@ -1,8 +1,8 @@
 #!/bin/bash
 # V2000 — Package Gaia-Opal (one-folder → zip → bureau installer)
 set -uo pipefail
-WB='/c/Users/sangoku/Documents/Gaia-Opal-Work'
-PY='D:/Gaia/.venv/Scripts/python.exe'
+WB='/c/Users/USER/Documents/Gaia-Opal-Work'
+PY='%GAIA_BASE%\.venv/Scripts/python.exe'
 cd "$WB"
 
 echo "=== V2000 Package (one-folder → zip Bureau) ==="

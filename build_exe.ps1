@@ -20,7 +20,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$RepoRoot = "C:\Users\sangoku\Documents\Gaia-Vault\03-Projects\Gaia-Supervisor"
+$RepoRoot = "%USERPROFILE%\Documents\Gaia-Vault\03-Projects\Gaia-Supervisor"
 $VenvPython = "D:\Gaia\.venv\Scripts\python.exe"
 $VenvPyInstaller = "D:\Gaia\.venv\Scripts\pyinstaller.exe"
 $DistDir = "$RepoRoot\dist"

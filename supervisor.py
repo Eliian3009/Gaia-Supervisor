@@ -542,7 +542,7 @@ footer{border-top:1px solid var(--line);padding:10px 20px;color:var(--dim);font-
           <button class="ghost" onclick="snapshot()">📸 SNAPSHOT</button>
           <button class="ghost" onclick="autoQuality()">🎚 QUALITÉ AUTO</button>
           <button class="ghost" onclick="recognize()">👤 RECONNAÎTRE</button>
-          <button class="ghost" onclick="enrollFace()">👤 ENREGISTRER ELIIAN</button>
+          <button class="ghost" onclick="enrollFace()">👤 ENREGISTRER UN VISAGE</button>
           <button class="ghost" id="btnMic" onclick="toggleVoice()">🎤 PARLER</button>
         </div>
         <div class="videowrap" id="videowrap">
@@ -672,7 +672,7 @@ async function enrollFace(){
   const orig=btn.textContent;
   btn.textContent='⏳ ENREGISTREMENT...'; btn.disabled=true;
   try{
-    const r=await (await fetch('/api/faces/register_name',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Eliian'})})).json();
+    const r=await (await fetch('/api/faces/register_name',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Utilisateur'})})).json();
     if(r.error){ document.getElementById('reco').textContent='RECO: '+r.error; }
     else { document.getElementById('reco').textContent='RECO: ✅ '+r.registered+' ('+r.score+')'; }
   }catch(e){ document.getElementById('reco').textContent='RECO: err '+e; }

@@ -19,12 +19,12 @@ if %ERRORLEVEL% EQU 99 (
     echo.
     echo [2/2] Elevation necessaire -- relance elevation...
     timeout /t 2 >NUL
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "Start-Process powershell.exe -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File \"C:\Users\sangoku\Gaia-Supervisor\_apply_all_final.ps1\"' -Verb RunAs -Wait"
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "Start-Process powershell.exe -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File \"%CD%\_apply_all_final.ps1\"' -Verb RunAs -Wait"
     echo.
 ) else (
     echo.
     echo [2/2] Elevation OK ou pas admin -- lance setup en direct...
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Users\sangoku\Gaia-Supervisor\_apply_all_final.ps1"
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\_apply_all_final.ps1"
 )
 echo.
 echo ==== FIN SBM ====
@@ -33,5 +33,5 @@ echo === SHARE STATUS ===
 powershell.exe -NoProfile -Command "Get-SmbShare | Where-Object { `$_.Name -eq 'Gaia' } | Format-Table Name,Path -AutoSize | Out-String -Width 120"
 echo.
 echo === LOG ===
-type "C:\Users\sangoku\Gaia-Supervisor\_apply_all_final.log" 2>nul | more
+type "%CD%\_apply_all_final.log" 2>nul | more
 pause

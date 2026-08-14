@@ -1,12 +1,12 @@
 # Ga-ia — Installation et utilisation
 
-*Version 1.2.0-opal — installateur complet Windows*
+*Version 10.0.0-opal-gaiafinal — installateur complet Windows*
 
 ## Installation rapide
 
 ### Option A — Installateur MSI (recommandé, utilisateur final)
 
-1. Télécharge `Gaia-Opal-Setup-1.2.0-opal.exe` (ou build local)
+1. Télécharge `Gaia-Opal-Setup-10.0.0-opal-gaiafinal.exe` (ou build local depuis [Releases](https://github.com/Eliian3009/Gaia-Supervisor/releases))
 2. Lance l'installateur — coche **« Installer Ollama + FFmpeg + configurer GAIA_BASE »**
 3. Ouvre **Ga-ia** depuis le Bureau ou le menu Démarrer
 
@@ -14,7 +14,7 @@ L'installateur configure automatiquement :
 
 | Composant | Rôle |
 |-----------|------|
-| **Gaia-Opal-1.2.0-opal.exe** | Application bureau (PyQt6, offline) |
+| **Gaia-Opal-10.0.0-opal-gaiafinal.exe** | Application bureau (PyQt6, offline) |
 | **Ollama** | Moteur LLM local (chat, voix, vision) |
 | **FFmpeg** | Flux caméra MJPEG |
 | **GAIA_BASE** | `%USERPROFILE%\Gaia` — données, config, logs |

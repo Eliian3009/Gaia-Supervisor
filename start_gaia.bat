@@ -10,7 +10,7 @@ echo.
 
 REM Chemins (adapter si necessaire)
 set GAIA_ROOT=D:\Gaia
-set REPO_ROOT=C:\Users\sangoku\Documents\Gaia-Vault\03-Projects\Gaia-Supervisor
+set REPO_ROOT=%USERPROFILE%\Documents\Gaia-Vault\03-Projects\Gaia-Supervisor
 set VENV_PYTHON=%GAIA_ROOT%\.venv\Scripts\python.exe
 
 REM Verifications

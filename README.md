@@ -1,16 +1,34 @@
 # ▌GAIA-OS / Gaia-Opal — v10.0.0-opal-gaiafinal
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
+[![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](requirements.txt)
+[![English README](https://img.shields.io/badge/README-English-blue.svg)](README.en.md)
+
 **Gaia-OS** est le noyau local (kernel, services, ToolRegistry). **Gaia-Opal** est l'interface bureau native — compagnon IA **offline**, **Trust=0**, **100 % français**, **sans page web** par défaut.
 
-> **Version :** `v10.0.0-opal-gaiafinal` (GAIA-OS complète : Mesh + mobile + autonomie + sécurité + produits finaux)  `
-> **EXE :** `Gaia-Opal-<version>.exe` (ex. `Gaia-Opal-10.0.0-opal-gaiafinal.exe`) · **Entry UI :** `gaia_opal.py`  `
-> **Repo cloné :** `C:\Users\sangoku\Gaia-Supervisor` (source de vérité)  
-> **Doc complète :** [`docs/README.md`](docs/README.md) · **Statut :** [`ETAT-PROJET.md`](ETAT-PROJET.md)  
-> **Arborescence :** [`ARBORESCENCE-FONCTIONNELLE.md`](ARBORESCENCE-FONCTIONNELLE.md)
+> **Version :** `v10.0.0-opal-gaiafinal` (GAIA-OS complète : Mesh + mobile + autonomie + sécurité + produits finaux)  
+> **EXE :** `Gaia-Opal-<version>.exe` · **Entry UI :** `gaia_opal.py`  
+> **Dépôt :** [github.com/Eliian3009/Gaia-Supervisor](https://github.com/Eliian3009/Gaia-Supervisor)  
+> **Doc :** [`docs/README.md`](docs/README.md) · **Contribuer :** [`CONTRIBUTING.md`](CONTRIBUTING.md) · **Sécurité :** [`SECURITY.md`](SECURITY.md)
 
 ---
 
-## ✨ Principes
+## 🌐 Installation publique
+
+```bash
+git clone https://github.com/Eliian3009/Gaia-Supervisor.git
+cd Gaia-Supervisor
+```
+
+| Profil | Commande |
+|--------|----------|
+| **Utilisateur Windows** | `Install-Gaia.bat` puis `Lancer-GaiaOpal-Avec-Ollama.bat` |
+| **Développeur** | `pip install -r requirements.txt` · copier `config/gaia.json.example` → `config/gaia.json` |
+| **Modèle LLM** | `ollama pull qwen3:14b` (défaut chat) |
+
+Licence **MIT** · [README anglais](README.en.md) · [Contribuer](CONTRIBUTING.md) · [Sécurité](SECURITY.md) · [Releases](https://github.com/Eliian3009/Gaia-Supervisor/releases)
+
+---
 
 | Principe | Détail |
 |----------|--------|
