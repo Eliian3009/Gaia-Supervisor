@@ -90,22 +90,10 @@ def minimal_shell_qss(t: dict | None = None) -> str:
         background: transparent;
         border: none;
     }}
-    QPushButton#suggestion_chip {{
-        background: {panel2};
-        border: 1px solid {line};
-        border-radius: 12px;
-        padding: 3px 8px;
-        color: {muted};
-        font-family: {fam};
-        font-size: {chrome_px(11)}px;
-    }}
-    QPushButton#suggestion_chip:hover {{
-        border-color: {accent};
-        color: {ink};
-    }}
+    QPushButton#suggestion_chip,
     QPushButton#module_chip {{
-        font-family: {fam};
-        font-size: {chrome_px(11)}px;
+        background: transparent;
+        border: none;
     }}
     QFrame#module_chip_bar {{
         background: transparent;

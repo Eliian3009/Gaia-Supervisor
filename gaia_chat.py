@@ -588,8 +588,9 @@ class GaiaChatPanel(QWidget):
     open_app_requested = pyqtSignal(str)
     preview_requested = pyqtSignal(str)
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, *, embedded: bool = False):
         super().__init__(parent)
+        self._embedded = embedded
         self._agent = GaiaAgent()
         self._messages = []
         self._init_ui()
@@ -609,20 +610,19 @@ class GaiaChatPanel(QWidget):
 
         header = QFrame()
         header.setObjectName("chat_toolbar")
-        from ui.pill_metrics import CHAT_BAR_H, TAB_SPACING
+        header_layout = QHBoxLayout(header)
+        from ui.pill_metrics import apply_composer_layout, apply_toolbar_layout
         from ui.ui_typography import chrome_font, organic_family_css
 
-        header.setFixedHeight(CHAT_BAR_H)
-        header_layout = QHBoxLayout(header)
-        header_layout.setContentsMargins(10, 4, 10, 4)
-        header_layout.setSpacing(TAB_SPACING)
+        apply_toolbar_layout(header)
         fam = organic_family_css()
-        header_title = QLabel("Chat avec Ga-ia")
+        header_title = QLabel("Modèle" if self._embedded else "Chat avec Ga-ia")
         header_title.setObjectName("title")
         header_title.setFont(chrome_font(11, weight=QFont.Weight.DemiBold))
         header_title.setStyleSheet(f"font-family:{fam};")
         header_layout.addWidget(header_title)
         self._model_selector = QComboBox()
+        self._model_selector.setObjectName("agent_combo")
         self._model_selector.setMinimumWidth(220)
         self._model_selector.setFont(chrome_font(9))
         # NORME 33dbaa8: source unique core.models_config (pas de liste en dur).
@@ -658,10 +658,8 @@ class GaiaChatPanel(QWidget):
 
         input_bar = QFrame()
         input_bar.setObjectName("minimal_composer")
-        input_bar.setFixedHeight(52)
         input_layout = QHBoxLayout(input_bar)
-        input_layout.setContentsMargins(10, 6, 10, 6)
-        input_layout.setSpacing(TAB_SPACING)
+        apply_composer_layout(input_bar)
         self._input = QLineEdit()
         self._input.setObjectName("minimal_input")
         self._input.setPlaceholderText("Demande à Ga-ia…")

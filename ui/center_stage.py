@@ -8,7 +8,12 @@ from apps.registry import get_app, list_apps
 from core.agents import agent_for_app
 from core.gaia_common import GAIA_VERSION
 from ui.agent_tokens import agent_badge_style
-from ui.card_styles import center_stage_qss, sync_from_theme
+from ui.pill_metrics import (
+    CHAT_STAGE_APPS,
+    CHROME_HEADER_H,
+    CHROME_ROW_MARGINS,
+    TAB_SPACING,
+)
 
 
 class CenterStage(QFrame):
@@ -29,10 +34,10 @@ class CenterStage(QFrame):
 
         self._topbar = QFrame()
         self._topbar.setObjectName("center_topbar")
-        self._topbar.setFixedHeight(52)
+        self._topbar.setFixedHeight(CHROME_HEADER_H)
         top_lay = QHBoxLayout(self._topbar)
-        top_lay.setContentsMargins(16, 8, 16, 8)
-        top_lay.setSpacing(12)
+        top_lay.setContentsMargins(*CHROME_ROW_MARGINS)
+        top_lay.setSpacing(TAB_SPACING)
 
         left_col = QVBoxLayout()
         left_col.setSpacing(2)
@@ -64,10 +69,10 @@ class CenterStage(QFrame):
 
         root.addWidget(self._topbar)
 
-        accent = QFrame()
-        accent.setObjectName("center_accent_line")
-        accent.setFixedHeight(2)
-        root.addWidget(accent)
+        self._accent_line = QFrame()
+        self._accent_line.setObjectName("center_accent_line")
+        self._accent_line.setFixedHeight(2)
+        root.addWidget(self._accent_line)
 
         self._stack = QStackedWidget()
         self._stack.setObjectName("panels")
@@ -100,7 +105,16 @@ class CenterStage(QFrame):
         self._module_hint.setText(spec.description[:120] if spec.description else "")
         self._agent_badge.setText(f"{agent.icon} {agent.label}")
         self._agent_badge.setStyleSheet(agent_badge_style(agent.id, active=True))
+        chat_like = spec.app_id in CHAT_STAGE_APPS
+        self._topbar.setVisible(not chat_like)
+        self._accent_line.setVisible(not chat_like)
+
+    def set_topbar_visible(self, visible: bool) -> None:
+        self._topbar.setVisible(visible)
+        self._accent_line.setVisible(visible)
 
     def apply_theme(self, panel: str, line: str) -> None:
+        from ui.card_styles import center_stage_qss, sync_from_theme
+
         sync_from_theme()
         self.setStyleSheet(center_stage_qss(panel, line))

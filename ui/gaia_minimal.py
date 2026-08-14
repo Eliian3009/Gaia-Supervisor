@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import (
-    QComboBox,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -16,23 +15,20 @@ from PyQt6.QtWidgets import (
 )
 
 from core.gaia_common import GAIA_VERSION
-from core.agents import detect_agent, get_agent, ui_agents
+from core.agents import detect_agent, get_agent
 from core.ui_mode import MODE_NOVICE
 from gaia_chat import GaiaAgent
-from ui.agent_tokens import color_for_agent
-from ui.amber_glass_pill import AmberGlassCircleButton, AmberGlassIconButton, AmberGlassPillButton
-from ui.controls import ModeSwitch, ToggleSwitch
+from ui.amber_glass_pill import AmberGlassCircleButton, AmberGlassPillButton
 from ui.media_bar import MediaBar
 from ui.pill_metrics import (
-    CHROME_HEADER_H,
-    ICON_BTN_RELIEF,
-    ICON_BTN_SIZE,
+    CHAT_BUBBLE_MAX_W,
     SUGGESTION_ROW_H,
     TAB_RELIEF,
     TAB_SPACING,
-    apply_row_layout,
+    apply_composer_layout,
 )
-from ui.themes import get_t
+from ui.shell_chrome import AgentRail, ShellHeader
+from ui.themes import THEME_DEFAULT, get_t
 
 
 class MinimalBubble(QFrame):
@@ -68,7 +64,7 @@ class MinimalBubble(QFrame):
         body = QLabel(text)
         body.setWordWrap(True)
         body.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        body.setMaximumWidth(720)
+        body.setMaximumWidth(CHAT_BUBBLE_MAX_W)
         body.setStyleSheet(f"font-size:16px;color:{ink};background:transparent;line-height:1.45;")
         lay.addWidget(body)
 
@@ -122,63 +118,23 @@ class GaiaMinimalShell(QWidget):
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
 
-        # ── En-tête unique ──
-        header = QFrame()
-        header.setObjectName("minimal_header")
-        header.setFixedHeight(CHROME_HEADER_H)
-        hl = QHBoxLayout(header)
-        hl.setContentsMargins(10, 4, 10, 4)
-        hl.setSpacing(TAB_SPACING)
+        # ── Chrome partagé (même composants que le mode expert) ──
+        self.header = ShellHeader(MODE_NOVICE, THEME_DEFAULT, expert=False)
+        self.header.agent_combo.currentIndexChanged.connect(self._on_agent_combo)
+        self.header.drawer_toggled.connect(self._on_drawer)
+        self.header.mode_changed.connect(self._on_mode_switch)
+        self.header.auto_toggle.toggled.connect(self._on_autopilot)
+        root.addWidget(self.header)
 
-        brand = QLabel("Ga-ia")
-        brand.setObjectName("minimal_brand")
-        hl.addWidget(brand)
+        self.agent_rail = AgentRail()
+        self.agent_rail.agent_selected.connect(self._on_agent_chip)
+        root.addWidget(self.agent_rail)
 
-        self._agent_combo = QComboBox()
-        self._agent_combo.setObjectName("agent_combo")
-        self._agent_combo.setMinimumWidth(160)
-        for agent in ui_agents():
-            label = f"{agent.icon}  {agent.label}"
-            if agent.id == "auto":
-                label += "  (auto)"
-            self._agent_combo.addItem(label, agent.id)
-        self._agent_combo.currentIndexChanged.connect(self._on_agent_combo)
-        hl.addWidget(self._agent_combo)
-
-        hl.addStretch(1)
-
-        self._btn_media = AmberGlassIconButton("📷", size=ICON_BTN_SIZE, radius=10, relief=ICON_BTN_RELIEF)
-        self._btn_media.setObjectName("header_tool_btn")
-        self._btn_media.setToolTip("Caméra et micro")
-        self._btn_media.clicked.connect(self._toggle_media)
-        hl.addWidget(self._btn_media)
-
-        auto_lbl = QLabel("Auto")
-        auto_lbl.setObjectName("minimal_muted")
-        hl.addWidget(auto_lbl)
-        self._auto_toggle = ToggleSwitch(False)
-        self._auto_toggle.toggled.connect(self._on_autopilot)
-        hl.addWidget(self._auto_toggle)
-
-        self._mode_switch = ModeSwitch(MODE_NOVICE)
-        self._mode_switch.mode_changed.connect(self._on_mode_switch)
-        hl.addWidget(self._mode_switch)
-        root.addWidget(header)
-
-        # ── Rail agents (pills colorées) ──
-        agent_rail = QFrame()
-        agent_rail.setObjectName("minimal_agent_rail")
-        ar_lay = QHBoxLayout(agent_rail)
-        apply_row_layout(agent_rail)
-        for agent in ui_agents():
-            c = color_for_agent(agent.id)
-            pill = AmberGlassPillButton(f"{agent.icon} {agent.label}", c, relief=TAB_RELIEF)
-            pill.setObjectName(f"agent_pill_{agent.id}")
-            pill.clicked.connect(lambda _, aid=agent.id: self._on_agent_chip(aid))
-            self._agent_buttons[agent.id] = pill
-            ar_lay.addWidget(pill)
-        ar_lay.addStretch()
-        root.addWidget(agent_rail)
+        self._agent_combo = self.header.agent_combo
+        self._auto_toggle = self.header.auto_toggle
+        self._mode_switch = self.header.mode_switch
+        self._btn_media = self.header.btn_media
+        self._agent_buttons = self.agent_rail._buttons
 
         # ── Corps : chat ──
         body = QHBoxLayout()
@@ -226,8 +182,7 @@ class GaiaMinimalShell(QWidget):
         composer = QFrame()
         composer.setObjectName("minimal_composer")
         cl = QHBoxLayout(composer)
-        cl.setContentsMargins(10, 6, 10, 6)
-        cl.setSpacing(TAB_SPACING)
+        apply_composer_layout(composer)
         self._input = QLineEdit()
         self._input.setObjectName("minimal_input")
         self._input.setPlaceholderText("Demandez en langage courant…")
@@ -282,10 +237,14 @@ class GaiaMinimalShell(QWidget):
         if agent_id != "auto" and agent.app_ids:
             self.open_app_requested.emit(agent.app_ids[0])
 
+    def _on_drawer(self, key: str, checked: bool) -> None:
+        if key == "media":
+            self._media_open = checked
+            self._media_wrap.setVisible(checked)
+            self._media_wrap.setMaximumHeight(280 if checked else 0)
+
     def _toggle_media(self) -> None:
-        self._media_open = self._btn_media.isChecked()
-        self._media_wrap.setVisible(self._media_open)
-        self._media_wrap.setMaximumHeight(280 if self._media_open else 0)
+        self._on_drawer("media", self._btn_media.isChecked())
 
     def _use_suggestion(self, text: str) -> None:
         self._input.setText(text)
@@ -373,7 +332,7 @@ class GaiaMinimalShell(QWidget):
         self.mode_change_requested.emit(mode)
 
     def sync_mode(self, mode: str) -> None:
-        self._mode_switch.sync_mode(mode)
+        self.header.sync_mode(mode)
 
     def stop(self) -> None:
         if hasattr(self._media, "stop_all"):

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from core.ui_skin import get_concept
+from ui.pill_metrics import SKIN_ROW_HEIGHTS
 
 
 def apply_skin_layout(shell, slug: str) -> None:
@@ -16,21 +17,15 @@ def apply_skin_layout(shell, slug: str) -> None:
     stage = getattr(shell, "_stage_host", None)
     header = getattr(shell, "header", None)
 
+    mod_h, rail_h = SKIN_ROW_HEIGHTS.get(slug, (42, 42))
     show_modules = slug in ("rail-contextuel", "onglets-recherche", "flux-unique")
+
     if module_bar is not None:
         module_bar.setVisible(show_modules)
-        if slug == "onglets-recherche":
-            module_bar.setFixedHeight(44)
-        elif slug == "flux-unique":
-            module_bar.setFixedHeight(38)
-        else:
-            module_bar.setFixedHeight(42)
+        module_bar.setFixedHeight(mod_h)
 
     if agent_rail is not None:
-        if slug == "hub-tuiles":
-            agent_rail.setFixedHeight(44)
-        else:
-            agent_rail.setFixedHeight(42)
+        agent_rail.setFixedHeight(rail_h)
 
     if header is not None and hasattr(header, "agent_combo"):
         header.agent_combo.setVisible(slug != "chat-first" and not getattr(header, "_expert", False))

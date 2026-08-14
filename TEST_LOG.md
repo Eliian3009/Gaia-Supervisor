@@ -4,7 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
-## 2026-08-14 15:22 — wide-tabs-relief-layout
+## 2026-08-14 15:32 — ui-coherence-unified
+- **Résultat** : PASS
+- **Commande / action** : `pill_metrics` source unique · `ShellHeader`+`AgentRail` en mode simple · suppression barre hub dupliquée · topbar stage masquée pour chat · pytest 17
+- **Attendu** : une seule logique chrome/chat · pas de toolbars empilées · métriques alignées
+- **Observé** : **17/17 PASS** · **5/5 verify** · capture `full-ui-coherent.png`
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/organic-font-depth-055a`
+
 - **Résultat** : PASS
 - **Commande / action** : `pill_metrics.py` onglets ×2 (pad 24px) · rangées 42px équilibrées · relief 1.34+ · barres chat/hub alignées · pytest 13 · verify 5/5
 - **Attendu** : onglets larges · tailles cohérentes chrome + zone chat · plus de relief 3D

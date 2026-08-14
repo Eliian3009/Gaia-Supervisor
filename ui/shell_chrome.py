@@ -22,6 +22,7 @@ from ui.amber_glass_pill import AmberGlassIconButton, AmberGlassPillButton
 from ui.controls import ModeSwitch, ToggleSwitch
 from ui.pill_metrics import (
     CHROME_HEADER_H,
+    CHROME_ROW_MARGINS,
     CHROME_SKIN_ROW_H,
     ICON_BTN_RELIEF,
     ICON_BTN_SIZE,
@@ -46,7 +47,7 @@ class ShellHeader(QFrame):
         self.setFixedHeight(CHROME_HEADER_H)
         self._expert = expert
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(10, 4, 10, 4)
+        lay.setContentsMargins(*CHROME_ROW_MARGINS)
         lay.setSpacing(TAB_SPACING)
 
         brand = QLabel("Ga-ia")
@@ -172,7 +173,7 @@ class ModuleChipBar(QFrame):
         self._host = QWidget()
         self._host.setStyleSheet("background: transparent;")
         self._row = QHBoxLayout(self._host)
-        self._row.setContentsMargins(10, 3, 10, 3)
+        self._row.setContentsMargins(*CHROME_ROW_MARGINS)
         self._row.setSpacing(TAB_SPACING)
         self._scroll.setWidget(self._host)
         outer.addWidget(self._scroll)
