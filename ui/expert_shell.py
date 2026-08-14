@@ -5,6 +5,7 @@ from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout, QWidget
 
 from core.ui_mode import MODE_EXPERT
+from ui.insight_mount import ensure_insight_visible
 from ui.insight_rail import InsightRail
 from ui.live_creations import LiveCreations
 from ui.shell_chrome import AgentRail, ChromeStack, ModuleChipBar, ShellHeader
@@ -81,6 +82,7 @@ class GaiaExpertShell(QFrame):
         self._body.addWidget(self.live_creations)
 
         self.insight_rail = InsightRail()
+        ensure_insight_visible(self.insight_rail)
         self._body.addWidget(self.insight_rail)
 
         body_w = QWidget()
@@ -108,6 +110,9 @@ class GaiaExpertShell(QFrame):
     def set_chrome_visible(self, visible: bool) -> None:
         self._chrome_visible = visible
         self._chrome.setVisible(visible)
+        ensure_insight_visible(getattr(self, "insight_rail", None))
+        if hasattr(self, "insight_rail"):
+            self.insight_rail.refresh_all()
 
     def set_active_panel(self, panel_idx: int) -> None:
         from apps.registry import panel_order
@@ -177,6 +182,8 @@ class GaiaExpertShell(QFrame):
     def apply_skin(self, slug: str) -> None:
         self.skin_selector.select_skin(slug, emit=False)
         apply_skin_layout(self, slug)
+        if hasattr(self, "insight_rail"):
+            self.insight_rail.refresh_all()
 
     def _on_skin_changed(self, slug: str) -> None:
         apply_skin_layout(self, slug)
@@ -240,6 +247,7 @@ class GaiaExpertShell(QFrame):
         else:
             widget.setFixedWidth(0)
             widget.setVisible(False)
+        ensure_insight_visible(getattr(self, "insight_rail", None))
 
     def _close_drawer(self, key: str) -> None:
         btn = getattr(self.header, f"btn_{key}", None)

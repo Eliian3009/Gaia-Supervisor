@@ -21,7 +21,8 @@ from gaia_chat import GaiaAgent
 from core.companion_vibes import COMPANION_VIBES, CompanionVibe, default_vibe
 from core.gaia_common import GAIA_VERSION
 from core.ui_mode import MODE_EXPERT, MODE_NOVICE
-from ui.amber_glass_pill import AmberGlassCircleButton, AmberGlassPillButton
+from ui.amber_glass_pill import AmberGlassPillButton
+from ui.insight_mount import attach_insight_rail
 from ui.pill_metrics import SUGGESTION_ROW_H, TAB_RELIEF, TAB_SPACING
 from ui.controls import ModeSwitch, ToggleSwitch, novice_interactive_qss
 from ui.media_bar import MediaBar
@@ -239,10 +240,12 @@ class NoviceHome(QWidget):
 
         root.addWidget(chat_col, 3)
 
-        # ── Colonne média ──
+        self.insight_rail = attach_insight_rail(root)
+
+        # ── Colonne média (sous le rail insight) ──
         self._media = MediaBar()
-        self._media.setMinimumWidth(280)
-        self._media.setMaximumWidth(360)
+        self._media.setMinimumWidth(220)
+        self._media.setMaximumWidth(280)
         root.addWidget(self._media, 1)
 
     def _set_vibe(self, vibe: CompanionVibe) -> None:
@@ -394,9 +397,16 @@ class NoviceHome(QWidget):
 
     def apply_theme(self) -> None:
         """Rafraîchit les styles selon le thème actif."""
+        from ui.themes import get_t
+
         self.setStyleSheet(novice_interactive_qss())
         if hasattr(self, "_mode_switch"):
             self._mode_switch.apply_theme()
+        if hasattr(self, "insight_rail"):
+            t = get_t()
+            self.insight_rail.apply_theme(t["panel"], t["line"])
 
     def stop(self) -> None:
         self._media.stop_all()
+        if hasattr(self, "insight_rail"):
+            self.insight_rail.stop_timers()

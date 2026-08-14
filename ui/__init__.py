@@ -8,6 +8,7 @@ Structure active :
   ui/expert_sidebar.py -> navigation expert (groupes repliables)
   ui/status_column.py  -> colonne droite (état système, tiroir)
   ui/insight_rail.py   -> rail droit persistant (modèles + métriques)
+  ui/insight_mount.py  -> montage partagé du rail (tous shells)
   ui/novice_home.py    -> mode simple (chat + média)
   ui/controls.py       -> switch mode, toggles
   ui/widgets/          -> wasteland_textures (procédural)

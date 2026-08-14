@@ -84,6 +84,39 @@ def test_insight_rail_model_rows():
 
 
 @skip_gui
+def test_insight_rail_all_skins_visible():
+    from core.ui_skin import list_concepts
+    from ui.expert_shell import GaiaExpertShell
+    from ui.insight_mount import ensure_insight_visible
+
+    shell = GaiaExpertShell("expert", "orange_rouille", ping_fn=lambda ip, t: False)
+    shell.show()
+    _APP.processEvents()
+    for concept in list_concepts():
+        shell.apply_skin(concept.slug)
+        rail = shell.insight_rail
+        ensure_insight_visible(rail)
+        assert rail.width() >= rail.minimumWidth()
+        assert len(rail._model_rows) >= 4
+    shell.stop_timers()
+
+
+@skip_gui
+def test_novice_mode_insight_rail_visible():
+    from gaia_opal import GaiaOpalWindow
+    from core.ui_mode import MODE_NOVICE, set_ui_mode
+
+    set_ui_mode(MODE_NOVICE)
+    win = GaiaOpalWindow(_APP, kernel_status={"kernel": "sim", "degraded": False})
+    win.show()
+    win.set_ui_mode(MODE_NOVICE)
+    _APP.processEvents()
+    rail = win.insight_rail
+    assert rail.width() >= 272
+    win.expert_shell.stop_timers()
+
+
+@skip_gui
 def test_expert_shell_has_insight_rail():
     from ui.expert_shell import GaiaExpertShell
 

@@ -80,6 +80,7 @@ class InsightRail(QFrame):
         self.setMaximumWidth(max_w)
         self.setFixedWidth(self.WIDTH)
         self._model_rows: dict[str, ModelStatusRow] = {}
+        self._skin_accent: str | None = None
         self._models_ready.connect(self._apply_models)
         self._metrics_ready.connect(self._apply_metrics)
         self._build_ui()
@@ -138,7 +139,22 @@ class InsightRail(QFrame):
 
     def apply_theme(self, panel: str, line: str) -> None:
         sync_from_theme()
-        self.setStyleSheet(shell_qss(panel, line, border_side="left"))
+        qss = shell_qss(panel, line, border_side="left")
+        if self._skin_accent:
+            qss += f"\nQFrame#insight_rail {{ border-left: 2px solid {self._skin_accent}; }}"
+        self.setStyleSheet(qss)
+        if self._skin_accent:
+            self._npu_card.set_accent(self._skin_accent)
+
+    def set_skin_accent(self, accent: str) -> None:
+        """Accent du skin actif — jauge NPU + bordure."""
+        self._skin_accent = accent
+        self._npu_card.set_accent(accent)
+        qss = self.styleSheet() or ""
+        extra = f"\nQFrame#insight_rail {{ border-left: 2px solid {accent}; }}"
+        if extra.strip() not in qss:
+            self.setStyleSheet(qss + extra)
+        self.update()
 
     def _start_timers(self) -> None:
         self._t_models = QTimer(self)

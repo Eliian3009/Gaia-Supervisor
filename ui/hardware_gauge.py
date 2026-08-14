@@ -18,7 +18,12 @@ class ArcGauge(QWidget):
         super().__init__(parent)
         self._value: Optional[int] = None
         self._size = size
+        self._accent_override: str | None = None
         self.setFixedSize(size, size)
+
+    def set_accent(self, color: str) -> None:
+        self._accent_override = color
+        self.update()
 
     def set_value(self, pct: Optional[int]) -> None:
         self._value = None if pct is None else max(0, min(100, int(pct)))
@@ -31,7 +36,7 @@ class ArcGauge(QWidget):
         rect = QRectF(6, 6, self.width() - 12, self.height() - 12)
         track = QColor(C_LINE)
         track.setAlpha(140)
-        accent = QColor(C_ACCENT)
+        accent = QColor(self._accent_override or C_ACCENT)
         fill = QColor(C_PANEL2)
         fill.setAlpha(220)
 
@@ -102,3 +107,6 @@ class NpuMonitorCard(QFrame):
     def set_values(self, pct: Optional[int], freq_mhz: Optional[int]) -> None:
         self._gauge.set_value(pct)
         self._freq.set_freq_mhz(freq_mhz)
+
+    def set_accent(self, color: str) -> None:
+        self._gauge.set_accent(color)

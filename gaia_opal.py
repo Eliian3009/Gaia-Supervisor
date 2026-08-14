@@ -292,6 +292,7 @@ class GaiaOpalWindow(QMainWindow):
         self.inspector = self.expert_shell
         self.status_column = self.expert_shell.status_column
         self.live_creations = self.expert_shell.live_creations
+        self.insight_rail = self.expert_shell.insight_rail
         self.preview = self.status_column
 
         main_layout.addWidget(self.expert_shell, 1)
@@ -472,6 +473,11 @@ class GaiaOpalWindow(QMainWindow):
             if self.panels.currentIndex() == panel_index("cube"):
                 self.switch_app_by_id("gaia_hub")
             self.statusBar().showMessage("⚙ Mode expert — ergonomie Ga-ia · 24 modules · tiroirs ⚡🎨")
+        if hasattr(self, "insight_rail"):
+            from ui.insight_mount import ensure_insight_visible
+
+            ensure_insight_visible(self.insight_rail)
+            self.insight_rail.refresh_all()
 
     def _expand_novice_layout(self) -> None:
         """Legacy — mode simple : shell sans chrome expert (no-op v4)."""
@@ -725,10 +731,14 @@ class GaiaOpalWindow(QMainWindow):
 
     def _on_skin_changed(self, slug: str) -> None:
         from core.ui_skin import get_concept
+        from ui.insight_mount import apply_insight_skin
 
         variant = get_concept(slug)
         label = variant.title if variant else slug
         self.statusBar().showMessage(f"🧭 Interface : {label}")
+        if variant and hasattr(self, "insight_rail"):
+            apply_insight_skin(self.insight_rail, variant.accent)
+            self.insight_rail.refresh_all()
 
     def _apply_widget_theme(self):
         """Réapplique le style aux widgets enfants."""
