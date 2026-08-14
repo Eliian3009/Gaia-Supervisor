@@ -28,8 +28,8 @@ MODULE_CONTRACTS: tuple[ModuleContract, ...] = (
     ModuleContract(
         "gaia_hub",
         "Ga-ia",
-        required_attrs=("_chat", "_auto_toggle"),
-        notes="Hub chat + modèle + auto",
+        required_attrs=("_chat",),
+        notes="Hub chat — auto via chrome shell (ShellHeader.auto_toggle)",
     ),
     ModuleContract(
         "creation_hub",

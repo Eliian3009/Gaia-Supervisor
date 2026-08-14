@@ -43,5 +43,6 @@ def test_apply_skin_layout_expert_shell():
     for concept in list_concepts():
         apply_skin_layout(shell, concept.slug)
         app.processEvents()
-        expected = concept.slug not in ("chat-first", "hub-tuiles")
-        assert shell.module_bar.isVisible() == expected, concept.slug
+        # Homogénéisation rail-contextuel : barre modules visible sur tous les skins
+        assert shell.module_bar.isVisible(), concept.slug
+        assert shell.module_bar.minimumHeight() >= 38, concept.slug

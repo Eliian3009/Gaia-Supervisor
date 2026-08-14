@@ -107,13 +107,18 @@ def test_novice_mode_insight_rail_visible():
     from core.ui_mode import MODE_NOVICE, set_ui_mode
 
     set_ui_mode(MODE_NOVICE)
-    win = GaiaOpalWindow(_APP, kernel_status={"kernel": "sim", "degraded": False})
-    win.show()
-    win.set_ui_mode(MODE_NOVICE)
-    _APP.processEvents()
-    rail = win.insight_rail
-    assert rail.width() >= 272
-    win.expert_shell.stop_timers()
+    try:
+        win = GaiaOpalWindow(_APP, kernel_status={"kernel": "sim", "degraded": False})
+        win.show()
+        win.set_ui_mode(MODE_NOVICE)
+        _APP.processEvents()
+        rail = win.insight_rail
+        assert rail.width() >= 272
+        win.expert_shell.stop_timers()
+    finally:
+        from core.ui_mode import set_ui_mode as persist_ui_mode, MODE_EXPERT
+
+        persist_ui_mode(MODE_EXPERT)
 
 
 @skip_gui

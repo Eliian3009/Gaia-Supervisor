@@ -35,6 +35,8 @@ if str(ROOT) not in sys.path:
 # state/layout.json, logs…) partent dans un dossier temporaire.
 _TMP_BASE = Path(tempfile.mkdtemp(prefix="gaia-opal-gui-tests-"))
 os.environ["GAIA_BASE"] = str(_TMP_BASE)
+# Ne pas hériter du mode forcé du cloud agent (sinon bascule expert impossible).
+os.environ.pop("GAIA_FORCE_UI_MODE", None)
 
 _SKIP = os.environ.get("GAIA_SKIP_GUI_TESTS") == "1"
 try:

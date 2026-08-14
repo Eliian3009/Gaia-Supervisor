@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-14 16:48 — fond-degrade-plus-fonce
+- **Résultat** : PASS
+- **Commande / action** : `_dark_gradient_stops` · ambient_stage_qss 5 stops · rail/chat/composer assombris · pytest 9
+- **Attendu** : dégradé conservé mais fond nettement plus sombre
+- **Observé** : **9/9 PASS** · capture `04-fond-sombre.png`
+- **Erreurs** : (aucune)
+- **Notes** : retour utilisateur « le fond en dégradé et plus foncé j'aime mieux »
+
 ## 2026-08-14 16:40 — ui-polish-ambiant-verre
 - **Résultat** : PASS
 - **Commande / action** : `ambient_paint.py` · QSS dégradés chat/composer/bulles · InsightRail cartes + paintEvent cuivré · jauge NPU halo · pytest 19
