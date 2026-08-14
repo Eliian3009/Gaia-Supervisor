@@ -46,7 +46,7 @@ def rounded_rect_path(rect: QRectF, radius: float) -> QPainterPath:
 
 
 def paint_chrome_stack(painter: QPainter, rect: QRectF, *, line_color: str | None = None) -> None:
-    """Fond unique pour la pile chrome — évite les superpositions par rangée."""
+    """Fond unique pour la pile chrome — profondeur et vignette légère."""
     try:
         from ui.themes import get_t
 
@@ -54,16 +54,25 @@ def paint_chrome_stack(painter: QPainter, rect: QRectF, *, line_color: str | Non
         panel = QColor(t["panel"])
         panel2 = QColor(t["panel2"])
         line = QColor(line_color or t["line"])
+        accent = QColor(t["accent"])
     except Exception:
         panel = QColor("#1a1614")
         panel2 = QColor("#221c18")
         line = QColor("#38322b")
+        accent = QColor("#c87840")
 
     grad = QLinearGradient(QPointF(rect.left(), rect.top()), QPointF(rect.left(), rect.bottom()))
-    grad.setColorAt(0.0, panel2)
-    grad.setColorAt(1.0, panel)
+    grad.setColorAt(0.0, panel2.lighter(108))
+    grad.setColorAt(0.45, panel2)
+    grad.setColorAt(1.0, panel.darker(108))
     painter.fillRect(rect, grad)
-    painter.setPen(QPen(line, 1))
+
+    vignette = QRadialGradient(rect.center(), max(rect.width(), rect.height()) * 0.72)
+    vignette.setColorAt(0.0, QColor(0, 0, 0, 0))
+    vignette.setColorAt(1.0, QColor(0, 0, 0, 42))
+    painter.fillRect(rect, vignette)
+
+    painter.setPen(QPen(blend(accent.darker(160), line, 0.35), 1.2))
     painter.drawLine(QPointF(rect.left(), rect.bottom()), QPointF(rect.right(), rect.bottom()))
 
 
@@ -97,7 +106,7 @@ def paint_amber_glass(
     clip_rect: QRectF | None = None,
 ) -> None:
     """Capsule verre ambre — ombres contenues dans clip_rect."""
-    rel = max(0.4, min(1.2, relief))
+    rel = max(0.4, min(1.35, relief))
     if clip_rect is not None:
         painter.setClipRect(clip_rect)
 
@@ -118,13 +127,22 @@ def paint_amber_glass(
     if not pressed:
         painter.save()
         painter.setPen(Qt.PenStyle.NoPen)
-        sh = QColor(0, 0, 0, int(38 * rel))
+        sh = QColor(0, 0, 0, int(52 * rel))
         painter.setBrush(sh)
         sh_path = QPainterPath(shape)
         m = painter.worldTransform()
-        painter.translate(0, 1.2 * rel)
+        painter.translate(0, 1.6 * rel)
         painter.drawPath(sh_path)
         painter.setTransform(m)
+        painter.restore()
+
+    # Bord interne sombre (creux)
+    if not pressed:
+        painter.save()
+        inner = QPainterPath(shape)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(QPen(QColor(0, 0, 0, int(55 * rel)), 1.1))
+        painter.drawPath(inner)
         painter.restore()
 
     body = QPainterPath(shape)
@@ -175,9 +193,15 @@ def paint_amber_glass(
     painter.setPen(QPen(AMBER_RIM, 1.0))
     painter.drawPath(body)
     dark = blend(accent.darker(145), AMBER_DEEP, 0.5)
-    dark.setAlpha(150 if checked else 110)
-    painter.setPen(QPen(dark, 1.4))
+    dark.setAlpha(170 if checked else 125)
+    painter.setPen(QPen(dark, 1.6))
     painter.drawPath(body)
+
+    if checked:
+        rim_hi = blend(AMBER_LIGHT, accent.lighter(120), 0.4)
+        rim_hi.setAlpha(90)
+        painter.setPen(QPen(rim_hi, 0.9))
+        painter.drawPath(body)
 
     if pressed:
         painter.translate(0, -0.8 * rel)

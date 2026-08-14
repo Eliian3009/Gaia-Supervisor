@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from ui.themes import get_t
+from ui.ui_typography import chrome_px, organic_family_css
 
 
 def minimal_shell_qss(t: dict | None = None) -> str:
@@ -11,10 +12,12 @@ def minimal_shell_qss(t: dict | None = None) -> str:
     on_accent = t.get("on_accent", "#0c0a09")
     gold = t.get("gold", accent)
     red = t.get("red", "#e06050")
+    fam = organic_family_css()
 
     return f"""
     QWidget#gaia_minimal_root {{
         background: {bg};
+        font-family: {fam};
     }}
     QFrame#minimal_header,
     QFrame#minimal_agent_rail,
@@ -37,23 +40,26 @@ def minimal_shell_qss(t: dict | None = None) -> str:
         border: none;
     }}
     QLabel#minimal_brand {{
-        font-size: 18px;
-        font-weight: 300;
-        letter-spacing: 0.5px;
+        font-family: {fam};
+        font-size: {chrome_px(18)}px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
         color: {ink};
     }}
     QLabel#minimal_muted {{
+        font-family: {fam};
         color: {muted};
-        font-size: 10px;
+        font-size: {chrome_px(10)}px;
     }}
     QComboBox#agent_combo {{
+        font-family: {fam};
         background: {panel2};
         color: {ink};
         border: 1px solid {line};
         border-radius: 10px;
-        padding: 4px 10px;
-        min-height: 28px;
-        font-size: 12px;
+        padding: 3px 8px;
+        min-height: 30px;
+        font-size: {chrome_px(12)}px;
     }}
     QComboBox#agent_combo:hover {{
         border-color: {accent};
@@ -66,7 +72,7 @@ def minimal_shell_qss(t: dict | None = None) -> str:
         background: transparent;
         border: 1px solid {line};
         border-radius: 10px;
-        font-size: 15px;
+        font-size: {chrome_px(14)}px;
     }}
     QPushButton#header_tool_btn:hover {{
         border-color: {accent};
@@ -88,16 +94,18 @@ def minimal_shell_qss(t: dict | None = None) -> str:
         background: {panel2};
         border: 1px solid {line};
         border-radius: 12px;
-        padding: 3px 10px;
+        padding: 3px 8px;
         color: {muted};
-        font-size: 11px;
+        font-family: {fam};
+        font-size: {chrome_px(11)}px;
     }}
     QPushButton#suggestion_chip:hover {{
         border-color: {accent};
         color: {ink};
     }}
     QPushButton#module_chip {{
-        font-size: 11px;
+        font-family: {fam};
+        font-size: {chrome_px(11)}px;
     }}
     QFrame#module_chip_bar {{
         background: transparent;
@@ -115,8 +123,9 @@ def minimal_shell_qss(t: dict | None = None) -> str:
         color: {ink};
         border: 1px solid {line};
         border-radius: 12px;
-        padding: 8px 14px;
-        font-size: 14px;
+        padding: 8px 12px;
+        font-family: {fam};
+        font-size: {chrome_px(14)}px;
     }}
     QLineEdit#minimal_input:focus {{
         border-color: {accent};
@@ -126,7 +135,7 @@ def minimal_shell_qss(t: dict | None = None) -> str:
         border: none;
         border-radius: 21px;
         color: {on_accent};
-        font-size: 17px;
+        font-size: {chrome_px(16)}px;
         font-weight: 700;
     }}
     QPushButton#send_btn:hover {{

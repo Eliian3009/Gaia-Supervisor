@@ -54,13 +54,13 @@ class MinimalBubble(QFrame):
         }
         title, color = labels.get(role, ("Ga-ia", ink))
         head = QLabel(title)
-        head.setStyleSheet(f"font-size:9px;font-weight:600;color:{color};background:transparent;")
+        head.setStyleSheet(f"font-size:11px;font-weight:600;color:{color};background:transparent;")
         lay.addWidget(head)
         body = QLabel(text)
         body.setWordWrap(True)
         body.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         body.setMaximumWidth(720)
-        body.setStyleSheet(f"font-size:14px;color:{ink};background:transparent;line-height:1.45;")
+        body.setStyleSheet(f"font-size:16px;color:{ink};background:transparent;line-height:1.45;")
         lay.addWidget(body)
 
         if role == "user":
@@ -116,10 +116,10 @@ class GaiaMinimalShell(QWidget):
         # ── En-tête unique ──
         header = QFrame()
         header.setObjectName("minimal_header")
-        header.setFixedHeight(44)
+        header.setFixedHeight(48)
         hl = QHBoxLayout(header)
-        hl.setContentsMargins(12, 2, 10, 2)
-        hl.setSpacing(8)
+        hl.setContentsMargins(8, 3, 8, 3)
+        hl.setSpacing(5)
 
         brand = QLabel("Ga-ia")
         brand.setObjectName("minimal_brand")
@@ -138,7 +138,7 @@ class GaiaMinimalShell(QWidget):
 
         hl.addStretch(1)
 
-        self._btn_media = AmberGlassIconButton("📷", size=30, radius=9, relief=0.88)
+        self._btn_media = AmberGlassIconButton("📷", size=32, radius=9, relief=1.05)
         self._btn_media.setObjectName("header_tool_btn")
         self._btn_media.setToolTip("Caméra et micro")
         self._btn_media.clicked.connect(self._toggle_media)
@@ -159,13 +159,13 @@ class GaiaMinimalShell(QWidget):
         # ── Rail agents (pills colorées) ──
         agent_rail = QFrame()
         agent_rail.setObjectName("minimal_agent_rail")
-        agent_rail.setFixedHeight(34)
+        agent_rail.setFixedHeight(38)
         ar_lay = QHBoxLayout(agent_rail)
-        ar_lay.setContentsMargins(12, 2, 12, 2)
-        ar_lay.setSpacing(5)
+        ar_lay.setContentsMargins(8, 2, 8, 2)
+        ar_lay.setSpacing(4)
         for agent in ui_agents():
             c = color_for_agent(agent.id)
-            pill = AmberGlassPillButton(f"{agent.icon} {agent.label}", c, radius=11, min_height=24, relief=0.9)
+            pill = AmberGlassPillButton(f"{agent.icon} {agent.label}", c, radius=11, min_height=26, relief=1.05)
             pill.setObjectName(f"agent_pill_{agent.id}")
             pill.clicked.connect(lambda _, aid=agent.id: self._on_agent_chip(aid))
             self._agent_buttons[agent.id] = pill

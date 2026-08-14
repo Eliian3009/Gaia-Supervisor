@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import (
     QComboBox,
     QFrame,
@@ -19,6 +20,7 @@ from core.gaia_common import GAIA_VERSION
 from ui.agent_tokens import color_for_agent
 from ui.amber_glass_pill import AmberGlassIconButton, AmberGlassPillButton
 from ui.controls import ModeSwitch, ToggleSwitch
+from ui.ui_typography import chrome_font
 
 
 class ShellHeader(QFrame):
@@ -31,19 +33,20 @@ class ShellHeader(QFrame):
     def __init__(self, initial_mode: str, theme_name: str, *, expert: bool = True, parent=None):
         super().__init__(parent)
         self.setObjectName("minimal_header")
-        self.setFixedHeight(44)
+        self.setFixedHeight(48)
         self._expert = expert
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(12, 2, 10, 2)
-        lay.setSpacing(8)
+        lay.setContentsMargins(8, 3, 8, 3)
+        lay.setSpacing(5)
 
         brand = QLabel("Ga-ia")
         brand.setObjectName("minimal_brand")
+        brand.setFont(chrome_font(16, weight=QFont.Weight.DemiBold))
         lay.addWidget(brand)
 
         self.agent_combo = QComboBox()
         self.agent_combo.setObjectName("agent_combo")
-        self.agent_combo.setMinimumWidth(140)
+        self.agent_combo.setMinimumWidth(118)
         for agent in ui_agents():
             label = f"{agent.icon}  {agent.label}"
             if agent.id == "auto":
@@ -62,7 +65,7 @@ class ShellHeader(QFrame):
         ):
             if not expert and key in ("status", "creations"):
                 continue
-            btn = AmberGlassIconButton(icon, size=30, radius=9, relief=0.88)
+            btn = AmberGlassIconButton(icon, size=32, radius=9, relief=1.05)
             btn.setObjectName("header_tool_btn")
             btn.setToolTip(tip)
             btn.clicked.connect(lambda checked, k=key: self.drawer_toggled.emit(k, checked))
@@ -70,7 +73,7 @@ class ShellHeader(QFrame):
             lay.addWidget(btn)
 
         if expert:
-            theme_btn = AmberGlassPillButton(theme_name[:10], radius=9, min_height=26, relief=0.88)
+            theme_btn = AmberGlassPillButton(theme_name[:9], radius=9, min_height=28, relief=1.05)
             theme_btn.setCheckable(False)
             theme_btn.setObjectName("theme_btn")
             theme_btn.setToolTip("Changer de thème")
@@ -80,6 +83,7 @@ class ShellHeader(QFrame):
 
         auto_lbl = QLabel("Auto")
         auto_lbl.setObjectName("minimal_muted")
+        auto_lbl.setFont(chrome_font(9))
         lay.addWidget(auto_lbl)
         self.auto_toggle = ToggleSwitch(False)
         lay.addWidget(self.auto_toggle)
@@ -90,6 +94,7 @@ class ShellHeader(QFrame):
 
         ver = QLabel(f"v{GAIA_VERSION.split('-')[0]}")
         ver.setObjectName("minimal_muted")
+        ver.setFont(chrome_font(8))
         ver.setToolTip(f"v{GAIA_VERSION}")
         lay.addWidget(ver)
 
@@ -109,15 +114,15 @@ class AgentRail(QFrame):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("minimal_agent_rail")
-        self.setFixedHeight(34)
+        self.setFixedHeight(38)
         self._buttons: dict[str, AmberGlassPillButton] = {}
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(12, 2, 12, 2)
-        lay.setSpacing(5)
+        lay.setContentsMargins(8, 2, 8, 2)
+        lay.setSpacing(4)
         for agent in ui_agents():
             c = color_for_agent(agent.id)
             pill = AmberGlassPillButton(
-                f"{agent.icon} {agent.label}", c, radius=11, min_height=24, relief=0.9
+                f"{agent.icon} {agent.label}", c, radius=11, min_height=26, relief=1.05
             )
             pill.setObjectName(f"agent_pill_{agent.id}")
             pill.clicked.connect(lambda _, aid=agent.id: self._select(aid))
@@ -145,7 +150,7 @@ class ModuleChipBar(QFrame):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("module_chip_bar")
-        self.setFixedHeight(32)
+        self.setFixedHeight(36)
         self._agent_id = "auto"
         self._chip_group: list[AmberGlassPillButton] = []
 
@@ -161,8 +166,8 @@ class ModuleChipBar(QFrame):
         self._host = QWidget()
         self._host.setStyleSheet("background: transparent;")
         self._row = QHBoxLayout(self._host)
-        self._row.setContentsMargins(12, 2, 12, 2)
-        self._row.setSpacing(5)
+        self._row.setContentsMargins(8, 2, 8, 2)
+        self._row.setSpacing(4)
         self._scroll.setWidget(self._host)
         outer.addWidget(self._scroll)
         self._rebuild()
@@ -215,7 +220,7 @@ class ModuleChipBar(QFrame):
                     break
             c = color_for_agent(agent_id or "auto")
             chip = AmberGlassPillButton(
-                f"{spec.icon} {spec.title}", c, radius=10, min_height=22, relief=0.88
+                f"{spec.icon} {spec.title}", c, radius=10, min_height=24, relief=1.02
             )
             chip.setObjectName("module_chip")
             chip.setProperty("app_id", spec.app_id)

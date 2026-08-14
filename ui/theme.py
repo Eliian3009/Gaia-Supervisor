@@ -44,7 +44,7 @@ THEME: dict[str, Any] = {
     "radius":       "10px",      # cartes, champs, boutons
     "radius_lg":    "12px",      # en-têtes de module, grands conteneurs
     # Typographie
-    "font_family":  "'Segoe UI',sans-serif",
+    "font_family":  "'Nunito','Quicksand','Segoe UI',sans-serif",
     "font_mono":    "'Consolas','Courier New',monospace",
     "font_size":    "12px",
     "font_size_sm": "10px",

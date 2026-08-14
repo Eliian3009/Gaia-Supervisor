@@ -21,7 +21,7 @@ class SkinConceptButton(QPushButton):
         self._hover = False
 
         self.setCheckable(True)
-        self.setFixedSize(46, 46)
+        self.setFixedSize(44, 44)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setObjectName(f"skin_btn_{variant.slug}")
         self.setToolTip(f"{variant.title}\n{variant.tagline}")
@@ -111,11 +111,11 @@ class SkinConceptButton(QPushButton):
             hover=self._hover,
             glow=self._glow,
             pressed=False,
-            relief=1.0,
+            relief=1.12,
             clip_rect=clip,
         )
 
-        icon_size = 22
+        icon_size = 23
         pm = render_skin_pixmap(
             self._variant.slug,
             self._variant.accent,

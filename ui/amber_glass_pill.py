@@ -6,6 +6,7 @@ from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath
 from PyQt6.QtWidgets import QPushButton, QSizePolicy
 
 from ui.amber_glass import paint_amber_glass, paint_amber_glass_text, rounded_rect_path, theme_accent
+from ui.ui_typography import chrome_font
 
 
 class _AmberGlassButtonBase(QPushButton):
@@ -16,7 +17,7 @@ class _AmberGlassButtonBase(QPushButton):
         *,
         radius: float = 12.0,
         min_height: int = 26,
-        relief: float = 0.92,
+        relief: float = 1.02,
         parent=None,
     ):
         super().__init__(text, parent)
@@ -118,16 +119,13 @@ class AmberGlassPillButton(_AmberGlassButtonBase):
         *,
         radius: float = 12.0,
         min_height: int = 26,
-        relief: float = 0.92,
+        relief: float = 1.02,
         parent=None,
     ):
         super().__init__(text, accent, radius=radius, min_height=min_height, relief=relief, parent=parent)
         self.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
         self.setMinimumHeight(min_height)
-        font = QFont(self.font())
-        font.setPointSize(9)
-        font.setWeight(QFont.Weight.DemiBold)
-        self.setFont(font)
+        self.setFont(chrome_font(9, weight=QFont.Weight.DemiBold))
 
     def _shape_and_bounds(self) -> tuple[QPainterPath, QRectF]:
         m = 1.0
@@ -143,16 +141,14 @@ class AmberGlassIconButton(_AmberGlassButtonBase):
         *,
         size: int = 30,
         radius: float = 9.0,
-        relief: float = 0.9,
+        relief: float = 1.05,
         checkable: bool = True,
         parent=None,
     ):
         super().__init__(icon, accent, radius=radius, relief=relief, parent=parent)
         self.setCheckable(checkable)
         self.setFixedSize(size, size)
-        font = QFont(self.font())
-        font.setPointSize(13)
-        self.setFont(font)
+        self.setFont(chrome_font(12))
 
     def _shape_and_bounds(self) -> tuple[QPainterPath, QRectF]:
         m = 1.0
@@ -167,16 +163,13 @@ class AmberGlassCircleButton(_AmberGlassButtonBase):
         accent: str | QColor | None = None,
         *,
         size: int = 38,
-        relief: float = 0.95,
+        relief: float = 1.08,
         parent=None,
     ):
         super().__init__(text, accent, radius=size / 2, relief=relief, parent=parent)
         self.setCheckable(False)
         self.setFixedSize(size, size)
-        font = QFont(self.font())
-        font.setPointSize(15)
-        font.setWeight(QFont.Weight.Bold)
-        self.setFont(font)
+        self.setFont(chrome_font(14, weight=QFont.Weight.Bold))
 
     def _shape_and_bounds(self) -> tuple[QPainterPath, QRectF]:
         m = 1.0

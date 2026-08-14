@@ -2,31 +2,36 @@
 from __future__ import annotations
 
 from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import QButtonGroup, QFrame, QHBoxLayout, QLabel
 
 from core.ui_skin import get_recommended, get_ui_skin, list_concepts, set_ui_skin
 from ui.skin_concept_button import SkinConceptButton
 from ui.themes import get_t
+from ui.ui_typography import chrome_font, chrome_px, organic_family_css
 
 
 def skin_selector_qss() -> str:
     t = get_t()
     muted = t["muted"]
+    fam = organic_family_css()
     return f"""
     QFrame#skin_selector {{
         background: transparent;
         border: none;
     }}
     QLabel#skin_selector_title {{
+        font-family: {fam};
         color: {muted};
-        font-size: 9px;
+        font-size: {chrome_px(9)}px;
         font-weight: 700;
-        letter-spacing: 0.5px;
+        letter-spacing: 0.3px;
         background: transparent;
     }}
     QLabel#skin_selector_hint {{
+        font-family: {fam};
         color: {muted};
-        font-size: 8px;
+        font-size: {chrome_px(8)}px;
         background: transparent;
     }}
     """
@@ -41,14 +46,15 @@ class SkinSelector(QFrame):
         super().__init__(parent)
         self.setObjectName("skin_selector")
         self.setStyleSheet(skin_selector_qss())
-        self.setFixedHeight(46)
+        self.setFixedHeight(50)
 
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(12, 2, 12, 2)
-        lay.setSpacing(8)
+        lay.setContentsMargins(8, 2, 8, 2)
+        lay.setSpacing(5)
 
         title = QLabel("Interface")
         title.setObjectName("skin_selector_title")
+        title.setFont(chrome_font(9, weight=QFont.Weight.Bold))
         lay.addWidget(title)
 
         self._group = QButtonGroup(self)
@@ -63,7 +69,6 @@ class SkinSelector(QFrame):
             lay.addWidget(btn)
             self._buttons[variant.slug] = btn
 
-        lay.addStretch()
         self.select_skin(get_ui_skin() or get_recommended().slug, emit=False)
 
     def refresh_theme(self) -> None:

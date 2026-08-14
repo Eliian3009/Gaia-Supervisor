@@ -1041,6 +1041,9 @@ def main():
     app.setApplicationName("Gaia-Opal")
     app.setApplicationVersion(GAIA_VERSION)
     app.setOrganizationName("Gaia")
+    from ui.ui_typography import apply_app_font
+
+    apply_app_font(app)
     win = GaiaOpalWindow(app, kernel_status=kernel_status)
     win.show()
     code = app.exec()

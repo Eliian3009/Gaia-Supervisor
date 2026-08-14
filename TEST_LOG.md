@@ -4,7 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
-## 2026-08-14 15:05 — chrome-clutter-fix
+## 2026-08-14 15:12 — organic-font-depth-proportions
+- **Résultat** : PASS
+- **Commande / action** : police Nunito embarquée (+2px) · proportions resserrées chrome · relief ambre renforcé · vignette ChromeStack · pytest 13
+- **Attendu** : typo fluide plus lisible · moins étalé horizontalement · plus de profondeur 3D
+- **Observé** : **13/13 PASS** · capture `chrome-organic-depth.png`
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/organic-font-depth-055a`
+
 - **Résultat** : PASS
 - **Commande / action** : `ChromeStack` fond unique · ombres clippées · header/rail/modules compacts · combo agent masqué en expert · `pytest` 13 · `verify_skin_button_logic.py` · captures 5-modes
 - **Attendu** : plus de superposition ambre par rangée · chrome ~156px · tests layout OK

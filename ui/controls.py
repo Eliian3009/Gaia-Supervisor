@@ -8,6 +8,7 @@ from PyQt6.QtWidgets import QFrame, QLabel, QWidget
 from core.ui_mode import MODE_EXPERT, MODE_NOVICE
 
 from ui.amber_glass import paint_amber_glass, rounded_rect_path, theme_accent
+from ui.ui_typography import chrome_font
 from ui.themes import get_t
 
 
@@ -167,7 +168,7 @@ class ModeSwitch(QFrame):
     def __init__(self, mode: str = MODE_NOVICE, parent: QWidget | None = None):
         super().__init__(parent)
         self.setObjectName("mode_switch")
-        self.setFixedSize(196, 34)
+        self.setFixedSize(168, 36)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setToolTip("Basculer entre interface simple (chat) et mode expert (21 modules)")
 
@@ -182,8 +183,7 @@ class ModeSwitch(QFrame):
         self._pill.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self._pill.hide()
 
-        font = QFont("Segoe UI", 10)
-        font.setWeight(QFont.Weight.DemiBold)
+        font = chrome_font(10, weight=QFont.Weight.DemiBold)
 
         self._lbl_simple = QLabel("🧊  Simple", self)
         self._lbl_simple.setFont(font)
@@ -302,7 +302,7 @@ class ModeSwitch(QFrame):
             accent,
             checked=False,
             hover=bool(self._hover),
-            relief=0.85,
+            relief=1.05,
             clip_rect=clip,
         )
         m, _, half, pill_h = self._inner_rect()
@@ -315,7 +315,7 @@ class ModeSwitch(QFrame):
             accent,
             checked=True,
             glow=1.0,
-            relief=0.95,
+            relief=1.18,
             clip_rect=clip,
         )
         p.end()
@@ -399,7 +399,7 @@ class ToggleSwitch(QFrame):
             accent,
             checked=self._checked,
             glow=0.55 if self._checked else 0.0,
-            relief=0.85,
+            relief=1.02,
             clip_rect=clip,
         )
         knob = 18.0
@@ -414,7 +414,7 @@ class ToggleSwitch(QFrame):
             accent,
             checked=self._checked,
             glow=0.65 if self._checked else 0.2,
-            relief=0.95,
+            relief=1.12,
             clip_rect=clip,
         )
         p.end()

@@ -348,7 +348,9 @@ def apply_theme_opal(app_or_widget, theme_name=None):
     mono = t.get("mono", False)
     wasteland = bool(t.get("wasteland") or t.get("leather"))
     minimal = bool(t.get("minimal"))
-    font_fam = "'Consolas','Courier New',monospace" if mono else "'Segoe UI',sans-serif"
+    from ui.ui_typography import organic_family_css
+
+    font_fam = "'Consolas','Courier New',monospace" if mono else organic_family_css()
     if minimal:
         border_style = "border:1px solid {line}; border-radius:12px;"
         soft_border = "border:1px solid {line}; border-radius:10px;"
