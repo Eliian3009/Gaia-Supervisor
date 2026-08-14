@@ -8,6 +8,7 @@ from PyQt6.QtWidgets import QButtonGroup, QFrame, QHBoxLayout, QLabel
 from core.ui_skin import get_recommended, get_ui_skin, list_concepts, set_ui_skin
 from ui.skin_concept_button import SkinConceptButton
 from ui.themes import get_t
+from ui.pill_metrics import CHROME_SKIN_ROW_H, TAB_SPACING
 from ui.ui_typography import chrome_font, chrome_px, organic_family_css
 
 
@@ -46,11 +47,11 @@ class SkinSelector(QFrame):
         super().__init__(parent)
         self.setObjectName("skin_selector")
         self.setStyleSheet(skin_selector_qss())
-        self.setFixedHeight(50)
+        self.setFixedHeight(CHROME_SKIN_ROW_H)
 
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(8, 2, 8, 2)
-        lay.setSpacing(5)
+        lay.setContentsMargins(10, 3, 10, 3)
+        lay.setSpacing(TAB_SPACING)
 
         title = QLabel("Interface")
         title.setObjectName("skin_selector_title")

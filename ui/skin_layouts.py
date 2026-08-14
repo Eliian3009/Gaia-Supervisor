@@ -20,19 +20,17 @@ def apply_skin_layout(shell, slug: str) -> None:
     if module_bar is not None:
         module_bar.setVisible(show_modules)
         if slug == "onglets-recherche":
-            module_bar.setFixedHeight(40)
+            module_bar.setFixedHeight(44)
         elif slug == "flux-unique":
-            module_bar.setFixedHeight(32)
+            module_bar.setFixedHeight(38)
         else:
-            module_bar.setFixedHeight(36)
+            module_bar.setFixedHeight(42)
 
     if agent_rail is not None:
         if slug == "hub-tuiles":
-            agent_rail.setFixedHeight(40)
-        elif slug == "chat-first":
-            agent_rail.setFixedHeight(38)
+            agent_rail.setFixedHeight(44)
         else:
-            agent_rail.setFixedHeight(38)
+            agent_rail.setFixedHeight(42)
 
     if header is not None and hasattr(header, "agent_combo"):
         header.agent_combo.setVisible(slug != "chat-first" and not getattr(header, "_expert", False))

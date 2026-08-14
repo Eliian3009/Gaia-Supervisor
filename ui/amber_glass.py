@@ -106,7 +106,7 @@ def paint_amber_glass(
     clip_rect: QRectF | None = None,
 ) -> None:
     """Capsule verre ambre — ombres contenues dans clip_rect."""
-    rel = max(0.4, min(1.35, relief))
+    rel = max(0.5, min(1.5, relief))
     if clip_rect is not None:
         painter.setClipRect(clip_rect)
 
@@ -127,13 +127,25 @@ def paint_amber_glass(
     if not pressed:
         painter.save()
         painter.setPen(Qt.PenStyle.NoPen)
-        sh = QColor(0, 0, 0, int(52 * rel))
+        sh = QColor(0, 0, 0, int(68 * rel))
         painter.setBrush(sh)
         sh_path = QPainterPath(shape)
         m = painter.worldTransform()
-        painter.translate(0, 1.6 * rel)
+        painter.translate(0, 2.0 * rel)
         painter.drawPath(sh_path)
         painter.setTransform(m)
+        painter.restore()
+
+    if not pressed:
+        painter.save()
+        painter.setPen(Qt.PenStyle.NoPen)
+        sh2 = QColor(0, 0, 0, int(28 * rel))
+        painter.setBrush(sh2)
+        sh_path2 = QPainterPath(shape)
+        tm = painter.worldTransform()
+        painter.translate(0, 3.2 * rel)
+        painter.drawPath(sh_path2)
+        painter.setTransform(tm)
         painter.restore()
 
     # Bord interne sombre (creux)
@@ -141,7 +153,7 @@ def paint_amber_glass(
         painter.save()
         inner = QPainterPath(shape)
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(QPen(QColor(0, 0, 0, int(55 * rel)), 1.1))
+        painter.setPen(QPen(QColor(0, 0, 0, int(72 * rel)), 1.3))
         painter.drawPath(inner)
         painter.restore()
 
@@ -193,8 +205,8 @@ def paint_amber_glass(
     painter.setPen(QPen(AMBER_RIM, 1.0))
     painter.drawPath(body)
     dark = blend(accent.darker(145), AMBER_DEEP, 0.5)
-    dark.setAlpha(170 if checked else 125)
-    painter.setPen(QPen(dark, 1.6))
+    dark.setAlpha(185 if checked else 140)
+    painter.setPen(QPen(dark, 1.8))
     painter.drawPath(body)
 
     if checked:

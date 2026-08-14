@@ -22,6 +22,7 @@ from core.companion_vibes import COMPANION_VIBES, CompanionVibe, default_vibe
 from core.gaia_common import GAIA_VERSION
 from core.ui_mode import MODE_EXPERT, MODE_NOVICE
 from ui.amber_glass_pill import AmberGlassCircleButton, AmberGlassPillButton
+from ui.pill_metrics import SUGGESTION_ROW_H, TAB_RELIEF, TAB_SPACING
 from ui.controls import ModeSwitch, ToggleSwitch, novice_interactive_qss
 from ui.media_bar import MediaBar
 from ui.themes import get_t
@@ -153,7 +154,7 @@ class NoviceHome(QWidget):
         # ── Ambiances « compagnon vivant » ──
         vibe_scroll = QScrollArea()
         vibe_scroll.setObjectName("novice_vibe_scroll")
-        vibe_scroll.setFixedHeight(36)
+        vibe_scroll.setFixedHeight(SUGGESTION_ROW_H)
         vibe_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         vibe_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         vibe_scroll.setFrameShape(QFrame.Shape.NoFrame)
@@ -182,10 +183,10 @@ class NoviceHome(QWidget):
         # ── Accès rapide modules (5 groupes) ──
         quick = QFrame()
         quick.setObjectName("novice_quick_bar")
-        quick.setFixedHeight(32)
+        quick.setFixedHeight(SUGGESTION_ROW_H)
         ql = QHBoxLayout(quick)
-        ql.setContentsMargins(8, 2, 8, 2)
-        ql.setSpacing(4)
+        ql.setContentsMargins(10, 3, 10, 3)
+        ql.setSpacing(TAB_SPACING)
         from core.module_ergonomics import nav_groups_simple
 
         for emoji, short, ids in nav_groups_simple():
@@ -229,7 +230,7 @@ class NoviceHome(QWidget):
         self._input.returnPressed.connect(self._send_message)
         self._input.setMinimumHeight(36)
         il.addWidget(self._input, 1)
-        self._send_btn = AmberGlassPillButton("➤  Envoyer", radius=14, min_height=36, relief=1.3)
+        self._send_btn = AmberGlassPillButton("➤  Envoyer", relief=TAB_RELIEF)
         self._send_btn.setCheckable(False)
         self._send_btn.setObjectName("send_btn")
         self._send_btn.clicked.connect(self._send_message)
@@ -261,7 +262,7 @@ class NoviceHome(QWidget):
             if item.widget():
                 item.widget().deleteLater()
         for s in self._current_vibe.suggestions[:4]:
-            b = AmberGlassPillButton(s, radius=12, min_height=26, relief=1.18)
+            b = AmberGlassPillButton(s, relief=TAB_RELIEF)
             b.setCheckable(False)
             b.setObjectName("chip")
             b.clicked.connect(lambda _=False, t=s: self._send_text(t))

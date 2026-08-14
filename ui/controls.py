@@ -302,7 +302,7 @@ class ModeSwitch(QFrame):
             accent,
             checked=False,
             hover=bool(self._hover),
-            relief=1.05,
+            relief=1.12,
             clip_rect=clip,
         )
         m, _, half, pill_h = self._inner_rect()
@@ -315,7 +315,7 @@ class ModeSwitch(QFrame):
             accent,
             checked=True,
             glow=1.0,
-            relief=1.18,
+            relief=1.32,
             clip_rect=clip,
         )
         p.end()
@@ -399,7 +399,7 @@ class ToggleSwitch(QFrame):
             accent,
             checked=self._checked,
             glow=0.55 if self._checked else 0.0,
-            relief=1.02,
+            relief=1.15,
             clip_rect=clip,
         )
         knob = 18.0
@@ -414,7 +414,7 @@ class ToggleSwitch(QFrame):
             accent,
             checked=self._checked,
             glow=0.65 if self._checked else 0.2,
-            relief=1.12,
+            relief=1.28,
             clip_rect=clip,
         )
         p.end()

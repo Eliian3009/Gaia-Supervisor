@@ -6,6 +6,7 @@ from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath
 from PyQt6.QtWidgets import QPushButton, QSizePolicy
 
 from ui.amber_glass import paint_amber_glass, paint_amber_glass_text, rounded_rect_path, theme_accent
+from ui.pill_metrics import TAB_MIN_HEIGHT, TAB_RADIUS, TAB_RELIEF, apply_tab_sizing, tab_font
 from ui.ui_typography import chrome_font
 
 
@@ -17,7 +18,7 @@ class _AmberGlassButtonBase(QPushButton):
         *,
         radius: float = 12.0,
         min_height: int = 26,
-        relief: float = 1.02,
+        relief: float = TAB_RELIEF,
         parent=None,
     ):
         super().__init__(text, parent)
@@ -117,15 +118,15 @@ class AmberGlassPillButton(_AmberGlassButtonBase):
         text: str,
         accent: str | QColor | None = None,
         *,
-        radius: float = 12.0,
-        min_height: int = 26,
-        relief: float = 1.02,
+        radius: float = TAB_RADIUS,
+        min_height: int = TAB_MIN_HEIGHT,
+        relief: float = TAB_RELIEF,
         parent=None,
     ):
         super().__init__(text, accent, radius=radius, min_height=min_height, relief=relief, parent=parent)
         self.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
-        self.setMinimumHeight(min_height)
-        self.setFont(chrome_font(9, weight=QFont.Weight.DemiBold))
+        self.setFont(tab_font())
+        apply_tab_sizing(self, min_height=min_height)
 
     def _shape_and_bounds(self) -> tuple[QPainterPath, QRectF]:
         m = 1.0
@@ -139,9 +140,9 @@ class AmberGlassIconButton(_AmberGlassButtonBase):
         icon: str,
         accent: str | QColor | None = None,
         *,
-        size: int = 30,
-        radius: float = 9.0,
-        relief: float = 1.05,
+        size: int = 34,
+        radius: float = 10.0,
+        relief: float = 1.22,
         checkable: bool = True,
         parent=None,
     ):
@@ -163,7 +164,7 @@ class AmberGlassCircleButton(_AmberGlassButtonBase):
         accent: str | QColor | None = None,
         *,
         size: int = 38,
-        relief: float = 1.08,
+        relief: float = 1.28,
         parent=None,
     ):
         super().__init__(text, accent, radius=size / 2, relief=relief, parent=parent)

@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
+from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import (
     QComboBox,
     QFrame,
@@ -607,13 +608,23 @@ class GaiaChatPanel(QWidget):
         layout.setSpacing(0)
 
         header = QFrame()
-        header.setFixedHeight(40)
+        header.setObjectName("chat_toolbar")
+        from ui.pill_metrics import CHAT_BAR_H, TAB_SPACING
+        from ui.ui_typography import chrome_font, organic_family_css
+
+        header.setFixedHeight(CHAT_BAR_H)
         header_layout = QHBoxLayout(header)
-        header_layout.setContentsMargins(16, 8, 16, 8)
+        header_layout.setContentsMargins(10, 4, 10, 4)
+        header_layout.setSpacing(TAB_SPACING)
+        fam = organic_family_css()
         header_title = QLabel("Chat avec Ga-ia")
         header_title.setObjectName("title")
+        header_title.setFont(chrome_font(11, weight=QFont.Weight.DemiBold))
+        header_title.setStyleSheet(f"font-family:{fam};")
         header_layout.addWidget(header_title)
         self._model_selector = QComboBox()
+        self._model_selector.setMinimumWidth(220)
+        self._model_selector.setFont(chrome_font(9))
         # NORME 33dbaa8: source unique core.models_config (pas de liste en dur).
         try:
             from core.models_config import default_model, list_models
@@ -646,14 +657,23 @@ class GaiaChatPanel(QWidget):
         layout.addWidget(scroll, 1)
 
         input_bar = QFrame()
-        input_bar.setFixedHeight(50)
+        input_bar.setObjectName("minimal_composer")
+        input_bar.setFixedHeight(52)
         input_layout = QHBoxLayout(input_bar)
-        input_layout.setContentsMargins(12, 6, 12, 6)
+        input_layout.setContentsMargins(10, 6, 10, 6)
+        input_layout.setSpacing(TAB_SPACING)
         self._input = QLineEdit()
-        self._input.setPlaceholderText("Demande a Ga-ia…")
+        self._input.setObjectName("minimal_input")
+        self._input.setPlaceholderText("Demande à Ga-ia…")
+        self._input.setMinimumHeight(38)
+        self._input.setFont(chrome_font(10))
         self._input.returnPressed.connect(self._send_message)
         input_layout.addWidget(self._input, 1)
-        self._send_btn = QPushButton("Envoyer")
+        from ui.amber_glass_pill import AmberGlassPillButton
+        from ui.pill_metrics import TAB_RELIEF
+
+        self._send_btn = AmberGlassPillButton("Envoyer", relief=TAB_RELIEF)
+        self._send_btn.setCheckable(False)
         self._send_btn.setObjectName("primary")
         self._send_btn.clicked.connect(self._send_message)
         input_layout.addWidget(self._send_btn)

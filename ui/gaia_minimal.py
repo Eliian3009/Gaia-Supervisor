@@ -23,6 +23,15 @@ from ui.agent_tokens import color_for_agent
 from ui.amber_glass_pill import AmberGlassCircleButton, AmberGlassIconButton, AmberGlassPillButton
 from ui.controls import ModeSwitch, ToggleSwitch
 from ui.media_bar import MediaBar
+from ui.pill_metrics import (
+    CHROME_HEADER_H,
+    ICON_BTN_RELIEF,
+    ICON_BTN_SIZE,
+    SUGGESTION_ROW_H,
+    TAB_RELIEF,
+    TAB_SPACING,
+    apply_row_layout,
+)
 from ui.themes import get_t
 
 
@@ -116,10 +125,10 @@ class GaiaMinimalShell(QWidget):
         # ── En-tête unique ──
         header = QFrame()
         header.setObjectName("minimal_header")
-        header.setFixedHeight(48)
+        header.setFixedHeight(CHROME_HEADER_H)
         hl = QHBoxLayout(header)
-        hl.setContentsMargins(8, 3, 8, 3)
-        hl.setSpacing(5)
+        hl.setContentsMargins(10, 4, 10, 4)
+        hl.setSpacing(TAB_SPACING)
 
         brand = QLabel("Ga-ia")
         brand.setObjectName("minimal_brand")
@@ -138,7 +147,7 @@ class GaiaMinimalShell(QWidget):
 
         hl.addStretch(1)
 
-        self._btn_media = AmberGlassIconButton("📷", size=32, radius=9, relief=1.05)
+        self._btn_media = AmberGlassIconButton("📷", size=ICON_BTN_SIZE, radius=10, relief=ICON_BTN_RELIEF)
         self._btn_media.setObjectName("header_tool_btn")
         self._btn_media.setToolTip("Caméra et micro")
         self._btn_media.clicked.connect(self._toggle_media)
@@ -159,13 +168,11 @@ class GaiaMinimalShell(QWidget):
         # ── Rail agents (pills colorées) ──
         agent_rail = QFrame()
         agent_rail.setObjectName("minimal_agent_rail")
-        agent_rail.setFixedHeight(38)
         ar_lay = QHBoxLayout(agent_rail)
-        ar_lay.setContentsMargins(8, 2, 8, 2)
-        ar_lay.setSpacing(4)
+        apply_row_layout(agent_rail)
         for agent in ui_agents():
             c = color_for_agent(agent.id)
-            pill = AmberGlassPillButton(f"{agent.icon} {agent.label}", c, radius=11, min_height=26, relief=1.05)
+            pill = AmberGlassPillButton(f"{agent.icon} {agent.label}", c, relief=TAB_RELIEF)
             pill.setObjectName(f"agent_pill_{agent.id}")
             pill.clicked.connect(lambda _, aid=agent.id: self._on_agent_chip(aid))
             self._agent_buttons[agent.id] = pill
@@ -197,17 +204,17 @@ class GaiaMinimalShell(QWidget):
 
         sug_wrap = QScrollArea()
         sug_wrap.setObjectName("suggestion_scroll")
-        sug_wrap.setFixedHeight(36)
+        sug_wrap.setFixedHeight(SUGGESTION_ROW_H)
         sug_wrap.setWidgetResizable(True)
         sug_wrap.setFrameShape(QFrame.Shape.NoFrame)
         sug_wrap.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         sug_wrap.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         sug_host = QWidget()
         sug_row = QHBoxLayout(sug_host)
-        sug_row.setContentsMargins(16, 4, 16, 4)
-        sug_row.setSpacing(6)
+        sug_row.setContentsMargins(10, 3, 10, 3)
+        sug_row.setSpacing(TAB_SPACING)
         for s in self._SUGGESTIONS:
-            chip = AmberGlassPillButton(s, radius=12, min_height=24, relief=1.15)
+            chip = AmberGlassPillButton(s, relief=TAB_RELIEF)
             chip.setCheckable(False)
             chip.setObjectName("suggestion_chip")
             chip.clicked.connect(lambda _, t=s: self._use_suggestion(t))
@@ -219,15 +226,15 @@ class GaiaMinimalShell(QWidget):
         composer = QFrame()
         composer.setObjectName("minimal_composer")
         cl = QHBoxLayout(composer)
-        cl.setContentsMargins(16, 10, 16, 10)
-        cl.setSpacing(8)
+        cl.setContentsMargins(10, 6, 10, 6)
+        cl.setSpacing(TAB_SPACING)
         self._input = QLineEdit()
         self._input.setObjectName("minimal_input")
         self._input.setPlaceholderText("Demandez en langage courant…")
         self._input.returnPressed.connect(self._send)
         self._input.setMinimumHeight(42)
         cl.addWidget(self._input, 1)
-        self._send_btn = AmberGlassCircleButton("→", relief=1.4)
+        self._send_btn = AmberGlassCircleButton("→", size=40, relief=1.35)
         self._send_btn.setObjectName("send_btn")
         self._send_btn.clicked.connect(self._send)
         cl.addWidget(self._send_btn)

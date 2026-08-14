@@ -4,7 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
-## 2026-08-14 15:12 — organic-font-depth-proportions
+## 2026-08-14 15:22 — wide-tabs-relief-layout
+- **Résultat** : PASS
+- **Commande / action** : `pill_metrics.py` onglets ×2 (pad 24px) · rangées 42px équilibrées · relief 1.34+ · barres chat/hub alignées · pytest 13 · verify 5/5
+- **Attendu** : onglets larges · tailles cohérentes chrome + zone chat · plus de relief 3D
+- **Observé** : **13/13 PASS** · **5/5 verify** · capture `full-tabs-wide-relief.png`
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/organic-font-depth-055a`
+
 - **Résultat** : PASS
 - **Commande / action** : police Nunito embarquée (+2px) · proportions resserrées chrome · relief ambre renforcé · vignette ChromeStack · pytest 13
 - **Attendu** : typo fluide plus lisible · moins étalé horizontalement · plus de profondeur 3D

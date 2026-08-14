@@ -7,6 +7,7 @@ from PyQt6.QtWidgets import QPushButton
 
 from core.ui_skin import SkinVariant
 from ui.amber_glass import paint_amber_glass
+from ui.pill_metrics import SKIN_BTN_RELIEF, SKIN_BTN_SIZE
 from ui.skin_icons import render_skin_pixmap
 
 
@@ -21,7 +22,7 @@ class SkinConceptButton(QPushButton):
         self._hover = False
 
         self.setCheckable(True)
-        self.setFixedSize(44, 44)
+        self.setFixedSize(SKIN_BTN_SIZE, SKIN_BTN_SIZE)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setObjectName(f"skin_btn_{variant.slug}")
         self.setToolTip(f"{variant.title}\n{variant.tagline}")
@@ -111,11 +112,11 @@ class SkinConceptButton(QPushButton):
             hover=self._hover,
             glow=self._glow,
             pressed=False,
-            relief=1.12,
+            relief=SKIN_BTN_RELIEF,
             clip_rect=clip,
         )
 
-        icon_size = 23
+        icon_size = 24
         pm = render_skin_pixmap(
             self._variant.slug,
             self._variant.accent,
