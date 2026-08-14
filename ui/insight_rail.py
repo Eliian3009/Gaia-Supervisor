@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Callable, Optional
 from urllib.request import urlopen
 
-from PyQt6.QtCore import Qt, QTimer, QMetaObject, Q_ARG, pyqtSignal
+from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from core.models_config import HERMES_MODEL, list_profile_status, model_is_available
@@ -66,6 +66,8 @@ class InsightRail(QFrame):
 
     WIDTH = 252
     model_selected = pyqtSignal(str)
+    _models_ready = pyqtSignal(object)
+    _metrics_ready = pyqtSignal(object)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -75,7 +77,10 @@ class InsightRail(QFrame):
         self.setMaximumWidth(max_w)
         self.setFixedWidth(self.WIDTH)
         self._model_rows: dict[str, ModelStatusRow] = {}
+        self._models_ready.connect(self._apply_models)
+        self._metrics_ready.connect(self._apply_metrics)
         self._build_ui()
+        self._refresh_models_sync()
         self._start_timers()
         QTimer.singleShot(200, self.refresh_all)
 
@@ -151,20 +156,28 @@ class InsightRail(QFrame):
         self._poll_models()
         self._poll_metrics()
 
-    def _gui_apply(self, method: str, value: Any) -> None:
+    def _gui_apply_metrics(self, data: dict) -> None:
         try:
             import sip
 
             if sip.isdeleted(self):
                 return
-            QMetaObject.invokeMethod(
-                self, method, Qt.ConnectionType.QueuedConnection, Q_ARG(type(value), value)
-            )
+            self._metrics_ready.emit(data)
         except Exception:
             pass
 
     def _run_bg(self, work: Callable[[], None]) -> None:
         threading.Thread(target=work, daemon=True).start()
+
+    def _refresh_models_sync(self) -> None:
+        profiles = list_profile_status()
+        extras = [{
+            "profile": "hermes",
+            "label": "Hermes (Online)",
+            "model_id": HERMES_MODEL,
+            "active": model_is_available(HERMES_MODEL),
+        }]
+        self._apply_models(profiles + extras)
 
     def _poll_models(self) -> None:
         def work():
@@ -175,13 +188,13 @@ class InsightRail(QFrame):
                 "model_id": HERMES_MODEL,
                 "active": model_is_available(HERMES_MODEL),
             }]
-            self._gui_apply("_apply_models", profiles + extras)
+            self._models_ready.emit(profiles + extras)
 
         self._run_bg(work)
 
     def _poll_metrics(self) -> None:
         def work():
-            self._gui_apply("_apply_metrics", self._collect_metrics())
+            self._gui_apply_metrics(self._collect_metrics())
 
         self._run_bg(work)
 
