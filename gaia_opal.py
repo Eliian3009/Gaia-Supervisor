@@ -263,6 +263,7 @@ class GaiaOpalWindow(QMainWindow):
         self.expert_shell.agent_changed.connect(self._on_agent_nav_changed)
         self.expert_shell.mode_changed.connect(self.set_ui_mode)
         self.expert_shell.theme_cycle_requested.connect(self._cycle_theme)
+        self.expert_shell.skin_changed.connect(self._on_skin_changed)
         self.expert_shell.status_column.module_requested.connect(self._on_status_module_requested)
         self.expert_sidebar = self.expert_shell  # alias compat tests / scripts
         self.sidebar = self.expert_shell
@@ -315,6 +316,9 @@ class GaiaOpalWindow(QMainWindow):
         # Sélectionner le panneau selon le mode
         self._rebuild_sidebar()
         self._apply_ui_mode(get_ui_mode())
+        from core.ui_skin import get_ui_skin
+
+        self.expert_shell.apply_skin(get_ui_skin())
 
         # Timer statut (native — pas de sondage :8001)
         self._st_timer = QTimer(self)
@@ -718,6 +722,13 @@ class GaiaOpalWindow(QMainWindow):
         if hasattr(self, "expert_shell"):
             self.expert_shell.set_theme_label(theme_name)
         self.statusBar().showMessage(f"🎨 Thème: {theme_name}")
+
+    def _on_skin_changed(self, slug: str) -> None:
+        from core.ui_skin import get_concept
+
+        variant = get_concept(slug)
+        label = variant.title if variant else slug
+        self.statusBar().showMessage(f"🧭 Interface : {label}")
 
     def _apply_widget_theme(self):
         """Réapplique le style aux widgets enfants."""

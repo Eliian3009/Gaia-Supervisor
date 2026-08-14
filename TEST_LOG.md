@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-14 13:10 — integrate-5-ui-modes
+- **Résultat** : PASS
+- **Commande / action** : `core/ui_skin.py` + `SkinSelector` dans expert shell · `apply_skin_layout` · captures `scripts/capture_5_modes_screenshots.py` · `pytest tests/test_ui_skin.py`
+- **Attendu** : 5 concepts sélectionnables · persistance `ui_skin` · README + 5 PNG
+- **Observé** : **4/4 tests ui_skin PASS** · **5/5 PNG** dans `docs/validation/screenshots/5-modes/` · sélecteur visible mode expert
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/integrate-5-modes-055a` · défaut `rail-contextuel`
+
 ## 2026-08-13 23:45 — test-complet-readme-screens
 - **Résultat** : PASS (partiel — 604/623 pytest · 45 PNG)
 - **Commande / action** : pytest hors/gui · bench_features 26/26 · smoke --boot GREEN · integrations 11/11 · captures tuto(6)+minimal(5)+modules(34) · fix boucle set_ui_mode/switch_app_by_id · README mis à jour

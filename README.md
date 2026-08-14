@@ -137,6 +137,36 @@ Thème par défaut **Orange Rouille** : grain cuivre brossé, colonnes et cartes
 python scripts\capture_tuto_screenshots.py
 python scripts\capture_minimal_ui.py
 python scripts\capture_all_modules_screenshots.py
+python scripts\capture_5_modes_screenshots.py
+```
+
+---
+
+## 🧭 5 modes d'interface (intégrés)
+
+Gaia-Opal intègre les **5 concepts** de l'interface unifiée. Sélecteur visible en **mode expert** (barre « Interface » sous les modules) — choix persisté dans `config/gaia.json` (`ui_skin`).
+
+| # | Mode | Slug | Usage |
+|---|------|------|-------|
+| 1 | **Chat d'abord** | `chat-first` | Conversation plein écran — zones en pastilles |
+| 2 | **Hubs en tuiles** | `hub-tuiles` | 5 portes d'entrée visuelles |
+| 3 | **Rail contextuel** | `rail-contextuel` | **Défaut** — rail agents + modules + tiroirs |
+| 4 | **Onglets + recherche** | `onglets-recherche` | Onglets + barre modules élargie |
+| 5 | **Flux unique** | `flux-unique` | Colonne unique, modules compacts |
+
+| Mode | Capture |
+|------|---------|
+| Chat d'abord | ![chat-first](docs/validation/screenshots/5-modes/01-chat-first.png) |
+| Hubs en tuiles | ![hub-tuiles](docs/validation/screenshots/5-modes/02-hub-tuiles.png) |
+| Rail contextuel | ![rail](docs/validation/screenshots/5-modes/03-rail-contextuel.png) |
+| Onglets + recherche | ![onglets](docs/validation/screenshots/5-modes/04-onglets-recherche.png) |
+| Flux unique | ![flux](docs/validation/screenshots/5-modes/05-flux-unique.png) |
+
+Documentation détaillée : [`docs/presentation/alternatives-unifiees/LIRE.md`](docs/presentation/alternatives-unifiees/LIRE.md)
+
+```python
+from core.ui_skin import get_ui_skin, set_ui_skin, list_concepts
+set_ui_skin("chat-first")  # persiste dans config/gaia.json
 ```
 
 ---

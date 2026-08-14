@@ -109,6 +109,7 @@ auto.key
 !docs/tuto/screenshots/**
 !docs/validation/screenshots/**
 !docs/validation/screenshots/minimal-ui/**
+!docs/validation/screenshots/5-modes/**
 
 # V1300 — Code-signing certs (autofinalisés, non-commités — Trust=0)
 certs/gaia-opal-codesign.pfx

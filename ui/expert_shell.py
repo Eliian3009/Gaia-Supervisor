@@ -7,6 +7,8 @@ from PyQt6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout, QWidget
 from core.ui_mode import MODE_EXPERT
 from ui.live_creations import LiveCreations
 from ui.shell_chrome import AgentRail, ModuleChipBar, ShellHeader
+from ui.skin_layouts import apply_skin_layout
+from ui.skin_selector import SkinSelector
 from ui.status_column import StatusColumn
 
 
@@ -16,6 +18,7 @@ class GaiaExpertShell(QFrame):
     WIDTH = 0  # pleine largeur — plus de sidebar fixe
     module_requested = pyqtSignal(int)
     mode_changed = pyqtSignal(str)
+    skin_changed = pyqtSignal(str)
     theme_cycle_requested = pyqtSignal()
     agent_changed = pyqtSignal(str)
 
@@ -48,6 +51,10 @@ class GaiaExpertShell(QFrame):
         self.module_bar = ModuleChipBar()
         self.module_bar.module_requested.connect(self.module_requested.emit)
         chrome_lay.addWidget(self.module_bar)
+
+        self.skin_selector = SkinSelector()
+        self.skin_selector.skin_changed.connect(self._on_skin_changed)
+        chrome_lay.addWidget(self.skin_selector)
 
         self.header.agent_combo.currentIndexChanged.connect(self._on_combo_agent)
 
@@ -156,6 +163,14 @@ class GaiaExpertShell(QFrame):
     def show_preview(self, text: str) -> None:
         if hasattr(self.status_column, "show_preview"):
             self.status_column.show_preview(text)
+
+    def apply_skin(self, slug: str) -> None:
+        self.skin_selector.select_skin(slug, emit=False)
+        apply_skin_layout(self, slug)
+
+    def _on_skin_changed(self, slug: str) -> None:
+        apply_skin_layout(self, slug)
+        self.skin_changed.emit(slug)
 
     def _on_agent_selected(self, agent_id: str) -> None:
         self.module_bar.set_agent(agent_id)
