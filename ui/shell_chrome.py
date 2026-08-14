@@ -1,13 +1,12 @@
 """Composants chrome partagés — mode simple et expert."""
 from __future__ import annotations
 
-from PyQt6.QtCore import Qt, QRectF, pyqtSignal
+from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QComboBox,
     QFrame,
     QHBoxLayout,
     QLabel,
-    QPushButton,
     QScrollArea,
     QVBoxLayout,
     QWidget,
@@ -17,7 +16,6 @@ from apps.registry import AppSpec, panel_index
 from core.agents import ui_agents
 from core.agents.nav import agent_nav_groups
 from core.gaia_common import GAIA_VERSION
-from core.ui_mode import MODE_EXPERT, MODE_NOVICE
 from ui.agent_tokens import color_for_agent
 from ui.amber_glass_pill import AmberGlassIconButton, AmberGlassPillButton
 from ui.controls import ModeSwitch, ToggleSwitch
@@ -28,16 +26,16 @@ class ShellHeader(QFrame):
 
     theme_cycle_requested = pyqtSignal()
     mode_changed = pyqtSignal(str)
-    drawer_toggled = pyqtSignal(str, bool)  # knowledge|media|status|creations
+    drawer_toggled = pyqtSignal(str, bool)
 
     def __init__(self, initial_mode: str, theme_name: str, *, expert: bool = True, parent=None):
         super().__init__(parent)
         self.setObjectName("minimal_header")
-        self.setFixedHeight(48)
+        self.setFixedHeight(44)
         self._expert = expert
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(16, 0, 12, 0)
-        lay.setSpacing(10)
+        lay.setContentsMargins(12, 2, 10, 2)
+        lay.setSpacing(8)
 
         brand = QLabel("Ga-ia")
         brand.setObjectName("minimal_brand")
@@ -45,13 +43,15 @@ class ShellHeader(QFrame):
 
         self.agent_combo = QComboBox()
         self.agent_combo.setObjectName("agent_combo")
-        self.agent_combo.setMinimumWidth(150)
+        self.agent_combo.setMinimumWidth(140)
         for agent in ui_agents():
             label = f"{agent.icon}  {agent.label}"
             if agent.id == "auto":
                 label += "  (auto)"
             self.agent_combo.addItem(label, agent.id)
         lay.addWidget(self.agent_combo)
+        if expert:
+            self.agent_combo.hide()
 
         lay.addStretch(1)
 
@@ -62,7 +62,7 @@ class ShellHeader(QFrame):
         ):
             if not expert and key in ("status", "creations"):
                 continue
-            btn = AmberGlassIconButton(icon, radius=10, relief=1.3)
+            btn = AmberGlassIconButton(icon, size=30, radius=9, relief=0.88)
             btn.setObjectName("header_tool_btn")
             btn.setToolTip(tip)
             btn.clicked.connect(lambda checked, k=key: self.drawer_toggled.emit(k, checked))
@@ -70,7 +70,7 @@ class ShellHeader(QFrame):
             lay.addWidget(btn)
 
         if expert:
-            theme_btn = AmberGlassPillButton(theme_name[:12], radius=10, min_height=30, relief=1.2)
+            theme_btn = AmberGlassPillButton(theme_name[:10], radius=9, min_height=26, relief=0.88)
             theme_btn.setCheckable(False)
             theme_btn.setObjectName("theme_btn")
             theme_btn.setToolTip("Changer de thème")
@@ -88,45 +88,37 @@ class ShellHeader(QFrame):
         self.mode_switch.mode_changed.connect(self.mode_changed.emit)
         lay.addWidget(self.mode_switch)
 
-        ver = QLabel(f"v{GAIA_VERSION}")
+        ver = QLabel(f"v{GAIA_VERSION.split('-')[0]}")
         ver.setObjectName("minimal_muted")
+        ver.setToolTip(f"v{GAIA_VERSION}")
         lay.addWidget(ver)
 
     def set_theme_label(self, name: str) -> None:
         if hasattr(self, "theme_btn"):
-            self.theme_btn.setText(name[:14])
+            self.theme_btn.setText(name[:10])
 
     def sync_mode(self, mode: str) -> None:
         self.mode_switch.sync_mode(mode)
 
-    def paintEvent(self, event) -> None:
-        from PyQt6.QtGui import QPainter
-
-        from ui.amber_glass import paint_amber_glass_panel
-
-        painter = QPainter(self)
-        paint_amber_glass_panel(painter, QRectF(self.rect()), relief=0.75)
-        painter.end()
-        super().paintEvent(event)
-
 
 class AgentRail(QFrame):
-    """Rail horizontal des 7 agents."""
+    """Rail horizontal des agents."""
 
     agent_selected = pyqtSignal(str)
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("minimal_agent_rail")
-        self.setFixedHeight(40)
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, False)
+        self.setFixedHeight(34)
         self._buttons: dict[str, AmberGlassPillButton] = {}
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(16, 4, 16, 4)
-        lay.setSpacing(6)
+        lay.setContentsMargins(12, 2, 12, 2)
+        lay.setSpacing(5)
         for agent in ui_agents():
             c = color_for_agent(agent.id)
-            pill = AmberGlassPillButton(f"{agent.icon} {agent.label}", c, radius=14, min_height=28, relief=1.28)
+            pill = AmberGlassPillButton(
+                f"{agent.icon} {agent.label}", c, radius=11, min_height=24, relief=0.9
+            )
             pill.setObjectName(f"agent_pill_{agent.id}")
             pill.clicked.connect(lambda _, aid=agent.id: self._select(aid))
             self._buttons[agent.id] = pill
@@ -144,16 +136,6 @@ class AgentRail(QFrame):
         if agent_id in self._buttons:
             self._select(agent_id, emit=navigate)
 
-    def paintEvent(self, event) -> None:
-        from PyQt6.QtGui import QPainter
-
-        from ui.amber_glass import paint_amber_glass_panel
-
-        painter = QPainter(self)
-        paint_amber_glass_panel(painter, QRectF(self.rect()), relief=0.7)
-        painter.end()
-        super().paintEvent(event)
-
 
 class ModuleChipBar(QFrame):
     """Chips modules — filtrés par agent sélectionné."""
@@ -163,8 +145,7 @@ class ModuleChipBar(QFrame):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("module_chip_bar")
-        self.setFixedHeight(38)
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, False)
+        self.setFixedHeight(32)
         self._agent_id = "auto"
         self._chip_group: list[AmberGlassPillButton] = []
 
@@ -176,23 +157,15 @@ class ModuleChipBar(QFrame):
         self._scroll.setWidgetResizable(True)
         self._scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self._scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self._scroll.setStyleSheet("background: transparent; border: none;")
         self._host = QWidget()
+        self._host.setStyleSheet("background: transparent;")
         self._row = QHBoxLayout(self._host)
-        self._row.setContentsMargins(16, 4, 16, 4)
-        self._row.setSpacing(6)
+        self._row.setContentsMargins(12, 2, 12, 2)
+        self._row.setSpacing(5)
         self._scroll.setWidget(self._host)
         outer.addWidget(self._scroll)
         self._rebuild()
-
-    def paintEvent(self, event) -> None:
-        from PyQt6.QtGui import QPainter
-
-        from ui.amber_glass import paint_amber_glass_panel
-
-        painter = QPainter(self)
-        paint_amber_glass_panel(painter, QRectF(self.rect()), relief=0.65)
-        painter.end()
-        super().paintEvent(event)
 
     def set_agent(self, agent_id: str) -> None:
         self._agent_id = agent_id
@@ -203,7 +176,6 @@ class ModuleChipBar(QFrame):
             btn.setChecked(btn.property("app_id") == app_id)
 
     def primary_module_index(self) -> int | None:
-        """Premier module de l'agent courant (Quotidien → calendrier)."""
         if self._agent_id == "auto" or not self._chip_group:
             return None
         app_id = self._chip_group[0].property("app_id")
@@ -242,10 +214,37 @@ class ModuleChipBar(QFrame):
                     agent_id = agent.id
                     break
             c = color_for_agent(agent_id or "auto")
-            chip = AmberGlassPillButton(f"{spec.icon} {spec.title}", c, radius=12, min_height=26, relief=1.22)
+            chip = AmberGlassPillButton(
+                f"{spec.icon} {spec.title}", c, radius=10, min_height=22, relief=0.88
+            )
             chip.setObjectName("module_chip")
             chip.setProperty("app_id", spec.app_id)
             chip.clicked.connect(lambda _, i=idx: self.module_requested.emit(i))
             self._row.addWidget(chip)
             self._chip_group.append(chip)
         self._row.addStretch()
+
+
+class ChromeStack(QWidget):
+    """Conteneur chrome unique — un seul fond, séparateurs légers."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setObjectName("gaia_chrome_stack")
+
+    def paintEvent(self, event) -> None:
+        from PyQt6.QtCore import QRectF
+        from PyQt6.QtGui import QPainter
+
+        from ui.amber_glass import paint_chrome_stack, paint_row_separator
+
+        painter = QPainter(self)
+        stack_rect = QRectF(self.rect())
+        paint_chrome_stack(painter, stack_rect)
+        # Séparateurs entre rangées enfants
+        children = [self.layout().itemAt(i).widget() for i in range(self.layout().count())]
+        children = [c for c in children if c and c.isVisible()]
+        for child in children[:-1]:
+            paint_row_separator(painter, QRectF(child.geometry()))
+        painter.end()
+        super().paintEvent(event)

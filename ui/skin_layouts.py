@@ -1,7 +1,7 @@
 """Application des 5 layouts d'interface sur le shell expert."""
 from __future__ import annotations
 
-from core.ui_skin import SkinVariant, get_concept
+from core.ui_skin import get_concept
 
 
 def apply_skin_layout(shell, slug: str) -> None:
@@ -20,28 +20,28 @@ def apply_skin_layout(shell, slug: str) -> None:
     if module_bar is not None:
         module_bar.setVisible(show_modules)
         if slug == "onglets-recherche":
-            module_bar.setFixedHeight(44)
+            module_bar.setFixedHeight(36)
         elif slug == "flux-unique":
-            module_bar.setFixedHeight(32)
+            module_bar.setFixedHeight(28)
         else:
-            module_bar.setFixedHeight(38)
+            module_bar.setFixedHeight(32)
 
     if agent_rail is not None:
         if slug == "hub-tuiles":
-            agent_rail.setFixedHeight(52)
+            agent_rail.setFixedHeight(38)
         elif slug == "chat-first":
-            agent_rail.setFixedHeight(48)
+            agent_rail.setFixedHeight(36)
         else:
-            agent_rail.setFixedHeight(40)
+            agent_rail.setFixedHeight(34)
 
     if header is not None and hasattr(header, "agent_combo"):
-        header.agent_combo.setVisible(slug != "chat-first")
+        header.agent_combo.setVisible(slug != "chat-first" and not getattr(header, "_expert", False))
 
     if stage is not None:
         stage.setStyleSheet(
             f"""
             QWidget#expert_stage_host {{
-                border-left: 3px solid {accent};
+                border-left: 2px solid {accent};
             }}
             """
         )

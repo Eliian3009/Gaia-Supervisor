@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-14 15:05 — chrome-clutter-fix
+- **Résultat** : PASS
+- **Commande / action** : `ChromeStack` fond unique · ombres clippées · header/rail/modules compacts · combo agent masqué en expert · `pytest` 13 · `verify_skin_button_logic.py` · captures 5-modes
+- **Attendu** : plus de superposition ambre par rangée · chrome ~156px · tests layout OK
+- **Observé** : **13/13 PASS** · **5/5 verify PASS** · captures régénérées
+- **Erreurs** : (aucune) — fix `QRectF`/`QPointF` dans `paint_chrome_stack` et `paint_row_separator`
+- **Notes** : branche `cursor/fix-chrome-clutter-055a`
+
 ## 2026-08-14 14:52 — amber-relief-global-ui
 - **Résultat** : PASS
 - **Commande / action** : relief renforcé `paint_amber_glass` · `AmberGlassIconButton/CircleButton` · AgentRail/ModuleChipBar/Header/SkinSelector panneaux · ModeSwitch/ToggleSwitch · gaia_minimal + novice_home · pytest 20

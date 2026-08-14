@@ -16,13 +16,25 @@ def minimal_shell_qss(t: dict | None = None) -> str:
     QWidget#gaia_minimal_root {{
         background: {bg};
     }}
+    QFrame#minimal_header,
+    QFrame#minimal_agent_rail,
+    QFrame#module_chip_bar,
+    QFrame#skin_selector {{
+        background: transparent;
+        border: none;
+    }}
     QFrame#minimal_header {{
-        background: {panel};
-        border-bottom: 1px solid {line};
+        border-bottom: none;
     }}
     QFrame#minimal_agent_rail {{
-        background: {panel2};
-        border-bottom: 1px solid {line};
+        border-bottom: none;
+    }}
+    QFrame#module_chip_bar {{
+        border-bottom: none;
+    }}
+    QScrollArea#suggestion_scroll {{
+        background: transparent;
+        border: none;
     }}
     QLabel#minimal_brand {{
         font-size: 18px;
@@ -69,8 +81,8 @@ def minimal_shell_qss(t: dict | None = None) -> str:
         border: none;
     }}
     QScrollArea#suggestion_scroll {{
-        background: {panel};
-        border-top: 1px solid {line};
+        background: transparent;
+        border: none;
     }}
     QPushButton#suggestion_chip {{
         background: {panel2};
@@ -88,8 +100,8 @@ def minimal_shell_qss(t: dict | None = None) -> str:
         font-size: 11px;
     }}
     QFrame#module_chip_bar {{
-        background: {panel};
-        border-bottom: 1px solid {line};
+        background: transparent;
+        border: none;
     }}
     QFrame#gaia_expert_shell, QFrame#expert_stage_host {{
         background: {bg};

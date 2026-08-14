@@ -167,7 +167,7 @@ class ModeSwitch(QFrame):
     def __init__(self, mode: str = MODE_NOVICE, parent: QWidget | None = None):
         super().__init__(parent)
         self.setObjectName("mode_switch")
-        self.setFixedSize(212, 38)
+        self.setFixedSize(196, 34)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setToolTip("Basculer entre interface simple (chat) et mode expert (21 modules)")
 
@@ -293,27 +293,30 @@ class ModeSwitch(QFrame):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         accent = theme_accent()
+        clip = QRectF(self.rect())
         track = QRectF(self.rect()).adjusted(2, 2, -2, -2)
         paint_amber_glass(
             p,
-            rounded_rect_path(track, 17),
+            rounded_rect_path(track, 15),
             track,
             accent,
             checked=False,
             hover=bool(self._hover),
-            relief=1.1,
+            relief=0.85,
+            clip_rect=clip,
         )
         m, _, half, pill_h = self._inner_rect()
         x = m + int((self.width() - m * 2 - half) * self._slide)
         pill_rect = QRectF(x, m, half, pill_h)
         paint_amber_glass(
             p,
-            rounded_rect_path(pill_rect, 14),
+            rounded_rect_path(pill_rect, 12),
             pill_rect,
             accent,
             checked=True,
             glow=1.0,
-            relief=1.35,
+            relief=0.95,
+            clip_rect=clip,
         )
         p.end()
 
@@ -386,6 +389,7 @@ class ToggleSwitch(QFrame):
         accent = theme_accent()
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        clip = QRectF(self.rect())
         w, h = self.width(), self.height()
         track = QRectF(2, 3, w - 4, h - 6)
         paint_amber_glass(
@@ -394,12 +398,13 @@ class ToggleSwitch(QFrame):
             track,
             accent,
             checked=self._checked,
-            glow=0.85 if self._checked else 0.0,
-            relief=1.15,
+            glow=0.55 if self._checked else 0.0,
+            relief=0.85,
+            clip_rect=clip,
         )
-        knob = 20.0
-        x = 3 + (w - knob - 6) * self._slide
-        knob_rect = QRectF(x, 3, knob, knob)
+        knob = 18.0
+        x = 4 + (w - knob - 8) * self._slide
+        knob_rect = QRectF(x, 4, knob, knob)
         path = QPainterPath()
         path.addEllipse(knob_rect)
         paint_amber_glass(
@@ -408,8 +413,9 @@ class ToggleSwitch(QFrame):
             knob_rect,
             accent,
             checked=self._checked,
-            glow=1.0 if self._checked else 0.35,
-            relief=1.4,
+            glow=0.65 if self._checked else 0.2,
+            relief=0.95,
+            clip_rect=clip,
         )
         p.end()
 

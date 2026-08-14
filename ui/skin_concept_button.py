@@ -21,7 +21,7 @@ class SkinConceptButton(QPushButton):
         self._hover = False
 
         self.setCheckable(True)
-        self.setFixedSize(56, 56)
+        self.setFixedSize(46, 46)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setObjectName(f"skin_btn_{variant.slug}")
         self.setToolTip(f"{variant.title}\n{variant.tagline}")
@@ -64,7 +64,7 @@ class SkinConceptButton(QPushButton):
     def enterEvent(self, event) -> None:
         self._hover = True
         self._scale_anim.stop()
-        self._scale_anim.setEndValue(1.08)
+        self._scale_anim.setEndValue(1.04)
         self._scale_anim.start()
         super().enterEvent(event)
 
@@ -89,8 +89,9 @@ class SkinConceptButton(QPushButton):
         on_accent = QColor("#1a1614")
         size = min(self.width(), self.height())
         center = QPointF(self.width() / 2, self.height() / 2)
-        radius = (size / 2) - 6
+        radius = (size / 2) - 4
         bounds = QRectF(center.x() - radius, center.y() - radius, radius * 2, radius * 2)
+        clip = QRectF(self.rect())
 
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
@@ -110,10 +111,11 @@ class SkinConceptButton(QPushButton):
             hover=self._hover,
             glow=self._glow,
             pressed=False,
-            relief=1.35,
+            relief=1.0,
+            clip_rect=clip,
         )
 
-        icon_size = 26
+        icon_size = 22
         pm = render_skin_pixmap(
             self._variant.slug,
             self._variant.accent,

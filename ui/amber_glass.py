@@ -1,4 +1,4 @@
-"""Rendu verre ambre réaliste — relief prononcé, formes variées."""
+"""Rendu verre ambre — relief maîtrisé, sans débordement."""
 from __future__ import annotations
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
@@ -11,7 +11,6 @@ from PyQt6.QtGui import (
     QPainterPath,
     QPen,
     QRadialGradient,
-    QPainterPathStroker,
 )
 
 AMBER_CORE = QColor(210, 138, 58)
@@ -46,11 +45,42 @@ def rounded_rect_path(rect: QRectF, radius: float) -> QPainterPath:
     return path
 
 
-def _expand_path(path: QPainterPath, px: float) -> QPainterPath:
-    stroker = QPainterPathStroker()
-    stroker.setWidth(px * 2)
-    stroker.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
-    return stroker.createStroke(path)
+def paint_chrome_stack(painter: QPainter, rect: QRectF, *, line_color: str | None = None) -> None:
+    """Fond unique pour la pile chrome — évite les superpositions par rangée."""
+    try:
+        from ui.themes import get_t
+
+        t = get_t()
+        panel = QColor(t["panel"])
+        panel2 = QColor(t["panel2"])
+        line = QColor(line_color or t["line"])
+    except Exception:
+        panel = QColor("#1a1614")
+        panel2 = QColor("#221c18")
+        line = QColor("#38322b")
+
+    grad = QLinearGradient(QPointF(rect.left(), rect.top()), QPointF(rect.left(), rect.bottom()))
+    grad.setColorAt(0.0, panel2)
+    grad.setColorAt(1.0, panel)
+    painter.fillRect(rect, grad)
+    painter.setPen(QPen(line, 1))
+    painter.drawLine(QPointF(rect.left(), rect.bottom()), QPointF(rect.right(), rect.bottom()))
+
+
+def paint_row_separator(painter: QPainter, rect: QRectF, *, line_color: str | None = None) -> None:
+    """Séparateur fin entre rangées (pas de fond ambre)."""
+    try:
+        from ui.themes import get_t
+
+        line = QColor(line_color or get_t()["line"])
+    except Exception:
+        line = QColor("#38322b")
+    painter.setPen(QPen(line, 1))
+    y = rect.bottom() - 0.5
+    painter.drawLine(
+        QPointF(rect.left() + 8, y),
+        QPointF(rect.right() - 8, y),
+    )
 
 
 def paint_amber_glass(
@@ -64,168 +94,96 @@ def paint_amber_glass(
     glow: float = 0.0,
     pressed: bool = False,
     relief: float = 1.0,
+    clip_rect: QRectF | None = None,
 ) -> None:
-    """Capsule verre ambre avec relief 3D (ombre, biseau, reflets)."""
-    rel = max(0.5, relief)
+    """Capsule verre ambre — ombres contenues dans clip_rect."""
+    rel = max(0.4, min(1.2, relief))
+    if clip_rect is not None:
+        painter.setClipRect(clip_rect)
+
     cx = bounds.center().x()
     cy = bounds.center().y()
     w, h = bounds.width(), bounds.height()
     r = min(w, h) / 2.0
-    lift = 0.0 if pressed else (2.5 * rel if checked else 1.2 * rel)
 
-    glow_strength = max(glow, 0.32 if hover and not checked else 0.0)
-    if glow_strength > 0.01:
-        halo = blend(accent, AMBER_GLOW, 0.45)
-        halo.setAlphaF((0.14 + 0.26 * glow_strength) * rel)
+    glow_strength = max(glow, 0.18 if hover and not checked else 0.0)
+    if glow_strength > 0.02 and checked:
+        halo = blend(accent, AMBER_GLOW, 0.35)
+        halo.setAlpha(int(28 + 24 * glow_strength))
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(halo)
-        painter.drawPath(_expand_path(shape, (5 + 2 * glow_strength) * rel))
+        painter.drawPath(shape)
 
-    # Ombre diffuse (relief)
-    painter.save()
-    painter.translate(0, (3.5 + lift * 0.4) * rel)
-    painter.setPen(Qt.PenStyle.NoPen)
-    soft = QColor(0, 0, 0, int(45 * rel))
-    painter.setBrush(soft)
-    painter.drawPath(_expand_path(shape, 2.5 * rel))
-    painter.restore()
-
-    # Ombre portée contact
-    painter.save()
-    painter.translate(0, (1.8 + (0.0 if pressed else 1.2)) * rel)
-    painter.setPen(Qt.PenStyle.NoPen)
-    sh_col = QColor(0, 0, 0, int((110 if checked else 75) * rel))
-    painter.setBrush(sh_col)
-    painter.drawPath(shape)
-    painter.restore()
+    # Ombre interne légère (pas de translate hors bounds)
+    if not pressed:
+        painter.save()
+        painter.setPen(Qt.PenStyle.NoPen)
+        sh = QColor(0, 0, 0, int(38 * rel))
+        painter.setBrush(sh)
+        sh_path = QPainterPath(shape)
+        m = painter.worldTransform()
+        painter.translate(0, 1.2 * rel)
+        painter.drawPath(sh_path)
+        painter.setTransform(m)
+        painter.restore()
 
     body = QPainterPath(shape)
     if pressed:
-        painter.translate(0, 1.2 * rel)
+        painter.translate(0, 0.8 * rel)
 
-    # Corps résine
-    radial = QRadialGradient(cx - w * 0.14, cy - h * 0.32, max(w, h) * 1.15)
+    radial = QRadialGradient(cx - w * 0.12, cy - h * 0.28, max(w, h) * 1.05)
     if checked:
-        radial.setColorAt(0.0, blend(AMBER_LIGHT, accent.lighter(130), 0.68))
-        radial.setColorAt(0.22, blend(AMBER_GLOW, accent.lighter(112), 0.58))
-        radial.setColorAt(0.52, blend(AMBER_CORE, accent, 0.52))
-        radial.setColorAt(0.78, blend(AMBER_DEEP, accent.darker(115), 0.58))
-        radial.setColorAt(1.0, blend(AMBER_DEEP, accent.darker(140), 0.78))
+        radial.setColorAt(0.0, blend(AMBER_LIGHT, accent.lighter(128), 0.62))
+        radial.setColorAt(0.35, blend(AMBER_CORE, accent, 0.48))
+        radial.setColorAt(1.0, blend(AMBER_DEEP, accent.darker(130), 0.72))
     else:
-        top = blend(AMBER_LIGHT, accent.lighter(140), 0.26)
-        top.setAlpha(int((135 if hover else 108) * rel))
-        mid = blend(AMBER_CORE, accent, 0.2)
-        mid.setAlpha(int((78 if hover else 62) * rel))
-        deep = blend(AMBER_DEEP, accent.darker(118), 0.35)
-        deep.setAlpha(int(118 * rel))
+        top = blend(AMBER_LIGHT, accent.lighter(135), 0.22)
+        top.setAlpha(95 if hover else 78)
+        mid = blend(AMBER_CORE, accent, 0.16)
+        mid.setAlpha(58 if hover else 46)
+        deep = blend(AMBER_DEEP, accent.darker(118), 0.28)
+        deep.setAlpha(100)
         radial.setColorAt(0.0, top)
-        radial.setColorAt(0.35, mid)
-        radial.setColorAt(0.7, deep)
-        radial.setColorAt(1.0, QColor(deep.red(), deep.green(), deep.blue(), int(150 * rel)))
+        radial.setColorAt(0.45, mid)
+        radial.setColorAt(1.0, deep)
 
     painter.setPen(Qt.PenStyle.NoPen)
     painter.setBrush(QBrush(radial))
     painter.drawPath(body)
 
-    # Rainure bas (épaisseur)
-    groove = QLinearGradient(bounds.topLeft(), bounds.bottomLeft())
-    groove.setColorAt(0.0, QColor(0, 0, 0, 0))
-    groove.setColorAt(0.65, QColor(0, 0, 0, 0))
-    groove.setColorAt(1.0, QColor(20, 8, 2, int((95 if checked else 65) * rel)))
-    painter.setBrush(QBrush(groove))
-    painter.drawPath(body)
-
-    # Biseau haut lumineux
-    bevel_top = QPainterPath()
-    bevel_top.addRoundedRect(
-        QRectF(bounds.left() + 2, bounds.top() + 1.5, w - 4, h * 0.22),
-        min(r * 0.4, h * 0.1),
-        min(r * 0.4, h * 0.1),
-    )
-    bevel_top = bevel_top.intersected(body)
-    top_grad = QLinearGradient(bounds.topLeft(), QPointF(bounds.left(), bounds.top() + h * 0.22))
-    top_grad.setColorAt(0.0, QColor(255, 255, 250, int(220 * rel)))
-    top_grad.setColorAt(1.0, QColor(255, 255, 250, 0))
-    painter.setBrush(QBrush(top_grad))
-    painter.drawPath(bevel_top)
-
-    # Reflet spéculaire principal
-    spec_h = h * 0.46
+    spec_h = h * 0.40
     spec = QPainterPath()
     spec.addRoundedRect(
-        QRectF(bounds.left() + w * 0.07, bounds.top() + h * 0.05, w * 0.86, spec_h),
-        min(r * 0.5, spec_h / 2),
-        min(r * 0.5, spec_h / 2),
+        QRectF(bounds.left() + w * 0.10, bounds.top() + h * 0.08, w * 0.80, spec_h),
+        min(r * 0.45, spec_h / 2),
+        min(r * 0.45, spec_h / 2),
     )
     spec = spec.intersected(body)
     shine = QLinearGradient(bounds.topLeft(), QPointF(bounds.left(), bounds.top() + spec_h))
-    shine.setColorAt(0.0, QColor(255, 252, 245, int((215 if checked else 175) * rel)))
-    shine.setColorAt(0.4, QColor(255, 238, 200, int(85 * rel)))
+    shine.setColorAt(0.0, QColor(255, 252, 245, int(165 if checked else 130)))
     shine.setColorAt(1.0, QColor(255, 220, 170, 0))
     painter.setBrush(QBrush(shine))
     painter.drawPath(spec)
 
-    # Tache lumineuse
     glint = QPainterPath()
-    glint.addEllipse(QPointF(bounds.left() + w * 0.24, bounds.top() + h * 0.18), w * 0.15, h * 0.11)
+    glint.addEllipse(QPointF(bounds.left() + w * 0.26, bounds.top() + h * 0.20), w * 0.12, h * 0.09)
     glint = glint.intersected(body)
-    painter.setBrush(QColor(255, 255, 255, int((115 if checked else 80) * rel)))
+    painter.setBrush(QColor(255, 255, 255, 70 if checked else 48))
     painter.drawPath(glint)
 
-    # Reflet bas interne
-    floor = QPainterPath()
-    floor.addRoundedRect(
-        QRectF(bounds.left() + w * 0.12, bounds.bottom() - h * 0.30, w * 0.76, h * 0.20),
-        h * 0.09,
-        h * 0.09,
-    )
-    floor = floor.intersected(body)
-    floor_grad = QLinearGradient(
-        QPointF(cx, bounds.bottom() - h * 0.30),
-        QPointF(cx, bounds.bottom() - 1),
-    )
-    floor_grad.setColorAt(0.0, QColor(255, 210, 140, 0))
-    floor_grad.setColorAt(1.0, QColor(255, 175, 80, int((70 if checked else 48) * rel)))
-    painter.setBrush(QBrush(floor_grad))
-    painter.drawPath(floor)
-
-    # Contour — highlight haut-gauche + ombre bas-droite
     painter.setBrush(Qt.BrushStyle.NoBrush)
-    painter.setPen(QPen(AMBER_RIM, max(1.0, 1.1 * rel)))
+    painter.setPen(QPen(AMBER_RIM, 1.0))
     painter.drawPath(body)
-    dark = blend(accent.darker(150), AMBER_DEEP, 0.55)
-    dark.setAlpha(int((185 if checked else 140) * rel))
-    painter.setPen(QPen(dark, max(1.6, 1.9 * rel)))
+    dark = blend(accent.darker(145), AMBER_DEEP, 0.5)
+    dark.setAlpha(150 if checked else 110)
+    painter.setPen(QPen(dark, 1.4))
     painter.drawPath(body)
 
     if pressed:
-        painter.translate(0, -1.2 * rel)
+        painter.translate(0, -0.8 * rel)
 
-
-def paint_amber_glass_panel(
-    painter: QPainter,
-    rect: QRectF,
-    *,
-    radius: float = 0.0,
-    relief: float = 0.65,
-) -> None:
-    """Fond de panneau avec léger relief ambre (barres, headers)."""
-    accent = theme_accent()
-    if radius > 0:
-        shape = rounded_rect_path(rect, radius)
-    else:
-        shape = QPainterPath()
-        shape.addRect(rect)
-    paint_amber_glass(
-        painter,
-        shape,
-        rect,
-        accent,
-        checked=False,
-        hover=False,
-        glow=0.0,
-        relief=relief * 0.55,
-    )
+    if clip_rect is not None:
+        painter.setClipping(False)
 
 
 def paint_amber_glass_text(
@@ -239,13 +197,8 @@ def paint_amber_glass_text(
 ) -> None:
     painter.setFont(font or painter.font())
     if checked:
-        ink = blend(accent.darker(170), AMBER_DEEP, 0.4)
-        ink = QColor(max(0, ink.red()), max(0, ink.green()), max(0, ink.blue()), 250)
+        ink = blend(accent.darker(165), AMBER_DEEP, 0.35)
     else:
-        ink = blend(accent.lighter(112), AMBER_LIGHT, 0.2)
-    # Ombre texte (relief)
-    shadow = QColor(0, 0, 0, 55)
-    painter.setPen(shadow)
-    painter.drawText(rect.translated(0, 1), int(Qt.AlignmentFlag.AlignCenter), text)
+        ink = blend(accent.lighter(110), AMBER_LIGHT, 0.15)
     painter.setPen(ink)
     painter.drawText(rect, int(Qt.AlignmentFlag.AlignCenter), text)

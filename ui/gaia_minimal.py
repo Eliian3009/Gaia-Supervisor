@@ -116,10 +116,10 @@ class GaiaMinimalShell(QWidget):
         # ── En-tête unique ──
         header = QFrame()
         header.setObjectName("minimal_header")
-        header.setFixedHeight(48)
+        header.setFixedHeight(44)
         hl = QHBoxLayout(header)
-        hl.setContentsMargins(16, 0, 12, 0)
-        hl.setSpacing(10)
+        hl.setContentsMargins(12, 2, 10, 2)
+        hl.setSpacing(8)
 
         brand = QLabel("Ga-ia")
         brand.setObjectName("minimal_brand")
@@ -138,7 +138,7 @@ class GaiaMinimalShell(QWidget):
 
         hl.addStretch(1)
 
-        self._btn_media = AmberGlassIconButton("📷", radius=10, relief=1.3)
+        self._btn_media = AmberGlassIconButton("📷", size=30, radius=9, relief=0.88)
         self._btn_media.setObjectName("header_tool_btn")
         self._btn_media.setToolTip("Caméra et micro")
         self._btn_media.clicked.connect(self._toggle_media)
@@ -159,13 +159,13 @@ class GaiaMinimalShell(QWidget):
         # ── Rail agents (pills colorées) ──
         agent_rail = QFrame()
         agent_rail.setObjectName("minimal_agent_rail")
-        agent_rail.setFixedHeight(40)
+        agent_rail.setFixedHeight(34)
         ar_lay = QHBoxLayout(agent_rail)
-        ar_lay.setContentsMargins(16, 4, 16, 4)
-        ar_lay.setSpacing(6)
+        ar_lay.setContentsMargins(12, 2, 12, 2)
+        ar_lay.setSpacing(5)
         for agent in ui_agents():
             c = color_for_agent(agent.id)
-            pill = AmberGlassPillButton(f"{agent.icon} {agent.label}", c, radius=14, min_height=28, relief=1.28)
+            pill = AmberGlassPillButton(f"{agent.icon} {agent.label}", c, radius=11, min_height=24, relief=0.9)
             pill.setObjectName(f"agent_pill_{agent.id}")
             pill.clicked.connect(lambda _, aid=agent.id: self._on_agent_chip(aid))
             self._agent_buttons[agent.id] = pill

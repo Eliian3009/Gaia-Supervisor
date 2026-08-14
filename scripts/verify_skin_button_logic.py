@@ -23,11 +23,11 @@ from core.ui_skin import get_concept, list_concepts  # noqa: E402
 from gaia_opal import GaiaOpalWindow  # noqa: E402
 
 LAYOUT_MATRIX = {
-    "chat-first": (False, 38, 48, False),
-    "hub-tuiles": (False, 38, 52, True),
-    "rail-contextuel": (True, 38, 40, True),
-    "onglets-recherche": (True, 44, 40, True),
-    "flux-unique": (True, 32, 40, True),
+    "chat-first": (False, 32, 36, False),
+    "hub-tuiles": (False, 32, 38, False),
+    "rail-contextuel": (True, 32, 34, False),
+    "onglets-recherche": (True, 36, 34, False),
+    "flux-unique": (True, 28, 34, False),
 }
 
 

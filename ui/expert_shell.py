@@ -6,7 +6,7 @@ from PyQt6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout, QWidget
 
 from core.ui_mode import MODE_EXPERT
 from ui.live_creations import LiveCreations
-from ui.shell_chrome import AgentRail, ModuleChipBar, ShellHeader
+from ui.shell_chrome import AgentRail, ChromeStack, ModuleChipBar, ShellHeader
 from ui.skin_layouts import apply_skin_layout
 from ui.skin_selector import SkinSelector
 from ui.status_column import StatusColumn
@@ -33,7 +33,7 @@ class GaiaExpertShell(QFrame):
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
 
-        self._chrome = QWidget()
+        self._chrome = ChromeStack()
         chrome_lay = QVBoxLayout(self._chrome)
         chrome_lay.setContentsMargins(0, 0, 0, 0)
         chrome_lay.setSpacing(0)
