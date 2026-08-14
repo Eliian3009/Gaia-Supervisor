@@ -113,7 +113,7 @@ class GaiaAgent:
                     from core.gaia_common import CHAT_MODEL_DEFAULT, cfg
                     model = cfg("chat_model", CHAT_MODEL_DEFAULT)
                 except Exception:
-                    model = "huihui_ai/huihui-4:8b"
+                    model = "qwen3:14b"
         self._registry = None
         self.model = model
         self.last_app_id = None

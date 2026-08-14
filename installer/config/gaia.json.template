@@ -1,7 +1,10 @@
 {
   "base": "{{GAIA_BASE}}",
   "ui_mode": "novice",
-  "chat_model": "nemotron-nano:9b",
+  "chat_model": "qwen3:14b",
+  "code_model": "qwen2.5-coder:14b",
+  "fast_model": "qwen3:8b",
+  "ollama_num_ctx": 4096,
   "voice_model": "qwen2.5:14b-instruct-q4_K_M",
   "vision_model": "gemma4:12b",
   "embedding_model": "nomic-embed-text:latest",

@@ -43,8 +43,8 @@ _ROUTING_PROFILES = {
         "cloud": "meta-llama/llama-4-maverick:free",
     },
     "default": {  # conversation courante
-        "gpu": "huihui_ai/huihui-4:8b",
-        "cpu": "phi3",
+        "gpu": "qwen3:14b",
+        "cpu": "qwen3:8b",
         "cloud": "deepseek/deepseek-chat-v3-0324:free",
     },
     "code": {  # génération/review code
@@ -63,8 +63,8 @@ _ROUTING_PROFILES = {
         "cloud": "meta-llama/llama-4-maverick:free",
     },
     "heavy": {  # tâches complexes
-        "gpu": "qwen2.5:14b-instruct-q4_K_M",
-        "cpu": "qwen2.5-coder:7b",
+        "gpu": "qwen3:14b",
+        "cpu": "qwen3:8b",
         "cloud": "deepseek/deepseek-chat-v3-0324:free",
     },
 }

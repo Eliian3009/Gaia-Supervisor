@@ -103,7 +103,9 @@ PATHS = {
 
 # schema de config autorise (toute cle hors schema est ignoree)
 DEFAULTS = {
-    "chat_model": "huihui_ai/huihui-4:8b",
+    "chat_model": "qwen3:14b",
+    "code_model": "qwen2.5-coder:14b",
+    "fast_model": "qwen3:8b",
     "voice_model": "qwen2.5:14b-instruct-q4_K_M",
     "vision_model": "gemma4:12b",
     "embedding_model": "nomic-embed-text:latest",
@@ -114,7 +116,7 @@ DEFAULTS = {
     "server_host": "127.0.0.1",
     "mobile_allowed": True,
     "ollama_base": OLLAMA_BASE_DEFAULT,   # permet au mini-PC de pointer sur le noeud puissance
-    "ollama_num_ctx": 2048,               # P1: contexte Ollama configurable (defaut 2048)
+    "ollama_num_ctx": 4096,               # P1: contexte Ollama (4096 recommande pour qwen3:14b sur 12 Go VRAM)
     "ollama_timeout": 90,                 # V21: timeout appel Ollama (s), configurable
     "ollama_retries": 2,                  # V21: retries appel Ollama avant echec
     "mesh_nodes": [],                      # liste de noeuds connus pour gaia_mesh

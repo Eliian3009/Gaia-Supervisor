@@ -108,7 +108,7 @@ class GaiaAgent(KernelService):
             self._ollama_host: str = host
             self._ollama_port: int = port
         except Exception:
-            self._model = "huihui_ai/huihui-4:8b"
+            self._model = "qwen3:14b"
             self._ollama_host = "127.0.0.1"
             self._ollama_port = 11434
         self._history: list[GaiaMessage] = []

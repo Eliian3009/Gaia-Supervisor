@@ -23,8 +23,9 @@
       "download_url": "https://ollama.com/download/OllamaSetup.exe",
       "api_base": "http://127.0.0.1:11434",
       "default_models": [
-        "nemotron-nano:9b",
-        "huihui_ai/huihui-4:8b",
+        "qwen3:14b",
+        "qwen3:8b",
+        "qwen2.5-coder:14b",
         "qwen2.5:3b"
       ],
       "note": "Moteur LLM local — chat, voix, vision"
