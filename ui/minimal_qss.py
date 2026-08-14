@@ -1,7 +1,7 @@
 """QSS partagé — interface minimaliste Gaia-Opal v2."""
 from __future__ import annotations
 
-from ui.ambient_paint import ambient_stage_qss
+from ui.ambient_paint import ambient_stage_qss, _shade_hex
 from ui.themes import get_t
 from ui.ui_typography import chrome_px, organic_family_css
 
@@ -355,21 +355,21 @@ def insight_rail_qss(t: dict | None = None) -> str:
     }}
     QFrame#model_status_card {{
         background: qlineargradient(x1:0,y1:0,x2:1,y2:0,
-            stop:0 {_rgba(panel2, 0.95)}, stop:1 {_rgba(panel, 0.88)});
-        border: 1px solid {_rgba(line, 0.65)};
+            stop:0 {_rgba(_shade_hex(panel2, 0.55), 0.92)}, stop:1 {_rgba(_shade_hex(panel, 0.45), 0.88)});
+        border: 1px solid {_rgba(line, 0.4)};
         border-radius: 10px;
         margin: 1px 0;
     }}
     QFrame#model_status_card[active="true"] {{
-        border-color: {_rgba(accent, 0.55)};
+        border-color: {_rgba(accent, 0.45)};
         background: qlineargradient(x1:0,y1:0,x2:1,y2:0,
-            stop:0 {_rgba(accent, 0.14)}, stop:1 {_rgba(panel2, 0.9)});
+            stop:0 {_rgba(accent, 0.10)}, stop:1 {_rgba(_shade_hex(panel2, 0.5), 0.9)});
     }}
     QFrame#npu_monitor_card,
     QFrame#freq_badge {{
         background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
-            stop:0 {panel2}, stop:1 {panel});
-        border: 1px solid {_rgba(accent, 0.35)};
+            stop:0 {_shade_hex(panel2, 0.62)}, stop:1 {_shade_hex(panel, 0.42)});
+        border: 1px solid {_rgba(accent, 0.28)};
         border-radius: 14px;
     }}
     QFrame#insight_rail QLabel {{
