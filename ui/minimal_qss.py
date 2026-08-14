@@ -233,6 +233,7 @@ def minimal_global_qss(t: dict | None = None) -> str:
     }}
     QFrame#inspector_column,
     QFrame#status_column,
+    QFrame#insight_rail,
     QFrame#live_creations {{
         background: {panel};
         border-left: 1px solid {line};

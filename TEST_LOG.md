@@ -4,7 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
-## 2026-08-14 15:32 — ui-coherence-unified
+## 2026-08-14 15:45 — insight-rail-modeles-metriques
+- **Résultat** : PASS
+- **Commande / action** : `InsightRail` panneau droit persistant · pastilles modèles prédéfinis · VRAM/RAM/CPU/GPU/NPU · pytest 27 · capture `insight-rail-full.png`
+- **Attendu** : rail visible pleine hauteur à droite · vert/rouge actif/inactif · métriques en %
+- **Observé** : **27/27 PASS** · capture 1440×900 OK
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/organic-font-depth-055a`
+
 - **Résultat** : PASS
 - **Commande / action** : `pill_metrics` source unique · `ShellHeader`+`AgentRail` en mode simple · suppression barre hub dupliquée · topbar stage masquée pour chat · pytest 17
 - **Attendu** : une seule logique chrome/chat · pas de toolbars empilées · métriques alignées

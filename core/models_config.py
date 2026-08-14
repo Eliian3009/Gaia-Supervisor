@@ -240,3 +240,81 @@ def default_model(online: bool) -> str:
     if online:
         return models[0]["id"]
     return cfg("chat_model", CHAT_MODEL_DEFAULT) if cfg("chat_model") else models[0]["id"]
+
+
+def _ollama_model_names() -> set[str]:
+    """Noms de modèles présents dans Ollama (/api/tags). Vide si Ollama indisponible."""
+    import json as _json
+    import urllib.request
+
+    host, port = ollama_host_port()
+    url = f"http://{host}:{port}/api/tags"
+    try:
+        req = urllib.request.Request(url, method="GET")
+        with urllib.request.urlopen(req, timeout=2) as r:
+            data = _json.loads(r.read().decode("utf-8", "replace"))
+        return {str(m.get("name", "")) for m in data.get("models", []) if m.get("name")}
+    except Exception:
+        return set()
+
+
+def _local_model_available(model_id: str) -> bool:
+    """Vrai si le modèle local est présent dans Ollama."""
+    mid = (model_id or "").strip()
+    if not mid:
+        return False
+    names = _ollama_model_names()
+    if not names:
+        return False
+    if mid in names:
+        return True
+    base = mid.split(":")[0]
+    return any(n == base or n.startswith(f"{base}:") for n in names)
+
+
+def _cloud_model_available(model_id: str) -> bool:
+    """Vrai si l'endpoint cloud du modèle est configuré."""
+    if model_id == HERMES_MODEL:
+        hb = hermes_base()
+        return bool(hb and str(hb).startswith("http"))
+    if model_id == DEEPSEEK_MODEL:
+        ds = deepseek_base()
+        return bool(ds and str(ds).startswith("http"))
+    if model_id == NEMOTRON_ULTRA_MODEL:
+        rb = reviewer_base()
+        return bool(rb and str(rb).startswith("http"))
+    if model_id == NEMOTRON_V3_PORTAL_MODEL:
+        nv3 = nemotron_v3_base()
+        return bool(nv3 and str(nv3).startswith("http"))
+    return False
+
+
+def model_is_available(model_id: str) -> bool:
+    """Modèle prêt : local dans Ollama ou endpoint cloud configuré."""
+    mid = (model_id or "").strip()
+    if not mid:
+        return False
+    if mid in _CLOUD_IDS:
+        return _cloud_model_available(mid)
+    return _local_model_available(mid)
+
+
+class ProfileStatus(TypedDict):
+    profile: str
+    label: str
+    model_id: str
+    active: bool
+
+
+def list_profile_status() -> list[ProfileStatus]:
+    """Statut des profils prédéfinis pour l'UI (pastille verte/rouge)."""
+    out: list[ProfileStatus] = []
+    for prof in PROFILE_KEYS:
+        mid = get_model(prof)
+        out.append({
+            "profile": prof,
+            "label": PROFILE_LABELS.get(prof, prof),
+            "model_id": mid,
+            "active": model_is_available(mid),
+        })
+    return out

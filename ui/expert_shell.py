@@ -5,6 +5,7 @@ from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout, QWidget
 
 from core.ui_mode import MODE_EXPERT
+from ui.insight_rail import InsightRail
 from ui.live_creations import LiveCreations
 from ui.shell_chrome import AgentRail, ChromeStack, ModuleChipBar, ShellHeader
 from ui.skin_layouts import apply_skin_layout
@@ -78,6 +79,9 @@ class GaiaExpertShell(QFrame):
         self.live_creations.setVisible(False)
         self.live_creations.setFixedWidth(0)
         self._body.addWidget(self.live_creations)
+
+        self.insight_rail = InsightRail()
+        self._body.addWidget(self.insight_rail)
 
         body_w = QWidget()
         body_w.setLayout(self._body)
@@ -157,10 +161,14 @@ class GaiaExpertShell(QFrame):
             self.skin_selector.refresh_theme()
         if hasattr(self.status_column, "apply_theme"):
             self.status_column.apply_theme(panel, line)
+        if hasattr(self, "insight_rail") and hasattr(self.insight_rail, "apply_theme"):
+            self.insight_rail.apply_theme(panel, line)
 
     def stop_timers(self) -> None:
         if hasattr(self.status_column, "stop_timers"):
             self.status_column.stop_timers()
+        if hasattr(self, "insight_rail") and hasattr(self.insight_rail, "stop_timers"):
+            self.insight_rail.stop_timers()
 
     def show_preview(self, text: str) -> None:
         if hasattr(self.status_column, "show_preview"):

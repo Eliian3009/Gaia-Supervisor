@@ -953,7 +953,7 @@ class GaiaOpalWindow(QMainWindow):
         except Exception:
             pass
         try:
-            self.status_column.stop_timers()
+            self.expert_shell.stop_timers()
         except Exception:
             pass
         ev.accept()
