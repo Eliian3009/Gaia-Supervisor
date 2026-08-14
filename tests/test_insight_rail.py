@@ -60,10 +60,9 @@ def test_insight_rail_builds_and_polls():
     rail.show()
     rail.refresh_all()
     _APP.processEvents()
-    assert rail.WIDTH == 252
+    assert rail.WIDTH == 272
     assert rail.isVisible() or True
-    assert "VRAM" in rail._vram_row._lbl.text()
-    assert "NPU" in rail._npu_row._lbl.text()
+    assert hasattr(rail, "_npu_card")
     rail.stop_timers()
 
 

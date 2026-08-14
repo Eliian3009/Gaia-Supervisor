@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-14 15:52 — hardware-monitoring-npu-gauge
+- **Résultat** : PASS
+- **Commande / action** : `NpuMonitorCard` jauge circulaire + fréquence MHz · titre Hardware Monitoring · pytest 7
+- **Attendu** : style référence NPU (0 % + 733 MHz) · barres VRAM/RAM/CPU/GPU en dessous
+- **Observé** : **7/7 PASS** · capture `insight-rail-hardware-monitoring.png`
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/organic-font-depth-055a`
+
 ## 2026-08-14 15:45 — insight-rail-modeles-metriques
 - **Résultat** : PASS
 - **Commande / action** : `InsightRail` panneau droit persistant · pastilles modèles prédéfinis · VRAM/RAM/CPU/GPU/NPU · pytest 27 · capture `insight-rail-full.png`

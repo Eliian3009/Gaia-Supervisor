@@ -238,6 +238,12 @@ def minimal_global_qss(t: dict | None = None) -> str:
         background: {panel};
         border-left: 1px solid {line};
     }}
+    QFrame#npu_monitor_card,
+    QFrame#freq_badge {{
+        border: 1px solid {line};
+        border-radius: 10px;
+        background: {panel2};
+    }}
     QTabWidget#inspector_tabs::pane {{
         border: none;
         background: {panel};

@@ -4,16 +4,19 @@ from __future__ import annotations
 import json
 import subprocess
 import threading
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Optional
 from urllib.request import urlopen
 
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
+from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from core.models_config import HERMES_MODEL, list_profile_status, model_is_available
 from ui.card_styles import C_ERR, C_MUTED, C_OK, shell_qss, sync_from_theme
 from ui.dpi import fluid_bounds
+from ui.hardware_gauge import NpuMonitorCard
 from ui.status_column import MetricRow, _safe_call
 from ui.ui_typography import chrome_font
 
@@ -64,7 +67,7 @@ class ModelStatusRow(QWidget):
 class InsightRail(QFrame):
     """Rail droit pleine hauteur — profils modèles + VRAM/RAM/CPU/GPU/NPU."""
 
-    WIDTH = 252
+    WIDTH = 272
     model_selected = pyqtSignal(str)
     _models_ready = pyqtSignal(object)
     _metrics_ready = pyqtSignal(object)
@@ -106,21 +109,23 @@ class InsightRail(QFrame):
         sep.setObjectName("insight_sep")
         outer.addWidget(sep)
 
-        metrics_title = QLabel("RESSOURCES")
+        metrics_title = QLabel("HARDWARE MONITORING")
         metrics_title.setObjectName("section_title")
+        metrics_title.setFont(chrome_font(9, weight=QFont.Weight.DemiBold))
         outer.addWidget(metrics_title)
+
+        self._npu_card = NpuMonitorCard()
+        outer.addWidget(self._npu_card)
 
         self._vram_row = MetricRow("🎞", "VRAM")
         self._ram_row = MetricRow("🧠", "RAM")
         self._cpu_row = MetricRow("⚡", "CPU")
         self._gpu_row = MetricRow("🎮", "GPU")
-        self._npu_row = MetricRow("🧩", "NPU")
         for row in (
             self._vram_row,
             self._ram_row,
             self._cpu_row,
             self._gpu_row,
-            self._npu_row,
         ):
             outer.addWidget(row)
 
@@ -221,7 +226,13 @@ class InsightRail(QFrame):
         self._cpu_row.set_value(data.get("cpu"))
         self._gpu_row.set_value(data.get("gpu"), extra="N/A" if data.get("gpu") is None else "")
         npu = data.get("npu")
-        self._npu_row.set_value(npu, extra="N/A" if npu is None else "")
+        npu_info = data.get("npu_info") or {}
+        if npu is None and isinstance(npu_info, dict):
+            npu = npu_info.get("percent")
+        freq = data.get("npu_freq_mhz")
+        if freq is None and isinstance(npu_info, dict):
+            freq = npu_info.get("freq_mhz")
+        self._npu_card.set_values(npu, freq)
         from datetime import datetime
 
         self._updated.setText(f"Maj {datetime.now().strftime('%H:%M:%S')}")
@@ -233,12 +244,13 @@ class InsightRail(QFrame):
         return self._collect_local_metrics()
 
     def _collect_from_monitoring(self) -> dict:
-        out: dict[str, Optional[int]] = {
+        out: dict[str, Any] = {
             "vram": None,
             "ram": None,
             "cpu": None,
             "gpu": None,
             "npu": None,
+            "npu_freq_mhz": None,
         }
         try:
             with urlopen(
@@ -250,8 +262,16 @@ class InsightRail(QFrame):
             out["gpu"] = _pct(m.get("gpu_util"))
             out["vram"] = _pct(m.get("gpu_mem_percent"))
             out["npu"] = _pct(m.get("npu_percent"))
+            out["npu_freq_mhz"] = _mhz(m.get("npu_freq_mhz"))
+            npu_info = _collect_npu_info()
             if out["npu"] is None:
-                out["npu"] = _collect_npu_percent()
+                out["npu"] = npu_info.percent
+            if out["npu_freq_mhz"] is None:
+                out["npu_freq_mhz"] = npu_info.freq_mhz
+            out["npu_info"] = {
+                "percent": out["npu"],
+                "freq_mhz": out["npu_freq_mhz"],
+            }
             return out
         except Exception:
             return out
@@ -295,14 +315,19 @@ class InsightRail(QFrame):
         except Exception:
             pass
 
-        npu_pct = _collect_npu_percent()
+        npu_info = _collect_npu_info()
 
         return {
             "cpu": int(cpu_pct) if cpu_pct is not None else None,
             "ram": int(ram_pct) if ram_pct is not None else None,
             "gpu": int(gpu_pct) if gpu_pct is not None else None,
             "vram": int(vram_pct) if vram_pct is not None else None,
-            "npu": int(npu_pct) if npu_pct is not None else None,
+            "npu": npu_info.percent,
+            "npu_freq_mhz": npu_info.freq_mhz,
+            "npu_info": {
+                "percent": npu_info.percent,
+                "freq_mhz": npu_info.freq_mhz,
+            },
         }
 
     def _cpu_fallback(self) -> Optional[int]:
@@ -325,26 +350,74 @@ def _pct(value: Any) -> Optional[int]:
         return None
 
 
-def _collect_npu_percent() -> Optional[int]:
-    """Détection NPU Intel (Linux sysfs) — None si absent."""
+def _mhz(value: Any) -> Optional[int]:
+    if value is None:
+        return None
+    try:
+        return max(0, int(float(value)))
+    except (TypeError, ValueError):
+        return None
+
+
+@dataclass
+class NpuInfo:
+    percent: Optional[int] = None
+    freq_mhz: Optional[int] = None
+
+
+def _read_int_file(path: Path) -> Optional[int]:
+    try:
+        raw = path.read_text(encoding="utf-8").strip()
+        return int(float(raw))
+    except Exception:
+        return None
+
+
+def _collect_npu_info() -> NpuInfo:
+    """Détection NPU Intel (Linux sysfs) — utilisation % et fréquence MHz."""
+    freq_candidates = ("gt_freq", "cur_freq", "current_freq", "npu_freq", "frequency")
+    util_candidates = ("utilization", "npu_utilization", "busy")
+
     for base in Path("/sys/class").glob("accel_intel_npu*"):
-        util = base / "device" / "utilization"
-        if util.is_file():
-            try:
-                raw = util.read_text(encoding="utf-8").strip()
-                return _pct(raw)
-            except Exception:
-                return 0
+        info = _npu_info_from_sysfs(base, util_candidates, freq_candidates)
+        if info.percent is not None or info.freq_mhz is not None:
+            return info
         if base.exists():
-            return 0
+            return NpuInfo(percent=0, freq_mhz=None)
+
     for base in Path("/sys/class").glob("accel_*"):
-        name = base.name.lower()
-        if "npu" not in name:
+        if "npu" not in base.name.lower():
             continue
-        util = base / "device" / "utilization"
-        if util.is_file():
-            try:
-                return _pct(util.read_text(encoding="utf-8").strip())
-            except Exception:
-                return 0
-    return None
+        info = _npu_info_from_sysfs(base, util_candidates, freq_candidates)
+        if info.percent is not None or info.freq_mhz is not None:
+            return info
+
+    return NpuInfo()
+
+
+def _npu_info_from_sysfs(
+    base: Path,
+    util_candidates: tuple[str, ...],
+    freq_candidates: tuple[str, ...],
+) -> NpuInfo:
+    device = base / "device"
+    percent = None
+    freq_mhz = None
+    for name in util_candidates:
+        path = device / name
+        if path.is_file():
+            percent = _pct(_read_int_file(path))
+            break
+    for name in freq_candidates:
+        path = device / name
+        if path.is_file():
+            raw = _read_int_file(path)
+            if raw is not None:
+                # Certains drivers exposent kHz
+                freq_mhz = raw // 1000 if raw > 10000 else raw
+            break
+    return NpuInfo(percent=percent, freq_mhz=freq_mhz)
+
+
+def _collect_npu_percent() -> Optional[int]:
+    return _collect_npu_info().percent
