@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-14 14:42 — amber-glass-skin-buttons
+- **Résultat** : PASS
+- **Commande / action** : effet verre ambre + reflets spéculaires `SkinConceptButton` · `pytest` 12 tests · captures 5-modes
+- **Attendu** : capsule transparente ambre · reflet haut/bas · icône encapsulée · logique inchangée
+- **Observé** : **12/12 PASS** · rendu verre ambre visible sur captures
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/amber-glass-skin-buttons-055a`
+
 ## 2026-08-14 14:25 — styled-skin-buttons-svg
 - **Résultat** : PASS
 - **Commande / action** : icônes SVG `assets/icons/skin/*.svg` · `SkinConceptButton` animé (hover scale, halo sélection) · `pytest` 16 tests · captures 5-modes · `verify_skin_button_logic.py` DISPLAY
