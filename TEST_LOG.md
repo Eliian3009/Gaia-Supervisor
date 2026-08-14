@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-14 14:25 — styled-skin-buttons-svg
+- **Résultat** : PASS
+- **Commande / action** : icônes SVG `assets/icons/skin/*.svg` · `SkinConceptButton` animé (hover scale, halo sélection) · `pytest` 16 tests · captures 5-modes · `verify_skin_button_logic.py` DISPLAY
+- **Attendu** : boutons jolis fonctionnels · logique inchangée · thème adaptatif
+- **Observé** : **16/16 pytest PASS** · **5/5 verify PASS** · **5 PNG** régénérés
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/styled-skin-buttons-055a`
+
 ## 2026-08-14 13:52 — verify-skin-button-logic
 - **Résultat** : PASS
 - **Commande / action** : `pytest tests/test_skin_button_logic.py` (10 tests) + `tests/test_ui_skin.py` (14 total) · `scripts/verify_skin_button_logic.py` (DISPLAY=:1)

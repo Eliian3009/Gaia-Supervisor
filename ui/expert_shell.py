@@ -153,6 +153,8 @@ class GaiaExpertShell(QFrame):
         from ui.themes import get_t
 
         self.setStyleSheet(minimal_shell_qss(get_t()))
+        if hasattr(self, "skin_selector"):
+            self.skin_selector.refresh_theme()
         if hasattr(self.status_column, "apply_theme"):
             self.status_column.apply_theme(panel, line)
 

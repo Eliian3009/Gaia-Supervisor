@@ -55,7 +55,9 @@ def test_skin_selector_has_five_exclusive_buttons(shell, app):
     for i, concept in enumerate(concepts):
         btn = sel._buttons[concept.slug]
         assert btn.objectName() == f"skin_btn_{concept.slug}"
-        assert btn.text() == concept.icon
+        from ui.skin_icons import has_skin_icon
+
+        assert has_skin_icon(concept.slug)
         assert sel.layout().itemAt(i + 1).widget() is btn
 
 

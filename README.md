@@ -144,7 +144,7 @@ python scripts\capture_5_modes_screenshots.py
 
 ## 🧭 5 modes d'interface (intégrés)
 
-Gaia-Opal intègre les **5 concepts** de l'interface unifiée. Sélecteur visible en **mode expert** (barre « Interface » sous les modules) — choix persisté dans `config/gaia.json` (`ui_skin`).
+Gaia-Opal intègre les **5 concepts** de l'interface unifiée. Sélecteur visible en **mode expert** (barre « Interface » sous les modules) — **boutons ronds animés** avec **icônes SVG** (`assets/icons/skin/`) — choix persisté dans `config/gaia.json` (`ui_skin`).
 
 | # | Mode | Slug | Usage |
 |---|------|------|-------|
