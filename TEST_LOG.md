@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-14 17:10 — validation-complete-build-ci
+- **Résultat** : PASS
+- **Commande / action** : pytest gui 7/7 · modules_validation 5/5 · UI 26/26 · verify_skin 5/5 · PyInstaller spec+build OK · fix smoke GAIA_FORCE_UI_MODE · contrat gaia_hub
+- **Attendu** : ensemble fonctionnel avant commit/push
+- **Observé** : **7+5+26+5 PASS** · build `dist/Gaia-Opal/` OK (artefacts nettoyés du repo) · captures 5-modes régénérées
+- **Erreurs** : (aucune bloquante) · segfault pytest massif en fin de session (thread ping status_column — connu VM)
+- **Notes** : demande « assure le bon fonctionnement puis build commit push »
+
 ## 2026-08-14 16:48 — fond-degrade-plus-fonce
 - **Résultat** : PASS
 - **Commande / action** : `_dark_gradient_stops` · ambient_stage_qss 5 stops · rail/chat/composer assombris · pytest 9
