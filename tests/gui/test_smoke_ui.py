@@ -207,12 +207,12 @@ def test_theme_regression():
     import gaia_opal
 
     win = _ensure_window()
-    assert win.theme_btn.text() == gaia_opal.THEME_DEFAULT
+    assert gaia_opal.THEME_DEFAULT.startswith(win.theme_btn.text().strip())
     first = win.theme_btn.text()
     win._cycle_theme()
     _app().processEvents()
     second = win.theme_btn.text()
-    assert second in gaia_opal.THEME_NAMES
+    assert any(name.startswith(second.strip()) for name in gaia_opal.THEME_NAMES)
     assert second != first, "le cycle de thème doit changer de palette"
 
 

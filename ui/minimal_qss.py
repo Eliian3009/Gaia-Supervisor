@@ -283,3 +283,57 @@ def minimal_global_qss(t: dict | None = None) -> str:
         color: {muted};
     }}
     """
+
+
+def insight_rail_qss(t: dict | None = None) -> str:
+    """QSS ambre homogène — rail modèles + monitoring."""
+    t = t or get_t()
+    panel, panel2, line, accent, ink, muted = (
+        t["panel"],
+        t["panel2"],
+        t["line"],
+        t["accent"],
+        t["ink"],
+        t["muted"],
+    )
+    fam = organic_family_css()
+    return f"""
+    QFrame#insight_rail {{
+        background: {panel};
+        border-left: 2px solid {accent};
+    }}
+    QLabel#section_title {{
+        font-family: {fam};
+        color: {accent};
+        font-size: {chrome_px(9)}px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        background: transparent;
+    }}
+    QFrame#insight_sep {{
+        background: {line};
+        max-height: 1px;
+        border: none;
+    }}
+    QFrame#npu_monitor_card,
+    QFrame#freq_badge {{
+        background: {panel2};
+        border: 1px solid {accent}55;
+        border-radius: 12px;
+    }}
+    QFrame#insight_rail QLabel {{
+        font-family: {fam};
+        color: {ink};
+        background: transparent;
+    }}
+    QProgressBar {{
+        background: {panel2};
+        border: 1px solid {line};
+        border-radius: 5px;
+        max-height: 7px;
+    }}
+    QProgressBar::chunk {{
+        background: {accent};
+        border-radius: 4px;
+    }}
+    """

@@ -23,11 +23,11 @@ from core.ui_skin import get_concept, list_concepts  # noqa: E402
 from gaia_opal import GaiaOpalWindow  # noqa: E402
 
 LAYOUT_MATRIX = {
-    "chat-first": (False, 42, 42, False),
-    "hub-tuiles": (False, 42, 44, False),
+    "chat-first": (True, 42, 42, False),
+    "hub-tuiles": (True, 42, 42, False),
     "rail-contextuel": (True, 42, 42, False),
-    "onglets-recherche": (True, 44, 42, False),
-    "flux-unique": (True, 38, 42, False),
+    "onglets-recherche": (True, 42, 42, False),
+    "flux-unique": (True, 42, 42, False),
 }
 
 
@@ -70,7 +70,9 @@ def check(win: GaiaOpalWindow, slug: str) -> tuple[bool, str]:
         return False, f"combo={shell.header.agent_combo.isVisible()}"
 
     variant = get_concept(slug)
-    if variant and variant.accent not in shell._stage_host.styleSheet():
+    from ui.skin_layouts import theme_accent
+
+    if theme_accent() not in shell._stage_host.styleSheet():
         return False, "accent stage absent"
 
     saved = json.loads(CONFIG_PATH.read_text(encoding="utf-8")).get("ui_skin")

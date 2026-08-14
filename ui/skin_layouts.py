@@ -1,36 +1,46 @@
-"""Application des 5 layouts d'interface sur le shell expert."""
+"""Application des 5 layouts d'interface — chrome homogène rail-contextuel."""
 from __future__ import annotations
 
-from core.ui_skin import get_concept
-from ui.insight_mount import apply_insight_skin, ensure_insight_visible
+from core.ui_skin import DEFAULT_SKIN, get_concept
+from ui.insight_mount import apply_insight_skin, ensure_insight_visible, theme_accent
 from ui.pill_metrics import SKIN_ROW_HEIGHTS
+
+# Référence unique : structure et métriques du skin rail-contextuel (ambre #f09040)
+REFERENCE_SKIN = DEFAULT_SKIN
+
+
+def theme_accent() -> str:
+    from ui.themes import get_t
+
+    return str(get_t().get("accent", "#f09040"))
 
 
 def apply_skin_layout(shell, slug: str) -> None:
-    """Ajuste visibilité et styles du shell selon le concept UI."""
-    variant = get_concept(slug)
+    """Homogénéise le chrome : layout rail-contextuel + accent thème ambre."""
+    variant = get_concept(slug) or get_concept(REFERENCE_SKIN)
     if variant is None:
         return
 
-    accent = variant.accent
+    accent = theme_accent()
     module_bar = getattr(shell, "module_bar", None)
     agent_rail = getattr(shell, "agent_rail", None)
     stage = getattr(shell, "_stage_host", None)
     header = getattr(shell, "header", None)
     insight_rail = getattr(shell, "insight_rail", None)
 
-    mod_h, rail_h = SKIN_ROW_HEIGHTS.get(slug, (42, 42))
-    show_modules = slug in ("rail-contextuel", "onglets-recherche", "flux-unique")
+    mod_h, rail_h = SKIN_ROW_HEIGHTS.get(REFERENCE_SKIN, (42, 42))
 
     if module_bar is not None:
-        module_bar.setVisible(show_modules)
+        module_bar.setVisible(True)
         module_bar.setFixedHeight(mod_h)
 
     if agent_rail is not None:
         agent_rail.setFixedHeight(rail_h)
 
     if header is not None and hasattr(header, "agent_combo"):
-        header.agent_combo.setVisible(slug != "chat-first" and not getattr(header, "_expert", False))
+        header.agent_combo.setVisible(
+            slug == "chat-first" and not getattr(header, "_expert", False)
+        )
 
     ensure_insight_visible(insight_rail)
     apply_insight_skin(insight_rail, accent)
@@ -43,6 +53,10 @@ def apply_skin_layout(shell, slug: str) -> None:
             }}
             """
         )
+
+    center = getattr(shell, "center_stage", None)
+    if center is not None and hasattr(center, "_accent_line"):
+        center._accent_line.setStyleSheet(f"background: {accent};")
 
     if hasattr(shell, "skin_selector"):
         shell.skin_selector.setToolTip(f"{variant.title} — {variant.tagline}")

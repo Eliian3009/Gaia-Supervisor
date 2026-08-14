@@ -3,13 +3,13 @@ from __future__ import annotations
 
 import pytest
 
-# Matrice attendue : slug -> (module_bar visible, module_h, rail_h, combo visible)
+# Chrome homogène rail-contextuel : barre modules visible, hauteurs 42/42
 LAYOUT_MATRIX = {
-    "chat-first": (False, 42, 42, False),
-    "hub-tuiles": (False, 42, 44, False),
+    "chat-first": (True, 42, 42, False),
+    "hub-tuiles": (True, 42, 42, False),
     "rail-contextuel": (True, 42, 42, False),
-    "onglets-recherche": (True, 44, 42, False),
-    "flux-unique": (True, 38, 42, False),
+    "onglets-recherche": (True, 42, 42, False),
+    "flux-unique": (True, 42, 42, False),
 }
 
 
@@ -173,15 +173,12 @@ def test_layout_matrix_all_concepts(shell, app):
 
 
 def test_stage_accent_matches_concept(shell, app):
-    from core.ui_skin import get_concept
-    from ui.skin_layouts import apply_skin_layout
+    from ui.skin_layouts import apply_skin_layout, theme_accent
 
     slug = "hub-tuiles"
-    variant = get_concept(slug)
     apply_skin_layout(shell, slug)
     app.processEvents()
-    assert variant is not None
-    assert variant.accent in shell._stage_host.styleSheet()
+    assert theme_accent() in shell._stage_host.styleSheet()
 
 
 def _assert_layout(shell, slug: str) -> None:

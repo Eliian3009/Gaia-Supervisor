@@ -185,6 +185,7 @@ THEMES = {
     "Orange Rouille": {
         "name": "Orange Rouille",
         "desc": "Wasteland premium — cuivre poli, ambre et rouille",
+        "minimal": True,
         "bg":       "#0e0805",
         "panel":    "#181008",
         "panel2":   "#261610",
@@ -318,7 +319,7 @@ THEMES = {
 }
 
 THEME_NAMES = list(THEMES.keys())
-THEME_DEFAULT = "Gaia Minimal"
+THEME_DEFAULT = "Orange Rouille"
 
 _current_theme_name = THEME_DEFAULT
 

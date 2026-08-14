@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-14 15:55 — insight-rail-tous-skins-versions
+- **Résultat** : PASS
+- **Commande / action** : `insight_mount` partagé · skin_layouts accent · novice_home · tests 5 skins + mode simple · captures 5-modes
+- **Attendu** : rail visible simple + expert + 5 skins · accent par skin · NPU gauge partout
+- **Observé** : **9/9 PASS** insight+hardware · captures régénérées
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/organic-font-depth-055a`
+
 ## 2026-08-14 15:52 — hardware-monitoring-npu-gauge
 - **Résultat** : PASS
 - **Commande / action** : `NpuMonitorCard` jauge circulaire + fréquence MHz · titre Hardware Monitoring · pytest 7

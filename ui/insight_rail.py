@@ -138,23 +138,24 @@ class InsightRail(QFrame):
         outer.addWidget(self._updated)
 
     def apply_theme(self, panel: str, line: str) -> None:
+        from ui.minimal_qss import insight_rail_qss
+        from ui.themes import get_t
+
         sync_from_theme()
-        qss = shell_qss(panel, line, border_side="left")
-        if self._skin_accent:
-            qss += f"\nQFrame#insight_rail {{ border-left: 2px solid {self._skin_accent}; }}"
+        t = get_t()
+        qss = shell_qss(panel, line, border_side="left") + insight_rail_qss(t)
         self.setStyleSheet(qss)
         if self._skin_accent:
             self._npu_card.set_accent(self._skin_accent)
 
     def set_skin_accent(self, accent: str) -> None:
-        """Accent du skin actif — jauge NPU + bordure."""
+        """Accent ambre du thème — jauge NPU."""
         self._skin_accent = accent
         self._npu_card.set_accent(accent)
-        qss = self.styleSheet() or ""
-        extra = f"\nQFrame#insight_rail {{ border-left: 2px solid {accent}; }}"
-        if extra.strip() not in qss:
-            self.setStyleSheet(qss + extra)
-        self.update()
+        from ui.themes import get_t
+
+        t = get_t()
+        self.apply_theme(t["panel"], t["line"])
 
     def _start_timers(self) -> None:
         self._t_models = QTimer(self)
@@ -209,7 +210,14 @@ class InsightRail(QFrame):
                 "model_id": HERMES_MODEL,
                 "active": model_is_available(HERMES_MODEL),
             }]
-            self._models_ready.emit(profiles + extras)
+            try:
+                import sip
+
+                if sip.isdeleted(self):
+                    return
+                self._models_ready.emit(profiles + extras)
+            except Exception:
+                pass
 
         self._run_bg(work)
 

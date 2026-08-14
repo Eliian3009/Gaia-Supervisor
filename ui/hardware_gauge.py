@@ -7,7 +7,8 @@ from PyQt6.QtCore import Qt, QRectF
 from PyQt6.QtGui import QColor, QFont, QPainter, QPen
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
-from ui.card_styles import C_ACCENT, C_INK, C_LINE, C_MUTED, C_PANEL2, sync_from_theme
+from ui.amber_glass import theme_accent
+from ui.card_styles import C_INK, C_LINE, C_MUTED, C_PANEL2, sync_from_theme
 from ui.ui_typography import chrome_font
 
 
@@ -36,7 +37,7 @@ class ArcGauge(QWidget):
         rect = QRectF(6, 6, self.width() - 12, self.height() - 12)
         track = QColor(C_LINE)
         track.setAlpha(140)
-        accent = QColor(self._accent_override or C_ACCENT)
+        accent = QColor(self._accent_override or theme_accent())
         fill = QColor(C_PANEL2)
         fill.setAlpha(220)
 

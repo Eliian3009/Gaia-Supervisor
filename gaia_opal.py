@@ -319,7 +319,10 @@ class GaiaOpalWindow(QMainWindow):
         self._apply_ui_mode(get_ui_mode())
         from core.ui_skin import get_ui_skin
 
-        self.expert_shell.apply_skin(get_ui_skin())
+        self.expert_shell.apply_skin(get_ui_skin() or "rail-contextuel")
+        from ui.insight_mount import apply_insight_skin
+
+        apply_insight_skin(self.insight_rail)
 
         # Timer statut (native — pas de sondage :8001)
         self._st_timer = QTimer(self)
@@ -737,7 +740,9 @@ class GaiaOpalWindow(QMainWindow):
         label = variant.title if variant else slug
         self.statusBar().showMessage(f"🧭 Interface : {label}")
         if variant and hasattr(self, "insight_rail"):
-            apply_insight_skin(self.insight_rail, variant.accent)
+            from ui.insight_mount import apply_insight_skin
+
+            apply_insight_skin(self.insight_rail)
             self.insight_rail.refresh_all()
 
     def _apply_widget_theme(self):
