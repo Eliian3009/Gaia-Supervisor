@@ -109,6 +109,8 @@ class SkinConceptButton(QPushButton):
             checked=self.isChecked(),
             hover=self._hover,
             glow=self._glow,
+            pressed=False,
+            relief=1.35,
         )
 
         icon_size = 26

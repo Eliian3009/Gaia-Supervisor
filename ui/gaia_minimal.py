@@ -19,7 +19,8 @@ from core.gaia_common import GAIA_VERSION
 from core.agents import detect_agent, get_agent, ui_agents
 from core.ui_mode import MODE_NOVICE
 from gaia_chat import GaiaAgent
-from ui.agent_tokens import agent_pill_qss
+from ui.agent_tokens import color_for_agent
+from ui.amber_glass_pill import AmberGlassCircleButton, AmberGlassIconButton, AmberGlassPillButton
 from ui.controls import ModeSwitch, ToggleSwitch
 from ui.media_bar import MediaBar
 from ui.themes import get_t
@@ -137,10 +138,8 @@ class GaiaMinimalShell(QWidget):
 
         hl.addStretch(1)
 
-        self._btn_media = QPushButton("📷")
+        self._btn_media = AmberGlassIconButton("📷", radius=10, relief=1.3)
         self._btn_media.setObjectName("header_tool_btn")
-        self._btn_media.setCheckable(True)
-        self._btn_media.setFixedSize(34, 34)
         self._btn_media.setToolTip("Caméra et micro")
         self._btn_media.clicked.connect(self._toggle_media)
         hl.addWidget(self._btn_media)
@@ -165,11 +164,9 @@ class GaiaMinimalShell(QWidget):
         ar_lay.setContentsMargins(16, 4, 16, 4)
         ar_lay.setSpacing(6)
         for agent in ui_agents():
-            pill = QPushButton(f"{agent.icon} {agent.label}")
+            c = color_for_agent(agent.id)
+            pill = AmberGlassPillButton(f"{agent.icon} {agent.label}", c, radius=14, min_height=28, relief=1.28)
             pill.setObjectName(f"agent_pill_{agent.id}")
-            pill.setCursor(Qt.CursorShape.PointingHandCursor)
-            pill.setCheckable(True)
-            pill.setStyleSheet(agent_pill_qss(agent, selected=agent.id == "auto"))
             pill.clicked.connect(lambda _, aid=agent.id: self._on_agent_chip(aid))
             self._agent_buttons[agent.id] = pill
             ar_lay.addWidget(pill)
@@ -210,9 +207,9 @@ class GaiaMinimalShell(QWidget):
         sug_row.setContentsMargins(16, 4, 16, 4)
         sug_row.setSpacing(6)
         for s in self._SUGGESTIONS:
-            chip = QPushButton(s)
+            chip = AmberGlassPillButton(s, radius=12, min_height=24, relief=1.15)
+            chip.setCheckable(False)
             chip.setObjectName("suggestion_chip")
-            chip.setCursor(Qt.CursorShape.PointingHandCursor)
             chip.clicked.connect(lambda _, t=s: self._use_suggestion(t))
             sug_row.addWidget(chip)
         sug_row.addStretch()
@@ -230,9 +227,8 @@ class GaiaMinimalShell(QWidget):
         self._input.returnPressed.connect(self._send)
         self._input.setMinimumHeight(42)
         cl.addWidget(self._input, 1)
-        self._send_btn = QPushButton("→")
+        self._send_btn = AmberGlassCircleButton("→", relief=1.4)
         self._send_btn.setObjectName("send_btn")
-        self._send_btn.setFixedSize(42, 42)
         self._send_btn.clicked.connect(self._send)
         cl.addWidget(self._send_btn)
         chat_col.addWidget(composer)
@@ -265,8 +261,7 @@ class GaiaMinimalShell(QWidget):
         agent = get_agent(agent_id)
         self._agent.set_specialist(agent_id)
         for aid, pill in self._agent_buttons.items():
-            if isinstance(pill, QPushButton) and pill.isVisible():
-                pill.setStyleSheet(agent_pill_qss(get_agent(aid), selected=(aid == agent_id)))
+            if pill.isVisible():
                 pill.setChecked(aid == agent_id)
         for i in range(self._agent_combo.count()):
             if self._agent_combo.itemData(i) == agent_id:

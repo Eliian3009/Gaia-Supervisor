@@ -1,7 +1,7 @@
 """Composants chrome partagés — mode simple et expert."""
 from __future__ import annotations
 
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import Qt, QRectF, pyqtSignal
 from PyQt6.QtWidgets import (
     QComboBox,
     QFrame,
@@ -19,7 +19,7 @@ from core.agents.nav import agent_nav_groups
 from core.gaia_common import GAIA_VERSION
 from core.ui_mode import MODE_EXPERT, MODE_NOVICE
 from ui.agent_tokens import color_for_agent
-from ui.amber_glass_pill import AmberGlassPillButton
+from ui.amber_glass_pill import AmberGlassIconButton, AmberGlassPillButton
 from ui.controls import ModeSwitch, ToggleSwitch
 
 
@@ -62,17 +62,16 @@ class ShellHeader(QFrame):
         ):
             if not expert and key in ("status", "creations"):
                 continue
-            btn = QPushButton(icon)
+            btn = AmberGlassIconButton(icon, radius=10, relief=1.3)
             btn.setObjectName("header_tool_btn")
-            btn.setCheckable(True)
-            btn.setFixedSize(34, 34)
             btn.setToolTip(tip)
             btn.clicked.connect(lambda checked, k=key: self.drawer_toggled.emit(k, checked))
             setattr(self, f"btn_{key}", btn)
             lay.addWidget(btn)
 
         if expert:
-            theme_btn = QPushButton(theme_name[:12])
+            theme_btn = AmberGlassPillButton(theme_name[:12], radius=10, min_height=30, relief=1.2)
+            theme_btn.setCheckable(False)
             theme_btn.setObjectName("theme_btn")
             theme_btn.setToolTip("Changer de thème")
             theme_btn.clicked.connect(self.theme_cycle_requested.emit)
@@ -100,6 +99,16 @@ class ShellHeader(QFrame):
     def sync_mode(self, mode: str) -> None:
         self.mode_switch.sync_mode(mode)
 
+    def paintEvent(self, event) -> None:
+        from PyQt6.QtGui import QPainter
+
+        from ui.amber_glass import paint_amber_glass_panel
+
+        painter = QPainter(self)
+        paint_amber_glass_panel(painter, QRectF(self.rect()), relief=0.75)
+        painter.end()
+        super().paintEvent(event)
+
 
 class AgentRail(QFrame):
     """Rail horizontal des 7 agents."""
@@ -110,13 +119,14 @@ class AgentRail(QFrame):
         super().__init__(parent)
         self.setObjectName("minimal_agent_rail")
         self.setFixedHeight(40)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, False)
         self._buttons: dict[str, AmberGlassPillButton] = {}
         lay = QHBoxLayout(self)
         lay.setContentsMargins(16, 4, 16, 4)
         lay.setSpacing(6)
         for agent in ui_agents():
             c = color_for_agent(agent.id)
-            pill = AmberGlassPillButton(f"{agent.icon} {agent.label}", c, radius=14, min_height=28)
+            pill = AmberGlassPillButton(f"{agent.icon} {agent.label}", c, radius=14, min_height=28, relief=1.28)
             pill.setObjectName(f"agent_pill_{agent.id}")
             pill.clicked.connect(lambda _, aid=agent.id: self._select(aid))
             self._buttons[agent.id] = pill
@@ -134,6 +144,16 @@ class AgentRail(QFrame):
         if agent_id in self._buttons:
             self._select(agent_id, emit=navigate)
 
+    def paintEvent(self, event) -> None:
+        from PyQt6.QtGui import QPainter
+
+        from ui.amber_glass import paint_amber_glass_panel
+
+        painter = QPainter(self)
+        paint_amber_glass_panel(painter, QRectF(self.rect()), relief=0.7)
+        painter.end()
+        super().paintEvent(event)
+
 
 class ModuleChipBar(QFrame):
     """Chips modules — filtrés par agent sélectionné."""
@@ -144,6 +164,7 @@ class ModuleChipBar(QFrame):
         super().__init__(parent)
         self.setObjectName("module_chip_bar")
         self.setFixedHeight(38)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, False)
         self._agent_id = "auto"
         self._chip_group: list[AmberGlassPillButton] = []
 
@@ -162,6 +183,16 @@ class ModuleChipBar(QFrame):
         self._scroll.setWidget(self._host)
         outer.addWidget(self._scroll)
         self._rebuild()
+
+    def paintEvent(self, event) -> None:
+        from PyQt6.QtGui import QPainter
+
+        from ui.amber_glass import paint_amber_glass_panel
+
+        painter = QPainter(self)
+        paint_amber_glass_panel(painter, QRectF(self.rect()), relief=0.65)
+        painter.end()
+        super().paintEvent(event)
 
     def set_agent(self, agent_id: str) -> None:
         self._agent_id = agent_id
@@ -211,7 +242,7 @@ class ModuleChipBar(QFrame):
                     agent_id = agent.id
                     break
             c = color_for_agent(agent_id or "auto")
-            chip = AmberGlassPillButton(f"{spec.icon} {spec.title}", c, radius=12, min_height=26)
+            chip = AmberGlassPillButton(f"{spec.icon} {spec.title}", c, radius=12, min_height=26, relief=1.22)
             chip.setObjectName("module_chip")
             chip.setProperty("app_id", spec.app_id)
             chip.clicked.connect(lambda _, i=idx: self.module_requested.emit(i))

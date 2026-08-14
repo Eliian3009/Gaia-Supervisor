@@ -1,38 +1,33 @@
 """Sélecteur des 5 concepts d'interface unifiée — boutons animés + icônes SVG."""
 from __future__ import annotations
 
-from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import QRectF, Qt, pyqtSignal
+from PyQt6.QtGui import QPainter
 from PyQt6.QtWidgets import QButtonGroup, QFrame, QHBoxLayout, QLabel
 
 from core.ui_skin import get_recommended, get_ui_skin, list_concepts, set_ui_skin
+from ui.amber_glass import paint_amber_glass_panel
 from ui.skin_concept_button import SkinConceptButton
 from ui.themes import get_t
 
 
 def skin_selector_qss() -> str:
     t = get_t()
-    panel = t["panel2"]
-    line = t["line"]
     muted = t["muted"]
     return f"""
-    QFrame#skin_selector {{
-        background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-            stop:0 {panel}, stop:1 {t["panel"]});
-        border-top: 1px solid {line};
-        border-bottom: 1px solid {line};
-        min-height: 62px;
-    }}
     QLabel#skin_selector_title {{
         color: {muted};
         font-size: 10px;
         font-weight: 700;
         letter-spacing: 0.6px;
+        background: transparent;
     }}
     QLabel#skin_selector_hint {{
         color: {muted};
         font-size: 9px;
         font-weight: 400;
         opacity: 0.85;
+        background: transparent;
     }}
     """
 
@@ -45,10 +40,12 @@ class SkinSelector(QFrame):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("skin_selector")
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, False)
         self.setStyleSheet(skin_selector_qss())
+        self.setMinimumHeight(64)
 
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(14, 6, 14, 6)
+        lay.setContentsMargins(14, 8, 14, 8)
         lay.setSpacing(10)
 
         title_col = QHBoxLayout()
@@ -76,8 +73,17 @@ class SkinSelector(QFrame):
         lay.addStretch()
         self.select_skin(get_ui_skin() or get_recommended().slug, emit=False)
 
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        rect = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+        paint_amber_glass_panel(painter, rect, radius=0, relief=0.85)
+        painter.end()
+        super().paintEvent(event)
+
     def refresh_theme(self) -> None:
         self.setStyleSheet(skin_selector_qss())
+        self.update()
 
     def select_skin(self, slug: str, *, emit: bool = True) -> None:
         if slug == self._selected_slug and emit:

@@ -27,3 +27,13 @@ def test_skin_icon_filled_variant(app):
 
     pm = render_skin_pixmap("rail-contextuel", "#f09040", 32, filled=True, on_accent="#1a1614")
     assert not pm.isNull()
+
+
+def test_amber_glass_icon_button(app):
+    from ui.amber_glass_pill import AmberGlassIconButton
+
+    btn = AmberGlassIconButton("⚡", radius=10)
+    btn.resize(34, 34)
+    btn.show()
+    app.processEvents()
+    assert not btn.grab().isNull()

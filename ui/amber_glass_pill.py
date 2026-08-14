@@ -1,43 +1,41 @@
-"""Bouton pilule / onglet rectangulaire en verre ambre."""
+"""Boutons verre ambre — pilule, icône carré, cercle."""
 from __future__ import annotations
 
 from PyQt6.QtCore import QEasingCurve, QPropertyAnimation, QRectF, Qt, pyqtProperty
-from PyQt6.QtGui import QColor, QFont, QPainter
+from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath
 from PyQt6.QtWidgets import QPushButton, QSizePolicy
 
-from ui.amber_glass import paint_amber_glass, paint_amber_glass_text, rounded_rect_path
+from ui.amber_glass import paint_amber_glass, paint_amber_glass_text, rounded_rect_path, theme_accent
 
 
-class AmberGlassPillButton(QPushButton):
-    """Onglet rectangulaire arrondi — verre ambre avec reflets."""
+class _AmberGlassButtonBase(QPushButton):
+    """Base commune — relief, hover, glow, pressed."""
 
     def __init__(
         self,
         text: str,
-        accent: str | QColor,
+        accent: str | QColor | None = None,
         *,
         radius: float = 14.0,
         min_height: int = 28,
+        relief: float = 1.25,
         parent=None,
     ):
         super().__init__(text, parent)
-        self._accent = QColor(accent) if isinstance(accent, str) else QColor(accent)
+        self._accent = (
+            QColor(accent) if isinstance(accent, str) else accent if isinstance(accent, QColor) else theme_accent()
+        )
         self._radius = radius
+        self._relief = relief
         self._hover = False
+        self._pressed_vis = False
         self._glow = 1.0 if self.isChecked() else 0.0
 
         self.setCheckable(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
-        self.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
-        self.setMinimumHeight(min_height)
-        self.setStyleSheet("background: transparent; border: none; padding: 0 12px;")
-
-        font = QFont(self.font())
-        font.setPointSize(10)
-        font.setWeight(QFont.Weight.DemiBold)
-        self.setFont(font)
+        self.setStyleSheet("background: transparent; border: none;")
 
         self._glow_anim = QPropertyAnimation(self, b"glow", self)
         self._glow_anim.setDuration(220)
@@ -72,14 +70,25 @@ class AmberGlassPillButton(QPushButton):
         self.update()
         super().leaveEvent(event)
 
+    def mousePressEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._pressed_vis = True
+            self.update()
+        super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event) -> None:
+        self._pressed_vis = False
+        self.update()
+        super().mouseReleaseEvent(event)
+
+    def _shape_and_bounds(self) -> tuple[QPainterPath, QRectF]:
+        raise NotImplementedError
+
     def paintEvent(self, _event) -> None:
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         painter.setRenderHint(QPainter.RenderHint.TextAntialiasing, True)
-
-        rect = QRectF(self.rect()).adjusted(1.5, 1.5, -1.5, -1.5)
-        shape = rounded_rect_path(rect, self._radius)
-
+        shape, rect = self._shape_and_bounds()
         paint_amber_glass(
             painter,
             shape,
@@ -88,13 +97,96 @@ class AmberGlassPillButton(QPushButton):
             checked=self.isChecked(),
             hover=self._hover,
             glow=self._glow,
+            pressed=self._pressed_vis,
+            relief=self._relief,
         )
-        paint_amber_glass_text(
-            painter,
-            rect,
-            self.text(),
-            self._accent,
-            checked=self.isChecked(),
-            font=self.font(),
-        )
+        if self.text():
+            paint_amber_glass_text(
+                painter,
+                rect,
+                self.text(),
+                self._accent,
+                checked=self.isChecked(),
+                font=self.font(),
+            )
         painter.end()
+
+
+class AmberGlassPillButton(_AmberGlassButtonBase):
+    """Onglet rectangulaire arrondi."""
+
+    def __init__(
+        self,
+        text: str,
+        accent: str | QColor | None = None,
+        *,
+        radius: float = 14.0,
+        min_height: int = 28,
+        relief: float = 1.25,
+        parent=None,
+    ):
+        super().__init__(text, accent, radius=radius, min_height=min_height, relief=relief, parent=parent)
+        self.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
+        self.setMinimumHeight(min_height)
+        self.setStyleSheet(self.styleSheet() + " padding: 0 12px;")
+        font = QFont(self.font())
+        font.setPointSize(10)
+        font.setWeight(QFont.Weight.DemiBold)
+        self.setFont(font)
+
+    def _shape_and_bounds(self) -> tuple[QPainterPath, QRectF]:
+        rect = QRectF(self.rect()).adjusted(2, 2, -2, -2)
+        return rounded_rect_path(rect, self._radius), rect
+
+
+class AmberGlassIconButton(_AmberGlassButtonBase):
+    """Bouton carré icône (header, outils)."""
+
+    def __init__(
+        self,
+        icon: str,
+        accent: str | QColor | None = None,
+        *,
+        size: int = 34,
+        radius: float = 11.0,
+        relief: float = 1.3,
+        checkable: bool = True,
+        parent=None,
+    ):
+        super().__init__(icon, accent, radius=radius, relief=relief, parent=parent)
+        self.setCheckable(checkable)
+        self.setFixedSize(size, size)
+        font = QFont(self.font())
+        font.setPointSize(14)
+        self.setFont(font)
+
+    def _shape_and_bounds(self) -> tuple[QPainterPath, QRectF]:
+        rect = QRectF(self.rect()).adjusted(2, 2, -2, -2)
+        return rounded_rect_path(rect, self._radius), rect
+
+
+class AmberGlassCircleButton(_AmberGlassButtonBase):
+    """Bouton rond (envoyer, actions)."""
+
+    def __init__(
+        self,
+        text: str,
+        accent: str | QColor | None = None,
+        *,
+        size: int = 42,
+        relief: float = 1.35,
+        parent=None,
+    ):
+        super().__init__(text, accent, radius=size / 2, relief=relief, parent=parent)
+        self.setCheckable(False)
+        self.setFixedSize(size, size)
+        font = QFont(self.font())
+        font.setPointSize(16)
+        font.setWeight(QFont.Weight.Bold)
+        self.setFont(font)
+
+    def _shape_and_bounds(self) -> tuple[QPainterPath, QRectF]:
+        rect = QRectF(self.rect()).adjusted(2, 2, -2, -2)
+        path = QPainterPath()
+        path.addEllipse(rect.center(), rect.width() / 2, rect.height() / 2)
+        return path, rect

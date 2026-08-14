@@ -1,12 +1,13 @@
 """Contrôles UI Gaia-Opal — switch mode, toggles, styles partagés."""
 from __future__ import annotations
 
-from PyQt6.QtCore import QEasingCurve, QPropertyAnimation, QRect, Qt, pyqtProperty, pyqtSignal
-from PyQt6.QtGui import QColor, QFont, QPainter, QPen
+from PyQt6.QtCore import QEasingCurve, QPropertyAnimation, QRect, QRectF, Qt, pyqtProperty, pyqtSignal
+from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import QFrame, QLabel, QWidget
 
 from core.ui_mode import MODE_EXPERT, MODE_NOVICE
 
+from ui.amber_glass import paint_amber_glass, rounded_rect_path, theme_accent
 from ui.themes import get_t
 
 
@@ -172,12 +173,14 @@ class ModeSwitch(QFrame):
 
         self._mode = mode if mode in (MODE_NOVICE, MODE_EXPERT) else MODE_NOVICE
         self._slide = 0.0 if self._mode == MODE_NOVICE else 1.0
-        self._hover: str | None = None
+        self._hover = False
         self._blocking = False
         self._anim: QPropertyAnimation | None = None
 
         self._pill = QFrame(self)
         self._pill.setObjectName("mode_switch_pill")
+        self._pill.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self._pill.hide()
 
         font = QFont("Segoe UI", 10)
         font.setWeight(QFont.Weight.DemiBold)
@@ -197,33 +200,8 @@ class ModeSwitch(QFrame):
         self._position_pill(animate=False)
 
     def apply_theme(self) -> None:
-        t = _tokens()
-        wasteland = bool(t.get("wasteland") or t.get("leather"))
-        if wasteland:
-            try:
-                from ui.card_styles import CARD_QSS
-
-                self.setStyleSheet(CARD_QSS)
-                self._sync_labels()
-                return
-            except Exception:
-                pass
-        panel2, line = t["panel2"], t["line"]
-        accent, accent2 = t["accent"], t["accent2"]
-        self.setStyleSheet(f"""
-            QFrame#mode_switch {{
-                background: {panel2};
-                border: 1px solid {line};
-                border-radius: 19px;
-            }}
-            QFrame#mode_switch_pill {{
-                background: qlineargradient(x1:0,y1:0,x2:1,y2:1,
-                    stop:0 {accent}, stop:1 {accent2});
-                border-radius: 15px;
-                border: 1px solid {accent};
-            }}
-        """)
         self._sync_labels()
+        self.update()
 
     def get_slidePos(self) -> float:
         return self._slide
@@ -281,6 +259,7 @@ class ModeSwitch(QFrame):
         x = m + int((self.width() - m * 2 - half) * self._slide)
         self._pill.setGeometry(QRect(x, m, half, pill_h))
         self._layout_labels()
+        self.update()
 
     def _layout_labels(self) -> None:
         m, _, half, pill_h = self._inner_rect()
@@ -309,9 +288,45 @@ class ModeSwitch(QFrame):
             self.set_mode(MODE_EXPERT)
         event.accept()
 
+    def paintEvent(self, event) -> None:
+        del event
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        accent = theme_accent()
+        track = QRectF(self.rect()).adjusted(2, 2, -2, -2)
+        paint_amber_glass(
+            p,
+            rounded_rect_path(track, 17),
+            track,
+            accent,
+            checked=False,
+            hover=bool(self._hover),
+            relief=1.1,
+        )
+        m, _, half, pill_h = self._inner_rect()
+        x = m + int((self.width() - m * 2 - half) * self._slide)
+        pill_rect = QRectF(x, m, half, pill_h)
+        paint_amber_glass(
+            p,
+            rounded_rect_path(pill_rect, 14),
+            pill_rect,
+            accent,
+            checked=True,
+            glow=1.0,
+            relief=1.35,
+        )
+        p.end()
+
     def enterEvent(self, event) -> None:
+        self._hover = True
         self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.update()
         super().enterEvent(event)
+
+    def leaveEvent(self, event) -> None:
+        self._hover = False
+        self.update()
+        super().leaveEvent(event)
 
 
 class ToggleSwitch(QFrame):
@@ -368,28 +383,34 @@ class ToggleSwitch(QFrame):
 
     def paintEvent(self, event) -> None:
         del event
-        t = _tokens()
-        accent, accent2 = t["accent"], t["accent2"]
-        panel2, line, ink = t["panel2"], t["line"], t["ink"]
+        accent = theme_accent()
         p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         w, h = self.width(), self.height()
-        track_h = h - 4
-        track_y = 2
-        on_color = QColor(accent2)
-        off_color = QColor(panel2)
-        slide = self._slide
-        r = int(off_color.red() + (on_color.red() - off_color.red()) * slide)
-        g = int(off_color.green() + (on_color.green() - off_color.green()) * slide)
-        b = int(off_color.blue() + (on_color.blue() - off_color.blue()) * slide)
-        p.setBrush(QColor(r, g, b))
-        p.setPen(QPen(QColor(line)))
-        p.drawRoundedRect(2, track_y, w - 4, track_h, track_h // 2, track_h // 2)
-        knob = 20
-        x = 3 + int((w - knob - 6) * self._slide)
-        p.setBrush(QColor(ink if self._slide < 0.5 else accent))
-        p.setPen(Qt.PenStyle.NoPen)
-        p.drawEllipse(QRect(x, 3, knob, knob))
+        track = QRectF(2, 3, w - 4, h - 6)
+        paint_amber_glass(
+            p,
+            rounded_rect_path(track, track.height() / 2),
+            track,
+            accent,
+            checked=self._checked,
+            glow=0.85 if self._checked else 0.0,
+            relief=1.15,
+        )
+        knob = 20.0
+        x = 3 + (w - knob - 6) * self._slide
+        knob_rect = QRectF(x, 3, knob, knob)
+        path = QPainterPath()
+        path.addEllipse(knob_rect)
+        paint_amber_glass(
+            p,
+            path,
+            knob_rect,
+            accent,
+            checked=self._checked,
+            glow=1.0 if self._checked else 0.35,
+            relief=1.4,
+        )
         p.end()
 
     def mousePressEvent(self, event) -> None:

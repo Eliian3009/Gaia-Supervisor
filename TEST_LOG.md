@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-14 14:52 — amber-relief-global-ui
+- **Résultat** : PASS
+- **Commande / action** : relief renforcé `paint_amber_glass` · `AmberGlassIconButton/CircleButton` · AgentRail/ModuleChipBar/Header/SkinSelector panneaux · ModeSwitch/ToggleSwitch · gaia_minimal + novice_home · pytest 20
+- **Attendu** : plus de relief 3D · verre ambre sur toute la chrome UI
+- **Observé** : **20/20 PASS** · capture `full-chrome-relief.png`
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/amber-relief-global-055a`
+
 ## 2026-08-14 14:48 — amber-glass-tabs-realistic
 - **Résultat** : PASS
 - **Commande / action** : `ui/amber_glass.py` partagé · `AmberGlassPillButton` sur AgentRail + ModuleChipBar · reflets renforcés skin · pytest 19 tests
