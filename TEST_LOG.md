@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-14 14:48 — amber-glass-tabs-realistic
+- **Résultat** : PASS
+- **Commande / action** : `ui/amber_glass.py` partagé · `AmberGlassPillButton` sur AgentRail + ModuleChipBar · reflets renforcés skin · pytest 19 tests
+- **Attendu** : onglets rectangulaires verre ambre · boutons ronds plus réalistes · forme conservée
+- **Observé** : **19/19 PASS** · captures `chrome-tabs-amber.png`
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/amber-glass-tabs-055a`
+
 ## 2026-08-14 14:42 — amber-glass-skin-buttons
 - **Résultat** : PASS
 - **Commande / action** : effet verre ambre + reflets spéculaires `SkinConceptButton` · `pytest` 12 tests · captures 5-modes

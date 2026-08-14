@@ -14,11 +14,12 @@ from PyQt6.QtWidgets import (
 )
 
 from apps.registry import AppSpec, panel_index
-from core.agents import get_agent, ui_agents
+from core.agents import ui_agents
 from core.agents.nav import agent_nav_groups
 from core.gaia_common import GAIA_VERSION
 from core.ui_mode import MODE_EXPERT, MODE_NOVICE
-from ui.agent_tokens import agent_pill_qss, color_for_agent
+from ui.agent_tokens import color_for_agent
+from ui.amber_glass_pill import AmberGlassPillButton
 from ui.controls import ModeSwitch, ToggleSwitch
 
 
@@ -109,16 +110,14 @@ class AgentRail(QFrame):
         super().__init__(parent)
         self.setObjectName("minimal_agent_rail")
         self.setFixedHeight(40)
-        self._buttons: dict[str, QPushButton] = {}
+        self._buttons: dict[str, AmberGlassPillButton] = {}
         lay = QHBoxLayout(self)
         lay.setContentsMargins(16, 4, 16, 4)
         lay.setSpacing(6)
         for agent in ui_agents():
-            pill = QPushButton(f"{agent.icon} {agent.label}")
+            c = color_for_agent(agent.id)
+            pill = AmberGlassPillButton(f"{agent.icon} {agent.label}", c, radius=14, min_height=28)
             pill.setObjectName(f"agent_pill_{agent.id}")
-            pill.setCheckable(True)
-            pill.setCursor(Qt.CursorShape.PointingHandCursor)
-            pill.setStyleSheet(agent_pill_qss(agent, selected=agent.id == "auto"))
             pill.clicked.connect(lambda _, aid=agent.id: self._select(aid))
             self._buttons[agent.id] = pill
             lay.addWidget(pill)
@@ -127,7 +126,6 @@ class AgentRail(QFrame):
 
     def _select(self, agent_id: str, *, emit: bool = True) -> None:
         for aid, pill in self._buttons.items():
-            pill.setStyleSheet(agent_pill_qss(get_agent(aid), selected=(aid == agent_id)))
             pill.setChecked(aid == agent_id)
         if emit:
             self.agent_selected.emit(agent_id)
@@ -147,7 +145,7 @@ class ModuleChipBar(QFrame):
         self.setObjectName("module_chip_bar")
         self.setFixedHeight(38)
         self._agent_id = "auto"
-        self._chip_group: list[QPushButton] = []
+        self._chip_group: list[AmberGlassPillButton] = []
 
         outer = QHBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -213,17 +211,9 @@ class ModuleChipBar(QFrame):
                     agent_id = agent.id
                     break
             c = color_for_agent(agent_id or "auto")
-            chip = QPushButton(f"{spec.icon} {spec.title}")
+            chip = AmberGlassPillButton(f"{spec.icon} {spec.title}", c, radius=12, min_height=26)
             chip.setObjectName("module_chip")
-            chip.setCheckable(True)
             chip.setProperty("app_id", spec.app_id)
-            chip.setCursor(Qt.CursorShape.PointingHandCursor)
-            chip.setStyleSheet(
-                f"QPushButton#module_chip {{ background: {c}18; border: 1px solid {c}55; "
-                f"border-radius: 12px; padding: 3px 10px; font-size: 11px; color: {c}; }}"
-                f"QPushButton#module_chip:checked {{ background: {c}44; border-color: {c}; }}"
-                f"QPushButton#module_chip:hover {{ border-color: {c}; }}"
-            )
             chip.clicked.connect(lambda _, i=idx: self.module_requested.emit(i))
             self._row.addWidget(chip)
             self._chip_group.append(chip)
