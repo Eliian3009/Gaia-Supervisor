@@ -1,34 +1,15 @@
 @echo off
 chcp 65001 >nul
-REM Gaia-OS — boucle benchmark + relecture complète
+REM Menu benchmark — modèles Ollama ou boucle dev
 set "HERE=%~dp0"
-call "%HERE%scripts\gaia_real_env.bat"
-set "GAIA_BASE=%HERE%"
-if "%GAIA_BASE:~-1%"=="\" set "GAIA_BASE=%GAIA_BASE:~0,-1%"
-set "PYTHONPATH=%HERE%;%HERE%core;%HERE%modules;%HERE%kernel;%HERE%tests"
-set "GAIA_AUTOPILOT=1"
-set "QT_QPA_PLATFORM=offscreen"
-
-cd /d "%HERE%"
-
-set "VENV_PY=D:\Gaia\.venv\Scripts\python.exe"
-set "LOCAL_PY=%HERE%.venv\Scripts\python.exe"
-
-if exist "%VENV_PY%" (set "PY=%VENV_PY%" & goto :run)
-if exist "%LOCAL_PY%" (set "PY=%LOCAL_PY%" & goto :run)
-where python >nul 2>&1 && (set "PY=python" & goto :run)
-
-echo [Gaia] Python introuvable.
-pause
-exit /b 1
-
-:run
-echo ═══ Gaia-Opal — benchmark_loop ═══
-"%PY%" scripts\benchmark_loop.py
-set "RC=%ERRORLEVEL%"
 echo.
-echo Rapport : BENCHMARK-BOUCLE-latest.md
-echo Relecture : REVIEW-BOUCLE-latest.md
-if %RC%==0 (echo [OK]) else (echo [ECHEC] code %RC%)
-pause
-exit /b %RC%
+echo  Gaia-Opal — Benchmark
+echo  [1] Modèles Ollama (qualite + debit) — recommande
+echo  [2] Boucle dev (review + bench_features) — developpeurs
+echo  [3] Gate publication (pytest gate)
+echo.
+choice /c 123 /n /m "Choix : "
+if errorlevel 3 call "%HERE%scripts\launchers\dev\gate-publication.bat" & exit /b %ERRORLEVEL%
+if errorlevel 2 call "%HERE%scripts\launchers\dev\benchmark-loop.bat" & exit /b %ERRORLEVEL%
+call "%HERE%scripts\launchers\dev\benchmark-modeles.bat" %*
+exit /b %ERRORLEVEL%

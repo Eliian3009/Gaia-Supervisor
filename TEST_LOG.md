@@ -692,6 +692,14 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Erreurs** : (aucune)
 - **Notes** : branche `cursor/ui-unifiee-pdf-56e3` · document de conception uniquement (pas d'implémentation UI)
 
+## 2026-08-15 19:55 — benchmark-modeles-ollama
+- **Résultat** : PASS (pipeline) · PARTIEL (qwen3 GPU requis)
+- **Commande / action** : install Ollama 0.32.13 · pull qwen2.5:3b + qwen3:8b · `bench_quant` ×2 · `python3 -m core.eval_models qwen2.5:3b` · comparaison 6Q · `scripts/run_model_benchmark.py` créé
+- **Attendu** : scores qualité 30Q · débit tok/s · rapport JSON
+- **Observé** : **qwen2.5:3b score 0.7417** (6.3s/Q) · **qwen3:8b 0.91 tok/s CPU** (timeouts eval 30s) · `BENCHMARK-MODELES.md`
+- **Erreurs** : qwen3:8b/14b non bench qualité complet sans GPU
+- **Notes** : branche `cursor/model-benchmark-055a` · rejouer `run_model_benchmark.py` sur Mini-PC RTX 4070
+
 ## 2026-08-15 19:35 — verify-5-ui-skins-live
 - **Résultat** : PASS
 - **Commande / action** : `python3 scripts/verify_skin_button_logic.py` · `pytest tests/test_skin_button_logic.py tests/test_ui_skin.py -q` (GAIA_SIM=1, offscreen)

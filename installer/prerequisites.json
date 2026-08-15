@@ -65,6 +65,9 @@
     "simple": "Lancer-GaiaOpal-Mode-Simple.bat",
     "expert": "Lancer-GaiaOpal-Mode-Expert.bat",
     "default": "Lancer-GaiaOpal.bat",
-    "with_ollama": "Lancer-GaiaOpal-Avec-Ollama.bat"
+    "with_ollama": "Lancer-GaiaOpal-Avec-Ollama.bat",
+    "gate": "Lancer-Gate-Publication.bat",
+    "benchmark": "Lancer-Benchmark.bat",
+    "index": "LANCER.md"
   }
 }

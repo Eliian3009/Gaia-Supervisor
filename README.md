@@ -69,7 +69,7 @@ cd Gaia-Supervisor
 
 `GAIA_BASE` : variable d'environnement > `config/gaia.json` > racine du repo (portable).
 
-Guide : [`installer/README-INSTALLATION.md`](installer/README-INSTALLATION.md) · [`docs/GETTING-STARTED.md`](docs/GETTING-STARTED.md)
+Guide : [`installer/README-INSTALLATION.md`](installer/README-INSTALLATION.md) · [`docs/GETTING-STARTED.md`](docs/GETTING-STARTED.md) · **Lanceurs :** [`LANCER.md`](LANCER.md)
 
 ---
 
