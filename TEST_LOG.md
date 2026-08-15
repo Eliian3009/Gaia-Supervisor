@@ -692,6 +692,22 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Erreurs** : (aucune)
 - **Notes** : branche `cursor/ui-unifiee-pdf-56e3` · document de conception uniquement (pas d'implémentation UI)
 
+## 2026-08-15 19:35 — verify-5-ui-skins-live
+- **Résultat** : PASS
+- **Commande / action** : `python3 scripts/verify_skin_button_logic.py` · `pytest tests/test_skin_button_logic.py tests/test_ui_skin.py -q` (GAIA_SIM=1, offscreen)
+- **Attendu** : 5/5 skins sélectionnables · signaux · layout · persistance config
+- **Observé** : **5/5 PASS** (chat-first, hub-tuiles, rail-contextuel, onglets-recherche, flux-unique) · **14/14 pytest PASS**
+- **Erreurs** : (aucune)
+- **Notes** : validation automatisée Linux VM · smoke visuel Windows non rejoué ici
+
+## 2026-08-15 19:35 — readme-screenshots-regen
+- **Résultat** : PASS
+- **Commande / action** : `capture_tuto_screenshots.py` · `capture_minimal_ui.py` · `capture_5_modes_screenshots.py` · `capture_all_modules_screenshots.py` (GAIA_SIM=1, offscreen)
+- **Attendu** : 50 PNG à jour · README dates 2026-08-15 · galerie index.html regénérée
+- **Observé** : **50 PNG** regénérés (6 tuto + 5 minimal + 5 skins + 34 modules) · README + README.en mis à jour
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/readme-update-055a` · PR #42
+
 ## 2026-08-11 17:40 — ui-unifiee-v3-alignement
 - **Résultat** : PASS
 - **Commande / action** : alignement présentations sur README `main` v3.0.0-opal · regen HTML/PDF · ajout `voir.html` + liens htmlpreview

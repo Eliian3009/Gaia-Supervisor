@@ -229,7 +229,7 @@ Roadmap détaillée : [`docs/V1000-V1900-CONSOLIDE.md`](docs/V1000-V1900-CONSOLI
 | [`docs/PUBLICATION.md`](docs/PUBLICATION.md) | Publication GitHub *(en attente)* |
 | [`DEBUG-FULL.md`](DEBUG-FULL.md) | Debug systématique (644/18 pytest) |
 | [`AUDIT-PUBLICATION.md`](AUDIT-PUBLICATION.md) | Verdict publication (2 équipes) |
-| [`OUTILS-ET-PIPES.md`](OUTILS-ET-PIPES.md) | Inventaire outils + pipes |
+| [`BENCHMARK-MODELES.md`](BENCHMARK-MODELES.md) | Benchmark modèles (qualité + débit) |
 | [`CHANGELOG.md`](CHANGELOG.md) | Historique versions |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Contribuer |
 | [`README.en.md`](README.en.md) | English summary |

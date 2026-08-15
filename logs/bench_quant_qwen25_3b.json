@@ -1,0 +1,52 @@
+{
+  "volume": 24,
+  "titre": "Quantification GGUF — bench Q4/Q5/Q6",
+  "modele_base": "qwen2.5:3b",
+  "ollama_disponible": true,
+  "ollama_info": "ollama version is 0.32.13",
+  "seuils": {
+    "tokens_s_min": 20.0,
+    "vram_go_max": 11.0
+  },
+  "modeles_locaux": [
+    {
+      "name": "qwen3:8b",
+      "id": "500a1f067a9f",
+      "size_go": 5.2,
+      "size_txt": "5.2 GB",
+      "modified": "6 seconds ago"
+    },
+    {
+      "name": "qwen2.5:3b",
+      "id": "357c53fb659c",
+      "size_go": 1.9,
+      "size_txt": "1.9 GB",
+      "modified": "21 seconds ago"
+    }
+  ],
+  "candidats": [
+    {
+      "name": "qwen2.5:3b",
+      "id": "357c53fb659c",
+      "size_go": 1.9,
+      "size_txt": "1.9 GB",
+      "modified": "21 seconds ago"
+    }
+  ],
+  "mesures": [
+    {
+      "modele": "qwen2.5:3b",
+      "quantification": "inconnue",
+      "endpoint": "127.0.0.1:11434",
+      "runs": 2,
+      "latence_1er_token_ms": 111.5,
+      "tokens_s": 7.97,
+      "vram_go": 2.5,
+      "ok": true,
+      "erreur": null,
+      "taille_gguf_go": 1.9,
+      "verdict": "trop lent (< 20 tok/s)"
+    }
+  ],
+  "recommandation": "Aucune quantification conforme aux seuils : rester en Q4_K_M sur un modèle 8B/9B (voir docs/roadmap/regle-8b-9b.md)."
+}

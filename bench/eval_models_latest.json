@@ -1,0 +1,172 @@
+{
+  "titre": "Benchmark modèles Gaia (Volume 28)",
+  "genere_le": "2026-08-15T19:49:32",
+  "version_gaia": "1.0_Final",
+  "ollama_base": "http://127.0.0.1:11434",
+  "temperature": 0.0,
+  "n_questions": 6,
+  "n_modeles": 2,
+  "score_moyen_global": 0.5,
+  "modeles": [
+    {
+      "model": "qwen2.5:3b",
+      "n_questions": 6,
+      "score_moyen": 1.0,
+      "latence_moyenne_ms": 3675.3,
+      "tokens_total": 579,
+      "score_par_categorie": {
+        "code": 1.0,
+        "logique": 1.0,
+        "francais": 1.0
+      },
+      "details": [
+        {
+          "id": "code_01",
+          "categorie": "code",
+          "type": "code_exec",
+          "prompt": "Écris un programme Python qui affiche la chaîne 'Bonjour' écrite à l'envers. N'affiche que le résultat.",
+          "reponse": "Bien sûr, voici un petit programme Python qui affiche la chaîne 'Bonjour' écrite à l'envers :\n\n```python\nprint('Bonjour'[::-1])\n```\n\nCe programme utilise la fonction `[::-1]` pour inverser la chaîne de caractères.",
+          "score": 1.0,
+          "latence_ms": 6187,
+          "tokens": 119,
+          "error": ""
+        },
+        {
+          "id": "code_02",
+          "categorie": "code",
+          "type": "code_exec",
+          "prompt": "Écris un programme Python qui affiche la somme des entiers de 1 à 10. N'affiche que le résultat.",
+          "reponse": "Voici un petit programme Python qui calcule et affiche la somme des entiers de 1 à 10 :\n\n```python\n# Calcul de la somme des entiers de 1 à 10\nsomme = sum(range(1, 11))\n\n# Affichage du résultat\nprint(somme)\n```\n\nLorsque vous exécutez ce programme, il affichera :\n\n```\n55\n```\n\nCe programme utilise la fonction `sum()` qui prend en entrée une itération (ici, une liste générée par `range(1, 11)` qui va de 1 à 10) et retourne la somme de ces valeurs.",
+          "score": 1.0,
+          "latence_ms": 13674,
+          "tokens": 207,
+          "error": ""
+        },
+        {
+          "id": "log_01",
+          "categorie": "logique",
+          "type": "numeric",
+          "prompt": "Quelle est la prochaine valeur de la suite : 2, 4, 8, 16, 32, ? Donne uniquement le nombre.",
+          "reponse": "64",
+          "score": 1.0,
+          "latence_ms": 787,
+          "tokens": 68,
+          "error": ""
+        },
+        {
+          "id": "log_02",
+          "categorie": "logique",
+          "type": "word",
+          "prompt": "Si tous les A sont B, et certains B sont C, peut-on affirmer que tous les A sont C ? Réponds par 'oui' ou 'non'.",
+          "reponse": "Non",
+          "score": 1.0,
+          "latence_ms": 328,
+          "tokens": 67,
+          "error": ""
+        },
+        {
+          "id": "fr_01",
+          "categorie": "francais",
+          "type": "word",
+          "prompt": "Conjugue le verbe 'aller' au présent, 1re personne du singulier (je). Réponds par un seul mot.",
+          "reponse": "Je vais",
+          "score": 1.0,
+          "latence_ms": 450,
+          "tokens": 63,
+          "error": ""
+        },
+        {
+          "id": "fr_02",
+          "categorie": "francais",
+          "type": "word",
+          "prompt": "Quel est le pluriel du mot 'cheval' ? Réponds par un seul mot.",
+          "reponse": "chevaux",
+          "score": 1.0,
+          "latence_ms": 626,
+          "tokens": 55,
+          "error": ""
+        }
+      ]
+    },
+    {
+      "model": "qwen3:8b",
+      "n_questions": 6,
+      "score_moyen": 0.0,
+      "latence_moyenne_ms": 61066.0,
+      "tokens_total": 0,
+      "score_par_categorie": {
+        "code": 0.0,
+        "logique": 0.0,
+        "francais": 0.0
+      },
+      "details": [
+        {
+          "id": "code_01",
+          "categorie": "code",
+          "type": "code_exec",
+          "prompt": "Écris un programme Python qui affiche la chaîne 'Bonjour' écrite à l'envers. N'affiche que le résultat.",
+          "reponse": "",
+          "score": 0.0,
+          "latence_ms": 61066,
+          "tokens": 0,
+          "error": "timeout (> 30s)"
+        },
+        {
+          "id": "code_02",
+          "categorie": "code",
+          "type": "code_exec",
+          "prompt": "Écris un programme Python qui affiche la somme des entiers de 1 à 10. N'affiche que le résultat.",
+          "reponse": "",
+          "score": 0.0,
+          "latence_ms": 61070,
+          "tokens": 0,
+          "error": "timeout (> 30s)"
+        },
+        {
+          "id": "log_01",
+          "categorie": "logique",
+          "type": "numeric",
+          "prompt": "Quelle est la prochaine valeur de la suite : 2, 4, 8, 16, 32, ? Donne uniquement le nombre.",
+          "reponse": "",
+          "score": 0.0,
+          "latence_ms": 61065,
+          "tokens": 0,
+          "error": "timeout (> 30s)"
+        },
+        {
+          "id": "log_02",
+          "categorie": "logique",
+          "type": "word",
+          "prompt": "Si tous les A sont B, et certains B sont C, peut-on affirmer que tous les A sont C ? Réponds par 'oui' ou 'non'.",
+          "reponse": "",
+          "score": 0.0,
+          "latence_ms": 61065,
+          "tokens": 0,
+          "error": "timeout (> 30s)"
+        },
+        {
+          "id": "fr_01",
+          "categorie": "francais",
+          "type": "word",
+          "prompt": "Conjugue le verbe 'aller' au présent, 1re personne du singulier (je). Réponds par un seul mot.",
+          "reponse": "",
+          "score": 0.0,
+          "latence_ms": 61064,
+          "tokens": 0,
+          "error": "timeout (> 30s)"
+        },
+        {
+          "id": "fr_02",
+          "categorie": "francais",
+          "type": "word",
+          "prompt": "Quel est le pluriel du mot 'cheval' ? Réponds par un seul mot.",
+          "reponse": "",
+          "score": 0.0,
+          "latence_ms": 61066,
+          "tokens": 0,
+          "error": "timeout (> 30s)"
+        }
+      ]
+    }
+  ]
+}
