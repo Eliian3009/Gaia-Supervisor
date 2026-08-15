@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-15 00:40 — reprise-superpowers-verification
+- **Résultat** : PASS
+- **Commande / action** : merge superpowers → `cursor/ui-homogene-055a` · `pytest` 31 passed 1 skipped · `verify_skin_button_logic.py` 5/5 · `export_registry.py --check`
+- **Attendu** : sprint UI intact après skills · script skin compatible P0-2 (chrome masqué sur chat)
+- **Observé** : fix `verify_skin_button_logic.py` (switch `files` avant tests skins) · `skills/rag-query` → `docs_query` · bugbot: seul finding = script vendu brainstorming (hors scope)
+- **Erreurs** : (aucune)
+- **Notes** : branche intégrée UI + Superpowers · PR #39
+
 ## 2026-08-15 00:30 — sprint-ui-outils-homogene
 - **Résultat** : PASS
 - **Commande / action** : `pytest tests/test_skin_button_logic.py tests/test_apps_action_matrix.py tests/test_modules_validation.py tests/gui/test_smoke_ui.py -q` · `python3 tools/export_registry.py`
