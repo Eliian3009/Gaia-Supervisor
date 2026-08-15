@@ -1,5 +1,5 @@
 """Gaia-Opal — Interface desktop native pour Gaia-OS.
-Layout expert v4 : shell type novice (header + agents + chips) + tiroirs ⚡🎨.
+Layout expert v4 : shell type novice (header + agents + chips) + tiroirs [BOLT][ART].
 Mode simple : GaiaMinimalShell (chat + rail agents + tiroirs savoir/média).
 Thème défaut Orange Rouille · PyQt6 · offline · Trust=0.
 """
@@ -115,7 +115,7 @@ class ClusterIndicator(QWidget):
         QTimer.singleShot(0, self._poll)
 
     def _poll(self):
-        """Vérifie la connectivité RJ45 PC ↔ Mini-PC (IPs depuis gc.cfg)."""
+        """Vérifie la connectivité RJ45 PC <-> Mini-PC (IPs depuis gc.cfg)."""
         try:
             pc_ip, mini_ip = self._node_ips()
             self._nodes["PC"]["ip"] = pc_ip
@@ -168,7 +168,7 @@ class PreviewPane(QFrame):
         self.setMaximumWidth(380)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(8, 8, 8, 8)
-        self._header = QLabel("🔍 Preview")
+        self._header = QLabel("[SEARCH] Preview")
         self._header.setObjectName("muted")
         layout.addWidget(self._header)
         self._content = QLabel("Sélectionne un élément\npour l'apercevoir")
@@ -179,7 +179,7 @@ class PreviewPane(QFrame):
 
     def show_content(self, text, kind="text"):
         if kind and kind != "text":
-            self._header.setText(f"🔍 {kind}")
+            self._header.setText(f"[SEARCH] {kind}")
         self._content.setText(text)
         self.setVisible(True)
 
@@ -298,7 +298,7 @@ class GaiaOpalWindow(QMainWindow):
         main_layout.addWidget(self.expert_shell, 1)
 
         # Barre de statut
-        self.statusBar().showMessage(f"🌱 Gaia-Opal {GAIA_VERSION} — colonne état active")
+        self.statusBar().showMessage(f"[SEEDS] Gaia-Opal {GAIA_VERSION} — colonne état active")
 
         # Toggle preview
         self._preview_visible = True
@@ -352,16 +352,16 @@ class GaiaOpalWindow(QMainWindow):
         error = st.get("error")
         degraded = bool(st.get("degraded"))
         if kernel is None:
-            msg = "⚠ MODE DÉGRADÉ — kernel indisponible : UI seule (apps locales actives)."
+            msg = "[!] MODE DEGRADE — kernel indisponible : UI seule (apps locales actives)."
             if error:
                 msg += f"\n{error}"
-            self.statusBar().showMessage("⚠ Mode dégradé — kernel indisponible")
+            self.statusBar().showMessage("[!] Mode degrade — kernel indisponible")
             self._kernel_banner.setText(msg)
             self._kernel_banner.setVisible(True)
         elif degraded:
-            self.statusBar().showMessage("⚠ Mode dégradé — services kernel partiels")
+            self.statusBar().showMessage("[!] Mode degrade — services kernel partiels")
             self._kernel_banner.setText(
-                "⚠ MODE DÉGRADÉ — kernel démarré avec des services partiels."
+                "[!] MODE DEGRADE — kernel demarre avec des services partiels."
             )
             self._kernel_banner.setVisible(True)
         else:
@@ -419,7 +419,7 @@ class GaiaOpalWindow(QMainWindow):
         except Exception as e:
             panel = PlaceholderPanel(
                 spec.title if spec else app_id,
-                spec.icon if spec else "❔",
+                spec.icon if spec else "?",
                 f"{spec.description if spec else ''}\n\nErreur factory: {e}",
             )
         if hasattr(panel, "open_app_requested"):
@@ -455,7 +455,7 @@ class GaiaOpalWindow(QMainWindow):
             pass
 
     def set_ui_mode(self, mode: str) -> None:
-        """Bascule novice ↔ expert."""
+        """Bascule novice <-> expert."""
         mode = set_ui_mode(mode)
         if getattr(self, "_current_ui_mode", None) == mode:
             return
@@ -470,12 +470,12 @@ class GaiaOpalWindow(QMainWindow):
         self.expert_shell.set_chrome_visible(not novice)
         if novice:
             self.switch_app_by_id("cube")
-            self.statusBar().showMessage("🌱 Ga-ia — parlez naturellement · 📷 Média")
+            self.statusBar().showMessage("[SEEDS] Ga-ia — parlez naturellement · [CAM] Média")
             self._verify_novice_ui()
         else:
             if self.panels.currentIndex() == panel_index("cube"):
                 self.switch_app_by_id("gaia_hub")
-            self.statusBar().showMessage("⚙ Mode expert — ergonomie Ga-ia · 24 modules · tiroirs ⚡🎨")
+            self.statusBar().showMessage("[i] Mode expert — ergonomie Ga-ia · 24 modules · tiroirs [+]")
         if hasattr(self, "insight_rail"):
             from ui.insight_mount import ensure_insight_visible
 
@@ -529,12 +529,12 @@ class GaiaOpalWindow(QMainWindow):
             self.mode_changed.emit(MODE_EXPERT)
         idx = panel_index(app_id)
         if idx < 0:
-            self.statusBar().showMessage(f"⚠ Panneau « {app_id} » absent du layout")
+            self.statusBar().showMessage(f"[!] Panneau « {app_id} » absent du layout")
             return
         self._switch_panel(idx)
 
     def _on_agent_nav_changed(self, agent_id: str) -> None:
-        """Sélection d'un agent → ouvre son module principal (ex. Quotidien → Calendrier)."""
+        """Sélection d'un agent -> ouvre son module principal (ex. Quotidien -> Calendrier)."""
         if not agent_id:
             return
         if agent_id == "auto":
@@ -556,7 +556,7 @@ class GaiaOpalWindow(QMainWindow):
             title = spec.title if spec else app_id
         except Exception:
             title = app_id
-        self.statusBar().showMessage(f"📊 État → {title}")
+        self.statusBar().showMessage(f"[STAT] État -> {title}")
 
     def set_preview(self, text: str) -> None:
         """Affiche du contenu dans le panneau preview."""
@@ -580,7 +580,7 @@ class GaiaOpalWindow(QMainWindow):
         self._panel_last_switch_ms = dt_ms
         app_id = self._panel_ids[index] if index < len(self._panel_ids) else "?"
         self._sync_chat_chrome(app_id)
-        flag = " ⚠ ≥100 ms" if dt_ms >= 100.0 else ""
+        flag = " [!] >=100 ms" if dt_ms >= 100.0 else ""
         print(f"[Gaia-Opal] switch {app_id}: {dt_ms:.1f} ms{flag}")
 
     def _sync_chat_chrome(self, app_id: str) -> None:
@@ -655,7 +655,7 @@ class GaiaOpalWindow(QMainWindow):
         self._sync_center_entries()
         self._rebuild_sidebar()
         self._save_layout_state()
-        self.statusBar().showMessage(f"➕ Panneau ajouté : {app.title}")
+        self.statusBar().showMessage(f"[+] Panneau ajouté : {app.title}")
         return len(self._panel_ids) - 1
 
     def remove_panel(self, app_id: str) -> bool:
@@ -685,7 +685,7 @@ class GaiaOpalWindow(QMainWindow):
         self._rebuild_sidebar()
         self._save_layout_state()
         app = get_app(app_id)
-        self.statusBar().showMessage(f"➖ Panneau retiré : {app.title if app else app_id}")
+        self.statusBar().showMessage(f"[-] Panneau retiré : {app.title if app else app_id}")
         if was_current:
             target = ("chat" if "chat" in self._panel_ids
                       else self._panel_ids[0] if self._panel_ids else None)
@@ -695,7 +695,7 @@ class GaiaOpalWindow(QMainWindow):
 
     @staticmethod
     def _coerce_spec(spec):
-        """Normalise un spec AppSpec | dict → AppSpec (None si invalide)."""
+        """Normalise un spec AppSpec | dict -> AppSpec (None si invalide)."""
         if spec is None:
             return None
         if isinstance(spec, AppSpec):
@@ -708,7 +708,7 @@ class GaiaOpalWindow(QMainWindow):
                 app_id=aid,
                 title=str(spec.get("title") or aid),
                 description=str(spec.get("description") or ""),
-                icon=str(spec.get("icon") or "🧩"),
+                icon=str(spec.get("icon") or "[PIECE]"),
                 factory_path=str(spec.get("factory_path") or ""),
                 class_name=str(spec.get("class_name") or ""),
                 tools=list(spec.get("tools") or []),
@@ -768,7 +768,8 @@ class GaiaOpalWindow(QMainWindow):
         self.theme_btn.setText(theme_name)
         if hasattr(self, "expert_shell"):
             self.expert_shell.set_theme_label(theme_name)
-        self.statusBar().showMessage(f"🎨 Thème: {theme_name}")
+            self.expert_shell.skin_changed.emit(theme_name)
+        self.statusBar().showMessage(f"[ART] Thème: {theme_name}")
 
     def _on_skin_changed(self, slug: str) -> None:
         from core.ui_skin import get_concept
@@ -776,7 +777,7 @@ class GaiaOpalWindow(QMainWindow):
 
         variant = get_concept(slug)
         label = variant.title if variant else slug
-        self.statusBar().showMessage(f"🎨 Accent : {label}")
+        self.statusBar().showMessage(f"[ART] Accent : {label}")
         if variant and hasattr(self, "insight_rail"):
             from ui.insight_mount import apply_insight_skin
 
@@ -855,7 +856,7 @@ class GaiaOpalWindow(QMainWindow):
     def _install_tooltips(self) -> None:
         """V37 — tooltips sur les contrôles principaux (nav sidebar déjà outillée)."""
         try:
-            self.theme_btn.setToolTip("🎨 Changer de thème — cycle les 8 palettes")
+            self.theme_btn.setToolTip("[ART] Changer de thème — cycle les 8 palettes")
         except Exception:
             pass
         try:
@@ -893,14 +894,14 @@ class GaiaOpalWindow(QMainWindow):
             line = None
         if line is not None:
             line.setFocus()
-            self.statusBar().showMessage("🔍 Recherche — champ du panneau actif")
+            self.statusBar().showMessage("[SEARCH] Recherche — champ du panneau actif")
         else:
-            self.statusBar().showMessage("🔍 Aucun champ de recherche dans ce panneau")
+            self.statusBar().showMessage("[SEARCH] Aucun champ de recherche dans ce panneau")
 
     def _chat_send(self) -> None:
         """Ctrl+Entrée — envoie le message chat (ou ouvre le chat pour saisir)."""
         if get_ui_mode() == MODE_NOVICE:
-            self.statusBar().showMessage("💬 Mode simple : parlez à Ga-ia depuis l'accueil")
+            self.statusBar().showMessage("[SAY] Mode simple : parlez à Ga-ia depuis l'accueil")
             return
         w = self.panels.currentWidget()
         if w is not None and hasattr(w, "_input") and hasattr(w, "_send_message"):
@@ -909,7 +910,7 @@ class GaiaOpalWindow(QMainWindow):
                 return
         idx = panel_index("chat")
         if idx < 0:
-            self.statusBar().showMessage("💬 Panneau chat absent")
+            self.statusBar().showMessage("[SAY] Panneau chat absent")
             return
         panel = self.panels.widget(idx)
         if panel is None:
@@ -924,10 +925,10 @@ class GaiaOpalWindow(QMainWindow):
             self._switch_panel(idx)
             if inp is not None:
                 inp.setFocus()
-            self.statusBar().showMessage("💬 Chat — saisissez puis Ctrl+Entrée pour envoyer")
+            self.statusBar().showMessage("[SAY] Chat — saisissez puis Ctrl+Entrée pour envoyer")
 
     def _zoom_font(self, direction: int) -> None:
-        """Ctrl+Plus / Ctrl+Moins / Ctrl+0 — zoom de police global (0.8 → 1.6)."""
+        """Ctrl+Plus / Ctrl+Moins / Ctrl+0 — zoom de police global (0.8 -> 1.6)."""
         if direction == 0:
             zoom = 1.0
         else:
@@ -936,7 +937,7 @@ class GaiaOpalWindow(QMainWindow):
         self._apply_access_overlay()
         self._apply_widget_theme()  # rafraîchit CARD_QSS + overlay sur le panneau actif
         self.statusBar().showMessage(
-            f"🔠 Police ×{self._font_zoom:.2f} — Ctrl+0 pour réinitialiser"
+            f"[AZ] Police ×{self._font_zoom:.2f} — Ctrl+0 pour réinitialiser"
         )
 
     def _pulse_autopilot(self):
@@ -956,7 +957,7 @@ class GaiaOpalWindow(QMainWindow):
         elif hasattr(self, "auto_badge"):
             self._auto_pulse = (getattr(self, "_auto_pulse", 0) + 1) % 2
             if on:
-                mark = "●" if self._auto_pulse else "○"
+                mark = "*" if self._auto_pulse else "o"
                 self.auto_badge.setText(f"{mark} Autopilot ON")
             else:
                 self.auto_badge.setText("Autopilot OFF")

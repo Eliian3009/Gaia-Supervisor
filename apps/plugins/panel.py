@@ -120,6 +120,7 @@ class PluginsPanel(BaseAppPanel):
         btn = QPushButton("Décharger" if is_loaded else "Charger")
         btn.setCheckable(False)
         btn.setFixedHeight(26)
+        btn.setToolTip("Charger ce plugin tiers (outils disponibles dans ToolRegistry)" if not is_loaded else "Desinstaller / deconnecter ce plugin de l\session")
         btn.clicked.connect(lambda _=False, n=name: self._toggle(n))
         head.addWidget(btn)
         lay.addLayout(head)

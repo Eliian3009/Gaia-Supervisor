@@ -81,6 +81,7 @@ class UnrealPanel(BaseAppPanel):
         if primary:
             btn.setObjectName("primary")
         btn.clicked.connect(handler)
+        btn.setToolTip("Action du panel Unreal Engine")
         self._buttons[kind] = btn
         return btn
 

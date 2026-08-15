@@ -34,9 +34,9 @@ _REDACT_PATTERNS: List[tuple[re.Pattern[str], str]] = [
 
 def _gaia_base() -> str:
     try:
-        return str(gc.cfg("base", r"D:\Gaia"))
+        return str(gc.cfg("base", str(gc.GAIA_BASE)))
     except Exception:
-        return r"D:\Gaia"
+        return str(gc.GAIA_BASE)
 
 
 def anonymize_text(text: str, extra_paths: Optional[Sequence[str]] = None) -> str:
@@ -45,8 +45,8 @@ def anonymize_text(text: str, extra_paths: Optional[Sequence[str]] = None) -> st
         return ""
     out = str(text)
     base = _gaia_base()
-    if base and base not in (r"D:\Gaia",):
-        out = out.replace(base, r"D:\Gaia<REDACTED>")
+    if base and base != str(gc.GAIA_BASE):
+        out = out.replace(base, str(gc.GAIA_BASE) + "<REDACTED>")
     for p in extra_paths or ():
         if p:
             out = out.replace(str(p), "<PATH>")

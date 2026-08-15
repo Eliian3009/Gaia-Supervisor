@@ -121,6 +121,13 @@ class Studio3DPanel(BaseAppPanel):
                 ("🔍 Revue Hermes", self._hermes_review),
                 ("🔨 Build", self._unreal_build),
             ],
+            tooltip_map={
+                "📊 Statut UE": "Voir l'état du projet Unreal — si le projet est configuré et accessible",
+                "📁 Sources": "Ouvrir le dossier du projet Unreal configuré dans gaia.json",
+                "⚙ Générer C++": "Générer les fichiers C++ depuis les Blueprint Unreal du projet",
+                "🔍 Revue Hermes": "Lancer une analyse du code C++ généré — vérification et signalement d'erreurs",
+                "🔨 Build": "Compiler le projet Unreal via UE4CLI/UE5CLI si configuré",
+            },
         )
         self.install_simple_result_area(
             "STL → models/ · Unreal → configurez unreal_project_path dans gaia.json"

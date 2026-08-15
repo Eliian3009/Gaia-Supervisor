@@ -37,7 +37,7 @@ from pathlib import Path
 # --- chemins dérivés de GAIA_BASE (NORME : gc.cfg, pas de littéral) ---
 import gaia_common as gc  # noqa: E402  (bootstrap already ran)
 
-BASE = str(gc.cfg("base", r"D:\Gaia"))
+BASE = str(gc.cfg("base", str(gc.GAIA_BASE)"))
 MODELS_DIR = str(gc.cfg("base_models", os.path.join(BASE, "models")))
 # Cache UniFace dédié (aligné upstream : set_cache_dir / UNIFACE_CACHE_DIR)
 UNIFACE_MODELS_DIR = str(gc.cfg("uniface_models", os.path.join(MODELS_DIR, "uniface")))

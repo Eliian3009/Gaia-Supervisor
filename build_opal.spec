@@ -22,7 +22,7 @@ EXCLUDE_MODS = [
     'PyQt6.QtWebKit', 'PyQt6.QtWebEngine', 'PyQt6.QtMultimedia',
     'PyQt6.QtBluetooth', 'PyQt6.QtNetwork', 'PyQt6.QtSql',
     'PyQt6.QtTest', 'PyQt6.QtDBus', 'PyQt6.QtQml', 'PyQt6.QtQuick',
-    'PyQt6.QtSvg', 'PyQt6.QtUiTools',
+    'PyQt6.QtUiTools',
 ]
 
 BAD_PY = ('devices.py', 'face_engine.py', 'faces.py')
@@ -54,9 +54,13 @@ a = Analysis(
         'ui.status_column', 'ui.expert_sidebar', 'ui.novice_home',
         'ui.card_styles', 'ui.widgets.wasteland_textures',
         'ui', 'ui.themes',
+        # Modules UI critiques créés/ajoutés lors de la correction
+        'ui.ui_typography', 'ui.insight_mount', 'ui.pill_metrics',
+        'scripts.skin_interface_unifiee',
         'modules.image_gen', 'modules.image_gen_cli',
         'modules_transition', 'modules_transition.v301_to_v400', 'modules_transition.v401_to_v500',
         'core.error_log', 'core.server_life', 'gaia_common',
+        'core.ui_skin',
         'kernel', 'kernel.tool', 'kernel.config', 'kernel.kernel',
         'kernel.service', 'kernel.eventbus', 'kernel.ipc',
         'kernel.scheduler', 'kernel.sysapi', 'kernel.node',

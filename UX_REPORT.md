@@ -36,15 +36,14 @@
 
 ## 2. PROBLÈMES IDENTIFIÉS
 
-### 2.1 Contraste WCAG (Critique)
-| Thème | Élément | Ratio estimé | Correctif |
-|-------|---------|--------------|-----------|
-| Gaia Retro 70 | `accent` (#ff9d45) sur `bg` (#20150c) | ~2.1:1 | Remonter accent à `#ffb36b` ou `#e8b45a` |
-| Gaia Retro 70 | `ink` (#f0ddc0) sur `bg` | ~4.2:1 | OK pour texte large, limite normal |
-| Ga-ia Violet | `accent` (#d8a9ff) sur `bg` (#150e20) | ~3.8:1 | Assombrir `bg` à `#120818` |
-| Claude Sepia | `accent` (#5b9bff) sur `bg` (#1e1b18) | ~4.1:1 | Légèrement augmenter saturation accent |
+## 2.1 Contraste WCAG (Critique — P0 partiellement corrigé)
+|| Thème | Élément | Ratio estimé | Correctif | État |
+||-------|---------|--------------|-----------|-------|
+|| Gaia Retro 70 | `accent` (#ff9d45) sur `bg` (#20150c) | ~2.1:1 | Remonter accent à `#e8b45a` ou `#ffb36b` | 🔲 À appliquer |
+|| Ga-ia Violet | `accent` (#d8a9ff) sur `bg` (#150e20) | ~3.8:1 | Assombrir `bg` à `#120818` | 🔲 À appliquer |
+|| Claude Sepia | `accent` (#5b9bff) sur `bg` (#1e1b18) | ~4.1:1 | Légèrement augmenter saturation accent | 🔲 À appliquer |
 
-**Recommandation** : Ajouter clé `contrast_ok: bool` dans chaque thème + test automatisé dans `hermes-verify-ui.py`.
+**Recommandation** : Ajouter clé `contrast_ok: bool` dans chaque thème + test automatisé dans `hermes-verify-ui.py`. *Statut : non implémenté — corrections P0 UX Report à portée de main (voir §3.1).*
 
 ### 2.2 Navigation clavier (Majeur)
 | Manquant | Localisation | Impact |

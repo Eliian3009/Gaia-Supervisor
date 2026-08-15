@@ -206,7 +206,7 @@ Roadmap détaillée : [`docs/V1000-V1900-CONSOLIDE.md`](docs/V1000-V1900-CONSOLI
 
 ## ToolRegistry
 
-~**523 outils** découverts au boot (`kernel/tool.py`). Inventaire : [`REGISTRE.md`](REGISTRE.md).
+~**509 outils** découverts au boot (`kernel/tool.py`). Inventaire : [`REGISTRE.md`](REGISTRE.md).
 
 ---
 

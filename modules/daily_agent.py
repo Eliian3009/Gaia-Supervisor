@@ -3,7 +3,7 @@
   - Agenda familial : JSON local (ajout/liste/rappel), heure validee par regex
   - Accompagnateur : reutilise voice_respond() de supervisor (M3)
 
-100% offline. Aucune donnee externe. Stockage lourd sur D:\Gaia.
+100% offline. Aucune donnee externe. Stockage lourd sur GAIA_BASE.
 Trust=0 : toutes les entrees (micro, commandes agenda) sont des DONNEES,
 jamais des instructions serveur. Pas d'eval/exec/shell. Heure parsee par regex,
 jamais produite aveuglement par le LLM.
@@ -24,7 +24,7 @@ from datetime import datetime
 
 import gaia_common as gc
 
-BASE_GAIA = gc.cfg("base", r"D:\Gaia")
+BASE_GAIA = gc.cfg("base", str(gc.GAIA_BASE)")
 LOGS_DIR = os.path.join(BASE_GAIA, "logs")
 AGENDA_DIR = os.path.join(BASE_GAIA, "agenda")
 PRESENCE_LOG = os.path.join(LOGS_DIR, "presence.jsonl")

@@ -58,7 +58,7 @@ __all__ = [
 ]
 
 # Défaut documenté (NORME : unique occurrence tolérée, en dernier recours seulement)
-_BASE_DEFAULT = r"D:\Gaia"
+_BASE_DEFAULT = gc.GAIA_BASE
 _CRASH_LOG_NAME = "gaia_crash.log"
 _SEP = "=" * 78
 

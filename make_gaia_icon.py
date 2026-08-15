@@ -1,4 +1,4 @@
-"""Genere une icone Gaia (theme brun/amber) dans D:\\Gaia\\assets\\gaia.ico.
+"""Genere une icone Gaia (theme brun/amber) dans GAIA_BASE/assets-gaia.ico.
 Utilise PIL (present dans le venv). Simple, offline, non-destructif.
 """
 import os

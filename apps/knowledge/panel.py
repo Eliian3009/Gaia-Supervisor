@@ -36,8 +36,10 @@ class KnowledgePanel(BaseAppPanel):
 
         row = QHBoxLayout()
         btn_add = QPushButton("Ajouter au savoir")
+        btn_add.setToolTip('Ajouter un texte au savoir Gaia (indexe automatiquement)')
         btn_add.clicked.connect(self._on_add)
         btn_idx = QPushButton("Indexer tout")
+        btn_idx.setToolTip("Reconstruire l'index de tous les documents connus")
         btn_idx.clicked.connect(self._on_index)
         row.addWidget(btn_add)
         row.addWidget(btn_idx)

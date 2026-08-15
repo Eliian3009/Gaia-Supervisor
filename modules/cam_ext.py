@@ -21,7 +21,7 @@ try:
 except Exception:
     def cfg(k, d=None): return d
 
-BASE_GAIA = Path(cfg("base", r"D:\Gaia"))
+BASE_GAIA = Path(cfg("base", str(gc.GAIA_BASE)))
 FIRMWARE_DIR = BASE_GAIA / "firmware"
 EXT_DIR = BASE_GAIA / "camera_ext"
 

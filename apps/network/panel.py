@@ -167,19 +167,24 @@ class NetworkPanel(BaseAppPanel):
         layout.addWidget(self.wifi_list, 1)
         row = QHBoxLayout()
         scan = QPushButton("Scanner")
+        scan.setToolTip("Scanner les réseaux Wi-Fi disponibles")
         scan.clicked.connect(self._wifi_scan)
         row.addWidget(scan)
         connect = QPushButton("Connecter")
+        connect.setToolTip("Connecter au réseau Wi-Fi sélectionné")
         connect.clicked.connect(self._wifi_connect)
         row.addWidget(connect)
         disconnect = QPushButton("Déconnecter")
+        disconnect.setToolTip("Déconnecter du réseau Wi-Fi actuel")
         disconnect.clicked.connect(self._wifi_disconnect)
         row.addWidget(disconnect)
         self.wifi_force = QCheckBox("Forcer (avertissement)")
+        self.wifi_force.setToolTip("Forcer la connexion sans confirmation Trust")
         row.addWidget(self.wifi_force)
         layout.addLayout(row)
         self.wifi_brut_btn = QPushButton("Brut")
         self.wifi_brut_btn.setCheckable(True)
+        self.wifi_brut_btn.setToolTip("Afficher la réponse JSON brute du dernier scan")
         self.wifi_brut_btn.toggled.connect(self._toggle_wifi_brut)
         layout.addWidget(self.wifi_brut_btn)
         self.wifi_brut = QPlainTextEdit()
@@ -199,21 +204,24 @@ class NetworkPanel(BaseAppPanel):
         self.bt_list.currentItemChanged.connect(self._on_bt_selection)
         layout.addWidget(self.bt_list, 1)
         row = QHBoxLayout()
-        for label, handler in [
-            ("Scanner", self._bt_scan),
-            ("Appairer", self._bt_pair),
-            ("Sync", self._bt_sync),
-            ("Connecter", self._bt_connect),
-            ("Déconnecter", self._bt_disconnect),
+        for label, handler, tip in [
+            ("Scanner", self._bt_scan, "Scanner les appareils Bluetooth disponibles"),
+            ("Appairer", self._bt_pair, "Appairer un nouvel appareil Bluetooth"),
+            ("Sync", self._bt_sync, "Synchroniser la liste des appareils Bluetooth"),
+            ("Connecter", self._bt_connect, "Connecter à un appareil Bluetooth appairé"),
+            ("Déconnecter", self._bt_disconnect, "Déconnecter de l'appareil Bluetooth"),
         ]:
             btn = QPushButton(label)
+            btn.setToolTip(tip)
             btn.clicked.connect(handler)
             row.addWidget(btn)
         self.bt_force = QCheckBox("Forcer (avertissement)")
+        self.bt_force.setToolTip("Forcer l'appairage ou la connexion sans confirmation Trust")
         row.addWidget(self.bt_force)
         layout.addLayout(row)
         self.bt_brut_btn = QPushButton("Brut")
         self.bt_brut_btn.setCheckable(True)
+        self.bt_brut_btn.setToolTip("Afficher la réponse JSON brute du dernier scan Bluetooth")
         self.bt_brut_btn.toggled.connect(self._toggle_bt_brut)
         layout.addWidget(self.bt_brut_btn)
         self.bt_brut = QPlainTextEdit()

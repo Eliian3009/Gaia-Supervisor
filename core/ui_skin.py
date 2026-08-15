@@ -1,4 +1,11 @@
-"""5 thèmes d'accent — sélection et persistance (chrome homogène)."""
+"""core/ui_skin.py — API unifiée de skin interface pour Gaia-Opal.
+
+Wrapper autour de scripts/skin_interface_unifiee.py (concepts UI unifiés).
+Expose les fonctions utilisées par gaia_opal.py et expert_shell.py.
+
+DEFAULT_SKIN, SkinVariant, list_concepts, get_concept, get_recommended,
+get_ui_skin, set_ui_skin — tous exposés pour compatibilité avec l'existant.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -88,3 +95,52 @@ def set_ui_skin(slug: str) -> str:
         slug = DEFAULT_SKIN
     set_cfg("ui_skin", slug)
     return slug
+
+
+# ── Widget Phrien (barre latérale des concepts UI unifiés) ──────────────
+# Import direct — le build_opal.spec a déjà skin_interface_unifiee dans hiddenimports
+# et scripts/ dans les datas. Pas de manipulation sys.path nécessaire dans le bundle.
+try:
+    from scripts.skin_interface_unifiee import (
+        get_concept as _get_concept,
+        list_concepts as _list_concepts,
+        SkinVariant as _SkinVariant,
+        get_recommended as _get_recommended,
+    )
+    _HAS_SKIN_INTERFACE = True
+except ImportError:
+    _HAS_SKIN_INTERFACE = False
+    _get_concept = None
+    _list_concepts = None
+    _SkinVariant = None
+    _get_recommended = None
+
+
+def get_concept_external(slug: str):
+    """Retourne un concept depuis l'interface skin unifiée (bundle-safe)."""
+    if not _HAS_SKIN_INTERFACE or _get_concept is None:
+        return None
+    try:
+        return _get_concept(slug)
+    except Exception:
+        return None
+
+
+def list_concepts_unified():
+    """Liste tous les concepts UI unifiés depuis interface skin."""
+    if not _HAS_SKIN_INTERFACE or _list_concepts is None:
+        return []
+    try:
+        return _list_concepts()
+    except Exception:
+        return []
+
+
+def get_recommended_unified():
+    """Concept recommandé depuis interface skin unifiée."""
+    if not _HAS_SKIN_INTERFACE or _get_recommended is None:
+        return None
+    try:
+        return _get_recommended()
+    except Exception:
+        return None

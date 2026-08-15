@@ -1,7 +1,7 @@
 """archive_manager.py - M11 : coffre-fort d'archivage des silos d'apprentissage.
 
 Snapshot periodique des memoires de Gaia (identite visuelle + connaissance +
-corpus RAG) vers gc.cfg("base", r"D:\Gaia")\\<timestamp>\\, avec manifest d'integrite
+corpus RAG) vers gc.cfg("base", str(gc.GAIA_BASE)")\\<timestamp>\\, avec manifest d'integrite
 (reutilise backup_integrity). 100% offline.
 
 Les silos archives ne sont JAMAIS modifies par le fonctionnement courant :
@@ -14,7 +14,7 @@ from datetime import datetime
 import backup_integrity as bi
 import gaia_common as gc  # NORME: tout chemin passe par gc.cfg (aucun en dur)
 
-BASE_GAIA = gc.cfg("base", r"D:\Gaia")
+BASE_GAIA = gc.cfg("base", str(gc.GAIA_BASE)")
 ARCHIVE_DIR = os.path.join(BASE_GAIA, "archive")
 
 # silos d'apprentissage a preserver (identite, connaissance, corpus)

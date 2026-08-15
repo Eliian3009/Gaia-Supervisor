@@ -49,13 +49,14 @@ class ConnectionHubPanel(BaseAppPanel):
         self.wifi_list = QListWidget()
         lay.addWidget(self.wifi_list, 1)
         row = QHBoxLayout()
-        for label, tool, kwargs in (
-            ("Scanner", "wifi_scan", {}),
-            ("Statut", "wifi_status", {}),
-            ("Connecter", "wifi_connect", {}),
-            ("Déconnecter", "wifi_disconnect", {}),
+        for label, tool, kwargs, tip in (
+            ("Scanner", "wifi_scan", {}, "Scanner les réseaux Wi-Fi disponibles"),
+            ("Statut", "wifi_status", {}, "Voir le statut de la connexion Wi-Fi actuelle"),
+            ("Connecter", "wifi_connect", {}, "Connecter au réseau Wi-Fi sélectionné"),
+            ("Déconnecter", "wifi_disconnect", {}, "Déconnecter du réseau Wi-Fi actuel"),
         ):
             btn = QPushButton(label)
+            btn.setToolTip(tip)
             if tool == "wifi_connect":
                 btn.clicked.connect(self._wifi_connect)
             elif tool == "wifi_disconnect":
@@ -65,6 +66,7 @@ class ConnectionHubPanel(BaseAppPanel):
             row.addWidget(btn)
         lay.addLayout(row)
         analyze = QPushButton("Analyse avancée du réseau")
+        analyze.setToolTip("Lancer un scan Wi-Fi + un rapport de statut complet")
         analyze.clicked.connect(self._wifi_analyze)
         lay.addWidget(analyze)
         return w
@@ -75,14 +77,15 @@ class ConnectionHubPanel(BaseAppPanel):
         self.bt_list = QListWidget()
         lay.addWidget(self.bt_list, 1)
         row = QHBoxLayout()
-        for label, tool in (
-            ("Scanner", "bt_scan"),
-            ("Statut", "bt_status"),
-            ("Appairer", "bt_pair"),
-            ("Connecter", "bt_connect"),
-            ("Déconnecter", "bt_disconnect"),
+        for label, tool, tip in (
+            ("Scanner", "bt_scan", "Scanner les appareils Bluetooth disponibles"),
+            ("Statut", "bt_status", "Voir le statut Bluetooth actuel"),
+            ("Appairer", "bt_pair", "Appairer un nouvel appareil Bluetooth"),
+            ("Connecter", "bt_connect", "Connecter à un appareil Bluetooth appairé"),
+            ("Déconnecter", "bt_disconnect", "Déconnecter de l'appareil Bluetooth"),
         ):
             btn = QPushButton(label)
+            btn.setToolTip(tip)
             if tool == "bt_pair":
                 btn.clicked.connect(self._bt_pair)
             elif tool == "bt_connect":
@@ -110,9 +113,11 @@ class ConnectionHubPanel(BaseAppPanel):
         lay.addWidget(self.usb_list, 1)
         row = QHBoxLayout()
         scan = QPushButton("Analyser USB")
+        scan.setToolTip("Analyser les périphériques USB connectés")
         scan.clicked.connect(self._usb_scan)
         row.addWidget(scan)
         repro = QPushButton("Reprogrammer / Appairer caméra")
+        repro.setToolTip("Reprogrammer une caméra USB/WiFi avec un firmware signé")
         repro.clicked.connect(self._usb_reprogram)
         row.addWidget(repro)
         lay.addLayout(row)

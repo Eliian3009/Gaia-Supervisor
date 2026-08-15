@@ -3,7 +3,7 @@
 M0 (consolidation) : neutralise la fuite cv2 5.0 issue du venv Hermes quand on
 lance supervisor.py depuis un interpreteur "tiers" (le venv Hermes exporte
 PYTHONPATH et pollue cv2 -> face_engine casse). Sur Windows on force le venv
-Gaia propre (D:\\Gaia\\.venv). Sur Linux/cloud/SIM on avertit sans exit.
+Gaia propre (GAIA_BASE/.venv). Sur Linux/cloud/SIM on avertit sans exit.
 
 Usage (TOUT PREMIER import, avant cv2/face_engine) :
     import bootstrap

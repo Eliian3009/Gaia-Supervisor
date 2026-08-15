@@ -1,4 +1,4 @@
-"""Deploiement Gaia-Supervisor.exe -> D:\Gaia\bin + raccourci Startup.
+"""Deploiement Gaia-Supervisor.exe -> GAIA_BASE/bin + raccourci Startup.
 A lancer APRES le build PyInstaller (one-file : dist/Gaia-Supervisor.exe).
 Utilise la puissance locale : copie le .exe + libs exclues (cv2/numpy)
 + met le raccourci demarrage a jour.

@@ -9,7 +9,7 @@ Reutilise FaceEngine (embeddings faceNet, COS_MATCH). Pour un visage capture :
   - SEUIL_ARCHIVE <= score < COS_MATCH -> PROCHE : visage deja represente dans
         la base mais sous le seuil d'identification -> on ARCHIVE la capture
         (cropped + metadonnees: candidat probable, score) dans
-        gc.cfg("base", r"D:\Gaia")\\ au lieu de polluer le registry d'inconnu_N
+        gc.cfg("base", str(gc.GAIA_BASE)")\\ au lieu de polluer le registry d'inconnu_N
   - score < SEUIL_ARCHIVE        -> NOUVEAU : cree inconnu_N (comportement standard)
 
 100% offline. Aucun appel externe.
@@ -21,7 +21,7 @@ import json
 from face_engine import get_engine, COS_MATCH
 import gaia_common as gc  # NORME: tout chemin passe par gc.cfg (aucun en dur)
 
-BASE_FACES = gc.cfg("base_faces", r"D:\Gaia\faces")
+BASE_FACES = gc.cfg("base_faces", str(gc.GAIA_BASE)\faces")
 ARCHIVE_DIR = os.path.join(BASE_FACES, "archive")
 SEUIL_ARCHIVE = 0.40   # sous COS_MATCH: "deja stocke mais non identifie"
 

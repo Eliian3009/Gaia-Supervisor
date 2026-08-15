@@ -2,8 +2,8 @@
 face_engine.py - Moteur de reconnaissance faciale LOCAL (OpenCV DNN / faceNet)
 Milestone 2 - Option A2 (embeddings 128-d, clustering par individu)
 
-100% offline. Aucun appel externe. Les poids sont dans gc.cfg("base", r"D:\Gaia")\\
-Les visages connus/inconnus sont stockes dans gc.cfg("base", r"D:\Gaia")\\
+100% offline. Aucun appel externe. Les poids sont dans gc.cfg("base", str(gc.GAIA_BASE)")\\
+Les visages connus/inconnus sont stockes dans gc.cfg("base", str(gc.GAIA_BASE)")\\
 
 Logique :
   - detection   : Haar Cascade (frontalface, inclus dans opencv-contrib, 0 telechargement)
@@ -20,8 +20,8 @@ import numpy as np
 import gaia_common as gc  # NORME: chemins via cfg (base_faces/base_models)
 
 # --- chemins (dérivés de GAIA_BASE via gaia_common — irréprochable) ---
-BASE_MODELS = gc.cfg("base_models", r"D:\Gaia\models")
-BASE_FACES = gc.cfg("base_faces", r"D:\Gaia\faces")
+BASE_MODELS = gc.cfg("base_models", str(gc.GAIA_BASE)\models")
+BASE_FACES = gc.cfg("base_faces", str(gc.GAIA_BASE)\faces")
 KNOWN_DIR = os.path.join(BASE_FACES, "known")
 UNKNOWN_DIR = os.path.join(BASE_FACES, "unknown")
 REGISTRY = os.path.join(BASE_FACES, "registry.json")

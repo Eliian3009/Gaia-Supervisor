@@ -36,7 +36,7 @@ def _mesh_nodes() -> List[Dict[str, Any]]:
 
 
 def _mobile_dir() -> Path:
-    base = Path(os.environ.get("GAIA_BASE", "D:/Gaia"))
+    base = gc.GAIA_BASE if gc is not None else Path(os.environ.get("GAIA_BASE", Path.cwd()))
     d = base / "mobile"
     d.mkdir(parents=True, exist_ok=True)
     return d

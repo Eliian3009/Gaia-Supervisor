@@ -21,7 +21,7 @@ if str(HERE) not in sys.path:
 
 
 # Chemins clés
-GAIA_BASE = Path(gc.cfg("base", r"D:\Gaia"))
+GAIA_BASE = Path(gc.cfg("base", str(gc.GAIA_BASE)"))
 CONFIG_DIR = GAIA_BASE / "config"
 MEMORY_DIR = GAIA_BASE / "memory"
 LOGS_DIR = GAIA_BASE / "logs"
@@ -127,7 +127,7 @@ class BackupManager:
     
     # --- Snapshots locaux ---
     def snapshot_config(self, tag: str = None) -> Dict:
-        """Snapshot D:\Gaia\config -> backup/config_<ts>_<tag>.json"""
+        """Snapshot de config vers backup/config_<ts>_<tag>.json"""
         ts = time.strftime("%Y%m%d_%H%M%S")
         tag = f"_{tag}" if tag else ""
         dest = BACKUP_DIR / f"config_{ts}{tag}.json"
@@ -143,7 +143,7 @@ class BackupManager:
         return {"ok": True, "file": str(dest), "files": len(data)}
     
     def snapshot_memory(self, tag: str = None) -> Dict:
-        """Snapshot D:\Gaia\memory (FAISS + learning_log)."""
+        """Snapshot de memory (FAISS + learning_log)."""
         ts = time.strftime("%Y%m%d_%H%M%S")
         tag = f"_{tag}" if tag else ""
         dest_dir = BACKUP_DIR / f"memory_{ts}{tag}"

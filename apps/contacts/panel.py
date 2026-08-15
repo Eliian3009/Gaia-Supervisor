@@ -33,9 +33,11 @@ class ContactsPanel(BaseAppPanel):
         row = QHBoxLayout()
         add_btn = QPushButton("➕ Ajouter")
         add_btn.clicked.connect(self._add)
+        add_btn.setToolTip("Ajouter un nouveau contact au carnet")
         row.addWidget(add_btn)
         del_btn = QPushButton("🗑 Supprimer")
         del_btn.clicked.connect(self._delete)
+        del_btn.setToolTip("Supprimer le contact selectionne du carnet")
         row.addWidget(del_btn)
         self.body_layout.addLayout(row)
 

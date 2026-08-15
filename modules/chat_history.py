@@ -14,7 +14,7 @@ from datetime import datetime
 
 import gaia_common as gc  # NORME: tout chemin passe par gc.cfg (aucun en dur)
 
-BASE_GAIA = gc.cfg("base", r"D:\Gaia")
+BASE_GAIA = gc.cfg("base", str(gc.GAIA_BASE)")
 CHAT_DIR = os.path.join(BASE_GAIA, "memory", "chat")
 
 

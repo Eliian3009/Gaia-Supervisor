@@ -845,14 +845,14 @@ class PanelGithub(QWidget):
     def load_gallery(self):
         import glob
         self.gal_list.clear()
-        for p in sorted(glob.glob(r"D:\Gaia\memory\dreams\*.png"), reverse=True)[:30]:
+        for p in sorted(glob.glob(str(Path(gc.GAIA_BASE) / "memory" / "dreams" / "*.png")), reverse=True)[:30]:
             import os
             self.gal_list.addItem(f"{os.path.basename(p)}  ({os.path.getsize(p)//1024} Ko)")
 
     def _show_gal(self, item):
         import os, glob
         name = item.text().split("  (")[0]
-        found = [p for p in glob.glob(r"D:\Gaia\memory\dreams\*.png") if os.path.basename(p) == name]
+        found = [p for p in glob.glob(str(Path(gc.GAIA_BASE) / "memory" / "dreams" / "*.png")) if os.path.basename(p) == name]
         if not found:
             return
         pix = QPixmap(found[0])

@@ -1,7 +1,7 @@
 """
 prompt_contract.py - Prompts Contractuels M19 (Gaia-Supervisor)
 Contrat = input_schema + template + output_schema + validateur + modèle_préféré + température
-Stockage: D:\Gaia\prompts\contracts\{name}_v{ver}.json
+Stockage: GAIA_BASE/prompts/contracts/{name}_v{ver}.json
 Versioning Git auto + métriques d'exécution
 """
 import sys

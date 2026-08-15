@@ -1,6 +1,6 @@
 # 📌 ETAT-PROJET — Gaia-OS / Gaia-Opal (source de vérité)
 
-*Dernière MAJ : 2026-08-15 — **v1.0_Final** · 32 apps · 523 outils ToolRegistry · EXE `Gaia-Opal-1.0_Final.exe`*
+*Dernière MAJ : 2026-08-15 — **v1.0_Final** · 32 apps · 509 outils ToolRegistry · EXE `Gaia-Opal-1.0_Final.exe`*
 
 ## Architecture
 | Couche | Rôle | Entry |
@@ -12,12 +12,12 @@
 | **Ergonomie** | Comparaison modules, vue simplifiée panneaux | `core/module_ergonomics.py` |
 | **Compagnon vivant** | 11 ambiances + suggestions | `core/companion_vibes.py` |
 | **Autopilot** | Queue goals + O‑R‑A‑V (policy autonomous) | `core/autopilot.py` + `modules/agent_loop.py` |
-| **ToolRegistry** | ~151 outils modules + registres v200‑v300 | `kernel/tool.py` |
+- [x] **ToolRegistry** | ~**523** outils (25 catégories, hash `1116b541b98f8260`) | `kernel/tool.py` |
 
 ## ✅ Livré (v1.0_Final)
 - [x] **Version** : `1.0_Final` (`VERSION` · `VERSION_MANIFEST.json` · `_gaia_meta` dans JSON persistés)
 - [x] **32 apps** (registre `apps/registry.py` → `_APPS`)
-- [x] **523 outils** ToolRegistry (25 catégories, hash `1116b541b98f8260`)
+- [x] **509 outils** ToolRegistry (25 catégories, hash `1116b541b98f8260`)
 - [x] **2025 fichiers .py**, py_compile 100 % (harnais B1 `scripts/b1_harness.py`)
 - [x] **EXE** `dist/Gaia-Opal-1.0_Final/Gaia-Opal-1.0_Final.exe` (41,7 Mo, boot smoke OK)
 - [x] **Tests Connexion** : 10/10 verts
@@ -26,7 +26,7 @@
 ## ⏳ Suite (validation terrain — P0)
 - [x] **Gate A SIM/CI** — phase_correction 0 échec · bench 26/26 · pytest 165+10 · tag `v1.2.0-opal`
 - [x] **Gate B Windows** — `Lancer-Checklist-V1.2.0.bat` sections 2, 4, 5, 6 (réseau RJ45 + Graph M365 réel)
-- [x] **Build EXE** `Gaia-Opal-3.0.0-opal.exe` · version visible UI + `VERSION` file
+- [x] **Build EXE** `Gaia-Opal-1.0_Final.exe` (41,7 Mo) · version visible UI + `VERSION` file
 - [x] **V141 CI locale** — hook `scripts/pre-push` (bloque push si py_compile/pytest échoue)
 - [x] **V140 Plugins tiers** — manifest.json obligatoire + sandbox permissions
 - [x] **V240 Dashboard familles** — 6 familles regroupées, tests 5/5

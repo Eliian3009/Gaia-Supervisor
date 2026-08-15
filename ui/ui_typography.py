@@ -9,50 +9,46 @@ _REPO = Path(__file__).resolve().parent.parent
 _FONT_FILES = (
     _REPO / "assets" / "fonts" / "Nunito-Regular.ttf",
 )
-_LOADED = False
-_FAMILY: str | None = None
-FALLBACK_FAMILY = "Nunito"
-SIZE_BUMP = 2
 
 
-def ensure_ui_fonts() -> str:
-    """Charge les polices embarquées et retourne le nom de famille Qt."""
-    global _LOADED, _FAMILY
-    if _LOADED and _FAMILY:
-        return _FAMILY
-    for path in _FONT_FILES:
-        if path.is_file():
-            QFontDatabase.addApplicationFont(str(path))
-    families = QFontDatabase.families()
-    for name in (FALLBACK_FAMILY, "Nunito Sans"):
-        if name in families:
-            _FAMILY = name
-            break
-    else:
-        _FAMILY = families[0] if families else "Segoe UI"
-    _LOADED = True
-    return _FAMILY
+def _ensure_fonts_loaded():
+    """Charge les polices Nunito si pas déjà présentes dans Qt."""
+    try:
+        from PyQt6.QtWidgets import QApplication
+        app = QApplication.instance()
+        if app is None:
+            return
+        loaded = set(QFontDatabase.applicationFontFamilies())
+        if "Nunito" not in loaded:
+            for _f in _FONT_FILES:
+                if _f.exists():
+                    QFontDatabase.addApplicationFont(str(_f))
+    except Exception:
+        pass
 
 
-def organic_family() -> str:
-    return ensure_ui_fonts()
+def chrome_font(size=None, bold=False):
+    """Police standard du chrome — Nunito, taille resserrée."""
+    _ensure_fonts_loaded()
+    _size = int(size if size is not None else chrome_px())
+    _f = QFont("Nunito", _size)
+    _f.setStyleStrategy(QFont.StyleStrategy.PreferAntialias)
+    if bold:
+        _f.setWeight(QFont.Weight.Bold)
+    return _f
 
 
-def organic_family_css() -> str:
-    fam = organic_family()
-    return f"'{fam}', 'Nunito', 'Quicksand', 'Segoe UI', sans-serif"
+def chrome_px():
+    return 13
 
 
-def chrome_font(point_size: int, *, weight: QFont.Weight = QFont.Weight.Normal) -> QFont:
-    font = QFont(organic_family(), point_size + SIZE_BUMP)
-    font.setWeight(weight)
-    return font
+def apply_app_font():
+    """Applique la police Nunito à toute l'application Qt."""
+    _ensure_fonts_loaded()
+    _app = getattr(__import__("PyQt6.QtWidgets", fromlist=["QApplication"]).QApplication, "instance", lambda: None)()
+    if _app is not None:
+        _app.setFont(chrome_font())
 
 
-def chrome_px(base_px: int) -> int:
-    return base_px + SIZE_BUMP
-
-
-def apply_app_font(app) -> None:
-    """Police par défaut de l'application."""
-    app.setFont(chrome_font(11))
+def organic_family_css():
+    return "QWidget { font-family: 'Nunito', 'Segoe UI', sans-serif; }"

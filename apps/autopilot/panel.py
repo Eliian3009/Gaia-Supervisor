@@ -35,6 +35,7 @@ class AutopilotPanel(BaseAppPanel):
         add = QPushButton("Ajouter objectif")
         add.setObjectName("primary")
         add.clicked.connect(self._enqueue)
+        add.setToolTip("Ajouter un objectif a la file d'autopilot")
         form.addWidget(add)
         self.body_layout.addLayout(form)
 

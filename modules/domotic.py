@@ -1,7 +1,7 @@
 """M5 - Domotique LOCAL (Gaia-Supervisor).
 
 Abstraction domotique offline-first :
-  - si gc.cfg("base", r"D:\Gaia").json configure un controleur (Home Assistant
+  - si gc.cfg("base", str(gc.GAIA_BASE)").json configure un controleur (Home Assistant
     via REST/long-lived token), on interroge ses etats/actions
   - sinon : stub offline (liste vide, actions rejetees proprement)
   - jamais de dependance cloud, jamais d'eval/exec/shell
@@ -12,7 +12,7 @@ import os, re, json, time, threading
 
 import gaia_common as gc  # NORME: tout chemin passe par gc.cfg (aucun en dur)
 
-BASE_GAIA = gc.cfg("base", r"D:\Gaia")
+BASE_GAIA = gc.cfg("base", str(gc.GAIA_BASE)")
 CFG = os.path.join(BASE_GAIA, "config", "domotic.json")
 CACHE = os.path.join(BASE_GAIA, "config", "domotic_cache.json")
 

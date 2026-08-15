@@ -81,8 +81,9 @@ class AgendaPanel(QFrame):
     def _call_daily(self, method: str, *args):
         """Appelle daily_agent via subprocess (isolé dans venv Gaia)"""
         try:
+            import gaia_common as gc
             result = subprocess.run(
-                [r"D:\Gaia\.venv313\Scripts\python.exe", "-c",
+                [str(Path(gc.GAIA_BASE) / ".venv313" / "Scripts" / "python.exe"), "-c",
                  f"import sys; sys.path.insert(0, r'C:\\Users\\sangoku\\Documents\\Gaia-Vault\\03-Projects\\Gaia-Supervisor'); "
                  f"import daily_agent as da; "
                  f"print(getattr(da, '{method}')(*{args}))"],

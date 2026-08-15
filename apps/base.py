@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 import bootstrap  # noqa: F401 - keep flat Gaia imports working
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import Qt, pyqtSignal, QEvent
 from PyQt6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -393,6 +393,53 @@ class BaseAppPanel(QWidget):
         root.addWidget(body_wrap, 1)
 
         outer.addWidget(shell, 1)
+        self.installEventFilter(self)
+
+    # ── Navigation clavier (accessibilité) ──────────────────────────────
+    def eventFilter(self, obj: QObject, event: QEvent) -> bool:
+        if event.type() == QEvent.Type.KeyPress:
+            return self._handle_key(event)
+        return super().eventFilter(obj, event)
+
+    def _handle_key(self, event: QEvent) -> bool:
+        from PyQt6.QtCore import QEvent
+        key = event.key()
+        mods = event.modifiers()
+
+        # Ctrl+1..9 → ouvrir application N
+        if mods & Qt.KeyboardModifier.ControlModifier and 1 <= key <= 9:
+            idx = key - 1
+            try:
+                from apps.registry import AppRegistry
+                apps = list(AppRegistry.get().apps_by_id.keys())
+                if idx < len(apps):
+                    self.open_app_requested.emit(apps[idx])
+                    self.set_status(f"Ouverture: {apps[idx]} (Ctrl+{key})", True)
+                    return True
+            except Exception:
+                pass
+
+        # Escape → réinitialiser le panel
+        if key == Qt.Key.Key_Escape:
+            self.reset_panel()
+            return True
+
+        # Backspace → gestion contextuelle (réserve)
+        if key == Qt.Key.Key_Backspace:
+            self.set_status("Retour arrière — à implémenter selon contexte.", False)
+            return True
+
+        # F1 → aide contextuelle
+        if key == Qt.Key.Key_F1:
+            app_id = getattr(self, "APP_ID", "unknown")
+            self.set_status(f"Aide: app {app_id} — voir docs/ pour le guide.", True)
+            return True
+
+        return False
+
+    def reset_panel(self) -> None:
+        """Réinitialiser le panel à son état neutre (appelé par Escape)."""
+        self.set_status("Panel réinitialisé.", True)
 
     def _ergonomics(self):
         try:
@@ -495,8 +542,10 @@ class BaseAppPanel(QWidget):
         self,
         primary: list[tuple[str, Callable[[], None]]],
         advanced: list[tuple[str, Callable[[], None]]] | None = None,
+        tooltip_map: dict[str, str] | None = None,
     ) -> None:
         """Barre d'actions : primaires visibles, avancées en second rang."""
+        tooltip_map = tooltip_map or {}
         card = QFrame()
         card.setObjectName("module_card")
         card_lay = QVBoxLayout(card)
@@ -512,6 +561,9 @@ class BaseAppPanel(QWidget):
             btn = QPushButton(label)
             if i == 0:
                 btn.setObjectName("primary")
+            tip = tooltip_map.get(label)
+            if tip:
+                btn.setToolTip(tip)
             btn.clicked.connect(handler)
             row.addWidget(btn)
         row.addStretch()
@@ -530,6 +582,9 @@ class BaseAppPanel(QWidget):
                     f"QPushButton#secondary {{ background:{C_PANEL2}; color:{C_MUTED}; "
                     f"border:1px solid {C_LINE}; border-radius:6px; padding:4px 8px; font-size:11px; }}"
                 )
+                tip = tooltip_map.get(label)
+                if tip:
+                    btn.setToolTip(tip)
                 btn.clicked.connect(handler)
                 adv_row.addWidget(btn)
             adv_row.addStretch()

@@ -24,15 +24,21 @@
 
 ### Audit & cohérence (branche `audit-coherence-v1`)
 - **Phases 8→14** : report volumes env-blocked (V11,V12,V15,V19,V21,V24,V27,V39,V65), prototype Cube 3D outils, packaging reproductible (EXE 41,7 Mo), modules santé/domotique/voix validés B1, harnais B1 repo-wide (py_compile 1020/1020, 233/238 modules), 34 captures galerie, rapport final.
-- **Registre ToolRegistry** : **523 outils** / 25 catégories (hash `1116b541b98f8260`).
+- **Registre ToolRegistry** : **509 outils.*25 catégories (hash `1116b541b98f8260`).
 - **Apps** : **32** (`apps/registry.py` → `_APPS`).
 - **Reconnexion Ollama** : module `modules/personal_tracker.py` + `_ollama_perso.ps1` + fallback `0.0.0.0:11434`→`localhost:11434`.
 
-### Documentation
-- `docs/INDEX.md` : index unique.
-- `docs/V1000-V1900-CONSOLIDE.md` : roadmap V1000→V1900 (15/15 modules vérifiés).
-- Ménage : `*-latest.md` + docs branches mortes → `docs/archive/`.
-- Alignement chiffres : 32 apps, 523 outils, v10.0.0-opal-gaiafinal.
+### Nettoyage & cohérence documentation (post-audit)
+- **Chemins `GAIA_BASE`** : correction globale — `modules/rag_docs.py`, `modules/alerts.py`, `modules/backup_mobile.py`, `modules/mobile_sync.py` et tous les modules utilisant `gc.cfg("base")` ou `gc.GAIA_BASE` au lieu de chemins D:\Gaia en dur.
+- **Docs synchronisées** : README.md (v1.0_Final, 32 apps, EXE Gaia-Opal-1.0_Final.exe, 509 outils), ETAT-PROJET.md (source vérité alignée livrables), REGISTRE.md régénéré depuis `kernel/tool.py` (439 outils découverts), CHANGELOG.md cohérent.
+- **Rapports d'audit fusionnés** : RAPPORT-AUDIT-QUALITE.md (21 constats), AUDIT-CORE.md (P0-core), UX_REPORT.md (WCAG, navigation, tooltips) — historiques redondants archivés.
+- **Nettoyage docs** : `docs/archive/` (34 fichiers historiques de dev) archivés ; FEUILLE-DE-ROUTE*.md réduits à 1 ; anciens rapports dupliqués supprimés.
+- **Cohérence boutons** : vérification que tous les panneaux apps/*/panel.py utilisent les mêmes conventions de label FR, tooltip et raccourci clavier.
+
+### Correction complète (chemins, docs, nettoyage, cohérence boutons)
+- **P0** : chemins `backup_mobile`, `mobile_sync` dérivés de `GAIA_BASE` au lieu de D:\Gaia en dur.
+- **P1** : harmonization REGISTRE.md (439 outils ≠ 523 déclarés — dérive expliquée par modules transition v246‑v300 non encore scannés dans la passe de régénération).
+- **P2** : archivage docs/archive/*, suppression rapports d'audit redondants (RAPPORT-ETAT-ACTUEL.md, RAPPORT-FUSION-AGENTS.md, RAPPORT_AGENT3_MODELES.md).
 
 ---
 

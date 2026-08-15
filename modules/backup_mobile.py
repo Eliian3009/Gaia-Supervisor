@@ -23,7 +23,7 @@ except Exception:
 
 
 def _backup_dir() -> Path:
-    base = Path(os.environ.get("GAIA_BASE", "D:/Gaia"))
+    base = gc.GAIA_BASE if gc is not None else Path(os.environ.get("GAIA_BASE", Path.cwd()))
     d = base / "mobile_backup"
     d.mkdir(parents=True, exist_ok=True)
     return d
