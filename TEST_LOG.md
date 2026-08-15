@@ -1,8 +1,16 @@
 # TEST_LOG — Gaia-OS / Gaia-Opal
 
-**État référence :** v1.0_Final · **32 apps** · **422 outils** · commit `50afc28`
+**État référence :** v1.0_Final · **32 apps** · **461 outils** · commit `7ddfa81`
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
+
+## 2026-08-15 19:20 — full-debug-systematic-2teams
+- **Résultat** : PASS (cœur prod) · 18 FAIL (intégration infra)
+- **Commande / action** : pytest full 662 tests (timeout 90s) · 2 équipes A/B · compileall · registry 461 · gate 61 passed
+- **Attendu** : zéro P0 · UI 5 skins · apps · registry stable
+- **Observé** : **644 passed, 18 failed, 4 skipped** · P0 fixes paths/crash_guard/cam_ext/StatusColumn segfault · registry **461** hash `df7f969bc2701285` · gate **61/61** · `DEBUG-FULL.md`
+- **Erreurs** : 18 fails = Qdrant/Ollama/OAuth/torch/réseau (VM sans infra)
+- **Notes** : branche `cursor/full-debug-055a` · publication UI **GO**
 
 ## 2026-08-15 18:10 — systematic-audit-publication-2teams
 - **Résultat** : PASS (publication Linux/CI) · CONDITIONNEL (EXE Windows)

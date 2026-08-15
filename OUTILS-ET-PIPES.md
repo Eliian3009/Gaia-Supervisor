@@ -1,6 +1,6 @@
 # OUTILS-ET-PIPES — Gaia-Supervisor
 
-Inventaire complet depuis `main` · **422** outils · hash `cdc441dbf995cae8`
+Inventaire complet depuis `main` · **461** outils · hash `df7f969bc2701285`
 
 Pour chaque outil : **direction du flux**, **entrée**, **sortie**, emplacement, pipe d'enregistrement,
 pipeline LLM le cas échéant, et apps UI qui l'appellent via `call_tool()`.
@@ -83,11 +83,18 @@ flowchart LR
 | `to_prompt` | `Terminal/Chat` → ToolRegistry → `to_prompt(`text`:string, `preset`?, `enrich`?, `ne…)` → UI | `text`:string, `preset`?, `enrich`?, `neg`?, `seed`? | `{ok: bool, result?: any, error?: str}` | `modules/image_quality.py` | `scan_modules` | — |
 | `trimesh_info` | `Terminal/Chat` → ToolRegistry → `trimesh_info(`stl_path`:string)` → UI | `stl_path`:string | `{ok: bool, result?: any, error?: str}` | `modules/gaia_3d.py` | `scan_modules` | — |
 
-### agent (15)
+### agent (23)
 
 | Outil | Direction | Entrée | Sortie | Fichier | Pipe | Apps |
 |---|---|---|---|---|---|---|
 | `actions_to_messages` | `Terminal/Chat` → ToolRegistry → `actions_to_messages(`actions`:string, `goal`?, `reasoning`?,…)` → UI | `actions`:string, `goal`?, `reasoning`?, `model`? | `{ok: bool, result?: any, error?: str}` | `modules/gaia_trace_export.py` | `scan_modules` | — |
+| `agenda_add` | `Terminal/Chat` → ToolRegistry → `agenda_add(`texte`:string, `heure`?, `categorie`?, …)` → UI | `texte`:string, `heure`?, `categorie`?, `priorite`?, `rappel`? | `{ok: bool, result?: any, error?: str}` | `modules/daily_agent.py` | `scan_modules` | — |
+| `agenda_dedup` | `Terminal/Chat` → ToolRegistry → `agenda_dedup(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/daily_agent.py` | `scan_modules` | — |
+| `agenda_del` | `Terminal/Chat` → ToolRegistry → `agenda_del(`item_id`:string)` → UI | `item_id`:string | `{ok: bool, result?: any, error?: str}` | `modules/daily_agent.py` | `scan_modules` | — |
+| `agenda_due_now` | `Terminal/Chat` → ToolRegistry → `agenda_due_now(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/daily_agent.py` | `scan_modules` | — |
+| `agenda_list` | `Terminal/Chat` → ToolRegistry → `agenda_list(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/daily_agent.py` | `scan_modules` | — |
+| `agenda_toggle` | `Terminal/Chat` → ToolRegistry → `agenda_toggle(`item_id`:string)` → UI | `item_id`:string | `{ok: bool, result?: any, error?: str}` | `modules/daily_agent.py` | `scan_modules` | — |
+| `agenda_update` | `Terminal/Chat` → ToolRegistry → `agenda_update(`item_id`:string, `texte`?, `heure`?, `c…)` → UI | `item_id`:string, `texte`?, `heure`?, `categorie`?, `priorite`? | `{ok: bool, result?: any, error?: str}` | `modules/daily_agent.py` | `scan_modules` | — |
 | `agents_md_url` | `Terminal/Chat` → ToolRegistry → `agents_md_url(`space_id`:string)` → UI | `space_id`:string | `{ok: bool, result?: any, error?: str}` | `modules/hf_spaces_bridge.py` | `scan_modules` | — |
 | `call_space_stub` | `Terminal/Chat` → ToolRegistry → `call_space_stub(`space_id`:string, `kwargs`:string, `end…)` → UI | `space_id`:string, `kwargs`:string, `endpoint`? | `{ok: bool, result?: any, error?: str}` | `modules/hf_spaces_bridge.py` | `scan_modules` | — |
 | `compress_for_context` | `Terminal/Chat` → ToolRegistry → `compress_for_context(`session_id`:string)` → UI | `session_id`:string | `{ok: bool, result?: any, error?: str}` | `modules/task_canvas.py` | `scan_modules` | — |
@@ -98,12 +105,13 @@ flowchart LR
 | `export_cycle_result` | `Terminal/Chat` → ToolRegistry → `export_cycle_result(`result`:object, `session_id`?, `model`?)` → UI | `result`:object, `session_id`?, `model`? | `{ok: bool, result?: any, error?: str}` | `modules/gaia_trace_export.py` | `scan_modules` | — |
 | `fetch_agents_md` | `Terminal/Chat` → ToolRegistry → `fetch_agents_md(`space_id`:string, `timeout`?)` → UI | `space_id`:string, `timeout`? | `{ok: bool, result?: any, error?: str}` | `modules/hf_spaces_bridge.py` | `scan_modules` | — |
 | `get_agent_loop` | `Terminal/Chat` → ToolRegistry → `get_agent_loop(`role`?, `mcp_url`?)` → UI | `role`?, `mcp_url`? | `{ok: bool, result?: any, error?: str}` | `modules/agent_loop.py` | `scan_modules` | — |
+| `log_presence` | `Terminal/Chat` → ToolRegistry → `log_presence(`name`:string, `event`:string, `ts`?)` → UI | `name`:string, `event`:string, `ts`? | `{ok: bool, result?: any, error?: str}` | `modules/daily_agent.py` | `scan_modules` | — |
 | `mcp_evaluate_answer` | `Terminal/Chat` → ToolRegistry → `mcp_evaluate_answer(`question`:string, `answer`:string)` → UI | `question`:string, `answer`:string | `{ok: bool, result?: any, error?: str}` | `modules/mcp_client.py` | `scan_modules` | — |
 | `spawn_fleet` | `apps/fleet` → ToolRegistry → `spawn_fleet(`goals`?, `max_workers`?)` → UI | `goals`?, `max_workers`? | `{ok: bool, result?: any, error?: str}` | `modules/orca_orchestrator.py` | `scan_modules` | fleet |
 | `start_autonomy_thread` | `Terminal/Chat` → ToolRegistry → `start_autonomy_thread(`role`?, `mcp_url`?)` → UI | `role`?, `mcp_url`? | `{ok: bool, result?: any, error?: str}` | `modules/agent_loop.py` | `scan_modules` | — |
 | `stop_autonomy_thread` | `Terminal/Chat` → ToolRegistry → `stop_autonomy_thread(`join_timeout`?)` → UI | `join_timeout`? | `{ok: bool, result?: any, error?: str}` | `modules/agent_loop.py` | `scan_modules` | — |
 
-### archive (12)
+### archive (15)
 
 | Outil | Direction | Entrée | Sortie | Fichier | Pipe | Apps |
 |---|---|---|---|---|---|---|
@@ -116,21 +124,28 @@ flowchart LR
 | `encrypt_dir` | `Terminal/Chat` → ToolRegistry → `encrypt_dir(`src_dir`:string, `dst_dir`?, `key`?)` → UI | `src_dir`:string, `dst_dir`?, `key`? | `{ok: bool, result?: any, error?: str}` | `modules/backup_encryption.py` | `scan_modules` | — |
 | `encrypt_file` | `Terminal/Chat` → ToolRegistry → `encrypt_file(`src`:string, `dst`?, `key`?)` → UI | `src`:string, `dst`?, `key`? | `{ok: bool, result?: any, error?: str}` | `modules/backup_encryption.py` | `scan_modules` | — |
 | `list_backups` | `Terminal/Chat` → ToolRegistry → `list_backups(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/backup_mobile.py` | `scan_modules` | — |
+| `list_snapshots` | `apps/files` → ToolRegistry → `list_snapshots(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/archive_manager.py` | `scan_modules` | files |
 | `restore_backup` | `Terminal/Chat` → ToolRegistry → `restore_backup(`name`:string)` → UI | `name`:string | `{ok: bool, result?: any, error?: str}` | `modules/backup_mobile.py` | `scan_modules` | — |
+| `snapshot` | `Terminal/Chat` → ToolRegistry → `snapshot(`tag`?)` → UI | `tag`? | `{ok: bool, result?: any, error?: str}` | `modules/archive_manager.py` | `scan_modules` | — |
 | `status` | `Terminal/Chat` → ToolRegistry → `status(`key`?)` → UI | `key`? | `{ok: bool, result?: any, error?: str}` | `modules/backup_encryption.py` | `scan_modules` | — |
 | `verify_backup` | `Terminal/Chat` → ToolRegistry → `verify_backup(`dest`:string)` → UI | `dest`:string | `{ok: bool, result?: any, error?: str}` | `modules/backup_integrity.py` | `scan_modules` | — |
+| `verify_snapshot` | `Terminal/Chat` → ToolRegistry → `verify_snapshot(`name`:string)` → UI | `name`:string | `{ok: bool, result?: any, error?: str}` | `modules/archive_manager.py` | `scan_modules` | — |
 
-### audio (7)
+### audio (11)
 
 | Outil | Direction | Entrée | Sortie | Fichier | Pipe | Apps |
 |---|---|---|---|---|---|---|
 | `apply_feedback` | `Terminal/Chat` → ToolRegistry → `apply_feedback(`text`:string)` → UI | `text`:string | `{ok: bool, result?: any, error?: str}` | `modules/voice_engine.py` | `scan_modules` | — |
+| `ask_agent` | `Terminal/Chat` → ToolRegistry → `ask_agent(`consigne`:string)` → UI | `consigne`:string | `{ok: bool, result?: any, error?: str}` | `modules/daily_agent.py` | `scan_modules` | — |
+| `build_greeting` | `Terminal/Chat` → ToolRegistry → `build_greeting(`identity`?, `known`?, `hour`?)` → UI | `identity`?, `known`?, `hour`? | `{ok: bool, result?: any, error?: str}` | `modules/contextual_voice.py` | `scan_modules` | — |
 | `converse` | `Terminal/Chat` → ToolRegistry → `converse(`text`:string)` → UI | `text`:string | `{ok: bool, result?: any, error?: str}` | `modules/voice_assistant.py` | `scan_modules` | — |
 | `hf_transcribe` | `apps/voice` → ToolRegistry → `hf_transcribe(`kwargs`:string, `audio_path`?)` → UI | `kwargs`:string, `audio_path`? | `{ok: bool, result?: any, error?: str}` | `modules/hf_spaces_tools.py` | `scan_modules` | voice |
 | `hf_tts` | `Terminal/Chat` → ToolRegistry → `hf_tts(`kwargs`:string, `text`?)` → UI | `kwargs`:string, `text`? | `{ok: bool, result?: any, error?: str}` | `modules/hf_spaces_tools.py` | `scan_modules` | — |
 | `speak` | `apps/voice` → ToolRegistry → `speak(`text`:string)` → UI | `text`:string | `{ok: bool, result?: any, error?: str}` | `modules/voice_engine.py` | `scan_modules` | voice |
+| `speak_greeting` | `Terminal/Chat` → ToolRegistry → `speak_greeting(`identity`?, `known`?, `hour`?)` → UI | `identity`?, `known`?, `hour`? | `{ok: bool, result?: any, error?: str}` | `modules/contextual_voice.py` | `scan_modules` | — |
 | `synthesize` | `Terminal/Chat` → ToolRegistry → `synthesize(`text`:string, `out_path`?)` → UI | `text`:string, `out_path`? | `{ok: bool, result?: any, error?: str}` | `modules/voice_assistant.py` | `scan_modules` | — |
 | `transcribe` | `Terminal/Chat` → ToolRegistry → `transcribe(`audio_path`:string)` → UI | `audio_path`:string | `{ok: bool, result?: any, error?: str}` | `modules/voice_assistant.py` | `scan_modules` | — |
+| `tts_say` | `Terminal/Chat` → ToolRegistry → `tts_say(`text`:string)` → UI | `text`:string | `{ok: bool, result?: any, error?: str}` | `modules/daily_agent.py` | `scan_modules` | — |
 
 ### audit (1)
 
@@ -202,14 +217,18 @@ flowchart LR
 | `test_connection` | `apps/mail` → ToolRegistry → `test_connection(`email_addr`:string, `app_password`:stri…)` → UI | `email_addr`:string, `app_password`:string | `{ok: bool, result?: any, error?: str}` | `modules/email_client.py` | `scan_modules` | mail |
 | `unread_count` | `Terminal/Chat` → ToolRegistry → `unread_count(`folder`?)` → UI | `folder`? | `{ok: bool, result?: any, error?: str}` | `modules/oauth_graph.py` | `scan_modules` | — |
 
-### creatif (4)
+### creatif (8)
 
 | Outil | Direction | Entrée | Sortie | Fichier | Pipe | Apps |
 |---|---|---|---|---|---|---|
+| `append` | `Terminal/Chat` → ToolRegistry → `append(`who`:string, `role`:string, `text`:stri…)` → UI | `who`:string, `role`:string, `text`:string | `{ok: bool, result?: any, error?: str}` | `modules/chat_history.py` | `scan_modules` | — |
 | `dream_all` | `apps/dreams` → ToolRegistry → `dream_all(`limit`?)` → UI | `limit`? | `{ok: bool, result?: any, error?: str}` | `modules/gaia_dreams.py` | `scan_modules` | dreams |
 | `dream_cycle` | `apps/dreams` → ToolRegistry → `dream_cycle(`model`?, `seeds`?)` → UI | `model`?, `seeds`? | `{ok: bool, result?: any, error?: str}` | `modules/gaia_dreams.py` | `scan_modules` | dreams |
 | `dream_last` | `apps/dreams` → ToolRegistry → `dream_last(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/gaia_dreams.py` | `scan_modules` | dreams |
 | `export_agent_state` | `Terminal/Chat` → ToolRegistry → `export_agent_state(`state`:string, `goal`?, `model`?)` → UI | `state`:string, `goal`?, `model`? | `{ok: bool, result?: any, error?: str}` | `modules/gaia_trace_export.py` | `scan_modules` | — |
+| `generate_dream` | `Terminal/Chat` → ToolRegistry → `generate_dream(`seed`?)` → UI | `seed`? | `{ok: bool, result?: any, error?: str}` | `modules/creative.py` | `scan_modules` | — |
+| `history` | `Terminal/Chat` → ToolRegistry → `history(`who`:string, `limit`?)` → UI | `who`:string, `limit`? | `{ok: bool, result?: any, error?: str}` | `modules/chat_history.py` | `scan_modules` | — |
+| `people` | `Terminal/Chat` → ToolRegistry → `people(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/chat_history.py` | `scan_modules` | — |
 
 ### deploy (3)
 
@@ -238,7 +257,7 @@ flowchart LR
 |---|---|---|---|---|---|---|
 | `orca_spawn` | `Autopilot/Chat` → ToolRegistry → `orca_spawn` → `modules.orca_orchestrator::spawn_fleet()` → UI | `goals`?, `max_workers`? | `{ok: bool, result?: any, error?: str}` | `modules/orca_orchestrator.py` | `scan_integrations` | — |
 
-### general (154)
+### general (162)
 
 | Outil | Direction | Entrée | Sortie | Fichier | Pipe | Apps |
 |---|---|---|---|---|---|---|
@@ -263,6 +282,7 @@ flowchart LR
 | `claim_check` | `Terminal/Chat` → ToolRegistry → `claim_check(`text`?)` → UI | `text`? | `{ok: bool, result?: any, error?: str}` | `modules/ruview_bridge.py` | `scan_modules` | — |
 | `complete` | `Terminal/Chat` → ToolRegistry → `complete(`prompt`:string, `kwargs`:string, `model…)` → UI | `prompt`:string, `kwargs`:string, `model`? | `{ok: bool, result?: any, error?: str}` | `modules/litellm_pipeline.py` | `scan_modules` | — |
 | `contacts` | `Terminal/Chat` → ToolRegistry → `contacts(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/sync_agenda.py` | `scan_modules` | — |
+| `crash_log_path` | `Terminal/Chat` → ToolRegistry → `crash_log_path(`log_path`?)` → UI | `log_path`? | `{ok: bool, result?: any, error?: str}` | `modules/crash_guard.py` | `scan_modules` | — |
 | `crawl_and_index` | `Terminal/Chat` → ToolRegistry → `crawl_and_index(`urls`:object, `collection`?, `top_k`?)` → UI | `urls`:object, `collection`?, `top_k`? | `{ok: bool, result?: any, error?: str}` | `modules/crawl4ai_store.py` | `scan_modules` | — |
 | `crawl_sync` | `Terminal/Chat` → ToolRegistry → `crawl_sync(`urls`:object, `collection`?)` → UI | `urls`:object, `collection`? | `{ok: bool, result?: any, error?: str}` | `modules/crawl4ai_store.py` | `scan_modules` | — |
 | `create_contract` | `Terminal/Chat` → ToolRegistry → `create_contract(`name`:string, `version`:string, `descri…)` → UI | `name`:string, `version`:string, `description`:string, `input_schema`:object, `template`:string, `output_schema`:object, `model_preference`?, `temperature`?, `max_tokens`?, `few_shot_examples`? | `{ok: bool, result?: any, error?: str}` | `modules/prompt_contract.py` | `scan_modules` | — |
@@ -271,9 +291,9 @@ flowchart LR
 | `describe_space` | `Terminal/Chat` → ToolRegistry → `describe_space(`space_id`:string)` → UI | `space_id`:string | `{ok: bool, result?: any, error?: str}` | `modules/hf_spaces_bridge.py` | `scan_modules` | — |
 | `docs_query` | `apps/[files,knowledge]` → ToolRegistry → `docs_query(`q`:string, `top_k`?)` → UI | `q`:string, `top_k`? | `{ok: bool, result?: any, error?: str}` | `modules/rag_docs.py` | `scan_modules` | files, knowledge |
 | `export_cycle_to_file` | `Terminal/Chat` → ToolRegistry → `export_cycle_to_file(`result`:object, `out_dir`?, `session_id…)` → UI | `result`:object, `out_dir`?, `session_id`?, `model`? | `{ok: bool, result?: any, error?: str}` | `modules/gaia_trace_export.py` | `scan_modules` | — |
+| `extension_status` | `Terminal/Chat` → ToolRegistry → `extension_status(`name`?)` → UI | `name`? | `{ok: bool, result?: any, error?: str}` | `modules/cam_ext.py` | `scan_modules` | — |
 | `extract` | `Terminal/Chat` → ToolRegistry → `extract(`prompt`:string, `schema`:string, `model…)` → UI | `prompt`:string, `schema`:string, `model`? | `{ok: bool, result?: any, error?: str}` | `modules/instructor_pipeline.py` | `scan_modules` | — |
 | `feedback_lora` | `Terminal/Chat` → ToolRegistry → `feedback_lora(`feedback`:string)` → UI | `feedback`:string | `{ok: bool, result?: any, error?: str}` | `modules/autonomy_suite.py` | `scan_modules` | — |
-| `flash_firmware` | `apps/connection_hub` → ToolRegistry → `flash_firmware(`device`:string, `firmware_hex`:string)` → UI | `device`:string, `firmware_hex`:string | `{ok: bool, result?: any, error?: str}` | `modules/usb_programmer.py` | `scan_modules` | connection_hub |
 | `fleet_status` | `apps/fleet` → ToolRegistry → `fleet_status(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/orca_orchestrator.py` | `scan_modules` | fleet |
 | `force_unpair` | `Terminal/Chat` → ToolRegistry → `force_unpair(`mac`:string)` → UI | `mac`:string | `{ok: bool, result?: any, error?: str}` | `modules/ble_scan.py` | `scan_modules` | — |
 | `gaia_offload__status` | `Terminal/Chat` → ToolRegistry → `gaia_offload__status(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/gaia_offload.py` | `scan_modules` | — |
@@ -302,11 +322,14 @@ flowchart LR
 | `index_sources` | `Terminal/Chat` → ToolRegistry → `index_sources(`dirs`?)` → UI | `dirs`? | `{ok: bool, result?: any, error?: str}` | `modules/rag_docs.py` | `scan_modules` | — |
 | `info` | `Terminal/Chat` → ToolRegistry → `info(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/mcp_server.py` | `scan_modules` | — |
 | `ingest_capture` | `Terminal/Chat` → ToolRegistry → `ingest_capture(`path`:string, `source_label`?)` → UI | `path`:string, `source_label`? | `{ok: bool, result?: any, error?: str}` | `modules/rag_docs.py` | `scan_modules` | — |
+| `install_crash_guard` | `Terminal/Chat` → ToolRegistry → `install_crash_guard(`log_path`?)` → UI | `log_path`? | `{ok: bool, result?: any, error?: str}` | `modules/crash_guard.py` | `scan_modules` | — |
 | `is_gaia_path` | `Terminal/Chat` → ToolRegistry → `is_gaia_path(`path`:string)` → UI | `path`:string | `{ok: bool, result?: any, error?: str}` | `modules/api_security.py` | `scan_modules` | — |
+| `is_installed` | `Terminal/Chat` → ToolRegistry → `is_installed(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/crash_guard.py` | `scan_modules` | — |
 | `judge_prompt` | `Terminal/Chat` → ToolRegistry → `judge_prompt(`question`:string, `answer`:string)` → UI | `question`:string, `answer`:string | `{ok: bool, result?: any, error?: str}` | `modules/mcp_server.py` | `scan_modules` | — |
 | `kiosk_mode` | `Terminal/Chat` → ToolRegistry → `kiosk_mode(`enable`:boolean)` → UI | `enable`:boolean | `{ok: bool, result?: any, error?: str}` | `modules/product_finalize.py` | `scan_modules` | — |
 | `launch_app` | `Terminal/Chat` → ToolRegistry → `launch_app(`family_id`:string, `app_id`:string)` → UI | `family_id`:string, `app_id`:string | `{ok: bool, result?: any, error?: str}` | `modules/dashboard_families.py` | `scan_modules` | — |
 | `list_categories` | `Terminal/Chat` → ToolRegistry → `list_categories(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/worldmonitor_feed.py` | `scan_modules` | — |
+| `list_devices` | `apps/home` → ToolRegistry → `list_devices(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/domotic.py` | `scan_modules` | home |
 | `list_recommended` | `Terminal/Chat` → ToolRegistry → `list_recommended(`priority`?)` → UI | `priority`? | `{ok: bool, result?: any, error?: str}` | `modules/hf_spaces_bridge.py` | `scan_modules` | — |
 | `list_routes` | `Terminal/Chat` → ToolRegistry → `list_routes(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/omniroute_local.py` | `scan_modules` | — |
 | `list_usb` | `Terminal/Chat` → ToolRegistry → `list_usb(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/usb_programmer.py` | `scan_modules` | — |
@@ -365,6 +388,7 @@ flowchart LR
 | `stack_for_app` | `Terminal/Chat` → ToolRegistry → `stack_for_app(`app_id`:string)` → UI | `app_id`:string | `{ok: bool, result?: any, error?: str}` | `modules/hf_spaces_tools.py` | `scan_modules` | — |
 | `start` | `Terminal/Chat` → ToolRegistry → `start(`port`?, `host`?)` → UI | `port`?, `host`? | `{ok: bool, result?: any, error?: str}` | `modules/mobile_gateway.py` | `scan_modules` | — |
 | `start_boot_splash` | `Terminal/Chat` → ToolRegistry → `start_boot_splash(`title`?, `auto_close_ms`?, `control_par…)` → UI | `title`?, `auto_close_ms`?, `control_parent`? | `{ok: bool, result?: any, error?: str}` | `modules/boot_splash.py` | `scan_modules` | — |
+| `stop_extension` | `Terminal/Chat` → ToolRegistry → `stop_extension(`name`:string)` → UI | `name`:string | `{ok: bool, result?: any, error?: str}` | `modules/cam_ext.py` | `scan_modules` | — |
 | `structured_generate` | `Terminal/Chat` → ToolRegistry → `structured_generate(`prompt`:string, `schema`:object, `model…)` → UI | `prompt`:string, `schema`:object, `model`? | `{ok: bool, result?: any, error?: str}` | `modules/outlines_pipeline.py` | `scan_modules` | — |
 | `suggest` | `Terminal/Chat` → ToolRegistry → `suggest(`agent_name`:string, `intent`:string, `c…)` → UI | `agent_name`:string, `intent`:string, `current`:number | `{ok: bool, result?: any, error?: str}` | `modules/self_tuning.py` | `scan_modules` | — |
 | `suggest_slot` | `Terminal/Chat` → ToolRegistry → `suggest_slot(`texte`:string, `heure`?)` → UI | `texte`:string, `heure`? | `{ok: bool, result?: any, error?: str}` | `modules/smart_agenda.py` | `scan_modules` | — |
@@ -377,6 +401,7 @@ flowchart LR
 | `to_mermaid` | `Terminal/Chat` → ToolRegistry → `to_mermaid(`state`:string, `goal`?)` → UI | `state`:string, `goal`? | `{ok: bool, result?: any, error?: str}` | `modules/task_canvas.py` | `scan_modules` | — |
 | `train` | `Terminal/Chat` → ToolRegistry → `train(`steps`?, `lr`?, `output_dir`?, `max_len…)` → UI | `steps`?, `lr`?, `output_dir`?, `max_len`?, `report`? | `{ok: bool, result?: any, error?: str}` | `modules/lora_finetune.py` | `scan_modules` | — |
 | `tune` | `Terminal/Chat` → ToolRegistry → `tune(`agent_name`:string, `intent`:string, `p…)` → UI | `agent_name`:string, `intent`:string, `param`:string, `current_val`:number, `outcome_score`:number | `{ok: bool, result?: any, error?: str}` | `modules/self_tuning.py` | `scan_modules` | — |
+| `uninstall_crash_guard` | `Terminal/Chat` → ToolRegistry → `uninstall_crash_guard(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/crash_guard.py` | `scan_modules` | — |
 | `unreal_build` | `apps/studio3d` → ToolRegistry → `unreal_build(`target`?, `platform`?, `configuration`?)` → UI | `target`?, `platform`?, `configuration`? | `{ok: bool, result?: any, error?: str}` | `modules/unreal_bridge.py` | `scan_modules` | studio3d |
 | `unreal_editor_command` | `Terminal/Chat` → ToolRegistry → `unreal_editor_command(`command`:string)` → UI | `command`:string | `{ok: bool, result?: any, error?: str}` | `modules/unreal_bridge.py` | `scan_modules` | — |
 | `unreal_generate_cpp` | `apps/studio3d` → ToolRegistry → `unreal_generate_cpp` → `modules.unreal_bridge::unreal_generate_cpp()` → UI | `prompt`:string, `class_name`?, `file_kind`?, `model`? | `{ok: bool, result?: any, error?: str}` | `modules/unreal_bridge.py` | `scan_integrations` | studio3d |
@@ -393,8 +418,10 @@ flowchart LR
 | `unreal_write_source` | `Autopilot/Chat` → ToolRegistry → `unreal_write_source` → `modules.unreal_bridge::unreal_write_source()` → UI | `relative_path`:string, `content`:string, `confirm`? | `{ok: bool, result?: any, error?: str}` | `modules/unreal_bridge.py` | `scan_integrations` | — |
 | `upsert` | `Terminal/Chat` → ToolRegistry → `upsert(`chunks`:object)` → UI | `chunks`:object | `{ok: bool, result?: any, error?: str}` | `modules/qdrant_index.py` | `scan_modules` | — |
 | `upsert_from_google` | `Terminal/Chat` → ToolRegistry → `upsert_from_google(`gcal_event`:object)` → UI | `gcal_event`:object | `{ok: bool, result?: any, error?: str}` | `modules/calendar_store.py` | `scan_modules` | — |
+| `usb_programmer__flash_firmware` | `Terminal/Chat` → ToolRegistry → `usb_programmer__flash_firmware(`device`:string, `firmware_hex`:string)` → UI | `device`:string, `firmware_hex`:string | `{ok: bool, result?: any, error?: str}` | `modules/usb_programmer.py` | `scan_modules` | — |
 | `vault_rotate` | `Terminal/Chat` → ToolRegistry → `vault_rotate(`secret_key`:string)` → UI | `secret_key`:string | `{ok: bool, result?: any, error?: str}` | `modules/security_suite.py` | `scan_modules` | — |
 | `worldmonitor_feed__status` | `Terminal/Chat` → ToolRegistry → `worldmonitor_feed__status(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/worldmonitor_feed.py` | `scan_modules` | — |
+| `write_crash` | `Terminal/Chat` → ToolRegistry → `write_crash(`exc_type`:string, `exc_value`:string, `…)` → UI | `exc_type`:string, `exc_value`:string, `exc_tb`:string, `origin`?, `log_path`? | `{ok: bool, result?: any, error?: str}` | `modules/crash_guard.py` | `scan_modules` | — |
 | `write_trace_jsonl` | `Terminal/Chat` → ToolRegistry → `write_trace_jsonl(`path`:string, `lines`:object, `mkdir`?)` → UI | `path`:string, `lines`:object, `mkdir`? | `{ok: bool, result?: any, error?: str}` | `modules/gaia_trace_export.py` | `scan_modules` | — |
 
 ### learning (3)
@@ -505,7 +532,7 @@ flowchart LR
 | `skills_registry_status` | `Terminal/Chat` → ToolRegistry → `skills_registry_status(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/skills.py` | `scan_skills` | — |
 | `skills_status` | `Terminal/Chat` → ToolRegistry → `skills_status(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/skills.py` | `scan_skills` | — |
 
-### system (24)
+### system (25)
 
 | Outil | Direction | Entrée | Sortie | Fichier | Pipe | Apps |
 |---|---|---|---|---|---|---|
@@ -531,6 +558,7 @@ flowchart LR
 | `send_ntfy` | `Terminal/Chat` → ToolRegistry → `send_ntfy(`title`:string, `message`:string, `prior…)` → UI | `title`:string, `message`:string, `priority`? | `{ok: bool, result?: any, error?: str}` | `modules/notifications.py` | `scan_modules` | — |
 | `set_dns` | `Terminal/Chat` → ToolRegistry → `set_dns(`primary`:string, `secondary`?)` → UI | `primary`:string, `secondary`? | `{ok: bool, result?: any, error?: str}` | `modules/wifi_force_recovery.py` | `scan_modules` | — |
 | `sync` | `Terminal/Chat` → ToolRegistry → `sync(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/sync_agenda.py` | `scan_modules` | — |
+| `toggle` | `apps/home` → ToolRegistry → `toggle(`entity_id`:string, `state`?)` → UI | `entity_id`:string, `state`? | `{ok: bool, result?: any, error?: str}` | `modules/domotic.py` | `scan_modules` | home |
 | `update_proxy_config` | `Terminal/Chat` → ToolRegistry → `update_proxy_config(`conf`:object)` → UI | `conf`:object | `{ok: bool, result?: any, error?: str}` | `modules/proxy_manager.py` | `scan_modules` | — |
 | `vault_query` | `Terminal/Chat` → ToolRegistry → `vault_query(`kwargs`:string)` → UI | `kwargs`:string | `{ok: bool, result?: any, error?: str}` | `kernel/vault.py` | `scan_kernel` | — |
 
@@ -552,7 +580,7 @@ flowchart LR
 | `unreal_bridge__unreal_status` | `Autopilot/Chat` → ToolRegistry → `unreal_bridge__unreal_status` → `modules.unreal_bridge (alias)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/unreal_bridge.py` | `scan_integrations` | — |
 | `unreal_bridge__unreal_write_source` | `Autopilot/Chat` → ToolRegistry → `unreal_bridge__unreal_write_source` → `modules.unreal_bridge (alias)` → UI | `relative_path`:string, `content`:string, `confirm`? | `{ok: bool, result?: any, error?: str}` | `modules/unreal_bridge.py` | `scan_integrations` | — |
 
-### vision (44)
+### vision (55)
 
 | Outil | Direction | Entrée | Sortie | Fichier | Pipe | Apps |
 |---|---|---|---|---|---|---|
@@ -561,12 +589,17 @@ flowchart LR
 | `apply_preset` | `Terminal/Chat` → ToolRegistry → `apply_preset(`preset`:string, `steps`?, `guidance`?)` → UI | `preset`:string, `steps`?, `guidance`? | `{ok: bool, result?: any, error?: str}` | `modules/image_quality.py` | `scan_modules` | — |
 | `apply_slicing` | `Terminal/Chat` → ToolRegistry → `apply_slicing(`pipe`:string)` → UI | `pipe`:string | `{ok: bool, result?: any, error?: str}` | `modules/image_perf.py` | `scan_modules` | — |
 | `backup` | `Terminal/Chat` → ToolRegistry → `backup(`src_dirs`:string, `dest`:string)` → UI | `src_dirs`:string, `dest`:string | `{ok: bool, result?: any, error?: str}` | `modules/backup_integrity.py` | `scan_modules` | — |
+| `camera_status` | `Terminal/Chat` → ToolRegistry → `camera_status(`index`?)` → UI | `index`? | `{ok: bool, result?: any, error?: str}` | `modules/cam_ext.py` | `scan_modules` | — |
 | `compile_pipe` | `Terminal/Chat` → ToolRegistry → `compile_pipe(`pipe`:string)` → UI | `pipe`:string | `{ok: bool, result?: any, error?: str}` | `modules/image_perf.py` | `scan_modules` | — |
+| `consolidate_from_frame` | `Terminal/Chat` → ToolRegistry → `consolidate_from_frame(`frame`:string)` → UI | `frame`:string | `{ok: bool, result?: any, error?: str}` | `modules/face_consolidate.py` | `scan_modules` | — |
+| `detect` | `Terminal/Chat` → ToolRegistry → `detect(`image_path`:string)` → UI | `image_path`:string | `{ok: bool, result?: any, error?: str}` | `modules/face_uniface.py` | `scan_modules` | — |
 | `detect_changes` | `Terminal/Chat` → ToolRegistry → `detect_changes(`previous`?)` → UI | `previous`? | `{ok: bool, result?: any, error?: str}` | `modules/usb_watch.py` | `scan_modules` | — |
 | `diagnose_wifi` | `Terminal/Chat` → ToolRegistry → `diagnose_wifi(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/wifi_force_recovery.py` | `scan_modules` | — |
 | `enrich_prompt` | `Terminal/Chat` → ToolRegistry → `enrich_prompt(`text`:string, `model`?, `timeout`?)` → UI | `text`:string, `model`?, `timeout`? | `{ok: bool, result?: any, error?: str}` | `modules/image_quality.py` | `scan_modules` | — |
 | `face_recognize` | `Terminal/Chat` → ToolRegistry → `face_recognize(`image_base64`:string, `threshold`?)` → UI | `image_base64`:string, `threshold`? | `{ok: bool, result?: any, error?: str}` | `modules/mcp_server.py` | `scan_modules` | — |
+| `flash_firmware` | `apps/connection_hub` → ToolRegistry → `flash_firmware(`index`?, `firmware`?)` → UI | `index`?, `firmware`? | `{ok: bool, result?: any, error?: str}` | `modules/cam_ext.py` | `scan_modules` | connection_hub |
 | `force_reconnect` | `Terminal/Chat` → ToolRegistry → `force_reconnect(`iface`:string)` → UI | `iface`:string | `{ok: bool, result?: any, error?: str}` | `modules/wifi_force_recovery.py` | `scan_modules` | — |
+| `frigate_bridge__list_cameras` | `Terminal/Chat` → ToolRegistry → `frigate_bridge__list_cameras(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/frigate_bridge.py` | `scan_modules` | — |
 | `get_events` | `Terminal/Chat` → ToolRegistry → `get_events(`camera`?, `limit`?)` → UI | `camera`?, `limit`? | `{ok: bool, result?: any, error?: str}` | `modules/frigate_bridge.py` | `scan_modules` | — |
 | `hf_image_edit` | `apps/dreams` → ToolRegistry → `hf_image_edit(`kwargs`:string, `image_path`?, `prompt`…)` → UI | `kwargs`:string, `image_path`?, `prompt`? | `{ok: bool, result?: any, error?: str}` | `modules/hf_spaces_tools.py` | `scan_modules` | dreams |
 | `hf_image_edit_fast` | `Terminal/Chat` → ToolRegistry → `hf_image_edit_fast(`kwargs`:string, `image_path`?, `prompt`…)` → UI | `kwargs`:string, `image_path`?, `prompt`? | `{ok: bool, result?: any, error?: str}` | `modules/hf_spaces_tools.py` | `scan_modules` | — |
@@ -578,10 +611,12 @@ flowchart LR
 | `image_gen__generate` | `Terminal/Chat` → ToolRegistry → `image_gen__generate(`text`:string, `name`?, `model`?, `width…)` → UI | `text`:string, `name`?, `model`?, `width`?, `height`?, `steps`?, `guidance_scale`?, `seed`?, `negative_prompt`?, `output_dir`?, `init_image`?, `strength`?, `preset`?, `enrich`?, `lcm`? | `{ok: bool, result?: any, error?: str}` | `modules/image_gen.py` | `scan_modules` | — |
 | `image_perf__status` | `Terminal/Chat` → ToolRegistry → `image_perf__status(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/image_perf.py` | `scan_modules` | — |
 | `index_photos` | `Terminal/Chat` → ToolRegistry → `index_photos(`photos_dir`?, `model`?)` → UI | `photos_dir`?, `model`? | `{ok: bool, result?: any, error?: str}` | `modules/image_rag.py` | `scan_modules` | — |
+| `inject_extension` | `Terminal/Chat` → ToolRegistry → `inject_extension(`name`:string, `code`:string)` → UI | `name`:string, `code`:string | `{ok: bool, result?: any, error?: str}` | `modules/cam_ext.py` | `scan_modules` | — |
 | `is_recommended_applied` | `Terminal/Chat` → ToolRegistry → `is_recommended_applied(`engine_cos_match`:number)` → UI | `engine_cos_match`:number | `{ok: bool, result?: any, error?: str}` | `modules/face_config.py` | `scan_modules` | — |
 | `latest_snapshot` | `Terminal/Chat` → ToolRegistry → `latest_snapshot(`camera`:string, `save_to`?)` → UI | `camera`:string, `save_to`? | `{ok: bool, result?: any, error?: str}` | `modules/frigate_bridge.py` | `scan_modules` | — |
 | `learning_resources__tool` | `Terminal/Chat` → ToolRegistry → `learning_resources__tool(`category`?, `tags`?, `returns`?, `examp…)` → UI | `category`?, `tags`?, `returns`?, `examples`?, `deprecated`?, `sandboxed`?, `sandbox_timeout`? | `{ok: bool, result?: any, error?: str}` | `modules/learning_resources.py` | `scan_modules` | — |
-| `list_cameras` | `apps/vision` → ToolRegistry → `list_cameras(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/frigate_bridge.py` | `scan_modules` | vision |
+| `list_archive` | `Terminal/Chat` → ToolRegistry → `list_archive(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/face_consolidate.py` | `scan_modules` | — |
+| `list_cameras` | `apps/vision` → ToolRegistry → `list_cameras(`max_index`?)` → UI | `max_index`? | `{ok: bool, result?: any, error?: str}` | `modules/cam_ext.py` | `scan_modules` | vision |
 | `list_images` | `Terminal/Chat` → ToolRegistry → `list_images(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/image_gen.py` | `scan_modules` | — |
 | `markitdown_ingest__tool` | `Terminal/Chat` → ToolRegistry → `markitdown_ingest__tool(`category`?, `tags`?, `returns`?, `examp…)` → UI | `category`?, `tags`?, `returns`?, `examples`?, `deprecated`?, `sandboxed`?, `sandbox_timeout`? | `{ok: bool, result?: any, error?: str}` | `modules/markitdown_ingest.py` | `scan_modules` | — |
 | `mcp_face_recognize` | `Terminal/Chat` → ToolRegistry → `mcp_face_recognize(`image_base64`:string, `threshold`?)` → UI | `image_base64`:string, `threshold`? | `{ok: bool, result?: any, error?: str}` | `modules/mcp_client.py` | `scan_modules` | — |
@@ -590,15 +625,19 @@ flowchart LR
 | `preview_payload` | `Terminal/Chat` → ToolRegistry → `preview_payload(`draft_id`:string)` → UI | `draft_id`:string | `{ok: bool, result?: any, error?: str}` | `modules/oauth_graph.py` | `scan_modules` | — |
 | `probe_backend` | `Terminal/Chat` → ToolRegistry → `probe_backend(`backend`:string)` → UI | `backend`:string | `{ok: bool, result?: any, error?: str}` | `modules/image_perf.py` | `scan_modules` | — |
 | `publish_detections` | `Terminal/Chat` → ToolRegistry → `publish_detections(`camera`?, `limit`?)` → UI | `camera`?, `limit`? | `{ok: bool, result?: any, error?: str}` | `modules/frigate_bridge.py` | `scan_modules` | — |
+| `quality` | `Terminal/Chat` → ToolRegistry → `quality(`image_path`:string)` → UI | `image_path`:string | `{ok: bool, result?: any, error?: str}` | `modules/face_uniface.py` | `scan_modules` | — |
 | `query` | `Terminal/Chat` → ToolRegistry → `query(`q`:string, `top_k`?)` → UI | `q`:string, `top_k`? | `{ok: bool, result?: any, error?: str}` | `modules/image_rag.py` | `scan_modules` | — |
 | `rag_docs__query` | `Terminal/Chat` → ToolRegistry → `rag_docs__query(`q`:string, `top_k`?)` → UI | `q`:string, `top_k`? | `{ok: bool, result?: any, error?: str}` | `modules/rag_docs.py` | `scan_modules` | — |
 | `recommended_threshold` | `apps/vision` → ToolRegistry → `recommended_threshold(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/face_config.py` | `scan_modules` | vision |
 | `register_default_contracts` | `Terminal/Chat` → ToolRegistry → `register_default_contracts(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/prompt_contract.py` | `scan_modules` | — |
+| `resolve_base` | `Terminal/Chat` → ToolRegistry → `resolve_base(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/crash_guard.py` | `scan_modules` | — |
 | `rgpd_erase` | `Terminal/Chat` → ToolRegistry → `rgpd_erase(`user_id`:string)` → UI | `user_id`:string | `{ok: bool, result?: any, error?: str}` | `modules/security_suite.py` | `scan_modules` | — |
+| `run_extension` | `Terminal/Chat` → ToolRegistry → `run_extension(`name`:string, `index`?)` → UI | `name`:string, `index`? | `{ok: bool, result?: any, error?: str}` | `modules/cam_ext.py` | `scan_modules` | — |
 | `scan` | `apps/connection_hub` → ToolRegistry → `scan(—)` → UI | — | `{ok: bool, result?: any, error?: str}` | `modules/usb_watch.py` | `scan_modules` | connection_hub |
 | `set_custom_output_dir` | `Terminal/Chat` → ToolRegistry → `set_custom_output_dir(`dir_path`:string)` → UI | `dir_path`:string | `{ok: bool, result?: any, error?: str}` | `modules/image_gen.py` | `scan_modules` | — |
 | `tool` | `Terminal/Chat` → ToolRegistry → `tool(`category`?, `tags`?, `returns`?, `examp…)` → UI | `category`?, `tags`?, `returns`?, `examples`?, `deprecated`?, `sandboxed`?, `sandbox_timeout`? | `{ok: bool, result?: any, error?: str}` | `modules/code_reviewer.py` | `scan_modules` | — |
 | `variante_seed` | `Terminal/Chat` → ToolRegistry → `variante_seed(`seed`:integer, `delta`?)` → UI | `seed`:integer, `delta`? | `{ok: bool, result?: any, error?: str}` | `modules/image_quality.py` | `scan_modules` | — |
+| `verify` | `Terminal/Chat` → ToolRegistry → `verify(`image_path1`:string, `image_path2`:stri…)` → UI | `image_path1`:string, `image_path2`:string, `threshold`? | `{ok: bool, result?: any, error?: str}` | `modules/face_uniface.py` | `scan_modules` | — |
 | `vision_analyze_image` | `Terminal/Chat` → ToolRegistry → `vision_analyze_image(`image_path`:string, `model`?)` → UI | `image_path`:string, `model`? | `{ok: bool, result?: any, error?: str}` | `modules/vision_engine.py` | `scan_modules` | — |
 
 ### world (1)
@@ -845,6 +884,49 @@ flowchart LR
   - **Direction** : `Terminal/Chat` → ToolRegistry → `stack_for_app(`app_id`:string)` → UI
   - **Entrée** : `app_id`:string → **Sortie** : `{ok: bool, result?: any, error?: str}`
   - Pipe: `scan_modules` · Tags: — · Apps: aucune
+
+### `modules/daily_agent.py` (10 outils)
+
+- **`agenda_add`** — Ajoute une entree agenda. heure 'HH:MM' validee par regex ou None.
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `agenda_add(`texte`:string, `heure`?, `categorie`?, …)` → UI
+  - **Entrée** : `texte`:string, `heure`?, `categorie`?, `priorite`?, `rappel`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
+- **`agenda_dedup`** — Nettoie le fichier agenda.json des doublons par 'id' (idempotent).
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `agenda_dedup(—)` → UI
+  - **Entrée** : — → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
+- **`agenda_del`** — Supprime une entree par id (int). Retourne True si supprime.
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `agenda_del(`item_id`:string)` → UI
+  - **Entrée** : `item_id`:string → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
+- **`agenda_due_now`** — Entrees dont heure == maintenant (HH:MM). Marque fait pour eviter le
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `agenda_due_now(—)` → UI
+  - **Entrée** : — → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
+- **`agenda_list`** — Retourne l'agenda, deduplique par 'id' (garde l'entree la plus recente
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `agenda_list(—)` → UI
+  - **Entrée** : — → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: list · Apps: aucune
+- **`agenda_toggle`** — Bascule l'etat 'fait' d'une entree. Retourne le nouvel etat ou None.
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `agenda_toggle(`item_id`:string)` → UI
+  - **Entrée** : `item_id`:string → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
+- **`agenda_update`** — Met a jour texte/heure/categorie/priorite d'une entree. Retourne l'item ou None.
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `agenda_update(`item_id`:string, `texte`?, `heure`?, `c…)` → UI
+  - **Entrée** : `item_id`:string, `texte`?, `heure`?, `categorie`?, `priorite`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
+- **`ask_agent`** — Consigne -> LLM (M3). Consigne en role user via voice_respond (trust=0).
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `ask_agent(`consigne`:string)` → UI
+  - **Entrée** : `consigne`:string → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: voice, agent · Apps: aucune
+- **`log_presence`** — Append atomique d'une ligne JSON horodatee (R4).
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `log_presence(`name`:string, `event`:string, `ts`?)` → UI
+  - **Entrée** : `name`:string, `event`:string, `ts`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
+- **`tts_say`** — Speak serilis (lock global) : evite collisions sur out.wav et sort du
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `tts_say(`text`:string)` → UI
+  - **Entrée** : `text`:string → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: tts · Apps: aucune
 
 ### `modules/mcp_server.py` (10 outils)
 
@@ -1177,6 +1259,37 @@ flowchart LR
   - **Entrée** : `key`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
   - Pipe: `scan_modules` · Tags: — · Apps: aucune
 
+### `modules/cam_ext.py` (7 outils)
+
+- **`camera_status`** — Etat d'une camera (ouverte, resolution, fps).
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `camera_status(`index`?)` → UI
+  - **Entrée** : `index`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: camera · Apps: aucune
+- **`extension_status`** — Etat des extensions (toutes si name vide).
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `extension_status(`name`?)` → UI
+  - **Entrée** : `name`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
+- **`flash_firmware`** — Reflashe le firmware d'une camera avec un binaire signe local.
+  - **Direction** : `apps/connection_hub` → ToolRegistry → `flash_firmware(`index`?, `firmware`?)` → UI
+  - **Entrée** : `index`?, `firmware`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: camera · Apps: connection_hub
+- **`inject_extension`** — Injecte une extension (script Python sandboxe) pour piloter la camera a distance.
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `inject_extension(`name`:string, `code`:string)` → UI
+  - **Entrée** : `name`:string, `code`:string → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: camera · Apps: aucune
+- **`list_cameras`** — Liste les cameras disponibles (delegate devices.list_cameras).
+  - **Direction** : `apps/vision` → ToolRegistry → `list_cameras(`max_index`?)` → UI
+  - **Entrée** : `max_index`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: camera, list · Apps: vision
+- **`run_extension`** — Demarre une extension en boucle (lit la camera, passe frame a l'extension).
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `run_extension(`name`:string, `index`?)` → UI
+  - **Entrée** : `name`:string, `index`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: camera · Apps: aucune
+- **`stop_extension`** — Arrete une extension distante.
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `stop_extension(`name`:string)` → UI
+  - **Entrée** : `name`:string → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
+
 ### `modules/code_review_graph_bridge.py` (7 outils)
 
 - **`build_or_update`** — Build or update structural code graph (inventory réel des .py).
@@ -1265,6 +1378,33 @@ flowchart LR
   - **Direction** : `Terminal/Chat` → ToolRegistry → `specialized_agent(`goal`:string)` → UI
   - **Entrée** : `goal`:string → **Sortie** : `{ok: bool, result?: any, error?: str}`
   - Pipe: `scan_modules` · Tags: agent · Apps: aucune
+
+### `modules/crash_guard.py` (6 outils)
+
+- **`crash_log_path`** — Chemin du log de crash (sans créer le fichier).
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `crash_log_path(`log_path`?)` → UI
+  - **Entrée** : `log_path`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
+- **`install_crash_guard`** — Installe la garde anti-crash. Idempotent, ne lève jamais.
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `install_crash_guard(`log_path`?)` → UI
+  - **Entrée** : `log_path`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
+- **`is_installed`** — Vrai si la garde est active dans ce processus.
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `is_installed(—)` → UI
+  - **Entrée** : — → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
+- **`resolve_base`** — Racine des données Gaia, sans jamais coder de chemin en dur.
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `resolve_base(—)` → UI
+  - **Entrée** : — → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: detection · Apps: aucune
+- **`uninstall_crash_guard`** — Restaure les hooks d'origine (tests / réinstallation propre).
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `uninstall_crash_guard(—)` → UI
+  - **Entrée** : — → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
+- **`write_crash`** — Écrit un bloc de crash lisible dans le log et retourne son chemin.
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `write_crash(`exc_type`:string, `exc_value`:string, `…)` → UI
+  - **Entrée** : `exc_type`:string, `exc_value`:string, `exc_tb`:string, `origin`?, `log_path`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
 
 ### `modules/hf_spaces_bridge.py` (6 outils)
 
@@ -1840,6 +1980,10 @@ flowchart LR
 
 ### `modules/frigate_bridge.py` (4 outils)
 
+- **`frigate_bridge__list_cameras`** — Liste les caméras déclarées dans Frigate (/api/config).
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `frigate_bridge__list_cameras(—)` → UI
+  - **Entrée** : — → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: camera, frigate, list · Apps: aucune
 - **`get_events`** — Derniers événements de détection Frigate (/api/events).
   - **Direction** : `Terminal/Chat` → ToolRegistry → `get_events(`camera`?, `limit`?)` → UI
   - **Entrée** : `camera`?, `limit`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
@@ -1848,10 +1992,6 @@ flowchart LR
   - **Direction** : `Terminal/Chat` → ToolRegistry → `latest_snapshot(`camera`:string, `save_to`?)` → UI
   - **Entrée** : `camera`:string, `save_to`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
   - Pipe: `scan_modules` · Tags: — · Apps: aucune
-- **`list_cameras`** — Liste les caméras déclarées dans Frigate (/api/config).
-  - **Direction** : `apps/vision` → ToolRegistry → `list_cameras(—)` → UI
-  - **Entrée** : — → **Sortie** : `{ok: bool, result?: any, error?: str}`
-  - Pipe: `scan_modules` · Tags: camera, frigate, list · Apps: vision
 - **`publish_detections`** — Récupère les détections Frigate et les publie sur creations_bus.
   - **Direction** : `Terminal/Chat` → ToolRegistry → `publish_detections(`camera`?, `limit`?)` → UI
   - **Entrée** : `camera`?, `limit`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
@@ -1973,10 +2113,6 @@ flowchart LR
 
 ### `modules/usb_programmer.py` (4 outils)
 
-- **`flash_firmware`** — Flashe un microcontrôleur (Trust=0 : confirmation requise).
-  - **Direction** : `apps/connection_hub` → ToolRegistry → `flash_firmware(`device`:string, `firmware_hex`:string)` → UI
-  - **Entrée** : `device`:string, `firmware_hex`:string → **Sortie** : `{ok: bool, result?: any, error?: str}`
-  - Pipe: `scan_modules` · Tags: — · Apps: connection_hub
 - **`list_usb`** — Liste les périphériques USB connectés.
   - **Direction** : `Terminal/Chat` → ToolRegistry → `list_usb(—)` → UI
   - **Entrée** : — → **Sortie** : `{ok: bool, result?: any, error?: str}`
@@ -1988,6 +2124,10 @@ flowchart LR
 - **`pair_usb`** — Appaire un périphérique USB (HID/serial).
   - **Direction** : `Terminal/Chat` → ToolRegistry → `pair_usb(`device`:string)` → UI
   - **Entrée** : `device`:string → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
+- **`usb_programmer__flash_firmware`** — Flashe un microcontrôleur (Trust=0 : confirmation requise).
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `usb_programmer__flash_firmware(`device`:string, `firmware_hex`:string)` → UI
+  - **Entrée** : `device`:string, `firmware_hex`:string → **Sortie** : `{ok: bool, result?: any, error?: str}`
   - Pipe: `scan_modules` · Tags: — · Apps: aucune
 
 ### `modules/vision_3d.py` (4 outils)
@@ -2024,6 +2164,21 @@ flowchart LR
   - **Entrée** : `join_timeout`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
   - Pipe: `scan_modules` · Tags: — · Apps: aucune
 
+### `modules/archive_manager.py` (3 outils)
+
+- **`list_snapshots`** — Liste les snapshots dispo (dossiers archive/<ts>_*).
+  - **Direction** : `apps/files` → ToolRegistry → `list_snapshots(—)` → UI
+  - **Entrée** : — → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: list · Apps: files
+- **`snapshot`** — Archive les silos dans archive/<ts>/. Retourne le resume manifest.
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `snapshot(`tag`?)` → UI
+  - **Entrée** : `tag`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
+- **`verify_snapshot`** — Verifie l'integrite d'un snapshot (recalcule les hash).
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `verify_snapshot(`name`:string)` → UI
+  - **Entrée** : `name`:string → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
+
 ### `modules/backup_mobile.py` (3 outils)
 
 - **`create_backup`** — Crée un backup chiffré des données mobiles.
@@ -2038,6 +2193,21 @@ flowchart LR
   - **Direction** : `Terminal/Chat` → ToolRegistry → `restore_backup(`name`:string)` → UI
   - **Entrée** : `name`:string → **Sortie** : `{ok: bool, result?: any, error?: str}`
   - Pipe: `scan_modules` · Tags: backup · Apps: aucune
+
+### `modules/chat_history.py` (3 outils)
+
+- **`append`** — Ajoute un tour (role: 'user'\|'gaia'). Retourne l'entree creee.
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `append(`who`:string, `role`:string, `text`:stri…)` → UI
+  - **Entrée** : `who`:string, `role`:string, `text`:string → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
+- **`history`** — Lit les 'limit' derniers tours de 'who'.
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `history(`who`:string, `limit`?)` → UI
+  - **Entrée** : `who`:string, `limit`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
+- **`people`** — Liste les identites ayant un historique.
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `people(—)` → UI
+  - **Entrée** : — → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: list · Apps: aucune
 
 ### `modules/dashboard_families.py` (3 outils)
 
@@ -2068,6 +2238,21 @@ flowchart LR
   - **Direction** : `Terminal/Chat` → ToolRegistry → `get_signature(—)` → UI
   - **Entrée** : — → **Sortie** : `{ok: bool, result?: any, error?: str}`
   - Pipe: `scan_modules` · Tags: getter · Apps: aucune
+
+### `modules/face_uniface.py` (3 outils)
+
+- **`detect`** — Détecte les visages. UniFace si dispo, sinon fallback yunet.
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `detect(`image_path`:string)` → UI
+  - **Entrée** : `image_path`:string → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: detection, face · Apps: aucune
+- **`quality`** — Score de qualité (eDifFIQA si UniFace dispo, sinon None).
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `quality(`image_path`:string)` → UI
+  - **Entrée** : `image_path`:string → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: face · Apps: aucune
+- **`verify`** — Similarité 0..1 ; same_person si >= threshold.
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `verify(`image_path1`:string, `image_path2`:stri…)` → UI
+  - **Entrée** : `image_path1`:string, `image_path2`:string, `threshold`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
 
 ### `modules/gaia_dreams.py` (3 outils)
 
@@ -2270,6 +2455,17 @@ flowchart LR
   - **Entrée** : `gcal_event`:object → **Sortie** : `{ok: bool, result?: any, error?: str}`
   - Pipe: `scan_modules` · Tags: — · Apps: aucune
 
+### `modules/contextual_voice.py` (2 outils)
+
+- **`build_greeting`** — Construit une formule de salutation contextuelle (string).
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `build_greeting(`identity`?, `known`?, `hour`?)` → UI
+  - **Entrée** : `identity`?, `known`?, `hour`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
+- **`speak_greeting`** — Construit + prononce la salutation via voice_engine (M3).
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `speak_greeting(`identity`?, `known`?, `hour`?)` → UI
+  - **Entrée** : `identity`?, `known`?, `hour`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: voice · Apps: aucune
+
 ### `modules/crawl4ai_store.py` (2 outils)
 
 - **`crawl_and_index`** — Crawl une liste d'URLs et indexe le contenu dans Qdrant.
@@ -2281,6 +2477,17 @@ flowchart LR
   - **Entrée** : `urls`:object, `collection`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
   - Pipe: `scan_modules` · Tags: — · Apps: aucune
 
+### `modules/domotic.py` (2 outils)
+
+- **`list_devices`** — Liste les appareils domotiques (depuis cache local, offline).
+  - **Direction** : `apps/home` → ToolRegistry → `list_devices(—)` → UI
+  - **Entrée** : — → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: list · Apps: home
+- **`toggle`** — Bascule/definit l'etat d'un appareil. entity_id valide par regex.
+  - **Direction** : `apps/home` → ToolRegistry → `toggle(`entity_id`:string, `state`?)` → UI
+  - **Entrée** : `entity_id`:string, `state`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: home
+
 ### `modules/face_config.py` (2 outils)
 
 - **`is_recommended_applied`** — True si le seuil utilise dans face_engine correspond a la recommandation.
@@ -2291,6 +2498,17 @@ flowchart LR
   - **Direction** : `apps/vision` → ToolRegistry → `recommended_threshold(—)` → UI
   - **Entrée** : — → **Sortie** : `{ok: bool, result?: any, error?: str}`
   - Pipe: `scan_modules` · Tags: — · Apps: vision
+
+### `modules/face_consolidate.py` (2 outils)
+
+- **`consolidate_from_frame`** — Analyse une frame BGR. Retourne le dict resultat de consolidation.
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `consolidate_from_frame(`frame`:string)` → UI
+  - **Entrée** : `frame`:string → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: — · Apps: aucune
+- **`list_archive`** — Liste les captures archivees (proches).
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `list_archive(—)` → UI
+  - **Entrée** : — → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: list · Apps: aucune
 
 ### `modules/family_report.py` (2 outils)
 
@@ -2548,6 +2766,13 @@ flowchart LR
   - **Direction** : `Terminal/Chat` → ToolRegistry → `scan_py(`root`:string)` → UI
   - **Entrée** : `root`:string → **Sortie** : `{ok: bool, result?: any, error?: str}`
   - Pipe: `scan_modules` · Tags: list, scanner · Apps: aucune
+
+### `modules/creative.py` (1 outils)
+
+- **`generate_dream`** — Génère un rêve via infrastructure détournée (M18).
+  - **Direction** : `Terminal/Chat` → ToolRegistry → `generate_dream(`seed`?)` → UI
+  - **Entrée** : `seed`? → **Sortie** : `{ok: bool, result?: any, error?: str}`
+  - Pipe: `scan_modules` · Tags: dream · Apps: aucune
 
 ### `modules/gaia_coder.py` (1 outils)
 

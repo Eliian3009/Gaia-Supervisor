@@ -39,6 +39,7 @@ a = Analysis(
         (str(ROOT / 'core' / 'server_life.py'), 'core'),
         (str(ROOT / 'modules'), 'modules'),
         (str(ROOT / 'modules_transition'), 'modules_transition'),
+        (str(ROOT / 'edge'), 'edge'),
         (str(ROOT / 'ui'), 'ui'),
         (str(ROOT / 'bootstrap.py'), '.'),
         (str(ROOT / 'gaia_chat.py'), '.'),
@@ -82,8 +83,8 @@ a = Analysis(
         # V1200 — updater
         'core.updater',
         # V1450 — Frigate Bridge
-        'edge.frigate_bridge',
         'kernel.frigate_bridge',
+        'modules.frigate_bridge',
         # V1520 — Orchestrateur
         'kernel.orchestrator',
         # V1600 — UI Dashboard

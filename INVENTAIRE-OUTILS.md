@@ -1,6 +1,6 @@
 # INVENTAIRE-OUTILS — Gaia-Supervisor
 
-Généré depuis `main` · **422** outils · hash `cdc441dbf995cae8`
+Généré depuis `main` · **461** outils · hash `df7f969bc2701285`
 
 Source : `registry/tools.registry.json` · Régénérer : `python scripts/generate_tools_inventory.py`
 
@@ -11,6 +11,7 @@ Source : `registry/tools.registry.json` · Régénérer : `python scripts/genera
 | `modules/unreal_bridge.py` | 28 | code, general, project, unreal |
 | `modules/oauth_graph.py` | 17 | communication, recherche, vision |
 | `modules/hf_spaces_tools.py` | 12 | 3d, audio, general, vision |
+| `modules/daily_agent.py` | 10 | agent, audio |
 | `modules/mcp_server.py` | 10 | agent, code, general, recherche, … |
 | `modules/gaia_trace_export.py` | 9 | agent, communication, creatif, general, … |
 | `modules/network_devices.py` | 9 | reseau |
@@ -20,9 +21,11 @@ Source : `registry/tools.registry.json` · Régénérer : `python scripts/genera
 | `modules/pdf_tools.py` | 8 | documents, vision |
 | `modules/security_suite.py` | 8 | general, system, vision |
 | `modules/backup_encryption.py` | 7 | archive |
+| `modules/cam_ext.py` | 7 | general, vision |
 | `modules/code_review_graph_bridge.py` | 7 | code |
 | `modules/openship_deploy.py` | 7 | deploy, general, project, system |
 | `modules/autonomy_suite.py` | 6 | code, general, project |
+| `modules/crash_guard.py` | 6 | general, vision |
 | `modules/hf_spaces_bridge.py` | 6 | agent, general |
 | `modules/mcp_client.py` | 6 | agent, general, recherche, system, … |
 | `modules/mount_smb.py` | 6 | reseau |
@@ -57,9 +60,12 @@ Source : `registry/tools.registry.json` · Régénérer : `python scripts/genera
 | `modules/usb_programmer.py` | 4 | general, reseau |
 | `modules/vision_3d.py` | 4 | 3d |
 | `modules/agent_loop.py` | 3 | agent |
+| `modules/archive_manager.py` | 3 | archive |
 | `modules/backup_mobile.py` | 3 | archive |
+| `modules/chat_history.py` | 3 | creatif |
 | `modules/dashboard_families.py` | 3 | general |
 | `modules/dspy_pipeline.py` | 3 | general |
+| `modules/face_uniface.py` | 3 | vision |
 | `modules/gaia_dreams.py` | 3 | creatif |
 | `modules/home_model.py` | 3 | general |
 | `modules/image_gen.py` | 3 | vision |
@@ -74,8 +80,11 @@ Source : `registry/tools.registry.json` · Régénérer : `python scripts/genera
 | `modules/autopilot.py` | 2 | system |
 | `modules/backup_integrity.py` | 2 | archive, vision |
 | `modules/calendar_store.py` | 2 | general |
+| `modules/contextual_voice.py` | 2 | audio |
 | `modules/crawl4ai_store.py` | 2 | general |
+| `modules/domotic.py` | 2 | general, system |
 | `modules/face_config.py` | 2 | vision |
+| `modules/face_consolidate.py` | 2 | vision |
 | `modules/family_report.py` | 2 | general |
 | `modules/files.py` | 2 | general, system |
 | `modules/gaia_apps_manifest.py` | 2 | system |
@@ -103,6 +112,7 @@ Source : `registry/tools.registry.json` · Régénérer : `python scripts/genera
 | `modules/alerts.py` | 1 | agent |
 | `modules/boot_splash.py` | 1 | general |
 | `modules/code_review_supervisor.py` | 1 | code |
+| `modules/creative.py` | 1 | creatif |
 | `modules/gaia_coder.py` | 1 | code |
 | `modules/gaia_dreams_image.py` | 1 | vision |
 | `modules/gaia_mesh.py` | 1 | 3d |
@@ -179,6 +189,14 @@ Source : `registry/tools.registry.json` · Régénérer : `python scripts/genera
 |---|---|---|
 | `is_gaia_path` | general | True si 'path' (deja resolu) reste sous GAIA_ROOT. |
 | `resolve_gaia_file` | general | Retourne le chemin absolu securise sous gc.cfg("base", str(gc.GAIA_BASE)"), ou N |
+
+### `modules/archive_manager.py` (3)
+
+| Outil | Catégorie | Description |
+|---|---|---|
+| `list_snapshots` | archive | Liste les snapshots dispo (dossiers archive/<ts>_*). |
+| `snapshot` | archive | Archive les silos dans archive/<ts>/. Retourne le resume manifest. |
+| `verify_snapshot` | archive | Verifie l'integrite d'un snapshot (recalcule les hash). |
 
 ### `modules/autonomy_suite.py` (6)
 
@@ -260,6 +278,26 @@ Source : `registry/tools.registry.json` · Régénérer : `python scripts/genera
 | `month_grid` | general | Grille 6×7 pour affichage calendrier (lundi = première colonne). |
 | `upsert_from_google` | general | Fusionne un événement Google Calendar dans le stockage local. |
 
+### `modules/cam_ext.py` (7)
+
+| Outil | Catégorie | Description |
+|---|---|---|
+| `camera_status` | vision | Etat d'une camera (ouverte, resolution, fps). |
+| `extension_status` | general | Etat des extensions (toutes si name vide). |
+| `flash_firmware` | vision | Reflashe le firmware d'une camera avec un binaire signe local. |
+| `inject_extension` | vision | Injecte une extension (script Python sandboxe) pour piloter la camera a distance |
+| `list_cameras` | vision | Liste les cameras disponibles (delegate devices.list_cameras). |
+| `run_extension` | vision | Demarre une extension en boucle (lit la camera, passe frame a l'extension). |
+| `stop_extension` | general | Arrete une extension distante. |
+
+### `modules/chat_history.py` (3)
+
+| Outil | Catégorie | Description |
+|---|---|---|
+| `append` | creatif | Ajoute un tour (role: 'user'\|'gaia'). Retourne l'entree creee. |
+| `history` | creatif | Lit les 'limit' derniers tours de 'who'. |
+| `people` | creatif | Liste les identites ayant un historique. |
+
 ### `modules/code_review_graph_bridge.py` (7)
 
 | Outil | Catégorie | Description |
@@ -287,12 +325,51 @@ Source : `registry/tools.registry.json` · Régénérer : `python scripts/genera
 | `review_file` | code | Relit et corrige un fichier source via le modele configure (mode reflexion haut) |
 | `tool` | vision | Décorateur pour enregistrer une fonction comme outil Gaia. |
 
+### `modules/contextual_voice.py` (2)
+
+| Outil | Catégorie | Description |
+|---|---|---|
+| `build_greeting` | audio | Construit une formule de salutation contextuelle (string). |
+| `speak_greeting` | audio | Construit + prononce la salutation via voice_engine (M3). |
+
+### `modules/crash_guard.py` (6)
+
+| Outil | Catégorie | Description |
+|---|---|---|
+| `crash_log_path` | general | Chemin du log de crash (sans créer le fichier). |
+| `install_crash_guard` | general | Installe la garde anti-crash. Idempotent, ne lève jamais. |
+| `is_installed` | general | Vrai si la garde est active dans ce processus. |
+| `resolve_base` | vision | Racine des données Gaia, sans jamais coder de chemin en dur. |
+| `uninstall_crash_guard` | general | Restaure les hooks d'origine (tests / réinstallation propre). |
+| `write_crash` | general | Écrit un bloc de crash lisible dans le log et retourne son chemin. |
+
 ### `modules/crawl4ai_store.py` (2)
 
 | Outil | Catégorie | Description |
 |---|---|---|
 | `crawl_and_index` | general | Crawl une liste d'URLs et indexe le contenu dans Qdrant. |
 | `crawl_sync` | general | Version synchrone (asyncio.run) pour usage hors boucle event. |
+
+### `modules/creative.py` (1)
+
+| Outil | Catégorie | Description |
+|---|---|---|
+| `generate_dream` | creatif | Génère un rêve via infrastructure détournée (M18). |
+
+### `modules/daily_agent.py` (10)
+
+| Outil | Catégorie | Description |
+|---|---|---|
+| `agenda_add` | agent | Ajoute une entree agenda. heure 'HH:MM' validee par regex ou None. |
+| `agenda_dedup` | agent | Nettoie le fichier agenda.json des doublons par 'id' (idempotent). |
+| `agenda_del` | agent | Supprime une entree par id (int). Retourne True si supprime. |
+| `agenda_due_now` | agent | Entrees dont heure == maintenant (HH:MM). Marque fait pour eviter le |
+| `agenda_list` | agent | Retourne l'agenda, deduplique par 'id' (garde l'entree la plus recente |
+| `agenda_toggle` | agent | Bascule l'etat 'fait' d'une entree. Retourne le nouvel etat ou None. |
+| `agenda_update` | agent | Met a jour texte/heure/categorie/priorite d'une entree. Retourne l'item ou None. |
+| `ask_agent` | audio | Consigne -> LLM (M3). Consigne en role user via voice_respond (trust=0). |
+| `log_presence` | agent | Append atomique d'une ligne JSON horodatee (R4). |
+| `tts_say` | audio | Speak serilis (lock global) : evite collisions sur out.wav et sort du |
 
 ### `modules/dashboard_families.py` (3)
 
@@ -301,6 +378,13 @@ Source : `registry/tools.registry.json` · Régénérer : `python scripts/genera
 | `get_blocked_features` | general | Liste les fonctionnalités bloquantes (annotations GA-IA). |
 | `get_families` | general | Retourne la structure des familles (pour l'UI). |
 | `launch_app` | general | Lance une app par famille (Trust=0 : import dynamique + appel status). |
+
+### `modules/domotic.py` (2)
+
+| Outil | Catégorie | Description |
+|---|---|---|
+| `list_devices` | general | Liste les appareils domotiques (depuis cache local, offline). |
+| `toggle` | system | Bascule/definit l'etat d'un appareil. entity_id valide par regex. |
 
 ### `modules/dspy_pipeline.py` (3)
 
@@ -340,6 +424,21 @@ Source : `registry/tools.registry.json` · Régénérer : `python scripts/genera
 | `is_recommended_applied` | vision | True si le seuil utilise dans face_engine correspond a la recommandation. |
 | `recommended_threshold` | vision | Retourne le seuil de similarite recommande (0.60, valide par T12). |
 
+### `modules/face_consolidate.py` (2)
+
+| Outil | Catégorie | Description |
+|---|---|---|
+| `consolidate_from_frame` | vision | Analyse une frame BGR. Retourne le dict resultat de consolidation. |
+| `list_archive` | vision | Liste les captures archivees (proches). |
+
+### `modules/face_uniface.py` (3)
+
+| Outil | Catégorie | Description |
+|---|---|---|
+| `detect` | vision | Détecte les visages. UniFace si dispo, sinon fallback yunet. |
+| `quality` | vision | Score de qualité (eDifFIQA si UniFace dispo, sinon None). |
+| `verify` | vision | Similarité 0..1 ; same_person si >= threshold. |
+
 ### `modules/family_report.py` (2)
 
 | Outil | Catégorie | Description |
@@ -358,9 +457,9 @@ Source : `registry/tools.registry.json` · Régénérer : `python scripts/genera
 
 | Outil | Catégorie | Description |
 |---|---|---|
+| `frigate_bridge__list_cameras` | vision | Liste les caméras déclarées dans Frigate (/api/config). |
 | `get_events` | vision | Derniers événements de détection Frigate (/api/events). |
 | `latest_snapshot` | vision | Récupère la dernière frame d'une caméra (snapshot PNG). |
-| `list_cameras` | vision | Liste les caméras déclarées dans Frigate (/api/config). |
 | `publish_detections` | vision | Récupère les détections Frigate et les publie sur creations_bus. |
 
 ### `modules/gaia_3d.py` (5)
@@ -994,10 +1093,10 @@ Source : `registry/tools.registry.json` · Régénérer : `python scripts/genera
 
 | Outil | Catégorie | Description |
 |---|---|---|
-| `flash_firmware` | general | Flashe un microcontrôleur (Trust=0 : confirmation requise). |
 | `list_usb` | general | Liste les périphériques USB connectés. |
 | `mount_smb` | reseau | Monte un partage SMB (Trust=0 : secret via gaia_secrets, jamais en clair). |
 | `pair_usb` | general | Appaire un périphérique USB (HID/serial). |
+| `usb_programmer__flash_firmware` | general | Flashe un microcontrôleur (Trust=0 : confirmation requise). |
 
 ### `modules/usb_watch.py` (2)
 
