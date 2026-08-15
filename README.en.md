@@ -35,16 +35,24 @@ python gaia_opal.py
 
 Windows: run `Install-Gaia.bat`, then `Lancer-GaiaOpal-Avec-Ollama.bat`.
 
-## Screenshots (updated 2026-08-14)
+## Screenshots (updated 2026-08-15)
 
 | Novice | Expert |
 |--------|--------|
 | ![simple](docs/tuto/screenshots/01-fenetre-mode-simple.png) | ![expert](docs/tuto/screenshots/04-fenetre-mode-expert.png) |
 
-- [Module gallery](docs/validation/screenshots/index.html) (34 PNG)
+- [Module gallery](docs/validation/screenshots/index.html) (**34 PNG** — all expert panels)
 - [5 UI skins](docs/validation/screenshots/5-modes/)
+- [Minimal UI](docs/validation/screenshots/minimal-ui/)
 
-Regenerate: `GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python scripts/capture_tuto_screenshots.py`
+Regenerate all **50 PNG**:
+
+```bash
+GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python3 scripts/capture_tuto_screenshots.py
+GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python3 scripts/capture_minimal_ui.py
+GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python3 scripts/capture_5_modes_screenshots.py
+GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python3 scripts/capture_all_modules_screenshots.py
+```
 
 ## Validation (2026-08-15, Linux VM)
 

@@ -73,9 +73,9 @@ Guide : [`installer/README-INSTALLATION.md`](installer/README-INSTALLATION.md) �
 
 ---
 
-## Interface — captures à jour (2026-08-14)
+## Interface — captures à jour (2026-08-15)
 
-Captures régénérées en VM Linux (`GAIA_SIM=1`, `QT_QPA_PLATFORM=offscreen`) — reflètent le polish UI actuel (ambre/verre, fond sombre, InsightRail).
+Captures régénérées en VM Linux (`GAIA_SIM=1`, `QT_QPA_PLATFORM=offscreen`) — **50 PNG** reflétant le polish UI actuel (ambre/verre, fond sombre, InsightRail, 5 skins).
 
 ### Mode novice
 
@@ -114,11 +114,11 @@ Captures régénérées en VM Linux (`GAIA_SIM=1`, `QT_QPA_PLATFORM=offscreen`) 
 | [Screenshots tuto](docs/tuto/screenshots/) | 6 PNG modes novice/expert |
 
 ```bash
-# Régénérer toutes les captures
-GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python scripts/capture_tuto_screenshots.py
-GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python scripts/capture_minimal_ui.py
-GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python scripts/capture_5_modes_screenshots.py
-GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python scripts/capture_all_modules_screenshots.py
+# Régénérer toutes les captures (50 PNG)
+GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python3 scripts/capture_tuto_screenshots.py
+GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python3 scripts/capture_minimal_ui.py
+GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python3 scripts/capture_5_modes_screenshots.py
+GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python3 scripts/capture_all_modules_screenshots.py
 ```
 
 ---
@@ -176,6 +176,7 @@ cube · gaia_hub · chat · autopilot · skills · codegraph · deploy · sense 
 | Chat | ![chat](docs/validation/screenshots/chat.png) | Réseau | ![network](docs/validation/screenshots/network.png) |
 | Agenda | ![agenda](docs/validation/screenshots/agenda.png) | Courriel | ![mail](docs/validation/screenshots/mail.png) |
 | Images | ![imagegen](docs/validation/screenshots/imagegen.png) | Autopilot | ![autopilot](docs/validation/screenshots/autopilot.png) |
+| Hub Ga-ia | ![gaia_hub](docs/validation/screenshots/gaia_hub.png) | Création | ![creation_hub](docs/validation/screenshots/creation_hub.png) |
 
 ---
 
