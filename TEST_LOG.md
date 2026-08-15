@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-15 00:33 — superpowers-skills-cursor
+- **Résultat** : PASS
+- **Commande / action** : copie 14 skills obra/superpowers → `.cursor/skills/superpowers/` · `scripts/sync-superpowers-skills.sh`
+- **Attendu** : skills découverts par Cursor Agent (brainstorming, TDD, debugging, plans, revues…)
+- **Observé** : 14× `SKILL.md` · VERSION 6.3.0 · `AGENTS.md` + `cursor-tools.md`
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/superpowers-skills-055a` · distinct des skills Gaia `skills/`
+
 ## 2026-08-14 23:35 — qwen3-14b-default-model
 - **Résultat** : PASS
 - **Commande / action** : `pytest tests/test_models_coherence.py tests/test_v201_multi_llm_orchestrator.py -q`
