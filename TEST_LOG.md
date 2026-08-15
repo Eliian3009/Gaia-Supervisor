@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-15 00:48 — merge-pr-39-main
+- **Résultat** : PASS
+- **Commande / action** : `git merge origin/cursor/ui-homogene-055a` → `main` · push `origin main`
+- **Attendu** : PR #39 mergée · PR #40 fermée (doublon)
+- **Observé** : fast-forward `e398c4a..082c673` · #39 MERGED · #40 déjà MERGED
+- **Erreurs** : (aucune)
+- **Notes** : sprint UI + Superpowers + outils sur `main`
+
 ## 2026-08-15 00:40 — reprise-superpowers-verification
 - **Résultat** : PASS
 - **Commande / action** : merge superpowers → `cursor/ui-homogene-055a` · `pytest` 31 passed 1 skipped · `verify_skin_button_logic.py` 5/5 · `export_registry.py --check`
