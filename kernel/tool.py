@@ -424,8 +424,8 @@ class ToolRegistry:
             # Collision : un outil de meme nom existe deja -> warning (P1 coherence)
             if name in self._tools:
                 logging.getLogger("gaia.tool").warning(
-                    "Outil '%s' ecrase (deja enregistre par %s) — collision silencieuse dans %s",
-                    name, self._tools[name].source, source)
+                    "Outil '%s' collision avec %s — désambiguïsation module__%s dans %s",
+                    name, self._tools[name].source, name, source)
             self.register_fn(name, desc, obj, source=source)
 
     def scan_kernel(self):

@@ -111,6 +111,7 @@ class ImageGenPanel(BaseAppPanel):
         btns.addWidget(self.btn_gen)
         self.btn_variant = QPushButton("Variante (seed +1)")
         self.btn_variant.setToolTip('Variante : meme prompt, seed +1')
+        self.btn_variant.clicked.connect(self._on_variant)
         btns.addWidget(self.btn_variant)
         self.btn_clear = QPushButton("Effacer prompt")
         self.btn_clear.setToolTip('Effacer le prompt texte')

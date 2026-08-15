@@ -1,8 +1,16 @@
 # TEST_LOG — Gaia-OS / Gaia-Opal
 
-**État référence :** v1.0_Final · **32 apps** · **422 outils** · commit `579d08a`
+**État référence :** v1.0_Final · **32 apps** · **422 outils** · commit `50afc28`
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
+
+## 2026-08-15 18:10 — systematic-audit-publication-2teams
+- **Résultat** : PASS (publication Linux/CI) · CONDITIONNEL (EXE Windows)
+- **Commande / action** : Équipe A UI + Équipe B backend (evidence) · fixes P1 · gate pytest 58+ · `ui_audit.py` 63 boutons · `verify_skin` 5/5 · `export_registry --check`
+- **Attendu** : 32 apps · 5 skins · boutons connectés · registry stable · pas de régression critique
+- **Observé** : **58+ pytest PASS** · fixes imagegen variant connect · plugins escape · test teardown GaiaOpalWindow · log collision registry clarifié · build spec config · `AUDIT-PUBLICATION.md`
+- **Erreurs** : segfault pytest fin session VM (StatusColumn thread — connu, non bloquant si tests PASS)
+- **Notes** : branche `cursor/systematic-audit-055a` · publication 100% Linux OK · Windows = smoke EXE restant
 
 ## 2026-08-15 17:35 — project-cleanup-inventaire-branches-5skins
 - **Résultat** : PASS

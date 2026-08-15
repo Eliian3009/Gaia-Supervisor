@@ -152,14 +152,19 @@ def test_gaia_opal_status_bar_on_skin_change(app, tmp_path, monkeypatch):
     win = GaiaOpalWindow(app, kernel_status={"kernel": "sim"})
     win.show()
     app.processEvents()
+    try:
+        slug = "onglets-recherche"
+        win.expert_shell.skin_selector._buttons[slug].click()
+        app.processEvents()
 
-    slug = "onglets-recherche"
-    win.expert_shell.skin_selector._buttons[slug].click()
-    app.processEvents()
-
-    variant = get_concept(slug)
-    assert variant is not None
-    assert variant.title in win.statusBar().currentMessage()
+        variant = get_concept(slug)
+        assert variant is not None
+        assert variant.title in win.statusBar().currentMessage()
+    finally:
+        if hasattr(win, "expert_shell"):
+            win.expert_shell.stop_timers()
+        win.close()
+        app.processEvents()
 
 
 def test_layout_matrix_all_concepts(shell, app):
