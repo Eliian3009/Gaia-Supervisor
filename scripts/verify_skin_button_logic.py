@@ -86,6 +86,10 @@ def check(win: GaiaOpalWindow, slug: str) -> tuple[bool, str]:
     if variant and variant.title not in msg and "Accent" not in msg:
         return False, f"status={msg!r}"
 
+    # P0-2 : revenir sur un module non-chat pour que le chrome reste visible
+    win.switch_app_by_id("files")
+    QApplication.processEvents()
+
     # Re-clic : pas de nouveau signal
     signals.clear()
     btn.click()
@@ -103,6 +107,10 @@ def main() -> int:
     win.show()
     app.processEvents()
     time.sleep(0.5)
+    # Chrome expert masqué sur apps chat (P0-2) — tester les skins hors chat
+    win.switch_app_by_id("files")
+    app.processEvents()
+    time.sleep(0.2)
 
     failures: list[str] = []
     for concept in list_concepts():
