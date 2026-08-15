@@ -21,7 +21,7 @@ if str(HERE) not in sys.path:
 
 
 # Chemins clés
-GAIA_BASE = Path(gc.cfg("base", str(gc.GAIA_BASE)"))
+GAIA_BASE = Path(gc.cfg("base", str(gc.GAIA_BASE)))
 CONFIG_DIR = GAIA_BASE / "config"
 MEMORY_DIR = GAIA_BASE / "memory"
 LOGS_DIR = GAIA_BASE / "logs"

@@ -392,7 +392,7 @@ def _publish_creation(text: str, kind: str, title: str) -> None:
         import gaia_common as gc
         from pathlib import Path
         import modules.creations_bus as creations_bus
-        mem = Path(gc.cfg("base_memory", str(gc.GAIA_BASE)\memory"))
+        mem = Path(gc.cfg("base_memory", str(gc.GAIA_BASE) + "/memory"))
         d = mem / "creations"
         d.mkdir(parents=True, exist_ok=True)
         fname = f"creative_{int(time.time() * 1000)}.txt"

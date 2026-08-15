@@ -12,7 +12,7 @@ import os, re, json, time, threading
 
 import gaia_common as gc  # NORME: tout chemin passe par gc.cfg (aucun en dur)
 
-BASE_GAIA = gc.cfg("base", str(gc.GAIA_BASE)")
+BASE_GAIA = gc.cfg("base", str(gc.GAIA_BASE))
 CFG = os.path.join(BASE_GAIA, "config", "domotic.json")
 CACHE = os.path.join(BASE_GAIA, "config", "domotic_cache.json")
 

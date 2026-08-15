@@ -24,7 +24,7 @@ from datetime import datetime
 
 import gaia_common as gc
 
-BASE_GAIA = gc.cfg("base", str(gc.GAIA_BASE)")
+BASE_GAIA = gc.cfg("base", str(gc.GAIA_BASE))
 LOGS_DIR = os.path.join(BASE_GAIA, "logs")
 AGENDA_DIR = os.path.join(BASE_GAIA, "agenda")
 PRESENCE_LOG = os.path.join(LOGS_DIR, "presence.jsonl")

@@ -20,8 +20,8 @@ import numpy as np
 import gaia_common as gc  # NORME: chemins via cfg (base_faces/base_models)
 
 # --- chemins (dérivés de GAIA_BASE via gaia_common — irréprochable) ---
-BASE_MODELS = gc.cfg("base_models", str(gc.GAIA_BASE)\models")
-BASE_FACES = gc.cfg("base_faces", str(gc.GAIA_BASE)\faces")
+BASE_MODELS = gc.cfg("base_models", str(gc.GAIA_BASE) + "/models")
+BASE_FACES = gc.cfg("base_faces", str(gc.GAIA_BASE) + "/faces")
 KNOWN_DIR = os.path.join(BASE_FACES, "known")
 UNKNOWN_DIR = os.path.join(BASE_FACES, "unknown")
 REGISTRY = os.path.join(BASE_FACES, "registry.json")

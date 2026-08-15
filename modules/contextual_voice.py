@@ -13,7 +13,7 @@ from datetime import datetime
 
 import gaia_common as gc  # NORME: tout chemin passe par gc.cfg (aucun en dur)
 
-BASE_GAIA = gc.cfg("base", str(gc.GAIA_BASE)")
+BASE_GAIA = gc.cfg("base", str(gc.GAIA_BASE))
 LOG_DIR = os.path.join(BASE_GAIA, "logs")
 CTX_LOG = os.path.join(LOG_DIR, "voice_context.jsonl")
 
