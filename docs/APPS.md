@@ -1,6 +1,6 @@
 # Applications Gaia-Opal — 32 apps
 
-**Version :** `10.0.0-opal-gaiafinal` · Registre : `apps/registry.py` (`_APPS`, 32 entrées) · Ergonomie : `core/module_ergonomics.py`
+**Version :** `1.0_Final` · Registre : `apps/registry.py` (`_APPS`, 32 entrées) · Ergonomie : `core/module_ergonomics.py`
 
 > Source de vérité : `apps/registry.py`. Liste générée le 2026-08-13 (audit-coherence-v1) — **32 apps**.
 

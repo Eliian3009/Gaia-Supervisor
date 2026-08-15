@@ -13,7 +13,7 @@
 
 | Item | Value |
 |------|-------|
-| Version | `10.0.0-opal-gaiafinal` |
+| **Version** | `1.0_Final` (`VERSION` · `VERSION_MANIFEST.json`) |
 | Apps | 32 panels (`apps/registry.py`) |
 | UI modes | Novice (chat) + Expert (full module bar) |
 | Visible agents | 5 chips + auto-routing to 7 backend domains |

@@ -39,8 +39,8 @@ flowchart LR
 
 ## 📦 Livrables Production<tool_call>write_file<arg_key>contents</arg_key><arg_value>| Livrable | Chemin | Status |
 |----------|--------|--------|
-| EXE signé | dist/Gaia-Opal-10.0.0-opal-gaiafinal/Gaia-Opal-10.0.0-opal-gaiafinal-signed.exe (70MB) | ✅ V1300 |
-| EXE unsigned | dist/Gaia-Opal-10.0.0-opal-gaiafinal/Gaia-Opal-10.0.0-opal-gaiafinal.exe (70MB) | ✅ V1000 |
+| EXE signé | dist/Gaia-Opal-1.0_Final/Gaia-Opal-1.0_Final-signed.exe (70MB) | ✅ V1300 |
+| EXE unsigned | dist/Gaia-Opal-1.0_Final/Gaia-Opal-1.0_Final.exe (70MB) | ✅ V1000 |
 | Installeur | install_gaia_opal.{ps1,cmd} | ✅ V1040 |
 | Service | edge/gaia_service.py | ✅ V1110 |
 | Updater | core/updater.py | ✅ V1200 |

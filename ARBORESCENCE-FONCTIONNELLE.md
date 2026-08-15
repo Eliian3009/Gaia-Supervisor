@@ -261,4 +261,4 @@ Action UI ──signal PyQt──▶ GaiaOpalWindow
 
 ---
 
-*Gaia-OS v10.0.0-opal-gaiafinal · 32 apps · novice + expert · offline-first · Mesh RJ45 · Trust=0*
+*Gaia-OS v1.0_Final · 32 apps · novice + expert · offline-first · Mesh RJ45 · Trust=0*

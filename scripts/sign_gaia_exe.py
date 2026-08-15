@@ -9,7 +9,7 @@ Trust=0 — certificat autofinalisé local (`.pfx` dans certs/ — jamais pouss�
 
 Usage :
     python scripts/sign_gaia_exe.py
-    → dist/Gaia-Opal-10.0.0-opal-gaiafinal/Gaia-Opal-10.0.0-opal-gaiafinal-signed.exe
+    → dist/Gaia-Opal-1.0_Final/Gaia-Opal-1.0_Final-signed.exe
 """
 import os
 import sys
@@ -18,12 +18,15 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from scripts.gaia_release import dist_dir, dist_exe, exe_name  # noqa: E402
+
 CERT_PFX = ROOT / "certs" / "gaia-opal-codesign.pfx"
 CERT_PASS = os.environ.get("GAIA_CERT_PASS", "gaia-sign")
-EXE_DIR = ROOT / "dist" / "Gaia-Opal-10.0.0-opal-gaiafinal"
-EXE_NAME = "Gaia-Opal-10.0.0-opal-gaiafinal.exe"
-EXE_PATH = EXE_DIR / EXE_NAME
-SIGNED_PATH = EXE_DIR / "Gaia-Opal-10.0.0-opal-gaiafinal-signed.exe"
+EXE_DIR = dist_dir()
+EXE_NAME = exe_name()
+EXE_PATH = dist_exe()
+SIGNED_PATH = EXE_DIR / exe_name().replace(".exe", "-signed.exe")
 
 # Timestamp server — utilise l'horodatage pour valider la signature post-expiration
 TIMESTAMP_URL = "http://timestamp.digicert.com"

@@ -19,7 +19,8 @@ Ce document décrit la structure du dépôt **Gaia-Supervisor** pour une future 
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | Guide contributeur |
 | [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | Code de conduite |
 | [CHANGELOG.md](../CHANGELOG.md) | Historique des versions |
-| [VERSION](../VERSION) | Version canonique (`10.0.0-opal-gaiafinal`) |
+| [VERSION](../VERSION) | Version canonique (`1.0_Final`) |
+| [VERSION_MANIFEST.json](../VERSION_MANIFEST.json) | Manifeste build + métadonnées artefacts |
 | [requirements.txt](../requirements.txt) | Dépendances Python |
 | [pyproject.toml](../pyproject.toml) | Métadonnées paquet (pip / outils) |
 
@@ -46,9 +47,11 @@ docs/
 └── PUBLICATION.md         # Ce fichier
 ```
 
+Les fichiers JSON persistés (ex. `memory.json`, `config/gaia.json`) incluent un bloc `_gaia_meta` avec `gaia_version` — voir `core/version_meta.py`.
+
 ## Releases GitHub
 
-1. Tag : `v10.0.0-opal-gaiafinal`
+1. Tag : `v1.0_Final`
 2. CI : `.github/workflows/build.yml` (build Windows EXE)
 3. Artefacts : publier via **GitHub Releases** (pas dans le dépôt git)
 

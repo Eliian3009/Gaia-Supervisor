@@ -8,7 +8,7 @@
 
 | Indicateur | Valeur |
 |------------|--------|
-| **Version** | `10.0.0-opal-gaiafinal` |
+| **Version** | `1.0_Final` |
 | **Apps registre** | 32 (`apps/registry.py`) |
 | **Outils ToolRegistry** | ~523 (25 catégories) |
 | **Fichiers Python** | ~2025 |
@@ -54,7 +54,7 @@
 - **Sécurité** : audit continu, MFA, chiffrement, Trust=0
 - **UI minimaliste** : thème Orange Rouille, 5 agents visibles, tiroir média 📷
 - **Registre V200→V300** : 102 entrées modules (dont transition v246-v300)
-- **EXE** : build PyInstaller documenté (`Gaia-Opal-10.0.0-opal-gaiafinal.exe`)
+- **EXE** : build PyInstaller documenté (`Gaia-Opal-1.0_Final.exe`)
 
 ### ⏳ En cours / partiel
 

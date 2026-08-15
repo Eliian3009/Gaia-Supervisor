@@ -1,5 +1,6 @@
 {
   "_doc": "Exemple racine — copier vers config/gaia.json ou fusionner. Ne pas y mettre de secrets réels.",
+  "gaia_version": "1.0_Final",
   "base": "<GAIA_BASE>",
   "repo_path": "<GAIA_BASE>",
   "server_host": "127.0.0.1",

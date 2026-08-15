@@ -103,6 +103,7 @@ PATHS = {
 
 # schema de config autorise (toute cle hors schema est ignoree)
 DEFAULTS = {
+    "gaia_version": __version__,
     "chat_model": "qwen3:14b",
     "code_model": "qwen2.5-coder:14b",
     "fast_model": "qwen3:8b",
@@ -195,6 +196,7 @@ def load_cfg():
     env_base = (os.environ.get("GAIA_OLLAMA_BASE") or "").strip()
     if env_base:
         d["ollama_base"] = env_base.rstrip("/")
+    d["gaia_version"] = __version__
     return d
 
 
@@ -234,6 +236,7 @@ def set_cfg(key, value):
         except Exception:
             d = {}
     d[key] = value
+    d["gaia_version"] = __version__
     CONFIG_PATH.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
     # reflete aussi en runtime override pour prise en compte immediate
     _runtime_override[key] = value

@@ -1,6 +1,6 @@
 # 📌 ETAT-PROJET — Gaia-OS / Gaia-Opal (source de vérité)
 
-*Dernière MAJ : 2026-08-13 — v10.0.0-opal-gaiafinal · 32 apps (apps/registry.py) · 523 outils ToolRegistry · 2025 fichiers .py · EXE 41,7 Mo · audit-coherence-v1*
+*Dernière MAJ : 2026-08-15 — **v1.0_Final** · 32 apps · 523 outils ToolRegistry · EXE `Gaia-Opal-1.0_Final.exe`*
 
 ## Architecture
 | Couche | Rôle | Entry |
@@ -14,12 +14,12 @@
 | **Autopilot** | Queue goals + O‑R‑A‑V (policy autonomous) | `core/autopilot.py` + `modules/agent_loop.py` |
 | **ToolRegistry** | ~151 outils modules + registres v200‑v300 | `kernel/tool.py` |
 
-## ✅ Livré (v10.0.0-opal-gaiafinal)
-- [x] **Version** : `10.0.0-opal-gaiafinal` (`cat VERSION`)
+## ✅ Livré (v1.0_Final)
+- [x] **Version** : `1.0_Final` (`VERSION` · `VERSION_MANIFEST.json` · `_gaia_meta` dans JSON persistés)
 - [x] **32 apps** (registre `apps/registry.py` → `_APPS`)
 - [x] **523 outils** ToolRegistry (25 catégories, hash `1116b541b98f8260`)
 - [x] **2025 fichiers .py**, py_compile 100 % (harnais B1 `scripts/b1_harness.py`)
-- [x] **EXE** `dist/Gaia-Opal-10.0.0-opal-gaiafinal/Gaia-Opal-10.0.0-opal-gaiafinal.exe` (41,7 Mo, boot smoke OK)
+- [x] **EXE** `dist/Gaia-Opal-1.0_Final/Gaia-Opal-1.0_Final.exe` (41,7 Mo, boot smoke OK)
 - [x] **Tests Connexion** : 10/10 verts
 - [x] **Phases 8-14** audit-coherence-v1 : report env-blocked, Cube 3D, packaging, modules, harnais B1, docs, rapport
 

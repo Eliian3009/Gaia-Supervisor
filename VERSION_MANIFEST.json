@@ -1,0 +1,19 @@
+{
+  "_gaia_meta": {
+    "gaia_version": "1.0_Final",
+    "saved_at": "2026-08-15T00:00:00",
+    "format": "gaia-version-manifest-v1",
+    "product": "Gaia-Opal",
+    "codename": "Ga-ia Final",
+    "previous_version": "10.0.0-opal-gaiafinal"
+  },
+  "artifacts": {
+    "exe": "Gaia-Opal-1.0_Final.exe",
+    "msi": "Gaia-Opal-Setup-1.0_Final.exe",
+    "dist_dir": "Gaia-Opal-1.0_Final"
+  },
+  "defaults": {
+    "chat_model": "qwen3:14b",
+    "ui_mode": "novice"
+  }
+}

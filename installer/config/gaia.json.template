@@ -1,6 +1,7 @@
 {
   "base": "{{GAIA_BASE}}",
   "ui_mode": "novice",
+  "gaia_version": "1.0_Final",
   "chat_model": "qwen3:14b",
   "code_model": "qwen2.5-coder:14b",
   "fast_model": "qwen3:8b",

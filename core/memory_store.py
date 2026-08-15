@@ -73,25 +73,29 @@ _MAX_CACHE_SIZE = 64
 # ===================== 1. SOUVENIRS (store leger) =====================
 
 def _load_mem() -> List[Dict[str, Any]]:
-    """Charge memory.json (thread-safe)."""
+    """Charge memory.json (thread-safe). Compatible liste legacy ou enveloppe versionnée."""
     with _MEM_LOCK:
         if MEM_FILE.exists():
             try:
                 with MEM_FILE.open("r", encoding="utf-8") as f:
-                    return json.load(f)
+                    raw = json.load(f)
+                from core.version_meta import unwrap_payload
+
+                payload, _ = unwrap_payload(raw)
+                if isinstance(payload, list):
+                    return payload
             except Exception:
                 pass
     return []
 
 
 def _save_mem(items: List[Dict[str, Any]]) -> None:
-    """Sauvegarde atomique memory.json (thread-safe)."""
+    """Sauvegarde atomique memory.json (thread-safe) avec métadonnées de version."""
+    from core.version_meta import write_json_versioned
+
     MEM_DIR.mkdir(parents=True, exist_ok=True)
-    tmp = MEM_FILE.with_suffix(".tmp")
     with _MEM_LOCK:
-        with tmp.open("w", encoding="utf-8") as f:
-            json.dump(items, f, ensure_ascii=False, indent=2)
-        tmp.replace(MEM_FILE)
+        write_json_versioned(MEM_FILE, items)
 
 
 def _clear_for_test() -> None:

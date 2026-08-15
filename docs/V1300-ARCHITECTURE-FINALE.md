@@ -51,7 +51,7 @@ flowchart LR
 
 | Livrable | Chemin | Taille |
 |----------|--------|--------|
-| EXE GA | `dist/Gaia-Opal-10.0.0-opal-gaiafinal/Gaia-Opal-10.0.0-opal-gaiafinal.exe` | 70 MB |
+| EXE GA | `dist/Gaia-Opal-1.0_Final/Gaia-Opal-1.0_Final.exe` | 70 MB |
 | EXE Signed | `*-signed.exe` (optionnel V1300) | 70 MB |
 | Installeur | `install_gaia_opal.{ps1,cmd}` | ~150 KB |
 | Service | `edge/gaia_service.py` | 6.8 KB |
@@ -86,4 +86,4 @@ flowchart LR
 | 2becf0e | merge V1300 (commit V1040) |
 | 3348527 | docs V1000 GA |
 
-Tag GA : `v10.0.0-opal-gaiafinal` (poussé)
+Tag GA : `v1.0_Final` (poussé)

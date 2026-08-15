@@ -1,10 +1,10 @@
 # 📑 Index Documentation — Gaia-Supervisor (Gaia-OS / Gaia-Opal)
 
 > **État projet réel** (vérifié 2026-08-13, branche `audit-coherence-v1`) :
-> - **VERSION** : `10.0.0-opal-gaiafinal`
+> - **VERSION** : `1.0_Final`
 > - **Apps** : **32** (`apps/registry.py` → `_APPS`)
 > - **Outils ToolRegistry** : **523** (25 catégories, hash `1116b541b98f8260`)
-> - **EXE** : `dist/Gaia-Opal-10.0.0-opal-gaiafinal/` (41,7 Mo, boot smoke OK)
+> - **EXE** : `dist/Gaia-Opal-1.0_Final/` (41,7 Mo, boot smoke OK)
 > - **Modules repo-wide** : 2025 fichiers `.py`, py_compile 100 % (harnais B1)
 > - **Tests Connexion** : 10/10 verts
 
@@ -47,5 +47,5 @@
 
 ## ⚠️ Notes de ménage (2026-08-13)
 - Les `*-latest.md` (générés auto) et docs de branches mortes déplacés vers `docs/archive/`.
-- Chiffres corrigés : **32 apps** (était 21/24/30), **523 outils** (était 518), **v10.0.0-opal-gaiafinal** (était v3.0.0-opal).
+- Chiffres corrigés : **32 apps** (était 21/24/30), **523 outils** (était 518), **v1.0_Final** (était v3.0.0-opal).
 - `presence.py` volontairement NON committé (autre session).

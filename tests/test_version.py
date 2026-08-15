@@ -9,7 +9,7 @@ VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 
 def test_version_file_present():
     assert VERSION
-    assert "opal" in VERSION
+    assert "Final" in VERSION or "final" in VERSION.lower()
 
 
 def test_gaia_common_version():

@@ -1,5 +1,23 @@
 # CHANGELOG — Gaia-Supervisor / Gaia-OS
 
+## [1.0_Final] — 2026-08-15 · **Version finale** (pré-release)
+
+> Version actuelle (`cat VERSION`). Renommage depuis `10.0.0-opal-gaiafinal`.
+
+### Versionnement
+- **VERSION** : `1.0_Final` (source unique — EXE, MSI, UI, config)
+- **VERSION_MANIFEST.json** : manifeste build + artefacts versionnés
+- **core/version_meta.py** : métadonnées `_gaia_meta` dans les JSON persistés
+- **gaia_version** dans `config/gaia.json` (DEFAULTS + `set_cfg`)
+- **memory.json** : enveloppe versionnée (`data` + `_gaia_meta`)
+
+### Modèle & UI
+- Modèle chat défaut : `qwen3:14b`
+- README réaliste + captures régénérées (2026-08-14)
+- Publication publique : **en attente**
+
+---
+
 ## [10.0.0-opal-gaiafinal] — 2026-08-13 · **Livré** (audit-coherence-v1, consolidation docs)
 
 > Version actuelle (`cat VERSION`). Tag `v10.0.0-opal-gaiafinal` créé ce jour.

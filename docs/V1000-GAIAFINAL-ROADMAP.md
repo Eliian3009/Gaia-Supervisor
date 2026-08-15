@@ -1,6 +1,6 @@
 # 📋 Gaia-Opal V1000 — GA Roadmap Complète (V100 → V1000)
 
-> **Tag GA** : `v10.0.0-opal-gaiafinal`
+> **Tag GA** : `v1.0_Final`
 > **Status** : ✅ GA — Autonomie Totale Validée
 > **Trust=0** : Aucun secret exposé. Toutes les données sont hardware/mesh only.
 
@@ -31,7 +31,7 @@ C:/Users/sangoku/Documents/Gaia-Opal-Work
 ├── docs/
 │   ├── V600-blueprint.md      # Architecture V600
 │   └── V1000-GAIAFINAL-ROADMAP.md
-└── VERSION                    # 10.0.0-opal-gaiafinal
+└── VERSION                    # 1.0_Final
 ```
 
 ---
@@ -46,7 +46,7 @@ C:/Users/sangoku/Documents/Gaia-Opal-Work
 | **V700** | **Autonomie** | OODA + self-tuning + mesh + memory | ✅ | v7.0.0-opal-autonome |
 | **V801** | **Edge Node** | `edge/node_agent.py` | ✅ | |
 | **V900** | **Observabilité** | monitoring + dashboard UI | ✅ | |
-| **V1000** | **Build GA** | PyInstaller final + tag | ✅ | **v10.0.0-opal-gaiafinal** |
+| **V1000** | **Build GA** | PyInstaller final + tag | ✅ | **v1.0_Final** |
 
 ---
 
@@ -88,7 +88,7 @@ graph TD
 ```
 v1.0.0-opal → v3.0.0-opal-final → v3.1.0-opal-transition →
 v5.0.1-opal-transition → v7.0.0-opal-autonome →
-v10.0.0-opal-gaiafinal
+v1.0_Final
 ```
 
 ---
@@ -106,7 +106,7 @@ v10.0.0-opal-gaiafinal
 
 ## 🚀 Déploiement Production
 
-1. **PC Puissance** (10.0.0.1, RTX 4070Ti) : Gaia-Opal.exe → `dist/Gaia-Opal-10.0.0-opal-gaiafinal/`
+1. **PC Puissance** (10.0.0.1, RTX 4070Ti) : Gaia-Opal.exe → `dist/Gaia-Opal-1.0_Final/`
 2. **Mini-PC tête** (10.0.0.2, Ryzen9) : `edge/node_agent.py` → capture/face/presence
 3. **Mesh RF45** : UDP multicast 224.0.0.150:15050 (RJ45 direct)
 4. **Monitoring** : HTTP :5500/health + :5500/metrics (Prometheus)

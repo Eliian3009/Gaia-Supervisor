@@ -1,6 +1,6 @@
 # Documentation Gaia-OS
 
-**Version courante :** `v10.0.0-opal-gaiafinal` (Mesh + mobile + autonomie + sécurité)  
+**Version courante :** `v1.0_Final` (Mesh + mobile + autonomie + sécurité)  
 **Source de vérité statut :** [`ETAT-PROJET.md`](../ETAT-PROJET.md) · **English:** [`README.en.md`](../README.en.md)
 
 ---

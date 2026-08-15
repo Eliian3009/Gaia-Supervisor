@@ -88,7 +88,7 @@ def generate():
     print(f"  └ {key_file}")
     print(f"\nPassword : {PASS} (ou GAIA_CERT_PASS env var)")
     print(f"Usage signtool :")
-    print(f"  signtool sign /f {PFX_FILE} /p {PASS} /t http://timestamp.digicert.com \"{ROOT}/dist/.../Gaia-Opal-10.0.0-opal-gaiafinal.exe\"")
+    print(f"  signtool sign /f {PFX_FILE} /p {PASS} /t http://timestamp.digicert.com \"{ROOT}/dist/.../Gaia-Opal-1.0_Final.exe\"")
     print(f"Usage osslsigncode :")
     print(f"  osslsigncode sign -pkcs12 {PFX_FILE} -pass {PASS} -t http://timestamp.digicert.com -in DIST_EXE -out SIGNED_EXE")
     print(f"{'='*55}")

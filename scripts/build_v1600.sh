@@ -9,7 +9,7 @@ cd "$WB"
 echo "=== V1600 Build (clean+spec) ==="
 
 # Clean old builds/dist
-rm -rf build build-V1600 "dist/Gaia-Opal-10.0.0-opal-gaiafinal" "dist/Gaia-Opal-1.4.0-opal" "dist/Gaia-Opal-3.0.0-opal-final" "dist/Gaia-Opal-V1600"
+rm -rf build build-V1600 "dist/Gaia-Opal-1.0_Final" "dist/Gaia-Opal-1.4.0-opal" "dist/Gaia-Opal-3.0.0-opal-final" "dist/Gaia-Opal-V1600"
 
 "$PY" -c "import PyQt6,numpy,psutil; print('deps OK')" 2>&1 | tail -1
 "$PY" -m PyInstaller build_opal.spec 2>&1 | tail -8

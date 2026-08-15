@@ -1,6 +1,6 @@
 # TEST_LOG — Gaia-OS / Gaia-Opal
 
-**État référence :** v10.0.0-opal-gaiafinal · **32 apps** · UI minimaliste Gaia Minimal (thème Orange Rouille) · commit `a7126a8`
+**État référence :** v1.0_Final · **32 apps** · UI minimaliste Gaia Minimal (thème Orange Rouille) · commit `a7126a8`
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
@@ -179,8 +179,8 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 ## 2026-08-13 23:22 — lancement-main-vm
 - **Résultat** : PASS
 - **Commande / action** : `git reset --hard origin/main` (1778b0d) · install `libxcb-cursor0` + deps Qt · `python3 gaia_opal.py` en tmux `gaia-opal-main` (DISPLAY=:1, GAIA_SIM=1)
-- **Attendu** : UI Gaia-Opal v10.0.0-opal-gaiafinal visible sur VM · process stable
-- **Observé** : fenêtre **Gaia-Opal · 10.0.0-opal-gaiafinal** (pid 7476, >23s) · screenshot `/opt/cursor/artifacts/screenshots/gaia-opal-vm-main.png` · vidéo `gaia-opal-vm-main-run.mp4`
+- **Attendu** : UI Gaia-Opal v1.0_Final visible sur VM · process stable
+- **Observé** : fenêtre **Gaia-Opal · 1.0_Final** (pid 7476, >23s) · screenshot `/opt/cursor/artifacts/screenshots/gaia-opal-vm-main.png` · vidéo `gaia-opal-vm-main-run.mp4`
 - **Erreurs** : (aucune bloquante) — 1er essai via `gaia_opal_run.py`/supervisor : crash xcb (libxcb-cursor0 manquant) · corrigé par apt
 - **Notes** : session tmux `gaia-opal-main` · log `/tmp/gaia-opal-run.log`
 

@@ -4,7 +4,7 @@
 
 | Version | Supported |
 |---------|-----------|
-| `10.0.0-opal-gaiafinal` (current) | Yes |
+| `1.0_Final` (current) | Yes |
 | Older opal tags | Best effort |
 
 ## Reporting a vulnerability

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gaia-opal"
-version = "10.0.0-opal-gaiafinal"
+version = "1.0_Final"
 description = "Gaia-Opal — compagnon IA local offline (PyQt6, Ollama, Trust=0)"
 readme = "README.md"
 license = { text = "MIT" }

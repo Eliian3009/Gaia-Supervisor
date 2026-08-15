@@ -7,8 +7,8 @@ Zero UAC — installe dans %LOCALAPPDATA%\Gaia-Opal.
 Trust=0 — locale uniquement.
 
 Usage :
-    python ui/gaia_installer.py --source dist/Gaia-Opal-10.0.0-opal-gaiafinal
-    python ui/gaia_installer.py --source dist/Gaia-Opal-10.0.0-opal-gaiafinal --launch
+    python ui/gaia_installer.py --source dist/Gaia-Opal-1.0_Final
+    python ui/gaia_installer.py --source dist/Gaia-Opal-1.0_Final --launch
 """
 import os
 import sys
@@ -17,6 +17,11 @@ import getpass
 import logging
 from pathlib import Path
 from typing import Optional
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from scripts.gaia_release import dist_stamp, exe_name  # noqa: E402
 
 from PyQt6.QtCore import Qt, QThread, pyqtSignal, QSize
 from PyQt6.QtGui import QFont, QColor, QIcon, QPixmap, QPainter
@@ -27,10 +32,10 @@ from PyQt6.QtWidgets import (
 )
 
 log = logging.getLogger("gaia.ui.installer")
-APP_NAME = "Gaia-Opal V1600"
-DEFAULT_SOURCE = "dist/Gaia-Opal-10.0.0-opal-gaiafinal"
-EXE_NAME = "Gaia-Opal-10.0.0-opal-gaiafinal.exe"
-SIGNED_EXE = "Gaia-Opal-10.0.0-opal-gaiafinal-signed.exe"
+APP_NAME = "Gaia-Opal"
+DEFAULT_SOURCE = f"dist/{dist_stamp()}"
+EXE_NAME = exe_name()
+SIGNED_EXE = exe_name().replace(".exe", "-signed.exe")
 INSTALL_DIR = Path(os.environ.get("LOCALAPPDATA", f"C:/Users/{getpass.getuser()}/AppData/Local")) / "Gaia-Opal"
 
 class InstallWorker(QThread):

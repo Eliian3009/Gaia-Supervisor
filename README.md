@@ -1,4 +1,4 @@
-# ▌GAIA-OS / Gaia-Opal — v10.0.0-opal-gaiafinal
+# ▌GAIA-OS / Gaia-Opal — v1.0_Final
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](requirements.txt)
@@ -7,7 +7,7 @@
 
 **Gaia-OS** est le noyau local (kernel, services, ToolRegistry). **Gaia-Opal** est l'interface bureau PyQt6 — compagnon **Ga-ia**, **offline-first**, **Trust=0**, interface **100 % française**.
 
-> **Version :** `10.0.0-opal-gaiafinal` · **Entrée UI :** `gaia_opal.py`  
+> **Version :** `1.0_Final` · **Entrée UI :** `gaia_opal.py`  
 > **Dépôt :** [github.com/Eliian3009/Gaia-Supervisor](https://github.com/Eliian3009/Gaia-Supervisor) *(privé — préparation publication)*  
 > **Doc :** [`docs/README.md`](docs/README.md) · **État réel :** [`ETAT-PROJET.md`](ETAT-PROJET.md)
 
@@ -264,4 +264,4 @@ MIT — [`LICENSE`](LICENSE) · Attributions tierces : [`THIRD_PARTY_LICENSES.md
 
 ---
 
-*Gaia-Opal v10.0.0-opal-gaiafinal · 32 apps · novice + expert · offline-first · Trust=0 · **pré-release — publication en attente***
+*Gaia-Opal v1.0_Final · 32 apps · novice + expert · offline-first · Trust=0 · **pré-release — publication en attente***

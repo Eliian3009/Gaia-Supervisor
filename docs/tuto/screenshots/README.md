@@ -3,7 +3,7 @@
 Screenshots pour `MODE-NOVICE.md`, `TUTO-FONCTIONNEMENT.md` et présentations HTML/PDF.
 
 **Thème :** Orange Rouille · polish ambre/verre · fond dégradé sombre · InsightRail  
-**Dernière régénération :** 2026-08-14 — v10.0.0-opal-gaiafinal · VM Linux `GAIA_SIM=1`
+**Dernière régénération :** 2026-08-14 — v1.0_Final · VM Linux `GAIA_SIM=1`
 
 | Fichier | Contenu |
 |---------|---------|

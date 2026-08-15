@@ -5,7 +5,7 @@ setlocal EnableDelayedExpansion
 
 set "SourceDir=%USERPROFILE%\Desktop\Gaia-Opal"
 set "InstallDir=%LOCALAPPDATA%\Gaia-Opal"
-set "exeName=Gaia-Opal-10.0.0-opal-gaiafinal.exe"
+set "exeName=Gaia-Opal-1.0_Final.exe"
 
 echo ========================================
 echo Gaia-Opal V1000 — Installeur Windows

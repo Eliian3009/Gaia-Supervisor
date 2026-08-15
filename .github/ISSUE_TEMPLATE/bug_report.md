@@ -25,7 +25,7 @@ Décrivez le bug clairement.
 
 ## Environnement
 
-- Version Gaia-Opal : (ex. `10.0.0-opal-gaiafinal`)
+- Version Gaia-Opal : (ex. `1.0_Final`)
 - OS : Windows 10/11
 - Python :
 - Ollama / modèle :
