@@ -4,6 +4,7 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+<<<<<<< HEAD
 ## 2026-08-15 00:30 — sprint-ui-outils-homogene
 - **Résultat** : PASS
 - **Commande / action** : `pytest tests/test_skin_button_logic.py tests/test_apps_action_matrix.py tests/test_modules_validation.py tests/gui/test_smoke_ui.py -q` · `python3 tools/export_registry.py`
@@ -11,6 +12,15 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Observé** : **25 passed, 1 skipped** · registry **461 outils** hash `cc7d013635f5d98d` · `docs_query` distinct de `image_rag.query`
 - **Erreurs** : (aucune)
 - **Notes** : sprint Dev UI + QA/Outils (branche `cursor/ui-homogene-055a`)
+=======
+## 2026-08-15 00:33 — superpowers-skills-cursor
+- **Résultat** : PASS
+- **Commande / action** : copie 14 skills obra/superpowers → `.cursor/skills/superpowers/` · `scripts/sync-superpowers-skills.sh`
+- **Attendu** : skills découverts par Cursor Agent (brainstorming, TDD, debugging, plans, revues…)
+- **Observé** : 14× `SKILL.md` · VERSION 6.3.0 · `AGENTS.md` + `cursor-tools.md`
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/superpowers-skills-055a` · distinct des skills Gaia `skills/`
+>>>>>>> cursor/superpowers-skills-055a
 
 ## 2026-08-14 23:35 — qwen3-14b-default-model
 - **Résultat** : PASS
