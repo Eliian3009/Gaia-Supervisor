@@ -6,18 +6,21 @@
 
 | Fichier | Description |
 |---------|-------------|
-| **`gaia_opal.py`** | UI native 3 colonnes, 21 apps |
-| **`Lancer-GaiaOpal.bat`** | Lancement recommandé Windows |
+| **`gaia_opal.py`** | UI PyQt6 — 32 apps |
+| **`gaia_opal_run.py`** | Boot Windows/Linux (crash_guard → os.py native) |
+| **`Lancer-GaiaOpal-Avec-Ollama.bat`** | Lanceur recommandé |
 
 ## Archivé (`legacy/archived/`)
 
 | Fichier | Remplacement |
 |---------|--------------|
 | `gaia_app_full.py` | `gaia_opal.py` |
-| `gaia_opal_panels_full.py` | `apps/*/panel.py` |
+| `gaia_opal_panels_full.py` | `apps/registry.py` |
 | `main_window_full.py` | `gaia_opal.py` + `apps/registry.py` |
+| `start_gaia.bat` | `Lancer-GaiaOpal-Avec-Ollama.bat` |
+| `install_gaia_opal.cmd` | `Install-Gaia.bat` |
 
-Les stubs racine (`gaia_app.py`, `gaia_opal_panels.py`, `ui/main_window.py`) ont été **retirés en v1.2**.
+Les stubs racine `gaia_opal_panels.py` ont été **retirés** (v1.0_Final).
 
 ## Optionnel
 

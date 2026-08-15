@@ -1,4 +1,3 @@
 @echo off
-chcp 65001 >nul
-cd /d "%~dp0"
-call scripts\Build-Tuto-Fonctionnement.bat
+call "%~dp0scripts\launchers\setup\creer-tuto-fonctionnement.bat" %*
+exit /b %ERRORLEVEL%

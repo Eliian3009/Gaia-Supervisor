@@ -1,4 +1,3 @@
 @echo off
-chcp 65001 >nul
-cd /d "%~dp0"
-call scripts\Build-Presentation-Ergonomie.bat
+call "%~dp0scripts\launchers\setup\creer-presentation-ergonomie.bat" %*
+exit /b %ERRORLEVEL%

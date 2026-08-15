@@ -39,14 +39,17 @@ HERE = Path(__file__).resolve().parent
 READY_MARKER = "Gaia-OS Ready"
 READY_BANNER = f"=== {READY_MARKER} ==="
 
-# --- 1) Resoudre GAIA_BASE (env > gaia.json > repo) ---
+# --- 1) Resoudre GAIA_BASE (env > config/gaia.json > gaia.json > repo) ---
 _base = os.environ.get("GAIA_BASE")
 if not _base:
-    try:
-        cfg = json.loads((HERE / "gaia.json").read_text(encoding="utf-8"))
-        _base = cfg.get("base")
-    except Exception:
-        _base = None
+    for _cfg_path in (HERE / "config" / "gaia.json", HERE / "gaia.json"):
+        try:
+            cfg = json.loads(_cfg_path.read_text(encoding="utf-8"))
+            _base = cfg.get("base")
+            if _base:
+                break
+        except Exception:
+            pass
 if not _base:
     _base = str(HERE)
 os.environ["GAIA_BASE"] = _base
@@ -96,7 +99,10 @@ os.environ.setdefault("PYTHONUTF8", "1")
 os.environ.setdefault("PYTHONIOENCODING", "utf-8")
 
 # --- 2) Re-exec dans le venv officiel si PyQt6 manque ---
-_venv_py = Path(_base) / ".venv" / "Scripts" / "python.exe"
+if sys.platform == "win32":
+    _venv_py = Path(_base) / ".venv" / "Scripts" / "python.exe"
+else:
+    _venv_py = Path(_base) / ".venv" / "bin" / "python"
 try:
     import PyQt6  # noqa: F401
 
@@ -235,6 +241,7 @@ try:
     except Exception:
         pass
     print("[Gaia-Opal] boot os.py native ...")
+    sys.argv = [str(HERE / "os.py"), "native"]
     runpy.run_path(str(HERE / "os.py"), run_name="__main__")
     _boot_ok = True
 except SystemExit:

@@ -1,62 +1,63 @@
-# Entrypoints Gaia-OS
+# Entrypoints Gaia-OS / Gaia-Opal — v1.0_Final
 
-## Chemin recommandé (production Windows)
+## Boot unique (tous les lanceurs Windows)
 
-```bat
-Lancer-GaiaOpal.bat
-  → gaia_opal_run.py        (crash_guard, venv, logs, HiDPI)
-  → os.py native            (kernel.boot_os → Gaia-OS Ready)
-  → gaia_opal.py            (GaiaOpalWindow PyQt6)
+```text
+Lancer-GaiaOpal*.bat
+  → scripts/launchers/_boot.bat
+  → gaia_opal_run.py     (crash_guard, venv, logs, HiDPI)
+  → os.py native         (kernel.boot_os — UI seule, pas de web :8001)
+  → gaia_opal.py         (GaiaOpalWindow PyQt6)
 ```
 
-Alternative directe (développement) :
+| Lanceur | Effet |
+|---------|--------|
+| `Lancer-GaiaOpal-Avec-Ollama.bat` | Ollama warm + boot unique |
+| `Lancer-GaiaOpal.bat` | Boot unique (défaut) |
+| `Lancer-GaiaOpal-Mode-Simple.bat` | `GAIA_FORCE_UI_MODE=novice` |
+| `Lancer-GaiaOpal-Mode-Expert.bat` | `GAIA_FORCE_UI_MODE=expert` |
+| `Lancer-GaiaOpal-Diag.bat` | Console visible + logs |
 
-```bat
-set GAIA_BASE=%CD%
-python gaia_opal.py
+Index complet : [`LANCER.md`](../LANCER.md)
+
+## Linux / dev
+
+```bash
+./scripts/launch-gaia-opal.sh
+# ou
+python3 gaia_opal_run.py
+# ou (sans os.py)
+python3 gaia_opal.py
 ```
 
-Checklist gate A : `Lancer-Checklist-V1.2.0.bat`
+## PyInstaller EXE
 
-## Commandes `os.py`
+Entry point : **`gaia_opal.py`** (`build_opal.spec`) — boot kernel interne.
+
+## Commandes `os.py` (ops)
 
 | Commande | Effet |
-|----------|-------|
+|----------|--------|
 | `native` | Boot kernel + UI PyQt6 uniquement |
-| `web` | Boot kernel + uvicorn :8001 |
+| `web` | Boot kernel + uvicorn :8001 (nécessite `GAIA_ALLOW_WEB=1`) |
 | `start` | Boot kernel + web + native |
 | `audit` | Gaialyzer (sans boot) |
-| `status` | État kernel / API |
+| `status` | État kernel |
 | `stop` | Arrêt |
 
 ## Règles d'import
 
-1. `import bootstrap` en **premier** (sys.path : repo, `core/`, `modules/`)
-2. **Ne jamais** ajouter `kernel/` au `PYTHONPATH` (ombre `kernel/kernel.py`)
-3. `apps/base.py` retire `kernel/` du path si nécessaire
-4. Config : `gaia_common.GAIA_BASE` — pas de chemins absolus en dur
+1. `import bootstrap` en **premier** dans `gaia_opal.py`
+2. **Ne pas** mettre `kernel/` dans `PYTHONPATH` permanent
+3. Config : `core.gaia_common` — pas de chemins absolus en dur
 
-## Interdit en usage normal
+## Obsolètes
 
-- Lancer `supervisor.py` sans `GAIA_ALLOW_WEB=1`
-- Importer `ui.main_window` depuis le shell actif
-- `PYTHONPATH` contenant `.../kernel` ou venv Hermes
-
-## Boot kernel dans `gaia_opal.py`
-
-`gaia_opal.py` appelle `_boot_kernel()` → `kernel.boot_os()` au démarrage UI.  
-Via `os.py native`, le kernel peut déjà être booté ; l'appel est idempotent.
-
-## Web legacy
-
-```bat
-set GAIA_ALLOW_WEB=1
-python supervisor.py
-```
+| Fichier | Remplacement |
+|---------|--------------|
+| `start_gaia.bat` | `Lancer-GaiaOpal-Avec-Ollama.bat` |
+| `install_gaia_opal.cmd` | `Install-Gaia.bat` |
+| `Lancer-GaiaOpal-Log.bat` | `Lancer-GaiaOpal-Diag.bat` |
+| `supervisor.py` sans flag | `Lancer-GaiaOpal.bat` |
 
 Voir [`LEGACY.md`](LEGACY.md).
-
-## Documentation
-
-- [`GETTING-STARTED.md`](GETTING-STARTED.md)
-- [`ARCHITECTURE.md`](ARCHITECTURE.md)

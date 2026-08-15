@@ -692,6 +692,22 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Erreurs** : (aucune)
 - **Notes** : branche `cursor/ui-unifiee-pdf-56e3` · document de conception uniquement (pas d'implémentation UI)
 
+## 2026-08-15 20:15 — boot-unify-cleanup-root
+- **Résultat** : PASS
+- **Commande / action** : boot unique `_boot.bat` · fix `gaia_opal_run.py` sys.argv native · tri legacy/start_gaia, install_gaia_opal, _*.ps1, Creer-* → setup/
+- **Attendu** : un seul chemin boot · pas de web :8001 par défaut · stubs compat
+- **Observé** : tous Lancer-GaiaOpal* → gaia_opal_run → os.py native · `gaia_opal_panels.py` supprimé · legacy/archived/
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/boot-unify-055a`
+
+## 2026-08-15 20:10 — lancer-cleanup-tri
+- **Résultat** : PASS
+- **Commande / action** : tri 20 fichiers Lancer-*.bat · `scripts/launchers/` (dev + docs) · `_common.bat` · `LANCER.md`
+- **Attendu** : 7 lanceurs racine utiles · dev/docs rangés · plus de D:\Gaia en dur · redirects compat
+- **Observé** : racine = GaiaOpal×5 + Tests + Benchmark + Gate · 11 dev + 4 docs dans scripts/launchers · stubs redirection
+- **Erreurs** : (aucune)
+- **Notes** : branche `cursor/lancer-cleanup-055a`
+
 ## 2026-08-15 19:55 — benchmark-modeles-ollama
 - **Résultat** : PASS (pipeline) · PARTIEL (qwen3 GPU requis)
 - **Commande / action** : install Ollama 0.32.13 · pull qwen2.5:3b + qwen3:8b · `bench_quant` ×2 · `python3 -m core.eval_models qwen2.5:3b` · comparaison 6Q · `scripts/run_model_benchmark.py` créé

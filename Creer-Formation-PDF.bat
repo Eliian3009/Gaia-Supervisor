@@ -1,4 +1,3 @@
 @echo off
-chcp 65001 >nul
-cd /d "%~dp0"
-call scripts\Build-Formation-PDF.bat
+call "%~dp0scripts\launchers\setup\creer-formation-pdf.bat" %*
+exit /b %ERRORLEVEL%
