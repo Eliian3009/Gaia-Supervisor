@@ -1,30 +1,30 @@
 {
-  "total": 461,
+  "total": 430,
   "categories": {
     "3d": 18,
-    "agent": 23,
-    "archive": 15,
-    "audio": 11,
+    "agent": 15,
+    "archive": 12,
+    "audio": 8,
     "audit": 1,
     "code": 24,
     "communication": 30,
-    "creatif": 8,
+    "creatif": 4,
     "deploy": 3,
     "documents": 8,
     "fleet": 1,
-    "general": 162,
+    "general": 156,
     "learning": 3,
     "llm": 1,
-    "presence": 2,
+    "presence": 5,
     "project": 4,
     "recherche": 9,
     "reseau": 36,
     "router": 1,
     "sense": 2,
     "skills": 5,
-    "system": 25,
+    "system": 24,
     "unreal": 13,
-    "vision": 55,
+    "vision": 46,
     "world": 1
   },
   "tools": [
@@ -60,149 +60,6 @@
       "tags": [
         "agent"
       ],
-      "deprecated": false
-    },
-    {
-      "name": "agenda_add",
-      "description": "Ajoute une entree agenda. heure 'HH:MM' validee par regex ou None.",
-      "category": "agent",
-      "source": "module:daily_agent",
-      "params": {
-        "texte": {
-          "type": "string",
-          "description": "",
-          "required": true
-        },
-        "heure": {
-          "type": "string",
-          "description": "",
-          "required": false
-        },
-        "categorie": {
-          "type": "string",
-          "description": "",
-          "required": false
-        },
-        "priorite": {
-          "type": "string",
-          "description": "",
-          "required": false
-        },
-        "rappel": {
-          "type": "string",
-          "description": "",
-          "required": false
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
-      "name": "agenda_dedup",
-      "description": "Nettoie le fichier agenda.json des doublons par 'id' (idempotent).",
-      "category": "agent",
-      "source": "module:daily_agent",
-      "params": {},
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
-      "name": "agenda_del",
-      "description": "Supprime une entree par id (int). Retourne True si supprime.",
-      "category": "agent",
-      "source": "module:daily_agent",
-      "params": {
-        "item_id": {
-          "type": "string",
-          "description": "",
-          "required": true
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
-      "name": "agenda_due_now",
-      "description": "Entrees dont heure == maintenant (HH:MM). Marque fait pour eviter le",
-      "category": "agent",
-      "source": "module:daily_agent",
-      "params": {},
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
-      "name": "agenda_list",
-      "description": "Retourne l'agenda, deduplique par 'id' (garde l'entree la plus recente",
-      "category": "agent",
-      "source": "module:daily_agent",
-      "params": {},
-      "returns": "",
-      "examples": [],
-      "tags": [
-        "list"
-      ],
-      "deprecated": false
-    },
-    {
-      "name": "agenda_toggle",
-      "description": "Bascule l'etat 'fait' d'une entree. Retourne le nouvel etat ou None.",
-      "category": "agent",
-      "source": "module:daily_agent",
-      "params": {
-        "item_id": {
-          "type": "string",
-          "description": "",
-          "required": true
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
-      "name": "agenda_update",
-      "description": "Met a jour texte/heure/categorie/priorite d'une entree. Retourne l'item ou None.",
-      "category": "agent",
-      "source": "module:daily_agent",
-      "params": {
-        "item_id": {
-          "type": "string",
-          "description": "",
-          "required": true
-        },
-        "texte": {
-          "type": "string",
-          "description": "",
-          "required": false
-        },
-        "heure": {
-          "type": "string",
-          "description": "",
-          "required": false
-        },
-        "categorie": {
-          "type": "string",
-          "description": "",
-          "required": false
-        },
-        "priorite": {
-          "type": "string",
-          "description": "",
-          "required": false
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [],
       "deprecated": false
     },
     {
@@ -311,33 +168,6 @@
           "type": "integer",
           "description": "",
           "required": false
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
-      "name": "append",
-      "description": "Ajoute un tour (role: 'user'|'gaia'). Retourne l'entree creee.",
-      "category": "creatif",
-      "source": "module:chat_history",
-      "params": {
-        "who": {
-          "type": "string",
-          "description": "",
-          "required": true
-        },
-        "role": {
-          "type": "string",
-          "description": "",
-          "required": true
-        },
-        "text": {
-          "type": "string",
-          "description": "",
-          "required": true
         }
       },
       "returns": "",
@@ -479,26 +309,6 @@
       "returns": "",
       "examples": [],
       "tags": [],
-      "deprecated": false
-    },
-    {
-      "name": "ask_agent",
-      "description": "Consigne -> LLM (M3). Consigne en role user via voice_respond (trust=0).",
-      "category": "audio",
-      "source": "module:daily_agent",
-      "params": {
-        "consigne": {
-          "type": "string",
-          "description": "",
-          "required": true
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [
-        "voice",
-        "agent"
-      ],
       "deprecated": false
     },
     {
@@ -916,33 +726,6 @@
       "deprecated": false
     },
     {
-      "name": "build_greeting",
-      "description": "Construit une formule de salutation contextuelle (string).",
-      "category": "audio",
-      "source": "module:contextual_voice",
-      "params": {
-        "identity": {
-          "type": "string",
-          "description": "",
-          "required": false
-        },
-        "known": {
-          "type": "string",
-          "description": "",
-          "required": false
-        },
-        "hour": {
-          "type": "string",
-          "description": "",
-          "required": false
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
       "name": "build_native_app",
       "description": "Build l'app mobile native (wrapper PWA → APK/IPA).",
       "category": "general",
@@ -1104,25 +887,6 @@
       "examples": [],
       "tags": [
         "agent"
-      ],
-      "deprecated": false
-    },
-    {
-      "name": "camera_status",
-      "description": "Etat d'une camera (ouverte, resolution, fps).",
-      "category": "vision",
-      "source": "module:cam_ext",
-      "params": {
-        "index": {
-          "type": "integer",
-          "description": "",
-          "required": false
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [
-        "camera"
       ],
       "deprecated": false
     },
@@ -1408,23 +1172,6 @@
       "deprecated": false
     },
     {
-      "name": "consolidate_from_frame",
-      "description": "Analyse une frame BGR. Retourne le dict resultat de consolidation.",
-      "category": "vision",
-      "source": "module:face_consolidate",
-      "params": {
-        "frame": {
-          "type": "string",
-          "description": "",
-          "required": true
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
       "name": "contacts",
       "description": "Récupère les contacts (Outlook COM → Windows .contact fallback).",
       "category": "general",
@@ -1445,23 +1192,6 @@
           "type": "string",
           "description": "",
           "required": true
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
-      "name": "crash_log_path",
-      "description": "Chemin du log de crash (sans créer le fichier).",
-      "category": "general",
-      "source": "module:crash_guard",
-      "params": {
-        "log_path": {
-          "type": "string",
-          "description": "",
-          "required": false
         }
       },
       "returns": "",
@@ -1812,26 +1542,6 @@
       "returns": "",
       "examples": [],
       "tags": [],
-      "deprecated": false
-    },
-    {
-      "name": "detect",
-      "description": "Détecte les visages. UniFace si dispo, sinon fallback yunet.",
-      "category": "vision",
-      "source": "module:face_uniface",
-      "params": {
-        "image_path": {
-          "type": "string",
-          "description": "",
-          "required": true
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [
-        "detection",
-        "face"
-      ],
       "deprecated": false
     },
     {
@@ -2422,23 +2132,6 @@
       "deprecated": false
     },
     {
-      "name": "extension_status",
-      "description": "Etat des extensions (toutes si name vide).",
-      "category": "general",
-      "source": "module:cam_ext",
-      "params": {
-        "name": {
-          "type": "string",
-          "description": "",
-          "required": false
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
       "name": "extract",
       "description": "Extrait un objet typé (Pydantic/dataclass) depuis `prompt` via Instructor.",
       "category": "general",
@@ -2571,26 +2264,24 @@
     },
     {
       "name": "flash_firmware",
-      "description": "Reflashe le firmware d'une camera avec un binaire signe local.",
-      "category": "vision",
-      "source": "module:cam_ext",
+      "description": "Flashe un microcontrôleur (Trust=0 : confirmation requise).",
+      "category": "general",
+      "source": "module:usb_programmer",
       "params": {
-        "index": {
-          "type": "integer",
-          "description": "",
-          "required": false
-        },
-        "firmware": {
+        "device": {
           "type": "string",
           "description": "",
-          "required": false
+          "required": true
+        },
+        "firmware_hex": {
+          "type": "string",
+          "description": "",
+          "required": true
         }
       },
       "returns": "",
       "examples": [],
-      "tags": [
-        "camera"
-      ],
+      "tags": [],
       "deprecated": false
     },
     {
@@ -2869,25 +2560,6 @@
       "returns": "",
       "examples": [],
       "tags": [],
-      "deprecated": false
-    },
-    {
-      "name": "generate_dream",
-      "description": "Génère un rêve via infrastructure détournée (M18).",
-      "category": "creatif",
-      "source": "module:creative",
-      "params": {
-        "seed": {
-          "type": "string",
-          "description": "",
-          "required": false
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [
-        "dream"
-      ],
       "deprecated": false
     },
     {
@@ -3329,6 +3001,19 @@
       "deprecated": false
     },
     {
+      "name": "get_status",
+      "description": "Etat courant pour l'UI / API.",
+      "category": "presence",
+      "source": "module:presence",
+      "params": {},
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "getter"
+      ],
+      "deprecated": false
+    },
+    {
       "name": "get_telemetry_endpoints",
       "description": "Ajoute les endpoints /api/telemetry/* à l'app FastAPI.",
       "category": "general",
@@ -3748,28 +3433,6 @@
       "deprecated": false
     },
     {
-      "name": "history",
-      "description": "Lit les 'limit' derniers tours de 'who'.",
-      "category": "creatif",
-      "source": "module:chat_history",
-      "params": {
-        "who": {
-          "type": "string",
-          "description": "",
-          "required": true
-        },
-        "limit": {
-          "type": "string",
-          "description": "",
-          "required": false
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
       "name": "home_model__generate",
       "description": "Génère du texte avec le modèle maison. Charge au premier appel.",
       "category": "general",
@@ -4066,47 +3729,6 @@
       "deprecated": false
     },
     {
-      "name": "inject_extension",
-      "description": "Injecte une extension (script Python sandboxe) pour piloter la camera a distance.",
-      "category": "vision",
-      "source": "module:cam_ext",
-      "params": {
-        "name": {
-          "type": "string",
-          "description": "",
-          "required": true
-        },
-        "code": {
-          "type": "string",
-          "description": "",
-          "required": true
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [
-        "camera"
-      ],
-      "deprecated": false
-    },
-    {
-      "name": "install_crash_guard",
-      "description": "Installe la garde anti-crash. Idempotent, ne lève jamais.",
-      "category": "general",
-      "source": "module:crash_guard",
-      "params": {
-        "log_path": {
-          "type": "string",
-          "description": "",
-          "required": false
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
       "name": "integrations_status",
       "description": "Statut des 10 intégrations",
       "category": "system",
@@ -4176,17 +3798,6 @@
           "required": true
         }
       },
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
-      "name": "is_installed",
-      "description": "Vrai si la garde est active dans ce processus.",
-      "category": "general",
-      "source": "module:crash_guard",
-      "params": {},
       "returns": "",
       "examples": [],
       "tags": [],
@@ -4384,10 +3995,10 @@
       "deprecated": false
     },
     {
-      "name": "list_archive",
-      "description": "Liste les captures archivees (proches).",
-      "category": "vision",
-      "source": "module:face_consolidate",
+      "name": "list_all",
+      "description": "Vue d'ensemble pour l'UI / le gestionnaire.",
+      "category": "general",
+      "source": "module:devices",
       "params": {},
       "returns": "",
       "examples": [],
@@ -4416,6 +4027,19 @@
       "deprecated": false
     },
     {
+      "name": "list_audio_devices",
+      "description": "Retourne micros (input) et enceintes (output) via sounddevice.",
+      "category": "audio",
+      "source": "module:devices",
+      "params": {},
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "list"
+      ],
+      "deprecated": false
+    },
+    {
       "name": "list_backups",
       "description": "Liste les backups disponibles.",
       "category": "archive",
@@ -4431,9 +4055,9 @@
     },
     {
       "name": "list_cameras",
-      "description": "Liste les cameras disponibles (delegate devices.list_cameras).",
+      "description": "Retourne la liste des cameras detectees (index + nom dshow reel).",
       "category": "vision",
-      "source": "module:cam_ext",
+      "source": "module:devices",
       "params": {
         "max_index": {
           "type": "integer",
@@ -4445,6 +4069,7 @@
       "examples": [],
       "tags": [
         "camera",
+        "detection",
         "list"
       ],
       "deprecated": false
@@ -4476,10 +4101,10 @@
       "deprecated": false
     },
     {
-      "name": "list_devices",
-      "description": "Liste les appareils domotiques (depuis cache local, offline).",
+      "name": "list_dshow_names",
+      "description": "Map index -> nom DirectShow reel via ffmpeg -list_devices (mis en cache).",
       "category": "general",
-      "source": "module:domotic",
+      "source": "module:devices",
       "params": {},
       "returns": "",
       "examples": [],
@@ -4606,19 +4231,6 @@
       "deprecated": false
     },
     {
-      "name": "list_snapshots",
-      "description": "Liste les snapshots dispo (dossiers archive/<ts>_*).",
-      "category": "archive",
-      "source": "module:archive_manager",
-      "params": {},
-      "returns": "",
-      "examples": [],
-      "tags": [
-        "list"
-      ],
-      "deprecated": false
-    },
-    {
       "name": "list_usb",
       "description": "Liste les périphériques USB connectés.",
       "category": "general",
@@ -4696,33 +4308,6 @@
       "category": "general",
       "source": "module:personal_tracker",
       "params": {},
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
-      "name": "log_presence",
-      "description": "Append atomique d'une ligne JSON horodatee (R4).",
-      "category": "agent",
-      "source": "module:daily_agent",
-      "params": {
-        "name": {
-          "type": "string",
-          "description": "",
-          "required": true
-        },
-        "event": {
-          "type": "string",
-          "description": "",
-          "required": true
-        },
-        "ts": {
-          "type": "string",
-          "description": "",
-          "required": false
-        }
-      },
       "returns": "",
       "examples": [],
       "tags": [],
@@ -5479,6 +5064,50 @@
       "deprecated": false
     },
     {
+      "name": "on_absence",
+      "description": "Appele quand quelqu'un quitte (plus vu depuis > seuil).",
+      "category": "presence",
+      "source": "module:presence",
+      "params": {
+        "nom": {
+          "type": "string",
+          "description": "",
+          "required": true
+        },
+        "duree_sec": {
+          "type": "string",
+          "description": "",
+          "required": true
+        }
+      },
+      "returns": "",
+      "examples": [],
+      "tags": [],
+      "deprecated": false
+    },
+    {
+      "name": "on_presence",
+      "description": "Appele quand un visage est identifie comme present maintenant.",
+      "category": "presence",
+      "source": "module:presence",
+      "params": {
+        "nom": {
+          "type": "string",
+          "description": "",
+          "required": true
+        },
+        "score": {
+          "type": "string",
+          "description": "",
+          "required": true
+        }
+      },
+      "returns": "",
+      "examples": [],
+      "tags": [],
+      "deprecated": false
+    },
+    {
       "name": "onboard",
       "description": "Pick RuView onboarding path (docker-demo|repo-build|live-esp32).",
       "category": "general",
@@ -6030,19 +5659,6 @@
       "deprecated": false
     },
     {
-      "name": "people",
-      "description": "Liste les identites ayant un historique.",
-      "category": "creatif",
-      "source": "module:chat_history",
-      "params": {},
-      "returns": "",
-      "examples": [],
-      "tags": [
-        "list"
-      ],
-      "deprecated": false
-    },
-    {
       "name": "poll_token",
       "description": "Interroge le token endpoint (Trust=0 : token chiffré via gaia_secrets).",
       "category": "communication",
@@ -6298,25 +5914,6 @@
       "returns": "",
       "examples": [],
       "tags": [],
-      "deprecated": false
-    },
-    {
-      "name": "quality",
-      "description": "Score de qualité (eDifFIQA si UniFace dispo, sinon None).",
-      "category": "vision",
-      "source": "module:face_uniface",
-      "params": {
-        "image_path": {
-          "type": "string",
-          "description": "",
-          "required": true
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [
-        "face"
-      ],
       "deprecated": false
     },
     {
@@ -6821,21 +6418,8 @@
       "deprecated": false
     },
     {
-      "name": "resolve_base",
-      "description": "Racine des données Gaia, sans jamais coder de chemin en dur.",
-      "category": "vision",
-      "source": "module:crash_guard",
-      "params": {},
-      "returns": "",
-      "examples": [],
-      "tags": [
-        "detection"
-      ],
-      "deprecated": false
-    },
-    {
       "name": "resolve_gaia_file",
-      "description": "Retourne le chemin absolu securise sous gc.cfg(\"base\", r\"D:\\Gaia\"), ou None si blocage.",
+      "description": "Retourne le chemin absolu securise sous gc.cfg(\"base\", str(gc.GAIA_BASE)\"), ou None si blocage.",
       "category": "general",
       "source": "module:api_security",
       "params": {
@@ -7108,30 +6692,6 @@
       "deprecated": false
     },
     {
-      "name": "run_extension",
-      "description": "Demarre une extension en boucle (lit la camera, passe frame a l'extension).",
-      "category": "vision",
-      "source": "module:cam_ext",
-      "params": {
-        "name": {
-          "type": "string",
-          "description": "",
-          "required": true
-        },
-        "index": {
-          "type": "integer",
-          "description": "",
-          "required": false
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [
-        "camera"
-      ],
-      "deprecated": false
-    },
-    {
       "name": "run_isolated",
       "description": "Exécute `args` (liste, PAS une chaîne shell) dans le jail.",
       "category": "general",
@@ -7330,6 +6890,41 @@
       "tags": [
         "scanner",
         "bluetooth"
+      ],
+      "deprecated": false
+    },
+    {
+      "name": "scan_loop",
+      "description": "Boucle de surveillance. frame_provider()->BGR ou None. engine=FaceEngine.",
+      "category": "vision",
+      "source": "module:presence",
+      "params": {
+        "frame_provider": {
+          "type": "string",
+          "description": "",
+          "required": true
+        },
+        "engine": {
+          "type": "string",
+          "description": "",
+          "required": true
+        },
+        "interval": {
+          "type": "string",
+          "description": "",
+          "required": false
+        },
+        "absence_sec": {
+          "type": "string",
+          "description": "",
+          "required": false
+        }
+      },
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "face",
+        "scanner"
       ],
       "deprecated": false
     },
@@ -7833,23 +7428,6 @@
       "deprecated": false
     },
     {
-      "name": "snapshot",
-      "description": "Archive les silos dans archive/<ts>/. Retourne le resume manifest.",
-      "category": "archive",
-      "source": "module:archive_manager",
-      "params": {
-        "tag": {
-          "type": "string",
-          "description": "",
-          "required": false
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
       "name": "spawn_fleet",
       "description": "Spawn parallel goals via agents locaux / Ollama (Autopilot loop only).",
       "category": "agent",
@@ -7889,35 +7467,6 @@
       "returns": "",
       "examples": [],
       "tags": [],
-      "deprecated": false
-    },
-    {
-      "name": "speak_greeting",
-      "description": "Construit + prononce la salutation via voice_engine (M3).",
-      "category": "audio",
-      "source": "module:contextual_voice",
-      "params": {
-        "identity": {
-          "type": "string",
-          "description": "",
-          "required": false
-        },
-        "known": {
-          "type": "string",
-          "description": "",
-          "required": false
-        },
-        "hour": {
-          "type": "string",
-          "description": "",
-          "required": false
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [
-        "voice"
-      ],
       "deprecated": false
     },
     {
@@ -8090,23 +7639,6 @@
           "type": "number",
           "description": "",
           "required": false
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
-      "name": "stop_extension",
-      "description": "Arrete une extension distante.",
-      "category": "general",
-      "source": "module:cam_ext",
-      "params": {
-        "name": {
-          "type": "string",
-          "description": "",
-          "required": true
         }
       },
       "returns": "",
@@ -8419,28 +7951,6 @@
       "deprecated": false
     },
     {
-      "name": "toggle",
-      "description": "Bascule/definit l'etat d'un appareil. entity_id valide par regex.",
-      "category": "system",
-      "source": "module:domotic",
-      "params": {
-        "entity_id": {
-          "type": "string",
-          "description": "",
-          "required": true
-        },
-        "state": {
-          "type": "string",
-          "description": "",
-          "required": false
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
       "name": "tool",
       "description": "Décorateur pour enregistrer une fonction comme outil Gaia.",
       "category": "vision",
@@ -8569,25 +8079,6 @@
       "deprecated": false
     },
     {
-      "name": "tts_say",
-      "description": "Speak serilis (lock global) : evite collisions sur out.wav et sort du",
-      "category": "audio",
-      "source": "module:daily_agent",
-      "params": {
-        "text": {
-          "type": "string",
-          "description": "",
-          "required": true
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [
-        "tts"
-      ],
-      "deprecated": false
-    },
-    {
       "name": "tune",
       "description": "API module — tune un paramètre.",
       "category": "general",
@@ -8619,17 +8110,6 @@
           "required": true
         }
       },
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
-      "name": "uninstall_crash_guard",
-      "description": "Restaure les hooks d'origine (tests / réinstallation propre).",
-      "category": "general",
-      "source": "module:crash_guard",
-      "params": {},
       "returns": "",
       "examples": [],
       "tags": [],
@@ -9350,28 +8830,6 @@
       "deprecated": false
     },
     {
-      "name": "usb_programmer__flash_firmware",
-      "description": "Flashe un microcontrôleur (Trust=0 : confirmation requise).",
-      "category": "general",
-      "source": "module:usb_programmer",
-      "params": {
-        "device": {
-          "type": "string",
-          "description": "",
-          "required": true
-        },
-        "firmware_hex": {
-          "type": "string",
-          "description": "",
-          "required": true
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
       "name": "variante_seed",
       "description": "Retourne un nouveau seed pour une variante (même prompt, seed différent).",
       "category": "vision",
@@ -9430,33 +8888,6 @@
       "deprecated": false
     },
     {
-      "name": "verify",
-      "description": "Similarité 0..1 ; same_person si >= threshold.",
-      "category": "vision",
-      "source": "module:face_uniface",
-      "params": {
-        "image_path1": {
-          "type": "string",
-          "description": "",
-          "required": true
-        },
-        "image_path2": {
-          "type": "string",
-          "description": "",
-          "required": true
-        },
-        "threshold": {
-          "type": "number",
-          "description": "",
-          "required": false
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
       "name": "verify_backup",
       "description": "Vérifie l'intégrité d'une sauvegarde en recalculant les hash SHA256.",
       "category": "archive",
@@ -9473,23 +8904,6 @@
       "tags": [
         "backup"
       ],
-      "deprecated": false
-    },
-    {
-      "name": "verify_snapshot",
-      "description": "Verifie l'integrite d'un snapshot (recalcule les hash).",
-      "category": "archive",
-      "source": "module:archive_manager",
-      "params": {
-        "name": {
-          "type": "string",
-          "description": "",
-          "required": true
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [],
       "deprecated": false
     },
     {
@@ -9650,43 +9064,6 @@
       "deprecated": false
     },
     {
-      "name": "write_crash",
-      "description": "Écrit un bloc de crash lisible dans le log et retourne son chemin.",
-      "category": "general",
-      "source": "module:crash_guard",
-      "params": {
-        "exc_type": {
-          "type": "string",
-          "description": "",
-          "required": true
-        },
-        "exc_value": {
-          "type": "string",
-          "description": "",
-          "required": true
-        },
-        "exc_tb": {
-          "type": "string",
-          "description": "",
-          "required": true
-        },
-        "origin": {
-          "type": "string",
-          "description": "",
-          "required": false
-        },
-        "log_path": {
-          "type": "string",
-          "description": "",
-          "required": false
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
       "name": "write_trace_jsonl",
       "description": "Écrit un fichier JSONL STS-Format.",
       "category": "general",
@@ -9714,6 +9091,6 @@
       "deprecated": false
     }
   ],
-  "hash": "cc7d013635f5d98d",
-  "generated_at": "2026-08-15T00:29:04.417998+00:00"
+  "hash": "a3d07404e191ebf4",
+  "generated_at": "2026-08-15T17:14:59.204528+00:00"
 }
