@@ -17,6 +17,11 @@ import numpy as np
 from pathlib import Path
 
 try:
+    from core import gaia_common as gc
+except ImportError:
+    import gaia_common as gc
+
+try:
     from core.gaia_common import cfg
 except Exception:
     def cfg(k, d=None): return d

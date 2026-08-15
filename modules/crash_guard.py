@@ -58,7 +58,12 @@ __all__ = [
 ]
 
 # Défaut documenté (NORME : unique occurrence tolérée, en dernier recours seulement)
-_BASE_DEFAULT = gc.GAIA_BASE
+def _base_default() -> str:
+    env_win = os.environ.get("GAIA_BASE_WINDOWS")
+    if env_win:
+        return str(Path(env_win).expanduser().resolve())
+    drive = os.environ.get("SystemDrive", "C:")
+    return str((Path(drive) / "Gaia").resolve())
 _CRASH_LOG_NAME = "gaia_crash.log"
 _SEP = "=" * 78
 
@@ -121,7 +126,7 @@ def resolve_base() -> str:
     except Exception:
         pass
 
-    return _BASE_DEFAULT
+    return _base_default()
 
 
 def _explicit_cfg(key: str):
