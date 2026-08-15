@@ -53,6 +53,19 @@ LLM_PIPELINES = {
     "qdrant_index": "Qdrant RAG vectoriel",
 }
 
+# I/O au niveau module pipeline (entrée → sortie du pipe LLM)
+LLM_PIPELINE_IO: dict[str, tuple[str, str]] = {
+    "litellm_pipeline": ("messages[] · prompt · model?", "texte LLM (str)"),
+    "dspy_pipeline": ("prompt · contexte agent", "réponse structurée DSPy"),
+    "dspy_pipelines": ("prompt · module DSPy", "réponse pipeline"),
+    "instructor_pipeline": ("prompt · schema Pydantic", "objet typé validé"),
+    "outlines_pipeline": ("prompt · grammaire JSON/regex", "texte contraint"),
+    "litellm_router": ("route_key · messages", "backend LLM sélectionné"),
+    "qdrant_index": ("query str · limit", "vecteurs + scores"),
+}
+
+DEFAULT_OUTPUT = "`{ok: bool, result?: any, error?: str}`"
+
 SCAN_PIPE_LABELS = {
     "module": "scan_modules",
     "kernel": "scan_kernel",
@@ -177,6 +190,105 @@ def alias_target(tool_name: str, source: str) -> str:
     return ""
 
 
+def _ast_signature(file_path: str, fn_name: str) -> str:
+    """Infère entrée depuis la signature Python si params registry vide."""
+    p = ROOT / file_path
+    if not p.is_file():
+        return ""
+    try:
+        tree = ast.parse(p.read_text(encoding="utf-8"))
+    except OSError:
+        return ""
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == fn_name:
+            parts = []
+            for arg in node.args.args:
+                if arg.arg == "self":
+                    continue
+                parts.append(f"{arg.arg}")
+            if node.args.vararg:
+                parts.append(f"*{node.args.vararg.arg}")
+            if node.args.kwarg:
+                parts.append(f"**{node.args.kwarg.arg}")
+            return ", ".join(parts) if parts else "—"
+    return ""
+
+
+def format_entree(tool: dict, file_path: str, fn_name: str) -> str:
+    params = tool.get("params") or {}
+    if params:
+        req = [f"`{k}`:{v.get('type', '?')}" for k, v in params.items() if v.get("required")]
+        opt = [f"`{k}`?" for k, v in params.items() if not v.get("required")]
+        bits = req + opt
+        return ", ".join(bits) if bits else "—"
+    sig = _ast_signature(file_path, fn_name.split("::")[-1].replace("()", ""))
+    if sig and sig != "—":
+        return sig
+    return "—"
+
+
+def format_sortie(tool: dict) -> str:
+    ret = (tool.get("returns") or "").strip()
+    if ret:
+        return f"`{ret}`"
+    return DEFAULT_OUTPUT
+
+
+def format_direction(
+    tool_name: str,
+    pipe: str,
+    apps: list[str],
+    fn_label: str,
+    entree: str,
+) -> str:
+    """Direction du flux : qui appelle → quoi → où."""
+    if apps:
+        src = f"`apps/{apps[0]}`"
+        if len(apps) > 1:
+            src = f"`apps/[{','.join(apps[:2])}{'…' if len(apps) > 2 else ''}]`"
+    elif pipe == "scan_integrations":
+        src = "`Autopilot/Chat`"
+    else:
+        src = "`Terminal/Chat`"
+    if pipe == "scan_integrations":
+        mid = f"`{tool_name}` → `{fn_label}`"
+    else:
+        mid = f"`{tool_name}({entree[:40]}{'…' if len(entree) > 40 else ''})`"
+    return f"{src} → ToolRegistry → {mid} → UI"
+
+
+def pipe_scan_direction(pipe: str) -> tuple[str, str, str]:
+    """Direction du pipe d'enregistrement (boot), entrée/sortie du scan."""
+    table = {
+        "scan_modules": (
+            "boot → `modules/*.py` → registre",
+            "fonctions publiques `@tool` / exportées",
+            "entrée `Tool` dans `ToolRegistry._tools`",
+        ),
+        "scan_kernel": (
+            "boot → `kernel/*.py` → registre",
+            "stubs noyau déclarés",
+            "entrée `Tool` (catégorie kernel)",
+        ),
+        "scan_skills": (
+            "boot → `modules/skills.py` → registre",
+            "skills agent déclarés",
+            "entrée `Tool` (catégorie skills)",
+        ),
+        "scan_gaia_manifest": (
+            "boot → manifest Gaia → registre",
+            "apps manifest",
+            "entrée `Tool` (catégorie system)",
+        ),
+        "scan_integrations": (
+            "boot → alias → module cible → registre",
+            "nom alias stable (`unreal_status`…)",
+            "pointe vers `modules.*::fn` réel",
+        ),
+    }
+    return table.get(pipe, ("boot → scan → registre", "module source", "entrée Tool"))
+
+
 def main() -> int:
     if not REGISTRY.is_file():
         print("FAIL: registry absent", file=sys.stderr)
@@ -195,28 +307,58 @@ def main() -> int:
         "",
         f"Inventaire complet depuis `main` · **{data.get('total', len(tools))}** outils · hash `{data.get('hash', '?')}`",
         "",
-        "Pour chaque outil : emplacement fichier, fonction, **pipe d'enregistrement** (scan ToolRegistry),",
-        "pipeline LLM le cas échéant, et **apps UI** qui l'appellent via `call_tool()`.",
+        "Pour chaque outil : **direction du flux**, **entrée**, **sortie**, emplacement, pipe d'enregistrement,",
+        "pipeline LLM le cas échéant, et apps UI qui l'appellent via `call_tool()`.",
         "",
         "Régénérer : `python scripts/generate_outils_pipes.py`",
         "",
-        "## Pipes d'enregistrement (ToolRegistry)",
+        "## Schéma global du pipe runtime",
         "",
-        "| Pipe | Rôle |",
-        "|---|---|",
-        "| `scan_modules` | Auto-scan `modules/*.py` — fonctions publiques `@tool` ou exportées |",
-        "| `scan_kernel` | Stubs / outils noyau `kernel/*.py` |",
-        "| `scan_skills` | Agent skills (`modules/skills.py`) |",
-        "| `scan_gaia_manifest` | Manifest apps Gaia |",
-        "| `scan_integrations` | Alias stables Autopilot / bridges (Unreal, RuView, Openship…) |",
+        "```mermaid",
+        "flowchart LR",
+        "  subgraph entree [Entrée]",
+        "    A[App PyQt6 / Chat / Terminal]",
+        "    K[\"call_tool(nom, **kwargs)\"]",
+        "  end",
+        "  subgraph noyau [ToolRegistry]",
+        "    R[get / call]",
+        "    P{Pipe}",
+        "  end",
+        "  subgraph execution [Exécution]",
+        "    M[\"modules/*.py :: fn(**kwargs)\"]",
+        "    AL[scan_integrations alias]",
+        "  end",
+        "  subgraph sortie [Sortie]",
+        "    O[\"{ok: bool, result?, error?}\"]",
+        "    U[UI preview / statusBar]",
+        "  end",
+        "  A --> K --> R --> P",
+        "  P -->|scan_modules| M",
+        "  P -->|scan_integrations| AL --> M",
+        "  M --> O --> U",
+        "```",
         "",
-        "## Pipelines LLM (modules `*_pipeline.py`)",
+        "**Convention sortie** : toute réponse UI passe par `{ok: true, result: …}` ou `{ok: false, error: …}`",
+        "(norme `CONVENTIONS.md`, méthode `Tool.call()` dans `kernel/tool.py`).",
         "",
-        "| Module | Pipeline |",
-        "|---|---|",
+        "## Pipes d'enregistrement (boot → registre)",
+        "",
+        "| Pipe | Direction | Entrée du pipe | Sortie du pipe |",
+        "|---|---|---|---|",
+        "| `scan_modules` | boot → `modules/*.py` → registre | fonctions publiques `@tool` / exportées | entrée `Tool` dans `_tools` |",
+        "| `scan_kernel` | boot → `kernel/*.py` → registre | stubs noyau déclarés | entrée `Tool` (catégorie kernel) |",
+        "| `scan_skills` | boot → `modules/skills.py` → registre | skills agent | entrée `Tool` (catégorie skills) |",
+        "| `scan_gaia_manifest` | boot → manifest → registre | apps manifest | entrée `Tool` (catégorie system) |",
+        "| `scan_integrations` | boot → alias → module cible → registre | nom alias (`unreal_status`…) | pointe vers `modules.*::fn` |",
+        "",
+        "## Pipelines LLM — direction entrée → sortie",
+        "",
+        "| Module | Pipeline | Entrée | Sortie |",
+        "|---|---|---|---|",
     ]
     for mod, label in sorted(LLM_PIPELINES.items()):
-        lines.append(f"| `modules/{mod}.py` | {label} |")
+        ent, sort = LLM_PIPELINE_IO.get(mod, ("prompt / messages", "texte / JSON"))
+        lines.append(f"| `modules/{mod}.py` | {label} | {ent} | {sort} |")
 
     lines.extend(["", "## Index par catégorie", ""])
 
@@ -225,23 +367,28 @@ def main() -> int:
         lines.append(f"### {cat} ({len(items)})")
         lines.append("")
         lines.append(
-            "| Outil | Fichier | Fonction | Pipe | Pipeline LLM | Apps UI |"
+            "| Outil | Direction | Entrée | Sortie | Fichier | Pipe | Apps |"
         )
-        lines.append("|---|---|---|---|---|---|")
+        lines.append("|---|---|---|---|---|---|---|")
         for t in items:
             name = t["name"]
             src = t.get("source", "")
             path = source_to_path(src)
             fn = resolve_function(name, path)
             pipe = scan_pipe_label(src, name)
-            pllm = llm_pipeline_for(src, path)
             alias = alias_target(name, src)
             if alias and pipe == "scan_integrations":
                 fn = alias
-            apps = ", ".join(app_idx.get(name, [])) or "—"
-            pllm_cell = pllm or "—"
+            apps_list = app_idx.get(name, [])
+            apps = ", ".join(apps_list) or "—"
+            entree = format_entree(t, path, fn)
+            sortie = format_sortie(t)
+            direction = format_direction(name, pipe, apps_list, fn, entree)
+            # échapper | dans cellules
+            entree_cell = entree.replace("|", "\\|")
+            direction_cell = direction.replace("|", "\\|")
             lines.append(
-                f"| `{name}` | `{path}` | `{fn}` | `{pipe}` | {pllm_cell} | {apps} |"
+                f"| `{name}` | {direction_cell} | {entree_cell} | {sortie} | `{path}` | `{pipe}` | {apps} |"
             )
         lines.append("")
 
@@ -263,9 +410,17 @@ def main() -> int:
             name = t["name"]
             desc = (t.get("description") or "").replace("|", "\\|")
             pipe = scan_pipe_label(t.get("source", ""), name)
-            apps = ", ".join(app_idx.get(name, [])) or "aucune"
+            apps_list = app_idx.get(name, [])
+            apps = ", ".join(apps_list) or "aucune"
             tags = ", ".join(t.get("tags") or []) or "—"
+            path = source_to_path(t.get("source", ""))
+            fn = resolve_function(name, path)
+            entree = format_entree(t, path, fn)
+            sortie = format_sortie(t)
+            direction = format_direction(name, pipe, apps_list, fn, entree)
             lines.append(f"- **`{name}`** — {desc}")
+            lines.append(f"  - **Direction** : {direction}")
+            lines.append(f"  - **Entrée** : {entree} → **Sortie** : {sortie}")
             lines.append(f"  - Pipe: `{pipe}` · Tags: {tags} · Apps: {apps}")
         lines.append("")
 
@@ -273,9 +428,11 @@ def main() -> int:
         [
             "## Notes",
             "",
-            "- **Apps UI** : panneaux PyQt6 dans `apps/*/panel.py` utilisant `BaseAppPanel.call_tool()`.",
-            "- **Alias** : `scan_integrations` expose un nom stable (ex. `unreal_status`) vers `modules.unreal_bridge.unreal_status`.",
-            "- Outils sans app dédiée restent accessibles via Terminal (`apps/terminal`) ou le chat Ga-ia.",
+            "- **Direction runtime** : `App → call_tool(nom, kwargs) → ToolRegistry.call → module.fn → {ok, result} → UI`.",
+            "- **Entrée** : paramètres du registre (`params`) ou signature AST si absent.",
+            "- **Sortie** : champ `returns` du registre, sinon enveloppe normée `{ok, result?, error?}`.",
+            "- **Alias** : `scan_integrations` — entrée = nom alias, exécution = fonction cible du module bridge.",
+            "- Outils sans app dédiée : Terminal (`apps/terminal`) ou chat Ga-ia.",
             "- Aligner le registre : `python tools/export_registry.py` puis régénérer ce document.",
             "",
         ]
