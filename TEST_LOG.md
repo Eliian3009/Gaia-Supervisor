@@ -4,6 +4,22 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-15 13:25 — phase6-build-smoke-linux
+- **Résultat** : PASS (après fix QtSvg)
+- **Commande / action** : `pyinstaller build_opal.spec` · `./dist/Gaia-Opal-1.0_Final/Gaia-Opal-1.0_Final` (timeout 8s)
+- **Attendu** : build one-folder OK · binaire démarre sans ImportError · boot kernel + UI
+- **Observé** : échec initial `ModuleNotFoundError: PyQt6.QtSvg` (exclu dans spec) · fix : retirer exclusion QtSvg, ajouter `assets/` + hiddenimports · rebuild OK · boot Gaia-OS + « Kernel prêt — démarrage UI »
+- **Erreurs** : (aucune bloquante post-fix) · smoke EXE Windows non exécuté (Linux VM)
+- **Notes** : branche `cursor/phase6-build-fix-055a` · revue indépendante tâches autre agent (phases 1–7 non poussées sur `main`)
+
+## 2026-08-15 13:22 — relecture-post-phase6-main
+- **Résultat** : PASS (code) · SKIP (travail autre agent)
+- **Commande / action** : inspection `ui/ui_typography.py`, `core/ui_skin.py` · `verify_skin_button_logic.py` 5/5 · `export_registry.py --check` · pytest partiel
+- **Attendu** : exports typo OK · `get_concept` gère slugs invalides · pas de régression sprint UI
+- **Observé** : `ui_typography` exports complets (`chrome_font`, `organic_family_css`, etc.) · `get_concept` → `Optional[SkinVariant]` avec fallback dans `skin_layouts` · registry **461** outils hash `cc7d013635f5d98d` · pas de `CORRECTIONS-COMPLETES.md` ni archive_2026-08-15 sur `main`
+- **Erreurs** : segfault pytest fin session (VM, connu)
+- **Notes** : tâches image (Phase 7, gaia-os.html) en attente push autre agent
+
 ## 2026-08-15 00:48 — merge-pr-39-main
 - **Résultat** : PASS
 - **Commande / action** : `git merge origin/cursor/ui-homogene-055a` → `main` · push `origin main`

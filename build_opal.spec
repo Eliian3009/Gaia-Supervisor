@@ -22,7 +22,7 @@ EXCLUDE_MODS = [
     'PyQt6.QtWebKit', 'PyQt6.QtWebEngine', 'PyQt6.QtMultimedia',
     'PyQt6.QtBluetooth', 'PyQt6.QtNetwork', 'PyQt6.QtSql',
     'PyQt6.QtTest', 'PyQt6.QtDBus', 'PyQt6.QtQml', 'PyQt6.QtQuick',
-    'PyQt6.QtSvg', 'PyQt6.QtUiTools',
+    'PyQt6.QtUiTools',
 ]
 
 BAD_PY = ('devices.py', 'face_engine.py', 'faces.py')
@@ -43,12 +43,14 @@ a = Analysis(
         (str(ROOT / 'bootstrap.py'), '.'),
         (str(ROOT / 'gaia_chat.py'), '.'),
         (str(ROOT / 'apps'), 'apps'),
+        (str(ROOT / 'assets'), 'assets'),
         (str(ROOT / 'gaia.json.example'), 'gaia.json'),
         (str(ROOT / 'VERSION'), '.'),
         (str(ROOT / 'VERSION_MANIFEST.json'), '.'),
     ],
     hiddenimports=[
-        'PyQt6.QtWidgets', 'PyQt6.QtCore', 'PyQt6.QtGui',
+        'PyQt6.QtWidgets', 'PyQt6.QtCore', 'PyQt6.QtGui', 'PyQt6.QtSvg',
+        'ui.ui_typography', 'ui.skin_icons', 'ui.skin_selector', 'ui.skin_concept_button',
         'bootstrap', 'gaia_chat', 'ui_cube', 'apps', 'apps.registry', 'apps.base',
         'apps.network.panel', 'apps.mail.panel', 'apps.agenda.panel',
         'ui.status_column', 'ui.expert_sidebar', 'ui.novice_home',
