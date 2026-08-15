@@ -9,6 +9,7 @@ Poll tiered (threads + signaux Qt thread-safe) :
 """
 from __future__ import annotations
 
+import os
 import shutil
 import json
 import subprocess
@@ -224,6 +225,7 @@ class StatusColumn(QFrame):
         self.setMinimumWidth(min_w)
         self.setMaximumWidth(max_w)
         self._ping = ping_fn or self._default_ping
+        self._stopped = False
 
         self._build_ui()
         self._start_timers()
@@ -248,6 +250,8 @@ class StatusColumn(QFrame):
             pass
 
     def _default_ping(self, ip: str, timeout: float = 0.5) -> bool:
+        if os.environ.get("GAIA_SIM"):
+            return False
         try:
             from kernel.node import portable_ping
 
@@ -423,6 +427,7 @@ class StatusColumn(QFrame):
         self._poll_monitoring()
 
     def stop_timers(self) -> None:
+        self._stopped = True
         for name in ("_t_ping", "_t_res", "_t_dev", "_t_usb", "_t_mail", "_t_auto", "_t_mon"):
             t = getattr(self, name, None)
             if t is not None:
@@ -450,7 +455,18 @@ class StatusColumn(QFrame):
         self._last_refresh.setText(f"Mise à jour : {datetime.now().strftime('%H:%M:%S')}")
 
     def _run_bg(self, work: Callable[[], None]) -> None:
-        threading.Thread(target=work, daemon=True).start()
+        if self._stopped:
+            return
+
+        def guarded() -> None:
+            if self._stopped:
+                return
+            try:
+                work()
+            except Exception:
+                pass
+
+        threading.Thread(target=guarded, daemon=True).start()
 
     # ── Polls ──
 

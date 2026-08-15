@@ -36,13 +36,18 @@ def test_apply_skin_layout_expert_shell():
     from ui.expert_shell import GaiaExpertShell
     from ui.skin_layouts import apply_skin_layout
 
-    app = QApplication([])
-    shell = GaiaExpertShell("expert", "Gaia Minimal")
+    app = QApplication.instance() or QApplication([])
+    shell = GaiaExpertShell("expert", "Gaia Minimal", ping_fn=lambda _ip, _timeout=0.5: False)
     shell.show()
     app.processEvents()
-    for concept in list_concepts():
-        apply_skin_layout(shell, concept.slug)
+    try:
+        for concept in list_concepts():
+            apply_skin_layout(shell, concept.slug)
+            app.processEvents()
+            # Homogénéisation rail-contextuel : barre modules visible sur tous les skins
+            assert shell.module_bar.isVisible(), concept.slug
+            assert shell.module_bar.minimumHeight() >= 38, concept.slug
+    finally:
+        shell.stop_timers()
+        shell.close()
         app.processEvents()
-        # Homogénéisation rail-contextuel : barre modules visible sur tous les skins
-        assert shell.module_bar.isVisible(), concept.slug
-        assert shell.module_bar.minimumHeight() >= 38, concept.slug
