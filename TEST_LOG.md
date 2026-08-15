@@ -692,6 +692,14 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Erreurs** : (aucune)
 - **Notes** : branche `cursor/ui-unifiee-pdf-56e3` · document de conception uniquement (pas d'implémentation UI)
 
+## 2026-08-15 20:22 — merge-cleanup-main
+- **Résultat** : PASS
+- **Commande / action** : `git merge cursor/boot-unify-055a` → `main` · push `a87897b` · suppression branches remote cursor/*-055a mergées
+- **Attendu** : main = boot unique + LANCER + README + benchmarks + screenshots
+- **Observé** : fast-forward main · pytest boot+skins **18/18 PASS** · PR #42-45 merged · 6 branches remote supprimées
+- **Erreurs** : (aucune)
+- **Notes** : `origin/main` à jour
+
 ## 2026-08-15 20:15 — boot-unify-cleanup-root
 - **Résultat** : PASS
 - **Commande / action** : boot unique `_boot.bat` · fix `gaia_opal_run.py` sys.argv native · tri legacy/start_gaia, install_gaia_opal, _*.ps1, Creer-* → setup/
