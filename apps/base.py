@@ -136,7 +136,7 @@ _FALLBACKS: dict[str, tuple[str, str]] = {
     "dream_all": ("gaia_dreams", "dream_all"),
     "illustrate": ("gaia_dreams_image", "illustrate"),
     # Files / archives
-    "query": ("rag_docs", "query"),
+    "docs_query": ("rag_docs", "docs_query"),
     "index_docs": ("rag_docs", "index_docs"),
     "list_snapshots": ("archive_manager", "list_snapshots"),
     # Mail
@@ -207,6 +207,16 @@ _FALLBACKS: dict[str, tuple[str, str]] = {
     "hf_trace_donate": ("hf_spaces_tools", "hf_trace_donate"),
     "gaia_os_stack": ("hf_spaces_tools", "gaia_os_stack"),
     "hf_spaces_status": ("hf_spaces_tools", "status"),
+    # Deploy / fleet / codegraph
+    "openship_list": ("openship_deploy", "openship_list"),
+    "openship_status": ("openship_deploy", "openship_status"),
+    "openship_deploy": ("openship_deploy", "openship_deploy"),
+    "spawn_fleet": ("orca_orchestrator", "spawn_fleet"),
+    "fleet_status": ("orca_orchestrator", "fleet_status"),
+    "build_or_update": ("code_review_graph_bridge", "build_or_update"),
+    "get_impact_radius": ("code_review_graph_bridge", "get_impact_radius"),
+    "get_review_context": ("code_review_graph_bridge", "get_review_context"),
+    "get_minimal_context": ("code_review_graph_bridge", "get_minimal_context"),
     # Task canvas v2.1 (mémoire court terme agent)
     "task_canvas_status": ("task_canvas", "status"),
     "task_canvas_mermaid": ("task_canvas", "compress_for_context"),

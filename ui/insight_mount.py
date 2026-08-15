@@ -6,10 +6,12 @@ from PyQt6.QtWidgets import QHBoxLayout, QLayout
 from ui.insight_rail import InsightRail
 
 
-def theme_accent() -> str:
-    from ui.themes import get_t
+from ui.amber_glass import theme_accent
 
-    return str(get_t().get("accent", "#f09040"))
+
+def accent_hex() -> str:
+    """Couleur d'accent courante (hex) — dérivée du thème actif."""
+    return theme_accent().name()
 
 
 def attach_insight_rail(layout: QHBoxLayout | QLayout, *, before_stretch: bool = True) -> InsightRail:
@@ -36,7 +38,7 @@ def apply_insight_skin(rail: InsightRail | None, accent: str | None = None) -> N
         return
     ensure_insight_visible(rail)
     if accent is None:
-        accent = theme_accent()
+        accent = accent_hex()
     if hasattr(rail, "set_skin_accent"):
         rail.set_skin_accent(accent)
 

@@ -125,7 +125,7 @@ MODULE_CONTRACTS: tuple[ModuleContract, ...] = (
         "Savoir",
         required_attrs=("_search", "_results", "friendly_result"),
         callable_attrs=("_on_search", "_on_add", "_on_index"),
-        smoke_tools=("query",),
+        smoke_tools=("docs_query",),
     ),
     ModuleContract(
         "terminal",

@@ -47,7 +47,7 @@ _APPS: list[AppSpec] = [
     AppSpec("fleet", "Fleet", "Orca multi-goals", "🐋", "apps.fleet.panel", "FleetPanel"),
     AppSpec("files", "Fichiers", "RAG documents et snapshots", "📁", "apps.files.panel", "FilesPanel"),
     AppSpec("knowledge", "Savoir", "Centre d'intelligence — mémoire et documents", "🧠",
-            "apps.knowledge.panel", "KnowledgePanel", ["query", "index_docs"]),
+            "apps.knowledge.panel", "KnowledgePanel", ["docs_query", "index_docs"]),
     AppSpec("terminal", "Terminal", "Appel direct du ToolRegistry", "⚙", "apps.terminal.panel", "TerminalPanel"),
     AppSpec("agenda", "Calendrier", "Calendrier mensuel et événements", "📅", "apps.agenda.panel", "AgendaPanel"),
     AppSpec("network", "Réseau", "Wi-Fi et Bluetooth", "🌐", "apps.network.panel", "NetworkPanel"),

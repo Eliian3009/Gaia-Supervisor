@@ -3,7 +3,7 @@
 Fusionne :
 - souvenirs légers (memory_store.remember/recall)
 - RAG vault personnel (memory_store.query)
-- RAG documents projet (rag_docs.query/index_docs)
+- RAG documents projet (rag_docs.docs_query/index_docs)
 
 100 % offline · Trust=0 pour les écritures sensibles.
 """
@@ -197,7 +197,7 @@ def search_all(query: str, top_k: int = 6, who: str | None = None) -> dict[str, 
     try:
         from modules import rag_docs
 
-        dres = rag_docs.query(q, top_k=top_k)
+        dres = rag_docs.docs_query(q, top_k=top_k)
         for h in dres if isinstance(dres, list) else (dres.get("results") or dres.get("hits") or []):
             if isinstance(h, dict):
                 hits.append({

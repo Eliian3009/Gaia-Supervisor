@@ -18,7 +18,7 @@ from core.gaia_common import GAIA_VERSION
 from core.agents import detect_agent, get_agent
 from core.ui_mode import MODE_NOVICE
 from gaia_chat import GaiaAgent
-from ui.amber_glass_pill import AmberGlassCircleButton, AmberGlassPillButton
+from ui.amber_glass_pill import AmberGlassPillButton, make_send_button
 from ui.media_bar import MediaBar
 from ui.pill_metrics import (
     CHAT_BUBBLE_MAX_W,
@@ -189,8 +189,7 @@ class GaiaMinimalShell(QWidget):
         self._input.returnPressed.connect(self._send)
         self._input.setMinimumHeight(42)
         cl.addWidget(self._input, 1)
-        self._send_btn = AmberGlassCircleButton("→", size=40, relief=1.35)
-        self._send_btn.setObjectName("send_btn")
+        self._send_btn = make_send_button()
         self._send_btn.clicked.connect(self._send)
         cl.addWidget(self._send_btn)
         chat_col.addWidget(composer)
@@ -333,6 +332,11 @@ class GaiaMinimalShell(QWidget):
 
     def sync_mode(self, mode: str) -> None:
         self.header.sync_mode(mode)
+
+    def set_shell_chrome_visible(self, visible: bool) -> None:
+        """Masque header + rail agents (évite double chrome sur apps chat)."""
+        self.header.setVisible(visible)
+        self.agent_rail.setVisible(visible)
 
     def stop(self) -> None:
         if hasattr(self._media, "stop_all"):

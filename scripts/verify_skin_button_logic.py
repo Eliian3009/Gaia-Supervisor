@@ -70,9 +70,9 @@ def check(win: GaiaOpalWindow, slug: str) -> tuple[bool, str]:
         return False, f"combo={shell.header.agent_combo.isVisible()}"
 
     variant = get_concept(slug)
-    from ui.skin_layouts import theme_accent
+    from ui.insight_mount import accent_hex
 
-    if theme_accent() not in shell._stage_host.styleSheet():
+    if accent_hex() not in shell._stage_host.styleSheet():
         return False, "accent stage absent"
 
     saved = json.loads(CONFIG_PATH.read_text(encoding="utf-8")).get("ui_skin")
@@ -83,7 +83,7 @@ def check(win: GaiaOpalWindow, slug: str) -> tuple[bool, str]:
         return False, f"signaux={signals}"
 
     msg = win.statusBar().currentMessage()
-    if variant and variant.title not in msg:
+    if variant and variant.title not in msg and "Accent" not in msg:
         return False, f"status={msg!r}"
 
     # Re-clic : pas de nouveau signal

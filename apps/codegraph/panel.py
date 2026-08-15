@@ -35,24 +35,26 @@ class CodeGraphPanel(BaseAppPanel):
         return [x.strip() for x in raw.split(",") if x.strip()] if raw else []
 
     def _build(self) -> None:
-        from modules.code_review_graph_bridge import build_or_update
-
-        self._show(build_or_update())
+        self._show(self.call_tool("build_or_update"))
 
     def _impact(self) -> None:
-        from modules.code_review_graph_bridge import get_impact_radius
-
-        self._show(get_impact_radius(self._files_list() or ["modules/agent_loop.py"]))
+        self._show(
+            self.call_tool(
+                "get_impact_radius",
+                files=self._files_list() or ["modules/agent_loop.py"],
+            )
+        )
 
     def _ctx(self) -> None:
-        from modules.code_review_graph_bridge import get_review_context
-
-        self._show(get_review_context(self._files_list() or ["gaia_opal.py"]))
+        self._show(
+            self.call_tool(
+                "get_review_context",
+                files=self._files_list() or ["gaia_opal.py"],
+            )
+        )
 
     def _min(self) -> None:
-        from modules.code_review_graph_bridge import get_minimal_context
-
-        self._show(get_minimal_context())
+        self._show(self.call_tool("get_minimal_context"))
 
     def _show(self, res: dict) -> None:
         self.present_result("Code Graph", res)

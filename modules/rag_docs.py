@@ -449,6 +449,11 @@ def _load_index():
 
 
 def query(q, top_k=5):
+    """Alias rétrocompat — préférer docs_query (évite collision image_rag.query)."""
+    return docs_query(q, top_k=top_k)
+
+
+def docs_query(q, top_k=5):
     """Retourne les 'top_k' chunks les plus pertinents pour 'q'.
 
     Recherche hybride (Volume 23) :

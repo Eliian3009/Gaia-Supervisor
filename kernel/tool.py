@@ -394,7 +394,7 @@ class ToolRegistry:
             if name.startswith("_"):
                 continue
             obj = getattr(mod, name)
-            if not callable(obj):
+            if not callable(obj) or inspect.isclass(obj):
                 continue
             # Éviter les re-exports de typing/pathlib/dataclasses/builtins :
             # leurs __module__ pointent hors du projet (ex. "typing", "pathlib").

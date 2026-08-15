@@ -157,9 +157,10 @@ def test_bascule_mode_simple_expert():
         assert win.expert_shell._chrome.isHidden(), "chrome expert masqué en mode simple"
 
         win.set_ui_mode(MODE_EXPERT)
+        win.switch_app_by_id("files")
         _app().processEvents()
         assert get_ui_mode() == MODE_EXPERT
-        assert not win.expert_shell._chrome.isHidden(), "chrome expert visible en mode expert"
+        assert not win.expert_shell._chrome.isHidden(), "chrome expert visible en mode expert (hors apps chat)"
         assert win.status_column.maximumWidth() == 0 or not win.status_column.isVisible()
         assert win.insight_rail.width() >= win.insight_rail.minimumWidth()
     finally:

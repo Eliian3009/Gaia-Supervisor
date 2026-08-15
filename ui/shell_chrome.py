@@ -157,11 +157,11 @@ class ModuleChipBar(QFrame):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("module_chip_bar")
-        apply_row_layout(self)
         self._agent_id = "auto"
         self._chip_group: list[AmberGlassPillButton] = []
 
         outer = QHBoxLayout(self)
+        apply_row_layout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         self._scroll = QScrollArea()
         self._scroll.setObjectName("suggestion_scroll")

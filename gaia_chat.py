@@ -375,14 +375,14 @@ class GaiaAgent:
             if self.registry:
                 sample = []
                 try:
-                    for name in ("wifi_scan", "agenda_list", "query", "diagnose", "generate", "speak"):
+                    for name in ("wifi_scan", "agenda_list", "docs_query", "diagnose", "generate", "speak"):
                         if self.registry.get(name):
                             sample.append(name)
                 except Exception:
                     pass
                 tools_hint = (
                     f"Outils locaux (~{self.registry.count()}). Exemples : "
-                    f"{', '.join(sample) or 'wifi_scan, agenda_list, query'}."
+                    f"{', '.join(sample) or 'wifi_scan, agenda_list, docs_query'}."
                 )
             skill_block = ""
             if skill_name:
@@ -609,6 +609,7 @@ class GaiaChatPanel(QWidget):
         layout.setSpacing(0)
 
         header = QFrame()
+        self._toolbar = header
         header.setObjectName("chat_toolbar")
         header_layout = QHBoxLayout(header)
         from ui.pill_metrics import apply_composer_layout, apply_toolbar_layout
@@ -667,15 +668,19 @@ class GaiaChatPanel(QWidget):
         self._input.setFont(chrome_font(10))
         self._input.returnPressed.connect(self._send_message)
         input_layout.addWidget(self._input, 1)
-        from ui.amber_glass_pill import AmberGlassPillButton
-        from ui.pill_metrics import TAB_RELIEF
+        from ui.amber_glass_pill import make_send_button
 
-        self._send_btn = AmberGlassPillButton("Envoyer", relief=TAB_RELIEF)
-        self._send_btn.setCheckable(False)
-        self._send_btn.setObjectName("primary")
+        self._send_btn = make_send_button(size=38, relief=1.32)
         self._send_btn.clicked.connect(self._send_message)
         input_layout.addWidget(self._send_btn)
         layout.addWidget(input_bar)
+
+        if self._embedded:
+            self._toolbar.setVisible(False)
+
+    def set_toolbar_visible(self, visible: bool) -> None:
+        """Affiche/masque la barre modèle (évite double chrome avec le shell)."""
+        self._toolbar.setVisible(visible)
 
     def _add_message(self, msg: ChatMessage):
         self._messages.append(msg)

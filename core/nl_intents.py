@@ -245,7 +245,7 @@ def _build_specs() -> list[IntentSpec]:
         P("mail_list", "mail", "list_messages",
           ("mes emails", "ma boite", "ma boîte", "messages mail", "mail", "email", "courriel", "boite", "boîte"),
           verbs=("liste", "lire", "affiche"), priority=28, label="Boîte mail"),
-        P("files_query", "files", "query",
+        P("files_query", "files", "docs_query",
           ("cherche dans mes documents", "question documents", "interroge mes fichiers",
            "document", "fichier", "rag", "corpus"),
           verbs=("cherche", "interroge", "question", "query"),

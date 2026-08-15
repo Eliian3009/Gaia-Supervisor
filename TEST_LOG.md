@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-15 00:30 — sprint-ui-outils-homogene
+- **Résultat** : PASS
+- **Commande / action** : `pytest tests/test_skin_button_logic.py tests/test_apps_action_matrix.py tests/test_modules_validation.py tests/gui/test_smoke_ui.py -q` · `python3 tools/export_registry.py`
+- **Attendu** : chrome chat sans doublon · QSS AmberGlass retiré · thèmes d'accent · ModuleChipBar fix · docs_query · scanner sans classes · deploy/fleet/codegraph via call_tool · matrice 32 apps
+- **Observé** : **25 passed, 1 skipped** · registry **461 outils** hash `cc7d013635f5d98d` · `docs_query` distinct de `image_rag.query`
+- **Erreurs** : (aucune)
+- **Notes** : sprint Dev UI + QA/Outils (branche `cursor/ui-homogene-055a`)
+
 ## 2026-08-14 23:35 — qwen3-14b-default-model
 - **Résultat** : PASS
 - **Commande / action** : `pytest tests/test_models_coherence.py tests/test_v201_multi_llm_orchestrator.py -q`

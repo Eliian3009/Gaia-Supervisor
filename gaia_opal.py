@@ -481,6 +481,9 @@ class GaiaOpalWindow(QMainWindow):
 
             ensure_insight_visible(self.insight_rail)
             self.insight_rail.refresh_all()
+        cur = self.panels.currentIndex()
+        if 0 <= cur < len(self._panel_ids):
+            self._sync_chat_chrome(self._panel_ids[cur])
 
     def _expand_novice_layout(self) -> None:
         """Legacy — mode simple : shell sans chrome expert (no-op v4)."""
@@ -576,8 +579,43 @@ class GaiaOpalWindow(QMainWindow):
         dt_ms = (time.perf_counter() - t0) * 1000.0
         self._panel_last_switch_ms = dt_ms
         app_id = self._panel_ids[index] if index < len(self._panel_ids) else "?"
+        self._sync_chat_chrome(app_id)
         flag = " ⚠ ≥100 ms" if dt_ms >= 100.0 else ""
         print(f"[Gaia-Opal] switch {app_id}: {dt_ms:.1f} ms{flag}")
+
+    def _sync_chat_chrome(self, app_id: str) -> None:
+        """Masque le chrome shell OU le chrome embarqué sur cube / gaia_hub / chat."""
+        from ui.pill_metrics import CHAT_STAGE_APPS
+
+        novice = get_ui_mode() == MODE_NOVICE
+        chat_like = app_id in CHAT_STAGE_APPS
+        shell_visible = not novice and not chat_like
+
+        if hasattr(self, "expert_shell"):
+            self.expert_shell.set_chrome_visible(shell_visible)
+
+        if app_id == "cube":
+            try:
+                cube = self.panels.widget(panel_index("cube"))
+                if cube is not None and hasattr(cube, "set_shell_chrome_visible"):
+                    cube.set_shell_chrome_visible(True)
+            except Exception:
+                pass
+
+        show_embedded = chat_like and not shell_visible
+        for chat_app in ("gaia_hub", "chat"):
+            try:
+                idx = panel_index(chat_app)
+                if idx < 0:
+                    continue
+                panel = self.panels.widget(idx)
+                if panel is None:
+                    continue
+                chat = getattr(panel, "_chat", panel)
+                if hasattr(chat, "set_toolbar_visible"):
+                    chat.set_toolbar_visible(show_embedded and chat_app in CHAT_STAGE_APPS)
+            except Exception:
+                pass
 
     def _toggle_preview(self):
         """Affiche ou cache le panneau preview."""
@@ -738,7 +776,7 @@ class GaiaOpalWindow(QMainWindow):
 
         variant = get_concept(slug)
         label = variant.title if variant else slug
-        self.statusBar().showMessage(f"🧭 Interface : {label}")
+        self.statusBar().showMessage(f"🎨 Accent : {label}")
         if variant and hasattr(self, "insight_rail"):
             from ui.insight_mount import apply_insight_skin
 

@@ -1,4 +1,4 @@
-"""Sélecteur des 5 concepts d'interface unifiée."""
+"""Sélecteur des 5 thèmes d'accent."""
 from __future__ import annotations
 
 from PyQt6.QtCore import pyqtSignal
@@ -53,7 +53,7 @@ class SkinSelector(QFrame):
         lay.setContentsMargins(10, 3, 10, 3)
         lay.setSpacing(TAB_SPACING)
 
-        title = QLabel("Interface")
+        title = QLabel("Thèmes d'accent")
         title.setObjectName("skin_selector_title")
         title.setFont(chrome_font(9, weight=QFont.Weight.Bold))
         lay.addWidget(title)

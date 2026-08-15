@@ -1,4 +1,4 @@
-"""5 concepts d'interface unifiée — sélection et persistance."""
+"""5 thèmes d'accent — sélection et persistance (chrome homogène)."""
 from __future__ import annotations
 
 from dataclasses import dataclass

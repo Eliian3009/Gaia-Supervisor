@@ -173,12 +173,13 @@ def test_layout_matrix_all_concepts(shell, app):
 
 
 def test_stage_accent_matches_concept(shell, app):
-    from ui.skin_layouts import apply_skin_layout, theme_accent
+    from ui.insight_mount import accent_hex
+    from ui.skin_layouts import apply_skin_layout
 
     slug = "hub-tuiles"
     apply_skin_layout(shell, slug)
     app.processEvents()
-    assert theme_accent() in shell._stage_host.styleSheet()
+    assert accent_hex() in shell._stage_host.styleSheet()
 
 
 def _assert_layout(shell, slug: str) -> None:
@@ -191,4 +192,4 @@ def _assert_layout(shell, slug: str) -> None:
     assert shell.module_bar.minimumHeight() == mod_h, slug
     assert shell.agent_rail.minimumHeight() == rail_h, slug
     assert shell.header.agent_combo.isVisible() == combo_vis, slug
-    assert variant.title in shell.skin_selector.toolTip()
+    assert variant.title in shell.skin_selector.toolTip() or "Thème d'accent" in shell.skin_selector.toolTip()

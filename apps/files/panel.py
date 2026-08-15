@@ -38,7 +38,7 @@ class FilesPanel(BaseAppPanel):
         if not q:
             self.set_status("Saisissez une question", False)
             return
-        self.present_result("Recherche", self.call_tool("query", q=q, top_k=5))
+        self.present_result("Recherche", self.call_tool("docs_query", q=q, top_k=5))
 
     def _index(self) -> None:
         self.present_result("Indexation", self.call_tool("index_docs"))

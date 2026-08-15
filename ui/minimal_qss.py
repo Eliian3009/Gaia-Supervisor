@@ -79,20 +79,6 @@ def minimal_shell_qss(t: dict | None = None) -> str:
         border: none;
         width: 22px;
     }}
-    QPushButton#header_tool_btn {{
-        background: transparent;
-        border: 1px solid {line};
-        border-radius: 10px;
-        font-size: {chrome_px(14)}px;
-    }}
-    QPushButton#header_tool_btn:hover {{
-        border-color: {accent};
-        background: {panel2};
-    }}
-    QPushButton#header_tool_btn:checked {{
-        background: {accent}33;
-        border-color: {accent};
-    }}
     QScrollArea#minimal_chat_scroll {{
         border: none;
     }}
@@ -129,24 +115,6 @@ def minimal_shell_qss(t: dict | None = None) -> str:
         border: 1px solid {accent};
         background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
             stop:0 {_rgba(accent, 0.12)}, stop:1 {panel});
-    }}
-    QPushButton#send_btn {{
-        background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
-            stop:0 {accent2}, stop:0.5 {accent}, stop:1 {_rgba(accent, 0.85)});
-        border: 1px solid {_rgba(accent2, 0.55)};
-        border-radius: 21px;
-        color: {on_accent};
-        font-size: {chrome_px(16)}px;
-        font-weight: 700;
-    }}
-    QPushButton#send_btn:hover {{
-        background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
-            stop:0 {accent2}, stop:1 {accent});
-        border-color: {accent2};
-    }}
-    QPushButton#send_btn:disabled {{
-        background: {panel2};
-        color: {muted};
     }}
     QFrame#media_drawer {{
         background: {panel};

@@ -48,20 +48,10 @@ class FleetPanel(BaseAppPanel):
             self._show({"ok": False, "error": str(e)})
 
     def _spawn_probe(self) -> None:
-        try:
-            from modules.orca_orchestrator import spawn_fleet
-
-            self._show(spawn_fleet(self._lines()))
-        except Exception as e:
-            self._show({"ok": False, "error": str(e)})
+        self._show(self.call_tool("spawn_fleet", goals=self._lines()))
 
     def refresh(self) -> None:
-        try:
-            from modules.orca_orchestrator import fleet_status
-
-            self._show(fleet_status())
-        except Exception as e:
-            self._show({"ok": False, "error": str(e)})
+        self._show(self.call_tool("fleet_status"))
 
     def _show(self, res: dict) -> None:
         self.present_result("Fleet", res)

@@ -1,18 +1,13 @@
-"""Application des 5 layouts d'interface — chrome homogène rail-contextuel."""
+"""Application des thèmes d'accent — chrome homogène rail-contextuel."""
 from __future__ import annotations
 
 from core.ui_skin import DEFAULT_SKIN, get_concept
-from ui.insight_mount import apply_insight_skin, ensure_insight_visible, theme_accent
+from ui.amber_glass import theme_accent
+from ui.insight_mount import apply_insight_skin, ensure_insight_visible
 from ui.pill_metrics import SKIN_ROW_HEIGHTS
 
 # Référence unique : structure et métriques du skin rail-contextuel (ambre #f09040)
 REFERENCE_SKIN = DEFAULT_SKIN
-
-
-def theme_accent() -> str:
-    from ui.themes import get_t
-
-    return str(get_t().get("accent", "#f09040"))
 
 
 def apply_skin_layout(shell, slug: str) -> None:
@@ -21,7 +16,7 @@ def apply_skin_layout(shell, slug: str) -> None:
     if variant is None:
         return
 
-    accent = theme_accent()
+    accent = theme_accent().name()
     module_bar = getattr(shell, "module_bar", None)
     agent_rail = getattr(shell, "agent_rail", None)
     stage = getattr(shell, "_stage_host", None)
@@ -59,4 +54,4 @@ def apply_skin_layout(shell, slug: str) -> None:
         center._accent_line.setStyleSheet(f"background: {accent};")
 
     if hasattr(shell, "skin_selector"):
-        shell.skin_selector.setToolTip(f"{variant.title} — {variant.tagline}")
+        shell.skin_selector.setToolTip(f"Thème d'accent — {variant.title} : {variant.tagline}")

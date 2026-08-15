@@ -178,3 +178,12 @@ class AmberGlassCircleButton(_AmberGlassButtonBase):
         path = QPainterPath()
         path.addEllipse(rect.center(), rect.width() / 2, rect.height() / 2)
         return path, rect
+
+
+def make_send_button(*, size: int = 40, relief: float = 1.35) -> AmberGlassCircleButton:
+    """Bouton Envoyer unifié — cercle ambre avec flèche."""
+    btn = AmberGlassCircleButton("→", size=size, relief=relief)
+    btn.setCheckable(False)
+    btn.setObjectName("send_btn")
+    btn.setToolTip("Envoyer")
+    return btn

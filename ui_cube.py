@@ -32,5 +32,8 @@ class CubeHome(QWidget):
     def sync_ui_mode(self, mode: str) -> None:
         self._home.sync_mode(mode)
 
+    def set_shell_chrome_visible(self, visible: bool) -> None:
+        self._home.set_shell_chrome_visible(visible)
+
     def apply_theme(self) -> None:
         self._home.apply_theme()
