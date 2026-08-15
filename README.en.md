@@ -14,7 +14,9 @@
 | Item | Value |
 |------|-------|
 | **Version** | `1.0_Final` (`VERSION` · `VERSION_MANIFEST.json`) |
+| **Reference branch** | `main` |
 | Apps | 32 panels (`apps/registry.py`) |
+| Tools | **461** (`kernel/tool.py`, hash `df7f969bc2701285`) |
 | UI modes | Novice (chat) + Expert (full module bar) |
 | Visible agents | 5 chips + auto-routing to 7 backend domains |
 | Default LLM | `qwen3:14b` (Ollama) |
@@ -44,20 +46,23 @@ Windows: run `Install-Gaia.bat`, then `Lancer-GaiaOpal-Avec-Ollama.bat`.
 
 Regenerate: `GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python scripts/capture_tuto_screenshots.py`
 
-## Validation (2026-08-14, Linux VM)
+## Validation (2026-08-15, Linux VM)
 
 | Suite | Result |
 |-------|--------|
-| GUI smoke | 7 passed, 1 skipped |
-| Model config | 4 passed |
-| UI skins | 26 passed |
+| Full pytest | **644 passed**, 18 failed, 4 skipped |
+| Publication gate | **61 passed**, 1 skipped |
+| UI skins | **5/5 PASS** |
+| ToolRegistry | **461 tools** |
 
-Full pytest has known failures outside SIM mode (Qdrant, real mesh, OAuth hardware).
+18 failures are integration/infra (Qdrant, OAuth live, torch/CUDA, real mesh) — not blocking UI publication. See [`DEBUG-FULL.md`](DEBUG-FULL.md) and [`AUDIT-PUBLICATION.md`](AUDIT-PUBLICATION.md).
 
 ## Documentation
 
 - [docs/README.md](docs/README.md)
 - [docs/PUBLICATION.md](docs/PUBLICATION.md) — publication checklist *(on hold)*
+- [DEBUG-FULL.md](DEBUG-FULL.md) — systematic debug report
+- [OUTILS-ET-PIPES.md](OUTILS-ET-PIPES.md) — tools, pipes, flow direction
 - [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md)
 
 ## License

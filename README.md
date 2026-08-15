@@ -18,7 +18,7 @@
 | | |
 |---|---|
 | **Publication publique** | **En attente** — ne pas rendre le dépôt public ni publier de release tant que la validation terrain Windows n'est pas terminée |
-| **Branche de travail** | `cursor/public-release-055a` (hygiène + README + captures) |
+| **Branche de référence** | `main` |
 | **Cible utilisateur** | Windows 10/11 · Python 3.11 · Ollama local |
 | **Développement / CI** | Linux possible avec `GAIA_SIM=1` (UI offscreen, backends simulés) |
 
@@ -148,18 +148,20 @@ Agents : [`docs/AGENTS-SPECIALISES.md`](docs/AGENTS-SPECIALISES.md) · Skins : [
 
 ---
 
-## Validation (2026-08-14)
+## Validation (2026-08-15)
 
-Tests exécutés sur la branche de préparation publication — **VM Linux**, `GAIA_SIM=1`.
+Tests exécutés sur `main` — **VM Linux**, `GAIA_SIM=1`, `QT_QPA_PLATFORM=offscreen`. Rapport complet : [`DEBUG-FULL.md`](DEBUG-FULL.md).
 
 | Suite | Résultat | Notes |
 |-------|----------|-------|
-| `tests/gui/test_smoke_ui.py` | **7 passed**, 1 skipped | Bascule novice/expert, skins, panels |
-| `tests/test_models_coherence.py` | **4 passed** | `qwen3:14b` défaut, cfg alignée |
-| `tests/test_ui_skin.py` | **26 passed** | 5 skins, barre modules |
+| **Pytest complet** | **644 passed**, 18 failed, 4 skipped | ~7 min 30 · échecs = intégration / infra (Qdrant, OAuth live, torch/CUDA, mesh réel) |
+| **Gate publication** | **61 passed**, 1 skipped | UI, skins, apps, boot, version |
+| **5 skins** | **5/5 PASS** | `scripts/verify_skin_button_logic.py` |
+| **ToolRegistry** | **461 outils** · hash `df7f969bc2701285` | `python3 tools/export_registry.py --check` |
+| **Boutons UI** | 63 connectés / 30 panneaux | `ui_audit.py` |
 | Captures UI | **50 PNG** | 6 tuto + 5 minimal + 5 skins + 34 modules |
 
-> La suite pytest complète (~600 tests) inclut des échecs connus hors SIM (Qdrant, mesh RJ45 réel, OAuth matériel). Ne pas présenter « tout vert » sans préciser l'environnement. Détail : [`ETAT-PROJET.md`](ETAT-PROJET.md).
+> Les 18 échecs pytest ne bloquent pas la publication UI (cœur + apps + skins validés). Verdict détaillé : [`AUDIT-PUBLICATION.md`](AUDIT-PUBLICATION.md) · état global : [`ETAT-PROJET.md`](ETAT-PROJET.md).
 
 ---
 
@@ -206,7 +208,13 @@ Roadmap détaillée : [`docs/V1000-V1900-CONSOLIDE.md`](docs/V1000-V1900-CONSOLI
 
 ## ToolRegistry
 
-~**509 outils** découverts au boot (`kernel/tool.py`). Inventaire : [`REGISTRE.md`](REGISTRE.md).
+**461 outils** découverts au boot (`kernel/tool.py`, hash `df7f969bc2701285`).
+
+| Document | Contenu |
+|----------|---------|
+| [`REGISTRE.md`](REGISTRE.md) | Liste par catégorie |
+| [`INVENTAIRE-OUTILS.md`](INVENTAIRE-OUTILS.md) | Outils + emplacements fichiers (115 fichiers) |
+| [`OUTILS-ET-PIPES.md`](OUTILS-ET-PIPES.md) | Outils, pipes et sens entrée/sortie |
 
 ---
 
@@ -218,6 +226,9 @@ Roadmap détaillée : [`docs/V1000-V1900-CONSOLIDE.md`](docs/V1000-V1900-CONSOLI
 | [`docs/GETTING-STARTED.md`](docs/GETTING-STARTED.md) | Installation |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture |
 | [`docs/PUBLICATION.md`](docs/PUBLICATION.md) | Publication GitHub *(en attente)* |
+| [`DEBUG-FULL.md`](DEBUG-FULL.md) | Debug systématique (644/18 pytest) |
+| [`AUDIT-PUBLICATION.md`](AUDIT-PUBLICATION.md) | Verdict publication (2 équipes) |
+| [`OUTILS-ET-PIPES.md`](OUTILS-ET-PIPES.md) | Inventaire outils + pipes |
 | [`CHANGELOG.md`](CHANGELOG.md) | Historique versions |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Contribuer |
 | [`README.en.md`](README.en.md) | English summary |
@@ -252,10 +263,22 @@ Gaia-Supervisor/
 
 ## Tests
 
-```bat
-Lancer-Tests-GUI.bat
-pytest tests/gui/test_smoke_ui.py tests/test_models_coherence.py -q
+```bash
+export QT_QPA_PLATFORM=offscreen GAIA_SIM=1
+
+# Gate publication (rapide, ~2 min)
+python3 tools/export_registry.py --check
+python3 scripts/verify_skin_button_logic.py
+python3 ui_audit.py
+python3 -m pytest \
+  tests/test_skin_button_logic.py tests/test_ui_skin.py \
+  tests/test_apps_action_matrix.py tests/test_modules_validation.py \
+  tests/test_expert_shell.py tests/gui/test_smoke_ui.py \
+  tests/test_version.py tests/test_boot_chain.py \
+  tests/test_knowledge_ui.py -q
 ```
+
+Windows : `Lancer-Tests-GUI.bat` · suite complète : `pytest` (~7 min, voir [`DEBUG-FULL.md`](DEBUG-FULL.md)).
 
 ---
 
@@ -265,4 +288,4 @@ MIT — [`LICENSE`](LICENSE) · Attributions tierces : [`THIRD_PARTY_LICENSES.md
 
 ---
 
-*Gaia-Opal v1.0_Final · 32 apps · novice + expert · offline-first · Trust=0 · **pré-release — publication en attente***
+*Gaia-Opal v1.0_Final · 32 apps · 461 outils · novice + expert · offline-first · Trust=0 · **pré-release — publication en attente***
