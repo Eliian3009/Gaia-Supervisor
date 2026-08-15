@@ -1,6 +1,11 @@
 # Guide de publication publique
 
-Ce document décrit la structure du dépôt **Gaia-Supervisor** pour une diffusion open source sur GitHub.
+> **⏸ EN ATTENTE** — Ne pas rendre le dépôt public ni publier de release tant que :
+> - validation Windows terrain (EXE, Ollama, RTX 4070) terminée ;
+> - README et captures alignés sur l'UI réelle *(fait le 2026-08-14)* ;
+> - feu vert explicite du mainteneur.
+
+Ce document décrit la structure du dépôt **Gaia-Supervisor** pour une future diffusion open source sur GitHub.
 
 ## Fichiers essentiels (racine)
 

@@ -1,73 +1,65 @@
 # Gaia-OS / Gaia-Opal
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
-[![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](requirements.txt)
-[![Version](https://img.shields.io/badge/version-10.0.0--opal--gaiafinal-orange.svg)](VERSION)
+[![Status](https://img.shields.io/badge/status-pre--release-orange.svg)](#repository-status)
 
-**Gaia-OS** is a local AI kernel (services, ToolRegistry, mesh). **Gaia-Opal** is the native desktop companion — **offline-first**, **Trust=0**, French UI, PyQt6.
+**Gaia-OS** is a local AI kernel. **Gaia-Opal** is the native PyQt6 desktop companion — offline-first, Trust=0, French UI.
 
-> French is the primary language for the product UI and main documentation.  
-> See [README.md](README.md) for the full French README.
+> French is the primary language. Full README: [README.md](README.md)
 
-## Quick start
+## Repository status
+
+**Not public yet.** Do not publish the repository or create a GitHub Release until Windows field validation is complete.
+
+| Item | Value |
+|------|-------|
+| Version | `10.0.0-opal-gaiafinal` |
+| Apps | 32 panels (`apps/registry.py`) |
+| UI modes | Novice (chat) + Expert (full module bar) |
+| Visible agents | 5 chips + auto-routing to 7 backend domains |
+| Default LLM | `qwen3:14b` (Ollama) |
+| Platform | Windows 10/11 (primary); Linux dev with `GAIA_SIM=1` |
+
+## Quick start (development)
 
 ```bash
 git clone https://github.com/Eliian3009/Gaia-Supervisor.git
 cd Gaia-Supervisor
-```
-
-**Windows (recommended):** run `Install-Gaia.bat`, then `Lancer-GaiaOpal-Avec-Ollama.bat`.
-
-**Manual:**
-
-```bash
-python -m venv .venv
-.venv\Scripts\activate   # Windows
 pip install -r requirements.txt
-copy config\gaia.json.example config\gaia.json
+cp config/gaia.json.example config/gaia.json
 ollama pull qwen3:14b
 python gaia_opal.py
 ```
 
-## Features
+Windows: run `Install-Gaia.bat`, then `Lancer-GaiaOpal-Avec-Ollama.bat`.
 
-| Principle | Description |
-|-----------|-------------|
-| Offline-first | Models and data under `GAIA_BASE` — no cloud required |
-| Trust=0 | No network/mail/deploy without explicit confirmation |
-| Two UI modes | **Simple** (chat + agents) · **Expert** (32 grouped modules) |
-| Local LLM | Ollama — default chat model `qwen3:14b` |
+## Screenshots (updated 2026-08-14)
+
+| Novice | Expert |
+|--------|--------|
+| ![simple](docs/tuto/screenshots/01-fenetre-mode-simple.png) | ![expert](docs/tuto/screenshots/04-fenetre-mode-expert.png) |
+
+- [Module gallery](docs/validation/screenshots/index.html) (34 PNG)
+- [5 UI skins](docs/validation/screenshots/5-modes/)
+
+Regenerate: `GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python scripts/capture_tuto_screenshots.py`
+
+## Validation (2026-08-14, Linux VM)
+
+| Suite | Result |
+|-------|--------|
+| GUI smoke | 7 passed, 1 skipped |
+| Model config | 4 passed |
+| UI skins | 26 passed |
+
+Full pytest has known failures outside SIM mode (Qdrant, real mesh, OAuth hardware).
 
 ## Documentation
 
-| Document | Content |
-|----------|---------|
-| [docs/README.md](docs/README.md) | Documentation index (French) |
-| [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md) | Installation |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Architecture |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
-| [SECURITY.md](SECURITY.md) | Security policy |
-
-## Repository layout
-
-```
-Gaia-Supervisor/
-├── gaia_opal.py          # Desktop entry point
-├── core/                 # Config, Ollama client, shared libs
-├── kernel/               # Gaia agent kernel
-├── modules/              # Feature modules (mesh, voice, security…)
-├── ui/                   # PyQt6 interface
-├── config/               # gaia.json.example (copy to gaia.json)
-├── installer/            # Windows installer scripts
-├── docs/                 # Guides, tutorials, PDF exports
-└── tests/                # pytest suite
-```
+- [docs/README.md](docs/README.md)
+- [docs/PUBLICATION.md](docs/PUBLICATION.md) — publication checklist *(on hold)*
+- [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md)
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Third-party attributions: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
-
-## Links
-
-- **Repository:** https://github.com/Eliian3009/Gaia-Supervisor
-- **Releases:** https://github.com/Eliian3009/Gaia-Supervisor/releases
+MIT — see [LICENSE](LICENSE)
