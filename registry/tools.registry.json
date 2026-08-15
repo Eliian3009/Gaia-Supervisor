@@ -1,10 +1,10 @@
 {
-  "total": 430,
+  "total": 422,
   "categories": {
     "3d": 18,
     "agent": 15,
     "archive": 12,
-    "audio": 8,
+    "audio": 7,
     "audit": 1,
     "code": 24,
     "communication": 30,
@@ -12,10 +12,10 @@
     "deploy": 3,
     "documents": 8,
     "fleet": 1,
-    "general": 156,
+    "general": 154,
     "learning": 3,
     "llm": 1,
-    "presence": 5,
+    "presence": 2,
     "project": 4,
     "recherche": 9,
     "reseau": 36,
@@ -24,7 +24,7 @@
     "skills": 5,
     "system": 24,
     "unreal": 13,
-    "vision": 46,
+    "vision": 44,
     "world": 1
   },
   "tools": [
@@ -2379,21 +2379,6 @@
       "deprecated": false
     },
     {
-      "name": "frigate_bridge__list_cameras",
-      "description": "Liste les caméras déclarées dans Frigate (/api/config).",
-      "category": "vision",
-      "source": "module:frigate_bridge",
-      "params": {},
-      "returns": "",
-      "examples": [],
-      "tags": [
-        "camera",
-        "frigate",
-        "list"
-      ],
-      "deprecated": false
-    },
-    {
       "name": "gaia_apps_manifest_status",
       "description": "Manifest unifié 21 apps — alignement registry/stack HF",
       "category": "system",
@@ -2992,19 +2977,6 @@
       "description": "Retourne la Signature DSPy v2 (lazy : dspy requis seulement ici).",
       "category": "general",
       "source": "module:dspy_pipeline",
-      "params": {},
-      "returns": "",
-      "examples": [],
-      "tags": [
-        "getter"
-      ],
-      "deprecated": false
-    },
-    {
-      "name": "get_status",
-      "description": "Etat courant pour l'UI / API.",
-      "category": "presence",
-      "source": "module:presence",
       "params": {},
       "returns": "",
       "examples": [],
@@ -3995,19 +3967,6 @@
       "deprecated": false
     },
     {
-      "name": "list_all",
-      "description": "Vue d'ensemble pour l'UI / le gestionnaire.",
-      "category": "general",
-      "source": "module:devices",
-      "params": {},
-      "returns": "",
-      "examples": [],
-      "tags": [
-        "list"
-      ],
-      "deprecated": false
-    },
-    {
       "name": "list_attachments",
       "description": "Liste les pièces jointes d'un message.",
       "category": "communication",
@@ -4019,19 +3978,6 @@
           "required": true
         }
       },
-      "returns": "",
-      "examples": [],
-      "tags": [
-        "list"
-      ],
-      "deprecated": false
-    },
-    {
-      "name": "list_audio_devices",
-      "description": "Retourne micros (input) et enceintes (output) via sounddevice.",
-      "category": "audio",
-      "source": "module:devices",
-      "params": {},
       "returns": "",
       "examples": [],
       "tags": [
@@ -4055,21 +4001,15 @@
     },
     {
       "name": "list_cameras",
-      "description": "Retourne la liste des cameras detectees (index + nom dshow reel).",
+      "description": "Liste les caméras déclarées dans Frigate (/api/config).",
       "category": "vision",
-      "source": "module:devices",
-      "params": {
-        "max_index": {
-          "type": "integer",
-          "description": "",
-          "required": false
-        }
-      },
+      "source": "module:frigate_bridge",
+      "params": {},
       "returns": "",
       "examples": [],
       "tags": [
         "camera",
-        "detection",
+        "frigate",
         "list"
       ],
       "deprecated": false
@@ -4092,19 +4032,6 @@
       "description": "Liste les 26 domaines disponibles dans le catalogue de cours video CS.",
       "category": "learning",
       "source": "module:learning_resources",
-      "params": {},
-      "returns": "",
-      "examples": [],
-      "tags": [
-        "list"
-      ],
-      "deprecated": false
-    },
-    {
-      "name": "list_dshow_names",
-      "description": "Map index -> nom DirectShow reel via ffmpeg -list_devices (mis en cache).",
-      "category": "general",
-      "source": "module:devices",
       "params": {},
       "returns": "",
       "examples": [],
@@ -5056,50 +4983,6 @@
           "type": "string",
           "description": "",
           "required": false
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
-      "name": "on_absence",
-      "description": "Appele quand quelqu'un quitte (plus vu depuis > seuil).",
-      "category": "presence",
-      "source": "module:presence",
-      "params": {
-        "nom": {
-          "type": "string",
-          "description": "",
-          "required": true
-        },
-        "duree_sec": {
-          "type": "string",
-          "description": "",
-          "required": true
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [],
-      "deprecated": false
-    },
-    {
-      "name": "on_presence",
-      "description": "Appele quand un visage est identifie comme present maintenant.",
-      "category": "presence",
-      "source": "module:presence",
-      "params": {
-        "nom": {
-          "type": "string",
-          "description": "",
-          "required": true
-        },
-        "score": {
-          "type": "string",
-          "description": "",
-          "required": true
         }
       },
       "returns": "",
@@ -6890,41 +6773,6 @@
       "tags": [
         "scanner",
         "bluetooth"
-      ],
-      "deprecated": false
-    },
-    {
-      "name": "scan_loop",
-      "description": "Boucle de surveillance. frame_provider()->BGR ou None. engine=FaceEngine.",
-      "category": "vision",
-      "source": "module:presence",
-      "params": {
-        "frame_provider": {
-          "type": "string",
-          "description": "",
-          "required": true
-        },
-        "engine": {
-          "type": "string",
-          "description": "",
-          "required": true
-        },
-        "interval": {
-          "type": "string",
-          "description": "",
-          "required": false
-        },
-        "absence_sec": {
-          "type": "string",
-          "description": "",
-          "required": false
-        }
-      },
-      "returns": "",
-      "examples": [],
-      "tags": [
-        "face",
-        "scanner"
       ],
       "deprecated": false
     },
@@ -9091,6 +8939,6 @@
       "deprecated": false
     }
   ],
-  "hash": "a3d07404e191ebf4",
-  "generated_at": "2026-08-15T17:14:59.204528+00:00"
+  "hash": "cdc441dbf995cae8",
+  "generated_at": "2026-08-15T17:30:20.876743+00:00"
 }

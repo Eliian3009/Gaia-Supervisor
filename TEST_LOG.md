@@ -1,8 +1,16 @@
 # TEST_LOG — Gaia-OS / Gaia-Opal
 
-**État référence :** v1.0_Final · **32 apps** · UI minimaliste Gaia Minimal (thème Orange Rouille) · commit `a7126a8`
+**État référence :** v1.0_Final · **32 apps** · **422 outils** · commit `579d08a`
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
+
+## 2026-08-15 17:35 — project-cleanup-inventaire-branches-5skins
+- **Résultat** : PASS
+- **Commande / action** : `generate_tools_inventory.py` · `verify_skin_button_logic.py` 5/5 · pytest 28 tests · `export_registry.py --check`
+- **Attendu** : inventaire outils+emplacements · 5 skins OK · branches doublons supprimées · fixes régressions merge
+- **Observé** : **422 outils** / 105 fichiers (`INVENTAIRE-OUTILS.md`) · 5/5 skins PASS · fixes `chrome_font(weight=)` · mail/oauth `self.` · autopilot tooltip · build QtSvg+assets · suppression `fix_tooltips_final.py` (régressions)
+- **Erreurs** : segfault pytest fin session VM (connu)
+- **Notes** : branche `cursor/project-cleanup-055a` · purge branches cursor/* mergées
 
 ## 2026-08-15 00:48 — merge-pr-39-main
 - **Résultat** : PASS

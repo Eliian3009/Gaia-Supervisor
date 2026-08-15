@@ -1,14 +1,14 @@
 # REGISTRE Gaia-Supervisor
 
 Inventaire des outils (ToolRegistry) — généré automatiquement.
-Source : `kernel/tool.py` · `2026-08-15T17:14:59.203021+00:00` · **430** outils.
+Source : `kernel/tool.py` · `2026-08-15T17:30:20.874936+00:00` · **422** outils.
 
 ## Catégories
 
 | Catégorie | Nombre |
 |---|---:|
-| general | 156 |
-| vision | 46 |
+| general | 154 |
+| vision | 44 |
 | reseau | 36 |
 | communication | 30 |
 | code | 24 |
@@ -18,14 +18,14 @@ Source : `kernel/tool.py` · `2026-08-15T17:14:59.203021+00:00` · **430** outil
 | unreal | 13 |
 | archive | 12 |
 | recherche | 9 |
-| audio | 8 |
 | documents | 8 |
-| presence | 5 |
+| audio | 7 |
 | skills | 5 |
 | creatif | 4 |
 | project | 4 |
 | deploy | 3 |
 | learning | 3 |
+| presence | 2 |
 | sense | 2 |
 | audit | 1 |
 | fleet | 1 |
@@ -47,9 +47,9 @@ actions_to_messages, agents_md_url, call_space_stub, compress_for_context, eval_
 
 create_backup, create_snapshot, decrypt_bytes, decrypt_file, derive_key, encrypt_bytes, encrypt_dir, encrypt_file, list_backups, restore_backup, status, verify_backup
 
-### audio (8)
+### audio (7)
 
-apply_feedback, converse, hf_transcribe, hf_tts, list_audio_devices, speak, synthesize, transcribe
+apply_feedback, converse, hf_transcribe, hf_tts, speak, synthesize, transcribe
 
 ### audit (1)
 
@@ -79,9 +79,9 @@ ingest_markitdown, pdf_extract_text, pdf_info, pdf_merge, pdf_ocr, pdf_secure, p
 
 orca_spawn
 
-### general (156)
+### general (154)
 
-answer, api_gateway, apply_to_env, asdict_dotted, available, available_models, behavioral_companion, bilan, bootstrap_fewshot, brief, build_native_app, build_pwa, build_version, cache_status, calendar_events, chat, check_ollama, choice_generate, claim_check, complete, contacts, crawl_and_index, crawl_sync, create_contract, dashboard_html, delete, describe_space, docs_query, export_cycle_to_file, extract, feedback_lora, flash_firmware, fleet_status, force_unpair, gaia_offload__status, gaia_os_stack, generate_docs, generate_release_doc, generate_report, generate_response, get_blocked_features, get_families, get_families_summary, get_lm, get_mcp_client, get_memory, get_registry, get_security_status, get_signature, get_telemetry_endpoints, get_tuner, get_ui_settings, health, hermes_unreal_workflow, hf_trace_donate, home_model__generate, index_docs, index_sources, info, ingest_capture, is_gaia_path, judge_prompt, kiosk_mode, launch_app, list_all, list_categories, list_dshow_names, list_recommended, list_routes, list_usb, load, load_ref, load_session_state, mcp_generate_response, mcp_sse_url, message_line, month_grid, node_monitor, offload_result, onboard, openship_deploy__status, orca_orchestrator__status, orchestrator_status, overview, pair_device, pair_usb, patch_litellm, pentest, product_suite__release_v3, proxy_for, proxy_manager__status, pull_events, push_event, query_episodes, read, record_action, record_episode, recovery_offline, release_notes, release_v3, release_v300__get_families_summary, release_v300__get_registry, reset_memory, reset_tuner, resolve_gaia_file, restore_session, rgpd_export, roadmap, route, route_nl, route_query, run_autonomy, run_isolated, run_security_suite, ruview_bridge__status, sandbox__status, sandbox_verify, save_session_state, select_backend, self_tuning__setup, session_header, setup, stack_for_app, start, start_boot_splash, structured_generate, suggest, suggest_slot, supported_extensions, sync_account, sync_all, sync_documents, sync_metadata, to_markdown, to_mermaid, train, tune, unreal_build, unreal_editor_command, unreal_generate_cpp, unreal_generate_cpp_mcp, unreal_import_asset, unreal_list_assets, unreal_list_source, unreal_read_source, unreal_remote_call, unreal_remote_status, unreal_spawn_actor, unreal_status, unreal_status_mcp, unreal_write_source, upsert, upsert_from_google, vault_rotate, worldmonitor_feed__status, write_trace_jsonl
+answer, api_gateway, apply_to_env, asdict_dotted, available, available_models, behavioral_companion, bilan, bootstrap_fewshot, brief, build_native_app, build_pwa, build_version, cache_status, calendar_events, chat, check_ollama, choice_generate, claim_check, complete, contacts, crawl_and_index, crawl_sync, create_contract, dashboard_html, delete, describe_space, docs_query, export_cycle_to_file, extract, feedback_lora, flash_firmware, fleet_status, force_unpair, gaia_offload__status, gaia_os_stack, generate_docs, generate_release_doc, generate_report, generate_response, get_blocked_features, get_families, get_families_summary, get_lm, get_mcp_client, get_memory, get_registry, get_security_status, get_signature, get_telemetry_endpoints, get_tuner, get_ui_settings, health, hermes_unreal_workflow, hf_trace_donate, home_model__generate, index_docs, index_sources, info, ingest_capture, is_gaia_path, judge_prompt, kiosk_mode, launch_app, list_categories, list_recommended, list_routes, list_usb, load, load_ref, load_session_state, mcp_generate_response, mcp_sse_url, message_line, month_grid, node_monitor, offload_result, onboard, openship_deploy__status, orca_orchestrator__status, orchestrator_status, overview, pair_device, pair_usb, patch_litellm, pentest, product_suite__release_v3, proxy_for, proxy_manager__status, pull_events, push_event, query_episodes, read, record_action, record_episode, recovery_offline, release_notes, release_v3, release_v300__get_families_summary, release_v300__get_registry, reset_memory, reset_tuner, resolve_gaia_file, restore_session, rgpd_export, roadmap, route, route_nl, route_query, run_autonomy, run_isolated, run_security_suite, ruview_bridge__status, sandbox__status, sandbox_verify, save_session_state, select_backend, self_tuning__setup, session_header, setup, stack_for_app, start, start_boot_splash, structured_generate, suggest, suggest_slot, supported_extensions, sync_account, sync_all, sync_documents, sync_metadata, to_markdown, to_mermaid, train, tune, unreal_build, unreal_editor_command, unreal_generate_cpp, unreal_generate_cpp_mcp, unreal_import_asset, unreal_list_assets, unreal_list_source, unreal_read_source, unreal_remote_call, unreal_remote_status, unreal_spawn_actor, unreal_status, unreal_status_mcp, unreal_write_source, upsert, upsert_from_google, vault_rotate, worldmonitor_feed__status, write_trace_jsonl
 
 ### learning (3)
 
@@ -91,9 +91,9 @@ find_course, get_volume, list_course_domains
 
 omniroute
 
-### presence (5)
+### presence (2)
 
-get_status, on_absence, on_presence, presence, presence_real
+presence, presence_real
 
 ### project (4)
 
@@ -127,9 +127,9 @@ audit_export, autopilot_enqueue, autopilot_status, delete_message, diagnose, eve
 
 unreal_bridge__hermes_review_unreal, unreal_bridge__hermes_unreal_workflow, unreal_bridge__unreal_generate_cpp, unreal_bridge__unreal_import_asset, unreal_bridge__unreal_list_assets, unreal_bridge__unreal_list_source, unreal_bridge__unreal_project_info, unreal_bridge__unreal_read_source, unreal_bridge__unreal_remote_call, unreal_bridge__unreal_remote_status, unreal_bridge__unreal_spawn_actor, unreal_bridge__unreal_status, unreal_bridge__unreal_write_source
 
-### vision (46)
+### vision (44)
 
-analyze_local, apply_perf, apply_preset, apply_slicing, backup, compile_pipe, detect_changes, diagnose_wifi, enrich_prompt, face_recognize, force_reconnect, frigate_bridge__list_cameras, get_events, hf_image_edit, hf_image_edit_fast, hf_image_gen, hf_image_upscale, hf_ocr, hf_scene_describe, illustrate, image_gen__generate, image_perf__status, index_photos, is_recommended_applied, latest_snapshot, learning_resources__tool, list_cameras, list_images, markitdown_ingest__tool, mcp_face_recognize, pdf_tools__tool, presence_sim, preview_payload, probe_backend, publish_detections, query, rag_docs__query, recommended_threshold, register_default_contracts, rgpd_erase, scan, scan_loop, set_custom_output_dir, tool, variante_seed, vision_analyze_image
+analyze_local, apply_perf, apply_preset, apply_slicing, backup, compile_pipe, detect_changes, diagnose_wifi, enrich_prompt, face_recognize, force_reconnect, get_events, hf_image_edit, hf_image_edit_fast, hf_image_gen, hf_image_upscale, hf_ocr, hf_scene_describe, illustrate, image_gen__generate, image_perf__status, index_photos, is_recommended_applied, latest_snapshot, learning_resources__tool, list_cameras, list_images, markitdown_ingest__tool, mcp_face_recognize, pdf_tools__tool, presence_sim, preview_payload, probe_backend, publish_detections, query, rag_docs__query, recommended_threshold, register_default_contracts, rgpd_erase, scan, set_custom_output_dir, tool, variante_seed, vision_analyze_image
 
 ### world (1)
 

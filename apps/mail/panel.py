@@ -372,11 +372,11 @@ class MailPanel(BaseAppPanel):
 
         row = QHBoxLayout()
         self.oauth_connect_btn = QPushButton("Connecter Microsoft…")
-        oauth_connect_btn.setToolTip("Lancer l'authentification OAuth Microsoft (v1.1) pour le courriel")
+        self.oauth_connect_btn.setToolTip("Lancer l'authentification OAuth Microsoft (v1.1) pour le courriel")
         self.oauth_connect_btn.clicked.connect(self._oauth_connect)
         row.addWidget(self.oauth_connect_btn)
         self.oauth_revoke_btn = QPushButton("Révoquer")
-        oauth_revoke_btn.setToolTip('Revoquer le token OAuth Microsoft et deconnecter le compte')
+        self.oauth_revoke_btn.setToolTip("Revoquer le token OAuth Microsoft et deconnecter le compte")
         self.oauth_revoke_btn.clicked.connect(self._oauth_revoke)
         row.addWidget(self.oauth_revoke_btn)
         layout.addLayout(row)
