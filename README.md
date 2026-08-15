@@ -37,7 +37,8 @@ Checklist publication : [`docs/PUBLICATION.md`](docs/PUBLICATION.md)
 | **Skins UI** | **5 concepts** (`chat-first`, `hub-tuiles`, `rail-contextuel`, …) — sélecteur en mode expert |
 | **Thème** | **Orange Rouille** + polish ambre/verre, fond dégradé sombre (`ui/ambient_paint.py`) |
 | **Modèle chat défaut** | `qwen3:14b` via Ollama (`ollama pull qwen3:14b`) |
-| **EXE Windows** | Build PyInstaller documenté — artefact ~42 Mo, à valider sur machine réelle |
+| **Version données** | `gaia_version` dans config + `_gaia_meta` dans JSON persistés (`core/version_meta.py`) |
+| **EXE Windows** | `Gaia-Opal-1.0_Final.exe` (build PyInstaller) |
 
 ---
 
