@@ -290,17 +290,20 @@ def _build_specs() -> list[IntentSpec]:
           priority=30, label="État savoir"),
 
         # ── Système ──────────────────────────────────────────────
-        P("wifi_scan", "network", "wifi_scan",
+        # Routage vers connection_hub (onglet Connexion : Wi-Fi/Bluetooth/USB)
+        # et NON vers le panneau Reseau (qui est un doublon). Connexion est
+        # l'unique entree reseau coherente avec la nav principale.
+        P("wifi_scan", "connection_hub", "wifi_scan",
           ("scan wifi", "scanne le wifi", "reseaux wifi", "réseaux wifi", "wifi", "wi-fi", "reseau", "réseau"),
           verbs=("scan", "scanne", "liste", "cherche"), priority=40, label="Scan Wi-Fi"),
-        P("wifi_status", "network", "wifi_status",
+        P("wifi_status", "connection_hub", "wifi_status",
           ("statut wifi", "suis-je connecte", "suis-je connecté", "connexion wifi"),
           priority=35, label="Statut Wi-Fi"),
-        P("bt_scan", "network", "bt_scan",
+        P("bt_scan", "connection_hub", "bt_scan",
           ("scan bluetooth", "scan bt", "appareils bluetooth", "bluetooth", "bt"),
           verbs=("scan", "scanne", "liste"),
           priority=38, label="Scan Bluetooth"),
-        P("bt_status", "network", "bt_status",
+        P("bt_status", "connection_hub", "bt_status",
           ("statut bluetooth", "statut bt"), priority=33, label="Statut Bluetooth"),
         P("health_diagnose", "health", "diagnose",
           ("diagnostic", "diagnostique", "sante systeme", "santé système", "sante", "santé", "health"),

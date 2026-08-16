@@ -268,6 +268,10 @@ class GaiaOpalWindow(QMainWindow):
         self.expert_shell.theme_cycle_requested.connect(self._cycle_theme)
         self.expert_shell.skin_changed.connect(self._on_skin_changed)
         self.expert_shell.status_column.module_requested.connect(self._on_status_module_requested)
+        # Clic sur une pastille live Wi-Fi/BT/USB -> ouvre l'onglet Connexion
+        header = getattr(self.expert_shell, "header", None)
+        if header is not None and hasattr(header, "connection_requested"):
+            header.connection_requested.connect(lambda _k: self._open_connection_hub())
         self.expert_sidebar = self.expert_shell  # alias compat tests / scripts
         self.sidebar = self.expert_shell
         self.nav_buttons = self.expert_shell.nav_buttons
