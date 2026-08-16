@@ -30,8 +30,12 @@ class GaiaBootService(KernelService):
         self._gaia = get_gaia_agent()
 
     def on_start(self):
-        self._gaia.init()
-        self._gaia.start()
+        try:
+            self._gaia.init()
+            self._gaia.start()
+        except Exception as exc:
+            self.bus.emit("gaia.boot.error", {"error": str(exc)})
+            return
 
         get_ipc().register_api("gaia", {
             "reason": self._gaia.reason,

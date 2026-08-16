@@ -55,15 +55,10 @@ _DIRS = [
 # l'antivirus). Ajouté en tête pour primer sur le site-packages du venv.
 # NORME : dérivé de GAIA_BASE (env > gaia.json['base'] > racine repo), jamais en dur.
 def _resolve_site_ext():
+    # NORME §1 : jamais de chemin en dur.
+    # Priorité : env GAIA_BASE ; sinon racine repo (détection auto).
+    # On n'utilise PAS gaia.json['base'] (champ obsolète codé en dur D:\Gaia).
     base = os.environ.get("GAIA_BASE")
-    if not base:
-        try:
-            import json
-            cfg_path = os.path.join(_ROOT, "config", "gaia.json")
-            with open(cfg_path, encoding="utf-8") as _f:
-                base = json.load(_f).get("base")
-        except Exception:
-            base = None
     if not base:
         base = _ROOT
     cand = os.path.join(base, "site_ext")

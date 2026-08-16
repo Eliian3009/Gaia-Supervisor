@@ -39,18 +39,13 @@ _MAX_PLANS = 10
 
 
 def _state_path() -> Path:
+    # NORME §1 : utiliser GAIA_BASE (env > détection auto), jamais gc.cfg("base")
+    if gc is not None and getattr(gc, "GAIA_BASE", None):
+        return Path(str(gc.GAIA_BASE)) / "state" / "autonomous_plans.json"
     env = os.environ.get("GAIA_BASE")
     if env:
         return Path(env) / "state" / "autonomous_plans.json"
-    try:
-        if gc is not None:
-            p = gc.cfg("base", "")
-            base = Path(str(p)) if p else Path.cwd()
-        else:
-            base = Path.cwd()
-    except Exception:
-        base = Path.cwd()
-    return base / "state" / "autonomous_plans.json"
+    return Path.cwd() / "state" / "autonomous_plans.json"
 
 
 def _load() -> Dict[str, Any]:
@@ -153,7 +148,8 @@ def run_pending(fns: Optional[Dict[str, Callable]] = None) -> Dict[str, Any]:
             task["result"] = {"ok": False, "error": "callable non fourni"}
         else:
             try:
-                task["result"] = fn() or {"ok": True}
+                res = fn()
+                task["result"] = res if res is not None else {"ok": True, "note": "no return"}
             except Exception as exc:
                 task["result"] = {"ok": False, "error": str(exc)[:120]}
             task["done"] = True

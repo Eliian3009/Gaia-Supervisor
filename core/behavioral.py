@@ -56,16 +56,33 @@ def _events_path() -> Path:
 
 
 def _load() -> Dict[str, Any]:
-    if read_json:
-        r = read_json(str(_events_path()))
-        if isinstance(r, dict):
-            return r
+    if read_json is not None:
+        try:
+            r = read_json(str(_events_path()), default=None)
+            if isinstance(r, dict):
+                return r
+        except Exception:
+            pass
+    if _events_path().is_file():
+        import json
+        try:
+            d = json.loads(_events_path().read_text(encoding="utf-8"))
+            return d if isinstance(d, dict) else {"events": []}
+        except Exception:
+            pass
     return {"events": []}
 
 
 def _save(data: Dict[str, Any]) -> None:
-    if write_json:
-        write_json(str(_events_path()), data)
+    if write_json is not None:
+        try:
+            write_json(str(_events_path()), data)
+            return
+        except Exception:
+            pass
+    _events_path().parent.mkdir(parents=True, exist_ok=True)
+    import json
+    _events_path().write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
 
 
 def anonymize_event(evt: Dict[str, Any]) -> Dict[str, Any]:

@@ -410,8 +410,8 @@ class BaseAppPanel(QWidget):
         if mods & Qt.KeyboardModifier.ControlModifier and 1 <= key <= 9:
             idx = key - 1
             try:
-                from apps.registry import AppRegistry
-                apps = list(AppRegistry.get().apps_by_id.keys())
+                from apps.registry import list_apps
+                apps = [a.app_id for a in list_apps()]
                 if idx < len(apps):
                     self.open_app_requested.emit(apps[idx])
                     self.set_status(f"Ouverture: {apps[idx]} (Ctrl+{key})", True)
@@ -615,13 +615,6 @@ class BaseAppPanel(QWidget):
             self._status_dot.setStyleSheet(status_dot_style("idle"))
         try:
             from core.action_log import log_action
-
-            log_action(self.APP_ID, "set_status", ok=ok, detail=text)
-        except Exception:
-            pass
-        try:
-            from core.action_log import log_action
-
             log_action(self.APP_ID, "set_status", ok=ok, detail=text)
         except Exception:
             pass

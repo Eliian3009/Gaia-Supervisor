@@ -1,30 +1,30 @@
 {
-  "total": 443,
+  "total": 469,
   "categories": {
     "3d": 18,
     "agent": 23,
     "archive": 15,
-    "audio": 11,
+    "audio": 12,
     "audit": 1,
     "code": 24,
-    "communication": 19,
+    "communication": 30,
     "creatif": 8,
     "deploy": 3,
     "documents": 8,
     "fleet": 1,
-    "general": 160,
+    "general": 164,
     "learning": 3,
     "llm": 1,
     "presence": 5,
     "project": 4,
-    "recherche": 8,
+    "recherche": 9,
     "reseau": 36,
     "router": 1,
     "sense": 2,
     "skills": 5,
-    "system": 24,
+    "system": 25,
     "unreal": 13,
-    "vision": 49,
+    "vision": 57,
     "world": 1
   },
   "tools": [
@@ -291,6 +291,28 @@
       "category": "general",
       "source": "module:product_suite",
       "params": {},
+      "returns": "",
+      "examples": [],
+      "tags": [],
+      "deprecated": false
+    },
+    {
+      "name": "api_search_repos",
+      "description": "Recherche repos (nécessite token). NORME: gc.ok/gc.err.",
+      "category": "recherche",
+      "source": "module:github",
+      "params": {
+        "query": {
+          "type": "string",
+          "description": "",
+          "required": true
+        },
+        "limit": {
+          "type": "integer",
+          "description": "",
+          "required": false
+        }
+      },
       "returns": "",
       "examples": [],
       "tags": [],
@@ -1086,6 +1108,25 @@
       "deprecated": false
     },
     {
+      "name": "camera_status",
+      "description": "Etat d'une camera (ouverte, resolution, fps).",
+      "category": "vision",
+      "source": "module:cam_ext",
+      "params": {
+        "index": {
+          "type": "integer",
+          "description": "",
+          "required": false
+        }
+      },
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "camera"
+      ],
+      "deprecated": false
+    },
+    {
       "name": "capture_frame",
       "description": "Capture une frame (Frigate RTSP :8554/usb ou webcam 0).",
       "category": "3d",
@@ -1332,11 +1373,52 @@
       "deprecated": false
     },
     {
+      "name": "confirm_send",
+      "description": "EXECUTE l'envoi (apres validation humaine uniquement).",
+      "category": "communication",
+      "source": "module:email_client",
+      "params": {
+        "draft_id": {
+          "type": "string",
+          "description": "",
+          "required": true
+        },
+        "confirm_token": {
+          "type": "string",
+          "description": "",
+          "required": false
+        }
+      },
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "messaging"
+      ],
+      "deprecated": false
+    },
+    {
       "name": "connected_devices",
       "description": "Appareils reellement connectes au LAN (IP + MAC + nom si resolu).",
       "category": "reseau",
       "source": "module:network_devices",
       "params": {},
+      "returns": "",
+      "examples": [],
+      "tags": [],
+      "deprecated": false
+    },
+    {
+      "name": "consolidate_from_frame",
+      "description": "Analyse une frame BGR. Retourne le dict resultat de consolidation.",
+      "category": "vision",
+      "source": "module:face_consolidate",
+      "params": {
+        "frame": {
+          "type": "string",
+          "description": "",
+          "required": true
+        }
+      },
       "returns": "",
       "examples": [],
       "tags": [],
@@ -1661,21 +1743,21 @@
     },
     {
       "name": "delete_message",
-      "description": "Supprime un message Graph (Trust=0 : jeton obligatoire).",
-      "category": "communication",
-      "source": "module:oauth_graph",
+      "description": "Suppression — Graph ou IMAP selon config (Trust=0).",
+      "category": "system",
+      "source": "module:email_client",
       "params": {
-        "message_id": {
+        "msg_id": {
           "type": "string",
           "description": "",
           "required": true
         },
-        "confirm_token": {
+        "folder": {
           "type": "string",
           "description": "",
           "required": false
         },
-        "folder": {
+        "confirm_token": {
           "type": "string",
           "description": "",
           "required": false
@@ -1792,6 +1874,27 @@
       "deprecated": false
     },
     {
+      "name": "devices__list_cameras",
+      "description": "Retourne la liste des cameras detectees (index + nom dshow reel).",
+      "category": "vision",
+      "source": "module:devices",
+      "params": {
+        "max_index": {
+          "type": "integer",
+          "description": "",
+          "required": false
+        }
+      },
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "camera",
+        "detection",
+        "list"
+      ],
+      "deprecated": false
+    },
+    {
       "name": "diagnose",
       "description": "Renvoie un diagnostic matériel complet sous forme de dict.",
       "category": "system",
@@ -1845,6 +1948,33 @@
         "qdrant",
         "ollama"
       ],
+      "deprecated": false
+    },
+    {
+      "name": "draft",
+      "description": "Prepare un brouillon. Stocke en memoire (pas d'envoi). Retourne draft_id.",
+      "category": "communication",
+      "source": "module:email_client",
+      "params": {
+        "to": {
+          "type": "string",
+          "description": "",
+          "required": true
+        },
+        "subject": {
+          "type": "string",
+          "description": "",
+          "required": true
+        },
+        "body": {
+          "type": "string",
+          "description": "",
+          "required": true
+        }
+      },
+      "returns": "",
+      "examples": [],
+      "tags": [],
       "deprecated": false
     },
     {
@@ -1919,6 +2049,26 @@
       "examples": [],
       "tags": [
         "bluetooth"
+      ],
+      "deprecated": false
+    },
+    {
+      "name": "encrypt",
+      "description": "Alias public pour stockage OAuth (oauth_qr).",
+      "category": "communication",
+      "source": "module:email_client",
+      "params": {
+        "plain": {
+          "type": "string",
+          "description": "",
+          "required": true
+        }
+      },
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "security",
+        "oauth"
       ],
       "deprecated": false
     },
@@ -2293,6 +2443,23 @@
       "deprecated": false
     },
     {
+      "name": "extension_status",
+      "description": "Etat des extensions (toutes si name vide).",
+      "category": "general",
+      "source": "module:cam_ext",
+      "params": {
+        "name": {
+          "type": "string",
+          "description": "",
+          "required": false
+        }
+      },
+      "returns": "",
+      "examples": [],
+      "tags": [],
+      "deprecated": false
+    },
+    {
       "name": "extract",
       "description": "Extrait un objet typé (Pydantic/dataclass) depuis `prompt` via Instructor.",
       "category": "general",
@@ -2312,6 +2479,23 @@
           "type": "string",
           "description": "",
           "required": false
+        }
+      },
+      "returns": "",
+      "examples": [],
+      "tags": [],
+      "deprecated": false
+    },
+    {
+      "name": "extract_draft_id",
+      "description": "Extrait draft_id depuis réponse draft (top-level ou nested result).",
+      "category": "communication",
+      "source": "module:email_client",
+      "params": {
+        "res": {
+          "type": "object",
+          "description": "",
+          "required": true
         }
       },
       "returns": "",
@@ -2408,24 +2592,26 @@
     },
     {
       "name": "flash_firmware",
-      "description": "Flashe un microcontrôleur (Trust=0 : confirmation requise).",
-      "category": "general",
-      "source": "module:usb_programmer",
+      "description": "Reflashe le firmware d'une camera avec un binaire signe local.",
+      "category": "vision",
+      "source": "module:cam_ext",
       "params": {
-        "device": {
-          "type": "string",
+        "index": {
+          "type": "integer",
           "description": "",
-          "required": true
+          "required": false
         },
-        "firmware_hex": {
+        "firmware": {
           "type": "string",
           "description": "",
-          "required": true
+          "required": false
         }
       },
       "returns": "",
       "examples": [],
-      "tags": [],
+      "tags": [
+        "camera"
+      ],
       "deprecated": false
     },
     {
@@ -2520,6 +2706,21 @@
       "returns": "",
       "examples": [],
       "tags": [],
+      "deprecated": false
+    },
+    {
+      "name": "frigate_bridge__list_cameras",
+      "description": "Liste les caméras déclarées dans Frigate (/api/config).",
+      "category": "vision",
+      "source": "module:frigate_bridge",
+      "params": {},
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "camera",
+        "frigate",
+        "list"
+      ],
       "deprecated": false
     },
     {
@@ -3043,9 +3244,9 @@
     },
     {
       "name": "get_message",
-      "description": "Détail d'un message (corps inclus).",
+      "description": "Détail message — Graph si connecté, sinon non disponible en IMAP v1.0.",
       "category": "communication",
-      "source": "module:oauth_graph",
+      "source": "module:email_client",
       "params": {
         "message_id": {
           "type": "string",
@@ -3056,7 +3257,8 @@
       "returns": "",
       "examples": [],
       "tags": [
-        "getter"
+        "getter",
+        "microsoft_graph"
       ],
       "deprecated": false
     },
@@ -3898,6 +4100,30 @@
       "deprecated": false
     },
     {
+      "name": "inject_extension",
+      "description": "Injecte une extension (script Python sandboxe) pour piloter la camera a distance.",
+      "category": "vision",
+      "source": "module:cam_ext",
+      "params": {
+        "name": {
+          "type": "string",
+          "description": "",
+          "required": true
+        },
+        "code": {
+          "type": "string",
+          "description": "",
+          "required": true
+        }
+      },
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "camera"
+      ],
+      "deprecated": false
+    },
+    {
       "name": "install_crash_guard",
       "description": "Installe la garde anti-crash. Idempotent, ne lève jamais.",
       "category": "general",
@@ -4192,6 +4418,32 @@
       "deprecated": false
     },
     {
+      "name": "list_all",
+      "description": "Vue d'ensemble pour l'UI / le gestionnaire.",
+      "category": "general",
+      "source": "module:devices",
+      "params": {},
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "list"
+      ],
+      "deprecated": false
+    },
+    {
+      "name": "list_archive",
+      "description": "Liste les captures archivees (proches).",
+      "category": "vision",
+      "source": "module:face_consolidate",
+      "params": {},
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "list"
+      ],
+      "deprecated": false
+    },
+    {
       "name": "list_attachments",
       "description": "Liste les pièces jointes d'un message.",
       "category": "communication",
@@ -4203,6 +4455,19 @@
           "required": true
         }
       },
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "list"
+      ],
+      "deprecated": false
+    },
+    {
+      "name": "list_audio_devices",
+      "description": "Retourne micros (input) et enceintes (output) via sounddevice.",
+      "category": "audio",
+      "source": "module:devices",
+      "params": {},
       "returns": "",
       "examples": [],
       "tags": [
@@ -4226,15 +4491,20 @@
     },
     {
       "name": "list_cameras",
-      "description": "Liste les caméras déclarées dans Frigate (/api/config).",
+      "description": "Liste les cameras disponibles (delegate devices.list_cameras).",
       "category": "vision",
-      "source": "module:frigate_bridge",
-      "params": {},
+      "source": "module:cam_ext",
+      "params": {
+        "max_index": {
+          "type": "integer",
+          "description": "",
+          "required": false
+        }
+      },
       "returns": "",
       "examples": [],
       "tags": [
         "camera",
-        "frigate",
         "list"
       ],
       "deprecated": false
@@ -4270,6 +4540,19 @@
       "description": "Liste les appareils domotiques (depuis cache local, offline).",
       "category": "general",
       "source": "module:domotic",
+      "params": {},
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "list"
+      ],
+      "deprecated": false
+    },
+    {
+      "name": "list_dshow_names",
+      "description": "Map index -> nom DirectShow reel via ffmpeg -list_devices (mis en cache).",
+      "category": "general",
+      "source": "module:devices",
       "params": {},
       "returns": "",
       "examples": [],
@@ -5050,6 +5333,114 @@
       "returns": "",
       "examples": [],
       "tags": [],
+      "deprecated": false
+    },
+    {
+      "name": "oauth_graph__delete_message",
+      "description": "Supprime un message Graph (Trust=0 : jeton obligatoire).",
+      "category": "communication",
+      "source": "module:oauth_graph",
+      "params": {
+        "message_id": {
+          "type": "string",
+          "description": "",
+          "required": true
+        },
+        "confirm_token": {
+          "type": "string",
+          "description": "",
+          "required": false
+        },
+        "folder": {
+          "type": "string",
+          "description": "",
+          "required": false
+        }
+      },
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "microsoft_graph"
+      ],
+      "deprecated": false
+    },
+    {
+      "name": "oauth_graph__get_message",
+      "description": "Détail d'un message (corps inclus).",
+      "category": "communication",
+      "source": "module:oauth_graph",
+      "params": {
+        "message_id": {
+          "type": "string",
+          "description": "",
+          "required": true
+        }
+      },
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "getter"
+      ],
+      "deprecated": false
+    },
+    {
+      "name": "oauth_poll",
+      "description": "Poll OAuth GitHub. NORME: gc.ok/gc.err.",
+      "category": "communication",
+      "source": "module:github",
+      "params": {
+        "state": {
+          "type": "string",
+          "description": "",
+          "required": true
+        }
+      },
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "oauth",
+        "github"
+      ],
+      "deprecated": false
+    },
+    {
+      "name": "oauth_revoke",
+      "description": "Révoque token local. NORME: gc.ok/gc.err.",
+      "category": "communication",
+      "source": "module:github",
+      "params": {},
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "oauth"
+      ],
+      "deprecated": false
+    },
+    {
+      "name": "oauth_start",
+      "description": "Démarre OAuth GitHub device flow (QR). NORME: gc.ok/gc.err.",
+      "category": "communication",
+      "source": "module:github",
+      "params": {},
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "oauth",
+        "github"
+      ],
+      "deprecated": false
+    },
+    {
+      "name": "oauth_token",
+      "description": "Retourne access_token ou None. NORME: str|None.",
+      "category": "communication",
+      "source": "module:github",
+      "params": {},
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "oauth"
+      ],
       "deprecated": false
     },
     {
@@ -6834,6 +7225,30 @@
       "deprecated": false
     },
     {
+      "name": "run_extension",
+      "description": "Demarre une extension en boucle (lit la camera, passe frame a l'extension).",
+      "category": "vision",
+      "source": "module:cam_ext",
+      "params": {
+        "name": {
+          "type": "string",
+          "description": "",
+          "required": true
+        },
+        "index": {
+          "type": "integer",
+          "description": "",
+          "required": false
+        }
+      },
+      "returns": "",
+      "examples": [],
+      "tags": [
+        "camera"
+      ],
+      "deprecated": false
+    },
+    {
       "name": "run_isolated",
       "description": "Exécute `args` (liste, PAS une chaîne shell) dans le jail.",
       "category": "general",
@@ -6941,6 +7356,28 @@
       "source": "module:security_suite",
       "params": {
         "plugin_path": {
+          "type": "string",
+          "description": "",
+          "required": true
+        }
+      },
+      "returns": "",
+      "examples": [],
+      "tags": [],
+      "deprecated": false
+    },
+    {
+      "name": "save_credentials",
+      "description": "Teste puis stocke (chiffre) les identifiants. JAMAIS en clair.",
+      "category": "communication",
+      "source": "module:email_client",
+      "params": {
+        "email_addr": {
+          "type": "string",
+          "description": "",
+          "required": true
+        },
+        "app_password": {
           "type": "string",
           "description": "",
           "required": true
@@ -7813,6 +8250,23 @@
       "deprecated": false
     },
     {
+      "name": "stop_extension",
+      "description": "Arrete une extension distante.",
+      "category": "general",
+      "source": "module:cam_ext",
+      "params": {
+        "name": {
+          "type": "string",
+          "description": "",
+          "required": true
+        }
+      },
+      "returns": "",
+      "examples": [],
+      "tags": [],
+      "deprecated": false
+    },
+    {
       "name": "structured_generate",
       "description": "Génère un objet JSON strictement conforme au `schema` (Outlines).",
       "category": "general",
@@ -8016,6 +8470,28 @@
       "tags": [
         "tts"
       ],
+      "deprecated": false
+    },
+    {
+      "name": "test_connection",
+      "description": "Teste la connexion IMAP Gmail. Retourne {ok, error?}.",
+      "category": "communication",
+      "source": "module:email_client",
+      "params": {
+        "email_addr": {
+          "type": "string",
+          "description": "",
+          "required": true
+        },
+        "app_password": {
+          "type": "string",
+          "description": "",
+          "required": true
+        }
+      },
+      "returns": "",
+      "examples": [],
+      "tags": [],
       "deprecated": false
     },
     {
@@ -9026,6 +9502,28 @@
       "deprecated": false
     },
     {
+      "name": "usb_programmer__flash_firmware",
+      "description": "Flashe un microcontrôleur (Trust=0 : confirmation requise).",
+      "category": "general",
+      "source": "module:usb_programmer",
+      "params": {
+        "device": {
+          "type": "string",
+          "description": "",
+          "required": true
+        },
+        "firmware_hex": {
+          "type": "string",
+          "description": "",
+          "required": true
+        }
+      },
+      "returns": "",
+      "examples": [],
+      "tags": [],
+      "deprecated": false
+    },
+    {
       "name": "variante_seed",
       "description": "Retourne un nouveau seed pour une variante (même prompt, seed différent).",
       "category": "vision",
@@ -9368,6 +9866,6 @@
       "deprecated": false
     }
   ],
-  "hash": "4435342843e101c8",
-  "generated_at": "2026-08-16T03:43:14.602874+00:00"
+  "hash": "d7a94e8d85ed39b8",
+  "generated_at": "2026-08-16T17:27:41.144121+00:00"
 }

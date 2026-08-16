@@ -249,7 +249,7 @@ class NodeRegistry:
                 ollama=True,
                 gpu=str(self._cfg("compute_gpu", "RTX 4070 Ti 12Go")),
                 cpu_cores=self._int_cfg("compute_cpu_cores", 16),
-                ram_gb=self._float_cfg("compute_ram_gb", 0.0),
+                ram_gb=self._float_cfg("compute_ram_gb", 32.0),
             )
         if role == "head":
             return NodeCapabilities(
@@ -565,6 +565,7 @@ class NodeRegistry:
         if self._running:
             return
         self._running = True
+        self._discovery_interval = interval
         self._thread = threading.Thread(
             target=self._discovery_loop,
             args=(interval,),
@@ -574,6 +575,10 @@ class NodeRegistry:
 
     def stop_auto_discovery(self):
         self._running = False
+        thr = self._thread
+        self._thread = None
+        if thr is not None and thr.is_alive():
+            thr.join(timeout=(getattr(self, "_discovery_interval", 15.0) or 15.0) + 2.0)
 
     def _discovery_loop(self, interval: float):
         while self._running:

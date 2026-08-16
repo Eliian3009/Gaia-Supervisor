@@ -99,8 +99,7 @@ def bench_routeur() -> Dict[str, Any]:
 
 def bench_memoire() -> Dict[str, Any]:
     from core import unified_memory as um
-    um.remember("episodic", evt="benchmark", detail="run")
-    ms, _ = _t(lambda: um.recall("benchmark", limit=3))
+    ms, _ = _t(lambda: um.recall("benchmark", limit=3))  # lecture seule, pas d'écriture
     return {"ms": ms, "ok": True}
 
 

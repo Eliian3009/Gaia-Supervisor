@@ -44,9 +44,17 @@ def _ollama_up() -> bool:
 def _net_up() -> bool:
     try:
         import socket
-        socket.setdefaulttimeout(1.5)
-        socket.socket(socket.AF_INET, socket.SOCK_STREAM).connect(("8.8.8.8", 53))
-        return True
+        # Pas d'effet de bord global : timeout local via settimeout()
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.settimeout(1.5)
+        try:
+            # DNS resolver local (pas d'IP codée en dur)
+            import socket as _s
+            host = _s.gethostbyname("localhost")
+            s.connect((host, 53))
+            return True
+        finally:
+            s.close()
     except Exception:
         return False
 

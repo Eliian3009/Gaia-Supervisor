@@ -20,6 +20,7 @@ from __future__ import annotations
 import shutil
 import socket
 import time
+import os
 from typing import Any, Dict, List
 
 _TIMEOUT_S = 1.5
@@ -99,7 +100,9 @@ def check_peer() -> Dict[str, Any]:
 
 def check_disk(min_free_gb: float = 5.0) -> Dict[str, Any]:
     try:
-        total, used, free = shutil.disk_usage("/")
+        # Portable (Windows != "/") : racine du disque courant
+        root = os.path.splitdrive(os.getcwd())[0] + os.sep if os.name == "nt" else "/"
+        total, used, free = shutil.disk_usage(root)
         free_gb = free / 1e9
         ok = free_gb >= min_free_gb
         return {"ok": ok, "status": "ok" if ok else "warn",
