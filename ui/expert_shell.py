@@ -9,6 +9,8 @@ from ui.insight_mount import ensure_insight_visible
 from ui.insight_rail import InsightRail
 from ui.live_creations import LiveCreations
 from ui.shell_chrome import AgentRail, ChromeStack, ModuleChipBar, ShellHeader
+from ui.nav_two_tier import NavTwoTier
+from apps.registry import panel_index
 from ui.skin_layouts import apply_skin_layout
 from ui.skin_selector import SkinSelector
 from ui.status_column import StatusColumn
@@ -46,12 +48,19 @@ class GaiaExpertShell(QFrame):
         self.header.drawer_toggled.connect(self._on_drawer_toggle)
         chrome_lay.addWidget(self.header)
 
+        # Navigation principale a 2 niveaux (refonte Ga-ia : Ligne1 fixe + Ligne2 contextuelle)
+        self.nav_two_tier = NavTwoTier(initial_main="Ga-ia")
+        self.nav_two_tier.sub_tab_selected.connect(self._on_nav_sub_tab)
+        self.nav_two_tier.auto_toggled.connect(self._on_nav_auto)
+        chrome_lay.addWidget(self.nav_two_tier)
+
         self.agent_rail = AgentRail()
         self.agent_rail.agent_selected.connect(self._on_agent_selected)
         chrome_lay.addWidget(self.agent_rail)
 
         self.module_bar = ModuleChipBar()
         self.module_bar.module_requested.connect(self.module_requested.emit)
+        self.module_bar.hide()  # remplace par NavTwoTier (ligne 2 contextuelle)
         chrome_lay.addWidget(self.module_bar)
 
         self.skin_selector = SkinSelector()
@@ -196,6 +205,30 @@ class GaiaExpertShell(QFrame):
         self._sync_agent_combo(agent_id)
         self.agent_changed.emit(agent_id)
         self._open_primary_module(agent_id)
+
+    # --- Navigation 2 niveaux (refonte Ga-ia) ---
+    def _on_nav_sub_tab(self, app_id: str, detail=None) -> None:
+        idx = panel_index(app_id)
+        if idx < 0:
+            from core.defect_log import log_defect
+            log_defect("nav2 sub_tab", ValueError(f"app_id inconnu: {app_id}"))
+            return
+        self.module_requested.emit(idx)
+        # transmet le detail (sous-section du hub) au panneau cible si supporte
+        if detail:
+            try:
+                panel = self._stage_host.layout().itemAt(0).widget() \
+                    if self._stage_host.layout().count() else None
+                if panel is not None and hasattr(panel, "set_sub_tab"):
+                    panel.set_sub_tab(detail)
+            except Exception:
+                pass
+
+    def _on_nav_auto(self, on: bool) -> None:
+        self.header.auto_toggle.setChecked(on) if hasattr(self.header, "auto_toggle") else None
+        # bascule mode auto de l'agent (reutilise la logique agent 'auto')
+        self._open_primary_module("auto" if on else "")
+        self.agent_changed.emit("auto" if on else "")
 
     def _on_combo_agent(self, _index: int) -> None:
         agent_id = self.header.agent_combo.currentData()

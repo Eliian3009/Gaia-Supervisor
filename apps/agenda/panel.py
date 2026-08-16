@@ -362,3 +362,7 @@ class AgendaPanel(BaseAppPanel):
             self._refresh_google_status()
         elif res.get("error") and res.get("code") not in ("pending", None):
             self._oauth_timer.stop()
+
+    def set_sub_tab(self, detail: str) -> None:
+        """Nav 2 niveaux : le calendrier est la vue par defaut (detail='calendar'). No-op."""
+        self._sub = str(detail) if detail else None

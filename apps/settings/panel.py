@@ -45,6 +45,11 @@ class SettingsPanel(BaseAppPanel):
         meta.setStyleSheet("color:#888; font-size:11px;")
         self.body_layout.addWidget(meta)
 
+    def set_sub_tab(self, detail: str) -> None:
+        """Nav 2 niveaux : stocke la sous-section demandee (format/skin/accounts/debug/benchmark)."""
+        self._sub = str(detail) if detail else None
+        # Le panneau Settings est un tableau de comptes ; pas d'onglet dedie.
+
     def refresh(self) -> None:
         res = self.call_tool("account_sync_status")
         accounts = []
