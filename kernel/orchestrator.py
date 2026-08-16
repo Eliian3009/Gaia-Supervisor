@@ -158,8 +158,8 @@ class Orchestrator:
         return {"action": "observe", "confidence": score}
 
     def _handle_fridge_event(self, event: str, data: Any) -> None:
-        """Handler : frigate.event.new → reason via LLM → emit gaia.action.execute."""
-        if event != "frigate.event.new":
+        """Handler : frigate.event.new (alias fridge.event.new) → reason → emit gaia.action.execute."""
+        if event not in ("frigate.event.new", "fridge.event.new"):
             return
         if not isinstance(data, dict):
             return
@@ -172,11 +172,11 @@ class Orchestrator:
         # 1. Raisone
         decision = self._reason_about_detection(data)
         action = decision["action"]
-        self._stats["actions"] += 1
 
         # 2. Emit gaia.action.execute (locale — Trust=0)
         action_info = LOCAL_ACTIONS.get(action, {"name": action, "severity": "info"})
         if action != "observe":
+            self._stats["actions"] += 1
             bus = self._get_bus()
             if bus:
                 bus.emit("gaia.action.execute", {
@@ -212,6 +212,13 @@ class Orchestrator:
 
     def stop(self) -> None:
         self._running = False
+        bus = self._get_bus()
+        if bus:
+            try:
+                bus.unsubscribe("frigate.event.new", self._handle_fridge_event)
+                bus.unsubscribe("fridge.event.new", self._handle_fridge_event)
+            except Exception:
+                pass
         log.info("[V1520] Orchestrateur arrêté")
 
     def status(self) -> dict:

@@ -286,26 +286,33 @@ Règles Trust=0 :
         self._thinking = True
         self.bus.emit("gaia.thinking", {"input": user_input[:80]})
 
-        # Ajouter le message utilisateur
-        self._history.append(GaiaMessage(role="user", content=user_input))
-        self._history = self._history[-self._history_max:]
+        # Ajouter le message utilisateur (sous verrou : _history partagé)
+        with self._lock:
+            self._history.append(GaiaMessage(role="user", content=user_input))
+            self._history = self._history[-self._history_max:]
 
-        # Ajouter le contexte système si fourni
-        enriched = self._system_prompt
+        # Contexte système TOUJOURS inclus + fenêtre glissante (ne pas perdre le prompt >10 msg)
+        system_content = self._system_prompt
         if context:
-            enriched += f"\n\nContexte actuel :\n{json.dumps(context, indent=2, ensure_ascii=False)[:1500]}"
+            system_content += f"\n\nContexte actuel :\n{json.dumps(context, indent=2, ensure_ascii=False)[:1500]}"
+        with self._lock:
+            sys_msg = next((m for m in self._history if m.role == "system"), None)
+            tail = [m for m in self._history if m is not sys_msg][-(self._history_max - 1):]
+            ctx = ([sys_msg] if sys_msg else []) + tail
+        msgs = [{"role": m.role,
+                 "content": (system_content if m.role == "system" else m.content)}
+                for m in ctx]
 
-        # Appeler Ollama
+        # Appeler Ollama (hors verrou : réseau)
         try:
-            msgs = [{"role": m.role, "content": m.content} for m in self._history[-10:]]
             response = self._ollama_chat(msgs)
         except Exception as e:
             response = f"[Erreur Ollama : {e}]"
 
         if response:
-            # Ajouter la réponse à l'historique
-            self._history.append(GaiaMessage(role="assistant", content=response))
-            self._history = self._history[-self._history_max:]
+            with self._lock:
+                self._history.append(GaiaMessage(role="assistant", content=response))
+                self._history = self._history[-self._history_max:]
         else:
             response = "Je n'ai pas pu joindre mon moteur de raisonnement (Ollama)."
 
@@ -767,12 +774,13 @@ Règles Trust=0 :
         """Appelle un outil enregistré."""
         from .tool import get_tool_registry
         result = get_tool_registry().call(name, **kwargs)
-        # Logger l'appel dans l'historique
-        self._history.append(GaiaMessage(
-            role="system",
-            content=f"[TOOL] {name}(...) -> {'ok' if result.get('ok') else 'error: ' + result.get('error', '?')}"
-        ))
-        self._history = self._history[-self._history_max:]
+        # Logger l'appel dans l'historique (sous verrou : _history partagé)
+        with self._lock:
+            self._history.append(GaiaMessage(
+                role="system",
+                content=f"[TOOL] {name}(...) -> {'ok' if result.get('ok') else 'error: ' + result.get('error', '?')}"
+            ))
+            self._history = self._history[-self._history_max:]
         return result
 
     def tool_status(self) -> dict:

@@ -33,7 +33,6 @@ class EventBus:
         self._max_history = max_history
         self._lock = threading.RLock()
         self._executor = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="eventbus")
-        self._loop: Optional[asyncio.AbstractEventLoop] = None
 
     # ── Subscription ────────────────────────────────────────────
 
@@ -109,25 +108,23 @@ class EventBus:
             print(f"[eventbus] ERREUR handler {handler_name} sur {event}: {e}", file=sys.stderr)
 
     def _schedule_coroutine(self, coro_func: Callable, event: str, data: Any):
-        """Planifie une coroutine sur la boucle d'événements appropriée."""
+        """Planifie une coroutine. Si une loop tourne déjà dans le thread
+        appelant, on l'utilise ; sinon exécution isolée dans l'executor."""
         try:
             loop = asyncio.get_running_loop()
         except RuntimeError:
-            # Pas de loop en cours — on utilise la loop du bus ou on crée une task différée
-            loop = self._get_or_create_loop()
-            if loop.is_running():
-                asyncio.run_coroutine_threadsafe(coro_func(event, data), loop)
-            else:
-                # Loop existe mais ne tourne pas (ex: thread worker) — on lance dans l'executor
-                self._executor.submit(asyncio.run, coro_func(event, data))
-        else:
-            # Loop active dans ce thread
+            loop = None
+        if loop is not None:
             asyncio.create_task(coro_func(event, data))
+            return
+        self._executor.submit(self._run_coroutine, coro_func, event, data)
 
-    def _get_or_create_loop(self) -> asyncio.AbstractEventLoop:
-        if self._loop is None or self._loop.is_closed():
-            self._loop = asyncio.new_event_loop()
-        return self._loop
+    def _run_coroutine(self, coro_func: Callable, event: str, data: Any):
+        try:
+            asyncio.run(coro_func(event, data))
+        except Exception as e:
+            name = getattr(coro_func, "__qualname__", str(coro_func))
+            print(f"[eventbus] ERREUR coroutine {name} sur {event}: {e}", file=sys.stderr)
 
     # ── Query ───────────────────────────────────────────────────
 
@@ -156,10 +153,8 @@ class EventBus:
             self._history.clear()
 
     def shutdown(self):
-        """Arrêt propre : vide la file d'attente et ferme le thread pool."""
+        """Arrêt propre : ferme le thread pool (plus de loop interne du bus)."""
         self._executor.shutdown(wait=True)
-        if self._loop and not self._loop.is_closed():
-            self._loop.call_soon_threadsafe(self._loop.stop)
 
 
 # Singleton global (thread-safe)

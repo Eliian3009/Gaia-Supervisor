@@ -134,7 +134,7 @@ class Kernel:
         except Exception as e:
             self.state = self.STATE_FAILED
             self.errors.append({
-                "phase": self.state,
+                "phase": "boot",
                 "error": str(e),
                 "time": time.time(),
             })
@@ -255,6 +255,11 @@ class Kernel:
         self.state = self.STATE_STOPPED
         uptime = round(self.uptime, 1) if self.boot_time else 0.0
         self.bus.emit("system.stopped", {"uptime": uptime})
+        # Libère le ThreadPoolExecutor du bus (évite la fuite de 4 threads daemon)
+        try:
+            self.bus.shutdown()
+        except Exception:
+            pass
 
     def _discover_services(self):
         """Découvre et enregistre automatiquement les services dans boot/."""
