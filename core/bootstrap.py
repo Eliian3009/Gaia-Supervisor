@@ -49,7 +49,6 @@ _DIRS = [
     os.path.join(_ROOT, "ui"),
     os.path.join(_ROOT, "tools"),
     os.path.join(_ROOT, "apps"),
-    os.path.join(_ROOT, "kernel"),
 ]
 
 # Répertoire d'extensions externes (cv2/numpy hors-site-packages verrouillé par
