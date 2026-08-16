@@ -38,11 +38,12 @@ a = Analysis(
         (str(ROOT / 'core'), 'core'),
         (str(ROOT / 'core' / 'server_life.py'), 'core'),
         (str(ROOT / 'modules'), 'modules'),
-        (str(ROOT / 'modules_transition'), 'modules_transition'),
         (str(ROOT / 'edge'), 'edge'),
         (str(ROOT / 'ui'), 'ui'),
-        (str(ROOT / 'bootstrap.py'), '.'),
-        (str(ROOT / 'gaia_chat.py'), '.'),
+        (str(ROOT / 'core' / 'bootstrap.py'), 'core'),
+        (str(ROOT / 'core' / 'gaia_chat.py'), 'core'),
+        (str(ROOT / 'core' / 'bootstrap.py'), '.'),
+        (str(ROOT / 'core' / 'gaia_chat.py'), '.'),
         (str(ROOT / 'apps'), 'apps'),
         (str(ROOT / 'assets'), 'assets'),
         (str(ROOT / 'config' / 'gaia.json.example'), 'config'),
@@ -62,7 +63,6 @@ a = Analysis(
         'ui.ui_typography', 'ui.insight_mount', 'ui.pill_metrics',
         'scripts.skin_interface_unifiee',
         'modules.image_gen', 'modules.image_gen_cli',
-        'modules_transition', 'modules_transition.v301_to_v400', 'modules_transition.v401_to_v500',
         'core.error_log', 'core.server_life', 'gaia_common',
         'core.ui_skin',
         'kernel', 'kernel.tool', 'kernel.config', 'kernel.kernel',
@@ -73,25 +73,7 @@ a = Analysis(
         # V700 — autonomie
         'kernel.ora_loop', 'kernel.mesh_recovery',
         'modules.self_tuning', 'modules.episodic_memory',
-        # V801 — edge
-        'edge', 'edge.node_agent',
-        # V900 — observability
-        'core.monitoring',
         'numpy',
-        # V1110 — edge service
-        'edge.gaia_service',
-        # V1200 — updater
-        'core.updater',
-        # V1450 — Frigate Bridge
-        'kernel.frigate_bridge',
-        'modules.frigate_bridge',
-        # V1520 — Orchestrateur
-        'kernel.orchestrator',
-        # V1600 — UI Dashboard
-        'ui.frigate_dashboard',
-        # Connexion — modules racine (wrappers PowerShell reels)
-        'network_devices', 'bluetooth_devices', 'usb_watch', 'cam_ext',
-        'devices',
     ],
     hookspath=[],
     hooksconfig={},
