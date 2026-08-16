@@ -36,4 +36,6 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          python -m tests.test_imports
+          # Execution par fichier (plus robuste que -m si un tests/ externe masque
+          # le package du projet) ; depuis la racine du repo.
+          python tests/test_imports.py
