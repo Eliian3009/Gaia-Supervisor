@@ -34,8 +34,12 @@ class SupervisorBootService(KernelService):
         self._sup = get_supervisor_agent()
 
     def on_start(self):
-        self._sup.init()
-        self._sup.start()
+        try:
+            self._sup.init()
+            self._sup.start()
+        except Exception as exc:
+            self.bus.emit("supervisor.boot.error", {"error": str(exc)})
+            return
         try:
             get_ipc().register_api("supervisor", {
                 "supervise": self._sup.supervise,

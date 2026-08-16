@@ -29,7 +29,7 @@ def _lazy(path: str, cls: str) -> Callable:
 
 
 _APPS: list[AppSpec] = [
-    AppSpec("cube", "Cube", "Accueil Ga-ia — interface minimaliste", "🧊", "ui_cube", "CubeHome", []),
+    AppSpec("cube", "Cube", "Accueil Ga-ia — interface minimaliste", "🧊", "ui.ui_cube", "CubeHome", []),
     AppSpec("gaia_hub", "Ga-ia", "Chat, modèle et mode auto", "✨", "apps.gaia_hub.panel", "GaiaHubPanel"),
     AppSpec("creation_hub", "Création", "Hub création multimédia", "🎨", "apps.creation_hub.panel", "CreationHubPanel"),
     AppSpec("connection_hub", "Connexion", "Wi-Fi, Bluetooth, USB", "📶", "apps.connection_hub.panel", "ConnectionHubPanel"),
