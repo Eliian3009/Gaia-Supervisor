@@ -29,9 +29,11 @@ class NotesPanel(BaseAppPanel):
 
         row = QHBoxLayout()
         add_btn = QPushButton("➕ Enregistrer")
+        add_btn.setToolTip("Enregistrer la note (création ou mise à jour)")
         add_btn.clicked.connect(self._save)
         row.addWidget(add_btn)
         del_btn = QPushButton("🗑 Supprimer")
+        del_btn.setToolTip("Supprimer la note sélectionnée")
         del_btn.clicked.connect(self._delete)
         row.addWidget(del_btn)
         o365_btn = QPushButton("☁ Office 365 (bientôt)")

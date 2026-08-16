@@ -78,6 +78,7 @@ class CreationHubPanel(BaseAppPanel):
         ):
             btn = QPushButton(label)
             btn.clicked.connect(lambda _, a=app_id: self.open_app_requested.emit(a))
+            btn.setToolTip(f"Ouvrir le panneau {label}")
             row.addWidget(btn)
         self.body_layout.addLayout(row)
 
@@ -88,6 +89,7 @@ class CreationHubPanel(BaseAppPanel):
         lay = QVBoxLayout(w)
         lay.addWidget(QLabel("Génération photo — presets, seed, enrichissement LLM."))
         btn = QPushButton("Ouvrir le studio images →")
+        btn.setToolTip("Ouvrir le studio de génération d'images")
         btn.clicked.connect(lambda: self.open_app_requested.emit("imagegen"))
         lay.addWidget(btn)
         lay.addStretch()
@@ -98,6 +100,7 @@ class CreationHubPanel(BaseAppPanel):
         lay = QVBoxLayout(w)
         lay.addWidget(QLabel("Modification / inpainting / upscale d'une image existante."))
         btn = QPushButton("Ouvrir retouche (imagegen + HF) →")
+        btn.setToolTip("Ouvrir le studio de retouche d'images")
         btn.clicked.connect(lambda: self.open_app_requested.emit("imagegen"))
         lay.addStretch()
         return w
@@ -114,6 +117,7 @@ class CreationHubPanel(BaseAppPanel):
         lay = QVBoxLayout(w)
         lay.addWidget(QLabel("Synthèse vocale et pistes audio via le module Voix."))
         btn = QPushButton("Ouvrir Voix / TTS →")
+        btn.setToolTip("Ouvrir le studio Voix / TTS")
         btn.clicked.connect(lambda: self.open_app_requested.emit("voice"))
         lay.addWidget(btn)
         lay.addStretch()
@@ -125,6 +129,7 @@ class CreationHubPanel(BaseAppPanel):
         lay.addRow("Source", QComboBox())
         lay.addRow(QLabel("Reprendre une création précédente (galerie 🎨) avec nouveaux réglages."))
         btn = QPushButton("Ouvrir galerie créations")
+        btn.setToolTip("Ouvrir la galerie des créations (tiroir 🎨)")
         btn.clicked.connect(lambda: self.set_status("Utilisez le tiroir 🎨 en haut à droite.", True))
         lay.addRow(btn)
         return w

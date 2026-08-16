@@ -480,6 +480,7 @@ class BaseAppPanel(QWidget):
             wrap.setVisible(False)
             toggle = QPushButton(f"＋ {label}")
             toggle.setFlat(True)
+            toggle.setToolTip("Afficher ou masquer les options avancées")
             toggle.setStyleSheet(f"color:{C_ACCENT}; font-size:11px; text-align:left;")
             toggle.clicked.connect(lambda: wrap.setVisible(not wrap.isVisible()))
             self.body_layout.addWidget(toggle)
@@ -596,6 +597,7 @@ class BaseAppPanel(QWidget):
                 self._advanced_wrap = wrap
                 toggle = QPushButton("＋ Options avancées")
                 toggle.setFlat(True)
+                toggle.setToolTip("Afficher ou masquer les options avancées")
                 toggle.setStyleSheet(f"color:{C_ACCENT}; font-size:11px;")
                 toggle.clicked.connect(lambda: wrap.setVisible(not wrap.isVisible()))
                 card_lay.addWidget(toggle)

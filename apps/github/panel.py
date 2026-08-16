@@ -30,6 +30,10 @@ class GithubPanel(BaseAppPanel):
         self.add_action_row(
             [("🔍 Chercher", self._search), ("ℹ Infos repo", self._info)],
             [],
+            tooltip_map={
+                "🔍 Chercher": "Rechercher des dépôts GitHub",
+                "ℹ Infos repo": "Afficher les informations d'un dépôt",
+            },
         )
         self.install_simple_result_area("Recherche publique — pas de clone depuis l'app.")
 

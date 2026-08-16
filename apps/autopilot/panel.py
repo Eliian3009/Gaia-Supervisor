@@ -26,6 +26,14 @@ class AutopilotPanel(BaseAppPanel):
         self.add_action_row(
             [("▶ Activer", self._on), ("⏹ Désactiver", self._off), ("📋 Statut", self.refresh)],
             [("Kill-switch", self._kill), ("Audit", self._audit), ("Tick", self._tick)],
+            tooltip_map={
+                "▶ Activer": "Activer le mode Autopilot (file d'objectifs)",
+                "⏹ Désactiver": "Désactiver le mode Autopilot",
+                "📋 Statut": "Afficher le statut de l'Autopilot",
+                "Kill-switch": "Arrêt d'urgence de l'Autopilot (tout stopper)",
+                "Audit": "Consulter le journal d'audit de l'Autopilot",
+                "Tick": "Exécuter un cycle manuel (tick) de l'Autopilot",
+            },
         )
 
         form = QHBoxLayout()

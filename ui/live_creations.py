@@ -74,6 +74,7 @@ class _Viewer(QDialog):
                 te.setPlainText("(lecture impossible)")
             root.addWidget(te)
         close = QPushButton("Fermer")
+        close.setToolTip("Fermer la visionneuse")
         close.clicked.connect(self.accept)
         root.addWidget(close)
 
@@ -135,6 +136,7 @@ class LiveCreations(QFrame):
         for key, label in (("all", "Tous"), ("image", "Images"), ("3d", "3D"), ("text", "Preuves")):
             b = QPushButton(label)
             b.setCheckable(True)
+            b.setToolTip(f"Filtrer les créations : {label}")
             b.clicked.connect(lambda _c, k=key: self._set_filter(k))
             self._filt_btns[key] = b
             filt.addWidget(b)

@@ -19,7 +19,8 @@ class TerminalPanel(BaseAppPanel):
         self._build_ui()
 
     def _build_ui(self) -> None:
-        self.add_action_row([("▶ Exécuter", self._run)], [])
+        self.add_action_row([("▶ Exécuter", self._run)], [],
+                            tooltip_map={"▶ Exécuter": "Exécuter l'outil avec les arguments fournis"})
         row = QHBoxLayout()
         self.tool_name = QLineEdit()
         self.tool_name.setPlaceholderText("nom_outil")

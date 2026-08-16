@@ -36,9 +36,11 @@ class ConnectionHubPanel(BaseAppPanel):
 
         auto_row = QHBoxLayout()
         auto_btn = QPushButton("⚡ Automatiser (scan + analyse)")
+        auto_btn.setToolTip("Lancer le scan et l'analyse automatiques (Wi-Fi, Bluetooth, USB)")
         auto_btn.clicked.connect(self._auto_analyze)
         auto_row.addWidget(auto_btn)
         open_btn = QPushButton("Panneau réseau complet →")
+        open_btn.setToolTip("Ouvrir le panneau réseau complet")
         open_btn.clicked.connect(lambda: self.open_app_requested.emit("network"))
         auto_row.addWidget(open_btn)
         self.body_layout.addLayout(auto_row)

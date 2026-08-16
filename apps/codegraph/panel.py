@@ -27,6 +27,12 @@ class CodeGraphPanel(BaseAppPanel):
                 ("📄 Context", self._ctx),
             ],
             [("Minimal", self._min)],
+            tooltip_map={
+                "🔨 Build": "Construire ou mettre à jour le graphe de code",
+                "📍 Impact": "Calculer le rayon d'impact des changements",
+                "📄 Context": "Récupérer le contexte de revue de code",
+                "Minimal": "Contexte minimal pour la revue de code",
+            },
         )
         self.install_simple_result_area("Analyse du graphe de code — détails en JSON.")
 

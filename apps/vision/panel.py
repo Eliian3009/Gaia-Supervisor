@@ -32,6 +32,15 @@ class VisionPanel(BaseAppPanel):
              ("🔍 Reconnaître visage", self._recognize_face),
              ("🔗 Vérifier identité", self._verify_face)],
             [("Seuil facial", self._threshold), ("Scène cloud", self._scene_hf)],
+            tooltip_map={
+                "📷 Lister caméras": "Lister les caméras disponibles",
+                "👤 Présence": "Détecter la présence via la caméra",
+                "🖼 Analyser image": "Analyser une image",
+                "🔍 Reconnaître visage": "Reconnaître un visage",
+                "🔗 Vérifier identité": "Vérifier l'identité d'un visage",
+                "Seuil facial": "Régler le seuil de confiance faciale",
+                "Scène cloud": "Décrire la scène via le cloud HF",
+            },
         )
         self.install_simple_result_area("Utilisez le panneau média en mode simple pour l'aperçu live.")
 

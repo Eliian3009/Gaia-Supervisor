@@ -28,6 +28,11 @@ class SkillsPanel(BaseAppPanel):
         self.add_action_row(
             [("📋 Tout lister", self.refresh), ("🔍 Chercher", self._search)],
             [("Mode ADHD", self._toggle_adhd)],
+            tooltip_map={
+                "📋 Tout lister": "Lister toutes les compétences",
+                "🔍 Chercher": "Rechercher une compétence",
+                "Mode ADHD": "Basculer le mode de focus ADHD",
+            },
         )
 
         self.list = QListWidget()

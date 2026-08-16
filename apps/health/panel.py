@@ -26,6 +26,13 @@ class HealthPanel(BaseAppPanel):
         self.add_action_row(
             [("🔍 Diagnostiquer", self._diagnose), ("👤 Présence", self._presence)],
             [("Télémétrie", self._telemetry), ("Snapshot", self._snapshot), ("Stack OS", self._stack_os)],
+            tooltip_map={
+                "🔍 Diagnostiquer": "Lancer un diagnostic matériel",
+                "👤 Présence": "Afficher le statut de présence",
+                "Télémétrie": "Afficher le résumé de télémétrie",
+                "Snapshot": "Capturer un instantané de santé",
+                "Stack OS": "Afficher la pile du système d'exploitation Gaia",
+            },
         )
 
         self.nodes_list = QListWidget()

@@ -24,6 +24,11 @@ class FleetPanel(BaseAppPanel):
         self.add_action_row(
             [("🚀 Enqueue fleet", self._enqueue), ("📊 Status", self.refresh)],
             [("Try spawn (blocked)", self._spawn_probe)],
+            tooltip_map={
+                "🚀 Enqueue fleet": "Mettre en file un déploiement de flotte",
+                "📊 Status": "Afficher le statut du cluster",
+                "Try spawn (blocked)": "Tenter de lancer la flotte (bloqué par sécurité)",
+            },
         )
         self.install_simple_result_area("Enqueue des goals puis activez Autopilot.")
 

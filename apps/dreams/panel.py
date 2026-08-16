@@ -19,6 +19,14 @@ class DreamsPanel(BaseAppPanel):
         self.add_action_row(
             [("✨ Rêver", self._cycle), ("📖 Dernier", self._last), ("🖼 Illustrer", self._illustrate)],
             [("Historique", self._all), ("Image HF", self._image_hf), ("Édit HF", self._edit_hf)],
+            tooltip_map={
+                "✨ Rêver": "Lancer un cycle onirique (rêve)",
+                "📖 Dernier": "Afficher le dernier rêve",
+                "🖼 Illustrer": "Illustrer le dernier rêve en image",
+                "Historique": "Afficher l'historique des rêves",
+                "Image HF": "Générer une image via Hugging Face",
+                "Édit HF": "Éditer l'image via Hugging Face",
+            },
         )
         self.install_simple_result_area("Cliquez « Rêver » pour lancer un cycle onirique.")
 

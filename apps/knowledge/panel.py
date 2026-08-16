@@ -55,7 +55,8 @@ class KnowledgePanel(BaseAppPanel):
         self.add_expert_section(self._results, "Résultats")
 
         self.install_simple_result_area("Résultats du centre d'intelligence.")
-        self.add_action_row([("Rechercher", self._on_search)])
+        self.add_action_row([("Rechercher", self._on_search)],
+                            tooltip_map={"Rechercher": "Rechercher dans le savoir Gaia"})
 
     def _refresh_stats(self) -> None:
         st = knowledge_status()

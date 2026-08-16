@@ -128,6 +128,11 @@ class ImageGenPanel(BaseAppPanel):
         self.add_action_row(
             [("Générer", self._on_generate), ("Variante", self._on_variant)],
             [("Effacer prompt", lambda: self.prompt.clear())],
+            tooltip_map={
+                "Générer": "Générer une image depuis le prompt",
+                "Variante": "Créer une variante (seed +1, même prompt)",
+                "Effacer prompt": "Effacer le texte du prompt",
+            },
         )
         self.install_simple_result_area("Décrivez une image puis cliquez « Générer ».")
 

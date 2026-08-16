@@ -157,6 +157,7 @@ class InstallerWindow(QMainWindow):
         self._src_edit.setReadOnly(True)
         src_box.addWidget(self._src_edit, stretch=3)
         btn = QPushButton("📂 Changer")
+        btn.setToolTip("Choisir un autre dossier de build source")
         btn.clicked.connect(self._browse_source)
         src_box.addWidget(btn)
         layout.addLayout(src_box)
@@ -182,8 +183,10 @@ class InstallerWindow(QMainWindow):
         # Buttons
         btn_box = QHBoxLayout()
         self._btn_start = QPushButton("▶️ Démarrer l'installation")
+        self._btn_start.setToolTip("Lancer l'installation de Gaia-Opal")
         self._btn_start.clicked.connect(self._start)
         self._btn_cancel = QPushButton("✖ Annuler")
+        self._btn_cancel.setToolTip("Fermer l'installeur sans installer")
         self._btn_cancel.clicked.connect(self.close)
         btn_box.addStretch()
         btn_box.addWidget(self._btn_start)

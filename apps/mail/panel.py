@@ -65,6 +65,11 @@ class MailPanel(BaseAppPanel):
             self.add_action_row(
                 [("📬 Actualiser", self.refresh), ("✉ Nouveau brouillon", self._focus_draft)],
                 [("OAuth status", self._oauth_quick_status)],
+                tooltip_map={
+                    "📬 Actualiser": "Actualiser la boîte de réception et les dossiers",
+                    "✉ Nouveau brouillon": "Créer un nouveau brouillon de courriel",
+                    "OAuth status": "Afficher le statut de connexion OAuth Microsoft",
+                },
             )
             self.install_simple_result_area(
                 "Courriel local — brouillons Trust=0. OAuth Microsoft dans les options avancées."

@@ -29,6 +29,10 @@ class WorldPanel(BaseAppPanel):
         self.add_action_row(
             [("📰 Brief", self._brief), ("💾 Cache", self._cache)],
             [],
+            tooltip_map={
+                "📰 Brief": "Générer un brief d'actualités (monde/tech/énergie)",
+                "💾 Cache": "Afficher l'état du cache des briefs",
+            },
         )
         self.install_simple_result_area("Choisissez une catégorie puis « Brief ».")
 

@@ -27,6 +27,12 @@ class DeployPanel(BaseAppPanel):
                 ("🚀 Enqueue deploy", self._enqueue_deploy),
             ],
             [("Try deploy (blocked)", self._deploy_probe)],
+            tooltip_map={
+                "📋 List": "Lister les déploiements OpenShip",
+                "📊 Status": "Afficher le statut du déploiement",
+                "🚀 Enqueue deploy": "Mettre en file un déploiement",
+                "Try deploy (blocked)": "Tenter un déploiement (bloqué par sécurité)",
+            },
         )
         self.install_simple_result_area("Enqueue un deploy puis activez Autopilot.")
 

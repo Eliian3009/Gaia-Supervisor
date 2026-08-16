@@ -145,6 +145,11 @@ class NetworkPanel(BaseAppPanel):
             self.add_action_row(
                 [("📡 Scanner", self._wifi_scan), ("🔗 Connecter", self._wifi_connect)],
                 [("Déconnecter", self._wifi_disconnect)],
+                tooltip_map={
+                    "📡 Scanner": "Scanner les réseaux Wi-Fi disponibles",
+                    "🔗 Connecter": "Se connecter au réseau Wi-Fi sélectionné",
+                    "Déconnecter": "Se déconnecter du réseau Wi-Fi actuel",
+                },
             )
             self.install_simple_result_area("Sélectionnez un réseau puis connectez-vous — confirmation Trust si besoin.")
 

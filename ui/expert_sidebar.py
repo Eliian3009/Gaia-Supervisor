@@ -101,6 +101,7 @@ class NavGroupCard(QFrame):
         self._chevron = QPushButton("▾")
         self._chevron.setObjectName("nav_chevron")
         self._chevron.setFixedSize(22, 22)
+        self._chevron.setToolTip("Replier ou déplier ce groupe de modules")
         self._chevron.clicked.connect(self._toggle)
         head.addWidget(self._chevron)
         self._head.mousePressEvent = self._on_head_click  # type: ignore[method-assign]
@@ -220,6 +221,7 @@ class ExpertSidebar(QFrame):
         theme_row.addWidget(theme_lbl)
         self.theme_btn = QPushButton(theme_name)
         self.theme_btn.setObjectName("theme_btn")
+        self.theme_btn.setToolTip("Changer le thème de l'interface")
         self.theme_btn.clicked.connect(self.theme_cycle_requested.emit)
         theme_row.addWidget(self.theme_btn, 1)
         ctrl_lay.addLayout(theme_row)

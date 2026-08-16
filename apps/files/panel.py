@@ -27,6 +27,12 @@ class FilesPanel(BaseAppPanel):
         self.add_action_row(
             [("🔍 Chercher", self._query), ("📂 Indexer", self._index)],
             [("Snapshots", self._snapshots), ("OCR cloud", self._ocr_hf)],
+            tooltip_map={
+                "🔍 Chercher": "Rechercher dans les documents indexés",
+                "📂 Indexer": "Indexer les documents pour la recherche",
+                "Snapshots": "Lister les instantanés d'archive",
+                "OCR cloud": "Reconnaître du texte via OCR (cloud HF)",
+            },
         )
         self.install_simple_result_area("Indexez une fois, puis posez vos questions.")
 

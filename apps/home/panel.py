@@ -24,6 +24,10 @@ class HomePanel(BaseAppPanel):
         self.add_action_row(
             [("🏠 Lister", self.refresh), ("💡 Basculer", self._toggle)],
             [],
+            tooltip_map={
+                "🏠 Lister": "Lister les appareils connectés (domicotique)",
+                "💡 Basculer": "Basculer l'état d'un appareil connecté",
+            },
         )
         self.install_simple_result_area("Cliquez « Lister » pour voir vos appareils connectés.")
 

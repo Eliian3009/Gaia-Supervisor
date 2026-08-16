@@ -91,6 +91,7 @@ class EventDialog(QDialog):
 
         if event:
             del_btn = QPushButton("Supprimer")
+            del_btn.setToolTip("Supprimer définitivement cet événement")
             del_btn.clicked.connect(self._mark_delete)
             layout.addWidget(del_btn)
 

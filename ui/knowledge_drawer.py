@@ -75,8 +75,10 @@ class KnowledgeDrawer(QFrame):
 
         btn_row = QHBoxLayout()
         btn_add = QPushButton("Ajouter")
+        btn_add.setToolTip("Ajouter le texte au savoir Gaia (indexe automatiquement)")
         btn_add.clicked.connect(self._on_add)
         btn_idx = QPushButton("Indexer tout")
+        btn_idx.setToolTip("Reconstruire l'index de tous les documents connus")
         btn_idx.clicked.connect(self._on_index)
         btn_row.addWidget(btn_add)
         btn_row.addWidget(btn_idx)
@@ -89,6 +91,7 @@ class KnowledgeDrawer(QFrame):
         search_row.addWidget(self._search_input, 1)
         btn_s = QPushButton("🔍")
         btn_s.setFixedWidth(34)
+        btn_s.setToolTip("Lancer la recherche dans le savoir")
         btn_s.clicked.connect(self._on_search)
         search_row.addWidget(btn_s)
         lay.addLayout(search_row)

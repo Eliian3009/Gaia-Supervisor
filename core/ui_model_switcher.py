@@ -140,6 +140,7 @@ class ModelSwitcher(QFrame):
         # bouton bascule
         self.btn = QPushButton("Offline")
         self.btn.setCheckable(True)
+        self.btn.setToolTip("Basculer entre mode hors-ligne (local) et en ligne (API)")
         self.btn.clicked.connect(self._toggle)
         lay.addWidget(self.btn)
 

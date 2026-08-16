@@ -24,6 +24,12 @@ class SensePanel(BaseAppPanel):
         self.add_action_row(
             [("👤 Présence", self._presence), ("🚀 Installer", self._onboard)],
             [("Claim check", self._claim), ("Monitor", self._mon)],
+            tooltip_map={
+                "👤 Présence": "Afficher la présence détectée",
+                "🚀 Installer": "Installer le capteur ESP32",
+                "Claim check": "Vérifier la revendication (claim) du capteur",
+                "Monitor": "Surveiller le capteur en continu",
+            },
         )
         self.install_simple_result_area("Message honnête si le capteur ESP32 est absent.")
 

@@ -27,6 +27,11 @@ class VoicePanel(BaseAppPanel):
         self.add_action_row(
             [("🔊 Parler", self._speak), ("🎤 Périphériques", self._devices)],
             [("Transcription cloud", self._stt_hf)],
+            tooltip_map={
+                "🔊 Parler": "Lire le texte à voix haute (synthèse vocale)",
+                "🎤 Périphériques": "Lister les périphériques audio",
+                "Transcription cloud": "Transcrire un audio via le cloud HF",
+            },
         )
 
         self.device_list = QListWidget()
