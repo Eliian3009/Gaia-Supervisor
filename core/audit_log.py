@@ -79,17 +79,15 @@ def _append(entry: Dict[str, Any]) -> None:
 
 def log(action: str, user: str = "system", detail: str = "",
         level: str = "info") -> Dict[str, Any]:
-    prev = "0" * 64
-    chain = _load()
-    if chain:
-        prev = chain[-1].get("hash", prev)
     ts = datetime.now().isoformat()
-    entry = {"ts": ts, "action": action, "user": user,
-             "detail": detail, "level": level}
-    h = _hash(entry, prev)
-    entry["hash"] = h
-    entry["prev"] = prev
-    with _lock:
+    with _lock:                       # lecture + écriture atomiques
+        chain = _load()
+        prev = chain[-1].get("hash", "0" * 64) if chain else "0" * 64
+        entry = {"ts": ts, "action": action, "user": user,
+                 "detail": detail, "level": level}
+        h = _hash(entry, prev)
+        entry["hash"] = h
+        entry["prev"] = prev
         _append(entry)
     return {"ok": True, "hash": h}
 

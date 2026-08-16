@@ -45,13 +45,8 @@ def _salt() -> bytes:
             return base64.b64decode(env)
         except Exception:
             pass
-    # sel stable par session (dérivé de GAIA_BASE)
-    try:
-        base = str(gc.cfg("base", "")) if gc else os.getcwd()
-    except Exception:
-        base = os.getcwd()
-    raw = base.encode("utf-8")[:16]
-    return raw.ljust(16, b"0")  # 16 bytes bruts (pas base64)
+    # sel aléatoire unique par chiffrement (PBKDF2 efficace)
+    return os.urandom(16)
 
 
 def _derive_key(passphrase: str, salt: bytes) -> bytes:

@@ -174,10 +174,15 @@ def _do_log(params: Dict[str, Any]) -> Dict[str, Any]:
         return {"ok": True}  # log best-effort
 
 
+def _do_notify_log(params: Dict[str, Any]) -> Dict[str, Any]:
+    _do_log(params)            # log best-effort, on ignore le retour
+    return _do_notify(params)  # la notif est toujours exécutée
+
+
 _ACTION_FNS: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
     "notify": _do_notify,
     "log": _do_log,
-    "notify_log": lambda p: _do_log(p) or _do_notify(p),
+    "notify_log": _do_notify_log,
 }
 
 
