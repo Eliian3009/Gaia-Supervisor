@@ -31,3 +31,5 @@ captures/
 data/
 config/gaia.json
 .gaia_splash_done
+state/
+memory/

@@ -152,9 +152,18 @@ def _start_native():
     native = os.environ.get("GAIA_NATIVE", "gaia_opal.py").strip() or "gaia_opal.py"
     native = Path(native).name  # env de fallback, sans chemin arbitraire.
     cmd = [sys.executable, native]
+    # Injecte core/ + modules/ (ou bootstrap / imports plats) dans PYTHONPATH de
+    # l'enfant : gaia_opal.py fait `import bootstrap` mais le subprocess ne herite
+    # pas du sys.path du process hote -> ModuleNotFoundError sinon.
+    _child_env = dict(os.environ)
+    _pp = _child_env.get("PYTHONPATH", "")
+    _extra = [str(HERE), str(HERE / "core"), str(HERE / "modules")]
+    _pp_parts = [p for p in _pp.split(os.pathsep) if p] + _extra
+    _child_env["PYTHONPATH"] = os.pathsep.join(dict.fromkeys(_pp_parts))
     proc = subprocess.Popen(
         cmd,
-        cwd=HERE,
+        cwd=str(HERE),
+        env=_child_env,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
