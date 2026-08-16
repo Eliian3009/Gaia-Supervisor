@@ -64,6 +64,7 @@ a = Analysis(
         'scripts.skin_interface_unifiee',
         'modules.image_gen', 'modules.image_gen_cli',
         'core.error_log', 'core.server_life', 'gaia_common',
+        'core.defect_log',
         'core.ui_skin',
         'kernel', 'kernel.tool', 'kernel.config', 'kernel.kernel',
         'kernel.service', 'kernel.eventbus', 'kernel.ipc',
