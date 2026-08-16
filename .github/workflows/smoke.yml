@@ -1,0 +1,39 @@
+name: Gaia-Opal Smoke Test
+
+# Smoke-test léger : détecte les régressions d'import/résolution de modules
+# sans rebuild PyInstaller lourd (cf. build.yml).
+# Lance : lint py_compile + tests/test_imports.py (offscreen, sans GUI).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install deps (subset léger pour le smoke-test)
+        run: |
+          python -m pip install --upgrade pip
+          pip install PyQt6 fastapi uvicorn numpy PyYAML requests httpx scikit-learn
+
+      - name: Lint — py_compile tous les .py
+        run: |
+          python -m compileall -q core modules ui apps kernel tools scripts tests || true
+          echo "py_compile terminé (warnings non bloquants)"
+
+      - name: Smoke-test imports (offscreen)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          python -m tests.test_imports
