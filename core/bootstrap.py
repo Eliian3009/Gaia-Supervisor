@@ -42,7 +42,15 @@ def _resolve_root():
 _ROOT = _resolve_root()
 # IMPORTANT: ne PAS ajouter kernel/ au path — sinon `import kernel` charge
 # kernel/kernel.py comme module top-level et casse les imports relatifs du package.
-_DIRS = [_ROOT, os.path.join(_ROOT, "core"), os.path.join(_ROOT, "modules")]
+_DIRS = [
+    _ROOT,
+    os.path.join(_ROOT, "core"),
+    os.path.join(_ROOT, "modules"),
+    os.path.join(_ROOT, "ui"),
+    os.path.join(_ROOT, "tools"),
+    os.path.join(_ROOT, "apps"),
+    os.path.join(_ROOT, "kernel"),
+]
 
 # Répertoire d'extensions externes (cv2/numpy hors-site-packages verrouillé par
 # l'antivirus). Ajouté en tête pour primer sur le site-packages du venv.

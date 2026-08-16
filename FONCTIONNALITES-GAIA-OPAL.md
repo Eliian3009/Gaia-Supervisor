@@ -4,6 +4,15 @@
 > dans la worktree `.worktrees/ga-ia-pro`, séparées par **domaine concerné** (colonne « Concerné »).
 > Chaque ligne = un livrable testable, validé par ad-hoc proof (exit 0) ou suite `hermes-verify-*`.
 
+> ⚠️ **NOTE DE CONCORDANCE (audit 2026-08-15)** — Ce document est un rapport de session *historique*
+> (branche `Ga-ia-pro`, pré-v1.0_Final). Écarts connus avec la base de code actuelle (`main`, v1.0_Final) :
+> - `gaia_chat.py` (l.22) référencé à la racine → en réalité **`core/gaia_chat.py`** (réorg Post-Final).
+> - `gaia_dreams_image.py` (l.40-41) → **module absent** de la base actuelle (fonctionnalité imagerie absorbée par `modules/image_gen.py`).
+> - Chemins `D:\Gaia` (l.15, 31, 40, 81, 174, 181) → **interdits** par `CONVENTIONS.md` §1 ; cités ici à titre historique (corrigés en `GAIA_BASE` dans le code livré).
+> - `Lancer-Checklist-V1.0.1.bat` (l.31) → **supprimé** lors du nettoyage des wrappers `.bat` racine.
+> - UI legacy (`ui/main_window.py`, `sidebar.py`, `activity_bar.py`) → **archivée** dans `legacy/archived/ui_legacy/` (cf. §3).
+> Les fonctionnalités listées ci-dessous restent globalement livrées ; seuls les emplacements/noms cités sont obsolètes.
+
 ---
 
 ## 1. Équipe Multi-Agents (5 rôles + supervision)

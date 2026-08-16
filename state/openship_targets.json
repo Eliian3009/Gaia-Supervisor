@@ -1,0 +1,17 @@
+{
+  "gaia-opal": {
+    "host": "10.0.0.2",
+    "port": 22,
+    "user": "gaia",
+    "path": "/opt/gaia",
+    "key": null,
+    "note": "Cible Mini-PC (RJ45 10.0.0.2). Renseigner 'key' avec le chemin de ta clé SSH privée (ex: C:/Users/sangoku/.ssh/id_ed25519). Laisser null = SSH agent / clé par défaut."
+  },
+  "gaia-supervisor": {
+    "host": "10.0.0.2",
+    "port": 22,
+    "user": "gaia",
+    "path": "/opt/gaia-supervisor",
+    "key": null
+  }
+}

@@ -1,0 +1,5 @@
+# Gaia-OS runtime state — jamais commité
+*events.db
+*events.sqlite
+*.jsonl
+boot.lock

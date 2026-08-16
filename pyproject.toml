@@ -30,6 +30,22 @@ dependencies = [
     "scikit-learn>=1.5,<2",
     "sounddevice>=0.4.6,<1",
     "opencv-contrib-python==4.9.0.80",
+    # --- Dépendances découvertes lors de l'audit (importées mais non déclarées) ---
+    "torch>=2.2,<3",
+    "torchao>=0.4,<1",
+    "torchaudio>=2.2,<3",
+    "datasets>=2.18,<4",
+    "pyarrow>=14,<17",
+    "huggingface_hub>=0.23,<1",
+    "reportlab>=4.0,<5",
+    "pandas>=2.0,<3",
+    "matplotlib>=3.7,<4",
+    "trimesh>=4.0,<5",
+    "cryptography>=42,<44",
+    "pydantic>=2.5,<3",
+    "triton>=2.2,<4",
+    "pillow>=10.0,<11",
+    "cadquery>=23,<26",
 ]
 
 [project.urls]

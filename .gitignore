@@ -1,131 +1,32 @@
-# Gaia-Supervisor - .gitignore
-# Ne jamais versionner de donnees, environnements ou secrets.
+# Build artifacts (lourds — ne pas versionner)
+dist/
+build/
+*.pyc
+__pycache__/
+.pytest_cache/
 
-# Environnement Python (venv isole sur D:)
+# Logs volumineux
+*.log
+logs/
+
+# Virtual envs
 .venv/
 venv/
-__pycache__/
-*.pyc
+env/
 
-# Données de fonctionnement (visages, archives) - sur GAIA_BASE, hors repo
-faces/
-/archive/
-memory/
-state/
-data/
-knowledge_ingest/
-
-# Fichiers de configuration / secrets
+# Secrets / config locale
 .env
-*.env
-secrets.*
-!core/secrets.py
-credentials.*
-config/gaia.json
+.env.*
+!.env.gaia-real.example
 
-# Temp / verifies
-hermes-verify-*
-*.verify.*
-/hermes-verify-*.py
-__pycache__/
-
-# OS / edition
-.DS_Store
+# OS / editeurs
 Thumbs.db
-desktop.ini
+Desktop.ini
+.vscode/
+.idea/
+.cursor/
 
-# Build / dist
-build/
-dist/
-dist_folder/
-dist_*/
-build_*/
-*.egg-info/
-
-# Spec PyInstaller Gaia-Opal (versionné via VERSION)
-*.spec
-!build_opal.spec
-build_exe*.spec
-build_debug.spec
-
-# Modèles binaires lourds (poids DNN) - a garder hors git (D:\Gaia\models)
-models/
-*.caffemodel
-*.t7
-*.onnx
-*.prototxt
-
-# FFmpeg / MediaMTX binaires - hors git
-ffmpeg/
-mediamtx/
-
-# Binaires volumineux (ne pas versionner)
-*.zip
-!archives/Gaia-Opal-*-REFERENCE.zip
-
-# Fichiers volumineux / non versionnés
-.hermes/
-recovered/
-
-# Dumps notebook / artefacts Windows path
-notebook_full_text.txt
-notebook_text.txt
-D:/
-D:\\Gaia/
-
-# Git worktrees (autres projets, build/dist inclus) - hors git
-.worktrees/
-
-# Rapports de test générés (batterie tests/)
-tests/last_report.json
-tests/last_unit.json
-
-# État runtime du launcher (fenêtre UI courante) - hors repo
-ui_window.json
-
-# Logs
-*.log
-
-# Dossier voix Gaia (sur D:\Gaia\voix) - artefact de chemin Windows, hors repo
-voix/
-*Gaia*voix/
-
-# Runtime sim state (WiFi/BT)
-state/*_sim.json
-
-# Textures Wasteland artefacts
-resources/textures/wasteland/.palette
-resources/textures/wasteland/surface_master.png
-
-# Frigate auto-generated TLS certs (secrets)
-auto.crt
-auto.key
-
-# Temp tests
-.tmp_test*/
-
-# Screenshots/png (sauf documentation versionnée)
-*.png
-!docs/tuto/screenshots/**
-!docs/validation/screenshots/**
-!docs/validation/screenshots/minimal-ui/**
-!docs/validation/screenshots/5-modes/**
-
-# V1300 — Code-signing certs (autofinalisés, non-commités — Trust=0)
-certs/gaia-opal-codesign.pfx
-certs/gaia-opal-codesign.crt
-certs/gaia-opal-codesign.key
-certs/gaia-opal-codesign.cer
-certs/extracted.cer
-certs/gaia-opal-codesign.der
-certs/gaia-opal-codesign.pem
-certs/V1900-add-extracted.der-pem
-modules/presence.py
-.gaia_splash_done
-
-# Publication publique — configs locales et journaux dev
-gaia.json
-security-audit-report.md
-RAPPORT-*.md
-TEST_LOG.md
-.pytest_cache/
+# Données runtime générées (non versionnées)
+captures/
+data/
+config/gaia.json

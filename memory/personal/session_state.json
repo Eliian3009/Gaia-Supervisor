@@ -1,0 +1,13 @@
+{
+  "snapshot_type": "session_state",
+  "created_at": "2026-08-14T08:48:20.175994",
+  "context_preview": "Session automatique - 2026-08-14 08:48",
+  "notes": "",
+  "olla_status": {
+    "status": "disconnected",
+    "error": "<urlopen error [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée>",
+    "host": "0.0.0.0:11434",
+    "last_check": "2026-08-14T08:48:24.300853"
+  },
+  "saved_at": "2026-08-14T08:48:24.301347"
+}
