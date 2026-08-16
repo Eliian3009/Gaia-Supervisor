@@ -136,12 +136,18 @@ class MetricsCollector(threading.Thread):
             vm = psutil.virtual_memory()
             ram_used_mb = vm.used // (1024 * 1024)
             ram_percent = vm.percent
-            disk = psutil.disk_usage("/")
+            # Disque systeme : 'C:\\' sous Windows, '/' sous POSIX.
+            _disk_root = "C:\\" if os.name == "nt" else "/"
+            disk = psutil.disk_usage(_disk_root)
             disk_percent = disk.percent
             disk_total_gb = disk.total / (1024**3)
             disk_used_gb = disk.used / (1024**3)
         except ImportError:
             log.debug("psutil absent — métriques partielles")
+        except Exception as _exc:
+            # Windows : psutil.disk_usage('/') leve FileNotFoundError -> on degrade
+            # proprement sans tuer le collecteur (sinon /metrics/json reste 503).
+            log.debug(f"metrics partial: {_exc}")
 
         # GPU (RTX 4070 Ti — utilisation pynvml ou nvidia-smi)
         try:

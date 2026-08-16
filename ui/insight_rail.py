@@ -274,10 +274,17 @@ class InsightRail(QFrame):
         self._updated.setText(f"Maj {datetime.now().strftime('%H:%M:%S')}")
 
     def _collect_metrics(self) -> dict:
+        # Monitor d'abord (si le kernel tourne), puis on comble les trous None
+        # avec les metriques locales (psutil/win32pdh) pour garantir un affichage
+        # live meme si le monitor est indisponible ou partiel.
         data = self._collect_from_monitoring()
-        if data.get("cpu") is not None or data.get("ram") is not None:
-            return data
-        return self._collect_local_metrics()
+        local = self._collect_local_metrics()
+        merged = dict(local)
+        for key in ("vram", "ram", "cpu", "gpu", "npu", "npu_freq_mhz"):
+            if data.get(key) is not None:
+                merged[key] = data.get(key)
+        merged["npu_info"] = local.get("npu_info") or {}
+        return merged
 
     def _collect_from_monitoring(self) -> dict:
         out: dict[str, Any] = {
@@ -313,44 +320,23 @@ class InsightRail(QFrame):
             return out
 
     def _collect_local_metrics(self) -> dict:
-        cpu_pct = ram_pct = gpu_pct = vram_pct = npu_pct = None
+        cpu_pct = ram_pct = gpu_pct = vram_pct = None
 
-        diag = _safe_call(
-            lambda: __import__("modules.hardware_diag", fromlist=["diagnose"]).diagnose()
-        )
-        if isinstance(diag, dict):
-            cpu = diag.get("cpu") or {}
-            ram = diag.get("ram") or {}
-            cpu_pct = cpu.get("percent")
-            ram_pct = ram.get("percent")
-
-        if cpu_pct is None:
-            cpu_pct = _safe_call(self._cpu_fallback)
-
+        # CPU / RAM : psutil direct (cross-plateforme, marche sous Windows).
         try:
-            out = subprocess.run(
-                [
-                    "nvidia-smi",
-                    "--query-gpu=utilization.gpu,memory.used,memory.total",
-                    "--format=csv,noheader,nounits",
-                ],
-                capture_output=True,
-                encoding="utf-8",
-                errors="replace",
-                text=True,
-                timeout=2,
-            )
-            if out.returncode == 0 and out.stdout.strip():
-                parts = [p.strip() for p in out.stdout.strip().split("\n")[0].split(",")]
-                if parts and parts[0].isdigit():
-                    gpu_pct = int(parts[0])
-                if len(parts) >= 3:
-                    used, total = float(parts[1]), float(parts[2])
-                    if total > 0:
-                        vram_pct = int(100 * used / total)
+            import psutil
+
+            cpu_pct = int(psutil.cpu_percent(interval=0.2))
+            ram_pct = int(psutil.virtual_memory().percent)
         except Exception:
             pass
 
+        # Fallback CPU si psutil absent (cross-plateforme, pas getloadavg Unix-only)
+        if cpu_pct is None:
+            cpu_pct = _safe_call(self._cpu_fallback)
+
+        # GPU / VRAM : nvidia-smi (NVIDIA) sinon win32pdh (Windows) sinon None.
+        gpu_pct, vram_pct = _collect_gpu_metrics()
         npu_info = _collect_npu_info()
 
         return {
@@ -367,12 +353,12 @@ class InsightRail(QFrame):
         }
 
     def _cpu_fallback(self) -> Optional[int]:
+        # Cross-plateforme : psutil deja tente ailleurs ; ici on evite
+        # os.getloadavg (Unix-only -> AttributeError sous Windows).
         try:
-            import os
+            import psutil
 
-            load = os.getloadavg()[0]
-            cores = os.cpu_count() or 1
-            return min(100, int(100 * load / cores))
+            return int(psutil.cpu_percent(interval=0.2))
         except Exception:
             return None
 
@@ -457,3 +443,90 @@ def _npu_info_from_sysfs(
 
 def _collect_npu_percent() -> Optional[int]:
     return _collect_npu_info().percent
+
+
+def _collect_gpu_metrics() -> tuple[Optional[int], Optional[int]]:
+    """Renvoie (gpu_util_pct, vram_pct) best-effort, cross-plateforme.
+
+    NVIDIA : nvidia-smi. Windows : PDH (\\GPU Engine\\Utilization Percentage agrege,
+    \\GPU Adapter Memory\\Local Usage). Defaut : (None, None) -> l'UI affiche 'N/A'.
+    """
+    # 1) NVIDIA (nvidia-smi)
+    try:
+        out = subprocess.run(
+            [
+                "nvidia-smi",
+                "--query-gpu=utilization.gpu,memory.used,memory.total",
+                "--format=csv,noheader,nounits",
+            ],
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            text=True,
+            timeout=2,
+        )
+        if out.returncode == 0 and out.stdout.strip():
+            parts = [p.strip() for p in out.stdout.strip().split("\n")[0].split(",")]
+            gpu = int(parts[0]) if parts and parts[0].isdigit() else None
+            vram = None
+            if len(parts) >= 3:
+                used, total = float(parts[1]), float(parts[2])
+                vram = int(100 * used / total) if total > 0 else None
+            return gpu, vram
+    except Exception:
+        pass
+
+    # 2) Windows : PDH (GPU perf counters souvent absents -> on degrade en N/A)
+    if os.name == "nt":
+        try:
+            import win32pdh
+
+            gpu_util = _pdh_gpu_utilization(win32pdh)
+            vram_pct = _pdh_gpu_memory(win32pdh)
+            if gpu_util is not None or vram_pct is not None:
+                return gpu_util, vram_pct
+        except Exception:
+            pass
+
+    return None, None
+
+
+def _pdh_gpu_utilization(win32pdh) -> Optional[int]:
+    """Agrège \\GPU Engine(*)\\Utilization Percentage via PDH."""
+    try:
+        q = win32pdh.OpenQuery()
+        try:
+            win32pdh.AddCounter(q, r"\GPU Engine(*)\Utilization Percentage")
+            win32pdh.CollectQueryData(q)
+            _, _, _, _, vals = win32pdh.GetFormattedCounterArray(
+                q, win32pdh.PDH_FMT_DOUBLE
+            )
+            if vals:
+                total = sum(v[1] for v in vals)
+                return min(100, int(round(total)))
+        finally:
+            win32pdh.CloseQuery(q)
+    except Exception:
+        pass
+    return None
+
+
+def _pdh_gpu_memory(win32pdh) -> Optional[int]:
+    """\\GPU Adapter Memory(*)\\Local Usage (octets) vs DedicatedLimit."""
+    try:
+        q = win32pdh.OpenQuery()
+        try:
+            win32pdh.AddCounter(q, r"\GPU Adapter Memory(*)\Local Usage")
+            win32pdh.AddCounter(q, r"\GPU Adapter Memory(*)\Dedicated Limit")
+            win32pdh.CollectQueryData(q)
+            used_arr = win32pdh.GetFormattedCounterArray(q, win32pdh.PDH_FMT_LARGE)
+            # used_arr[1] = premier compteur (Local Usage), valeurs en octets
+            used = sum(v[1] for v in used_arr[4]) if used_arr[4] else 0
+            limit = sum(v[1] for v in used_arr[5]) if used_arr[5] else 0
+            if limit > 0:
+                return min(100, int(100 * used / limit))
+        finally:
+            win32pdh.CloseQuery(q)
+    except Exception:
+        pass
+    return None
