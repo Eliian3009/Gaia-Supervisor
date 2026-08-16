@@ -254,11 +254,25 @@ def _resolve_fallback(name: str) -> tuple[str, str] | None:
 
 
 def _import_module(module_name: str):
+    import os as _os
+    # assure que modules/ est sur le path (cas EXE one-folder : _internal/modules)
+    for _cand in (".", "modules", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "modules")):
+        _mp = _os.path.abspath(_cand) if not _cand.startswith(".") else _os.path.join(_os.getcwd(), _cand)
+        if _os.path.isdir(_mp) and _mp not in sys.path:
+            sys.path.insert(0, _mp)
     try:
         return importlib.import_module(module_name)
     except Exception:
         if not module_name.startswith("modules."):
-            return importlib.import_module(f"modules.{module_name}")
+            try:
+                return importlib.import_module(f"modules.{module_name}")
+            except Exception as _e:
+                try:
+                    from core.defect_log import log_defect
+                    log_defect(f"import {module_name}", _e)
+                except Exception:
+                    pass
+                raise
         raise
 
 

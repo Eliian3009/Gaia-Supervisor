@@ -748,8 +748,10 @@ class StatusColumn(QFrame):
     def _format_network(self) -> str:
         lines: list[str] = []
         try:
-            from network_devices import wifi_status
-
+            try:
+                from network_devices import wifi_status
+            except Exception:
+                from modules.network_devices import wifi_status
             st = wifi_status()
             if isinstance(st, dict):
                 data = st.get("result") if isinstance(st.get("result"), dict) else st
@@ -767,7 +769,10 @@ class StatusColumn(QFrame):
             lines.append(f"📶 {exc}")
 
         try:
-            from bluetooth_devices import bt_status
+            try:
+                from bluetooth_devices import bt_status
+            except Exception:
+                from modules.bluetooth_devices import bt_status
 
             bt = bt_status()
             if isinstance(bt, dict):

@@ -35,6 +35,9 @@ from core.gaia_common import GAIA_BASE, GAIA_VERSION, cfg
 # V39 — anti-crash UI : hooks globaux + helpers (import sûrs, PyQt6 paresseux)
 from core.exceptions import install as install_anti_crash
 from core.exceptions import report_exception, run_async, safe_reload
+# V-DEFECT — journal des defauts UI/runtime pendant l'usage (correction iterative)
+from core.defect_log import install_defect_hook, log_defect
+install_defect_hook()
 from ui.expert_shell import GaiaExpertShell
 from ui.center_stage import CenterStage
 from ui.themes import (
