@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Callable, Optional
 from urllib.request import urlopen
 
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QRectF
+from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QRectF, pyqtSlot
 from PyQt6.QtGui import QFont, QPainter
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
@@ -191,14 +191,36 @@ class InsightRail(QFrame):
         self._poll_metrics()
 
     def _gui_apply_metrics(self, data: dict) -> None:
+        """Applique les métriques dans le thread GUI (même si appelé d'un thread
+        de fond). Le collecteur tourne dans un threading.Thread daemon ; on
+        marshale via QMetaObject.invokeMethod(QueuedConnection) -> l'event loop
+        GUI traite _apply_metrics_gui. Sans ca, le signal/singleShot emis hors
+        du thread GUI ne livre pas et les row restent a '—'.
+        """
+        from PyQt6.QtCore import QMetaObject, Qt, Q_ARG
+
+        try:
+            QMetaObject.invokeMethod(
+                self, "_apply_metrics_gui", Qt.ConnectionType.QueuedConnection,
+                Q_ARG(object, data),
+            )
+        except Exception:
+            # Repli synchrone (risque blocage minime, mais garantit l'affichage)
+            try:
+                self._apply_metrics_gui(data)
+            except Exception:
+                pass
+
+    @pyqtSlot(object)
+    def _apply_metrics_gui(self, data: dict) -> None:
         try:
             import sip
 
             if sip.isdeleted(self):
                 return
-            self._metrics_ready.emit(data)
         except Exception:
             pass
+        self._apply_metrics(data)
 
     def _run_bg(self, work: Callable[[], None]) -> None:
         threading.Thread(target=work, daemon=True).start()
