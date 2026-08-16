@@ -3,6 +3,7 @@
 # Usage (depuis le dossier racine du repo) :
 #   powershell -ExecutionPolicy Bypass -File deploy\build_and_deploy.ps1
 # Ou via Hermes : cmd /c "cd /d C:\Users\sangoku\Gaia-Supervisor && powershell -F deploy\build_and_deploy.ps1"
+#>
 param([switch]$SkipBuild)
 $ErrorActionPreference = 'Stop'
 $Repo = Split-Path -Parent $MyInvocation.MyCommand.Path
