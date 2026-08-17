@@ -11,6 +11,7 @@ from ui.live_creations import LiveCreations
 from ui.shell_chrome import AgentRail, ChromeStack, ModuleChipBar, ShellHeader
 from ui.nav_two_tier import NavTwoTier
 from apps.registry import panel_index
+from core.interaction_observer import nav_sub_tab
 from ui.skin_layouts import apply_skin_layout
 from ui.skin_selector import SkinSelector
 from ui.status_column import StatusColumn
@@ -208,6 +209,15 @@ class GaiaExpertShell(QFrame):
 
     # --- Navigation 2 niveaux (refonte Ga-ia) ---
     def _on_nav_sub_tab(self, app_id: str, detail=None) -> None:
+        main_tab = getattr(self.nav_two_tier, "_main", "?")
+        sub_label = "?"
+        try:
+            for lbl, aid, _d in self.nav_two_tier._SUBTABS.get(main_tab, []):
+                if aid == app_id and _d == detail:
+                    sub_label = lbl; break
+        except Exception:
+            pass
+        nav_sub_tab(main_tab, sub_label, app_id, detail)
         idx = panel_index(app_id)
         if idx < 0:
             from core.defect_log import log_defect

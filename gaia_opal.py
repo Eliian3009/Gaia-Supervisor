@@ -37,6 +37,9 @@ from core.exceptions import install as install_anti_crash
 from core.exceptions import report_exception, run_async, safe_reload
 # V-DEFECT — journal des defauts UI/runtime pendant l'usage (correction iterative)
 from core.defect_log import install_defect_hook, log_defect
+from core.interaction_observer import (
+    boot_stage, panel_switch, nav_sub_tab, tool_call, defect, summarize,
+)
 install_defect_hook()
 from ui.expert_shell import GaiaExpertShell
 from ui.center_stage import CenterStage
@@ -245,6 +248,7 @@ class GaiaOpalWindow(QMainWindow):
         self.setWindowTitle(f"Gaia-Opal · {GAIA_VERSION}")
         self.setMinimumSize(900, 600)
         self.resize(1100, 720)
+        boot_stage("window_created")
 
         # Widget central — colonne : [bannière kernel] + [sidebar | splitter]
         central = QWidget()
@@ -565,6 +569,16 @@ class GaiaOpalWindow(QMainWindow):
             title = app_id
         self.statusBar().showMessage(f"[STAT] État -> {title}")
 
+    def _open_connection_hub(self) -> None:
+        """Ouvre l'onglet Connexion (pastilles live Wi-Fi/BT/USB)."""
+        try:
+            idx = panel_index("connection_hub")
+            self._switch_panel(idx)
+            self.statusBar().showMessage("[STAT] Connexion ouverte")
+        except Exception as e:
+            from core.defect_log import log_defect
+            log_defect("open connection_hub", e)
+
     def set_preview(self, text: str) -> None:
         """Affiche du contenu dans le panneau preview."""
         self.preview.show_content(text)
@@ -589,6 +603,7 @@ class GaiaOpalWindow(QMainWindow):
         self._sync_chat_chrome(app_id)
         flag = " [!] >=100 ms" if dt_ms >= 100.0 else ""
         print(f"[Gaia-Opal] switch {app_id}: {dt_ms:.1f} ms{flag}")
+        panel_switch(app_id, index=index, ms=dt_ms, ok=True)
 
     def _sync_chat_chrome(self, app_id: str) -> None:
         """Masque le chrome shell OU le chrome embarqué sur cube / gaia_hub / chat."""
