@@ -22,11 +22,24 @@ except Exception:  # pragma: no cover - fallback si config indisponible
     def get_config(key: str, default: Any = None) -> Any:
         return default
 
+def _fallback_remember(
+    *,
+    text: str,
+    category: str,
+    weight: float,
+    sujet: str,
+) -> None:
+    """No-op compatible avec l'API M6 lorsque le stockage est absent."""
+    return None
+
+
 try:
     from memory_store import remember
-except Exception:  # pragma: no cover - M6 optionnel
-    def remember(sujet: str, contenu: str, source: str) -> None:
-        pass
+    _memory_store_import_error: Exception | None = None
+except Exception as exc:  # pragma: no cover - M6 optionnel
+    _memory_store_import_error = exc
+    remember = _fallback_remember
+    print(f"[M18] memory_store indisponible: {exc}")
 
 # Configuration centralisée (pas de chemins en dur)
 _MEM_ROOT = get_config("memory.dir", os.path.join(os.path.expanduser("~"), "Gaia", "memory"))
