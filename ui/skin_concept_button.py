@@ -6,7 +6,7 @@ from PyQt6.QtGui import QColor, QPainter, QPainterPath
 from PyQt6.QtWidgets import QPushButton
 
 from core.ui_skin import SkinVariant
-from ui.amber_glass import paint_amber_glass
+from ui.amber_glass import paint_amber_glass, theme_accent
 from ui.pill_metrics import SKIN_BTN_RELIEF, SKIN_BTN_SIZE
 from ui.skin_icons import render_skin_pixmap
 
@@ -86,7 +86,9 @@ class SkinConceptButton(QPushButton):
             self._scale_anim.start()
 
     def paintEvent(self, _event) -> None:
-        accent = QColor(self._variant.accent)
+        # Accent = thème courant (chrome homogène) ; l'identité du concept passe
+        # par le glyphe SVG, pas par une teinte vive hors-thème.
+        accent = theme_accent()
         on_accent = QColor("#1a1614")
         size = min(self.width(), self.height())
         center = QPointF(self.width() / 2, self.height() / 2)
@@ -119,7 +121,7 @@ class SkinConceptButton(QPushButton):
         icon_size = 24
         pm = render_skin_pixmap(
             self._variant.slug,
-            self._variant.accent,
+            accent.name(),
             icon_size,
             filled=self.isChecked(),
             on_accent=on_accent.name(),

@@ -17,7 +17,6 @@ from apps.registry import AppSpec, panel_index
 from core.agents import ui_agents
 from core.agents.nav import agent_nav_groups
 from core.gaia_common import GAIA_VERSION
-from ui.agent_tokens import color_for_agent
 from ui.amber_glass_pill import AmberGlassIconButton, AmberGlassPillButton
 from ui.controls import ModeSwitch, ToggleSwitch
 from ui.pill_metrics import (
@@ -129,8 +128,8 @@ class AgentRail(QFrame):
         lay = QHBoxLayout(self)
         apply_row_layout(self)
         for agent in ui_agents():
-            c = color_for_agent(agent.id)
-            pill = AmberGlassPillButton(f"{agent.icon} {agent.label}", c, relief=TAB_RELIEF)
+            # Accent unique = thème (chrome homogène) ; l'identité passe par l'icône.
+            pill = AmberGlassPillButton(f"{agent.icon} {agent.label}", relief=TAB_RELIEF)
             pill.setObjectName(f"agent_pill_{agent.id}")
             pill.clicked.connect(lambda _, aid=agent.id: self._select(aid))
             self._buttons[agent.id] = pill
@@ -201,6 +200,11 @@ class ModuleChipBar(QFrame):
             item = self._row.takeAt(0)
             w = item.widget()
             if w:
+                # hide + reparent immédiat : deleteLater() n'est pas traité par
+                # processEvents(), les anciennes chips restaient donc peintes
+                # derrière les nouvelles (bande fantôme « débordante »).
+                w.hide()
+                w.setParent(None)
                 w.deleteLater()
         self._chip_group.clear()
 
@@ -220,13 +224,8 @@ class ModuleChipBar(QFrame):
             idx = panel_index(spec.app_id)
             if idx < 0:
                 continue
-            agent_id = self._agent_id if self._agent_id != "auto" else ""
-            for agent, group in agent_nav_groups():
-                if any(s.app_id == spec.app_id for s in group):
-                    agent_id = agent.id
-                    break
-            c = color_for_agent(agent_id or "auto")
-            chip = AmberGlassPillButton(f"{spec.icon} {spec.title}", c, relief=TAB_RELIEF)
+            # Accent unique = thème (chrome homogène) ; l'icône porte l'identité.
+            chip = AmberGlassPillButton(f"{spec.icon} {spec.title}", relief=TAB_RELIEF)
             chip.setObjectName("module_chip")
             chip.setProperty("app_id", spec.app_id)
             chip.clicked.connect(lambda _, i=idx: self.module_requested.emit(i))

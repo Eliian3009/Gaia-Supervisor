@@ -22,6 +22,9 @@ class _AmberGlassButtonBase(QPushButton):
         parent=None,
     ):
         super().__init__(text, parent)
+        # accent=None -> suit l'accent du thème courant (chrome homogène, recolore
+        # à chaud lors d'un changement de thème).
+        self._follow_theme = accent is None
         if isinstance(accent, str):
             self._accent = QColor(accent)
         elif isinstance(accent, QColor):
@@ -88,11 +91,12 @@ class _AmberGlassButtonBase(QPushButton):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         clip = QRectF(self.rect())
         shape, rect = self._shape_and_bounds()
+        acc = theme_accent() if self._follow_theme else self._accent
         paint_amber_glass(
             painter,
             shape,
             rect,
-            self._accent,
+            acc,
             checked=self.isChecked(),
             hover=self._hover,
             glow=self._glow,
@@ -105,7 +109,7 @@ class _AmberGlassButtonBase(QPushButton):
                 painter,
                 rect,
                 self.text(),
-                self._accent,
+                acc,
                 checked=self.isChecked(),
                 font=self.font(),
             )

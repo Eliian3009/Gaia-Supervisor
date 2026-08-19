@@ -27,7 +27,14 @@ def color_for_app(app_id: str) -> str:
 
 
 def agent_badge_style(agent_id: str, *, active: bool = False) -> str:
-    c = color_for_agent(agent_id)
+    # Accent unique = thème courant (chrome homogène) plutôt que la couleur
+    # d'agent : le fil d'Ariane du stage reste dans la famille ambre.
+    try:
+        from ui.themes import get_t
+
+        c = get_t().get("accent", color_for_agent(agent_id))
+    except Exception:
+        c = color_for_agent(agent_id)
     bg = f"{c}44" if active else f"{c}22"
     border = c if active else f"{c}88"
     return (
