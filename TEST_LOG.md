@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-19 17:55 — cloud-agent-env-setup-linux-headless
+- **Résultat** : PASS
+- **Commande / action** : Setup env Cursor Cloud (Ubuntu 24.04, Python 3.12.3). apt : libgl1/libegl1/libxkbcommon0/libxcb*/libportaudio2/… · `python3 -m venv .venv` · `pip install -r requirements.txt` + extras (cryptography pillow reportlab pandas matplotlib trimesh huggingface_hub pyarrow pytest). Validation `GAIA_SIM=1 QT_QPA_PLATFORM=offscreen PYTHONPATH=core` : `tests/test_imports.py` · `verify_skin_button_logic.py` · `tools/ui_audit.py` · gate pytest (9 fichiers) · `os.py web` + curl API · captures UI novice/expert.
+- **Attendu** : deps installables sans erreur · imports PyQt6/cv2/sounddevice OK offscreen · gate vert · boot kernel + serveur web répondant · UI rendue
+- **Observé** : imports OK (cv2 4.9.0, sounddevice 0.5.6) · `test_imports` 4/4 (cadquery SKIP) · skins **5/5** · **gate pytest 51 passed, 1 skipped** · `os.py web` → 6 services running, « Gaia-OS Ready » :8001 · `GET /api/autonomy/status` → 200 `{"autonomy_ok":true}` · OpenAPI « Gaia-Supervisor » 106 routes · captures novice+expert rendues (thème Orange Rouille)
+- **Erreurs** : `export_registry --check` = drift 456 vs 461 (attendu : stack lourde torch/cadquery/triton/datasets volontairement non installée) · `insight_rail._collect_gpu_metrics` `NameError: os` (thread métriques, non bloquant, gardé) · `os.py audit` 9 failures = liens markdown/vocab (contenu, hors env)
+- **Notes** : branche `cursor/setup-cloud-dev-environment-f932` · venv `/workspace/.venv` · stack ML/CAD lourde (torch/cadquery) exclue par défaut = zones d'échec intégration connues (cf. 2026-08-15 full-debug)
+
 ## 2026-08-15 19:20 — full-debug-systematic-2teams
 - **Résultat** : PASS (cœur prod) · 18 FAIL (intégration infra)
 - **Commande / action** : pytest full 662 tests (timeout 90s) · 2 équipes A/B · compileall · registry 461 · gate 61 passed
