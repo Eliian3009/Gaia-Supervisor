@@ -4,6 +4,70 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-19 21:56 — imagegen-duplicates-reproduction
+- **Résultat** : FAIL
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core GAIA_SIMPLE_UI=1 pytest tests/test_imagegen_interactions.py -q`
+- **Attendu** : prompt visible, une seule occurrence par action Imagegen, et aucun badge « Création » répété dans l’en-tête.
+- **Observé** : 3/4 échecs : prompt masqué ; 2 boutons « Générer » après ouverture des options ; badge `🎨 Création` dupliqué à droite.
+- **Erreurs** : warnings Qt offscreen `propagateSizeHints` non bloquants.
+- **Notes** : reproduction dans le nouveau workspace ; l’état précédent non commité n’était pas présent sur `main`.
+
+## 2026-08-19 21:57 — imagegen-duplicates-fixed
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core GAIA_SIMPLE_UI=1 pytest tests/test_imagegen_interactions.py -q`
+- **Attendu** : composer utilisable ; actions uniques ; réinitialisation, validation vide, effacement et détails fonctionnels ; en-tête sans agent répété.
+- **Observé** : **4/4 PASS**.
+- **Erreurs** : (aucune)
+- **Notes** : la vue simple garde le prompt visible et réserve uniquement les paramètres secondaires au panneau extensible.
+
+## 2026-08-19 22:02 — sculpted-surface-contracts-red
+- **Résultat** : FAIL
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_surface_effects.py -q`
+- **Attendu** : échec rouge avant création de la primitive partagée.
+- **Observé** : 3 échecs attendus : `ModuleNotFoundError: ui.surface_effects`.
+- **Erreurs** : (aucune autre)
+- **Notes** : contrat TDD confirmé.
+
+## 2026-08-19 22:03 — sculpted-surface-contracts-green
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_surface_effects.py -q`
+- **Attendu** : QSS à deux bords de profondeur, rejet des niveaux inconnus et reflet actif strictement contenu.
+- **Observé** : **3/3 PASS**.
+- **Erreurs** : (aucune)
+- **Notes** : primitive partagée disponible pour les boutons dessinés et les surfaces QSS.
+
+## 2026-08-19 22:04 — amber-glass-shared-contour-red
+- **Résultat** : FAIL
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_amber_glass_pill.py::test_amber_glass_uses_shared_sculpted_contour -q`
+- **Attendu** : échec rouge tant que les contrôles dessinés n’appellent pas la primitive de relief partagée.
+- **Observé** : assertion `calls == []` ; `paint_amber_glass()` n’appelle pas encore `paint_sculpted_surface()`.
+- **Erreurs** : (aucune autre)
+- **Notes** : contrat d’intégration confirmé.
+
+## 2026-08-19 22:05 — amber-glass-shared-contour-green
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_amber_glass_pill.py tests/test_surface_effects.py -q`
+- **Attendu** : les pilules et chips existants gardent leur rendu tout en appelant le contour sculpté partagé.
+- **Observé** : **7/7 PASS**.
+- **Erreurs** : (aucune)
+- **Notes** : relief supplémentaire rendu avant les reflets spéculaires existants, avec clipping aux bornes du contrôle.
+
+## 2026-08-19 22:06 — qss-sculpted-surface-red
+- **Résultat** : FAIL
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_surface_effects.py -q`
+- **Attendu** : les cartes partagées utilisent les deux bords de profondeur.
+- **Observé** : 1/5 échec : `CARD_QSS` ne contient pas encore `border-top:`.
+- **Erreurs** : (aucune autre)
+- **Notes** : `build_qss()` possède déjà un bord ciblé ; migration des cartes requise.
+
+## 2026-08-19 22:07 — qss-sculpted-surface-green
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core GAIA_SIMPLE_UI=1 pytest tests/test_surface_effects.py tests/test_amber_glass_pill.py tests/test_imagegen_interactions.py -q`
+- **Attendu** : cartes QSS, contrôles dessinés et interactions Imagegen restent cohérents après ajout du relief.
+- **Observé** : **13/13 PASS**.
+- **Erreurs** : (aucune)
+- **Notes** : les cartes partagées ont désormais une surface section à deux bords ; les capsules emploient le même contour contenu.
+
 ## 2026-08-15 19:20 — full-debug-systematic-2teams
 - **Résultat** : PASS (cœur prod) · 18 FAIL (intégration infra)
 - **Commande / action** : pytest full 662 tests (timeout 90s) · 2 équipes A/B · compileall · registry 461 · gate 61 passed

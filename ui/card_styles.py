@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import Any
 
 from ui.theme import THEME, sync as sync_theme_tokens
+from ui.surface_effects import surface_qss
 
 # Tokens actifs — dérivés de THEME (mis à jour via sync_from_theme)
 C_BG = THEME["bg"]
@@ -118,6 +119,13 @@ def _rebuild_card_qss() -> None:
     global CARD_QSS
     radius = THEME["radius"]
     hdr_radius = THEME["radius_lg"]
+    surface_tokens = {
+        "panel": C_PANEL,
+        "panel2": C_PANEL2,
+        "line": C_LINE,
+        "accent": C_ACCENT,
+        "accent2": C_ACCENT2,
+    }
     if _wasteland_mode and _tex_master:
         card_bg = f"background: {glass_layer('card')};"
         header_bg = f"background: {glass_layer('header')};"
@@ -126,15 +134,15 @@ def _rebuild_card_qss() -> None:
         card_border = f"border: {border_inner}; border-top: {border_outer};"
         hover_glow = f"border-color: {_hex_to_rgba(C_ACCENT, 0.55)};"
     else:
-        card_bg = _surface_qss(C_PANEL2, _tex_master)
+        card_bg = surface_qss(surface_tokens, "section", 14)
         header_bg = _surface_qss(C_PANEL2, _tex_master)
-        card_border = f"border: 1px solid {C_LINE};"
+        card_border = ""
         hover_glow = f"border-color: {C_HOVER_RGBA};"
     CARD_QSS = f"""
 QFrame#status_card, QFrame#module_card, QFrame#nav_group {{
     {card_bg}
     {card_border}
-    border-radius: {radius};
+    border-radius: 14px;
 }}
 QFrame#status_card:hover, QFrame#module_card:hover, QFrame#nav_group:hover {{
     {hover_glow}

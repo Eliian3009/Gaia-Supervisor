@@ -42,3 +42,28 @@ def test_module_chips_amber_glass(app):
     app.processEvents()
     assert len(bar._chip_group) >= 1
     assert all(isinstance(c, AmberGlassPillButton) for c in bar._chip_group)
+
+
+def test_amber_glass_uses_shared_sculpted_contour(monkeypatch):
+    from PyQt6.QtCore import QRectF
+    from PyQt6.QtGui import QColor, QImage, QPainter
+    import ui.surface_effects as surface_effects
+    from ui.amber_glass import paint_amber_glass, rounded_rect_path
+
+    calls = []
+    monkeypatch.setattr(
+        surface_effects,
+        "paint_sculpted_surface",
+        lambda *args, **kwargs: calls.append((args, kwargs)),
+    )
+    image = QImage(80, 36, QImage.Format.Format_ARGB32_Premultiplied)
+    painter = QPainter(image)
+    bounds = QRectF(1, 1, 78, 34)
+    paint_amber_glass(
+        painter, rounded_rect_path(bounds, 12), bounds, QColor("#f09040"), checked=True
+    )
+    painter.end()
+
+    assert calls
+    assert calls[0][0][4] == "control"
+    assert calls[0][0][5] is True

@@ -103,8 +103,10 @@ class CenterStage(QFrame):
         self._crumb.setText(f"Gaia  ·  {agent.icon} {agent.label}")
         self._module_title.setText(f"{spec.icon}  {spec.title}")
         self._module_hint.setText(spec.description[:120] if spec.description else "")
-        self._agent_badge.setText(f"{agent.icon} {agent.label}")
-        self._agent_badge.setStyleSheet(agent_badge_style(agent.id, active=True))
+        # L'agent est déjà le deuxième niveau du fil d'Ariane. Le répéter
+        # en badge n'apporte aucun contexte et surcharge le header.
+        self._agent_badge.clear()
+        self._agent_badge.hide()
         chat_like = spec.app_id in CHAT_STAGE_APPS
         self._topbar.setVisible(not chat_like)
         self._accent_line.setVisible(not chat_like)

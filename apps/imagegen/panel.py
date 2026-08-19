@@ -52,16 +52,22 @@ class ImageGenPanel(BaseAppPanel):
         self._generated.connect(self._on_generated)
 
     def _build_ui(self) -> None:
-        controls = QWidget()
-        root = QVBoxLayout(controls)
-        root.setContentsMargins(0, 0, 0, 0)
-        root.setSpacing(8)
+        composer = QWidget()
+        composer_layout = QVBoxLayout(composer)
+        composer_layout.setContentsMargins(0, 0, 0, 0)
+        composer_layout.setSpacing(6)
 
-        root.addWidget(QLabel("Prompt"))
+        composer_layout.addWidget(QLabel("Prompt"))
         self.prompt = QPlainTextEdit()
         self.prompt.setPlaceholderText("Décrivez l'image souhaitée (fr ou en)…")
         self.prompt.setMaximumHeight(70)
-        root.addWidget(self.prompt)
+        composer_layout.addWidget(self.prompt)
+        self.add_body_card("Prompt", composer)
+
+        options = QWidget()
+        root = QVBoxLayout(options)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(8)
 
         root.addWidget(QLabel("Style"))
         self.preset = QComboBox()
@@ -103,28 +109,11 @@ class ImageGenPanel(BaseAppPanel):
         self.neg.setPlaceholderText("laissé vide = anti-défauts par défaut")
         root.addWidget(self.neg)
 
-        btns = QHBoxLayout()
-        self.btn_gen = QPushButton("Générer")
-        self.btn_gen.setObjectName("primary")
-        self.btn_gen.clicked.connect(self._on_generate)
-        self.btn_gen.setToolTip("Generer une image depuis le prompt (LLM local enrichi)")
-        btns.addWidget(self.btn_gen)
-        self.btn_variant = QPushButton("Variante (seed +1)")
-        self.btn_variant.setToolTip('Variante : meme prompt, seed +1')
-        self.btn_variant.clicked.connect(self._on_variant)
-        btns.addWidget(self.btn_variant)
-        self.btn_clear = QPushButton("Effacer prompt")
-        self.btn_clear.setToolTip('Effacer le prompt texte')
-        self.btn_clear.clicked.connect(lambda: self.prompt.clear())
-        btns.addWidget(self.btn_clear)
-        root.addLayout(btns)
-
         self.status = QLabel("Prêt")
         self.status.setObjectName("muted")
         self.status.setStyleSheet(f"color:{C_MUTED}; font-size:10px;")
-        root.addWidget(self.status)
 
-        self.add_expert_section(controls, "Options de génération")
+        self.add_expert_section(options, "Options de génération")
         self.add_action_row(
             [("Générer", self._on_generate), ("Variante", self._on_variant)],
             [("Effacer prompt", lambda: self.prompt.clear())],
@@ -134,6 +123,11 @@ class ImageGenPanel(BaseAppPanel):
                 "Effacer prompt": "Effacer le texte du prompt",
             },
         )
+        action_buttons = {
+            button.text(): button for button in self.findChildren(QPushButton)
+        }
+        self.btn_gen = action_buttons["Générer"]
+        self.body_layout.addWidget(self.status)
         self.install_simple_result_area("Décrivez une image puis cliquez « Générer ».")
 
     def refresh(self) -> None:

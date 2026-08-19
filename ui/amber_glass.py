@@ -188,6 +188,20 @@ def paint_amber_glass(
     painter.setBrush(QBrush(radial))
     painter.drawPath(body)
 
+    # Relief commun : contour inférieur, rim supérieur et reflet contenus.
+    # Import local afin de garder le module graphique autonome au démarrage.
+    from ui.surface_effects import paint_sculpted_surface
+
+    paint_sculpted_surface(
+        painter,
+        shape,
+        bounds,
+        accent,
+        "control",
+        checked or hover,
+        clip_rect,
+    )
+
     spec_h = h * 0.40
     spec = QPainterPath()
     spec.addRoundedRect(
