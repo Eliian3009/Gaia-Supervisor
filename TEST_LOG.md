@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-19 18:24 — regen-toutes-captures-ui
+- **Résultat** : PASS
+- **Commande / action** : régénération complète des captures UI (`GAIA_SIM=1 QT_QPA_PLATFORM=offscreen PYTHONPATH=core`) : `scripts/capture_tuto_screenshots.py` · `capture_minimal_ui.py` · `capture_5_modes_screenshots.py` · `capture_all_modules_screenshots.py`
+- **Attendu** : 4 scripts exit 0 · galeries régénérées (tuto + minimal + 5 skins + 34 modules) · UIs rendues (thème Orange Rouille)
+- **Observé** : **4/4 scripts exit 0** · 6 tuto + 6 minimal + 5 skins + 34 modules · `index.html` régénéré · rendus vérifiés (novice, expert, hub-tuiles, imagegen/network/health/studio3d) corrects
+- **Erreurs** : (aucune bloquante) · `insight_rail` `NameError: os` (thread métriques gardé, non bloquant) · `resources/textures/wasteland/surface_master.png` régénéré au run puis reverti (bruit runtime, hors captures UI)
+- **Notes** : branche `cursor/setup-cloud-dev-environment-f932` · galeries tracked mises à jour
+
 ## 2026-08-19 17:55 — cloud-agent-env-setup-linux-headless
 - **Résultat** : PASS
 - **Commande / action** : Setup env Cursor Cloud (Ubuntu 24.04, Python 3.12.3). apt : libgl1/libegl1/libxkbcommon0/libxcb*/libportaudio2/… · `python3 -m venv .venv` · `pip install -r requirements.txt` + extras (cryptography pillow reportlab pandas matplotlib trimesh huggingface_hub pyarrow pytest). Validation `GAIA_SIM=1 QT_QPA_PLATFORM=offscreen PYTHONPATH=core` : `tests/test_imports.py` · `verify_skin_button_logic.py` · `tools/ui_audit.py` · gate pytest (9 fichiers) · `os.py web` + curl API · captures UI novice/expert.
