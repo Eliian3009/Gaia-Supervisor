@@ -68,6 +68,30 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Erreurs** : (aucune)
 - **Notes** : les cartes partagées ont désormais une surface section à deux bords ; les capsules emploient le même contour contenu.
 
+## 2026-08-19 22:11 — imagegen-gui-manual-launch
+- **Résultat** : FAIL
+- **Commande / action** : lancement GUI manuel de Gaia-Opal avec `QT_QPA_PLATFORM=xcb GAIA_SIM=1 PYTHONPATH=.:core GAIA_SIMPLE_UI=1`.
+- **Attendu** : fenêtre Gaia-Opal ouverte afin de vérifier le panneau Images corrigé.
+- **Observé** : le lancement échoue avant la fenêtre, avec `NameError: os is not defined` dans `ui/insight_rail.py` et des redémarrages liés à `remember(..., text=...)`.
+- **Erreurs** : `ui/insight_rail._collect_gpu_metrics()` et contrat d’appel `remember()` incompatibles.
+- **Notes** : aucune capture de la fonctionnalité n’est retenue ; le blocage doit être corrigé avant la vérification GUI.
+
+## 2026-08-19 22:15 — gui-startup-regressions-red
+- **Résultat** : FAIL
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_gui_startup_regressions.py -q`
+- **Attendu** : contrats rouges des deux causes confirmées au démarrage GUI.
+- **Observé** : 2/2 échecs : `ui.insight_rail` n’expose pas `os` ; `core.learning_log` ne fournit pas le fallback compatible.
+- **Erreurs** : (aucune autre)
+- **Notes** : les défauts sont couverts avant correctif ; le redémarrage superviseur reste hors périmètre car non lié par l’évidence.
+
+## 2026-08-19 22:16 — gui-startup-regressions-green
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_gui_startup_regressions.py tests/test_imagegen_interactions.py tests/test_surface_effects.py tests/test_amber_glass_pill.py -q`
+- **Attendu** : collecteur métriques importable, fallback mémoire compatible et UI corrigée sans régression.
+- **Observé** : **15/15 PASS**.
+- **Erreurs** : (aucune)
+- **Notes** : l’import `os` supprime le `NameError` ; le fallback mémoire reste explicitement observable via un message unique lors de son activation.
+
 ## 2026-08-15 19:20 — full-debug-systematic-2teams
 - **Résultat** : PASS (cœur prod) · 18 FAIL (intégration infra)
 - **Commande / action** : pytest full 662 tests (timeout 90s) · 2 équipes A/B · compileall · registry 461 · gate 61 passed
