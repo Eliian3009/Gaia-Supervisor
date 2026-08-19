@@ -92,6 +92,14 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Erreurs** : (aucune)
 - **Notes** : l’import `os` supprime le `NameError` ; le fallback mémoire reste explicitement observable via un message unique lors de son activation.
 
+## 2026-08-19 22:19 — imagegen-gui-manual-controls
+- **Résultat** : PASS
+- **Commande / action** : lancement GUI réel, ouverture de Images, expansion des options, effacement du prompt, validation vide et affichage des détails techniques.
+- **Attendu** : application stable ; prompt visible ; un seul jeu d’actions ; options sans duplication ; feedback de validation lisible.
+- **Observé** : application ouverte et stable ; prompt visible ; unique rangée Générer/Variante/Effacer ; options ouvertes sans dupliquer les actions ; effacement fonctionnel ; `Prompt vide` et JSON affichés dans les détails.
+- **Erreurs** : (aucune bloquante)
+- **Notes** : walkthrough vidéo court validé visuellement : `/opt/cursor/artifacts/imagegen_corrected_controls_short.mp4`.
+
 ## 2026-08-15 19:20 — full-debug-systematic-2teams
 - **Résultat** : PASS (cœur prod) · 18 FAIL (intégration infra)
 - **Commande / action** : pytest full 662 tests (timeout 90s) · 2 équipes A/B · compileall · registry 461 · gate 61 passed
