@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-19 20:35 — chrome-homogene-integration
+- **Résultat** : PASS
+- **Commande / action** : homogénéisation du chrome haut (header/agents/modules/skins). Édits : `ui/amber_glass_pill.py` (accent None → suit le thème à chaud), `ui/shell_chrome.py` (pills agents + chips modules sans couleur d'agent + fix chips fantômes `hide/setParent`), `ui/skin_concept_button.py` (accent thème + glyphe), `ui/agent_tokens.py` (badge stage = accent thème). Rendu offscreen avant/après + `childAt`/`findChildren` diag + pytest UI.
+- **Attendu** : chrome mono-accent ambre (fin des cercles verts/bleus/teal), bande « débordante » supprimée, état actif toujours lisible, aucune régression
+- **Observé** : chrome ambre homogène (agents, modules, 5 skins, fil d'Ariane) · **cause bande fantôme = 4 chips `Ga-ia` (w=640) non supprimées** (`deleteLater` non traité par `processEvents`) → corrigé (host = 5 chips exactement) · skins actifs distingués par glow+glyphe · **pytest 31 passed, 1 skipped** (ui_skin, expert_shell, amber_glass_pill, apps_action_matrix, skin_button_logic, gui smoke) · 50 captures régénérées (4 scripts exit 0)
+- **Erreurs** : (aucune bloquante) · warnings `insight_rail` `NameError: os` (thread métriques gardé, préexistant)
+- **Notes** : branche `cursor/setup-cloud-dev-environment-f932` · identité d'agent portée par l'icône/le libellé (plus par la couleur) — demander si recolorisation par agent souhaitée
+
 ## 2026-08-19 18:24 — regen-toutes-captures-ui
 - **Résultat** : PASS
 - **Commande / action** : régénération complète des captures UI (`GAIA_SIM=1 QT_QPA_PLATFORM=offscreen PYTHONPATH=core`) : `scripts/capture_tuto_screenshots.py` · `capture_minimal_ui.py` · `capture_5_modes_screenshots.py` · `capture_all_modules_screenshots.py`
