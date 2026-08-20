@@ -11,6 +11,13 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Observé** : **exit 139** après `...FFF` ; `minimal_shell_qss()` appelle `ensure_ui_fonts()` sans `QApplication` durable dans `test_surface_stack.py`.
 - **Erreurs** : segfault PyQt6 reproductible ; aucune assertion fonctionnelle postérieure n'a pu s'exécuter.
 
+## 2026-08-20 13:26 — surface-stack-qapplication-green
+- **Résultat** : PASS (ownership `QApplication`) · FAIL (contrats fonctionnels distincts)
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=core pytest tests/test_surface_stack.py tests/test_copper_console_theme.py -q`
+- **Attendu** : la référence module-globale conserve `QApplication` pendant toute l'exécution combinée.
+- **Observé** : plus de segfault ; les **13 tests** s'exécutent jusqu'au rapport final (**6 failed, 7 passed in 0.10s**).
+- **Erreurs** : les 6 échecs sont fonctionnels et indépendants de Qt : surfaces `card_styles` à bordure unique (2), règles QSS minimales tardives aplaties (3), et propagation `brush_angle` de texture Copper absente (1).
+
 ## 2026-08-20 13:15 — copper-console-task-2-red
 - **Résultat** : FAIL (attendu)
 - **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=core pytest tests/test_surface_stack.py -q`
