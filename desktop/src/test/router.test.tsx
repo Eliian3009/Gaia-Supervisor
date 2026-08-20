@@ -1,17 +1,17 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { App } from '../App';
 
 describe('App Router', () => {
-  it('renders Copper Console hub by default with only Hub and Chat routes', () => {
+  it('renders Copper Console hub by default with only Hub and Chat routes', async () => {
     render(<App />);
 
     // Title / shell header
-    expect(screen.getByText(/gaia-os/i)).toBeInTheDocument();
+    expect(screen.getByText('Gaia-OS Copper Console')).toBeInTheDocument();
 
     // Navigation rail has Hub and Chat buttons
-    const hubNav = screen.getByRole('button', { name: /hub/i });
-    const chatNav = screen.getByRole('button', { name: /chat/i });
+    const hubNav = screen.getByTestId('nav-btn-hub');
+    const chatNav = screen.getByTestId('nav-btn-chat');
     expect(hubNav).toBeInTheDocument();
     expect(chatNav).toBeInTheDocument();
 
@@ -20,25 +20,33 @@ describe('App Router', () => {
     expect(screen.queryByTestId('chat-stage')).not.toBeInTheDocument();
   });
 
-  it('navigates to Chat stage when Chat button is clicked', () => {
+  it('navigates to Chat stage when Chat button is clicked', async () => {
     render(<App />);
 
-    const chatNav = screen.getByRole('button', { name: /chat/i });
+    const chatNav = screen.getByTestId('nav-btn-chat');
     fireEvent.click(chatNav);
 
-    expect(screen.getByTestId('chat-stage')).toBeInTheDocument();
-    expect(screen.queryByTestId('hub-stage')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId('chat-stage')).toBeInTheDocument();
+      expect(screen.queryByTestId('hub-stage')).not.toBeInTheDocument();
+    });
   });
 
-  it('navigates back to Hub stage when Hub button is clicked', () => {
+  it('navigates back to Hub stage when Hub button is clicked', async () => {
     render(<App />);
 
-    const chatNav = screen.getByRole('button', { name: /chat/i });
+    const chatNav = screen.getByTestId('nav-btn-chat');
     fireEvent.click(chatNav);
-    expect(screen.getByTestId('chat-stage')).toBeInTheDocument();
 
-    const hubNav = screen.getByRole('button', { name: /hub/i });
+    await waitFor(() => {
+      expect(screen.getByTestId('chat-stage')).toBeInTheDocument();
+    });
+
+    const hubNav = screen.getByTestId('nav-btn-hub');
     fireEvent.click(hubNav);
-    expect(screen.getByTestId('hub-stage')).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('hub-stage')).toBeInTheDocument();
+    });
   });
 });

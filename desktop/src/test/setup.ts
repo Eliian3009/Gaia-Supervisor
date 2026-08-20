@@ -1,1 +1,6 @@
 import '@testing-library/jest-dom';
+
+// JSDOM mock for HTMLElement.prototype.scrollIntoView
+if (typeof window !== 'undefined' && window.HTMLElement) {
+  window.HTMLElement.prototype.scrollIntoView = function () {};
+}

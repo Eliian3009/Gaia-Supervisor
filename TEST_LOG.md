@@ -4,6 +4,41 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-20 23:42 — tauri-rust-chat-task-4-copper-console-frontend
+- **Résultat** : PASS
+- **Commande / action** :
+  - `npm test` (desktop/ vitest : suite de 19 tests frontend répartis sur 6 fichiers)
+  - `npm run build` (desktop/ tsc + vite build frontend de production)
+  - `cargo test` (rust/ workspace : 21 tests unitaires et d'intégration)
+  - `cargo build` (desktop/src-tauri exécutable Tauri v2 `gaia-desktop-bin`)
+- **Attendu** :
+  - Test-Driven Development (TDD) :
+    - Échecs rouges (RED) constatés et confirmés lors de l'implémentation des tests de composants (12 failed / 4 passed).
+    - Passage vert (GREEN) après implémentation complète des composants Copper Console.
+  - Architecture Copper Console 3 zones :
+    - Navigation gauche (Hub & Chat, sélecteur et création de conversations, suppression).
+    - Scène centrale (Universal Command Bar avec routage `/chat`, `/hub`, `/new`, HubStage avec télémétrie analogique, ChatStage avec streaming temps réel et gestionnaire de messages).
+    - Rail droit de statut et audit (gestion des statuts de providers, saisie sécurisée des clés API sans affichage ni fuite en clair, affichage en temps réel du journal d'audit filtrable).
+  - Contrôle Trust=0 pour le Cloud :
+    - Envois locaux Ollama directs et fluides sans modalité intempestive.
+    - Envois OpenRouter et Compatible Cloud soumis à la délivrance d'un jeton de consentement explicite par l'autorité Rust avec hash SHA-256 du prompt, conversation et provider.
+    - Modal d'autorisation / refus bloquant avec journalisation sécurisée des refus et des consentements.
+  - Accessibilité et widgets analogiques/CRT :
+    - Jauges VU et écrans CRT avec scanlines stylisées comme surfaces de statut complémentaires à des textes et rôles ARIA (`meter`, `region`, `status`) accessibles.
+- **Observé** :
+  - Frontend Vitest tests : **19 passed** (0 failed).
+    - `src/test/app_shell.test.tsx`: 4 passed.
+    - `src/test/chat_flow.test.tsx`: 4 passed.
+    - `src/test/trust0_confirmation.test.tsx`: 2 passed.
+    - `src/test/providers_and_secrets.test.tsx`: 3 passed.
+    - `src/test/widgets.test.tsx`: 3 passed.
+    - `src/test/router.test.tsx`: 3 passed.
+  - Frontend TypeScript & Vite Build : **OK** (bundle JS/CSS compilé sans erreur TS).
+  - Rust tests : **21 passed** (0 failed, 0 warnings).
+  - Tauri executable build : `cargo build` terminé avec succès (`gaia-desktop-bin`).
+- **Erreurs** : (aucune).
+- **Notes** : Task 4 de `2026-08-20-gaia-os-tauri-rust-chat` terminée.
+
 ## 2026-08-20 23:28 — tauri-rust-chat-task-3-providers-streaming
 - **Résultat** : PASS
 - **Commande / action** :
