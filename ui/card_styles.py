@@ -413,6 +413,44 @@ QLabel#chip_badge {{
     border: 1px solid {_hex_to_rgba(C_ACCENT, 0.16) if _wasteland_mode else C_LINE};
     border-radius: 10px;
 }}
+QPushButton#secondary {{
+    background: {C_PANEL2};
+    color: {C_MUTED};
+    border: 1px solid {_hex_to_rgba(C_LINE, 0.9) if _wasteland_mode else C_LINE};
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+}}
+QPushButton#secondary:hover {{
+    color: {C_ACCENT};
+    border-color: {_hex_to_rgba(C_ACCENT, 0.45) if _wasteland_mode else C_ACCENT};
+}}
+QLabel#center_agent_badge {{
+    border-radius: 8px;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: 600;
+}}
+QFrame#live_card {{
+    background: {glass_layer("card") if _wasteland_mode else C_PANEL2};
+    border: 1px solid {_hex_to_rgba(C_LINE, 0.7) if _wasteland_mode else C_LINE};
+    border-top: 1px solid {_hex_to_rgba(C_ACCENT, 0.18) if _wasteland_mode else C_LINE};
+    border-bottom: 1px solid {_hex_to_rgba(C_LINE, 0.9) if _wasteland_mode else C_LINE};
+    border-radius: 8px;
+}}
+QListWidget#live_feed {{
+    background: transparent;
+    border: none;
+}}
+QLabel#studio3d_preview {{
+    color: {C_MUTED};
+    background: {glass_layer("input") if _wasteland_mode else C_PANEL};
+    border: 1px solid {_hex_to_rgba(C_LINE, 0.7) if _wasteland_mode else C_LINE};
+    border-top: 1px solid {_hex_to_rgba(C_ACCENT, 0.18) if _wasteland_mode else C_LINE};
+    border-bottom: 1px solid {_hex_to_rgba(C_LINE, 0.95) if _wasteland_mode else C_LINE};
+    border-radius: 8px;
+    padding: 8px;
+}}
 QFrame#mode_switch {{
     background: {glass_layer("bar") if _wasteland_mode else C_PANEL2};
     border: 1px solid {_hex_to_rgba(C_ACCENT, 0.22) if _wasteland_mode else C_LINE};

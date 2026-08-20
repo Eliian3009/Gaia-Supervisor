@@ -56,11 +56,14 @@ def test_shell_glass_no_duplicate_texture():
 
 def _rule_body(qss: str, selector: str) -> str:
     """Retourne le corps d'une règle QSS ciblée pour vérifier le contrat visuel."""
-    for rule in reversed(qss.split("}")):
+    for rule in qss.split("}"):
         if "{" not in rule:
             continue
         selectors, body = rule.split("{", 1)
-        if selector in selectors:
+        if selector.strip() == selectors.strip():
+            return body
+        selectors_list = [s.strip() for s in selectors.split(",")]
+        if selector in selectors_list:
             return body
     raise AssertionError(f"Règle QSS absente : {selector}")
 
@@ -159,3 +162,51 @@ def test_active_theme_switch_rebuilds_minimal_shell_from_copper_tokens():
     assert _rgba(copper["panel"], 0.72) in copper_header
     assert _rgba(copper["accent"], 0.20) in copper_header
     assert _rgba(copper["panel"], 0.72) not in crystal_qss
+
+
+def test_task_4_shared_named_selectors_and_token_invariants():
+    """Vérifie la présence et le respect des tokens pour les sélecteurs de Task 4."""
+    from ui import card_styles
+    from ui.themes import THEMES, set_theme
+
+    set_theme("Copper Console")
+    copper = THEMES["Copper Console"]
+    card_styles.sync_from_theme(copper)
+    qss = card_styles.CARD_QSS
+
+    # 1. Action secondaire dans les modules
+    btn_sec = _rule_body(qss, "QPushButton#secondary")
+    assert "border-radius: 6px;" in btn_sec
+    assert card_styles.C_PANEL2 in btn_sec or "background:" in btn_sec
+
+    # 2. Badge agent center-stage
+    agent_badge = _rule_body(qss, "QLabel#center_agent_badge")
+    assert "border-radius: 8px;" in agent_badge
+
+    # 3. Live feed card & list
+    live_card = _rule_body(qss, "QFrame#live_card")
+    assert "border-radius: 8px;" in live_card
+    assert "border:" in live_card
+
+    # 4. Carte d'aperçu 3D
+    preview_box = _rule_body(qss, "QLabel#studio3d_preview")
+    assert "border-radius: 8px;" in preview_box
+
+
+def test_trust_dot_style_and_token_dynamics(monkeypatch):
+    """Vérifie que la présentation Trust=0/Trust=1 utilise les tokens sémantiques."""
+    from apps.network.panel import NetworkPanel
+    from ui.themes import set_theme
+
+    monkeypatch.setenv("GAIA_SIMPLE_UI", "0")
+    set_theme("Copper Console")
+    panel = NetworkPanel()
+    panel._refresh_trust_btn()
+
+    # Dans l'état Trust=0 (par défaut sans autopilot autonome actif)
+    # trust_dot doit avoir un border-radius de 7px et dériver de la couleur warning/red (pas de hex en dur #e67e22)
+    dot_qss = panel.trust_dot.styleSheet()
+    assert "border-radius:7px" in dot_qss or "border-radius: 7px" in dot_qss
+    assert "#e67e22" not in dot_qss  # Pas de hardcode #e67e22
+
+

@@ -41,8 +41,8 @@ class SettingsPanel(BaseAppPanel):
             "Les métadonnées (agenda, courriel, contacts) sont synchronisées selon les comptes "
             "connectés. OAuth : configurez config/oauth.json et GAIA_OAUTH_UI=1."
         )
+        meta.setObjectName("module_subtitle")
         meta.setWordWrap(True)
-        meta.setStyleSheet("color:#888; font-size:11px;")
         self.body_layout.addWidget(meta)
 
     def refresh(self) -> None:

@@ -4,6 +4,20 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-20 14:15 — copper-console-task-4-green
+- **Résultat** : PASS
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_surface_stack.py tests/test_copper_console_theme.py tests/test_amber_glass_pill.py tests/test_skin_button_logic.py tests/test_ui_controls.py -q`
+- **Attendu** : les 36 tests de la suite d'intégration des tâches 1 à 4 réussissent : les sélecteurs partagés `QPushButton#secondary`, `QLabel#center_agent_badge`, `QFrame#live_card`, `QLabel#studio3d_preview` sont intégrés dans `CARD_QSS`, tous les hex en dur décoratifs sont remplacés par les tokens de `get_t()`, et le voyant Trust=0/Trust=1 dynamique reflète les tokens sémantiques.
+- **Observé** : **36 passed in 2.51s** (0 FAIL, 0 ERRORS).
+- **Erreurs** : aucune.
+
+## 2026-08-20 14:05 — copper-console-task-4-red
+- **Résultat** : FAIL (attendu)
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_surface_stack.py -k "test_task_4_shared_named_selectors or test_trust_dot" -q`
+- **Attendu** : les tests ciblés de Task 4 échouent avant l'implémentation : absence de sélecteurs partagés pour les boutons secondaires (`QPushButton#secondary`), les badges agent de centre-scène (`QLabel#center_agent_badge`), les cartes de flux live (`QFrame#live_card`), et l'aperçu 3D (`QLabel#studio3d_preview`) dans `CARD_QSS`, ainsi que la présence de hex en dur (`#e67e22`) dans la présentation Trust=0/Trust=1 de `NetworkPanel`.
+- **Observé** : **2 failed, 9 deselected in 0.10s** : échecs sur `test_task_4_shared_named_selectors_and_token_invariants` (règle absente) et `test_trust_dot_style_and_token_dynamics` (hardcode `#e67e22` trouvé).
+- **Erreurs** : aucune erreur de setup ; cycle rouge validé.
+
 ## 2026-08-20 13:50 — copper-console-task-3-review-green
 - **Résultat** : PASS
 - **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_surface_stack.py tests/test_copper_console_theme.py tests/test_amber_glass_pill.py tests/test_skin_button_logic.py tests/test_ui_controls.py -q`

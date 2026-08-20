@@ -49,11 +49,13 @@ class MinimalBubble(QFrame):
         ink = t.get("ink", "#e8e0d8")
         accent = t.get("accent", "#c87840")
         muted = t.get("muted", "#8a8078")
+        accent2 = t.get("accent2", accent)
+        purple = t.get("purple", accent)
         labels = {
             "user": ("Vous", accent),
-            "agent": ("Ga-ia", "#7dd3c0"),
+            "agent": ("Ga-ia", accent2),
             "tool": ("Action", t.get("gold", "#d4a040")),
-            "knowledge": ("Savoir", "#a78bfa"),
+            "knowledge": ("Savoir", purple),
             "thought": ("…", muted),
             "error": ("Erreur", t.get("red", "#e06050")),
         }

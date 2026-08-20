@@ -19,14 +19,16 @@ from PyQt6.QtWidgets import (
 
 from apps.agenda.calendar_format import CalendarCell, CalendarMonthTable, build_month_table
 from modules import calendar_store
+from ui.themes import get_t
 
 try:
-    from ui.card_styles import C_ACCENT, C_INK, C_LINE, C_MUTED, C_PANEL2
+    from ui.card_styles import C_ACCENT, C_INK, C_LINE, C_MUTED, C_PANEL, C_PANEL2
 except Exception:
     C_ACCENT = "#5b8def"
     C_INK = "#e8e8ec"
     C_LINE = "#3a3a44"
     C_MUTED = "#888894"
+    C_PANEL = "#16161a"
     C_PANEL2 = "#222228"
 
 
@@ -73,26 +75,34 @@ class _DayCell(QFrame):
 
     def _apply_style(self, selected: bool) -> None:
         c = self._cell
-        bg = C_PANEL2
-        border = C_LINE
-        day_color = C_INK
+        t = get_t()
+        accent = t.get("accent", C_ACCENT)
+        ink = t.get("ink", C_INK)
+        muted = t.get("muted", C_MUTED)
+        panel = t.get("panel", C_PANEL)
+        panel2 = t.get("panel2", C_PANEL2)
+        line = t.get("line", C_LINE)
+
+        bg = panel2
+        border = line
+        day_color = ink
 
         if not c.in_month:
-            bg = "#1a1a1e"
-            day_color = C_MUTED
+            bg = panel
+            day_color = muted
         if c.is_weekend and c.in_month:
-            bg = "#1e1e24"
+            bg = panel2
         if c.is_today:
-            border = C_ACCENT
+            border = accent
             self._day_lbl.setStyleSheet(
-                f"color:{C_INK}; background:{C_ACCENT}; border-radius:10px;"
+                f"color:{ink}; background:{accent}; border-radius:10px;"
                 "min-width:20px; max-width:20px; min-height:20px; max-height:20px;"
             )
         else:
             self._day_lbl.setStyleSheet(f"color:{day_color}; background:transparent;")
 
         if selected:
-            border = C_ACCENT
+            border = accent
             self.setStyleSheet(
                 f"QFrame#calendar_day_cell {{ background:{bg}; border:2px solid {border}; border-radius:4px; }}"
             )
@@ -136,13 +146,14 @@ class CalendarGridWidget(QWidget):
         header_layout.setContentsMargins(0, 0, 0, 0)
         header_layout.setSpacing(0)
         self._header_labels: list[QLabel] = []
+        t = get_t()
         for col, name in enumerate(build_month_table(self._year, self._month).weekday_headers):
             lbl = QLabel(name)
             lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
             lbl.setFixedHeight(28)
             lbl.setStyleSheet(
-                f"font-weight:600; font-size:11px; color:{C_MUTED};"
-                f"border:1px solid {C_LINE}; background:#18181c;"
+                f"font-weight:600; font-size:11px; color:{t.get('muted', C_MUTED)};"
+                f"border:1px solid {t.get('line', C_LINE)}; background:{t.get('panel', '#18181c')};"
             )
             header_layout.addWidget(lbl, 0, col)
             self._header_labels.append(lbl)

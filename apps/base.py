@@ -579,10 +579,6 @@ class BaseAppPanel(QWidget):
             for label, handler in adv:
                 btn = QPushButton(label)
                 btn.setObjectName("secondary")
-                btn.setStyleSheet(
-                    f"QPushButton#secondary {{ background:{C_PANEL2}; color:{C_MUTED}; "
-                    f"border:1px solid {C_LINE}; border-radius:6px; padding:4px 8px; font-size:11px; }}"
-                )
                 tip = tooltip_map.get(label)
                 if tip:
                     btn.setToolTip(tip)

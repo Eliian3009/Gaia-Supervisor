@@ -36,13 +36,19 @@ class MicLevelWidget(QWidget):
 
     def paintEvent(self, _ev) -> None:
         from PyQt6.QtGui import QColor, QPainter
+        from ui.themes import get_t
+
+        t = get_t()
+        bg_col = QColor(t.get("panel2", "#18120e"))
+        muted_col = QColor(t.get("muted", "#94a3b8"))
+        accent_col = QColor(t.get("accent", "#d88a4c"))
 
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         w, h = self.width(), self.height()
-        p.fillRect(0, 0, w, h, QColor("#0f172a"))
+        p.fillRect(0, 0, w, h, bg_col)
         if not self._active:
-            p.setPen(QColor("#64748b"))
+            p.setPen(muted_col)
             p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "Micro désactivé")
             p.end()
             return
@@ -51,8 +57,8 @@ class MicLevelWidget(QWidget):
         for i in range(bars):
             x = 20 + i * (bw + 4)
             bh = int((h - 40) * (0.15 + self._level * (0.5 + (i % 3) * 0.12)))
-            p.fillRect(x, h - 20 - bh, bw, bh, QColor("#14b8a6"))
-        p.setPen(QColor("#94a3b8"))
+            p.fillRect(x, h - 20 - bh, bw, bh, accent_col)
+        p.setPen(muted_col)
         p.drawText(0, 16, w, 24, Qt.AlignmentFlag.AlignCenter, "Micro actif — parlez")
         p.end()
 
@@ -66,9 +72,7 @@ class CameraPreview(QLabel):
         super().__init__(parent)
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.setMinimumHeight(120)
-        self.setStyleSheet(
-            "background:#0f172a; color:#64748b; border-radius:8px; font-size:11px;"
-        )
+        self.setObjectName("studio3d_preview")
         self.setText("Caméra inactive\nCliquez « Activer la caméra »")
         self._running = False
         self._camera_index = 0

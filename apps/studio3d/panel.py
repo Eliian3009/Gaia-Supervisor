@@ -97,13 +97,10 @@ class Studio3DPanel(BaseAppPanel):
 
         # — Aperçu du modèle (rendu trimesh → image, placeholder sinon) —
         self.preview_label = QLabel("🖼 Sélectionnez un modèle pour voir l'aperçu…")
+        self.preview_label.setObjectName("studio3d_preview")
         self.preview_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview_label.setMinimumHeight(180)
         self.preview_label.setWordWrap(True)
-        self.preview_label.setStyleSheet(
-            f"color:{C_MUTED}; background:#101418; border:1px solid #2a3640;"
-            "border-radius:8px; padding:8px;"
-        )
         self.add_body_card("🖼 Aperçu", self.preview_label)
 
         # — Impression 3D (STL) — informations —

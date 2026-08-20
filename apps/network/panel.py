@@ -91,12 +91,14 @@ class NetworkPanel(BaseAppPanel):
             return False
 
     def _refresh_trust_btn(self) -> None:
+        from ui.themes import get_t
+        t = get_t()
         on = self._trust_state()
         self.trust_btn.setChecked(on)
         self.trust_btn.setText(f"Trust={'1' if on else '0'} (Autopilot {'ON' if on else 'OFF'})")
         self.trust_btn.setObjectName("primary" if on else "")
-        # Voyant d'état : vert (Trust=1) / orange (Trust=0 bloquant)
-        color = "#27ae60" if on else "#e67e22"
+        # Voyant d'état sémantique : vert (Trust=1 / Autopilot ON) / or/rouge (Trust=0 bloquant)
+        color = t.get("green", "#27ae60") if on else t.get("gold", t.get("red", "#e67e22"))
         self.trust_dot.setStyleSheet(
             f"QLabel#trust_dot{{background:{color};border-radius:7px;"
             f"border:1px solid rgba(0,0,0,0.35);}}"

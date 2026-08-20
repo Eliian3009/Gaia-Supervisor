@@ -45,14 +45,22 @@ class ChatBubble(QFrame):
         lay.setContentsMargins(14, 10, 14, 10)
         lay.setSpacing(4)
 
+        t = get_t()
+        accent = t.get("accent", "#e87830")
+        accent2 = t.get("accent2", accent)
+        muted = t.get("muted", "#94a3b8")
+        ink = t.get("ink", "#f5e6d0")
+        gold = t.get("gold", "#e8a838")
+        red = t.get("red", "#d94a28")
+
         titles = {
-            "user": ("Vous", "#3b82f6"),
-            "thought": ("Réflexion", "#94a3b8"),
-            "agent": ("Ga-ia", get_t().get("accent", "#e87830")),
-            "action": ("Action", get_t().get("gold", "#e8a838")),
-            "error": ("Oups", get_t().get("red", "#d94a28")),
+            "user": ("Vous", accent),
+            "thought": ("Réflexion", muted),
+            "agent": ("Ga-ia", accent2),
+            "action": ("Action", gold),
+            "error": ("Oups", red),
         }
-        title, color = titles.get(role, ("Ga-ia", "#e2e8f0"))
+        title, color = titles.get(role, ("Ga-ia", ink))
         head = QLabel(title)
         head.setStyleSheet(f"font-size:10px; font-weight:700; color:{color}; background:transparent;")
         lay.addWidget(head)
@@ -61,11 +69,11 @@ class ChatBubble(QFrame):
         body.setWordWrap(True)
         body.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         body.setMaximumWidth(560)
-        body.setStyleSheet(f"font-size:13px; color:{get_t().get('ink', '#f5e6d0')}; background:transparent; line-height:1.45;")
+        body.setStyleSheet(f"font-size:13px; color:{ink}; background:transparent; line-height:1.45;")
         lay.addWidget(body)
 
         time_lbl = QLabel(datetime.now().strftime("%H:%M"))
-        time_lbl.setStyleSheet("font-size:9px; color:#64748b; background:transparent;")
+        time_lbl.setStyleSheet(f"font-size:9px; color:{muted}; background:transparent;")
         lay.addWidget(time_lbl)
 
         if role == "user":
@@ -75,14 +83,13 @@ class ChatBubble(QFrame):
             outer.addWidget(box)
             outer.addStretch()
 
-        t = get_t()
-        accent, panel2, line = t["accent"], t["panel2"], t["line"]
+        panel2, line = t["panel2"], t["line"]
         styles = {
             "user": "",  # défini dans novice_interactive_qss
             "thought": "",
             "agent": "",
-            "action": f"QFrame#bubble_inner_action {{ background:{panel2}; border-radius:14px; border:1px solid {t.get('gold', '#e8a838')}; }}",
-            "error": f"QFrame#bubble_inner_error {{ background:{panel2}; border-radius:14px; border:1px solid {t.get('red', '#d94a28')}; }}",
+            "action": f"QFrame#bubble_inner_action {{ background:{panel2}; border-radius:14px; border:1px solid {gold}; }}",
+            "error": f"QFrame#bubble_inner_error {{ background:{panel2}; border-radius:14px; border:1px solid {red}; }}",
         }
         box.setStyleSheet(styles.get(role, styles.get("agent", "")))
 
@@ -129,17 +136,17 @@ class NoviceHome(QWidget):
         hl = QHBoxLayout(header)
         hl.setContentsMargins(16, 8, 16, 8)
         brand = QLabel("🧊 Ga-ia")
-        brand.setStyleSheet("font-size:18px; font-weight:700; color:#5eead4;")
+        brand.setObjectName("brand_sub")
         hl.addWidget(brand)
         ver = QLabel(f"v{GAIA_VERSION}")
-        ver.setStyleSheet("color:#94a3b8; font-size:11px; font-weight:600; padding-bottom:2px;")
+        ver.setObjectName("brand_tagline")
         hl.addWidget(ver, 0, Qt.AlignmentFlag.AlignBottom)
         hl.addStretch()
 
         auto_row = QHBoxLayout()
         auto_row.setSpacing(8)
         auto_lbl = QLabel("Autonome")
-        auto_lbl.setStyleSheet("color:#94a3b8; font-size:11px; font-weight:600;")
+        auto_lbl.setObjectName("ctrl_label")
         auto_lbl.setToolTip("Autopilot — exécute des objectifs pour vous")
         auto_row.addWidget(auto_lbl)
         self._auto_toggle = ToggleSwitch(False)
