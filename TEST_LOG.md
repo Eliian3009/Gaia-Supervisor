@@ -39,6 +39,20 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Observé** : **6 passed in 0.07s**.
 - **Erreurs** : aucune.
 
+## 2026-08-20 13:09 — copper-console-task-1-review-red
+- **Résultat** : FAIL (attendu)
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=core pytest tests/test_copper_console_theme.py tests/test_surface_stack.py -q`
+- **Attendu** : `build_qss(t)` respecte des tokens Copper fournis alors que Gaia Crystal reste actif.
+- **Observé** : **1 failed, 6 passed** : le QSS retourné contenait `#1d2c3d`/`#7dffc9` de Gaia Crystal plutôt que les tokens Copper fournis.
+- **Erreurs** : aucune ; échec de régression observé avant le correctif.
+
+## 2026-08-20 13:09 — copper-console-task-1-review-green
+- **Résultat** : PASS
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=core pytest tests/test_copper_console_theme.py tests/test_surface_stack.py -q`
+- **Attendu** : tokens explicitement fournis sans bascule du thème actif, et placement canvas-only de texture.
+- **Observé** : **7 passed in 0.07s**.
+- **Erreurs** : aucune.
+
 ## 2026-08-15 19:20 — full-debug-systematic-2teams
 - **Résultat** : PASS (cœur prod) · 18 FAIL (intégration infra)
 - **Commande / action** : pytest full 662 tests (timeout 90s) · 2 équipes A/B · compileall · registry 461 · gate 61 passed

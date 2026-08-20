@@ -57,3 +57,37 @@ def test_build_qss_stays_compatible_with_runtime_rules():
     assert f"QLineEdit {{ background:{tokens['surface']}" in qss
     assert f"QPushButton {{ background:{tokens['surface']}" in qss
     assert f"border: 2px solid {tokens['accent']}" in qss
+
+
+def test_build_qss_honors_supplied_tokens_without_switching_active_theme():
+    """Ignoring an explicit token mapping leaks the active palette into previews."""
+    from ui.theme import THEME, build_qss, sync
+    from ui.themes import THEMES, get_t, set_theme
+
+    set_theme("Gaia Crystal")
+    sync()
+    copper = THEMES["Copper Console"]
+    copper_tokens = dict(THEME)
+    copper_tokens.update({
+        "bg": copper["bg"],
+        "bg_alt": copper["panel"],
+        "surface": copper["panel2"],
+        "border": copper["line"],
+        "accent": copper["accent"],
+        "accent_hover": copper["accent2"],
+        "accent_dim": copper["dim"],
+        "fg": copper["ink"],
+        "fg_muted": copper["muted"],
+        "fg_dim": copper["dim"],
+        "on_accent": copper["on_accent"],
+        "success": copper["green"],
+        "warning": copper["gold"],
+        "danger": copper["red"],
+        "selection": copper["sel"],
+    })
+
+    qss = build_qss(copper_tokens)
+
+    assert f"QLineEdit {{ background:{copper['panel2']}" in qss
+    assert f"border: 2px solid {copper['accent']}" in qss
+    assert get_t()["name"] == "Gaia Crystal"

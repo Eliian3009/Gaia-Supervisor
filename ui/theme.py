@@ -1,7 +1,7 @@
 """ui/theme.py — Tokens unifiés du thème Gaia-Opal (Volume 32, anti-slop).
 
 UNE SEULE source de valeurs : le dict ``THEME``.
-- ``ui.themes``      : 8 palettes commutable à chaud (source historique, inchangée).
+- ``ui.themes``      : 10 palettes commutables à chaud (source historique, inchangée).
 - ``ui.theme``       : tokens canoniques ``THEME`` + ``build_qss()`` + ``apply_theme()``.
 - ``ui.card_styles`` : dérive ses constantes depuis ``THEME`` (aucun hex en dur).
 
@@ -187,9 +187,8 @@ def contrast_ratio(hex_a: str, hex_b: str) -> float:
 def build_qss(t: dict[str, Any] | None = None) -> str:
     """Retourne exactement le QSS appliqué par le moteur runtime.
 
-    ``t`` est conservé pour compatibilité ; le thème actif, synchronisé par
-    ``sync()``, reste l'autorité afin que cette API ne puisse dériver du QSS
-    appliqué par ``ui.themes.apply_theme_opal()``.
+    Sans argument, le QSS reflète le thème actif. Une mapping explicite est
+    appliquée au même jeu de règles sans changer le thème actif.
     """
     if t is None:
         sync()
@@ -203,7 +202,17 @@ def build_qss(t: dict[str, Any] | None = None) -> str:
 
     target = _QssTarget()
     apply_theme_opal(target)
-    return target.style_sheet
+    if t is None:
+        return target.style_sheet
+
+    from ui.themes import get_t
+
+    active = get_t()
+    qss = target.style_sheet
+    for token, palette_key in _THEMES_MAP.items():
+        if token in t and palette_key in active:
+            qss = qss.replace(str(active[palette_key]), str(t[token]))
+    return qss
 
 
 def apply_theme(app, theme_name: str | None = None) -> dict[str, Any]:

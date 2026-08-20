@@ -10,7 +10,7 @@ if str(ROOT) not in sys.path:
 
 
 def test_canvas_has_texture_url_only_once(monkeypatch):
-    from ui.card_styles import canvas_background_qss, sync_from_theme
+    from ui import card_styles
     from ui.themes import THEMES, set_theme
     from ui.widgets import wasteland_textures
 
@@ -21,20 +21,21 @@ def test_canvas_has_texture_url_only_once(monkeypatch):
     )
 
     set_theme("Copper Console")
-    sync_from_theme(THEMES["Copper Console"])
-    canvas = canvas_background_qss(THEMES["Copper Console"])
-    assert "background-image" in canvas
+    card_styles.sync_from_theme(THEMES["Copper Console"])
+    canvas = card_styles.canvas_background_qss(THEMES["Copper Console"])
+    assert canvas.count("background-image") == 1
     assert "background-attachment: fixed" in canvas
+    assert "background-image" not in card_styles.CARD_QSS
 
 
 def test_cards_use_glass_without_texture():
-    from ui.card_styles import CARD_QSS, sync_from_theme
+    from ui import card_styles
     from ui.themes import THEMES, set_theme
 
     set_theme("Copper Console")
-    sync_from_theme(THEMES["Copper Console"])
-    assert "background-image" not in CARD_QSS
-    assert "rgba(" in CARD_QSS
+    card_styles.sync_from_theme(THEMES["Copper Console"])
+    assert "background-image" not in card_styles.CARD_QSS
+    assert "rgba(" in card_styles.CARD_QSS
 
 
 def test_shell_glass_no_duplicate_texture():
