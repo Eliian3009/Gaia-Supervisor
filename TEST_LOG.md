@@ -4,6 +4,13 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-20 13:25 — surface-stack-qapplication-red
+- **Résultat** : FAIL (attendu)
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=core pytest tests/test_surface_stack.py tests/test_copper_console_theme.py -q`
+- **Attendu** : le module `test_surface_stack` doit révéler le défaut d'ownership Qt avant le correctif.
+- **Observé** : **exit 139** après `...FFF` ; `minimal_shell_qss()` appelle `ensure_ui_fonts()` sans `QApplication` durable dans `test_surface_stack.py`.
+- **Erreurs** : segfault PyQt6 reproductible ; aucune assertion fonctionnelle postérieure n'a pu s'exécuter.
+
 ## 2026-08-20 13:15 — copper-console-task-2-red
 - **Résultat** : FAIL (attendu)
 - **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=core pytest tests/test_surface_stack.py -q`
@@ -67,6 +74,14 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Attendu** : les trois coques minimales gardent leurs deux arêtes effectives ; la direction Copper non-défaut est envoyée au générateur et au marqueur de cache ; la bascule applique les tokens Copper.
 - **Observé** : **9 passed in 0.06s**.
 - **Erreurs** : aucune.
+
+## 2026-08-20 13:25 — copper-console-surface-integration
+- **Résultat** : FAIL
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_surface_stack.py tests/test_copper_console_theme.py -q`
+- **Attendu** : contrats Copper Console et surfaces partagées exécutables ensemble.
+- **Observé** : 3 tests initiaux passent, puis `minimal_shell_qss()` déclenche un segfault Qt dans `ui_typography.ensure_ui_fonts()` (`exit 139`).
+- **Erreurs** : durée de vie/initialisation `QApplication` non fiable dans la suite combinée.
+- **Notes** : investigation requise avant toute revue de la tâche 2.
 
 ## 2026-08-20 13:14 — copper-console-task-2-red-attempt
 - **Résultat** : ERROR (test setup)
