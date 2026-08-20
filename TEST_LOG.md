@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-20 14:18 — copper-console-gui-expert-shell
+- **Résultat** : FAIL
+- **Commande / action** : lancement manuel `QT_QPA_PLATFORM=xcb GAIA_SIM=1 PYTHONPATH=.:core .venv/bin/python gaia_opal.py`, navigation vers Terminal.
+- **Attendu** : expert shell Copper Console stable et sans erreur runtime visible.
+- **Observé** : skin Copper Console rendu et application réactive, mais la console affiche `NameError: name 'os' is not defined` depuis `ui/insight_rail.py`.
+- **Erreurs** : import `os` absent du collecteur GPU du rail d’insights.
+- **Notes** : capture non retenue comme résultat final ; intégrer le correctif de démarrage déjà validé avant une nouvelle démonstration.
+
 ## 2026-08-20 14:15 — copper-console-task-4-green
 - **Résultat** : PASS
 - **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_surface_stack.py tests/test_copper_console_theme.py tests/test_amber_glass_pill.py tests/test_skin_button_logic.py tests/test_ui_controls.py -q`
