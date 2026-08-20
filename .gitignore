@@ -33,3 +33,9 @@ config/gaia.json
 .gaia_splash_done
 state/
 memory/
+
+# Node / Rust build artifacts
+node_modules/
+target/
+desktop/dist/
+

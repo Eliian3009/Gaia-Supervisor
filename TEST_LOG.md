@@ -4,6 +4,27 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-20 23:05 — tauri-rust-chat-task-1-scaffold
+- **Résultat** : PASS
+- **Commande / action** :
+  - `cargo test` (rust/ workspace : `gaia-core`, `gaia-desktop`)
+  - `npm test` (desktop/ vitest : router navigation Hub/Chat)
+  - `npm run build` (desktop/ tsc + vite build frontend)
+  - `cargo build` (desktop/src-tauri Tauri v2 executable)
+  - `timeout 5 ./target/debug/gaia-desktop-bin` (Linux binary launch smoke)
+- **Attendu** :
+  - Test-Driven Development : échec rouge d'abord (module registry non résolu, router sans éléments attendus).
+  - Passage vert après implémentation : 3 tests unitaires Rust passent, 3 tests Vitest frontend passent.
+  - Workspace Tauri 2 + React + Vite + Rust multi-crates fonctionnel sans chemins spécifiques à un OS.
+  - Enregistrement strict des modules Hub et Chat uniquement dans `ModuleRegistry`.
+- **Observé** :
+  - Rust tests : **3 passed** (`test_default_registry_contains_hub_and_chat_only`, `test_registry_rejects_unauthorized_runtime_modules`, `test_registry_lookup_by_string_slug`).
+  - Frontend tests : **3 passed** (Hub rendu par défaut, navigation vers Chat, retour vers Hub).
+  - Frontend build : **OK** (`dist/index.html`, bundle 146.62 kB JS, 2.74 kB CSS).
+  - Tauri build & launch : `gaia-desktop-bin` compilé et exécuté avec succès.
+- **Erreurs** : (aucune bloquante) — avertissement DRI3 standard en environnement headless X11.
+- **Notes** : Task 1 de `2026-08-20-gaia-os-tauri-rust-chat` terminée.
+
 ## 2026-08-15 19:20 — full-debug-systematic-2teams
 - **Résultat** : PASS (cœur prod) · 18 FAIL (intégration infra)
 - **Commande / action** : pytest full 662 tests (timeout 90s) · 2 équipes A/B · compileall · registry 461 · gate 61 passed
