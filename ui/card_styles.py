@@ -284,7 +284,9 @@ QFrame#center_accent_line {{
 }}
 QFrame#module_shell {{
     background: {glass_layer("card") if _wasteland_mode else C_PANEL2};
-    border: 1px solid {_hex_to_rgba(C_ACCENT, 0.12) if _wasteland_mode else C_LINE};
+    border: 1px solid {_hex_to_rgba(C_LINE, 0.7) if _wasteland_mode else C_LINE};
+    border-top: 1px solid {_hex_to_rgba(C_ACCENT, 0.22) if _wasteland_mode else C_LINE};
+    border-bottom: 1px solid {_hex_to_rgba(C_LINE, 0.9) if _wasteland_mode else C_LINE};
     border-radius: 14px;
     margin: 0;
 }}
@@ -345,7 +347,9 @@ QProgressBar::chunk {{
 QTextEdit#preview_box, QLabel#friendly_result {{
     background: {glass_layer("input") if _wasteland_mode else C_PANEL};
     color: {C_INK};
-    border: 1px solid {C_LINE};
+    border: 1px solid {_hex_to_rgba(C_LINE, 0.7) if _wasteland_mode else C_LINE};
+    border-top: 1px solid {_hex_to_rgba(C_ACCENT, 0.18) if _wasteland_mode else C_LINE};
+    border-bottom: 1px solid {_hex_to_rgba(C_LINE, 0.95) if _wasteland_mode else C_LINE};
     border-radius: 8px;
     padding: 8px;
     font-size: 11px;

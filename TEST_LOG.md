@@ -4,6 +4,13 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-20 13:30 — copper-console-task-2-remediation-green
+- **Résultat** : PASS
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_surface_stack.py tests/test_copper_console_theme.py -q`
+- **Attendu** : les 6 échecs fonctionnels restants de Task 2 sont réparés : deux arêtes QSS sur module_shell / preview_box / friendly_result dans `ui/card_styles.py`, coque minimale fumée non aplatie dans `ui/minimal_qss.py`, et propagation `brush_angle` / marqueur `.palette` dans `ui/widgets/wasteland_textures.py`.
+- **Observé** : **13 passed in 0.08s** (0 FAIL, 0 ERRORS).
+- **Erreurs** : aucune.
+
 ## 2026-08-20 13:25 — surface-stack-qapplication-red
 - **Résultat** : FAIL (attendu)
 - **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=core pytest tests/test_surface_stack.py tests/test_copper_console_theme.py -q`
@@ -89,6 +96,14 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Observé** : 3 tests initiaux passent, puis `minimal_shell_qss()` déclenche un segfault Qt dans `ui_typography.ensure_ui_fonts()` (`exit 139`).
 - **Erreurs** : durée de vie/initialisation `QApplication` non fiable dans la suite combinée.
 - **Notes** : investigation requise avant toute revue de la tâche 2.
+
+## 2026-08-20 13:27 — copper-console-surface-contracts-after-qt-fix
+- **Résultat** : FAIL
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_surface_stack.py tests/test_copper_console_theme.py -q`
+- **Attendu** : les surfaces Copper Console respectent toutes les assertions après suppression du crash Qt.
+- **Observé** : suite complète sans segfault ; **6 failed, 7 passed**. Les défauts restants sont : contours section/inset non appliqués, surcharge tardive de l’en-tête minimal, et `brush_angle` non transmis au générateur de texture.
+- **Erreurs** : (aucune erreur de runtime Qt)
+- **Notes** : le correctif doit cibler les QSS effectifs et la propagation du token texture, sans élargir le périmètre.
 
 ## 2026-08-20 13:14 — copper-console-task-2-red-attempt
 - **Résultat** : ERROR (test setup)

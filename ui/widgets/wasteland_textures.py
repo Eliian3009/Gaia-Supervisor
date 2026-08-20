@@ -258,6 +258,7 @@ def generate_wasteland_set(
     hell: str = "#d94a28",
     line: str = "#5c3820",
     size: int = TILE_SIZE,
+    brush_angle: float = 14.0,
 ) -> dict[str, str]:
     c_bg = _hex_rgb(bg)
     c_panel = _hex_rgb(panel)
@@ -280,6 +281,7 @@ def generate_wasteland_set(
         hell=c_hell,
         rust=c_rust,
         vein_strength=0.0,
+        brush_angle=brush_angle,
     )
     master = _soften(master, 0.55)
     if GEN_SIZE != size:
@@ -310,10 +312,11 @@ def ensure_textures(theme: dict | None = None) -> dict[str, str]:
         except Exception:
             theme = {}
 
+    direction = float(theme.get("texture_direction", 14.0))
     marker = CACHE_DIR / ".palette"
     marker_txt = TEXTURE_VERSION + "|" + "|".join(
         str(theme.get(k, "")) for k in ("bg", "panel", "panel2", "accent", "red", "line")
-    )
+    ) + f"|{direction}"
     if _cached and marker.exists() and marker.read_text(encoding="utf-8") == marker_txt:
         return _cached
 
@@ -324,6 +327,7 @@ def ensure_textures(theme: dict | None = None) -> dict[str, str]:
         accent=theme.get("accent", "#e87830"),
         hell=theme.get("red", "#d94a28"),
         line=theme.get("line", "#5c3820"),
+        brush_angle=direction,
     )
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     marker.write_text(marker_txt, encoding="utf-8")

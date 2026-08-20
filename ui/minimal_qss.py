@@ -32,13 +32,14 @@ def minimal_shell_qss(t: dict | None = None) -> str:
     }}
     QFrame#minimal_header,
     QFrame#minimal_agent_rail,
-    QFrame#module_chip_bar,
+    QFrame#module_chip_bar {{
+        background: {_rgba(panel, 0.72)};
+        border-top: 1px solid {_rgba(accent, 0.20)};
+        border-bottom: 1px solid {_rgba(line, 0.55)};
+    }}
     QFrame#skin_selector {{
         background: transparent;
         border: none;
-    }}
-    QFrame#minimal_header {{
-        border-bottom: none;
     }}
     QScrollArea#suggestion_scroll {{
         background: transparent;
