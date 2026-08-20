@@ -12,6 +12,22 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Erreurs** : import `os` absent du collecteur GPU du rail d’insights.
 - **Notes** : capture non retenue comme résultat final ; intégrer le correctif de démarrage déjà validé avant une nouvelle démonstration.
 
+## 2026-08-20 14:20 — copper-console-startup-and-surface-regressions
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_gui_startup_regressions.py tests/test_surface_stack.py tests/test_copper_console_theme.py tests/test_amber_glass_pill.py tests/test_skin_button_logic.py tests/test_ui_controls.py -q`
+- **Attendu** : correctif du rail d’insights et skin Copper Console fonctionnent ensemble.
+- **Observé** : **38 passed in 2.53s**.
+- **Erreurs** : (aucune)
+- **Notes** : le prochain lancement GUI doit confirmer visuellement l’absence du `NameError`.
+
+## 2026-08-20 14:24 — copper-console-gui-final
+- **Résultat** : PASS
+- **Commande / action** : lancement GUI réel de Gaia-Opal, affichage du shell expert Copper Console plein écran.
+- **Attendu** : chrome, panneaux, cartes et rail de monitoring affichés sans erreur visible.
+- **Observé** : application réactive ; palette cuivre sombre appliquée au chrome et aux surfaces ; rail Modules/Hardware visible ; aucun `NameError` ni fenêtre terminal dans la capture finale.
+- **Erreurs** : (aucune)
+- **Notes** : capture de preuve : `/opt/cursor/artifacts/copper_console_full_app.png`.
+
 ## 2026-08-20 14:15 — copper-console-task-4-green
 - **Résultat** : PASS
 - **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_surface_stack.py tests/test_copper_console_theme.py tests/test_amber_glass_pill.py tests/test_skin_button_logic.py tests/test_ui_controls.py -q`
