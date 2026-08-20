@@ -4,6 +4,32 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-20 23:28 — tauri-rust-chat-task-3-providers-streaming
+- **Résultat** : PASS
+- **Commande / action** :
+  - `cargo test` (rust/ workspace : `gaia-core`, `gaia-audit`, `gaia-trust`, `gaia-chat`, `gaia-desktop`)
+  - `npm test` (desktop/ vitest : router navigation Hub/Chat)
+  - `cargo build` (desktop/src-tauri Tauri v2 executable `gaia-desktop-bin`)
+- **Attendu** :
+  - Test-Driven Development : échec rouge (RED) initial avant implémentation (`unresolved import gaia-chat`).
+  - Passage vert (GREEN) après implémentation :
+    - `gaia-chat` : 7 tests de providers avec mock HTTP servers (`wiremock` sans clés réelles ni réseau externe) :
+      - `test_local_ollama_streaming_success_without_token` : streaming local NDJSON fonctionnel sans jeton de confirmation.
+      - `test_openrouter_disabled_by_default_and_requires_confirmation` : OpenRouter désactivé par défaut, fail closed sans jeton Trust=0.
+      - `test_confirmed_openrouter_send_with_mock_http_server` : requête externe autorisée uniquement avec jeton confirmé à usage unique, rejet anti-replay.
+      - `test_compatible_cloud_adapter_streaming_and_redacted_errors` : normalisation des erreurs HTTP/Auth avec caviardage complet des clés API / secrets.
+      - `test_chat_stream_cancellation` : interruption propre et réactive du flux via `CancellationToken`.
+      - `test_sqlite_conversation_and_message_persistence` : persistance SQLite des conversations et messages avec intégrité référentielle et hash message.
+      - `test_orchestrator_end_to_end_chat_workflow` : orchestration complète conversation/persistance/envoi/audit/événements.
+    - `gaia-desktop` : commandes Tauri et intégration `AppState` validées (`tauri_commands.rs`).
+    - Zéro exposition de clé API dans React/logs/audit/SQLite (`OsCredentialAdapter` / `InMemoryCredentialStore`).
+- **Observé** :
+  - Rust tests : **21 passed** (0 failed, 0 warnings).
+  - Frontend Vitest tests : **3 passed** (0 failed).
+  - Tauri binary build : `cargo build` terminé avec succès (`gaia-desktop-bin`).
+- **Erreurs** : (aucune).
+- **Notes** : Task 3 de `2026-08-20-gaia-os-tauri-rust-chat` terminée.
+
 ## 2026-08-20 23:18 — tauri-rust-chat-task-2-persistence-trust0
 - **Résultat** : PASS
 - **Commande / action** :

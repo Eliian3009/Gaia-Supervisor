@@ -59,4 +59,21 @@ async fn test_desktop_confirmation_and_audit_flow() {
     assert_eq!(logs_after_replay.len(), 3);
     assert_eq!(logs_after_replay[0].action, gaia_audit::AuditAction::TokenReplayRejected);
     assert_eq!(logs_after_replay[0].outcome, gaia_audit::AuditOutcome::Denied);
+
+    // 7. Chat database operations through AppState
+    let conv = state
+        .chat_db
+        .create_conversation("Integration Station", "ollama", "qwen2.5:3b")
+        .expect("create conversation");
+    assert_eq!(conv.title, "Integration Station");
+
+    let convs = state.chat_db.list_conversations().expect("list");
+    assert_eq!(convs.len(), 1);
+
+    // 8. Provider status check
+    let creds = state.credential_store.clone();
+    assert!(!creds.has_credential("openrouter_api_key").unwrap());
+    creds.set_credential("openrouter_api_key", "secret-test-token").unwrap();
+    assert!(creds.has_credential("openrouter_api_key").unwrap());
 }
+
