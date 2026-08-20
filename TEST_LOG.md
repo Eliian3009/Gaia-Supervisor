@@ -4,6 +4,77 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-20 13:15 — copper-console-task-2-red
+- **Résultat** : FAIL (attendu)
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=core pytest tests/test_surface_stack.py -q`
+- **Attendu** : les nouvelles surfaces de section, inset et coque minimale échouent avant leur déclaration sculptée.
+- **Observé** : **3 failed, 3 passed in 0.07s**. Le module n'a pas de bord supérieur/inférieur distinct, l'inset résultat n'a qu'une bordure unique, et la coque minimale est transparente.
+- **Erreurs** : aucune erreur de setup ; cycle rouge validé.
+
+## 2026-08-20 13:15 — copper-console-task-2-red-confirmation
+- **Résultat** : FAIL (attendu)
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=core pytest tests/test_surface_stack.py -q`
+- **Attendu** : les trois assertions ciblent les règles QSS exactes avant l'implémentation.
+- **Observé** : **3 failed, 3 passed in 0.07s** : les trois règles exactes manquent bien les déclarations attendues.
+- **Erreurs** : aucune ; le sélecteur de test minimal a été resserré après le premier rouge afin de viser sa règle dédiée.
+
+## 2026-08-20 13:17 — copper-console-task-2-green
+- **Résultat** : PASS
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=core pytest tests/test_surface_stack.py -q`
+- **Attendu** : sections 14px à deux arêtes, insets récessifs, coque minimale fumée et contrat texture canvas-only.
+- **Observé** : **6 passed in 0.06s**.
+- **Erreurs** : aucune.
+- **Clarification revue (13:22)** : ce run a validé la règle dédiée de l'en-tête minimal, mais ne contrôlait pas l'effet des surcharges QSS tardives du rail et de la barre modules ; ces défauts ont été reproduits dans l'entrée `copper-console-task-2-review-red`.
+
+## 2026-08-20 13:19 — copper-console-task-2-final
+- **Résultat** : PASS
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=core pytest tests/test_surface_stack.py -q`
+- **Attendu** : vérification finale ciblée avant commit.
+- **Observé** : **6 passed in 0.05s**.
+- **Erreurs** : aucune.
+
+## 2026-08-20 13:20 — copper-console-task-2-canvas-only-attempt
+- **Résultat** : ERROR (test setup)
+- **Commande / action** : `python -c "<assertions QSS enfant sans texture>"`
+- **Attendu** : aucune règle enfant ne contient `background-image`.
+- **Observé** : exit 139 : `minimal_shell_qss()` appelle la typographie Qt sans `QApplication`.
+- **Erreurs** : vérification relancée avec une application Qt durable.
+
+## 2026-08-20 13:20 — copper-console-task-2-canvas-only
+- **Résultat** : PASS
+- **Commande / action** : `python -c "<QApplication durable + assertions QSS enfant sans texture>"`
+- **Attendu** : `CARD_QSS` et la coque minimale ne possèdent aucune image de fond.
+- **Observé** : `canvas-only child QSS check: PASS`.
+- **Erreurs** : aucune.
+
+## 2026-08-20 13:22 — copper-console-task-2-review-red
+- **Résultat** : FAIL (attendu)
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=core pytest tests/test_surface_stack.py -q`
+- **Attendu** : les règles QSS effectives du rail/barre modules et la direction de texture Copper exposent les défauts signalés en revue.
+- **Observé** : **2 failed, 7 passed in 0.08s** : les règles tardives aplatisent le rail et la barre modules ; `Copper Console` ne définit pas `texture_direction`.
+- **Erreurs** : aucune erreur de setup ; le test de bascule de thème ajouté est déjà vert et couvre le contrat existant de génération depuis le thème actif.
+
+## 2026-08-20 13:22 — copper-console-task-2-review-red-confirmation
+- **Résultat** : FAIL (attendu)
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=core pytest tests/test_surface_stack.py -q`
+- **Attendu** : le test lit la dernière règle QSS applicable, même quand le sélecteur apparaît dans un groupe.
+- **Observé** : **2 failed, 7 passed in 0.08s** avec les mêmes défauts fonctionnels.
+- **Erreurs** : aucune ; le parseur de test couvre désormais les déclarations groupées et les surcharges tardives.
+
+## 2026-08-20 13:23 — copper-console-task-2-review-green
+- **Résultat** : PASS
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=core pytest tests/test_surface_stack.py -q`
+- **Attendu** : les trois coques minimales gardent leurs deux arêtes effectives ; la direction Copper non-défaut est envoyée au générateur et au marqueur de cache ; la bascule applique les tokens Copper.
+- **Observé** : **9 passed in 0.06s**.
+- **Erreurs** : aucune.
+
+## 2026-08-20 13:14 — copper-console-task-2-red-attempt
+- **Résultat** : ERROR (test setup)
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=core pytest tests/test_surface_stack.py -q`
+- **Attendu** : échecs rouges sur les bords de profondeur section/inset/minimal.
+- **Observé** : exit 139 après trois tests, dans `minimal_shell_qss()` : `organic_family_css()` utilise Qt sans `QApplication` durable.
+- **Erreurs** : le test minimal doit conserver une référence à `QApplication` avant de reprendre le cycle rouge.
+
 ## 2026-08-20 13:01 — copper-console-task-1-red-attempt
 - **Résultat** : ERROR (test setup)
 - **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=core pytest tests/test_copper_console_theme.py tests/test_surface_stack.py -q`

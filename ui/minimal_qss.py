@@ -40,12 +40,6 @@ def minimal_shell_qss(t: dict | None = None) -> str:
     QFrame#minimal_header {{
         border-bottom: none;
     }}
-    QFrame#minimal_agent_rail {{
-        border-bottom: none;
-    }}
-    QFrame#module_chip_bar {{
-        border-bottom: none;
-    }}
     QScrollArea#suggestion_scroll {{
         background: transparent;
         border: none;
@@ -88,10 +82,6 @@ def minimal_shell_qss(t: dict | None = None) -> str:
     }}
     QPushButton#suggestion_chip,
     QPushButton#module_chip {{
-        background: transparent;
-        border: none;
-    }}
-    QFrame#module_chip_bar {{
         background: transparent;
         border: none;
     }}

@@ -216,6 +216,7 @@ THEMES = {
         "mono":     False,
         "leather":  False,
         "wasteland": True,
+        "texture_direction": 18.0,
     },
     "Orange Rouille": {
         "name": "Orange Rouille",
