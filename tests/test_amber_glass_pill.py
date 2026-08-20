@@ -104,6 +104,28 @@ def test_agent_rail_uses_amber_pills(app):
     assert all(isinstance(b, AmberGlassPillButton) for b in rail._buttons.values())
 
 
+def test_agent_tokens_legacy_colors_in_standard_theme_and_unified_in_copper(app):
+    """Vérifie que les couleurs legacy per-agent sont préservées dans les thèmes classiques, et unifiées dans Copper/Wasteland/Minimal/Leather."""
+    from ui.agent_tokens import AGENT_COLORS, color_for_agent
+    from ui.themes import get_t, set_theme
+
+    # 1. Thème classique non-copper, non-wasteland, non-minimal, non-leather (ex: Claude Sepia)
+    set_theme("Claude Sepia")
+    t_sepia = get_t()
+    assert not (t_sepia.get("wasteland") or t_sepia.get("minimal") or t_sepia.get("leather"))
+    c_know = color_for_agent("knowledge")
+    c_creat = color_for_agent("creative")
+    assert c_know == AGENT_COLORS["knowledge"]
+    assert c_creat == AGENT_COLORS["creative"]
+    assert c_know != c_creat
+
+    # 2. Thème Copper Console (minimal & wasteland) : unifié sur l'accent de thème
+    set_theme("Copper Console")
+    t_copper = get_t()
+    assert color_for_agent("knowledge") == t_copper["accent"]
+    assert color_for_agent("creative") == t_copper["accent"]
+
+
 def test_module_chips_amber_glass(app):
     from ui.amber_glass_pill import AmberGlassPillButton
     from ui.shell_chrome import ModuleChipBar

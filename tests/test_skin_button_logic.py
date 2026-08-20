@@ -203,6 +203,41 @@ def test_skin_concept_buttons_use_theme_accent(shell, app):
             assert accent_color.name().lower() == theme_accent, f"SkinConceptButton {slug} has {accent_color.name()} instead of {theme_accent}"
 
 
+def test_skin_concept_button_accent_synchronized_on_theme_switch(app):
+    """Vérifie que _accent reste synchronisé après commutation de thème à chaud sur la même instance."""
+    from core.ui_skin import get_concept
+    from ui.skin_concept_button import SkinConceptButton
+    from ui.themes import get_t, set_theme
+
+    variant = get_concept("chat-first")
+    btn = SkinConceptButton(variant)
+    btn.resize(32, 32)
+    btn.show()
+    app.processEvents()
+
+    # 1. Copper Console
+    set_theme("Copper Console")
+    btn.repaint()
+    app.processEvents()
+    t_copper = get_t()
+    assert btn._accent.name().lower() == t_copper["accent"].lower()
+
+    # 2. Bascule à chaud vers Claude Sepia sur la même instance
+    set_theme("Claude Sepia")
+    btn.repaint()
+    app.processEvents()
+    t_sepia = get_t()
+    assert btn._accent.name().lower() == t_sepia["accent"].lower()
+    assert btn._accent.name().lower() != t_copper["accent"].lower()
+
+    # 3. Bascule à chaud vers Gaia Crystal sur la même instance
+    set_theme("Gaia Crystal")
+    btn.repaint()
+    app.processEvents()
+    t_crystal = get_t()
+    assert btn._accent.name().lower() == t_crystal["accent"].lower()
+
+
 def _assert_layout(shell, slug: str) -> None:
     from core.ui_skin import get_concept
 

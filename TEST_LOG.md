@@ -4,6 +4,20 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-20 13:50 — copper-console-task-3-review-green
+- **Résultat** : PASS
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_surface_stack.py tests/test_copper_console_theme.py tests/test_amber_glass_pill.py tests/test_skin_button_logic.py tests/test_ui_controls.py -q`
+- **Attendu** : les 34 tests de régression et unitaires des tâches 1 à 3 réussissent, y compris les deux nouvelles assertions de revue : (1) préservation des couleurs legacy per-agent dans les thèmes standards vs accent unifié dans Copper/Wasteland/Minimal/Leather (`test_agent_tokens_legacy_colors_in_standard_theme_and_unified_in_copper`), et (2) synchronisation dynamique de `_accent` sur l'instance de `SkinConceptButton` lors des bascules à chaud de thème après `repaint()` (`test_skin_concept_button_accent_synchronized_on_theme_switch`).
+- **Observé** : **34 passed in 2.48s** (0 FAIL, 0 ERRORS).
+- **Erreurs** : aucune.
+
+## 2026-08-20 13:48 — copper-console-task-3-review-red
+- **Résultat** : FAIL (attendu)
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_amber_glass_pill.py tests/test_skin_button_logic.py -k "test_agent_tokens_legacy_colors or test_skin_concept_button_accent_synchronized_on_theme_switch"`
+- **Attendu** : les deux tests de régression échouent avant implémentation : `color_for_agent()` écrase encore les couleurs d'agent dans les thèmes classiques avec `t.get("accent")`, et `SkinConceptButton._accent` conserve sa valeur initiale au lieu de se mettre à jour lors de `paintEvent` / `repaint()`.
+- **Observé** : **2 failed, 17 deselected in 0.15s** : échecs sur `test_agent_tokens_legacy_colors_in_standard_theme_and_unified_in_copper` et `test_skin_concept_button_accent_synchronized_on_theme_switch`.
+- **Erreurs** : aucune erreur de setup ; cycle rouge validé.
+
 ## 2026-08-20 13:45 — copper-console-task-3-green
 - **Résultat** : PASS
 - **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_amber_glass_pill.py tests/test_skin_button_logic.py tests/test_ui_controls.py -q`

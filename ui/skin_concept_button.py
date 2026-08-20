@@ -90,6 +90,7 @@ class SkinConceptButton(QPushButton):
     def paintEvent(self, _event) -> None:
         from ui.amber_glass import theme_accent
         accent = theme_accent()
+        self._accent = accent
         try:
             from ui.themes import get_t
             on_accent_str = get_t().get("on_accent", "#190d07")
