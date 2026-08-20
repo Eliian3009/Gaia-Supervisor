@@ -9,9 +9,14 @@ name = "gaia_desktop"
 crate-type = ["rlib"]
 
 [dependencies]
+gaia-audit = { path = "../gaia-audit" }
 gaia-core = { path = "../gaia-core" }
+gaia-trust = { path = "../gaia-trust" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 tokio = { workspace = true }
 tauri = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }

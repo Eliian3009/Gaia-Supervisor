@@ -4,6 +4,28 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-20 23:18 — tauri-rust-chat-task-2-persistence-trust0
+- **Résultat** : PASS
+- **Commande / action** :
+  - `cargo test` (rust/ workspace : `gaia-core`, `gaia-audit`, `gaia-trust`, `gaia-desktop`)
+  - `npm test` (desktop/ vitest : router navigation Hub/Chat)
+  - `cargo build` (desktop/src-tauri Tauri v2 executable)
+- **Attendu** :
+  - Test-Driven Development : échec rouge (RED) constaté avant implémentation (`unresolved imports`).
+  - Passage vert (GREEN) après implémentation :
+    - `gaia-trust` : 7 tests de sécurité (confirmation liée au hash sha256 du prompt/conversation/provider, rejet deProviderMismatch, ConversationMismatch, DigestMismatch, usage unique (single-use / anti-replay), expiration TTL, validation provider local/cloud).
+    - `gaia-audit` : 3 tests (persistance SQLite in-memory / WAL, anonymisation et non-inclusion des clés API et prompts bruts, requêtage et filtrage par conversation/outcome).
+    - `gaia-desktop` : 1 test d'intégration des commandes Tauri (`request_confirmation_draft`, `confirm_draft`, `query_audit_logs`).
+    - `gaia-core` : 3 tests module registry.
+    - `desktop/` frontend : 3 tests Vitest router.
+  - Absence de fuite de secret dans les journaux d'audit et types sérialisés.
+- **Observé** :
+  - Rust tests : **14 passed** (0 failed, 0 warnings).
+  - Frontend tests : **3 passed** (router tests OK).
+  - Tauri executable build : `cargo build` terminé avec succès.
+- **Erreurs** : (aucune).
+- **Notes** : Task 2 de `2026-08-20-gaia-os-tauri-rust-chat` terminée.
+
 ## 2026-08-20 23:05 — tauri-rust-chat-task-1-scaffold
 - **Résultat** : PASS
 - **Commande / action** :
