@@ -4,6 +4,39 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-20 23:54 — tauri-rust-chat-task-5-ci-packaging-validation
+- **Résultat** : PASS (Non-GUI / Automated CI & Build Tests)
+- **Commande / action** :
+  - `cargo test --manifest-path /workspace/rust/Cargo.toml --all-targets` (rust/ workspace : 21 tests unitaires et d'intégration validés sans régression)
+  - `npm test` (desktop/ vitest : 19 tests frontend de composants, navigation, chat flow, Trust=0 confirmation, providers vault et widgets analogiques/CRT)
+  - `npm run build` (desktop/ tsc + vite production build)
+  - `npx tauri build --no-bundle` (desktop/ release profile build de l'exécutable natif Tauri `gaia-desktop-bin`)
+  - Création du workflow GitHub Actions `.github/workflows/tauri-smoke.yml` (matrice cross-platform Ubuntu x86_64 et Windows x86_64 avec installation de dépendances webkit2gtk, build TS/Vite, tests Vitest/Cargo et validation binaire)
+  - Mise à jour du `README.md` avec la documentation et les instructions d'installation, test et build de la nouvelle architecture Tauri v2 + Rust
+- **Attendu** :
+  - Tests automatisés Rust et Frontend au vert (100% de passage).
+  - Validation complète de la chaîne de compilation native Linux et configuration CI pour Windows.
+  - Définition explicite des scénarios manuels GUI requis sur environnement avec affichage et périphériques (Ollama local, annulation Trust=0, envoi confirmé cloud, journal d'audit, bascule de provider, hub réactif).
+- **Observé** :
+  - Rust workspace tests : **21 passed** (0 failed, 0 warnings).
+    - `gaia-core` : 3 passed (`tests/module_registry.rs`).
+    - `gaia-audit` : 3 passed (`tests/audit_log.rs`).
+    - `gaia-trust` : 7 passed (`tests/confirmation_tokens.rs`).
+    - `gaia-chat` : 7 passed (`tests/providers.rs`).
+    - `gaia-desktop` : 1 passed (`tests/tauri_commands.rs`).
+  - Frontend Vitest suite : **19 passed** (0 failed).
+    - `src/test/app_shell.test.tsx` : 4 passed.
+    - `src/test/trust0_confirmation.test.tsx` : 2 passed.
+    - `src/test/chat_flow.test.tsx` : 4 passed.
+    - `src/test/widgets.test.tsx` : 3 passed.
+    - `src/test/providers_and_secrets.test.tsx` : 3 passed.
+    - `src/test/router.test.tsx` : 3 passed.
+  - Production Frontend Build : `tsc && vite build` terminé avec succès en 561ms (`dist/index.html`, `dist/assets/*`).
+  - Tauri Release Build : `npx tauri build --no-bundle` terminé avec succès (`desktop/src-tauri/target/release/gaia-desktop-bin`, taille 17M).
+  - Intégrité CI : `.github/workflows/tauri-smoke.yml` configuré pour valider automatiquement Ubuntu et Windows à chaque push / pull-request.
+- **Erreurs** : (aucune).
+- **Notes** : Task 5 portions non-GUI terminées. Les tests manuels interactifs GUI sont décrits dans le rapport pour exécution sur poste cible avec serveur Ollama actif.
+
 ## 2026-08-20 23:42 — tauri-rust-chat-task-4-copper-console-frontend
 - **Résultat** : PASS
 - **Commande / action** :

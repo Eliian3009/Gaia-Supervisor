@@ -1,0 +1,93 @@
+name: Tauri Smoke & Cross-Platform CI
+
+on:
+  push:
+    branches: [main, "cursor/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test-and-build:
+    name: ${{ matrix.platform.name }} (Rust & Tauri)
+    runs-on: ${{ matrix.platform.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - name: Linux (Ubuntu x86_64)
+            os: ubuntu-22.04
+            rust_target: x86_64-unknown-linux-gnu
+          - name: Windows (x86_64)
+            os: windows-latest
+            rust_target: x86_64-pc-windows-msvc
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (v22)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Setup Rust toolchain (stable)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform.rust_target }}
+
+      - name: Rust Cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            rust -> rust/target
+            desktop/src-tauri -> desktop/src-tauri/target
+
+      - name: Install Linux system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev
+
+      - name: Install Frontend Dependencies
+        working-directory: desktop
+        run: npm ci
+
+      - name: Run Frontend Tests (Vitest)
+        working-directory: desktop
+        run: npm test
+
+      - name: Build Frontend Assets (TypeScript + Vite)
+        working-directory: desktop
+        run: npm run build
+
+      - name: Run Workspace Rust Tests
+        run: cargo test --manifest-path rust/Cargo.toml --all-targets
+
+      - name: Build Tauri Desktop Binary (Release)
+        working-directory: desktop
+        run: npx tauri build --no-bundle
+
+      - name: Verify Binary Output (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          ls -lh desktop/src-tauri/target/release/gaia-desktop-bin
+          echo "Linux Tauri desktop binary built successfully."
+
+      - name: Verify Binary Output (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Get-Item desktop/src-tauri/target/release/gaia-desktop-bin.exe
+          Write-Host "Windows Tauri desktop binary built successfully."
