@@ -5,7 +5,7 @@ UNE SEULE source de valeurs : le dict ``THEME``.
 - ``ui.theme``       : tokens canoniques ``THEME`` + ``build_qss()`` + ``apply_theme()``.
 - ``ui.card_styles`` : dérive ses constantes depuis ``THEME`` (aucun hex en dur).
 
-Les valeurs par défaut de ``THEME`` = thème actif **Orange Rouille** (Wasteland).
+Les valeurs par défaut de ``THEME`` = thème actif **Copper Console** (Wasteland).
 Aucun widget ne hardcode de couleur : tout passe par ``THEME`` / ``get_t()``.
 
 Règle : ce module n'importe PyQt6 que dans les fonctions (import headless OK).
@@ -14,32 +14,36 @@ from __future__ import annotations
 
 from typing import Any
 
+from ui.themes import THEME_DEFAULT, THEMES
+
 # ---------------------------------------------------------------------------
-# Tokens canoniques — valeurs par défaut = "Orange Rouille" (thème actif).
+# Tokens canoniques — valeurs par défaut dérivées de la palette active.
 # ---------------------------------------------------------------------------
+_DEFAULT_PALETTE = THEMES[THEME_DEFAULT]
+
 THEME: dict[str, Any] = {
     # Surfaces
-    "bg":           "#0e0805",   # fond racine (#gaia_canvas)
-    "bg_alt":       "#181008",   # panneaux secondaires, champs (panel)
-    "surface":      "#261610",   # cartes, modules (panel2)
-    "border":       "#6b4428",   # bordures, séparateurs (line)
+    "bg":           _DEFAULT_PALETTE["bg"],       # fond racine (#gaia_canvas)
+    "bg_alt":       _DEFAULT_PALETTE["panel"],    # panneaux secondaires, champs
+    "surface":      _DEFAULT_PALETTE["panel2"],   # cartes, modules
+    "border":       _DEFAULT_PALETTE["line"],     # bordures, séparateurs
     # Accents
-    "accent":       "#f09040",   # accent principal (focus, titres, rails)
-    "accent_hover": "#ffc070",   # accent clair : hover, checked
-    "accent_dim":   "#a07858",   # accent assombri : dégradés (dim)
+    "accent":       _DEFAULT_PALETTE["accent"],   # accent principal (focus, titres, rails)
+    "accent_hover": _DEFAULT_PALETTE["accent2"],  # accent clair : hover, checked
+    "accent_dim":   _DEFAULT_PALETTE["dim"],      # accent assombri : dégradés (dim)
     # Texte
-    "fg":           "#faf0e4",   # texte principal (ink)
-    "fg_muted":     "#d4a882",   # texte secondaire (muted)
-    "fg_dim":       "#a07858",   # texte discret (dim)
-    "on_accent":    "#1a0c06",   # texte sur fond accent (contraste WCAG)
+    "fg":           _DEFAULT_PALETTE["ink"],       # texte principal
+    "fg_muted":     _DEFAULT_PALETTE["muted"],     # texte secondaire
+    "fg_dim":       _DEFAULT_PALETTE["dim"],       # texte discret
+    "on_accent":    _DEFAULT_PALETTE["on_accent"], # texte sur fond accent
     # États
-    "success":      "#d4b85a",   # ok / succès (green)
-    "warning":      "#f0b848",   # avertissement (gold)
-    "danger":       "#e85a30",   # erreur / danger (red)
-    "selection":    "#3d2414",   # sélection, hover boutons (sel)
+    "success":      _DEFAULT_PALETTE["green"],    # ok / succès
+    "warning":      _DEFAULT_PALETTE["gold"],     # avertissement
+    "danger":       _DEFAULT_PALETTE["red"],      # erreur / danger
+    "selection":    _DEFAULT_PALETTE["sel"],      # sélection, hover boutons
     # Hover calculés (accent alpha) — régénérés par sync()
-    "hover_rgba":   "rgba(240, 144, 64, 0.35)",
-    "hover_soft":   "rgba(240, 144, 64, 0.08)",
+    "hover_rgba":   "",
+    "hover_soft":   "",
     # Rayons
     "radius":       "10px",      # cartes, champs, boutons
     "radius_lg":    "12px",      # en-têtes de module, grands conteneurs
@@ -181,74 +185,25 @@ def contrast_ratio(hex_a: str, hex_b: str) -> float:
 
 
 def build_qss(t: dict[str, Any] | None = None) -> str:
-    """QSS global généré depuis les tokens THEME (base widgets).
+    """Retourne exactement le QSS appliqué par le moteur runtime.
 
-    Couvre les widgets racine (fenêtre, labels, boutons, champs, barres,
-    scrollbars, menus, tooltips). Les QSS spécifiques (cartes, shells)
-    vivent dans ui.card_styles et se superposent par objectName.
+    ``t`` est conservé pour compatibilité ; le thème actif, synchronisé par
+    ``sync()``, reste l'autorité afin que cette API ne puisse dériver du QSS
+    appliqué par ``ui.themes.apply_theme_opal()``.
     """
     if t is None:
         sync()
-        t = THEME
-    fam = t.get("font_family", THEME["font_family"])
-    mono = t.get("font_mono", THEME["font_mono"])
-    fs = _fs  # V37 — tailles zoomées (font_zoom)
-    return f"""
-QMainWindow, QDialog, QMessageBox {{ background: {t['bg']}; }}
-QWidget {{ background: transparent; color: {t['fg']}; font-family: {fam}; font-size: {fs(12, t)}; }}
-QWidget#gaia_canvas {{ background: {t['bg']}; }}
-QStackedWidget#panels {{ background: transparent; }}
-QSplitter {{ background: transparent; }}
-QLabel {{ color: {t['fg']}; background: transparent; }}
-QLabel#title {{ font-size: {fs(15, t)}; font-weight: 600; color: {t['fg']}; }}
-QLabel#muted {{ color: {t['fg_muted']}; font-size: {fs(12, t)}; }}
-QLabel#dim {{ color: {t['fg_dim']}; font-size: {fs(11, t)}; }}
-QLabel#live_ok {{ color: {t['success']}; font-weight: 600; }}
-QPushButton {{ background: {t['surface']}; color: {t['fg']};
-    border: 1px solid {t['border']}; border-radius: {t['radius']};
-    padding: 6px 12px; font-size: {fs(12, t)}; text-align: left; }}
-QPushButton:hover {{ background: {t['selection']}; border-color: {t['accent']}; }}
-QPushButton:pressed, QPushButton:checked {{ background: {t['selection']}; color: {t['accent']}; }}
-QPushButton:disabled {{ color: {t['fg_dim']}; background: {t['bg_alt']}; border-color: {t['border']}; }}
-QPushButton#primary {{ background: {t['accent']}; color: {t['on_accent']};
-    font-weight: 600; border: none; }}
-QPushButton#primary:hover {{ background: {t['accent_hover']}; }}
-QComboBox {{ background: {t['surface']}; color: {t['fg']};
-    border: 1px solid {t['border']}; border-radius: {t['radius']}; padding: 5px 8px; font-size: {fs(12, t)}; }}
-QComboBox QAbstractItemView {{ background: {t['surface']}; color: {t['fg']};
-    selection-background-color: {t['selection']}; selection-color: {t['accent']}; }}
-QCheckBox {{ color: {t['fg']}; spacing: 6px; background: transparent; font-size: {fs(12, t)}; }}
-QCheckBox::indicator {{ width: 16px; height: 16px; background: {t['surface']};
-    border: 1px solid {t['border']}; border-radius: 3px; }}
-QCheckBox::indicator:checked {{ background: {t['accent']}; border-color: {t['accent']}; }}
-QListWidget {{ background: {t['surface']}; border: 1px solid {t['border']};
-    outline: none; font-family: {mono}; font-size: {fs(12, t)}; }}
-QListWidget::item {{ background: transparent; color: {t['fg_muted']}; padding: 4px 8px; }}
-QListWidget::item:hover, QListWidget::item:selected {{ background: {t['selection']}; color: {t['fg']}; }}
-QLineEdit {{ background: {t['surface']}; color: {t['fg']};
-    border: 1px solid {t['border']}; border-radius: {t['radius']};
-    padding: 6px 10px; font-family: {mono}; font-size: {fs(12, t)}; }}
-QTextEdit {{ background: {t['surface']}; color: {t['fg']};
-    border: 1px solid {t['border']}; border-radius: {t['radius']}; padding: 6px;
-    font-family: {mono}; font-size: {fs(12, t)}; }}
-QProgressBar {{ border: 1px solid {t['border']}; border-radius: {t['radius']};
-    background: {t['surface']}; color: {t['fg']}; font-size: {fs(10, t)}; }}
-QProgressBar::chunk {{ background: {t['accent']}; border-radius: 5px; }}
-QScrollArea {{ border: none; background: transparent; }}
-QScrollBar:vertical {{ width: 10px; background: {t['bg_alt']}; }}
-QScrollBar::handle:vertical {{ background: {t['border']}; border-radius: 5px; min-height: 24px; }}
-QScrollBar:horizontal {{ height: 10px; background: {t['bg_alt']}; }}
-QScrollBar::handle:horizontal {{ background: {t['border']}; border-radius: 5px; min-width: 24px; }}
-QScrollBar::add-line, QScrollBar::sub-line {{ height: 0; width: 0; }}
-QScrollBar::add-page, QScrollBar::sub-page {{ background: none; }}
-QStatusBar {{ background: {t['bg_alt']}; color: {t['fg_dim']};
-    border-top: 1px solid {t['border']}; font-size: {fs(11, t)}; }}
-QToolTip {{ background: {t['surface']}; color: {t['fg']};
-    border: 1px solid {t['accent']}; padding: 4px 6px; font-size: {fs(11, t)}; }}
-QMenu {{ background: {t['surface']}; color: {t['fg']}; border: 1px solid {t['border']}; }}
-QMenu::item:selected {{ background: {t['selection']}; color: {t['accent']}; }}
-QSplitter::handle:horizontal {{ background: {t['border']}; width: 2px; }}
-"""
+    from ui.themes import apply_theme_opal
+
+    class _QssTarget:
+        style_sheet = ""
+
+        def setStyleSheet(self, qss: str) -> None:
+            self.style_sheet = qss
+
+    target = _QssTarget()
+    apply_theme_opal(target)
+    return target.style_sheet
 
 
 def apply_theme(app, theme_name: str | None = None) -> dict[str, Any]:

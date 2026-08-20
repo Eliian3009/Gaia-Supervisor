@@ -4,6 +4,41 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-20 13:01 — copper-console-task-1-red-attempt
+- **Résultat** : ERROR (test setup)
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=core pytest tests/test_copper_console_theme.py tests/test_surface_stack.py -q`
+- **Attendu** : échec rouge lié à l'absence de Copper Console.
+- **Observé** : exit 134 : `QWidget: Must construct a QApplication before a QWidget` dans le nouveau test runtime.
+- **Erreurs** : initialisation QApplication manquante dans le test, corrigée avant de reprendre le cycle rouge.
+
+## 2026-08-20 13:02 — copper-console-task-1-red-attempt-2
+- **Résultat** : ERROR (test setup)
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=core pytest tests/test_copper_console_theme.py tests/test_surface_stack.py -q`
+- **Attendu** : échec rouge lié à l'absence de Copper Console.
+- **Observé** : exit 134 : le wrapper Python de `QApplication` a été libéré avant la construction de `QWidget`.
+- **Erreurs** : référence QApplication conservée pendant le test avant de reprendre le cycle rouge.
+
+## 2026-08-20 13:02 — copper-console-task-1-red
+- **Résultat** : FAIL (attendu)
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=core pytest tests/test_copper_console_theme.py tests/test_surface_stack.py -q`
+- **Attendu** : Copper Console absent, défaut Orange Rouille, et focus runtime absent.
+- **Observé** : **4 failed, 2 passed** : `THEME_DEFAULT` vaut `Orange Rouille`, palette Copper Console absente, règle focus 2px absente ; le test existant de texture échoue également car les assets texture ne sont pas disponibles dans ce run.
+- **Erreurs** : aucune erreur de test ; échecs rouges observés avant le code de production.
+
+## 2026-08-20 13:04 — copper-console-task-1-green-attempt
+- **Résultat** : FAIL
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=core pytest tests/test_copper_console_theme.py tests/test_surface_stack.py -q`
+- **Attendu** : règles Copper Console, QSS runtime et contrat de texture canvas verts.
+- **Observé** : **1 failed, 5 passed** ; seul `test_canvas_has_texture_url_only_once` a reçu le fallback sans image.
+- **Erreurs** : génération réelle indisponible : `ensure_textures()` lève `ModuleNotFoundError: No module named 'PIL'` dans ce venv. Le test isole donc cette dépendance d'image et vérifie le contrat QSS canvas avec le générateur réel de surface.
+
+## 2026-08-20 13:05 — copper-console-task-1-green
+- **Résultat** : PASS
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=core pytest tests/test_copper_console_theme.py tests/test_surface_stack.py -q`
+- **Attendu** : Copper Console par défaut, texture uniquement sur le canvas, QSS runtime actif et wrapper QSS compatibles.
+- **Observé** : **6 passed in 0.07s**.
+- **Erreurs** : aucune.
+
 ## 2026-08-15 19:20 — full-debug-systematic-2teams
 - **Résultat** : PASS (cœur prod) · 18 FAIL (intégration infra)
 - **Commande / action** : pytest full 662 tests (timeout 90s) · 2 équipes A/B · compileall · registry 461 · gate 61 passed

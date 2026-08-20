@@ -1,6 +1,6 @@
 """ui/themes.py — Source UNIQUE des thèmes Gaia-Opal.
 
-Thèmes commutable à chaud. Défaut : **Orange Rouille** (Wasteland).
+Thèmes commutable à chaud. Défaut : **Copper Console** (Wasteland).
 Norme : aucun autre fichier ne redéfinit THEMES ; tout importe depuis ici.
 Norme couleur : TOUTE couleur de l'UI vit dans ce fichier (les panels ne
 hardcodent jamais de hex — ils passent par get_t() ou par objectName + QSS).
@@ -182,6 +182,41 @@ THEMES = {
         "mono":     False,
         "leather":  False,
     },
+    "Copper Console": {
+        "name": "Copper Console",
+        "desc": "Console cuivre sombre — verre fumé et contours sculptés",
+        "minimal": True,
+        "bg":       "#100a07",
+        "panel":    "#19110d",
+        "panel2":   "#241811",
+        "line":     "#6a4934",
+        "accent":   "#d88a4c",
+        "accent2":  "#f0b36e",
+        "ink":      "#f7eadc",
+        "muted":    "#c8a889",
+        "dim":      "#94745d",
+        "sel":      "#342117",
+        "green":    "#b8c47a",
+        "red":      "#d85b43",
+        "gold":     "#e0a85c",
+        "purple":   "#bb8b71",
+        "bar":      "#0a0604",
+        "on_accent": "#190d07",
+        "crt_phos":    "#a96835",
+        "crt_phos_hi": "#e7ab68",
+        "crt_plastic": "#5b3822",
+        "crt_off":     "#110904",
+        "crt_on":      "#201209",
+        "crt_scan":    "#5F000000",
+        "crt_burn":    "#28000000",
+        "vignette":    "#88000000",
+        "monitor_bg":    "rgba(25,17,13,0.94)",
+        "monitor_border": "#6a4934",
+        "cat": {"travail": "#d88a4c", "perso": "#b8c47a", "urgent": "#d85b43"},
+        "mono":     False,
+        "leather":  False,
+        "wasteland": True,
+    },
     "Orange Rouille": {
         "name": "Orange Rouille",
         "desc": "Wasteland premium — cuivre poli, ambre et rouille",
@@ -319,7 +354,7 @@ THEMES = {
 }
 
 THEME_NAMES = list(THEMES.keys())
-THEME_DEFAULT = "Orange Rouille"
+THEME_DEFAULT = "Copper Console"
 
 _current_theme_name = THEME_DEFAULT
 
@@ -421,6 +456,8 @@ def apply_theme_opal(app_or_widget, theme_name=None):
                 padding:6px 10px; font-size:12px; font-family:{font_fam}; }}
     QTextEdit {{ background:{t['panel2']}; color:{t['ink']}; {bs} padding:6px;
                 font-family:'Consolas','Courier New',monospace; }}
+    QPushButton:focus, QComboBox:focus, QCheckBox:focus, QListWidget:focus,
+    QLineEdit:focus, QTextEdit:focus {{ border: 2px solid {t['accent']}; }}
     QTextEdit#term_out {{ background:{t['bg']}; color:{t['green']}; {sb} padding:8px;
                          font-family:'Consolas','Courier New',monospace; font-size:12px; }}
     QProgressBar {{ border:1px solid {t['line']}; border-radius:6px;
