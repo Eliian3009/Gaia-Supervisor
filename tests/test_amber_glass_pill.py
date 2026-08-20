@@ -23,6 +23,77 @@ def test_amber_glass_pill_renders(app):
     assert pm.width() > 0
 
 
+def test_amber_glass_active_idle_contours(app):
+    """Vérifie que les états active (checked) et idle ont des teintes et contours distincts."""
+    from ui.amber_glass_pill import AmberGlassPillButton
+    from ui.themes import set_theme
+
+    set_theme("Copper Console")
+    idle_btn = AmberGlassPillButton("", radius=12)
+    idle_btn.resize(80, 28)
+    idle_btn.setChecked(False)
+    idle_btn.show()
+
+    active_btn = AmberGlassPillButton("", radius=12)
+    active_btn.resize(80, 28)
+    active_btn.setChecked(True)
+    active_btn.show()
+    app.processEvents()
+
+    img_idle = idle_btn.grab().toImage()
+    img_active = active_btn.grab().toImage()
+
+    # Centre des boutons (pixels différents entre fond ambre actif et verre fumé idle)
+    c_idle = img_idle.pixelColor(40, 14)
+    c_active = img_active.pixelColor(40, 14)
+    assert c_idle != c_active
+    # En actif, la luminance/composante rouge est plus marquée qu'en idle
+    assert c_active.red() > c_idle.red()
+
+
+def test_controls_and_switches_render(app):
+    """Vérifie le rendu des switches et contrôles sculptés."""
+    from ui.controls import ModeSwitch, ToggleSwitch
+    from ui.amber_glass_pill import make_send_button
+
+    ms = ModeSwitch()
+    ms.resize(168, 36)
+    ms.show()
+    ts = ToggleSwitch()
+    ts.resize(46, 26)
+    ts.show()
+    sb = make_send_button()
+    sb.show()
+    app.processEvents()
+
+    assert not ms.grab().isNull()
+    assert not ts.grab().isNull()
+    assert not sb.grab().isNull()
+
+
+
+
+def test_agent_rail_uses_theme_tokens_without_rainbow(app):
+    """Vérifie que l'agent rail et ses pilules dérivent du thème actif et n'injectent pas d'accents arc-en-ciel."""
+    from ui.shell_chrome import AgentRail
+    from ui.themes import get_t, set_theme
+
+    set_theme("Copper Console")
+    rail = AgentRail()
+    rail.show()
+    app.processEvents()
+
+    t = get_t()
+    theme_accent = t["accent"].lower()
+
+    # Les boutons du rail doivent tous être initialisés avec des couleurs cohérentes avec le thème actif
+    for aid, pill in rail._buttons.items():
+        accent_hex = pill._accent.name().lower()
+        # Dans Copper Console, l'accent est unifié ou dérivé des tokens cuivre
+        assert accent_hex == theme_accent, f"Agent pill {aid} has accent {accent_hex} instead of theme {theme_accent}"
+
+
+
 def test_agent_rail_uses_amber_pills(app):
     from ui.amber_glass_pill import AmberGlassPillButton
     from ui.shell_chrome import AgentRail

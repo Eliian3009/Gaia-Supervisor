@@ -182,8 +182,9 @@ class AmberGlassCircleButton(_AmberGlassButtonBase):
 
 def make_send_button(*, size: int = 40, relief: float = 1.35) -> AmberGlassCircleButton:
     """Bouton Envoyer unifié — cercle ambre avec flèche."""
-    btn = AmberGlassCircleButton("→", size=size, relief=relief)
+    btn = AmberGlassCircleButton("→", theme_accent(), size=size, relief=relief)
     btn.setCheckable(False)
     btn.setObjectName("send_btn")
     btn.setToolTip("Envoyer")
     return btn
+

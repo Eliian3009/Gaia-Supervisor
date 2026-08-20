@@ -4,6 +4,21 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-20 13:45 — copper-console-task-3-green
+- **Résultat** : PASS
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_amber_glass_pill.py tests/test_skin_button_logic.py tests/test_ui_controls.py -q`
+- **Attendu** : les 19 tests des contrôles sculptés et boutons de skin réussissent : contrastes d'états idle/actif, dérivation des reflets et bordures depuis les tokens de thème actif, absence d'accents arc-en-ciel statiques, et conservation de la géométrie et des interactions.
+- **Observé** : **19 passed in 2.45s** (0 FAIL, 0 ERRORS).
+- **Erreurs** : aucune.
+
+## 2026-08-20 13:40 — copper-console-task-3-red
+- **Résultat** : FAIL (attendu)
+- **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_amber_glass_pill.py tests/test_skin_button_logic.py -q`
+- **Attendu** : les tests ciblés de Task 3 échouent avant l'implémentation : les boutons en verre ambre n'ont pas encore les dégradés et contours différenciés entre idle et actif selon les tokens cuivre, et le rail d'agents injecte encore des couleurs statiques (`#c87840`) au lieu de dériver du thème actif (`#d88a4c`).
+- **Observé** : **2 failed, 14 passed in 2.69s** : `test_amber_glass_active_idle_contours` et `test_agent_rail_uses_theme_tokens_without_rainbow` échouent sur les couleurs exactes.
+- **Erreurs** : aucune erreur de setup ; cycle rouge validé.
+
+
 ## 2026-08-20 13:30 — copper-console-task-2-remediation-green
 - **Résultat** : PASS
 - **Commande / action** : `source .venv/bin/activate && QT_QPA_PLATFORM=offscreen GAIA_SIM=1 PYTHONPATH=.:core pytest tests/test_surface_stack.py tests/test_copper_console_theme.py -q`

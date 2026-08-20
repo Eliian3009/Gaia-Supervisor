@@ -187,6 +187,22 @@ def test_stage_accent_matches_concept(shell, app):
     assert accent_hex() in shell._stage_host.styleSheet()
 
 
+def test_skin_concept_buttons_use_theme_accent(shell, app):
+    """Vérifie que les boutons de concepts de skin n'injectent pas d'accents arc-en-ciel en dur."""
+    from ui.themes import get_t, set_theme
+
+    set_theme("Copper Console")
+    sel = shell.skin_selector
+    t = get_t()
+    theme_accent = t["accent"].lower()
+
+    for slug, btn in sel._buttons.items():
+        # Peinture et accent dérivent du thème actif
+        accent_color = getattr(btn, "_accent", None)
+        if accent_color:
+            assert accent_color.name().lower() == theme_accent, f"SkinConceptButton {slug} has {accent_color.name()} instead of {theme_accent}"
+
+
 def _assert_layout(shell, slug: str) -> None:
     from core.ui_skin import get_concept
 

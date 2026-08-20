@@ -19,7 +19,17 @@ AGENT_COLORS: dict[str, str] = {
 
 
 def color_for_agent(agent_id: str) -> str:
-    return AGENT_COLORS.get(agent_id, AGENT_COLORS["auto"])
+    try:
+        from ui.themes import get_t
+
+        t = get_t()
+        # Dans les thèmes Wasteland / Copper Console, tout dérive de l'accent de thème
+        if t.get("wasteland") or t.get("minimal") or t.get("leather"):
+            return str(t.get("accent", "#d88a4c"))
+        return str(t.get("accent", AGENT_COLORS.get(agent_id, AGENT_COLORS["auto"])))
+    except Exception:
+        return AGENT_COLORS.get(agent_id, AGENT_COLORS["auto"])
+
 
 
 def color_for_app(app_id: str) -> str:

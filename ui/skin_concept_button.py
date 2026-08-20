@@ -20,6 +20,8 @@ class SkinConceptButton(QPushButton):
         self._scale = 1.0
         self._glow = 0.0
         self._hover = False
+        from ui.amber_glass import theme_accent
+        self._accent = theme_accent()
 
         self.setCheckable(True)
         self.setFixedSize(SKIN_BTN_SIZE, SKIN_BTN_SIZE)
@@ -86,8 +88,14 @@ class SkinConceptButton(QPushButton):
             self._scale_anim.start()
 
     def paintEvent(self, _event) -> None:
-        accent = QColor(self._variant.accent)
-        on_accent = QColor("#1a1614")
+        from ui.amber_glass import theme_accent
+        accent = theme_accent()
+        try:
+            from ui.themes import get_t
+            on_accent_str = get_t().get("on_accent", "#190d07")
+        except Exception:
+            on_accent_str = "#190d07"
+        on_accent = QColor(on_accent_str)
         size = min(self.width(), self.height())
         center = QPointF(self.width() / 2, self.height() / 2)
         radius = (size / 2) - 4
@@ -119,7 +127,7 @@ class SkinConceptButton(QPushButton):
         icon_size = 24
         pm = render_skin_pixmap(
             self._variant.slug,
-            self._variant.accent,
+            accent.name(),
             icon_size,
             filled=self.isChecked(),
             on_accent=on_accent.name(),
@@ -135,3 +143,4 @@ class SkinConceptButton(QPushButton):
         painter.drawPath(glint)
 
         painter.end()
+

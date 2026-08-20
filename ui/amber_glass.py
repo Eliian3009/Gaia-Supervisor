@@ -112,7 +112,7 @@ def paint_amber_glass(
     relief: float = 1.0,
     clip_rect: QRectF | None = None,
 ) -> None:
-    """Capsule verre ambre — ombres contenues dans clip_rect."""
+    """Capsule verre ambre/cuivre — ombres et reflets contenus dans clip_rect."""
     rel = max(0.5, min(1.5, relief))
     if clip_rect is not None:
         painter.setClipRect(clip_rect)
@@ -122,9 +122,29 @@ def paint_amber_glass(
     w, h = bounds.width(), bounds.height()
     r = min(w, h) / 2.0
 
+    # Récupérer tokens de thème pour synchroniser le verre avec la palette active
+    try:
+        from ui.themes import get_t
+        t = get_t()
+        panel2 = QColor(t.get("panel2", "#241811"))
+        panel = QColor(t.get("panel", "#19110d"))
+        line = QColor(t.get("line", "#6a4934"))
+        amber_core = blend(accent, AMBER_CORE, 0.4)
+        amber_light = blend(accent.lighter(135), AMBER_LIGHT, 0.4)
+        amber_deep = blend(panel2.darker(125), AMBER_DEEP, 0.4)
+        amber_glow = blend(accent, AMBER_GLOW, 0.3)
+    except Exception:
+        panel2 = QColor("#241811")
+        panel = QColor("#19110d")
+        line = QColor("#6a4934")
+        amber_core = AMBER_CORE
+        amber_light = AMBER_LIGHT
+        amber_deep = AMBER_DEEP
+        amber_glow = AMBER_GLOW
+
     glow_strength = max(glow, 0.18 if hover and not checked else 0.0)
     if glow_strength > 0.02 and checked:
-        halo = blend(accent, AMBER_GLOW, 0.35)
+        halo = blend(accent, amber_glow, 0.35)
         halo.setAlpha(int(28 + 24 * glow_strength))
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(halo)
@@ -170,16 +190,17 @@ def paint_amber_glass(
 
     radial = QRadialGradient(cx - w * 0.12, cy - h * 0.28, max(w, h) * 1.05)
     if checked:
-        radial.setColorAt(0.0, blend(AMBER_LIGHT, accent.lighter(128), 0.62))
-        radial.setColorAt(0.35, blend(AMBER_CORE, accent, 0.48))
-        radial.setColorAt(1.0, blend(AMBER_DEEP, accent.darker(130), 0.72))
+        radial.setColorAt(0.0, blend(amber_light, accent.lighter(130), 0.65))
+        radial.setColorAt(0.35, blend(amber_core, accent, 0.55))
+        radial.setColorAt(1.0, blend(amber_deep, accent.darker(130), 0.75))
     else:
-        top = blend(AMBER_LIGHT, accent.lighter(135), 0.22)
-        top.setAlpha(95 if hover else 78)
-        mid = blend(AMBER_CORE, accent, 0.16)
-        mid.setAlpha(58 if hover else 46)
-        deep = blend(AMBER_DEEP, accent.darker(118), 0.28)
-        deep.setAlpha(100)
+        # État idle : verre fumé sombre mat, plus sombre et moins saturé que l'état actif
+        top = blend(panel2.lighter(115), accent, 0.12)
+        top.setAlpha(110 if hover else 90)
+        mid = blend(panel2, accent.darker(120), 0.08)
+        mid.setAlpha(85 if hover else 70)
+        deep = blend(panel.darker(120), QColor(0, 0, 0), 0.4)
+        deep.setAlpha(120)
         radial.setColorAt(0.0, top)
         radial.setColorAt(0.45, mid)
         radial.setColorAt(1.0, deep)
@@ -197,28 +218,31 @@ def paint_amber_glass(
     )
     spec = spec.intersected(body)
     shine = QLinearGradient(bounds.topLeft(), QPointF(bounds.left(), bounds.top() + spec_h))
-    shine.setColorAt(0.0, QColor(255, 252, 245, int(165 if checked else 130)))
-    shine.setColorAt(1.0, QColor(255, 220, 170, 0))
+    shine.setColorAt(0.0, QColor(255, 252, 245, int(165 if checked else 85)))
+    shine.setColorAt(1.0, blend(accent.lighter(150), QColor(255, 255, 255, 0), 0.3))
     painter.setBrush(QBrush(shine))
     painter.drawPath(spec)
 
     glint = QPainterPath()
     glint.addEllipse(QPointF(bounds.left() + w * 0.26, bounds.top() + h * 0.20), w * 0.12, h * 0.09)
     glint = glint.intersected(body)
-    painter.setBrush(QColor(255, 255, 255, 70 if checked else 48))
+    painter.setBrush(QColor(255, 255, 255, 70 if checked else 30))
     painter.drawPath(glint)
 
     painter.setBrush(Qt.BrushStyle.NoBrush)
-    painter.setPen(QPen(AMBER_RIM, 1.0))
+    rim_color = blend(accent.lighter(140), AMBER_RIM, 0.4)
+    rim_color.setAlpha(180 if checked else 90)
+    painter.setPen(QPen(rim_color, 1.0))
     painter.drawPath(body)
-    dark = blend(accent.darker(145), AMBER_DEEP, 0.5)
-    dark.setAlpha(185 if checked else 140)
-    painter.setPen(QPen(dark, 1.8))
+    
+    dark_contour = blend(line, accent.darker(150), 0.4)
+    dark_contour.setAlpha(195 if checked else 140)
+    painter.setPen(QPen(dark_contour, 1.4))
     painter.drawPath(body)
 
     if checked:
-        rim_hi = blend(AMBER_LIGHT, accent.lighter(120), 0.4)
-        rim_hi.setAlpha(90)
+        rim_hi = blend(amber_light, accent.lighter(120), 0.5)
+        rim_hi.setAlpha(120)
         painter.setPen(QPen(rim_hi, 0.9))
         painter.drawPath(body)
 
@@ -239,9 +263,22 @@ def paint_amber_glass_text(
     font: QFont | None = None,
 ) -> None:
     painter.setFont(font or painter.font())
+    try:
+        from ui.themes import get_t
+        t = get_t()
+        on_accent = QColor(t.get("on_accent", "#190d07"))
+        ink = QColor(t.get("ink", "#f7eadc"))
+        muted = QColor(t.get("muted", "#c8a889"))
+    except Exception:
+        on_accent = QColor("#190d07")
+        ink = QColor("#f7eadc")
+        muted = QColor("#c8a889")
+
     if checked:
-        ink = blend(accent.darker(165), AMBER_DEEP, 0.35)
+        text_pen = on_accent
     else:
-        ink = blend(accent.lighter(110), AMBER_LIGHT, 0.15)
-    painter.setPen(ink)
+        text_pen = ink
+    painter.setPen(text_pen)
     painter.drawText(rect, int(Qt.AlignmentFlag.AlignCenter), text)
+
+

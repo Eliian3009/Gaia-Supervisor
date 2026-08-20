@@ -18,6 +18,7 @@ from core.agents import ui_agents
 from core.agents.nav import agent_nav_groups
 from core.gaia_common import GAIA_VERSION
 from ui.agent_tokens import color_for_agent
+from ui.amber_glass import theme_accent
 from ui.amber_glass_pill import AmberGlassIconButton, AmberGlassPillButton
 from ui.controls import ModeSwitch, ToggleSwitch
 from ui.pill_metrics import (
@@ -76,7 +77,7 @@ class ShellHeader(QFrame):
         ):
             if not expert and key in ("status", "creations"):
                 continue
-            btn = AmberGlassIconButton(icon, size=ICON_BTN_SIZE, radius=10, relief=ICON_BTN_RELIEF)
+            btn = AmberGlassIconButton(icon, theme_accent(), size=ICON_BTN_SIZE, radius=10, relief=ICON_BTN_RELIEF)
             btn.setObjectName("header_tool_btn")
             btn.setToolTip(tip)
             btn.clicked.connect(lambda checked, k=key: self.drawer_toggled.emit(k, checked))
@@ -84,7 +85,7 @@ class ShellHeader(QFrame):
             lay.addWidget(btn)
 
         if expert:
-            theme_btn = AmberGlassPillButton(theme_name[:9], radius=12, relief=TAB_RELIEF)
+            theme_btn = AmberGlassPillButton(theme_name[:9], theme_accent(), radius=12, relief=TAB_RELIEF)
             theme_btn.setCheckable(False)
             theme_btn.setObjectName("theme_btn")
             theme_btn.setToolTip("Changer de thème")
@@ -233,6 +234,7 @@ class ModuleChipBar(QFrame):
             self._row.addWidget(chip)
             self._chip_group.append(chip)
         self._row.addStretch()
+
 
 
 class ChromeStack(QWidget):
