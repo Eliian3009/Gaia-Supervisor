@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-21 15:39 — tauri-industrial-productivity-manual
+- **Résultat** : PASS
+- **Commande / action** : lancement GUI Tauri ; navigation Notes et Fichiers ; inspection des régions du kit industriel.
+- **Attendu** : châssis/rivets, rail numéroté, CRT central, bande instrumentale et jauge du module visibles.
+- **Observé** : les cinq régions sont présentes sur Fichiers, sans donnée créée, workspace enregistré ni requête externe.
+- **Erreurs** : (aucune)
+- **Notes** : capture : `/opt/cursor/artifacts/tauri_industrial_files_real.png`.
+
 ## 2026-08-21 15:35 — tauri-industrial-module-ui-kit-green-phase
 - **Résultat** : PASS (TDD GREEN)
 - **Commande / action** :
