@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-21 19:30 — tauri-system-sante-manual
+- **Résultat** : PASS
+- **Commande / action** : lancement GUI Tauri ; navigation vers Système et Santé.
+- **Attendu** : cockpit industriel local, source/horodatage explicites et aucun contrôle mutant.
+- **Observé** : source, horodatage et états `NON DISPONIBLE` visibles ; diagnostics et télémétrie en lecture seule ; aucun kill, réparation, shell ou cloud.
+- **Erreurs** : (aucune)
+- **Notes** : captures : `/opt/cursor/artifacts/tauri_system_local.png` et `/opt/cursor/artifacts/tauri_sante_local.png`.
+
 ## 2026-08-21 19:25 — rust-system-task2-green-phase
 - **Résultat** : PASS (TDD GREEN)
 - **Commande / action** :
