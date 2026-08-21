@@ -587,6 +587,27 @@ body {
   box-shadow: 0 0 8px rgba(217, 119, 54, 0.25), inset 0 1px 0 rgba(242, 139, 75, 0.2);
 }
 
+.hub-nav-row.disabled-future-row {
+  opacity: 0.55;
+  cursor: not-allowed;
+  border-style: dashed;
+  border-color: rgba(92, 53, 32, 0.6);
+  background: linear-gradient(180deg, #1d130c 0%, #120b07 100%);
+}
+
+.hub-nav-row.disabled-future-row:hover {
+  background: linear-gradient(180deg, #1d130c 0%, #120b07 100%);
+  border-color: rgba(92, 53, 32, 0.6);
+  color: var(--text-muted);
+  transform: none;
+}
+
+.nav-row-status.status-future {
+  color: var(--text-dim);
+  border-color: rgba(115, 101, 93, 0.35);
+  background: rgba(0, 0, 0, 0.3);
+}
+
 .nav-row-left {
   display: flex;
   align-items: center;

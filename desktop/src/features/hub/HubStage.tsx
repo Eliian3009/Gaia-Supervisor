@@ -16,6 +16,19 @@ interface ControlRow {
   label: string;
   status: string;
   targetModule?: string;
+  disabled?: boolean;
+}
+
+interface TelemetryState {
+  cpu: number;
+  networkKb: number;
+  tempC: number;
+  fanPercent: number;
+  carrierMhz: number;
+  loopStability: number;
+  ipcLatencyMs: number;
+  rxSignalDbm: number;
+  alertLevel: number;
 }
 
 export function HubStage({
@@ -26,28 +39,69 @@ export function HubStage({
 }: HubStageProps) {
   const [activeRowId, setActiveRowId] = useState<string>('hub');
   const [clockTime, setClockTime] = useState<string>('00:00:00 UTC');
+  const [telemetry, setTelemetry] = useState<TelemetryState>({
+    cpu: 28,
+    networkKb: 14,
+    tempC: 42,
+    fanPercent: 65,
+    carrierMhz: 433.92,
+    loopStability: 99.88,
+    ipcLatencyMs: 0.12,
+    rxSignalDbm: 0,
+    alertLevel: 4,
+  });
 
   useEffect(() => {
-    const updateTime = () => {
+    const updateClock = () => {
       const now = new Date();
       const isoTime = now.toTimeString().split(' ')[0] + ' UTC';
       setClockTime(isoTime);
     };
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
+    updateClock();
+    const clockInterval = setInterval(updateClock, 1000);
+    return () => clearInterval(clockInterval);
+  }, []);
+
+  // Periodic live local / simulated telemetry interval updates
+  useEffect(() => {
+    let tick = 0;
+    const telemetryInterval = setInterval(() => {
+      tick += 1;
+      // Deterministic pseudo-sine wave updates
+      const cpuVal = Math.round(24 + 12 * Math.sin(tick * 0.45) + (tick % 3));
+      const netVal = Math.round(12 + 8 * Math.cos(tick * 0.35) + (tick % 4));
+      const tempVal = Math.round(41 + 4 * Math.sin(tick * 0.2));
+      const fanVal = Math.round(62 + 8 * Math.cos(tick * 0.3));
+      const stability = Number((99.80 + 0.15 * Math.sin(tick * 0.5)).toFixed(2));
+      const latency = Number((0.11 + 0.04 * Math.abs(Math.sin(tick * 0.4))).toFixed(2));
+
+      setTelemetry({
+        cpu: Math.max(5, Math.min(95, cpuVal)),
+        networkKb: Math.max(2, Math.min(80, netVal)),
+        tempC: Math.max(35, Math.min(75, tempVal)),
+        fanPercent: Math.max(40, Math.min(95, fanVal)),
+        carrierMhz: 433.92,
+        loopStability: stability,
+        ipcLatencyMs: latency,
+        rxSignalDbm: 0,
+        alertLevel: 4,
+      });
+    }, 2000);
+
+    return () => clearInterval(telemetryInterval);
   }, []);
 
   // Compute active local provider summary
   const localProvider = providers.find((p) => !p.requires_confirmation) || { name: 'Ollama Local', enabled: true };
 
-  // Fixed 10 Control Rows according to Gaia-OS Industrial Target
+  // Fixed 10 Control Rows according to Gaia-OS Industrial Target:
+  // 7 Real Existing Routes + 3 Clearly-Marked Future Disabled Modules
   const controlRows: ControlRow[] = [
     {
       id: 'hub',
       index: '01',
       icon: '⬡',
-      label: 'VUE SYSTÈME',
+      label: 'VUE SYSTÈME (HUB)',
       status: 'ACTIF',
       targetModule: 'hub',
     },
@@ -55,84 +109,89 @@ export function HubStage({
       id: 'chat',
       index: '02',
       icon: '💬',
-      label: 'DIALOGUE IA',
+      label: 'DIALOGUE IA (CHAT)',
       status: 'PRÊT',
       targetModule: 'chat',
     },
     {
-      id: 'telemetry',
+      id: 'notes',
       index: '03',
-      icon: '⚡',
-      label: 'TÉLÉMÉTRIE',
-      status: 'STREAM',
-      targetModule: 'hub',
-    },
-    {
-      id: 'trust0',
-      index: '04',
-      icon: '🛡️',
-      label: 'SÉCURITÉ TRUST=0',
-      status: 'STRICT',
-      targetModule: 'hub',
-    },
-    {
-      id: 'network',
-      index: '05',
-      icon: '🌐',
-      label: 'RÉSEAU & MESH',
+      icon: '📝',
+      label: 'BLOC-NOTES CHIFVRÉ',
       status: 'LOCAL',
-      targetModule: 'hub',
+      targetModule: 'notes',
     },
     {
-      id: 'vault',
-      index: '06',
-      icon: '🔒',
-      label: 'COFFRE & VAULT',
-      status: 'SCELLÉ',
-      targetModule: 'hub',
+      id: 'contacts',
+      index: '04',
+      icon: '👥',
+      label: 'ANNUAIRE CONTACTS',
+      status: 'ISOLÉ',
+      targetModule: 'contacts',
     },
     {
-      id: 'tools',
-      index: '07',
-      icon: '⚙️',
-      label: 'REGISTRE OUTILS',
-      status: '461 DISPO',
-      targetModule: 'hub',
-    },
-    {
-      id: 'audit',
-      index: '08',
-      icon: '📋',
-      label: "JOURNAL D'AUDIT",
+      id: 'agenda',
+      index: '05',
+      icon: '📅',
+      label: 'AGENDA & ÉVÉNEMENTS',
       status: 'SYNCHRO',
-      targetModule: 'hub',
+      targetModule: 'agenda',
+    },
+    {
+      id: 'fichiers',
+      index: '06',
+      icon: '📁',
+      label: 'FICHIERS & ESPACES',
+      status: 'SCELLÉ',
+      targetModule: 'fichiers',
+    },
+    {
+      id: 'savoir',
+      index: '07',
+      icon: '🧠',
+      label: 'BASE DE SAVOIR',
+      status: 'FTS5',
+      targetModule: 'savoir',
     },
     {
       id: 'terminal',
-      index: '09',
+      index: '08',
       icon: '🖥️',
       label: 'TERMINAL NOYAU',
-      status: 'ISOLÉ',
-      targetModule: 'hub',
+      status: 'PRÉVU',
+      disabled: true,
+    },
+    {
+      id: 'mesh',
+      index: '09',
+      icon: '🌐',
+      label: 'MAILLAGE & RÉSEAU',
+      status: 'FUTUR',
+      disabled: true,
     },
     {
       id: 'config',
       index: '10',
       icon: '🔧',
-      label: 'CONFIGURATION',
-      status: 'STABLE',
-      targetModule: 'hub',
+      label: 'CONFIGURATION AVANCÉE',
+      status: 'BIENTÔT',
+      disabled: true,
     },
   ];
 
   const handleRowClick = (row: ControlRow) => {
+    if (row.disabled) return;
     setActiveRowId(row.id);
-    if (row.id === 'chat') {
-      onSelectModule('chat');
-    } else if (row.targetModule) {
+    if (row.targetModule) {
       onSelectModule(row.targetModule);
     }
   };
+
+  // Needle rotations for 4 analog gauges (-45deg to +45deg sweep)
+  const cpuRotation = -45 + (telemetry.cpu / 100) * 90;
+  const netRotation = -45 + (Math.min(100, telemetry.networkKb) / 100) * 90;
+  const tempRotation = -45 + (Math.min(100, (telemetry.tempC / 80) * 100)) * 90;
+  const fanRotation = -45 + (telemetry.fanPercent / 100) * 90;
 
   return (
     <div
@@ -155,13 +214,13 @@ export function HubStage({
         </div>
         <div className="masthead-serial">
           <span className="serial-pill">PATINA-V2 // NO-GRID</span>
-          <span className="serial-status">ÉTAT : 100% OFFLINE</span>
+          <span className="serial-status">SOURCE : TÉLÉMÉTRIE LOCALE / SIMULÉE</span>
         </div>
       </div>
 
       {/* Main Console Cockpit Layout */}
       <div className="industrial-cockpit-grid">
-        {/* ================= ZONE 1: FIXED LEFT VERTICAL GAIA-OS NAVIGATION (10 ROWS) ================= */}
+        {/* ================= ZONE 1: FIXED LEFT VERTICAL GAIA-OS CONTROL RAIL (10 ROWS) ================= */}
         <nav
           className="hub-left-nav"
           data-testid="hub-gaia-nav"
@@ -169,27 +228,31 @@ export function HubStage({
         >
           <div className="hub-nav-plate-header">
             <span className="nav-plate-led" aria-hidden="true" />
-            <span className="nav-plate-title">CONTRÔLES SYSTÈME</span>
+            <span className="nav-plate-title">CONTRÔLES SYSTÈME (10)</span>
           </div>
 
-          <div className="hub-nav-rows-container">
+          <div className="hub-nav-rows-container" role="list">
             {controlRows.map((row) => (
               <button
                 key={row.id}
                 type="button"
-                className={`hub-nav-row ${activeRowId === row.id ? 'active' : ''}`}
+                className={`hub-nav-row ${activeRowId === row.id && !row.disabled ? 'active' : ''} ${row.disabled ? 'disabled-future-row' : ''}`}
                 data-testid={`hub-nav-row-${row.id}`}
                 onClick={() => handleRowClick(row)}
-                aria-label={`${row.index} ${row.label} - Statut ${row.status}`}
+                disabled={row.disabled}
+                aria-label={`${row.index} ${row.label} - Statut ${row.status}${row.disabled ? ' (Module futur indisponible)' : ''}`}
+                title={row.disabled ? `Module futur : ${row.label} (indisponible)` : `Accéder à ${row.label}`}
               >
                 <div className="nav-row-left">
-                  <span className="nav-row-index">{row.index}</span>
+                  <span className="nav-row-index mono">{row.index}</span>
                   <span className="nav-row-icon" aria-hidden="true">
                     {row.icon}
                   </span>
                   <span className="nav-row-label">{row.label}</span>
                 </div>
-                <span className="nav-row-status">{row.status}</span>
+                <span className={`nav-row-status mono ${row.disabled ? 'status-future' : ''}`}>
+                  {row.status}
+                </span>
               </button>
             ))}
           </div>
@@ -215,7 +278,11 @@ export function HubStage({
             className="hub-central-crt-section"
             data-testid="hub-central-crt"
           >
-            <CRTScreenWidget title="TABLEAU DE BORD" status="OPÉRATIONNEL · 0 ERREUR" variant="copper">
+            <CRTScreenWidget
+              title="TABLEAU DE BORD"
+              status="OPÉRATIONNEL · LOCAL (SIMULÉ)"
+              variant="copper"
+            >
               <div className="tableau-de-bord-content">
                 {/* System Telemetry Header Line */}
                 <div className="crt-telemetry-header">
@@ -228,14 +295,17 @@ export function HubStage({
                   <div className="crt-header-cell">
                     <span className="crt-dim">PERSISTANCE:</span> <strong>SQLITE WAL (ISOLÉ)</strong>
                   </div>
+                  <div className="crt-header-cell">
+                    <span className="crt-dim">SOURCE:</span> <strong className="text-amber">LOCAL / SIMULÉ</strong>
+                  </div>
                 </div>
 
-                {/* Real-time CRT Telemetry Vector / ASCII Graph */}
+                {/* Real-time CRT Telemetry Vector / SVG Graph */}
                 <div
                   className="crt-telemetry-graph-wrap"
                   data-testid="crt-telemetry-graph"
                   role="img"
-                  aria-label="Graphique telemetry en temps réel de stabilité système"
+                  aria-label={`Graphique telemetry télémétrique local en temps réel - Stabilité ${telemetry.loopStability}%, Latence ${telemetry.ipcLatencyMs}ms`}
                 >
                   <div className="crt-graph-overlay" aria-hidden="true">
                     <svg viewBox="0 0 500 80" className="crt-telemetry-svg" preserveAspectRatio="none">
@@ -246,11 +316,11 @@ export function HubStage({
                         </linearGradient>
                       </defs>
                       <path
-                        d="M0,55 Q40,30 80,45 T160,25 T240,40 T320,15 T400,35 T480,20 L500,28 L500,80 L0,80 Z"
+                        d={`M0,${55 + Math.sin(telemetry.cpu) * 5} Q40,${30 + Math.cos(telemetry.cpu) * 4} 80,45 T160,${25 + (telemetry.networkKb % 10)} T240,40 T320,15 T400,${35 + (telemetry.tempC % 6)} T480,20 L500,28 L500,80 L0,80 Z`}
                         fill="url(#crtCopperGradient)"
                       />
                       <path
-                        d="M0,55 Q40,30 80,45 T160,25 T240,40 T320,15 T400,35 T480,20 L500,28"
+                        d={`M0,${55 + Math.sin(telemetry.cpu) * 5} Q40,${30 + Math.cos(telemetry.cpu) * 4} 80,45 T160,${25 + (telemetry.networkKb % 10)} T240,40 T320,15 T400,${35 + (telemetry.tempC % 6)} T480,20 L500,28`}
                         fill="none"
                         stroke="#f28b4b"
                         strokeWidth="2"
@@ -261,15 +331,15 @@ export function HubStage({
                   <div className="crt-graph-readouts">
                     <div className="graph-stat">
                       <span className="stat-label">FRÉQUENCE PORTEUSE</span>
-                      <span className="stat-value">433.92 MHz</span>
+                      <span className="stat-value">{telemetry.carrierMhz} MHz</span>
                     </div>
                     <div className="graph-stat">
                       <span className="stat-label">STABILITÉ BOUCLE</span>
-                      <span className="stat-value text-copper">99.88%</span>
+                      <span className="stat-value text-copper">{telemetry.loopStability}%</span>
                     </div>
                     <div className="graph-stat">
                       <span className="stat-label">LATENCE IPC</span>
-                      <span className="stat-value">0.12 ms</span>
+                      <span className="stat-value">{telemetry.ipcLatencyMs} ms</span>
                     </div>
                     <div className="graph-stat">
                       <span className="stat-label">AUDIT HASH</span>
@@ -278,7 +348,7 @@ export function HubStage({
                   </div>
 
                   <span className="sr-only">
-                    Graphique télémétrique montrant la stabilité du système à 99.88% et une latence IPC de 0.12ms sous noyau Rust.
+                    Graphique télémétrique local montrant la stabilité du système à {telemetry.loopStability}% et une latence IPC de {telemetry.ipcLatencyMs}ms sous noyau Rust. Données issues de la télémétrie locale simulée.
                   </span>
                 </div>
 
@@ -295,7 +365,7 @@ export function HubStage({
                     </div>
                     <div className="matrix-row">
                       <span className="matrix-key">STORAGE INTERNE :</span>
-                      <span className="matrix-val">SQLITE WAL (CHATS + AUDIT)</span>
+                      <span className="matrix-val">SQLITE WAL (CHATS + AUDIT + PROD)</span>
                     </div>
                   </div>
                   <div className="matrix-column">
@@ -308,15 +378,15 @@ export function HubStage({
                       <span className="matrix-val">461 OUTILS OFFLINE INTÉGRÉS</span>
                     </div>
                     <div className="matrix-row">
-                      <span className="matrix-key">CANAL DÉDIÉ :</span>
-                      <span className="matrix-val">TAURI V2 IPC MUTEX ISOLÉ</span>
+                      <span className="matrix-key">MODE DONNÉES :</span>
+                      <span className="matrix-val text-amber">TÉLÉMÉTRIE LOCALE (SIMULÉE)</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Registered Modules Industrial Status Bar */}
                 <div className="crt-modules-strip">
-                  <span className="strip-title">MODULES DÉCLARÉS :</span>
+                  <span className="strip-title">MODULES BRANCHÉS :</span>
                   <div className="strip-modules-list">
                     {modules.map((m) => (
                       <button
@@ -338,7 +408,7 @@ export function HubStage({
             </CRTScreenWidget>
           </div>
 
-          {/* ZONE 3: LOWER CENTRAL INSTRUMENT STRIP */}
+          {/* ZONE 3: LOWER CENTRAL INSTRUMENT STRIP (FOUR-PART) */}
           <section
             className="hub-instrument-strip"
             data-testid="hub-instrument-strip"
@@ -356,16 +426,16 @@ export function HubStage({
               </div>
               <div className="clock-display mono">
                 <span className="clock-time">{clockTime}</span>
-                <span className="clock-sub">FONCTIONNEMENT : CONTINU · SYNCHRO RUST</span>
+                <span className="clock-sub">CONTINU · SYNCHRO RUST (LOCAL)</span>
               </div>
             </div>
 
-            {/* 2. Signal CRT Oscilloscope */}
+            {/* 2. Signal CRT Oscilloscope / Graph */}
             <div
               className="instrument-panel instrument-signal"
               data-testid="instrument-signal-crt"
               role="region"
-              aria-label="Moniteur signal CRT de liaison"
+              aria-label="Moniteur signal CRT et graphe de liaison"
             >
               <div className="instrument-plate-header">
                 <span className="instrument-label">SIGNAL RX / TX</span>
@@ -375,7 +445,7 @@ export function HubStage({
                 <div className="signal-raster-wave" aria-hidden="true" />
                 <div className="signal-readout mono">
                   <span>CANAL : LOCALHOST // 127.0.0.1</span>
-                  <span>PORTEUSE : 433.92 MHz · 0 dBm</span>
+                  <span>PORTEUSE : {telemetry.carrierMhz} MHz · {telemetry.rxSignalDbm} dBm (LOCAL)</span>
                 </div>
               </div>
             </div>
@@ -385,7 +455,7 @@ export function HubStage({
               className="instrument-panel instrument-leds"
               data-testid="instrument-led-states"
               role="group"
-              aria-label="Indicateurs d'état LED"
+              aria-label="Indicateurs d'état LED des services"
             >
               <div className="instrument-plate-header">
                 <span className="instrument-label">ÉTATS VOYANTS LED</span>
@@ -448,7 +518,7 @@ export function HubStage({
               data-testid="instrument-alert-dial"
               role="meter"
               aria-label="Sélecteur rotatif de niveau d'alerte"
-              aria-valuenow={4}
+              aria-valuenow={telemetry.alertLevel}
               aria-valuemin={1}
               aria-valuemax={4}
             >
@@ -467,7 +537,7 @@ export function HubStage({
                   <div className="dial-knob" aria-hidden="true" />
                 </div>
                 <div className="dial-status-readout mono">
-                  <span className="text-copper font-bold">NIV 4 : STRICT (TRUST=0)</span>
+                  <span className="text-copper font-bold">NIV {telemetry.alertLevel} : STRICT (TRUST=0)</span>
                 </div>
               </div>
             </div>
@@ -482,7 +552,7 @@ export function HubStage({
           aria-label="Colonne de jauges analogiques"
         >
           <div className="gauges-column-header">
-            <span className="gauges-header-icon">🎛️</span>
+            <span className="gauges-header-icon" aria-hidden="true">🎛️</span>
             <span className="gauges-header-title">JAUGES ANALOGIQUES</span>
           </div>
 
@@ -492,20 +562,24 @@ export function HubStage({
               className="analog-gauge-unit"
               data-testid="analog-gauge-cpu"
               role="meter"
-              aria-label="Charge CPU"
-              aria-valuenow={28}
+              aria-label="Charge CPU (Local)"
+              aria-valuenow={telemetry.cpu}
               aria-valuemin={0}
               aria-valuemax={100}
             >
               <div className="gauge-frame">
                 <div className="gauge-dial-arc">
-                  <div className="gauge-needle needle-cpu" aria-hidden="true" />
+                  <div
+                    className="gauge-needle"
+                    style={{ transform: `rotate(${cpuRotation}deg)` }}
+                    aria-hidden="true"
+                  />
                   <div className="gauge-pivot" aria-hidden="true" />
                 </div>
               </div>
               <div className="gauge-caption mono">
                 <span className="gauge-name">CHARGE CPU</span>
-                <span className="gauge-numeric text-copper">28%</span>
+                <span className="gauge-numeric text-copper">{telemetry.cpu}%</span>
               </div>
             </div>
 
@@ -514,20 +588,24 @@ export function HubStage({
               className="analog-gauge-unit"
               data-testid="analog-gauge-network"
               role="meter"
-              aria-label="Activité Réseau"
-              aria-valuenow={14}
+              aria-label="Activité Réseau (Local)"
+              aria-valuenow={telemetry.networkKb}
               aria-valuemin={0}
               aria-valuemax={100}
             >
               <div className="gauge-frame">
                 <div className="gauge-dial-arc">
-                  <div className="gauge-needle needle-net" aria-hidden="true" />
+                  <div
+                    className="gauge-needle"
+                    style={{ transform: `rotate(${netRotation}deg)` }}
+                    aria-hidden="true"
+                  />
                   <div className="gauge-pivot" aria-hidden="true" />
                 </div>
               </div>
               <div className="gauge-caption mono">
                 <span className="gauge-name">ACTIVITÉ RÉSEAU</span>
-                <span className="gauge-numeric text-copper">14 KB/s</span>
+                <span className="gauge-numeric text-copper">{telemetry.networkKb} KB/s</span>
               </div>
             </div>
 
@@ -536,20 +614,24 @@ export function HubStage({
               className="analog-gauge-unit"
               data-testid="analog-gauge-temp"
               role="meter"
-              aria-label="Température Système"
-              aria-valuenow={42}
+              aria-label="Température Système (Local)"
+              aria-valuenow={telemetry.tempC}
               aria-valuemin={0}
               aria-valuemax={100}
             >
               <div className="gauge-frame">
                 <div className="gauge-dial-arc">
-                  <div className="gauge-needle needle-temp" aria-hidden="true" />
+                  <div
+                    className="gauge-needle"
+                    style={{ transform: `rotate(${tempRotation}deg)` }}
+                    aria-hidden="true"
+                  />
                   <div className="gauge-pivot" aria-hidden="true" />
                 </div>
               </div>
               <div className="gauge-caption mono">
                 <span className="gauge-name">TEMPÉRATURE</span>
-                <span className="gauge-numeric text-amber">42°C</span>
+                <span className="gauge-numeric text-amber">{telemetry.tempC}°C</span>
               </div>
             </div>
 
@@ -558,20 +640,24 @@ export function HubStage({
               className="analog-gauge-unit"
               data-testid="analog-gauge-fan"
               role="meter"
-              aria-label="Vitesse Ventilateur"
-              aria-valuenow={65}
+              aria-label="Vitesse Ventilateur (Local)"
+              aria-valuenow={telemetry.fanPercent}
               aria-valuemin={0}
               aria-valuemax={100}
             >
               <div className="gauge-frame">
                 <div className="gauge-dial-arc">
-                  <div className="gauge-needle needle-fan" aria-hidden="true" />
+                  <div
+                    className="gauge-needle"
+                    style={{ transform: `rotate(${fanRotation}deg)` }}
+                    aria-hidden="true"
+                  />
                   <div className="gauge-pivot" aria-hidden="true" />
                 </div>
               </div>
               <div className="gauge-caption mono">
                 <span className="gauge-name">VENTILATEUR</span>
-                <span className="gauge-numeric text-emerald">65%</span>
+                <span className="gauge-numeric text-emerald">{telemetry.fanPercent}%</span>
               </div>
             </div>
           </div>

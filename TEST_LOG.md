@@ -4,6 +4,44 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-21 16:42 — tauri-industrial-hub-rework-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `npm test` dans `desktop/`
+  - `npm run build` dans `desktop/`
+  - `cargo test` dans `rust/`
+  - `cargo check` dans `desktop/src-tauri/`
+- **Attendu** :
+  - Rework exact du Hub industriel (`HubStage.tsx`) selon la spécification de référence :
+    1. Rail de contrôle gauche fixe GAIA-OS avec exactement 10 rangées numérotées :
+       - 7 routes existantes réelles branchées : `01` Hub (Vue Système), `02` Chat (Dialogue IA), `03` Notes (Bloc-notes chiffré), `04` Contacts (Annuaire local), `05` Agenda (Calendrier & événements), `06` Fichiers (Espaces locaux), `07` Savoir (Base de connaissances FTS5).
+       - 3 modules futurs clairement identifiés et désactivés : `08` Terminal Noyau (Prévu), `09` Maillage & Réseau (Futur), `10` Configuration Avancée (Bientôt).
+    2. Grand écran cathodique central CRT 'TABLEAU DE BORD' dominant et lisible avec télémétrie locale en direct, matrice système, barre de puces des modules déclarés, et graphique vectoriel SVG avec rafraîchissement périodique et étiquetage explicite local/simulé.
+    3. Bandeau inférieur d'instruments à quatre compartiments : Horloge système, Graphe de signal CRT RX/TX, Voyants d'état LED des services (ALIM, TRUST=0, LOCAL, VAULT, BUS IPC, AUDIT) et Cadran d'alerte rotatif (Niv 4 Strict Trust=0).
+    4. Colonne droite de contrôles avec quatre jauges analogiques matérielles : Charge CPU, Activité réseau, Température système, Vitesse ventilateur avec mise à jour temps réel sur intervalle.
+    5. Châssis en cuivre vieilli doux, vis d'ancrage aux coins, biseaux et patine verdigris, sans cartes web génériques.
+    6. Tous les éléments et indicateurs disposent d'équivalents textuels et d'attributs sémantiques ARIA (`region`, `navigation`, `meter`, `img`, `group`).
+  - Tests de régression Vitest (50/50 passés) et Rust (34/34 passés) sans régression sur Chat, Trust=0 ou routes de productivité.
+- **Observé** :
+  - `npm test` : **50 passed** sur 10 suites de tests (dont 7 tests pour `hub_stage.test.tsx`).
+  - `npm run build` : succès (`tsc && vite build` terminé sans erreur TS).
+  - `cargo test` : **34 passed** ; 0 failed sur 7 suites de crates Rust workspace.
+  - `cargo check` (src-tauri) : succès.
+- **Erreurs** : (aucune).
+- **Notes** : Hub industriel Gaia-OS Copper Console aligné sur la référence industrielle exacte.
+
+## 2026-08-21 16:39 — tauri-industrial-hub-rework-red-phase
+- **Résultat** : FAIL (RED phase - Expected)
+- **Commande / action** :
+  - `npx vitest run src/test/hub_stage.test.tsx` dans `desktop/`
+- **Attendu** :
+  - Échecs attendus (RED) : les 10 rangées de contrôles avec les 7 routes existantes câblées et les 3 modules futurs désactivés ne sont pas encore présentes dans `HubStage.tsx`.
+- **Observé** :
+  - **2 failed** / 7 tests : échec sur la recherche de `hub-nav-row-notes` et câblage de sélection de modules.
+- **Erreurs** :
+  - Échecs conformes au cycle TDD RED.
+- **Notes** : Prêt pour l'implémentation GREEN dans `desktop/src/features/hub/HubStage.tsx`.
+
 ## 2026-08-21 15:39 — tauri-industrial-productivity-manual
 - **Résultat** : PASS
 - **Commande / action** : lancement GUI Tauri ; navigation Notes et Fichiers ; inspection des régions du kit industriel.
