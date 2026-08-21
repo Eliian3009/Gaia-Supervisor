@@ -4,6 +4,34 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-21 00:58 — tauri-hub-industrial-copper-console-target
+- **Résultat** : PASS (TDD + Full Build)
+- **Commande / action** :
+  - `npm test` dans `desktop/` : exécution de la suite complète Vitest comprenant le nouveau test de spécification cible `src/test/hub_stage.test.tsx` (25 tests passés avec succès).
+  - `npm run build` dans `desktop/` : vérification TypeScript (`tsc`) et packaging de production Vite (`vite build`).
+- **Attendu** :
+  - TDD : vérification initiale de l'échec rouge (RED) constatée avant adaptation, puis validation au vert (GREEN) après implémentation.
+  - Reconstruction de `desktop/src/features/hub/HubStage.tsx` et styles dans `desktop/src/styles/copper-console.css` selon la hiérarchie industrielle Gaia-OS approuvée (non-dashboard, sans grille de cartes générique) :
+    1. Navigation verticale gauche fixe GAIA-OS avec 10 rangées de contrôles (VUE SYSTÈME, DIALOGUE IA, TÉLÉMÉTRIE, SÉCURITÉ TRUST=0, RÉSEAU & MESH, COFFRE & VAULT, REGISTRE OUTILS, JOURNAL D'AUDIT, TERMINAL NOYAU, CONFIGURATION).
+    2. Écran CRT dominant central 'TABLEAU DE BORD' avec télémétrie système, graphique vectoriel temps réel, matrice de statut noyau et barre de modules.
+    3. Bandeau d'instruments de bord inférieur avec horloge système temps réel, oscilloscope signal CRT, rangée d'indicateurs LED (ALIM, TRUST=0, LOCAL, VAULT, BUS IPC, AUDIT) et cadran rotatif d'alerte.
+    4. Colonne verticale droite de contrôles analogiques avec 4 jauges à aiguille VU (charge CPU, activité réseau, température système, vitesse ventilateur).
+    5. Rendu soigné : cuivre vieilli doux, vis d'ancrage aux 4 coins, patine sobre, biseautage, équivalents textuels et rôles ARIA (`region`, `navigation`, `meter`, `img`, `group`) pour l'accessibilité.
+  - Préservation intégrale des routes App (`hub`, `chat`), rail de providers, flux Chat et politique de sécurité Trust=0.
+- **Observé** :
+  - Étape RED : 6 tests en échec constatés sur `src/test/hub_stage.test.tsx` (absence des repères et composants industriels).
+  - Étape GREEN : **25 tests passed** sur 7 suites de tests Vitest (100% de réussite).
+    - `src/test/hub_stage.test.tsx` : 6 passed.
+    - `src/test/app_shell.test.tsx` : 4 passed.
+    - `src/test/chat_flow.test.tsx` : 4 passed.
+    - `src/test/trust0_confirmation.test.tsx` : 2 passed.
+    - `src/test/providers_and_secrets.test.tsx` : 3 passed.
+    - `src/test/router.test.tsx` : 3 passed.
+    - `src/test/widgets.test.tsx` : 3 passed.
+  - Build frontend de production `tsc && vite build` terminé avec succès (`dist/index.html`, bundle JS/CSS généré sans erreur).
+- **Erreurs** : (aucune).
+- **Notes** : Spécification visuelle et hiérarchique industrielle Gaia-OS Copper Console validée.
+
 ## 2026-08-20 23:58 — tauri-rust-hub-chat-manual
 - **Résultat** : PASS
 - **Commande / action** : lancement GUI `npx tauri dev` dans `desktop/` ; parcours Hub/Chat ; commandes `/chat` et `/hub` ; rail droit ; widgets CRT/jauges.

@@ -11,6 +11,10 @@
   --copper-bright: #f28b4b;
   --copper-light: #e59a68;
   --copper-patina: #52796f;
+  --copper-patina-dark: #37544d;
+  --copper-metal-dark: #1e130c;
+  --copper-metal-mid: #2d1d13;
+  --copper-metal-light: #3f281a;
   --text-primary: #f5ede6;
   --text-muted: #a6978e;
   --text-dim: #73655d;
@@ -48,6 +52,14 @@ body {
   color: var(--copper-bright);
 }
 
+.text-amber {
+  color: var(--color-warning);
+}
+
+.text-emerald {
+  color: var(--color-success);
+}
+
 .text-dim {
   color: var(--text-dim);
 }
@@ -58,6 +70,18 @@ body {
 
 .font-bold {
   font-weight: 700;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }
 
 .app-container {
@@ -76,6 +100,7 @@ body {
   justify-content: space-between;
   padding: 0 16px;
   gap: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
 .copper-title-badge {
@@ -156,6 +181,7 @@ body {
   align-items: center;
   justify-content: center;
   font-size: 12px;
+  transition: all 0.15s ease;
 }
 
 .btn-toggle-rail:hover {
@@ -372,151 +398,754 @@ body {
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  padding: 20px;
-}
-
-.stage-header {
-  margin-bottom: 20px;
-}
-
-.stage-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 4px;
-}
-
-.stage-desc {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-/* Hub Stage Layout */
-.hub-stage {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.hub-telemetry-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 16px;
-}
-
-.hub-vu-card {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-copper-dim);
-  border-radius: 8px;
   padding: 12px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  gap: 8px;
 }
 
-.hub-modules-section {
+/* ==========================================================================
+   GAIA-OS INDUSTRIAL COPPER CONSOLE HUB (NO-GRID, RESTRAINED PATINA, HARDWARE)
+   ========================================================================== */
+
+.hub-stage.industrial-copper-console {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-.section-title {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--copper-light);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.modules-card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 16px;
-}
-
-.module-action-card {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-copper-dim);
+  background: radial-gradient(circle at 50% 20%, #20150e 0%, #140d09 70%, #0d0906 100%);
+  border: 2px solid var(--border-copper-dim);
   border-radius: 8px;
   padding: 16px;
-  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(242, 139, 75, 0.2), inset 0 0 20px rgba(0, 0, 0, 0.8), 0 4px 16px rgba(0, 0, 0, 0.6);
+  min-height: 100%;
+}
+
+/* Corner Screw Rivets */
+.screw-rivet {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #5c3520 20%, #24150c 90%);
+  border: 1px solid #734327;
+  box-shadow: inset 0 1px 1px rgba(255, 180, 120, 0.3), 0 1px 3px rgba(0, 0, 0, 0.7);
+  z-index: 10;
+}
+
+.screw-rivet::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 2px;
+  right: 2px;
+  height: 1px;
+  background: #150c07;
+  transform: rotate(45deg);
+}
+
+.screw-top-left { top: 6px; left: 6px; }
+.screw-top-right { top: 6px; right: 6px; }
+.screw-bottom-left { bottom: 6px; left: 6px; }
+.screw-bottom-right { bottom: 6px; right: 6px; }
+
+/* Industrial Masthead */
+.industrial-masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(180deg, #2a1b12 0%, #1a100a 100%);
+  border: 1px solid var(--border-copper-dim);
+  border-radius: 4px;
+  padding: 8px 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 180, 120, 0.15), 0 2px 4px rgba(0, 0, 0, 0.5);
+  border-bottom: 2px solid #52796f; /* Subtle patina verdigris highlight */
+}
+
+.masthead-plate {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  transition: all 0.15s ease-in-out;
+  gap: 2px;
 }
 
-.module-action-card:hover {
-  border-color: var(--border-copper);
-  background: var(--bg-card-hover);
-  transform: translateY(-1px);
-}
-
-.card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.module-title {
+.plate-emboss {
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
-  color: var(--text-primary);
+  letter-spacing: 1.4px;
+  color: var(--copper-light);
+  text-transform: uppercase;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 }
 
-.status-pill {
+.plate-sub {
   font-family: var(--font-mono);
   font-size: 10px;
-  padding: 2px 6px;
-  border-radius: 4px;
+  color: var(--copper-patina);
+  letter-spacing: 0.8px;
 }
 
-.pill-active {
-  background: rgba(74, 222, 128, 0.15);
-  color: var(--color-success);
-  border: 1px solid rgba(74, 222, 128, 0.3);
-}
-
-.pill-disabled {
-  background: rgba(248, 113, 113, 0.15);
-  color: var(--color-danger);
-  border: 1px solid rgba(248, 113, 113, 0.3);
-}
-
-.module-description {
-  font-size: 12px;
-  color: var(--text-muted);
-  flex: 1;
-}
-
-.card-footer {
+.masthead-serial {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  font-size: 11px;
+  gap: 10px;
   font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.serial-pill {
+  background: rgba(82, 121, 111, 0.15);
+  color: var(--copper-patina);
+  border: 1px solid rgba(82, 121, 111, 0.35);
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+
+.serial-status {
   color: var(--text-dim);
 }
 
-.card-action-hint {
+/* Industrial Cockpit 3-Column Hierarchy */
+.industrial-cockpit-grid {
+  display: flex;
+  gap: 14px;
+  flex: 1;
+  align-items: stretch;
+}
+
+/* --- ZONE 1: FIXED LEFT VERTICAL GAIA-OS NAVIGATION (10 ROWS) --- */
+.hub-left-nav {
+  width: 210px;
+  background: linear-gradient(180deg, #241710 0%, #160e09 100%);
+  border: 1px solid var(--border-copper-dim);
+  border-radius: 6px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 180, 120, 0.1), 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.hub-nav-plate-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 6px 4px;
+  border-bottom: 1px solid var(--border-copper-subtle);
+}
+
+.nav-plate-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--copper-glow);
+  box-shadow: 0 0 6px var(--copper-glow);
+}
+
+.nav-plate-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--copper-light);
+  text-transform: uppercase;
+}
+
+.hub-nav-rows-container {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.hub-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #2b1c13 0%, #1e130c 100%);
+  border: 1px solid var(--border-copper-subtle);
+  border-radius: 4px;
+  padding: 6px 8px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-align: left;
+  transition: all 0.12s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 180, 120, 0.08);
+}
+
+.hub-nav-row:hover {
+  background: linear-gradient(180deg, #382418 0%, #26170f 100%);
+  border-color: var(--border-copper);
+  color: var(--text-primary);
+  transform: translateX(1px);
+}
+
+.hub-nav-row.active {
+  background: linear-gradient(180deg, #442a1b 0%, #2d1b11 100%);
+  border-color: var(--copper-glow);
+  color: var(--copper-bright);
+  box-shadow: 0 0 8px rgba(217, 119, 54, 0.25), inset 0 1px 0 rgba(242, 139, 75, 0.2);
+}
+
+.nav-row-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-row-index {
+  font-size: 9px;
+  color: var(--text-dim);
+  font-weight: 700;
+}
+
+.nav-row-icon {
+  font-size: 12px;
   color: var(--copper-light);
 }
 
-.hub-actions-section {
+.nav-row-label {
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.nav-row-status {
+  font-size: 8px;
+  color: var(--copper-patina);
+  border: 1px solid rgba(82, 121, 111, 0.3);
+  padding: 1px 3px;
+  border-radius: 2px;
+  text-transform: uppercase;
+}
+
+.hub-nav-quick-actions {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-copper-subtle);
+}
+
+.hub-quick-new-chat {
+  width: 100%;
+  font-size: 10px;
+  padding: 6px 8px;
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+
+/* --- CENTER COCKPIT: CRT TABLEAU DE BORD + INSTRUMENT STRIP --- */
+.hub-center-cockpit {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.quick-actions-bar {
+/* ZONE 2: DOMINANT CRT TABLEAU DE BORD */
+.hub-central-crt-section {
+  flex: 1;
   display: flex;
-  gap: 12px;
+  flex-direction: column;
 }
 
-/* Chat Stage Layout */
+.tableau-de-bord-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.crt-telemetry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(217, 119, 54, 0.25);
+  padding-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.crt-header-cell {
+  display: flex;
+  gap: 4px;
+}
+
+/* Telemetry Vector & ASCII/SVG Graph Display */
+.crt-telemetry-graph-wrap {
+  position: relative;
+  background: #080504;
+  border: 1px solid rgba(217, 119, 54, 0.2);
+  border-radius: 4px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.crt-graph-overlay {
+  width: 100%;
+  height: 70px;
+  background: radial-gradient(circle at 50% 50%, rgba(217, 119, 54, 0.05) 0%, transparent 80%);
+}
+
+.crt-telemetry-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.crt-graph-readouts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  border-top: 1px solid rgba(217, 119, 54, 0.15);
+  padding-top: 6px;
+  font-family: var(--font-mono);
+}
+
+.graph-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-label {
+  font-size: 8px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.stat-value {
+  font-size: 11px;
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* Monospace Telemetry Matrix */
+.crt-telemetry-matrix {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  background: rgba(18, 12, 8, 0.6);
+  border: 1px solid rgba(92, 53, 32, 0.4);
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.matrix-column {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.matrix-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.matrix-key {
+  color: var(--text-dim);
+}
+
+.matrix-val {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Registered Modules Strip in CRT */
+.crt-modules-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid rgba(217, 119, 54, 0.2);
+  padding-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.strip-title {
+  color: var(--copper-light);
+  font-weight: 700;
+}
+
+.strip-modules-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.crt-module-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(45, 29, 19, 0.8);
+  border: 1px solid var(--border-copper-dim);
+  border-radius: 4px;
+  padding: 3px 8px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.crt-module-chip:hover {
+  border-color: var(--copper-light);
+  color: var(--text-primary);
+  background: rgba(63, 40, 26, 0.9);
+}
+
+.chip-indicator {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-success);
+  box-shadow: 0 0 4px var(--color-success);
+}
+
+.chip-name {
+  font-weight: 600;
+}
+
+.chip-version {
+  color: var(--text-dim);
+  font-size: 9px;
+}
+
+/* ZONE 3: LOWER CENTRAL INSTRUMENT STRIP */
+.hub-instrument-strip {
+  display: grid;
+  grid-template-columns: 1.2fr 1.3fr 1.5fr 1.2fr;
+  gap: 10px;
+  background: linear-gradient(180deg, #241710 0%, #150d08 100%);
+  border: 1px solid var(--border-copper-dim);
+  border-radius: 6px;
+  padding: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 180, 120, 0.1), 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.instrument-panel {
+  background: #140d08;
+  border: 1px solid var(--border-copper-subtle);
+  border-radius: 4px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.8);
+}
+
+.instrument-plate-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(92, 53, 32, 0.5);
+  padding-bottom: 4px;
+}
+
+.instrument-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--copper-light);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+/* Instrument: Clock */
+.clock-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 0;
+}
+
+.clock-time {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--copper-bright);
+  text-shadow: 0 0 6px rgba(242, 139, 75, 0.4);
+}
+
+.clock-sub {
+  font-size: 8px;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+/* Instrument: Signal CRT */
+.signal-badge {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--color-success);
+  background: rgba(74, 222, 128, 0.1);
+  padding: 1px 4px;
+  border-radius: 2px;
+}
+
+.signal-crt-glass {
+  background: #080605;
+  border: 1px solid rgba(82, 121, 111, 0.3);
+  border-radius: 3px;
+  padding: 6px;
+  position: relative;
+  overflow: hidden;
+}
+
+.signal-raster-wave {
+  height: 16px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(82, 121, 111, 0.2) 0px,
+    rgba(82, 121, 111, 0.2) 2px,
+    transparent 2px,
+    transparent 6px
+  );
+  border-bottom: 1px solid var(--copper-patina);
+  margin-bottom: 4px;
+}
+
+.signal-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 8px;
+  color: var(--copper-patina);
+}
+
+/* Instrument: LED States Bank */
+.led-bank-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 4px;
+  padding: 4px 0;
+}
+
+.led-indicator {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.led-bezel {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid #3d2417;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.led-glow-emerald {
+  background: var(--color-success);
+  box-shadow: 0 0 6px var(--color-success);
+}
+
+.led-glow-copper {
+  background: var(--copper-bright);
+  box-shadow: 0 0 6px var(--copper-bright);
+}
+
+.led-glow-amber {
+  background: var(--color-warning);
+  box-shadow: 0 0 6px var(--color-warning);
+}
+
+.led-text {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+/* Instrument: Alert Dial */
+.dial-face-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.dial-face {
+  position: relative;
+  width: 70px;
+  height: 38px;
+  background: radial-gradient(circle at 50% 100%, #301f14 0%, #150d08 80%);
+  border: 1px solid var(--border-copper);
+  border-radius: 40px 40px 0 0;
+  overflow: hidden;
+}
+
+.dial-marks {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  right: 4px;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 6px;
+  color: var(--text-dim);
+}
+
+.dial-mark.active {
+  color: var(--copper-bright);
+  font-weight: 700;
+}
+
+.dial-needle.strict-pos {
+  position: absolute;
+  bottom: 0;
+  left: 34px;
+  width: 2px;
+  height: 30px;
+  background: var(--copper-bright);
+  transform-origin: bottom center;
+  transform: rotate(38deg);
+  box-shadow: 0 0 4px var(--copper-glow);
+}
+
+.dial-knob {
+  position: absolute;
+  bottom: -4px;
+  left: 31px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4a2e1e;
+  border: 1px solid var(--copper-light);
+}
+
+.dial-status-readout {
+  font-size: 8px;
+  text-align: center;
+}
+
+/* --- ZONE 4: RIGHT VERTICAL CONTROLS COLUMN (FOUR ANALOG GAUGES) --- */
+.hub-gauges-column {
+  width: 190px;
+  background: linear-gradient(180deg, #241710 0%, #160e09 100%);
+  border: 1px solid var(--border-copper-dim);
+  border-radius: 6px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 180, 120, 0.1), 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.gauges-column-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid var(--border-copper-subtle);
+  padding-bottom: 6px;
+}
+
+.gauges-header-icon {
+  font-size: 13px;
+}
+
+.gauges-header-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--copper-light);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.gauges-vertical-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  justify-content: space-around;
+}
+
+.analog-gauge-unit {
+  background: #140d08;
+  border: 1px solid var(--border-copper-dim);
+  border-radius: 6px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.8);
+}
+
+.gauge-frame {
+  position: relative;
+  width: 110px;
+  height: 52px;
+  background: radial-gradient(circle at 50% 100%, #291b12 0%, #120b07 90%);
+  border: 1px solid var(--border-copper-dim);
+  border-radius: 60px 60px 0 0;
+  overflow: hidden;
+}
+
+.gauge-dial-arc {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  border-top: 2px dashed var(--border-copper);
+  border-radius: 50px 50px 0 0;
+}
+
+.gauge-needle {
+  position: absolute;
+  bottom: 0;
+  left: 46px;
+  width: 2px;
+  height: 42px;
+  background: var(--copper-bright);
+  transform-origin: bottom center;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 0 4px var(--copper-glow);
+}
+
+.needle-cpu { transform: rotate(-20deg); }
+.needle-net { transform: rotate(-32deg); }
+.needle-temp { transform: rotate(-8deg); background: var(--color-warning); box-shadow: 0 0 4px var(--color-warning); }
+.needle-fan { transform: rotate(14deg); background: var(--color-success); box-shadow: 0 0 4px var(--color-success); }
+
+.gauge-pivot {
+  position: absolute;
+  bottom: -4px;
+  left: 42px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #38251b;
+  border: 1px solid var(--copper-light);
+}
+
+.gauge-caption {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 10px;
+  padding: 0 4px;
+}
+
+.gauge-name {
+  color: var(--text-dim);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.gauge-numeric {
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   CHAT STAGE LAYOUT
+   ========================================================================== */
+
 .chat-stage {
   display: flex;
   flex-direction: column;
