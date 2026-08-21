@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-21 16:58 — tauri-live-industrial-hub-manual
+- **Résultat** : PASS
+- **Commande / action** : lancement GUI Tauri ; contrôle de la télémétrie locale ; navigation Hub → Notes → Hub.
+- **Attendu** : dix contrôles, CRT central, bande instrumentale, quatre jauges et routage réel visibles.
+- **Observé** : les quatre régions sont présentes ; télémétrie `LOCAL / SIMULÉ` se met à jour ; Notes et retour Hub fonctionnent sans action externe.
+- **Erreurs** : (aucune)
+- **Notes** : capture : `/opt/cursor/artifacts/tauri_live_industrial_hub.png`.
+
 ## 2026-08-21 16:42 — tauri-industrial-hub-rework-green-phase
 - **Résultat** : PASS (TDD GREEN)
 - **Commande / action** :
