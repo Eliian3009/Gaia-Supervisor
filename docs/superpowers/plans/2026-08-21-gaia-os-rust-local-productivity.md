@@ -45,13 +45,13 @@
 - Modify: `rust/crates/gaia-desktop/*`
 - Create: `rust/crates/gaia-knowledge/tests/workspace_index.rs`
 
-- [ ] Write failing tests for explicit root registration, canonical root checks,
+- [x] Write failing tests for explicit root registration, canonical root checks,
   traversal refusal, readable text indexing, and local full-text search.
-- [ ] Run red tests and journal results.
-- [ ] Implement workspace registry, safe walker, extraction limits, SQLite
+- [x] Run red tests and journal results.
+- [x] Implement workspace registry, safe walker, extraction limits, SQLite
   index, and typed Tauri commands.
-- [ ] Run green Rust tests and journal results.
-- [ ] Commit.
+- [x] Run green Rust tests and journal results.
+- [x] Commit.
 
 ### Task 3: Productivity React routes
 

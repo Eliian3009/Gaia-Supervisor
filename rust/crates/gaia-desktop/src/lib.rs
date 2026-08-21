@@ -6,6 +6,7 @@ use gaia_chat::credentials::{CredentialStore, InMemoryCredentialStore, OsCredent
 use gaia_chat::db::ChatDb;
 use gaia_chat::orchestrator::ChatOrchestrator;
 use gaia_core::modules::ModuleRegistry;
+use gaia_knowledge::KnowledgeDb;
 use gaia_productivity::ProductivityDb;
 use gaia_trust::ConfirmationAuthority;
 use std::sync::{Arc, Mutex};
@@ -18,6 +19,7 @@ pub struct AppState {
     pub confirmation_authority: ConfirmationAuthority,
     pub chat_db: Arc<ChatDb>,
     pub productivity_db: Arc<ProductivityDb>,
+    pub knowledge_db: Arc<KnowledgeDb>,
     pub credential_store: Arc<dyn CredentialStore>,
     pub chat_orchestrator: Arc<ChatOrchestrator>,
 }
@@ -31,6 +33,11 @@ impl Default for AppState {
         let productivity_db = Arc::new(
             ProductivityDb::in_memory()
                 .expect("in-memory productivity db")
+                .with_audit_logger(audit_logger.clone()),
+        );
+        let knowledge_db = Arc::new(
+            KnowledgeDb::in_memory()
+                .expect("in-memory knowledge db")
                 .with_audit_logger(audit_logger.clone()),
         );
         let credential_store: Arc<dyn CredentialStore> =
@@ -66,6 +73,7 @@ impl Default for AppState {
             confirmation_authority,
             chat_db,
             productivity_db,
+            knowledge_db,
             credential_store,
             chat_orchestrator,
         }
@@ -603,6 +611,90 @@ pub mod commands {
             .search_events(&query, include_archived.unwrap_or(false))
             .map_err(|e| e.to_string())
     }
+
+    // Knowledge commands (Fichiers / Savoir backend)
+    // Explicit workspace registration, safe indexing, local search only.
+    // No delete, cloud sync, or external HTTP.
+
+    #[tauri::command]
+    pub fn register_workspace(
+        path: String,
+        label: Option<String>,
+        state: State<'_, AppState>,
+    ) -> Result<gaia_knowledge::Workspace, String> {
+        state
+            .knowledge_db
+            .register_workspace(&path, label)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn list_workspaces(
+        state: State<'_, AppState>,
+    ) -> Result<Vec<gaia_knowledge::Workspace>, String> {
+        state
+            .knowledge_db
+            .list_workspaces()
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn index_workspace(
+        workspace_id: String,
+        state: State<'_, AppState>,
+    ) -> Result<gaia_knowledge::IndexSummary, String> {
+        state
+            .knowledge_db
+            .index_workspace(&workspace_id)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn index_workspace_file(
+        workspace_id: String,
+        relative_path: String,
+        state: State<'_, AppState>,
+    ) -> Result<gaia_knowledge::IndexedFileContent, String> {
+        state
+            .knowledge_db
+            .index_workspace_file(&workspace_id, &relative_path)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn list_indexed_files(
+        workspace_id: String,
+        state: State<'_, AppState>,
+    ) -> Result<Vec<gaia_knowledge::IndexedFile>, String> {
+        state
+            .knowledge_db
+            .list_indexed_files(&workspace_id)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn get_indexed_file(
+        workspace_id: String,
+        file_id: String,
+        state: State<'_, AppState>,
+    ) -> Result<Option<gaia_knowledge::IndexedFileContent>, String> {
+        state
+            .knowledge_db
+            .get_indexed_file(&workspace_id, &file_id)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn search_knowledge(
+        query: String,
+        workspace_id: Option<String>,
+        state: State<'_, AppState>,
+    ) -> Result<Vec<gaia_knowledge::SearchResult>, String> {
+        state
+            .knowledge_db
+            .search_knowledge(&query, workspace_id.as_deref())
+            .map_err(|e| e.to_string())
+    }
 }
 
 pub use commands::AppInfo;
@@ -652,5 +744,13 @@ pub fn create_app<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Build
             commands::unarchive_event,
             commands::list_events,
             commands::search_events,
+            // Knowledge - workspace registry and local search
+            commands::register_workspace,
+            commands::list_workspaces,
+            commands::index_workspace,
+            commands::index_workspace_file,
+            commands::list_indexed_files,
+            commands::get_indexed_file,
+            commands::search_knowledge,
         ])
 }

@@ -4,6 +4,36 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-21 15:02 — rust-knowledge-task2-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `cargo test` dans `rust/`
+  - `npm test` dans `desktop/`
+- **Attendu** :
+  - Succès intégral de la suite Rust workspace (34 tests passés sur 7 suites) : `gaia-audit` (3/3), `gaia-chat` (7/7), `gaia-core` (3/3), `gaia-desktop` (1/1), `gaia-knowledge` (7/7), `gaia-productivity` (6/6), `gaia-trust` (7/7).
+  - `gaia-knowledge` : enregistrement explicite de workspace avec racine canonique, indexation texte approuvé, recherche FTS locale, refus traversal `..` et symlinks hors racine, plafond taille 1 MiB, audit sans contenu brut.
+  - `gaia-desktop` : commandes Tauri `register_workspace`, `list_workspaces`, `index_workspace`, `index_workspace_file`, `list_indexed_files`, `get_indexed_file`, `search_knowledge` ; `AppState.knowledge_db` intégré.
+  - Régression frontend inchangée (25/25 Vitest).
+- **Observé** :
+  - `cargo test` : **34 passed** ; 0 failed ; 0 ignored.
+  - `npm test` : **25 passed** sur 7 suites.
+- **Erreurs** : (aucune).
+- **Notes** : Task 2 de `2026-08-21-gaia-os-rust-local-productivity.md` implémentée et vérifiée.
+
+## 2026-08-21 15:00 — rust-knowledge-task2-red-phase
+- **Résultat** : FAIL (RED phase - Expected)
+- **Commande / action** :
+  - `cargo test -p gaia-knowledge` dans `rust/` (avant ajout au workspace)
+  - Tests rédigés dans `rust/crates/gaia-knowledge/tests/workspace_index.rs`
+- **Attendu** :
+  - Échec attendu (RED) : crate `gaia-knowledge` absente du workspace Cargo, tests non exécutables.
+  - Couverture tests prévue : canonicalisation racine, indexation texte, recherche locale, refus traversal, blocage symlink Unix, plafond taille / extensions non approuvées, audit sans fuite requête/contenu.
+- **Observé** :
+  - `error: package ID specification 'gaia-knowledge' did not match any packages`
+- **Erreurs** :
+  - Échec conforme au cycle TDD RED (crate non enregistrée).
+- **Notes** : Prêt pour implémentation `gaia-knowledge` + commandes Tauri.
+
 ## 2026-08-21 14:58 — rust-productivity-task1-review-findings-green-phase
 - **Résultat** : PASS (TDD GREEN)
 - **Commande / action** :

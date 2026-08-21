@@ -35,6 +35,9 @@ pub enum AuditAction {
     ProductivityArchive,
     ProductivityUnarchive,
     ProductivitySearch,
+    KnowledgeWorkspaceRegister,
+    KnowledgeIndex,
+    KnowledgeSearch,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

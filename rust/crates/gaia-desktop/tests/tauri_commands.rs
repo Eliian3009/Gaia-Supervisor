@@ -120,5 +120,30 @@ async fn test_desktop_confirmation_and_audit_flow() {
     assert!(registry.is_enabled("notes"));
     assert!(registry.is_enabled("contacts"));
     assert!(registry.is_enabled("agenda"));
+
+    // 10. Knowledge DB operations through AppState
+    let temp = tempfile::tempdir().expect("tempdir");
+    let workspace_dir = temp.path().join("ws");
+    std::fs::create_dir_all(&workspace_dir).expect("mkdir");
+    std::fs::write(workspace_dir.join("doc.txt"), "Desktop knowledge indexing")
+        .expect("write");
+
+    let workspace = state
+        .knowledge_db
+        .register_workspace(workspace_dir.to_str().expect("path"), Some("Desktop WS".to_string()))
+        .expect("register workspace");
+    assert_eq!(workspace.label.as_deref(), Some("Desktop WS"));
+
+    let indexed = state
+        .knowledge_db
+        .index_workspace_file(&workspace.id, "doc.txt")
+        .expect("index file");
+    assert!(indexed.content.contains("Desktop knowledge"));
+
+    let results = state
+        .knowledge_db
+        .search_knowledge("Desktop", Some(&workspace.id))
+        .expect("search");
+    assert_eq!(results.len(), 1);
 }
 
