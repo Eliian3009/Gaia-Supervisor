@@ -1,6 +1,7 @@
 use crate::types::*;
 use chrono::Utc;
 use gaia_audit::{AuditAction, AuditEntry, AuditLogger, AuditOutcome, RedactedDetails};
+use gaia_core::compute_message_digest;
 use rusqlite::{params, Connection, OptionalExtension};
 use std::path::Path;
 use std::sync::{Arc, Mutex};
@@ -148,6 +149,42 @@ impl ProductivityDb {
             );
             logger.record(&entry).ok();
         }
+    }
+
+    fn log_search_audit(&self, entity_type: &str, query: &str) {
+        if let Some(ref logger) = self.audit_logger {
+            let digest = compute_message_digest(query);
+            let safe_entity_id = format!("digest:{digest}");
+
+            let mut details = RedactedDetails::new();
+            details.insert_safe("entity_type", entity_type);
+            details.insert_safe("entity_id", &safe_entity_id);
+
+            let entry = AuditEntry::new_now(
+                None,
+                "local_productivity",
+                AuditAction::ProductivitySearch,
+                AuditOutcome::Allowed,
+                Some(digest),
+                details,
+            );
+            logger.record(&entry).ok();
+        }
+    }
+
+    fn escape_like_pattern(raw: &str) -> String {
+        let mut escaped = String::with_capacity(raw.len() + 8);
+        escaped.push('%');
+        for ch in raw.trim().to_lowercase().chars() {
+            match ch {
+                '\\' => escaped.push_str("\\\\"),
+                '%' => escaped.push_str("\\%"),
+                '_' => escaped.push_str("\\_"),
+                other => escaped.push(other),
+            }
+        }
+        escaped.push('%');
+        escaped
     }
 
     // ==========================================
@@ -371,20 +408,20 @@ impl ProductivityDb {
 
     pub fn search_notes(&self, query: &str, include_archived: bool) -> Result<Vec<Note>, ProductivityError> {
         let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
-        let pattern = format!("%{}%", query.trim().to_lowercase());
+        let pattern = Self::escape_like_pattern(query);
 
         let sql = if include_archived {
             r#"
             SELECT id, title, content, tags_json, archived, created_at, updated_at
             FROM notes
-            WHERE (LOWER(title) LIKE ?1 OR LOWER(content) LIKE ?1 OR LOWER(tags_json) LIKE ?1)
+            WHERE (LOWER(title) LIKE ?1 ESCAPE '\' OR LOWER(content) LIKE ?1 ESCAPE '\' OR LOWER(tags_json) LIKE ?1 ESCAPE '\')
             ORDER BY updated_at DESC
             "#
         } else {
             r#"
             SELECT id, title, content, tags_json, archived, created_at, updated_at
             FROM notes
-            WHERE archived = 0 AND (LOWER(title) LIKE ?1 OR LOWER(content) LIKE ?1 OR LOWER(tags_json) LIKE ?1)
+            WHERE archived = 0 AND (LOWER(title) LIKE ?1 ESCAPE '\' OR LOWER(content) LIKE ?1 ESCAPE '\' OR LOWER(tags_json) LIKE ?1 ESCAPE '\')
             ORDER BY updated_at DESC
             "#
         };
@@ -411,12 +448,7 @@ impl ProductivityDb {
         drop(stmt);
         drop(conn);
 
-        self.log_audit(
-            AuditAction::ProductivitySearch,
-            AuditOutcome::Allowed,
-            "note",
-            query,
-        );
+        self.log_search_audit("note", query);
 
         Ok(notes)
     }
@@ -662,20 +694,20 @@ impl ProductivityDb {
 
     pub fn search_contacts(&self, query: &str, include_archived: bool) -> Result<Vec<Contact>, ProductivityError> {
         let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
-        let pattern = format!("%{}%", query.trim().to_lowercase());
+        let pattern = Self::escape_like_pattern(query);
 
         let sql = if include_archived {
             r#"
             SELECT id, name, email, phone, company, notes, tags_json, archived, created_at, updated_at
             FROM contacts
-            WHERE (LOWER(name) LIKE ?1 OR LOWER(COALESCE(email, '')) LIKE ?1 OR LOWER(COALESCE(company, '')) LIKE ?1 OR LOWER(COALESCE(notes, '')) LIKE ?1 OR LOWER(tags_json) LIKE ?1)
+            WHERE (LOWER(name) LIKE ?1 ESCAPE '\' OR LOWER(COALESCE(email, '')) LIKE ?1 ESCAPE '\' OR LOWER(COALESCE(company, '')) LIKE ?1 ESCAPE '\' OR LOWER(COALESCE(notes, '')) LIKE ?1 ESCAPE '\' OR LOWER(tags_json) LIKE ?1 ESCAPE '\')
             ORDER BY name ASC
             "#
         } else {
             r#"
             SELECT id, name, email, phone, company, notes, tags_json, archived, created_at, updated_at
             FROM contacts
-            WHERE archived = 0 AND (LOWER(name) LIKE ?1 OR LOWER(COALESCE(email, '')) LIKE ?1 OR LOWER(COALESCE(company, '')) LIKE ?1 OR LOWER(COALESCE(notes, '')) LIKE ?1 OR LOWER(tags_json) LIKE ?1)
+            WHERE archived = 0 AND (LOWER(name) LIKE ?1 ESCAPE '\' OR LOWER(COALESCE(email, '')) LIKE ?1 ESCAPE '\' OR LOWER(COALESCE(company, '')) LIKE ?1 ESCAPE '\' OR LOWER(COALESCE(notes, '')) LIKE ?1 ESCAPE '\' OR LOWER(tags_json) LIKE ?1 ESCAPE '\')
             ORDER BY name ASC
             "#
         };
@@ -705,12 +737,7 @@ impl ProductivityDb {
         drop(stmt);
         drop(conn);
 
-        self.log_audit(
-            AuditAction::ProductivitySearch,
-            AuditOutcome::Allowed,
-            "contact",
-            query,
-        );
+        self.log_search_audit("contact", query);
 
         Ok(contacts)
     }
@@ -824,7 +851,16 @@ impl ProductivityDb {
 
         let new_description = input.description.or(current.description);
         let new_location = input.location.or(current.location);
-        let new_start_time = input.start_time.unwrap_or(current.start_time);
+        let new_start_time = match input.start_time {
+            Some(st) => {
+                let trimmed = st.trim().to_string();
+                if trimmed.is_empty() {
+                    return Err(ProductivityError::Validation("Event start_time cannot be empty".to_string()));
+                }
+                trimmed
+            }
+            None => current.start_time,
+        };
         let new_end_time = input.end_time.or(current.end_time);
         let new_all_day = input.all_day.unwrap_or(current.all_day);
         let new_tags = input.tags.unwrap_or(current.tags);
@@ -969,20 +1005,20 @@ impl ProductivityDb {
 
     pub fn search_events(&self, query: &str, include_archived: bool) -> Result<Vec<Event>, ProductivityError> {
         let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
-        let pattern = format!("%{}%", query.trim().to_lowercase());
+        let pattern = Self::escape_like_pattern(query);
 
         let sql = if include_archived {
             r#"
             SELECT id, title, description, location, start_time, end_time, all_day, tags_json, archived, created_at, updated_at
             FROM events
-            WHERE (LOWER(title) LIKE ?1 OR LOWER(COALESCE(description, '')) LIKE ?1 OR LOWER(COALESCE(location, '')) LIKE ?1 OR LOWER(tags_json) LIKE ?1)
+            WHERE (LOWER(title) LIKE ?1 ESCAPE '\' OR LOWER(COALESCE(description, '')) LIKE ?1 ESCAPE '\' OR LOWER(COALESCE(location, '')) LIKE ?1 ESCAPE '\' OR LOWER(tags_json) LIKE ?1 ESCAPE '\')
             ORDER BY start_time ASC
             "#
         } else {
             r#"
             SELECT id, title, description, location, start_time, end_time, all_day, tags_json, archived, created_at, updated_at
             FROM events
-            WHERE archived = 0 AND (LOWER(title) LIKE ?1 OR LOWER(COALESCE(description, '')) LIKE ?1 OR LOWER(COALESCE(location, '')) LIKE ?1 OR LOWER(tags_json) LIKE ?1)
+            WHERE archived = 0 AND (LOWER(title) LIKE ?1 ESCAPE '\' OR LOWER(COALESCE(description, '')) LIKE ?1 ESCAPE '\' OR LOWER(COALESCE(location, '')) LIKE ?1 ESCAPE '\' OR LOWER(tags_json) LIKE ?1 ESCAPE '\')
             ORDER BY start_time ASC
             "#
         };
@@ -1014,12 +1050,7 @@ impl ProductivityDb {
         drop(stmt);
         drop(conn);
 
-        self.log_audit(
-            AuditAction::ProductivitySearch,
-            AuditOutcome::Allowed,
-            "event",
-            query,
-        );
+        self.log_search_audit("event", query);
 
         Ok(events)
     }

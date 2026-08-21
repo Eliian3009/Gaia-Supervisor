@@ -4,6 +4,41 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-21 14:58 — rust-productivity-task1-review-findings-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `cargo test --manifest-path /workspace/rust/Cargo.toml`
+  - `npm test` dans `desktop/`
+- **Attendu** :
+  - Succès intégral de la suite Rust workspace (27 tests passés sur 6 suites) : `gaia-audit` (3/3), `gaia-chat` (7/7), `gaia-core` (3/3), `gaia-desktop` (1/1), `gaia-productivity` (6/6), `gaia-trust` (7/7).
+  - Correction 1 : Anonymisation des recherches dans l'audit avec `entity_id` au format `digest:<sha256>` et champ `message_digest` sans exposition de requête brute.
+  - Correction 2 : `update_event` rejette strictement les chaînes vides ou composées d'espaces pour `Some(start_time)`, aligné sur la validation à la création.
+  - Correction 3 : Échappement explicite des caractères génériques SQLite LIKE (`%`, `_`, `\`) avec clause `ESCAPE '\'` pour des requêtes strictement littérales dans notes, contacts et événements.
+  - Maintien au vert de la suite de tests frontend (25/25 tests Vitest).
+- **Observé** :
+  - `cargo test` : **27 passed** ; 0 failed ; 0 ignored.
+  - `npm test` : **25 passed** sur 7 suites.
+- **Erreurs** : (aucune).
+- **Notes** : Les trois points de revue importants de la Task 1 sont résolus et validés.
+
+## 2026-08-21 14:55 — rust-productivity-task1-review-findings-red-phase
+- **Résultat** : FAIL (RED phase - Expected)
+- **Commande / action** :
+  - `cargo test --manifest-path /workspace/rust/Cargo.toml -p gaia-productivity`
+- **Attendu** :
+  - Échecs attendus (RED) sur les 3 nouveaux tests ciblant les 3 points de revue Importants :
+    1. `test_search_audit_does_not_leak_raw_query_text` : fuite du texte brut de requête dans `entity_id` / details d'audit.
+    2. `test_update_event_rejects_empty_or_whitespace_start_time` : absence de rejet des chaînes vides/espaces pour `start_time` dans `update_event`.
+    3. `test_search_escapes_wildcards_and_escape_char_literally` : comportement non-littéral de `LIKE` pour les caractères `%`, `_` et `\`.
+- **Observé** :
+  - `test_search_audit_does_not_leak_raw_query_text` : FAILED (assertion `left != right` failed car `entity_id` contient la requête brute).
+  - `test_search_escapes_wildcards_and_escape_char_literally` : FAILED (assertion `left == right` failed: `100%` a matché 2 entrées au lieu d'1 seule).
+  - `test_update_event_rejects_empty_or_whitespace_start_time` : FAILED (l'entrée vide n'a pas déclenché d'erreur de validation).
+  - 3 tests passed, 3 tests failed sur `productivity.rs`.
+- **Erreurs** :
+  - Échecs conformes au cycle TDD RED.
+- **Notes** : Prêt pour l'implémentation des 3 correctifs dans `gaia-productivity/src/db.rs`.
+
 ## 2026-08-21 14:40 — rust-productivity-crate-green-phase
 - **Résultat** : PASS (TDD GREEN)
 - **Commande / action** :
