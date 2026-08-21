@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-21 15:10 — tauri-local-productivity-manual
+- **Résultat** : PASS
+- **Commande / action** : lancement GUI Tauri ; navigation Hub, Chat, Notes, Contacts, Agenda, Fichiers et Savoir via rail et commandes universelles.
+- **Attendu** : les cinq modules locaux s’ouvrent sans cloud, suppression ni indexation implicite.
+- **Observé** : toutes les routes fonctionnent ; Notes/Contacts/Agenda affichent leurs trois zones ; Fichiers demande une racine explicite ; Savoir ne recherche que l’index local ; aucune donnée ou requête externe créée.
+- **Erreurs** : (aucune)
+- **Notes** : captures : `/opt/cursor/artifacts/tauri_notes_local.png`, `/opt/cursor/artifacts/tauri_files_local.png`, `/opt/cursor/artifacts/tauri_knowledge_local.png`.
+
 ## 2026-08-21 15:09 — frontend-knowledge-task4-green-phase
 - **Résultat** : PASS (TDD GREEN)
 - **Commande / action** :
