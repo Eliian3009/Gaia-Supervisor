@@ -30,6 +30,11 @@ pub enum AuditAction {
     ConversationMismatchRejected,
     LocalSend,
     ProviderSwitch,
+    ProductivityCreate,
+    ProductivityUpdate,
+    ProductivityArchive,
+    ProductivityUnarchive,
+    ProductivitySearch,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

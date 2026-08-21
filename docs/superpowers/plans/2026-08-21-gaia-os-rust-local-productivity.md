@@ -29,13 +29,13 @@
 - Modify: `rust/crates/gaia-desktop/*`
 - Create: `rust/crates/gaia-productivity/tests/productivity.rs`
 
-- [ ] Write failing tests for note/contact/event create, edit, list, search, and
+- [x] Write failing tests for note/contact/event create, edit, list, search, and
   reversible archive.
-- [ ] Run red tests and journal results.
-- [ ] Implement SQLite migrations, typed repositories/services, and Tauri
+- [x] Run red tests and journal results.
+- [x] Implement SQLite migrations, typed repositories/services, and Tauri
   commands with no permanent delete command.
-- [ ] Run green Rust tests and journal results.
-- [ ] Commit.
+- [x] Run green Rust tests and journal results.
+- [x] Commit.
 
 ### Task 2: Local workspace and knowledge indexing
 

@@ -4,6 +4,41 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-21 14:40 — rust-productivity-crate-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `cargo test` dans `rust/`
+  - `npm test` dans `desktop/`
+  - `npm run build` dans `desktop/`
+- **Attendu** :
+  - Succès de tous les tests Rust workspace (24 tests passés sur 6 suites) : `gaia-audit` (3/3), `gaia-chat` (7/7), `gaia-core` (3/3), `gaia-desktop` (1/1), `gaia-productivity` (3/3), `gaia-trust` (7/7).
+  - Persistance SQLite in-memory et sur disque pour `notes`, `contacts` et `events` (Agenda).
+  - Validation du CRUD complet, de la recherche insensibilisée à la casse et de l'archivage réversible (soft archive sans suppression destructive).
+  - Enregistrement d'audit sécurisé sans inclusion de contenu brut (titres, contenu de note, corps d'événement) dans les journaux d'audit Trust.
+  - Enregistrement des 21 commandes Tauri typées et gestion dans `AppState` sans régression sur Hub, Chat ou Trust=0.
+  - Préservation intégrale des 25 tests Vitest et build TypeScript/Vite dans `desktop/`.
+- **Observé** :
+  - `cargo test` : **24 passed** ; 0 failed ; 0 ignored.
+  - `npm test` : **25 passed** sur 7 suites.
+  - `npm run build` : `tsc && vite build` terminé avec succès.
+- **Erreurs** : (aucune).
+- **Notes** : Task 1 de `2026-08-21-gaia-os-rust-local-productivity.md` implémentée et vérifiée avec succès.
+
+## 2026-08-21 14:35 — rust-productivity-crate-red-phase
+- **Résultat** : FAIL (RED phase - Expected)
+- **Commande / action** :
+  - `cargo test` dans `rust/`
+  - `cargo test -p gaia-productivity` dans `rust/`
+- **Attendu** :
+  - Échec attendu (RED) sur les suites de tests `gaia-productivity` (`test_notes_crud_search_and_reversible_archive`, `test_contacts_crud_search_and_reversible_archive`, `test_events_crud_search_and_reversible_archive`) et `gaia-desktop` (`test_desktop_confirmation_and_audit_flow`) en raison des méthodes stubbées `todo!()`.
+- **Observé** :
+  - `gaia-productivity`: 3 tests FAILED (`not yet implemented: create_note`, `create_contact`, `create_event`).
+  - `gaia-desktop`: 1 test FAILED (`test_desktop_confirmation_and_audit_flow` panics on `create_note`).
+  - Tests existants `gaia-audit` (3/3), `gaia-chat` (7/7), `gaia-trust` (7/7), `gaia-core` (3/3) intacts et passants.
+- **Erreurs** :
+  - Panics conformes au cycle TDD RED sur les stubs de `gaia-productivity`.
+- **Notes** : Prêt pour l'implémentation GREEN des schémas SQLite, CRUD, recherche et archivage réversible.
+
 ## 2026-08-21 00:58 — tauri-hub-industrial-copper-console-target
 - **Résultat** : PASS (TDD + Full Build)
 - **Commande / action** :

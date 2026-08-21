@@ -6,6 +6,7 @@ use gaia_chat::credentials::{CredentialStore, InMemoryCredentialStore, OsCredent
 use gaia_chat::db::ChatDb;
 use gaia_chat::orchestrator::ChatOrchestrator;
 use gaia_core::modules::ModuleRegistry;
+use gaia_productivity::ProductivityDb;
 use gaia_trust::ConfirmationAuthority;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -16,6 +17,7 @@ pub struct AppState {
     pub audit_logger: AuditLogger,
     pub confirmation_authority: ConfirmationAuthority,
     pub chat_db: Arc<ChatDb>,
+    pub productivity_db: Arc<ProductivityDb>,
     pub credential_store: Arc<dyn CredentialStore>,
     pub chat_orchestrator: Arc<ChatOrchestrator>,
 }
@@ -26,6 +28,11 @@ impl Default for AppState {
         let confirmation_authority = ConfirmationAuthority::new(Duration::from_secs(60))
             .with_audit_logger(audit_logger.clone());
         let chat_db = Arc::new(ChatDb::in_memory().expect("in-memory chat db"));
+        let productivity_db = Arc::new(
+            ProductivityDb::in_memory()
+                .expect("in-memory productivity db")
+                .with_audit_logger(audit_logger.clone()),
+        );
         let credential_store: Arc<dyn CredentialStore> =
             Arc::new(OsCredentialAdapter::new(Arc::new(InMemoryCredentialStore::new())));
 
@@ -58,6 +65,7 @@ impl Default for AppState {
             audit_logger,
             confirmation_authority,
             chat_db,
+            productivity_db,
             credential_store,
             chat_orchestrator,
         }
@@ -352,6 +360,249 @@ pub mod commands {
             },
         ])
     }
+
+    // Productivity commands (Notes, Contacts, Agenda)
+    // Note: Reversible archive only, no permanent delete command per security spec.
+
+    // Notes
+    #[tauri::command]
+    pub fn create_note(
+        input: gaia_productivity::CreateNoteInput,
+        state: State<'_, AppState>,
+    ) -> Result<gaia_productivity::Note, String> {
+        state
+            .productivity_db
+            .create_note(input)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn get_note(
+        id: String,
+        state: State<'_, AppState>,
+    ) -> Result<Option<gaia_productivity::Note>, String> {
+        state
+            .productivity_db
+            .get_note(&id)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn update_note(
+        id: String,
+        input: gaia_productivity::UpdateNoteInput,
+        state: State<'_, AppState>,
+    ) -> Result<gaia_productivity::Note, String> {
+        state
+            .productivity_db
+            .update_note(&id, input)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn archive_note(
+        id: String,
+        state: State<'_, AppState>,
+    ) -> Result<gaia_productivity::Note, String> {
+        state
+            .productivity_db
+            .archive_note(&id)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn unarchive_note(
+        id: String,
+        state: State<'_, AppState>,
+    ) -> Result<gaia_productivity::Note, String> {
+        state
+            .productivity_db
+            .unarchive_note(&id)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn list_notes(
+        include_archived: Option<bool>,
+        state: State<'_, AppState>,
+    ) -> Result<Vec<gaia_productivity::Note>, String> {
+        state
+            .productivity_db
+            .list_notes(include_archived.unwrap_or(false))
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn search_notes(
+        query: String,
+        include_archived: Option<bool>,
+        state: State<'_, AppState>,
+    ) -> Result<Vec<gaia_productivity::Note>, String> {
+        state
+            .productivity_db
+            .search_notes(&query, include_archived.unwrap_or(false))
+            .map_err(|e| e.to_string())
+    }
+
+    // Contacts
+    #[tauri::command]
+    pub fn create_contact(
+        input: gaia_productivity::CreateContactInput,
+        state: State<'_, AppState>,
+    ) -> Result<gaia_productivity::Contact, String> {
+        state
+            .productivity_db
+            .create_contact(input)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn get_contact(
+        id: String,
+        state: State<'_, AppState>,
+    ) -> Result<Option<gaia_productivity::Contact>, String> {
+        state
+            .productivity_db
+            .get_contact(&id)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn update_contact(
+        id: String,
+        input: gaia_productivity::UpdateContactInput,
+        state: State<'_, AppState>,
+    ) -> Result<gaia_productivity::Contact, String> {
+        state
+            .productivity_db
+            .update_contact(&id, input)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn archive_contact(
+        id: String,
+        state: State<'_, AppState>,
+    ) -> Result<gaia_productivity::Contact, String> {
+        state
+            .productivity_db
+            .archive_contact(&id)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn unarchive_contact(
+        id: String,
+        state: State<'_, AppState>,
+    ) -> Result<gaia_productivity::Contact, String> {
+        state
+            .productivity_db
+            .unarchive_contact(&id)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn list_contacts(
+        include_archived: Option<bool>,
+        state: State<'_, AppState>,
+    ) -> Result<Vec<gaia_productivity::Contact>, String> {
+        state
+            .productivity_db
+            .list_contacts(include_archived.unwrap_or(false))
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn search_contacts(
+        query: String,
+        include_archived: Option<bool>,
+        state: State<'_, AppState>,
+    ) -> Result<Vec<gaia_productivity::Contact>, String> {
+        state
+            .productivity_db
+            .search_contacts(&query, include_archived.unwrap_or(false))
+            .map_err(|e| e.to_string())
+    }
+
+    // Events
+    #[tauri::command]
+    pub fn create_event(
+        input: gaia_productivity::CreateEventInput,
+        state: State<'_, AppState>,
+    ) -> Result<gaia_productivity::Event, String> {
+        state
+            .productivity_db
+            .create_event(input)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn get_event(
+        id: String,
+        state: State<'_, AppState>,
+    ) -> Result<Option<gaia_productivity::Event>, String> {
+        state
+            .productivity_db
+            .get_event(&id)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn update_event(
+        id: String,
+        input: gaia_productivity::UpdateEventInput,
+        state: State<'_, AppState>,
+    ) -> Result<gaia_productivity::Event, String> {
+        state
+            .productivity_db
+            .update_event(&id, input)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn archive_event(
+        id: String,
+        state: State<'_, AppState>,
+    ) -> Result<gaia_productivity::Event, String> {
+        state
+            .productivity_db
+            .archive_event(&id)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn unarchive_event(
+        id: String,
+        state: State<'_, AppState>,
+    ) -> Result<gaia_productivity::Event, String> {
+        state
+            .productivity_db
+            .unarchive_event(&id)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn list_events(
+        include_archived: Option<bool>,
+        state: State<'_, AppState>,
+    ) -> Result<Vec<gaia_productivity::Event>, String> {
+        state
+            .productivity_db
+            .list_events(include_archived.unwrap_or(false))
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn search_events(
+        query: String,
+        include_archived: Option<bool>,
+        state: State<'_, AppState>,
+    ) -> Result<Vec<gaia_productivity::Event>, String> {
+        state
+            .productivity_db
+            .search_events(&query, include_archived.unwrap_or(false))
+            .map_err(|e| e.to_string())
+    }
 }
 
 pub use commands::AppInfo;
@@ -377,5 +628,29 @@ pub fn create_app<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Build
             commands::set_provider_credential,
             commands::delete_provider_credential,
             commands::list_providers_status,
+            // Productivity - Notes
+            commands::create_note,
+            commands::get_note,
+            commands::update_note,
+            commands::archive_note,
+            commands::unarchive_note,
+            commands::list_notes,
+            commands::search_notes,
+            // Productivity - Contacts
+            commands::create_contact,
+            commands::get_contact,
+            commands::update_contact,
+            commands::archive_contact,
+            commands::unarchive_contact,
+            commands::list_contacts,
+            commands::search_contacts,
+            // Productivity - Events / Agenda
+            commands::create_event,
+            commands::get_event,
+            commands::update_event,
+            commands::archive_event,
+            commands::unarchive_event,
+            commands::list_events,
+            commands::search_events,
         ])
 }

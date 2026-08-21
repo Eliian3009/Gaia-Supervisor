@@ -75,5 +75,50 @@ async fn test_desktop_confirmation_and_audit_flow() {
     assert!(!creds.has_credential("openrouter_api_key").unwrap());
     creds.set_credential("openrouter_api_key", "secret-test-token").unwrap();
     assert!(creds.has_credential("openrouter_api_key").unwrap());
+
+    // 9. Productivity DB operations through AppState
+    let note = state
+        .productivity_db
+        .create_note(gaia_productivity::CreateNoteInput {
+            title: "Desktop Note".to_string(),
+            content: "Desktop content".to_string(),
+            tags: Some(vec!["app_state".to_string()]),
+        })
+        .expect("create note via app state");
+    assert_eq!(note.title, "Desktop Note");
+
+    let contact = state
+        .productivity_db
+        .create_contact(gaia_productivity::CreateContactInput {
+            name: "Desktop Contact".to_string(),
+            email: Some("contact@desktop.local".to_string()),
+            phone: None,
+            company: None,
+            notes: None,
+            tags: None,
+        })
+        .expect("create contact via app state");
+    assert_eq!(contact.name, "Desktop Contact");
+
+    let event = state
+        .productivity_db
+        .create_event(gaia_productivity::CreateEventInput {
+            title: "Desktop Event".to_string(),
+            description: None,
+            location: None,
+            start_time: "2026-08-21T18:00:00Z".to_string(),
+            end_time: None,
+            all_day: Some(true),
+            tags: None,
+        })
+        .expect("create event via app state");
+    assert_eq!(event.title, "Desktop Event");
+    assert!(event.all_day);
+
+    // Verify module registry exposes notes, contacts, agenda
+    let registry = state.module_registry.lock().unwrap();
+    assert!(registry.is_enabled("notes"));
+    assert!(registry.is_enabled("contacts"));
+    assert!(registry.is_enabled("agenda"));
 }
 

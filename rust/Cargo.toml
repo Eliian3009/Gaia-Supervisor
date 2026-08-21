@@ -5,6 +5,7 @@ members = [
     "crates/gaia-audit",
     "crates/gaia-trust",
     "crates/gaia-chat",
+    "crates/gaia-productivity",
     "crates/gaia-desktop",
 ]
 

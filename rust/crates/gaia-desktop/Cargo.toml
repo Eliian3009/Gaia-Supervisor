@@ -12,6 +12,7 @@ crate-type = ["rlib"]
 gaia-audit = { path = "../gaia-audit" }
 gaia-chat = { path = "../gaia-chat" }
 gaia-core = { path = "../gaia-core" }
+gaia-productivity = { path = "../gaia-productivity" }
 gaia-trust = { path = "../gaia-trust" }
 serde = { workspace = true }
 serde_json = { workspace = true }

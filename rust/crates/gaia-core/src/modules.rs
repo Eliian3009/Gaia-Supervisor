@@ -5,6 +5,9 @@ use serde::{Deserialize, Serialize};
 pub enum ModuleId {
     Hub,
     Chat,
+    Notes,
+    Contacts,
+    Agenda,
 }
 
 impl ModuleId {
@@ -12,6 +15,9 @@ impl ModuleId {
         match self {
             ModuleId::Hub => "hub",
             ModuleId::Chat => "chat",
+            ModuleId::Notes => "notes",
+            ModuleId::Contacts => "contacts",
+            ModuleId::Agenda => "agenda",
         }
     }
 }
@@ -49,6 +55,30 @@ impl Default for ModuleRegistry {
                     description: "Trust=0 Offline-first Chat with local/cloud providers".to_string(),
                     route: "chat".to_string(),
                     icon: "message-square".to_string(),
+                    enabled: true,
+                },
+                ModuleMetadata {
+                    id: ModuleId::Notes,
+                    name: "Notes".to_string(),
+                    description: "Offline SQLite notes with full-text search and reversible archive".to_string(),
+                    route: "notes".to_string(),
+                    icon: "file-text".to_string(),
+                    enabled: true,
+                },
+                ModuleMetadata {
+                    id: ModuleId::Contacts,
+                    name: "Contacts".to_string(),
+                    description: "Local address book and contact management".to_string(),
+                    route: "contacts".to_string(),
+                    icon: "users".to_string(),
+                    enabled: true,
+                },
+                ModuleMetadata {
+                    id: ModuleId::Agenda,
+                    name: "Agenda".to_string(),
+                    description: "Local calendar and schedule management".to_string(),
+                    route: "agenda".to_string(),
+                    icon: "calendar".to_string(),
                     enabled: true,
                 },
             ],

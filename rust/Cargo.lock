@@ -1083,12 +1083,28 @@ dependencies = [
  "gaia-audit",
  "gaia-chat",
  "gaia-core",
+ "gaia-productivity",
  "gaia-trust",
  "serde",
  "serde_json",
  "tauri",
  "thiserror 2.0.20",
  "tokio",
+]
+
+[[package]]
+name = "gaia-productivity"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "gaia-audit",
+ "gaia-core",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.20",
+ "tokio",
+ "uuid",
 ]
 
 [[package]]
