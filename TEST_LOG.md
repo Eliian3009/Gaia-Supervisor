@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-21 17:29 — tauri-unified-hub-chat-manual
+- **Résultat** : PASS
+- **Commande / action** : lancement GUI Tauri ; contrôle Hub puis Chat industriel.
+- **Attendu** : un seul rail de navigation sur Hub et cockpit industriel complet sur Chat.
+- **Observé** : Hub présente un rail unique de dix contrôles ; Chat présente châssis, ControlRail, CRT central, bande instrumentale et inspecteur droit.
+- **Erreurs** : (aucune)
+- **Notes** : captures : `/opt/cursor/artifacts/tauri_unified_hub.png` et `/opt/cursor/artifacts/tauri_unified_chat.png`.
+
 ## 2026-08-21 17:25 — tauri-industrial-task1-unify-shell-hub-chat-green-phase
 - **Résultat** : PASS (TDD GREEN)
 - **Commande / action** :
