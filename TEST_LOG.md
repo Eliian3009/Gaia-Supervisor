@@ -12,6 +12,14 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Erreurs** : (aucune)
 - **Notes** : captures : `/opt/cursor/artifacts/tauri_unified_hub.png` et `/opt/cursor/artifacts/tauri_unified_chat.png`.
 
+## 2026-08-21 17:37 — tauri-release-build
+- **Résultat** : PASS
+- **Commande / action** : `npm run build && npx tauri build --no-bundle` dans `desktop/`.
+- **Attendu** : bundle TypeScript/Vite et binaire Rust Tauri de production.
+- **Observé** : build frontend réussi ; profil Rust `release` optimisé réussi ; binaire produit : `desktop/src-tauri/target/release/gaia-desktop-bin`.
+- **Erreurs** : (aucune)
+- **Notes** : build sans installateur, adapté à la validation Linux actuelle.
+
 ## 2026-08-21 17:25 — tauri-industrial-task1-unify-shell-hub-chat-green-phase
 - **Résultat** : PASS (TDD GREEN)
 - **Commande / action** :
