@@ -1036,6 +1036,7 @@ dependencies = [
  "gaia-chat",
  "gaia-core",
  "gaia-knowledge",
+ "gaia-network",
  "gaia-productivity",
  "gaia-system",
  "gaia-trust",
@@ -1069,6 +1070,19 @@ dependencies = [
  "sha2",
  "thiserror 2.0.20",
  "uuid",
+]
+
+[[package]]
+name = "gaia-network"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "gaia-audit",
+ "gaia-core",
+ "serde",
+ "serde_json",
+ "sysinfo",
+ "thiserror 2.0.20",
 ]
 
 [[package]]

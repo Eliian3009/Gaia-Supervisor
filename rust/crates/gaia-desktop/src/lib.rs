@@ -7,6 +7,8 @@ use gaia_chat::db::ChatDb;
 use gaia_chat::orchestrator::ChatOrchestrator;
 use gaia_core::modules::ModuleRegistry;
 use gaia_knowledge::KnowledgeDb;
+use gaia_network::collector::SysinfoNetworkCollector;
+use gaia_network::service::NetworkService;
 use gaia_productivity::ProductivityDb;
 use gaia_system::collector::SysinfoCollector;
 use gaia_system::service::SystemService;
@@ -15,6 +17,12 @@ use serde::{Deserialize, Serialize};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+pub use gaia_network::service::NetworkTelemetrySummary;
+pub use gaia_network::types::{
+    AdapterState, BluetoothAdapterStatus, ConnectivityKind, ConnectivityStatus, InterfaceType,
+    NetworkHealthDiagnostic, NetworkHealthIssue, NetworkHealthStatus, NetworkInterfaceSummary,
+    NetworkRemediationGuidance, NetworkSnapshot, NetworkSubsystemKind, WifiAdapterStatus,
+};
 pub use gaia_system::service::SystemTelemetrySummary;
 pub use gaia_system::types::{
     CpuTelemetry, DiskTelemetry, HealthDiagnostic, HealthIssue, HealthStatus, MemoryTelemetry,
@@ -44,6 +52,7 @@ pub struct AppState {
     pub productivity_db: Arc<ProductivityDb>,
     pub knowledge_db: Arc<KnowledgeDb>,
     pub system_service: Arc<SystemService>,
+    pub network_service: Arc<NetworkService>,
     pub credential_store: Arc<dyn CredentialStore>,
     pub chat_orchestrator: Arc<ChatOrchestrator>,
 }
@@ -97,6 +106,10 @@ impl Default for AppState {
         let system_service = Arc::new(
             SystemService::new(collector).with_audit_logger(audit_logger.clone()),
         );
+        let network_collector = Box::new(SysinfoNetworkCollector::new().with_source("rust-sysinfo-network"));
+        let network_service = Arc::new(
+            NetworkService::new(network_collector).with_audit_logger(audit_logger.clone()),
+        );
         let credential_store: Arc<dyn CredentialStore> =
             Arc::new(OsCredentialAdapter::new(Arc::new(InMemoryCredentialStore::new())));
 
@@ -132,6 +145,7 @@ impl Default for AppState {
             productivity_db,
             knowledge_db,
             system_service,
+            network_service,
             credential_store,
             chat_orchestrator,
         }
@@ -204,6 +218,36 @@ pub mod commands {
     ) -> Result<gaia_system::HealthDiagnostic, String> {
         state
             .system_service
+            .run_diagnostic()
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn get_network_telemetry(
+        state: State<'_, AppState>,
+    ) -> Result<gaia_network::NetworkTelemetrySummary, String> {
+        state
+            .network_service
+            .get_telemetry()
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn get_network_snapshot(
+        state: State<'_, AppState>,
+    ) -> Result<gaia_network::NetworkSnapshot, String> {
+        state
+            .network_service
+            .get_snapshot()
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn run_network_diagnostic(
+        state: State<'_, AppState>,
+    ) -> Result<gaia_network::NetworkHealthDiagnostic, String> {
+        state
+            .network_service
             .run_diagnostic()
             .map_err(|e| e.to_string())
     }
@@ -804,6 +848,9 @@ pub fn create_app<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Build
             commands::get_system_telemetry,
             commands::get_system_snapshot,
             commands::run_local_diagnostic,
+            commands::get_network_telemetry,
+            commands::get_network_snapshot,
+            commands::run_network_diagnostic,
             commands::get_app_info,
             commands::list_modules,
             commands::check_module,

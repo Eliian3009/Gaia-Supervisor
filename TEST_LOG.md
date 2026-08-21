@@ -4,6 +4,29 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-21 19:45 — rust-network-task1-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `cargo test --manifest-path /workspace/rust/Cargo.toml`
+  - `cargo check --manifest-path /workspace/desktop/src-tauri/Cargo.toml`
+  - `npm test` dans `desktop/`
+- **Attendu** :
+  - Task 1 de `2026-08-21-gaia-os-rust-network-discovery.md` complète et vérifiée :
+    1. Crate `gaia-network` ajoutée au workspace Cargo avec abstraction `NetworkCollector`, implémentation `SysinfoNetworkCollector` et stub `MockNetworkCollector`.
+    2. Modèles de données typés et véridiques pour instantanés et diagnostics réseau (`NetworkSnapshot`, `NetworkInterfaceSummary`, `ConnectivityStatus`, `WifiAdapterStatus`, `BluetoothAdapterStatus`, `NetworkHealthDiagnostic`, `NetworkHealthIssue`, `NetworkRemediationGuidance`, `NetworkTelemetrySummary`, `NetworkHealthStatus`, `NetworkSubsystemKind`, `InterfaceType`, `ConnectivityKind`, `AdapterState`). Source et horodatage de collecte explicites ; capacités matérielles Wi-Fi / Bluetooth non prises en charge modélisées de manière véridique par `AdapterState::Unavailable` / `AdapterState::NotSupported` avec `unavailable_reason` sans aucune fabrication de fausses valeurs.
+    3. Évaluateur de diagnostic de santé réseau `evaluate_network_health` classifiant les états (`Normal`, `Degraded`, `Critical`), détectant les coupures réseau, absences d'interfaces ou erreurs de paquets, et générant des conseils de remédiation textuels strictement en lecture seule (`is_safe_read_only = true`).
+    4. Crate `gaia-network` et service `NetworkService` strictement en lecture seule : aucune fonction de connexion, déconnexion, appairage bluetooth, saisie d'identifiants, altération de proxy ou de pare-feu, exécution shell, capture de paquets, requête HTTP externe ou mutation.
+    5. Intégration dans `gaia-desktop` : `AppState.network_service`, commandes Tauri typées `get_network_telemetry`, `get_network_snapshot`, `run_network_diagnostic` avec journalisation d'audit sécurisée (actions `NetworkTelemetryRead`, `NetworkSnapshotRead`, `NetworkDiagnosticRun`) sans fuite de données privées.
+    6. Enregistrement des modules `Reseau` et `Connexion` dans `ModuleRegistry` de `gaia-core` avec leurs métadonnées et routes associées.
+    7. TDD : cycle RED (7 erreurs de compilation/types vérifiées sur tests unitaires) suivi du cycle GREEN (44/44 tests Rust workspace passés, 63/63 tests frontend Vitest passés, `cargo check` src-tauri sans erreur).
+- **Observé** :
+  - `cargo test` : **44 passed** sur 9 suites de crates Rust (100% de réussite).
+  - `cargo check` (desktop/src-tauri) : succès.
+  - `npm test` : **63 passed** sur 11 suites de tests frontend.
+- **Erreurs** : (aucune).
+- **Notes** : Task 1 validée conformément aux spécifications du plan de découverte réseau Gaia-OS.
+
+
 ## 2026-08-21 19:30 — tauri-system-sante-manual
 - **Résultat** : PASS
 - **Commande / action** : lancement GUI Tauri ; navigation vers Système et Santé.

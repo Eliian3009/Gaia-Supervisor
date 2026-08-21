@@ -10,6 +10,8 @@ pub enum ModuleId {
     Agenda,
     System,
     Sante,
+    Reseau,
+    Connexion,
 }
 
 impl ModuleId {
@@ -22,6 +24,8 @@ impl ModuleId {
             ModuleId::Agenda => "agenda",
             ModuleId::System => "system",
             ModuleId::Sante => "sante",
+            ModuleId::Reseau => "reseau",
+            ModuleId::Connexion => "connexion",
         }
     }
 }
@@ -99,6 +103,22 @@ impl Default for ModuleRegistry {
                     description: "Local diagnostics, health classifications and safe remediation guidance".to_string(),
                     route: "sante".to_string(),
                     icon: "activity".to_string(),
+                    enabled: true,
+                },
+                ModuleMetadata {
+                    id: ModuleId::Reseau,
+                    name: "Réseau".to_string(),
+                    description: "Local network interfaces, IP addresses, traffic telemetry and truthful status".to_string(),
+                    route: "reseau".to_string(),
+                    icon: "network".to_string(),
+                    enabled: true,
+                },
+                ModuleMetadata {
+                    id: ModuleId::Connexion,
+                    name: "Connexion".to_string(),
+                    description: "Read-only Wi-Fi and Bluetooth adapter capability and diagnostics".to_string(),
+                    route: "connexion".to_string(),
+                    icon: "wifi".to_string(),
                     enabled: true,
                 },
             ],

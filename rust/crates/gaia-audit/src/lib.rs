@@ -41,6 +41,9 @@ pub enum AuditAction {
     SystemTelemetryRead,
     SystemSnapshotRead,
     SystemDiagnosticRun,
+    NetworkTelemetryRead,
+    NetworkSnapshotRead,
+    NetworkDiagnosticRun,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

@@ -5,7 +5,7 @@ fn test_default_registry_contains_core_and_productivity_modules() {
     let registry = ModuleRegistry::default();
     let modules = registry.list();
 
-    assert_eq!(modules.len(), 7, "Registry must contain Hub, Chat, Notes, Contacts, Agenda, System, Sante");
+    assert_eq!(modules.len(), 9, "Registry must contain Hub, Chat, Notes, Contacts, Agenda, System, Sante, Reseau, Connexion");
     
     let hub = registry.get(&ModuleId::Hub).expect("Hub module must be registered");
     assert_eq!(hub.id, ModuleId::Hub);
@@ -48,6 +48,18 @@ fn test_default_registry_contains_core_and_productivity_modules() {
     assert_eq!(sante.name, "Santé");
     assert_eq!(sante.route, "sante");
     assert!(sante.enabled);
+
+    let reseau = registry.get(&ModuleId::Reseau).expect("Reseau module must be registered");
+    assert_eq!(reseau.id, ModuleId::Reseau);
+    assert_eq!(reseau.name, "Réseau");
+    assert_eq!(reseau.route, "reseau");
+    assert!(reseau.enabled);
+
+    let connexion = registry.get(&ModuleId::Connexion).expect("Connexion module must be registered");
+    assert_eq!(connexion.id, ModuleId::Connexion);
+    assert_eq!(connexion.name, "Connexion");
+    assert_eq!(connexion.route, "connexion");
+    assert!(connexion.enabled);
 }
 
 #[test]
@@ -61,6 +73,8 @@ fn test_registry_lookup_by_string_slug() {
     assert!(registry.get_by_slug("agenda").is_some());
     assert!(registry.get_by_slug("system").is_some());
     assert!(registry.get_by_slug("sante").is_some());
+    assert!(registry.get_by_slug("reseau").is_some());
+    assert!(registry.get_by_slug("connexion").is_some());
     assert!(registry.get_by_slug("python_arbitrary_tools").is_none());
     assert!(registry.get_by_slug("arbitrary_execution").is_none());
 }
@@ -75,6 +89,8 @@ fn test_registry_rejects_unauthorized_runtime_modules() {
     assert!(registry.is_enabled("agenda"));
     assert!(registry.is_enabled("system"));
     assert!(registry.is_enabled("sante"));
+    assert!(registry.is_enabled("reseau"));
+    assert!(registry.is_enabled("connexion"));
     assert!(!registry.is_enabled("shell_exec"));
     assert!(!registry.is_enabled("python_port"));
 }

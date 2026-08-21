@@ -8,6 +8,7 @@ members = [
     "crates/gaia-productivity",
     "crates/gaia-knowledge",
     "crates/gaia-system",
+    "crates/gaia-network",
     "crates/gaia-desktop",
 ]
 

@@ -165,5 +165,26 @@ async fn test_desktop_confirmation_and_audit_flow() {
     // Verify module registry exposes system and sante
     assert!(registry.is_enabled("system"));
     assert!(registry.is_enabled("sante"));
+
+    // 12. Network Service operations through AppState
+    let net_telemetry = state.network_service.get_telemetry().expect("network telemetry");
+    assert_eq!(net_telemetry.source, "rust-sysinfo-network");
+    assert!(!net_telemetry.is_simulated);
+
+    let net_snapshot = state.network_service.get_snapshot().expect("network snapshot");
+    assert_eq!(net_snapshot.source, "rust-sysinfo-network");
+    assert!(!net_snapshot.is_simulated);
+    assert!(!net_snapshot.collected_at.is_empty());
+
+    let net_diagnostic = state.network_service.run_diagnostic().expect("network diagnostic");
+    assert_eq!(net_diagnostic.source, "rust-sysinfo-network");
+    assert!(!net_diagnostic.evaluated_at.is_empty());
+    for guidance in &net_diagnostic.remediation_guidance {
+        assert!(guidance.is_safe_read_only);
+    }
+
+    // Verify module registry exposes reseau and connexion
+    assert!(registry.is_enabled("reseau"));
+    assert!(registry.is_enabled("connexion"));
 }
 
