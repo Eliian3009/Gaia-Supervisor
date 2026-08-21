@@ -30,12 +30,23 @@ than fabricating data. `gaia-desktop` binds:
 React presents both routes through the industrial module contract, with source,
 timestamp, read-only policy, unavailable state, and audit inspector.
 
-## Future Trust=0 mutations
+## Trust=0 connection mutations
 
 Connecting, disconnecting, pairing, or changing configuration must be separate
 typed Rust commands. Each requires a user-visible preview, a single-use
 Trust=0 confirmation token bound to target and requested change, permission
-checks, and an audit result. They are explicitly out of scope here.
+checks, and an audit result.
+
+The next increment adds:
+
+- Wi-Fi/Ethernet connect and disconnect for supported adapters;
+- Bluetooth pair, unpair, connect, and disconnect for supported adapters;
+- system credential-store references for network secrets, never secret values
+  in React, SQLite, audit logs, or command payload history.
+
+Every adapter checks its platform capability and privilege before presenting a
+confirmable action. A refused, expired, mismatched, replayed, unsupported, or
+permission-denied operation fails closed with an audit result.
 
 ## Verification
 

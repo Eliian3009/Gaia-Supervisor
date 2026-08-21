@@ -25,6 +25,14 @@
 - Add typed frontend API/routes/navigation and industrial layouts with clear
   unavailable/read-only states.
 
-### Task 3: Validation
+### Task 3: Trust=0 connection and pairing adapters
+- Add platform adapter interfaces for supported Wi-Fi/Ethernet and Bluetooth
+  connection operations.
+- Add typed preview/request/confirm commands with target-bound confirmation
+  drafts, OS permission checks, credential-store references, and audit outcome.
+- Test refusal, expiry, replay, wrong target, unsupported platform, permission
+  denial, successful mock adapter execution, and secret redaction.
+
+### Task 4: Validation
 - Run workspace/frontend/Tauri build; manually inspect both routes; capture,
   journal, push, and update PR.
