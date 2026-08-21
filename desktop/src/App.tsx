@@ -3,6 +3,7 @@ import './styles/copper-console.css';
 import { HubStage } from './features/hub/HubStage';
 import { ChatStage } from './features/chat/ChatStage';
 import { NotesStage, ContactsStage, AgendaStage } from './features/productivity';
+import { FichiersStage, SavoirStage } from './features/knowledge';
 import { UniversalCommandBar } from './components/copper-console/UniversalCommandBar';
 import { ProviderRailSection } from './features/providers/ProviderRailSection';
 import { AuditLogRailSection } from './features/audit/AuditLogRailSection';
@@ -201,6 +202,28 @@ export function App() {
               <span className="nav-icon">📅</span>
               <span>AGENDA</span>
             </button>
+
+            <button
+              type="button"
+              className={`nav-button ${activeRoute === 'fichiers' ? 'active' : ''}`}
+              data-testid="nav-btn-fichiers"
+              onClick={() => setActiveRoute('fichiers')}
+              aria-label="Fichiers"
+            >
+              <span className="nav-icon">📁</span>
+              <span>FICHIERS</span>
+            </button>
+
+            <button
+              type="button"
+              className={`nav-button ${activeRoute === 'savoir' ? 'active' : ''}`}
+              data-testid="nav-btn-savoir"
+              onClick={() => setActiveRoute('savoir')}
+              aria-label="Savoir"
+            >
+              <span className="nav-icon">🧠</span>
+              <span>SAVOIR</span>
+            </button>
           </div>
 
           {activeRoute === 'chat' && (
@@ -263,6 +286,8 @@ export function App() {
                 else if (slug === 'notes') setActiveRoute('notes');
                 else if (slug === 'contacts') setActiveRoute('contacts');
                 else if (slug === 'agenda') setActiveRoute('agenda');
+                else if (slug === 'fichiers') setActiveRoute('fichiers');
+                else if (slug === 'savoir') setActiveRoute('savoir');
               }}
               onNewChat={handleCreateNewConversation}
             />
@@ -291,6 +316,14 @@ export function App() {
 
           {activeRoute === 'agenda' && (
             <AgendaStage onAuditLogUpdated={refreshAuditLogs} />
+          )}
+
+          {activeRoute === 'fichiers' && (
+            <FichiersStage onAuditLogUpdated={refreshAuditLogs} />
+          )}
+
+          {activeRoute === 'savoir' && (
+            <SavoirStage onAuditLogUpdated={refreshAuditLogs} />
           )}
         </main>
 

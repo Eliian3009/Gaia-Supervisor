@@ -81,12 +81,12 @@
 - Modify: `desktop/src/types/index.ts`
 - Modify: `desktop/src/styles/copper-console.css`
 
-- [ ] Write failing tests for explicit workspace selection, index status,
+- [x] Write failing tests for explicit workspace selection, index status,
   search result rendering, and no cloud controls.
-- [ ] Run red tests and journal results.
-- [ ] Implement local file/index/search routes in the Copper Console layout.
-- [ ] Run green frontend tests and journal results.
-- [ ] Commit.
+- [x] Run red tests and journal results.
+- [x] Implement local file/index/search routes in the Copper Console layout.
+- [x] Run green frontend tests and journal results.
+- [x] Commit.
 
 ### Task 5: Validation and walkthrough
 

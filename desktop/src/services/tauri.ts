@@ -20,6 +20,11 @@ import {
   AgendaEvent,
   CreateEventInput,
   UpdateEventInput,
+  Workspace,
+  IndexedFile,
+  IndexedFileContent,
+  SearchResult,
+  IndexSummary,
 } from '../types';
 
 export interface TauriBackend {
@@ -65,6 +70,13 @@ export interface TauriBackend {
   unarchiveEvent(id: string): Promise<AgendaEvent>;
   listEvents(includeArchived?: boolean): Promise<AgendaEvent[]>;
   searchEvents(query: string, includeArchived?: boolean): Promise<AgendaEvent[]>;
+  registerWorkspace(path: string, label?: string | null): Promise<Workspace>;
+  listWorkspaces(): Promise<Workspace[]>;
+  indexWorkspace(workspaceId: string): Promise<IndexSummary>;
+  indexWorkspaceFile(workspaceId: string, relativePath: string): Promise<IndexedFileContent>;
+  listIndexedFiles(workspaceId: string): Promise<IndexedFile[]>;
+  getIndexedFile(workspaceId: string, fileId: string): Promise<IndexedFileContent | null>;
+  searchKnowledge(query: string, workspaceId?: string | null): Promise<SearchResult[]>;
 }
 
 export class MockTauriBackend implements TauriBackend {
@@ -104,6 +116,20 @@ export class MockTauriBackend implements TauriBackend {
       version: '0.1.0',
       enabled: true,
     },
+    {
+      id: 'fichiers',
+      name: 'Fichiers',
+      description: 'Explicit local workspace registration and file indexing',
+      version: '0.1.0',
+      enabled: true,
+    },
+    {
+      id: 'savoir',
+      name: 'Savoir',
+      description: 'Local full-text search over indexed workspace files',
+      version: '0.1.0',
+      enabled: true,
+    },
   ];
 
   private providers: ProviderStatus[] = [
@@ -135,6 +161,10 @@ export class MockTauriBackend implements TauriBackend {
   private notes: Note[] = [];
   private contacts: Contact[] = [];
   private events: AgendaEvent[] = [];
+  private workspaces: Workspace[] = [];
+  private indexedFilesByWorkspace: Record<string, IndexedFile[]> = {};
+  private fileContentsById: Record<string, string> = {};
+  private indexSummaries: Record<string, IndexSummary> = {};
   private auditLogs: AuditEntry[] = [];
   private activeDrafts: Record<string, ConfirmationDraft> = {};
   private streamListeners: Record<string, ((event: ChatStreamEvent) => void)[]> = {};
@@ -671,6 +701,143 @@ export class MockTauriBackend implements TauriBackend {
     );
   }
 
+  private logKnowledgeAudit(
+    action: AuditEntry['action'],
+    entityId: string,
+    extra?: Record<string, string>
+  ) {
+    this.auditLogs.unshift({
+      id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      timestamp: new Date().toISOString(),
+      conversation_id: null,
+      provider: 'local',
+      action,
+      outcome: 'allowed',
+      message_digest: null,
+      details: { entity_type: 'knowledge', entity_id: entityId, ...extra },
+    });
+  }
+
+  private seedDefaultIndexedFiles(workspaceId: string) {
+    this.seedIndexedFile(workspaceId, 'readme.md', '# Project Readme\n\nLocal documentation for Gaia workspace.');
+    this.seedIndexedFile(workspaceId, 'notes.txt', 'Meeting notes and local references.');
+  }
+
+  seedIndexedFile(workspaceId: string, fileName: string, content: string): IndexedFile {
+    const relativePath = fileName;
+    const extension = fileName.includes('.') ? fileName.split('.').pop() ?? null : null;
+    const file: IndexedFile = {
+      id: `file_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      workspace_id: workspaceId,
+      relative_path: relativePath,
+      file_name: fileName,
+      extension,
+      size_bytes: content.length,
+      indexed_at: new Date().toISOString(),
+    };
+    if (!this.indexedFilesByWorkspace[workspaceId]) {
+      this.indexedFilesByWorkspace[workspaceId] = [];
+    }
+    this.indexedFilesByWorkspace[workspaceId].push(file);
+    this.fileContentsById[file.id] = content;
+    return file;
+  }
+
+  async registerWorkspace(path: string, label?: string | null): Promise<Workspace> {
+    const workspace: Workspace = {
+      id: `ws_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      root_path: path,
+      label: label ?? null,
+      registered_at: new Date().toISOString(),
+    };
+    this.workspaces.push(workspace);
+    this.indexedFilesByWorkspace[workspace.id] = [];
+    this.logKnowledgeAudit('knowledge_workspace_register', workspace.id);
+    return workspace;
+  }
+
+  async listWorkspaces(): Promise<Workspace[]> {
+    return [...this.workspaces];
+  }
+
+  async indexWorkspace(workspaceId: string): Promise<IndexSummary> {
+    const files = this.indexedFilesByWorkspace[workspaceId] ?? [];
+    if (files.length === 0) {
+      this.seedDefaultIndexedFiles(workspaceId);
+    }
+    const indexed = this.indexedFilesByWorkspace[workspaceId] ?? [];
+    const summary: IndexSummary = {
+      workspace_id: workspaceId,
+      files_indexed: indexed.length,
+      files_skipped: 0,
+      bytes_indexed: indexed.reduce((sum, f) => sum + f.size_bytes, 0),
+    };
+    this.indexSummaries[workspaceId] = summary;
+    this.logKnowledgeAudit('knowledge_index', workspaceId, {
+      files_indexed: String(summary.files_indexed),
+    });
+    return summary;
+  }
+
+  async indexWorkspaceFile(workspaceId: string, relativePath: string): Promise<IndexedFileContent> {
+    const content = `Indexed content for ${relativePath}`;
+    const fileName = relativePath.split('/').pop() ?? relativePath;
+    const file = this.seedIndexedFile(workspaceId, fileName, content);
+    this.logKnowledgeAudit('knowledge_index', file.id, { relative_path: relativePath });
+    return { ...file, content };
+  }
+
+  async listIndexedFiles(workspaceId: string): Promise<IndexedFile[]> {
+    return [...(this.indexedFilesByWorkspace[workspaceId] ?? [])];
+  }
+
+  async getIndexedFile(workspaceId: string, fileId: string): Promise<IndexedFileContent | null> {
+    const file = (this.indexedFilesByWorkspace[workspaceId] ?? []).find(f => f.id === fileId);
+    if (!file) return null;
+    return { ...file, content: this.fileContentsById[fileId] ?? '' };
+  }
+
+  async searchKnowledge(query: string, workspaceId?: string | null): Promise<SearchResult[]> {
+    const q = query.toLowerCase();
+    const results: SearchResult[] = [];
+    const workspaces = workspaceId
+      ? this.workspaces.filter(w => w.id === workspaceId)
+      : this.workspaces;
+
+    for (const ws of workspaces) {
+      const files = this.indexedFilesByWorkspace[ws.id] ?? [];
+      for (const file of files) {
+        const content = this.fileContentsById[file.id] ?? '';
+        if (
+          file.file_name.toLowerCase().includes(q) ||
+          file.relative_path.toLowerCase().includes(q) ||
+          content.toLowerCase().includes(q)
+        ) {
+          const idx = content.toLowerCase().indexOf(q);
+          const snippet =
+            idx >= 0
+              ? content.slice(Math.max(0, idx - 10), idx + q.length + 20)
+              : file.file_name;
+          results.push({
+            file_id: file.id,
+            workspace_id: ws.id,
+            relative_path: file.relative_path,
+            file_name: file.file_name,
+            snippet,
+            rank: 1.0,
+          });
+        }
+      }
+    }
+
+    this.logKnowledgeAudit('knowledge_search', 'search', { query_length: String(query.length) });
+    return results.sort((a, b) => b.rank - a.rank);
+  }
+
+  getIndexSummary(workspaceId: string): IndexSummary | null {
+    return this.indexSummaries[workspaceId] ?? null;
+  }
+
   // Test helper to simulate server-side stream event
   emitStreamEvent(conversationId: string, event: ChatStreamEvent) {
     const listeners = this.streamListeners[conversationId] || [];
@@ -897,6 +1064,41 @@ export class RealTauriBackend implements TauriBackend {
   async searchEvents(query: string, includeArchived?: boolean): Promise<AgendaEvent[]> {
     const invoke = await this.getInvoke();
     return invoke<AgendaEvent[]>('search_events', { query, includeArchived });
+  }
+
+  async registerWorkspace(path: string, label?: string | null): Promise<Workspace> {
+    const invoke = await this.getInvoke();
+    return invoke<Workspace>('register_workspace', { path, label });
+  }
+
+  async listWorkspaces(): Promise<Workspace[]> {
+    const invoke = await this.getInvoke();
+    return invoke<Workspace[]>('list_workspaces');
+  }
+
+  async indexWorkspace(workspaceId: string): Promise<IndexSummary> {
+    const invoke = await this.getInvoke();
+    return invoke<IndexSummary>('index_workspace', { workspaceId });
+  }
+
+  async indexWorkspaceFile(workspaceId: string, relativePath: string): Promise<IndexedFileContent> {
+    const invoke = await this.getInvoke();
+    return invoke<IndexedFileContent>('index_workspace_file', { workspaceId, relativePath });
+  }
+
+  async listIndexedFiles(workspaceId: string): Promise<IndexedFile[]> {
+    const invoke = await this.getInvoke();
+    return invoke<IndexedFile[]>('list_indexed_files', { workspaceId });
+  }
+
+  async getIndexedFile(workspaceId: string, fileId: string): Promise<IndexedFileContent | null> {
+    const invoke = await this.getInvoke();
+    return invoke<IndexedFileContent | null>('get_indexed_file', { workspaceId, fileId });
+  }
+
+  async searchKnowledge(query: string, workspaceId?: string | null): Promise<SearchResult[]> {
+    const invoke = await this.getInvoke();
+    return invoke<SearchResult[]>('search_knowledge', { query, workspaceId });
   }
 }
 

@@ -60,7 +60,10 @@ export type AuditAction =
   | 'productivity_update'
   | 'productivity_archive'
   | 'productivity_unarchive'
-  | 'productivity_search';
+  | 'productivity_search'
+  | 'knowledge_workspace_register'
+  | 'knowledge_index'
+  | 'knowledge_search';
 
 export type AuditOutcome = 'allowed' | 'denied' | 'pending' | 'failed';
 
@@ -206,4 +209,50 @@ export interface UpdateEventInput {
 
 export type ProductivityRoute = 'notes' | 'contacts' | 'agenda';
 
-export type AppRoute = 'hub' | 'chat' | ProductivityRoute;
+export type KnowledgeRoute = 'fichiers' | 'savoir';
+
+export type AppRoute = 'hub' | 'chat' | ProductivityRoute | KnowledgeRoute;
+
+export interface Workspace {
+  id: string;
+  root_path: string;
+  label: string | null;
+  registered_at: string;
+}
+
+export interface IndexedFile {
+  id: string;
+  workspace_id: string;
+  relative_path: string;
+  file_name: string;
+  extension: string | null;
+  size_bytes: number;
+  indexed_at: string;
+}
+
+export interface IndexedFileContent {
+  id: string;
+  workspace_id: string;
+  relative_path: string;
+  file_name: string;
+  extension: string | null;
+  size_bytes: number;
+  indexed_at: string;
+  content: string;
+}
+
+export interface SearchResult {
+  file_id: string;
+  workspace_id: string;
+  relative_path: string;
+  file_name: string;
+  snippet: string;
+  rank: number;
+}
+
+export interface IndexSummary {
+  workspace_id: string;
+  files_indexed: number;
+  files_skipped: number;
+  bytes_indexed: number;
+}

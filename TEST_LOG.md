@@ -4,6 +4,39 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-21 15:09 — frontend-knowledge-task4-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `npm test` dans `desktop/`
+  - `npm run build` dans `desktop/`
+  - `cargo test` dans `rust/`
+  - `cargo build` dans `desktop/src-tauri/`
+- **Attendu** :
+  - 11 nouveaux tests Vitest `knowledge_routes.test.tsx` au vert : navigation Fichiers/Savoir, layout Copper Console 3 zones, enregistrement explicite workspace, statut index, recherche locale, pas de contrôles cloud, pas de delete, pas de contenu brut dans audit metadata, préservation Hub/Chat/Trust=0.
+  - Types TS (`Workspace`, `IndexedFile`, `SearchResult`, `IndexSummary`) + méthodes `TauriBackend` knowledge (Mock + Real).
+  - Routes React `FichiersStage`, `SavoirStage` avec workspace/tree, file list, index status, filters, search results, source inspector.
+  - Régression frontend totale (44/44) et Rust (34/34) inchangée au vert.
+- **Observé** :
+  - `npm test` : **44 passed** sur 9 suites (dont 11 nouveaux tests knowledge).
+  - `npm run build` : succès (`tsc && vite build`).
+  - `cargo test` : **34 passed** ; 0 failed.
+  - `cargo build` (src-tauri) : succès.
+- **Erreurs** : (aucune).
+- **Notes** : Task 4 de `2026-08-21-gaia-os-rust-local-productivity.md` implémentée et vérifiée.
+
+## 2026-08-21 15:07 — frontend-knowledge-task4-red-phase
+- **Résultat** : FAIL (RED phase - Expected)
+- **Commande / action** :
+  - `npm test -- src/test/knowledge_routes.test.tsx` dans `desktop/`
+  - Tests rédigés dans `desktop/src/test/knowledge_routes.test.tsx`
+- **Attendu** :
+  - Échecs attendus (RED) : routes Fichiers/Savoir, nav boutons, layout 3 zones, workspace registration, index status, search results, absence delete/cloud, audit sans contenu brut — composants et wiring App non implémentés.
+- **Observé** :
+  - **11 failed** / 11 tests : `nav-btn-fichiers`, `nav-btn-savoir`, `fichiers-stage`, `savoir-stage`, command bar `/fichiers|/savoir`, flux workspace/index/search introuvables.
+- **Erreurs** :
+  - Échecs conformes au cycle TDD RED.
+- **Notes** : Prêt pour implémentation frontend knowledge Task 4.
+
 ## 2026-08-21 15:06 — frontend-productivity-task3-green-phase
 - **Résultat** : PASS (TDD GREEN)
 - **Commande / action** :

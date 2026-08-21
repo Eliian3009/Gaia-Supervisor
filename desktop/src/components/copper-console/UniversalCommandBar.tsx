@@ -29,6 +29,10 @@ export function UniversalCommandBar({
       onNavigate('contacts');
     } else if (cmd === '/agenda' || cmd === 'agenda') {
       onNavigate('agenda');
+    } else if (cmd === '/fichiers' || cmd === 'fichiers') {
+      onNavigate('fichiers');
+    } else if (cmd === '/savoir' || cmd === 'savoir') {
+      onNavigate('savoir');
     } else if (cmd === '/new' || cmd === 'new') {
       onNavigate('chat');
       onNewChat?.();
