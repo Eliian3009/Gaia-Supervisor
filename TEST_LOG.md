@@ -40,6 +40,14 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Erreurs** : (aucune)
 - **Notes** : captures : `/opt/cursor/artifacts/tauri_copper_console_hub.png` et `/opt/cursor/artifacts/tauri_copper_console_chat.png`.
 
+## 2026-08-21 00:59 — tauri-industrial-hub-manual
+- **Résultat** : PASS
+- **Commande / action** : lancement GUI Tauri du hub industriel reconstruit.
+- **Attendu** : navigation de contrôle verticale, CRT central dominant, bande instrumentale basse et quatre jauges analogiques visibles.
+- **Observé** : les quatre régions sont affichées et accessibles dans le build réel ; aucune requête externe ni identifiant cloud configuré.
+- **Erreurs** : (aucune)
+- **Notes** : capture : `/opt/cursor/artifacts/tauri_industrial_hub_real.png`.
+
 ## 2026-08-20 23:54 — tauri-rust-chat-task-5-ci-packaging-validation
 - **Résultat** : PASS (Non-GUI / Automated CI & Build Tests)
 - **Commande / action** :
