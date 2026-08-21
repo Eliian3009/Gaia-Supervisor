@@ -16,8 +16,8 @@ describe('Chat Flow & Streaming Orchestration', () => {
   it('lists conversations and creates a new conversation', async () => {
     render(<App />);
 
-    // Switch to Chat
-    fireEvent.click(screen.getByTestId('nav-btn-chat'));
+    // Switch to Chat via Hub control rail
+    fireEvent.click(screen.getByTestId('hub-nav-row-chat'));
 
     await waitFor(() => {
       expect(screen.getAllByText('Local Test Chat').length).toBeGreaterThan(0);
@@ -35,7 +35,7 @@ describe('Chat Flow & Streaming Orchestration', () => {
   it('performs local Ollama send without confirmation prompt and renders stream response', async () => {
     render(<App />);
 
-    fireEvent.click(screen.getByTestId('nav-btn-chat'));
+    fireEvent.click(screen.getByTestId('hub-nav-row-chat'));
 
     await waitFor(() => {
       expect(screen.getAllByText('Local Test Chat').length).toBeGreaterThan(0);
@@ -65,7 +65,7 @@ describe('Chat Flow & Streaming Orchestration', () => {
   it('allows switching provider and model in conversation header', async () => {
     render(<App />);
 
-    fireEvent.click(screen.getByTestId('nav-btn-chat'));
+    fireEvent.click(screen.getByTestId('hub-nav-row-chat'));
 
     await waitFor(() => {
       expect(screen.getByTestId('provider-select')).toBeInTheDocument();
@@ -82,7 +82,7 @@ describe('Chat Flow & Streaming Orchestration', () => {
   it('cancels active streaming response on cancel button click', async () => {
     render(<App />);
 
-    fireEvent.click(screen.getByTestId('nav-btn-chat'));
+    fireEvent.click(screen.getByTestId('hub-nav-row-chat'));
 
     await waitFor(() => {
       expect(screen.getByTestId('chat-message-input')).toBeInTheDocument();

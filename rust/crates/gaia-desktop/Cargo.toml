@@ -20,6 +20,7 @@ serde_json = { workspace = true }
 thiserror = { workspace = true }
 tokio = { workspace = true }
 tauri = { workspace = true }
+sysinfo = { version = "0.39.6", features = ["system"] }
 
 
 [dev-dependencies]

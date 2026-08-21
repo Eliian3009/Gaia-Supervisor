@@ -11,17 +11,17 @@ describe('Knowledge Routes (Fichiers, Savoir)', () => {
     setTauriBackend(backend);
   });
 
-  it('renders navigation buttons for Fichiers and Savoir', async () => {
+  it('renders navigation buttons on Hub and navigates to Fichiers and Savoir', async () => {
     render(<App />);
 
-    expect(screen.getByTestId('nav-btn-fichiers')).toBeInTheDocument();
-    expect(screen.getByTestId('nav-btn-savoir')).toBeInTheDocument();
+    expect(screen.getByTestId('hub-nav-row-fichiers')).toBeInTheDocument();
+    expect(screen.getByTestId('hub-nav-row-savoir')).toBeInTheDocument();
   });
 
   it('navigates to Fichiers stage with workspace tree, file list, and index status', async () => {
     render(<App />);
 
-    fireEvent.click(screen.getByTestId('nav-btn-fichiers'));
+    fireEvent.click(screen.getByTestId('hub-nav-row-fichiers'));
 
     await waitFor(() => {
       expect(screen.getByTestId('fichiers-stage')).toBeInTheDocument();
@@ -34,7 +34,7 @@ describe('Knowledge Routes (Fichiers, Savoir)', () => {
   it('navigates to Savoir stage with filters, search results, and source inspector', async () => {
     render(<App />);
 
-    fireEvent.click(screen.getByTestId('nav-btn-savoir'));
+    fireEvent.click(screen.getByTestId('hub-nav-row-savoir'));
 
     await waitFor(() => {
       expect(screen.getByTestId('savoir-stage')).toBeInTheDocument();
@@ -60,7 +60,7 @@ describe('Knowledge Routes (Fichiers, Savoir)', () => {
 
   it('registers a workspace explicitly and lists it in Fichiers', async () => {
     render(<App />);
-    fireEvent.click(screen.getByTestId('nav-btn-fichiers'));
+    fireEvent.click(screen.getByTestId('hub-nav-row-fichiers'));
 
     const pathInput = await screen.findByTestId('fichiers-workspace-path-input');
     fireEvent.change(pathInput, { target: { value: '/tmp/gaia-workspace' } });
@@ -76,7 +76,7 @@ describe('Knowledge Routes (Fichiers, Savoir)', () => {
     await backend.indexWorkspace(ws.id);
 
     render(<App />);
-    fireEvent.click(screen.getByTestId('nav-btn-fichiers'));
+    fireEvent.click(screen.getByTestId('hub-nav-row-fichiers'));
 
     await waitFor(() => {
       expect(screen.getByText('Docs')).toBeInTheDocument();
@@ -95,7 +95,7 @@ describe('Knowledge Routes (Fichiers, Savoir)', () => {
     await backend.indexWorkspace(ws.id);
 
     render(<App />);
-    fireEvent.click(screen.getByTestId('nav-btn-savoir'));
+    fireEvent.click(screen.getByTestId('hub-nav-row-savoir'));
 
     const searchInput = await screen.findByTestId('savoir-search-input');
     fireEvent.change(searchInput, { target: { value: 'readme' } });
@@ -111,7 +111,7 @@ describe('Knowledge Routes (Fichiers, Savoir)', () => {
   it('does not expose cloud sync controls in knowledge modules', async () => {
     render(<App />);
 
-    fireEvent.click(screen.getByTestId('nav-btn-fichiers'));
+    fireEvent.click(screen.getByTestId('hub-nav-row-fichiers'));
     await waitFor(() => expect(screen.getByTestId('fichiers-stage')).toBeInTheDocument());
     expect(screen.queryByText(/cloud sync/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/oauth/i)).not.toBeInTheDocument();
@@ -127,7 +127,7 @@ describe('Knowledge Routes (Fichiers, Savoir)', () => {
 
     render(<App />);
 
-    fireEvent.click(screen.getByTestId('nav-btn-fichiers'));
+    fireEvent.click(screen.getByTestId('hub-nav-row-fichiers'));
     const fichiersStage = await screen.findByTestId('fichiers-stage');
     expect(within(fichiersStage).queryByRole('button', { name: /delete/i })).not.toBeInTheDocument();
 
@@ -142,7 +142,7 @@ describe('Knowledge Routes (Fichiers, Savoir)', () => {
     await backend.seedIndexedFile(ws.id, 'secret.txt', secretContent);
 
     render(<App />);
-    fireEvent.click(screen.getByTestId('nav-btn-fichiers'));
+    fireEvent.click(screen.getByTestId('hub-nav-row-fichiers'));
     await waitFor(() => screen.getByText('AuditTest'));
     fireEvent.click(screen.getByText('AuditTest'));
 
@@ -154,7 +154,7 @@ describe('Knowledge Routes (Fichiers, Savoir)', () => {
   it('preserves Hub, Chat, and Trust=0 shell when viewing knowledge modules', async () => {
     render(<App />);
 
-    fireEvent.click(screen.getByTestId('nav-btn-fichiers'));
+    fireEvent.click(screen.getByTestId('hub-nav-row-fichiers'));
 
     await waitFor(() => {
       expect(screen.getByText(/TRUST=0 : ACTIVE/i)).toBeInTheDocument();
@@ -166,7 +166,7 @@ describe('Knowledge Routes (Fichiers, Savoir)', () => {
     fireEvent.click(screen.getByTestId('nav-btn-hub'));
     await waitFor(() => expect(screen.getByTestId('hub-stage')).toBeInTheDocument());
 
-    fireEvent.click(screen.getByTestId('nav-btn-chat'));
+    fireEvent.click(screen.getByTestId('hub-nav-row-chat'));
     await waitFor(() => expect(screen.getByTestId('chat-stage')).toBeInTheDocument());
   });
 });

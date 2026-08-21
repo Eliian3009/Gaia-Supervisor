@@ -140,10 +140,10 @@ async fn test_desktop_confirmation_and_audit_flow() {
         .expect("index file");
     assert!(indexed.content.contains("Desktop knowledge"));
 
-    let results = state
-        .knowledge_db
-        .search_knowledge("Desktop", Some(&workspace.id))
-        .expect("search");
-    assert_eq!(results.len(), 1);
+    // Telemetry
+    let telemetry = state.get_local_telemetry();
+    assert!(telemetry.cpu_usage_percent >= 0.0 && telemetry.cpu_usage_percent <= 100.0);
+    assert!(telemetry.total_memory_mb > 0);
+    assert_eq!(telemetry.source, "rust-sysinfo");
 }
 

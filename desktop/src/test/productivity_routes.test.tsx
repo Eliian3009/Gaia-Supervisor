@@ -11,18 +11,18 @@ describe('Productivity Routes (Notes, Contacts, Agenda)', () => {
     setTauriBackend(backend);
   });
 
-  it('renders navigation buttons for Notes, Contacts, and Agenda', async () => {
+  it('renders navigation buttons on Hub and navigates to Notes, Contacts, and Agenda', async () => {
     render(<App />);
 
-    expect(screen.getByTestId('nav-btn-notes')).toBeInTheDocument();
-    expect(screen.getByTestId('nav-btn-contacts')).toBeInTheDocument();
-    expect(screen.getByTestId('nav-btn-agenda')).toBeInTheDocument();
+    expect(screen.getByTestId('hub-nav-row-notes')).toBeInTheDocument();
+    expect(screen.getByTestId('hub-nav-row-contacts')).toBeInTheDocument();
+    expect(screen.getByTestId('hub-nav-row-agenda')).toBeInTheDocument();
   });
 
   it('navigates to Notes stage with three-zone Copper Console layout', async () => {
     render(<App />);
 
-    fireEvent.click(screen.getByTestId('nav-btn-notes'));
+    fireEvent.click(screen.getByTestId('hub-nav-row-notes'));
 
     await waitFor(() => {
       expect(screen.getByTestId('notes-stage')).toBeInTheDocument();
@@ -35,7 +35,7 @@ describe('Productivity Routes (Notes, Contacts, Agenda)', () => {
   it('navigates to Contacts stage with list, editor, and metadata zones', async () => {
     render(<App />);
 
-    fireEvent.click(screen.getByTestId('nav-btn-contacts'));
+    fireEvent.click(screen.getByTestId('hub-nav-row-contacts'));
 
     await waitFor(() => {
       expect(screen.getByTestId('contacts-stage')).toBeInTheDocument();
@@ -48,7 +48,7 @@ describe('Productivity Routes (Notes, Contacts, Agenda)', () => {
   it('navigates to Agenda stage with calendar nav, grid, and inspector', async () => {
     render(<App />);
 
-    fireEvent.click(screen.getByTestId('nav-btn-agenda'));
+    fireEvent.click(screen.getByTestId('hub-nav-row-agenda'));
 
     await waitFor(() => {
       expect(screen.getByTestId('agenda-stage')).toBeInTheDocument();
@@ -80,7 +80,7 @@ describe('Productivity Routes (Notes, Contacts, Agenda)', () => {
     await backend.createNote({ title: 'Test Note', content: 'Body text' });
     render(<App />);
 
-    fireEvent.click(screen.getByTestId('nav-btn-notes'));
+    fireEvent.click(screen.getByTestId('hub-nav-row-notes'));
 
     await waitFor(() => {
       expect(screen.getByText('Test Note')).toBeInTheDocument();
@@ -113,7 +113,7 @@ describe('Productivity Routes (Notes, Contacts, Agenda)', () => {
   it('does not expose cloud sync controls in productivity modules', async () => {
     render(<App />);
 
-    fireEvent.click(screen.getByTestId('nav-btn-notes'));
+    fireEvent.click(screen.getByTestId('hub-nav-row-notes'));
     await waitFor(() => expect(screen.getByTestId('notes-stage')).toBeInTheDocument());
     expect(screen.queryByText(/cloud sync/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/oauth/i)).not.toBeInTheDocument();
@@ -130,7 +130,7 @@ describe('Productivity Routes (Notes, Contacts, Agenda)', () => {
   it('preserves Hub, Chat, and Trust=0 shell when viewing productivity modules', async () => {
     render(<App />);
 
-    fireEvent.click(screen.getByTestId('nav-btn-notes'));
+    fireEvent.click(screen.getByTestId('hub-nav-row-notes'));
 
     await waitFor(() => {
       expect(screen.getByText(/TRUST=0 : ACTIVE/i)).toBeInTheDocument();
@@ -142,7 +142,7 @@ describe('Productivity Routes (Notes, Contacts, Agenda)', () => {
     fireEvent.click(screen.getByTestId('nav-btn-hub'));
     await waitFor(() => expect(screen.getByTestId('hub-stage')).toBeInTheDocument());
 
-    fireEvent.click(screen.getByTestId('nav-btn-chat'));
+    fireEvent.click(screen.getByTestId('hub-nav-row-chat'));
     await waitFor(() => expect(screen.getByTestId('chat-stage')).toBeInTheDocument());
   });
 });

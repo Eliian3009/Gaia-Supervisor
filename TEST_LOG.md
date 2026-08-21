@@ -4,6 +4,31 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-21 17:25 — tauri-industrial-task1-unify-shell-hub-chat-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `npm test` dans `desktop/`
+  - `npm run build` dans `desktop/`
+  - `cargo test --manifest-path /workspace/rust/Cargo.toml`
+  - `cargo check --manifest-path /workspace/desktop/src-tauri/Cargo.toml`
+- **Attendu** :
+  - Task 1 de `2026-08-21-gaia-os-industrial-module-ux.md` complète et vérifiée :
+    1. Hub devient la seule autorité de navigation globale (rail de navigation `App.tsx` masqué sur la vue Hub).
+    2. Fournisseurs / Trust=0 / Journal d'audit intégrés dans le châssis industriel sans colonne générique dupliquée sur Hub et Chat.
+    3. Refonte complète de `ChatStage.tsx` avec `ModuleCockpitLayout`, `IndustrialFrame`, `ControlRail` (sessions numérotées), `CRTPanel` (terminal IA avec flux et sélection de modèle), `InstrumentStrip` (état de liaison, buffer tokens, Trust=0), et `AnalogGauge` partagée (activité session).
+    4. Réutilisation du composant partagé `AnalogGauge` dans `HubStage.tsx` pour les quatre cadrans (CPU, Réseau, Température, Ventilateur).
+    5. Commande Rust typée `get_local_telemetry` via `sysinfo` dans `gaia-desktop`, intégrée aux types TypeScript et au service `TauriBackend`. Source et télémétrie explicitement étiquetées.
+    6. Lexique technique français uniforme sur le Hub, le Chat et le shell (`BLOC-NOTES CHIFFRÉ`, `ANNUAIRE CONTACTS`, `AGENDA & ÉVÉNEMENTS`, `FICHIERS & ESPACES`, `BASE DE SAVOIR`, `TERMINAL NOYAU`, etc.).
+    7. Nettoyage des conflits CSS grid et repli responsive propre du rail droit et des zones de contrôle.
+  - Régression intégrale au vert : 51/51 tests Vitest (10 suites), 34/34 tests Rust workspace (7 suites), compilation native `gaia-desktop-bin` OK.
+- **Observé** :
+  - `npm test` : **51 passed** sur 10 suites de tests frontend (100% de réussite).
+  - `npm run build` : succès (`tsc && vite build` terminé sans erreur).
+  - `cargo test` : **34 passed** sur 7 suites de crates Rust.
+  - `cargo check` (src-tauri) : succès.
+- **Erreurs** : (aucune).
+- **Notes** : Task 1 validée conformément aux spécifications du plan ergonomique industriel Gaia-OS.
+
 ## 2026-08-21 16:58 — tauri-live-industrial-hub-manual
 - **Résultat** : PASS
 - **Commande / action** : lancement GUI Tauri ; contrôle de la télémétrie locale ; navigation Hub → Notes → Hub.

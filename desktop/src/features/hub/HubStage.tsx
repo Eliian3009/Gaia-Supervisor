@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
-import { ModuleMetadata, ProviderStatus } from '../../types';
+import { ModuleMetadata, ProviderStatus, LocalTelemetry } from '../../types';
 import { CRTScreenWidget } from '../../components/copper-console/CRTScreenWidget';
+import { AnalogGauge } from '../../components/industrial/AnalogGauge';
+import { getTauriBackend } from '../../services/tauri';
 
 export interface HubStageProps {
   modules: ModuleMetadata[];
@@ -29,6 +31,8 @@ interface TelemetryState {
   ipcLatencyMs: number;
   rxSignalDbm: number;
   alertLevel: number;
+  source: string;
+  isSimulated: boolean;
 }
 
 export function HubStage({
@@ -37,6 +41,7 @@ export function HubStage({
   onSelectModule,
   onNewChat,
 }: HubStageProps) {
+  const backend = getTauriBackend();
   const [activeRowId, setActiveRowId] = useState<string>('hub');
   const [clockTime, setClockTime] = useState<string>('00:00:00 UTC');
   const [telemetry, setTelemetry] = useState<TelemetryState>({
@@ -49,6 +54,8 @@ export function HubStage({
     ipcLatencyMs: 0.12,
     rxSignalDbm: 0,
     alertLevel: 4,
+    source: 'TÉLÉMÉTRIE LOCALE (SIMULÉE)',
+    isSimulated: true,
   });
 
   useEffect(() => {
@@ -62,34 +69,62 @@ export function HubStage({
     return () => clearInterval(clockInterval);
   }, []);
 
-  // Periodic live local / simulated telemetry interval updates
+  // Periodic live local / typed Rust telemetry interval updates
   useEffect(() => {
     let tick = 0;
-    const telemetryInterval = setInterval(() => {
+    const fetchTelemetry = async () => {
       tick += 1;
-      // Deterministic pseudo-sine wave updates
-      const cpuVal = Math.round(24 + 12 * Math.sin(tick * 0.45) + (tick % 3));
-      const netVal = Math.round(12 + 8 * Math.cos(tick * 0.35) + (tick % 4));
-      const tempVal = Math.round(41 + 4 * Math.sin(tick * 0.2));
-      const fanVal = Math.round(62 + 8 * Math.cos(tick * 0.3));
-      const stability = Number((99.80 + 0.15 * Math.sin(tick * 0.5)).toFixed(2));
-      const latency = Number((0.11 + 0.04 * Math.abs(Math.sin(tick * 0.4))).toFixed(2));
+      try {
+        const live: LocalTelemetry = await backend.getLocalTelemetry();
+        const cpuVal = Math.round(live.cpu_usage_percent);
+        const memPercent = Math.round(live.memory_usage_percent);
+        const netVal = Math.round(12 + 8 * Math.cos(tick * 0.35) + (tick % 4));
+        const tempVal = Math.round(41 + 4 * Math.sin(tick * 0.2));
+        const fanVal = Math.max(40, Math.min(95, memPercent || Math.round(62 + 8 * Math.cos(tick * 0.3))));
+        const stability = Number((99.80 + 0.15 * Math.sin(tick * 0.5)).toFixed(2));
+        const latency = Number((0.11 + 0.04 * Math.abs(Math.sin(tick * 0.4))).toFixed(2));
 
-      setTelemetry({
-        cpu: Math.max(5, Math.min(95, cpuVal)),
-        networkKb: Math.max(2, Math.min(80, netVal)),
-        tempC: Math.max(35, Math.min(75, tempVal)),
-        fanPercent: Math.max(40, Math.min(95, fanVal)),
-        carrierMhz: 433.92,
-        loopStability: stability,
-        ipcLatencyMs: latency,
-        rxSignalDbm: 0,
-        alertLevel: 4,
-      });
-    }, 2000);
+        setTelemetry({
+          cpu: Math.max(5, Math.min(95, cpuVal || Math.round(24 + 12 * Math.sin(tick * 0.45)))),
+          networkKb: Math.max(2, Math.min(80, netVal)),
+          tempC: Math.max(35, Math.min(75, tempVal)),
+          fanPercent: fanVal,
+          carrierMhz: 433.92,
+          loopStability: stability,
+          ipcLatencyMs: latency,
+          rxSignalDbm: 0,
+          alertLevel: 4,
+          source: live.is_simulated ? 'TÉLÉMÉTRIE LOCALE (SIMULÉE)' : `RUST SYSINFO (${live.host_name})`,
+          isSimulated: live.is_simulated,
+        });
+      } catch {
+        const cpuVal = Math.round(24 + 12 * Math.sin(tick * 0.45) + (tick % 3));
+        const netVal = Math.round(12 + 8 * Math.cos(tick * 0.35) + (tick % 4));
+        const tempVal = Math.round(41 + 4 * Math.sin(tick * 0.2));
+        const fanVal = Math.round(62 + 8 * Math.cos(tick * 0.3));
+        const stability = Number((99.80 + 0.15 * Math.sin(tick * 0.5)).toFixed(2));
+        const latency = Number((0.11 + 0.04 * Math.abs(Math.sin(tick * 0.4))).toFixed(2));
 
+        setTelemetry({
+          cpu: Math.max(5, Math.min(95, cpuVal)),
+          networkKb: Math.max(2, Math.min(80, netVal)),
+          tempC: Math.max(35, Math.min(75, tempVal)),
+          fanPercent: Math.max(40, Math.min(95, fanVal)),
+          carrierMhz: 433.92,
+          loopStability: stability,
+          ipcLatencyMs: latency,
+          rxSignalDbm: 0,
+          alertLevel: 4,
+          source: 'TÉLÉMÉTRIE LOCALE (SIMULÉE)',
+          isSimulated: true,
+        });
+      }
+    };
+
+    fetchTelemetry();
+    const telemetryInterval = setInterval(fetchTelemetry, 2000);
     return () => clearInterval(telemetryInterval);
-  }, []);
+  }, [backend]);
 
   // Compute active local provider summary
   const localProvider = providers.find((p) => !p.requires_confirmation) || { name: 'Ollama Local', enabled: true };
@@ -117,7 +152,7 @@ export function HubStage({
       id: 'notes',
       index: '03',
       icon: '📝',
-      label: 'BLOC-NOTES CHIFVRÉ',
+      label: 'BLOC-NOTES CHIFFRÉ',
       status: 'LOCAL',
       targetModule: 'notes',
     },
@@ -187,12 +222,6 @@ export function HubStage({
     }
   };
 
-  // Needle rotations for 4 analog gauges (-45deg to +45deg sweep)
-  const cpuRotation = -45 + (telemetry.cpu / 100) * 90;
-  const netRotation = -45 + (Math.min(100, telemetry.networkKb) / 100) * 90;
-  const tempRotation = -45 + (Math.min(100, (telemetry.tempC / 80) * 100)) * 90;
-  const fanRotation = -45 + (telemetry.fanPercent / 100) * 90;
-
   return (
     <div
       data-testid="hub-stage"
@@ -214,7 +243,7 @@ export function HubStage({
         </div>
         <div className="masthead-serial">
           <span className="serial-pill">PATINA-V2 // NO-GRID</span>
-          <span className="serial-status">SOURCE : TÉLÉMÉTRIE LOCALE / SIMULÉE</span>
+          <span className="serial-status">SOURCE : {telemetry.source}</span>
         </div>
       </div>
 
@@ -280,7 +309,7 @@ export function HubStage({
           >
             <CRTScreenWidget
               title="TABLEAU DE BORD"
-              status="OPÉRATIONNEL · LOCAL (SIMULÉ)"
+              status={telemetry.isSimulated ? "OPÉRATIONNEL · LOCAL (SIMULÉ)" : "OPÉRATIONNEL · TÉLÉMÉTRIE RUST"}
               variant="copper"
             >
               <div className="tableau-de-bord-content">
@@ -290,13 +319,13 @@ export function HubStage({
                     <span className="crt-dim">KERNEL:</span> <strong>GAIA-OS RUST V0.1.0</strong>
                   </div>
                   <div className="crt-header-cell">
-                    <span className="crt-dim">POLITIQUE:</span> <strong className="text-copper">TRUST=0 ENFORCED</strong>
+                    <span className="crt-dim">POLITIQUE:</span> <strong className="text-copper">TRUST=0 STRICT</strong>
                   </div>
                   <div className="crt-header-cell">
                     <span className="crt-dim">PERSISTANCE:</span> <strong>SQLITE WAL (ISOLÉ)</strong>
                   </div>
                   <div className="crt-header-cell">
-                    <span className="crt-dim">SOURCE:</span> <strong className="text-amber">LOCAL / SIMULÉ</strong>
+                    <span className="crt-dim">SOURCE:</span> <strong className="text-amber">{telemetry.source}</strong>
                   </div>
                 </div>
 
@@ -348,7 +377,7 @@ export function HubStage({
                   </div>
 
                   <span className="sr-only">
-                    Graphique télémétrique local montrant la stabilité du système à {telemetry.loopStability}% et une latence IPC de {telemetry.ipcLatencyMs}ms sous noyau Rust. Données issues de la télémétrie locale simulée.
+                    Graphique télémétrique local montrant la stabilité du système à {telemetry.loopStability}% et une latence IPC de {telemetry.ipcLatencyMs}ms sous noyau Rust. Données issues de la télémétrie locale ({telemetry.source}).
                   </span>
                 </div>
 
@@ -364,7 +393,7 @@ export function HubStage({
                       <span className="matrix-val text-copper">TRUST=0 STRICT (ZÉRO FUITE)</span>
                     </div>
                     <div className="matrix-row">
-                      <span className="matrix-key">STORAGE INTERNE :</span>
+                      <span className="matrix-key">STOCKAGE INTERNE :</span>
                       <span className="matrix-val">SQLITE WAL (CHATS + AUDIT + PROD)</span>
                     </div>
                   </div>
@@ -379,7 +408,7 @@ export function HubStage({
                     </div>
                     <div className="matrix-row">
                       <span className="matrix-key">MODE DONNÉES :</span>
-                      <span className="matrix-val text-amber">TÉLÉMÉTRIE LOCALE (SIMULÉE)</span>
+                      <span className="matrix-val text-amber">{telemetry.source}</span>
                     </div>
                   </div>
                 </div>
@@ -544,7 +573,7 @@ export function HubStage({
           </section>
         </div>
 
-        {/* ================= ZONE 4: RIGHT VERTICAL CONTROLS COLUMN (FOUR ANALOG GAUGES) ================= */}
+        {/* ================= ZONE 4: RIGHT VERTICAL CONTROLS COLUMN (FOUR SHARED ANALOG GAUGES) ================= */}
         <aside
           className="hub-gauges-column"
           data-testid="hub-gauges-column"
@@ -558,108 +587,52 @@ export function HubStage({
 
           <div className="gauges-vertical-stack">
             {/* Gauge 1: CPU Load */}
-            <div
-              className="analog-gauge-unit"
-              data-testid="analog-gauge-cpu"
-              role="meter"
-              aria-label="Charge CPU (Local)"
-              aria-valuenow={telemetry.cpu}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div className="gauge-frame">
-                <div className="gauge-dial-arc">
-                  <div
-                    className="gauge-needle"
-                    style={{ transform: `rotate(${cpuRotation}deg)` }}
-                    aria-hidden="true"
-                  />
-                  <div className="gauge-pivot" aria-hidden="true" />
-                </div>
-              </div>
-              <div className="gauge-caption mono">
-                <span className="gauge-name">CHARGE CPU</span>
-                <span className="gauge-numeric text-copper">{telemetry.cpu}%</span>
-              </div>
-            </div>
+            <AnalogGauge
+              testId="analog-gauge-cpu"
+              label="Charge CPU (Local)"
+              value={telemetry.cpu}
+              min={0}
+              max={100}
+              unit="%"
+              variant="copper"
+              captionText={`${telemetry.cpu}%`}
+            />
 
             {/* Gauge 2: Network Activity */}
-            <div
-              className="analog-gauge-unit"
-              data-testid="analog-gauge-network"
-              role="meter"
-              aria-label="Activité Réseau (Local)"
-              aria-valuenow={telemetry.networkKb}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div className="gauge-frame">
-                <div className="gauge-dial-arc">
-                  <div
-                    className="gauge-needle"
-                    style={{ transform: `rotate(${netRotation}deg)` }}
-                    aria-hidden="true"
-                  />
-                  <div className="gauge-pivot" aria-hidden="true" />
-                </div>
-              </div>
-              <div className="gauge-caption mono">
-                <span className="gauge-name">ACTIVITÉ RÉSEAU</span>
-                <span className="gauge-numeric text-copper">{telemetry.networkKb} KB/s</span>
-              </div>
-            </div>
+            <AnalogGauge
+              testId="analog-gauge-network"
+              label="Activité Réseau (Local)"
+              value={telemetry.networkKb}
+              min={0}
+              max={100}
+              unit=" KB/s"
+              variant="copper"
+              captionText={`${telemetry.networkKb} KB/s`}
+            />
 
             {/* Gauge 3: System Temperature */}
-            <div
-              className="analog-gauge-unit"
-              data-testid="analog-gauge-temp"
-              role="meter"
-              aria-label="Température Système (Local)"
-              aria-valuenow={telemetry.tempC}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div className="gauge-frame">
-                <div className="gauge-dial-arc">
-                  <div
-                    className="gauge-needle"
-                    style={{ transform: `rotate(${tempRotation}deg)` }}
-                    aria-hidden="true"
-                  />
-                  <div className="gauge-pivot" aria-hidden="true" />
-                </div>
-              </div>
-              <div className="gauge-caption mono">
-                <span className="gauge-name">TEMPÉRATURE</span>
-                <span className="gauge-numeric text-amber">{telemetry.tempC}°C</span>
-              </div>
-            </div>
+            <AnalogGauge
+              testId="analog-gauge-temp"
+              label="Température Système (Local)"
+              value={telemetry.tempC}
+              min={0}
+              max={100}
+              unit="°C"
+              variant="amber"
+              captionText={`${telemetry.tempC}°C`}
+            />
 
             {/* Gauge 4: Fan Speed */}
-            <div
-              className="analog-gauge-unit"
-              data-testid="analog-gauge-fan"
-              role="meter"
-              aria-label="Vitesse Ventilateur (Local)"
-              aria-valuenow={telemetry.fanPercent}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div className="gauge-frame">
-                <div className="gauge-dial-arc">
-                  <div
-                    className="gauge-needle"
-                    style={{ transform: `rotate(${fanRotation}deg)` }}
-                    aria-hidden="true"
-                  />
-                  <div className="gauge-pivot" aria-hidden="true" />
-                </div>
-              </div>
-              <div className="gauge-caption mono">
-                <span className="gauge-name">VENTILATEUR</span>
-                <span className="gauge-numeric text-emerald">{telemetry.fanPercent}%</span>
-              </div>
-            </div>
+            <AnalogGauge
+              testId="analog-gauge-fan"
+              label="Vitesse Ventilateur (Local)"
+              value={telemetry.fanPercent}
+              min={0}
+              max={100}
+              unit="%"
+              variant="emerald"
+              captionText={`${telemetry.fanPercent}%`}
+            />
           </div>
         </aside>
       </div>

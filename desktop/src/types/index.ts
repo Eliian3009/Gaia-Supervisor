@@ -6,6 +6,18 @@ export interface ModuleMetadata {
   enabled: boolean;
 }
 
+export interface LocalTelemetry {
+  cpu_usage_percent: number;
+  used_memory_mb: number;
+  total_memory_mb: number;
+  memory_usage_percent: number;
+  host_name: string;
+  os_name: string;
+  uptime_seconds: number;
+  is_simulated: boolean;
+  source: string;
+}
+
 export interface AppInfo {
   name: string;
   version: string;

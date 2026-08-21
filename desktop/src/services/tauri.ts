@@ -1,5 +1,6 @@
 import {
   AppInfo,
+  LocalTelemetry,
   ModuleMetadata,
   ProviderStatus,
   ConfirmationDraftRequest,
@@ -28,6 +29,7 @@ import {
 } from '../types';
 
 export interface TauriBackend {
+  getLocalTelemetry(): Promise<LocalTelemetry>;
   getAppInfo(): Promise<AppInfo>;
   listModules(): Promise<ModuleMetadata[]>;
   checkModule(slug: string): Promise<boolean>;
@@ -168,6 +170,20 @@ export class MockTauriBackend implements TauriBackend {
   private auditLogs: AuditEntry[] = [];
   private activeDrafts: Record<string, ConfirmationDraft> = {};
   private streamListeners: Record<string, ((event: ChatStreamEvent) => void)[]> = {};
+
+  async getLocalTelemetry(): Promise<LocalTelemetry> {
+    return {
+      cpu_usage_percent: 28.0,
+      used_memory_mb: 2048,
+      total_memory_mb: 8192,
+      memory_usage_percent: 25.0,
+      host_name: 'localhost',
+      os_name: 'Gaia-OS (Mock)',
+      uptime_seconds: 3600,
+      is_simulated: true,
+      source: 'mock-backend',
+    };
+  }
 
   async getAppInfo(): Promise<AppInfo> {
     return {
@@ -867,6 +883,11 @@ export class RealTauriBackend implements TauriBackend {
   async getAppInfo(): Promise<AppInfo> {
     const invoke = await this.getInvoke();
     return invoke<AppInfo>('get_app_info');
+  }
+
+  async getLocalTelemetry(): Promise<LocalTelemetry> {
+    const invoke = await this.getInvoke();
+    return invoke<LocalTelemetry>('get_local_telemetry');
   }
 
   async listModules(): Promise<ModuleMetadata[]> {

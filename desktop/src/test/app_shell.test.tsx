@@ -3,7 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { App } from '../App';
 import { MockTauriBackend, setTauriBackend } from '../services/tauri';
 
-describe('Copper Console App Shell Layout & Navigation', () => {
+describe('Gaia-OS Shell Layout & Industrial Hub Navigation', () => {
   let backend: MockTauriBackend;
 
   beforeEach(() => {
@@ -11,50 +11,47 @@ describe('Copper Console App Shell Layout & Navigation', () => {
     setTauriBackend(backend);
   });
 
-  it('renders 3-zone layout with header, left context nav, center stage, and right status rail', async () => {
+  it('renders top copper console header and Hub as sole global navigation authority by default', async () => {
     render(<App />);
 
     // Header with branding and Trust=0 badge
     expect(screen.getByText(/Gaia-OS Copper Console/i)).toBeInTheDocument();
     expect(screen.getByText(/TRUST=0 : ACTIVE/i)).toBeInTheDocument();
 
-    // Left Navigation zone
-    const leftNav = screen.getByTestId('left-context-nav');
-    expect(leftNav).toBeInTheDocument();
-    expect(screen.getByTestId('nav-btn-hub')).toBeInTheDocument();
-    expect(screen.getByTestId('nav-btn-chat')).toBeInTheDocument();
+    // On Hub view, HubStage is the sole navigation authority (no duplicate App.tsx nav rail)
+    expect(screen.queryByTestId('left-context-nav')).not.toBeInTheDocument();
+    expect(screen.getByTestId('hub-stage')).toBeInTheDocument();
+    expect(screen.getByTestId('hub-gaia-nav')).toBeInTheDocument();
 
-    // Center Stage zone
-    const centerStage = screen.getByTestId('center-command-stage');
-    expect(centerStage).toBeInTheDocument();
-
-    // Universal Command Input
+    // Universal Command Input in header
     expect(screen.getByTestId('universal-command-input')).toBeInTheDocument();
-
-    // Right Status & Audit Rail zone
-    const rightRail = screen.getByTestId('right-status-rail');
-    expect(rightRail).toBeInTheDocument();
   });
 
-  it('navigates between Hub and Chat stage using left navigation', async () => {
+  it('navigates from Hub to Chat stage using Hub control rail and back using left context nav', async () => {
     render(<App />);
 
     expect(screen.getByTestId('hub-stage')).toBeInTheDocument();
     expect(screen.queryByTestId('chat-stage')).not.toBeInTheDocument();
 
-    const chatBtn = screen.getByTestId('nav-btn-chat');
-    fireEvent.click(chatBtn);
+    // Click Chat on Hub's 10-row control rail (Row 02)
+    const hubChatBtn = screen.getByTestId('hub-nav-row-chat');
+    fireEvent.click(hubChatBtn);
 
     await waitFor(() => {
       expect(screen.getByTestId('chat-stage')).toBeInTheDocument();
       expect(screen.queryByTestId('hub-stage')).not.toBeInTheDocument();
     });
 
+    // In Chat module, contextual nav rail is active
+    const leftNav = screen.getByTestId('left-context-nav');
+    expect(leftNav).toBeInTheDocument();
+
     const hubBtn = screen.getByTestId('nav-btn-hub');
     fireEvent.click(hubBtn);
 
     await waitFor(() => {
       expect(screen.getByTestId('hub-stage')).toBeInTheDocument();
+      expect(screen.queryByTestId('left-context-nav')).not.toBeInTheDocument();
     });
   });
 
@@ -80,8 +77,15 @@ describe('Copper Console App Shell Layout & Navigation', () => {
     });
   });
 
-  it('toggles right rail collapse for responsive viewports', async () => {
+  it('toggles right rail collapse on productivity routes where external rail is mounted', async () => {
     render(<App />);
+
+    // Navigate to Notes via Hub
+    fireEvent.click(screen.getByTestId('hub-nav-row-notes'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('notes-stage')).toBeInTheDocument();
+    });
 
     const toggleRailBtn = screen.getByTestId('toggle-right-rail-btn');
     expect(toggleRailBtn).toBeInTheDocument();

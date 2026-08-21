@@ -140,136 +140,138 @@ export function App() {
       </header>
 
       {/* 3-Zone Workspace Body */}
-      <div className="app-main">
-        {/* Zone 1: Left Navigation & Context Rail */}
-        <nav
-          className="nav-rail"
-          data-testid="left-context-nav"
-          aria-label="Module navigation"
-        >
-          <div className="nav-modules-group">
-            <button
-              type="button"
-              className={`nav-button ${activeRoute === 'hub' ? 'active' : ''}`}
-              data-testid="nav-btn-hub"
-              onClick={() => setActiveRoute('hub')}
-              aria-label="Hub"
-            >
-              <span className="nav-icon">⬡</span>
-              <span>HUB</span>
-            </button>
+      <div className={`app-main ${activeRoute === 'hub' ? 'hub-active-workspace' : ''}`}>
+        {/* Zone 1: Left Navigation & Context Rail (Hidden on Hub where HubStage provides the sole global navigation) */}
+        {activeRoute !== 'hub' && (
+          <nav
+            className="nav-rail"
+            data-testid="left-context-nav"
+            aria-label="Module navigation"
+          >
+            <div className="nav-modules-group">
+              <button
+                type="button"
+                className="nav-button"
+                data-testid="nav-btn-hub"
+                onClick={() => setActiveRoute('hub')}
+                aria-label="Hub"
+              >
+                <span className="nav-icon">⬡</span>
+                <span>HUB</span>
+              </button>
 
-            <button
-              type="button"
-              className={`nav-button ${activeRoute === 'chat' ? 'active' : ''}`}
-              data-testid="nav-btn-chat"
-              onClick={() => setActiveRoute('chat')}
-              aria-label="Chat"
-            >
-              <span className="nav-icon">💬</span>
-              <span>CHAT</span>
-            </button>
+              <button
+                type="button"
+                className={`nav-button ${activeRoute === 'chat' ? 'active' : ''}`}
+                data-testid="nav-btn-chat"
+                onClick={() => setActiveRoute('chat')}
+                aria-label="Chat"
+              >
+                <span className="nav-icon">💬</span>
+                <span>CHAT</span>
+              </button>
 
-            <button
-              type="button"
-              className={`nav-button ${activeRoute === 'notes' ? 'active' : ''}`}
-              data-testid="nav-btn-notes"
-              onClick={() => setActiveRoute('notes')}
-              aria-label="Notes"
-            >
-              <span className="nav-icon">📝</span>
-              <span>NOTES</span>
-            </button>
+              <button
+                type="button"
+                className={`nav-button ${activeRoute === 'notes' ? 'active' : ''}`}
+                data-testid="nav-btn-notes"
+                onClick={() => setActiveRoute('notes')}
+                aria-label="Notes"
+              >
+                <span className="nav-icon">📝</span>
+                <span>NOTES</span>
+              </button>
 
-            <button
-              type="button"
-              className={`nav-button ${activeRoute === 'contacts' ? 'active' : ''}`}
-              data-testid="nav-btn-contacts"
-              onClick={() => setActiveRoute('contacts')}
-              aria-label="Contacts"
-            >
-              <span className="nav-icon">👥</span>
-              <span>CONTACTS</span>
-            </button>
+              <button
+                type="button"
+                className={`nav-button ${activeRoute === 'contacts' ? 'active' : ''}`}
+                data-testid="nav-btn-contacts"
+                onClick={() => setActiveRoute('contacts')}
+                aria-label="Contacts"
+              >
+                <span className="nav-icon">👥</span>
+                <span>CONTACTS</span>
+              </button>
 
-            <button
-              type="button"
-              className={`nav-button ${activeRoute === 'agenda' ? 'active' : ''}`}
-              data-testid="nav-btn-agenda"
-              onClick={() => setActiveRoute('agenda')}
-              aria-label="Agenda"
-            >
-              <span className="nav-icon">📅</span>
-              <span>AGENDA</span>
-            </button>
+              <button
+                type="button"
+                className={`nav-button ${activeRoute === 'agenda' ? 'active' : ''}`}
+                data-testid="nav-btn-agenda"
+                onClick={() => setActiveRoute('agenda')}
+                aria-label="Agenda"
+              >
+                <span className="nav-icon">📅</span>
+                <span>AGENDA</span>
+              </button>
 
-            <button
-              type="button"
-              className={`nav-button ${activeRoute === 'fichiers' ? 'active' : ''}`}
-              data-testid="nav-btn-fichiers"
-              onClick={() => setActiveRoute('fichiers')}
-              aria-label="Fichiers"
-            >
-              <span className="nav-icon">📁</span>
-              <span>FICHIERS</span>
-            </button>
+              <button
+                type="button"
+                className={`nav-button ${activeRoute === 'fichiers' ? 'active' : ''}`}
+                data-testid="nav-btn-fichiers"
+                onClick={() => setActiveRoute('fichiers')}
+                aria-label="Fichiers"
+              >
+                <span className="nav-icon">📁</span>
+                <span>FICHIERS</span>
+              </button>
 
-            <button
-              type="button"
-              className={`nav-button ${activeRoute === 'savoir' ? 'active' : ''}`}
-              data-testid="nav-btn-savoir"
-              onClick={() => setActiveRoute('savoir')}
-              aria-label="Savoir"
-            >
-              <span className="nav-icon">🧠</span>
-              <span>SAVOIR</span>
-            </button>
-          </div>
-
-          {activeRoute === 'chat' && (
-            <div className="nav-conversations-section">
-              <div className="nav-section-title">
-                <span>CONVERSATIONS</span>
-                <button
-                  type="button"
-                  className="btn-icon-add"
-                  onClick={handleCreateNewConversation}
-                  title="New Conversation"
-                  aria-label="New Conversation"
-                >
-                  +
-                </button>
-              </div>
-
-              <div className="nav-conversations-list">
-                {conversations.map((c) => (
-                  <div
-                    key={c.id}
-                    className={`nav-conv-item ${c.id === activeConversationId ? 'active' : ''}`}
-                    onClick={() => setActiveConversationId(c.id)}
-                    role="button"
-                    tabIndex={0}
-                  >
-                    <span className="conv-title" title={c.title}>
-                      {c.title}
-                    </span>
-                    <button
-                      type="button"
-                      className="btn-conv-delete"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeleteConversation(c.id);
-                      }}
-                      title="Delete Conversation"
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-              </div>
+              <button
+                type="button"
+                className={`nav-button ${activeRoute === 'savoir' ? 'active' : ''}`}
+                data-testid="nav-btn-savoir"
+                onClick={() => setActiveRoute('savoir')}
+                aria-label="Savoir"
+              >
+                <span className="nav-icon">🧠</span>
+                <span>SAVOIR</span>
+              </button>
             </div>
-          )}
-        </nav>
+
+            {activeRoute === 'chat' && (
+              <div className="nav-conversations-section">
+                <div className="nav-section-title">
+                  <span>CONVERSATIONS</span>
+                  <button
+                    type="button"
+                    className="btn-icon-add"
+                    onClick={handleCreateNewConversation}
+                    title="Nouvelle conversation"
+                    aria-label="Nouvelle conversation"
+                  >
+                    +
+                  </button>
+                </div>
+
+                <div className="nav-conversations-list">
+                  {conversations.map((c) => (
+                    <div
+                      key={c.id}
+                      className={`nav-conv-item ${c.id === activeConversationId ? 'active' : ''}`}
+                      onClick={() => setActiveConversationId(c.id)}
+                      role="button"
+                      tabIndex={0}
+                    >
+                      <span className="conv-title" title={c.title}>
+                        {c.title}
+                      </span>
+                      <button
+                        type="button"
+                        className="btn-conv-delete"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteConversation(c.id);
+                        }}
+                        title="Fermer la conversation"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </nav>
+        )}
 
         {/* Zone 2: Center Universal Command & Hub/Chat Stage */}
         <main
@@ -303,6 +305,9 @@ export function App() {
               onDeleteConversation={handleDeleteConversation}
               onConversationUpdated={refreshConversations}
               onAuditLogUpdated={refreshAuditLogs}
+              auditLogs={auditLogs}
+              onSetCredential={handleSetCredential}
+              onDeleteCredential={handleDeleteCredential}
             />
           )}
 
@@ -327,25 +332,27 @@ export function App() {
           )}
         </main>
 
-        {/* Zone 3: Right Provider Status & Security Audit Rail */}
-        <aside
-          className={`right-status-rail ${isRightRailCollapsed ? 'collapsed' : ''}`}
-          data-testid="right-status-rail"
-          aria-label="Provider Status and Audit Rail"
-        >
-          <div className="rail-content-wrap">
-            <ProviderRailSection
-              providers={providers}
-              onSetCredential={handleSetCredential}
-              onDeleteCredential={handleDeleteCredential}
-            />
+        {/* Zone 3: Right Provider Status & Security Audit Rail (Hidden on Hub and Chat where right status is natively integrated) */}
+        {activeRoute !== 'hub' && activeRoute !== 'chat' && (
+          <aside
+            className={`right-status-rail ${isRightRailCollapsed ? 'collapsed' : ''}`}
+            data-testid="right-status-rail"
+            aria-label="Rail d'état des fournisseurs et audit"
+          >
+            <div className="rail-content-wrap">
+              <ProviderRailSection
+                providers={providers}
+                onSetCredential={handleSetCredential}
+                onDeleteCredential={handleDeleteCredential}
+              />
 
-            <AuditLogRailSection
-              entries={auditLogs}
-              onRefresh={refreshAuditLogs}
-            />
-          </div>
-        </aside>
+              <AuditLogRailSection
+                entries={auditLogs}
+                onRefresh={refreshAuditLogs}
+              />
+            </div>
+          </aside>
+        )}
       </div>
     </div>
   );

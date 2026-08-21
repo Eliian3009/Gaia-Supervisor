@@ -14,6 +14,9 @@ describe('Providers Rail & Zero-Secret Leak Invariants', () => {
   it('renders provider status list with Ollama local and disabled cloud providers', async () => {
     render(<App />);
 
+    // Switch to Chat or Notes to view provider status
+    fireEvent.click(screen.getByTestId('hub-nav-row-chat'));
+
     await waitFor(() => {
       expect(screen.getByTestId('provider-status-ollama')).toBeInTheDocument();
       expect(screen.getByTestId('provider-status-openrouter')).toBeInTheDocument();
@@ -29,6 +32,9 @@ describe('Providers Rail & Zero-Secret Leak Invariants', () => {
 
   it('allows setting provider credential via password input without displaying key value', async () => {
     render(<App />);
+
+    // Switch to Chat
+    fireEvent.click(screen.getByTestId('hub-nav-row-chat'));
 
     // Click configure button for OpenRouter
     const configBtn = await screen.findByTestId('configure-key-btn-openrouter');
@@ -67,6 +73,9 @@ describe('Providers Rail & Zero-Secret Leak Invariants', () => {
   it('allows removing provider credentials cleanly', async () => {
     await backend.setProviderCredential('openrouter', 'sk-initial-key');
     render(<App />);
+
+    // Switch to Chat
+    fireEvent.click(screen.getByTestId('hub-nav-row-chat'));
 
     const deleteKeyBtn = await screen.findByTestId('delete-key-btn-openrouter');
     fireEvent.click(deleteKeyBtn);

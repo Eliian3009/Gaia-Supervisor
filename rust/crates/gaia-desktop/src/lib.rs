@@ -9,8 +9,23 @@ use gaia_core::modules::ModuleRegistry;
 use gaia_knowledge::KnowledgeDb;
 use gaia_productivity::ProductivityDb;
 use gaia_trust::ConfirmationAuthority;
+use serde::{Deserialize, Serialize};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+use sysinfo::System;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LocalTelemetry {
+    pub cpu_usage_percent: f32,
+    pub used_memory_mb: u64,
+    pub total_memory_mb: u64,
+    pub memory_usage_percent: f32,
+    pub host_name: String,
+    pub os_name: String,
+    pub uptime_seconds: u64,
+    pub is_simulated: bool,
+    pub source: String,
+}
 
 #[derive(Clone)]
 pub struct AppState {
@@ -22,10 +37,62 @@ pub struct AppState {
     pub knowledge_db: Arc<KnowledgeDb>,
     pub credential_store: Arc<dyn CredentialStore>,
     pub chat_orchestrator: Arc<ChatOrchestrator>,
+    pub system_info: Arc<Mutex<System>>,
+}
+
+impl AppState {
+    pub fn get_local_telemetry(&self) -> LocalTelemetry {
+        if let Ok(mut sys) = self.system_info.lock() {
+            sys.refresh_cpu_all();
+            sys.refresh_memory();
+
+            let cpus = sys.cpus();
+            let avg_cpu = if !cpus.is_empty() {
+                cpus.iter().map(|c| c.cpu_usage()).sum::<f32>() / cpus.len() as f32
+            } else {
+                sys.global_cpu_usage()
+            };
+
+            let total_mem = sys.total_memory() / (1024 * 1024);
+            let used_mem = sys.used_memory() / (1024 * 1024);
+            let mem_percent = if total_mem > 0 {
+                (used_mem as f32 / total_mem as f32) * 100.0
+            } else {
+                0.0
+            };
+
+            LocalTelemetry {
+                cpu_usage_percent: (avg_cpu * 10.0).round() / 10.0,
+                used_memory_mb: used_mem,
+                total_memory_mb: total_mem,
+                memory_usage_percent: (mem_percent * 10.0).round() / 10.0,
+                host_name: System::host_name().unwrap_or_else(|| "localhost".to_string()),
+                os_name: System::name().unwrap_or_else(|| "Linux".to_string()),
+                uptime_seconds: System::uptime(),
+                is_simulated: false,
+                source: "rust-sysinfo".to_string(),
+            }
+        } else {
+            LocalTelemetry {
+                cpu_usage_percent: 25.0,
+                used_memory_mb: 2048,
+                total_memory_mb: 8192,
+                memory_usage_percent: 25.0,
+                host_name: "localhost".to_string(),
+                os_name: "Gaia-OS".to_string(),
+                uptime_seconds: 0,
+                is_simulated: true,
+                source: "simulated-fallback".to_string(),
+            }
+        }
+    }
 }
 
 impl Default for AppState {
     fn default() -> Self {
+        let mut sys = System::new_all();
+        sys.refresh_all();
+        let system_info = Arc::new(Mutex::new(sys));
         let audit_logger = AuditLogger::in_memory().expect("in-memory audit logger");
         let confirmation_authority = ConfirmationAuthority::new(Duration::from_secs(60))
             .with_audit_logger(audit_logger.clone());
@@ -76,6 +143,7 @@ impl Default for AppState {
             knowledge_db,
             credential_store,
             chat_orchestrator,
+            system_info,
         }
     }
 }
@@ -111,6 +179,13 @@ pub mod commands {
         pub enabled: bool,
         pub requires_confirmation: bool,
         pub has_key: bool,
+    }
+
+    #[tauri::command]
+    pub fn get_local_telemetry(
+        state: State<'_, AppState>,
+    ) -> Result<crate::LocalTelemetry, String> {
+        Ok(state.get_local_telemetry())
     }
 
     #[tauri::command]
@@ -698,11 +773,14 @@ pub mod commands {
 }
 
 pub use commands::AppInfo;
+pub use commands::ProviderStatus;
+pub use commands::SendChatMessagePayload;
 
 pub fn create_app<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
     builder
         .manage(AppState::default())
         .invoke_handler(tauri::generate_handler![
+            commands::get_local_telemetry,
             commands::get_app_info,
             commands::list_modules,
             commands::check_module,

@@ -5,10 +5,21 @@ import {
   ProviderStatus,
   ConfirmationDraft,
   ChatStreamEvent,
+  AuditEntry,
 } from '../../types';
 import { getTauriBackend } from '../../services/tauri';
 import { sha256Hex } from '../../utils/crypto';
 import { Trust0ConfirmationModal } from '../../components/copper-console/Trust0ConfirmationModal';
+import { ProviderRailSection } from '../providers/ProviderRailSection';
+import { AuditLogRailSection } from '../audit/AuditLogRailSection';
+import {
+  IndustrialFrame,
+  ControlRail,
+  CRTPanel,
+  InstrumentStrip,
+  AnalogGauge,
+  ModuleCockpitLayout,
+} from '../../components/industrial';
 
 export interface ChatStageProps {
   conversations: Conversation[];
@@ -19,15 +30,23 @@ export interface ChatStageProps {
   onDeleteConversation?: (id: string) => void;
   onConversationUpdated?: () => void;
   onAuditLogUpdated?: () => void;
+  auditLogs?: AuditEntry[];
+  onSetCredential?: (provider: string, apiKey: string) => Promise<void>;
+  onDeleteCredential?: (provider: string) => Promise<void>;
 }
 
 export function ChatStage({
   conversations,
   activeConversationId,
   providers,
+  onSelectConversation,
   onNewConversation,
+  onDeleteConversation,
   onConversationUpdated,
   onAuditLogUpdated,
+  auditLogs = [],
+  onSetCredential,
+  onDeleteCredential,
 }: ChatStageProps) {
   const backend = getTauriBackend();
 
@@ -155,14 +174,14 @@ export function ChatStage({
           conversation_id: activeConversationId,
           provider: currentConversation.provider,
           message_digest: digest,
-          description: `Cloud Chat Prompt (${prompt.length} chars)`,
+          description: `Message Cloud (${prompt.length} car)`,
         });
 
         setPendingDraft(draft);
         setPendingPrompt(prompt);
         onAuditLogUpdated?.();
       } catch (err) {
-        setErrorMessage(`Failed to issue confirmation draft: ${err}`);
+        setErrorMessage(`Échec émission jeton Trust=0 : ${err}`);
       }
       return;
     }
@@ -195,7 +214,7 @@ export function ChatStage({
       });
 
       if (!confirmed) {
-        throw new Error('Confirmation was rejected');
+        throw new Error('La confirmation a été refusée');
       }
 
       const promptToSend = pendingPrompt;
@@ -231,7 +250,7 @@ export function ChatStage({
       });
       onAuditLogUpdated?.();
     } catch (err) {
-      console.error('Denial error', err);
+      console.error('Erreur refus jeton', err);
     } finally {
       setPendingDraft(null);
       setPendingPrompt('');
@@ -245,155 +264,286 @@ export function ChatStage({
     setStreamDelta('');
   };
 
+  // Build items for ControlRail from conversations list
+  const conversationRailItems = conversations.map((conv, index) => ({
+    id: conv.id,
+    index: String(index + 1).padStart(2, '0'),
+    icon: '💬',
+    label: conv.title || 'Conversation',
+    status: conv.provider === 'ollama' ? 'LOCAL' : 'CLOUD',
+    active: conv.id === activeConversationId,
+    onClick: () => onSelectConversation?.(conv.id),
+  }));
+
+  const totalTokensEstimated = messages.reduce((acc, m) => acc + Math.round(m.content.length / 4), 0);
+
   return (
-    <div data-testid="chat-stage" className="chat-stage">
-      {/* Top Conversation Header & Controls */}
-      <div className="chat-stage-header">
-        <div className="chat-header-left">
-          <h1 className="stage-title">
-            {currentConversation ? currentConversation.title : 'Chat Module'}
-          </h1>
-          <div className="chat-provider-controls">
-            <label className="control-label" htmlFor="provider-select">Provider:</label>
-            <select
-              id="provider-select"
-              data-testid="provider-select"
-              className="copper-select"
-              value={currentConversation?.provider || 'ollama'}
-              onChange={(e) => handleProviderChange(e.target.value)}
-              disabled={!activeConversationId || isStreaming}
-            >
-              {providers.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} {p.requires_confirmation ? '(Trust=0 Cloud)' : '(Local)'}
-                </option>
-              ))}
-            </select>
-
-            <label className="control-label" htmlFor="model-select">Model:</label>
-            <input
-              id="model-select"
-              type="text"
-              data-testid="model-input"
-              className="copper-input-sm"
-              value={currentConversation?.model || 'qwen2.5:3b'}
-              onChange={(e) => handleModelChange(e.target.value)}
-              disabled={!activeConversationId || isStreaming}
-            />
-          </div>
-        </div>
-
-        <div className="chat-header-actions">
-          <button
-            type="button"
-            className="btn-copper-primary"
-            data-testid="new-conversation-btn"
-            onClick={onNewConversation}
-          >
-            + New Conversation
-          </button>
-        </div>
-      </div>
-
-      {errorMessage && (
-        <div className="chat-error-banner" role="alert">
-          <span>⚠️ {errorMessage}</span>
-          <button type="button" className="btn-close-sm" onClick={() => setErrorMessage(null)}>✕</button>
-        </div>
-      )}
-
-      {/* Messages Scroll Area */}
-      <div className="chat-messages-container" data-testid="chat-messages-container">
-        {messages.length === 0 && !isStreaming ? (
-          <div className="chat-empty-state">
-            <div className="empty-icon">💬</div>
-            <h3>No Messages Yet</h3>
-            <p>
-              Send a message to start conversing with{' '}
-              <strong>{currentConversation?.provider || 'Ollama (Local)'}</strong>.
-            </p>
-          </div>
-        ) : (
-          messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`chat-bubble-wrap ${msg.role === 'user' ? 'bubble-user' : 'bubble-assistant'}`}
-              data-testid={`message-${msg.id}`}
-            >
-              <div className="bubble-header">
-                <span className="bubble-role">{msg.role.toUpperCase()}</span>
-                <span className="bubble-time">{new Date(msg.created_at).toLocaleTimeString()}</span>
-              </div>
-              <div className="bubble-content">{msg.content}</div>
-              {msg.message_digest && (
-                <div className="bubble-digest" title={`SHA-256: ${msg.message_digest}`}>
-                  sha256: {msg.message_digest.substring(0, 10)}...
-                </div>
-              )}
-            </div>
-          ))
-        )}
-
-        {/* Live Streaming Delta Bubble */}
-        {isStreaming && (
-          <div className="chat-bubble-wrap bubble-assistant streaming" data-testid="streaming-bubble">
-            <div className="bubble-header">
-              <span className="bubble-role">ASSISTANT (STREAMING)</span>
-              <span className="streaming-indicator">●</span>
-            </div>
-            <div className="bubble-content">
-              {streamDelta || <span className="stream-waiting">Thinking...</span>}
-            </div>
-          </div>
-        )}
-
-        <div ref={messagesEndRef} />
-      </div>
-
-      {/* Message Composer */}
-      <form className="chat-composer" onSubmit={handleSend}>
-        <textarea
-          data-testid="chat-message-input"
-          className="chat-message-textarea"
-          placeholder={
-            currentConversation?.provider === 'ollama'
-              ? 'Message local Ollama... (Press Enter to send)'
-              : 'Message cloud provider (Requires Trust=0 single-use confirmation)...'
+    <div data-testid="chat-stage" className="chat-stage-wrapper">
+      <IndustrialFrame
+        testId="chat-stage-frame"
+        title="GAIA-OS · MODULE DIALOGUE INDUSTRIEL"
+        subtitle="DIALOGUE IA LOCAL & CLOUD SÉCURISÉ · TRUST=0 STRICT"
+        serialBadge="CHAT-SYS // LLM-ROUTER"
+        statusText={currentConversation?.provider === 'ollama' ? 'LOCAL SÉCURISÉ' : 'CLOUD CONFIRMÉ'}
+        ariaLabel="Console Industrielle Dialogue IA"
+      >
+        <ModuleCockpitLayout
+          testId="chat-stage-cockpit"
+          leftRail={
+            <aside className="chat-conversations-panel" data-testid="chat-conversations-panel">
+              <ControlRail
+                testId="chat-stage-control-rail"
+                title="CONVERSATIONS"
+                items={conversationRailItems}
+                headerAction={
+                  <button
+                    type="button"
+                    className="btn-copper-primary btn-sm"
+                    data-testid="new-conversation-btn"
+                    onClick={onNewConversation}
+                    aria-label="Nouvelle conversation"
+                  >
+                    + NOUVEAU
+                  </button>
+                }
+                emptyStateText="Aucune conversation active"
+                ariaLabel="Liste des conversations"
+                footerAction={
+                  activeConversationId && onDeleteConversation ? (
+                    <button
+                      type="button"
+                      className="btn-copper-danger btn-sm"
+                      style={{ width: '100%' }}
+                      onClick={() => onDeleteConversation(activeConversationId)}
+                      aria-label="Fermer la conversation active"
+                    >
+                      FERMER SESSION
+                    </button>
+                  ) : null
+                }
+              />
+            </aside>
           }
-          value={inputText}
-          onChange={(e) => setInputText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-              e.preventDefault();
-              handleSend();
-            }
-          }}
-          disabled={!activeConversationId || isStreaming}
-          rows={2}
-        />
+          centerCockpit={
+            <div className="industrial-center-column">
+              <section className="chat-main-terminal-panel" data-testid="chat-terminal-panel">
+                <CRTPanel
+                  testId="chat-stage-crt-panel"
+                  title={currentConversation ? `TERMINAL IA · ${currentConversation.title}` : 'TERMINAL IA · VEILLE'}
+                  status={isStreaming ? 'RÉPONSE EN FLUX...' : (currentConversation?.provider === 'ollama' ? 'LOCAL (OLLAMA)' : 'FOURNISSEUR DISTANT (TRUST=0)')}
+                  headerAction={
+                    <div className="chat-provider-controls">
+                      <label className="control-label" htmlFor="provider-select">FOURNISSEUR :</label>
+                      <select
+                        id="provider-select"
+                        data-testid="provider-select"
+                        className="copper-select"
+                        value={currentConversation?.provider || 'ollama'}
+                        onChange={(e) => handleProviderChange(e.target.value)}
+                        disabled={!activeConversationId || isStreaming}
+                        aria-label="Sélectionner le fournisseur"
+                      >
+                        {providers.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} {p.requires_confirmation ? '(Trust=0 Cloud)' : '(Local)'}
+                          </option>
+                        ))}
+                      </select>
 
-        <div className="composer-actions">
-          {isStreaming ? (
-            <button
-              type="button"
-              className="btn-copper-danger"
-              data-testid="chat-cancel-btn"
-              onClick={handleCancelStream}
-            >
-              Cancel
-            </button>
-          ) : (
-            <button
-              type="submit"
-              className="btn-copper-primary"
-              data-testid="chat-send-btn"
-              disabled={!activeConversationId || !inputText.trim() || isStreaming}
-            >
-              Send
-            </button>
-          )}
-        </div>
-      </form>
+                      <label className="control-label" htmlFor="model-select">MODÈLE :</label>
+                      <input
+                        id="model-select"
+                        type="text"
+                        data-testid="model-input"
+                        className="copper-input-sm"
+                        value={currentConversation?.model || 'qwen2.5:3b'}
+                        onChange={(e) => handleModelChange(e.target.value)}
+                        disabled={!activeConversationId || isStreaming}
+                        aria-label="Nom du modèle"
+                      />
+                    </div>
+                  }
+                >
+                  {errorMessage && (
+                    <div className="chat-error-banner" role="alert">
+                      <span>⚠️ {errorMessage}</span>
+                      <button type="button" className="btn-close-sm" onClick={() => setErrorMessage(null)}>✕</button>
+                    </div>
+                  )}
+
+                  {/* Messages Scroll Area */}
+                  <div className="chat-messages-container" data-testid="chat-messages-container">
+                    {messages.length === 0 && !isStreaming ? (
+                      <div className="chat-empty-state">
+                        <div className="empty-icon">💬</div>
+                        <h3>Aucun message pour le moment</h3>
+                        <p>
+                          Saisissez un message pour démarrer la session avec{' '}
+                          <strong>{currentConversation?.provider || 'Ollama (Local)'}</strong>.
+                        </p>
+                      </div>
+                    ) : (
+                      messages.map((msg) => (
+                        <div
+                          key={msg.id}
+                          className={`chat-bubble-wrap ${msg.role === 'user' ? 'bubble-user' : 'bubble-assistant'}`}
+                          data-testid={`message-${msg.id}`}
+                        >
+                          <div className="bubble-header">
+                            <span className="bubble-role">{msg.role === 'user' ? 'UTILISATEUR' : 'ASSISTANT GAIA'}</span>
+                            <span className="bubble-time">{new Date(msg.created_at).toLocaleTimeString()}</span>
+                          </div>
+                          <div className="bubble-content">{msg.content}</div>
+                          {msg.message_digest && (
+                            <div className="bubble-digest" title={`SHA-256 : ${msg.message_digest}`}>
+                              sha256 : {msg.message_digest.substring(0, 10)}...
+                            </div>
+                          )}
+                        </div>
+                      ))
+                    )}
+
+                    {/* Live Streaming Delta Bubble */}
+                    {isStreaming && (
+                      <div className="chat-bubble-wrap bubble-assistant streaming" data-testid="streaming-bubble">
+                        <div className="bubble-header">
+                          <span className="bubble-role">ASSISTANT GAIA (EN FLUX)</span>
+                          <span className="streaming-indicator">●</span>
+                        </div>
+                        <div className="bubble-content">
+                          {streamDelta || <span className="stream-waiting">Traitement en cours...</span>}
+                        </div>
+                      </div>
+                    )}
+
+                    <div ref={messagesEndRef} />
+                  </div>
+
+                  {/* Message Composer */}
+                  <form className="chat-composer" onSubmit={handleSend}>
+                    <textarea
+                      data-testid="chat-message-input"
+                      className="chat-message-textarea"
+                      placeholder={
+                        currentConversation?.provider === 'ollama'
+                          ? 'Message Ollama local... (Entrée pour envoyer)'
+                          : 'Message cloud distant (Exige une confirmation Trust=0 à usage unique)...'
+                      }
+                      value={inputText}
+                      onChange={(e) => setInputText(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                          e.preventDefault();
+                          handleSend();
+                        }
+                      }}
+                      disabled={!activeConversationId || isStreaming}
+                      rows={2}
+                      aria-label="Saisie du message de chat"
+                    />
+
+                    <div className="composer-actions">
+                      {isStreaming ? (
+                        <button
+                          type="button"
+                          className="btn-copper-danger"
+                          data-testid="chat-cancel-btn"
+                          onClick={handleCancelStream}
+                          aria-label="Interrompre la génération"
+                        >
+                          Interrompre
+                        </button>
+                      ) : (
+                        <button
+                          type="submit"
+                          className="btn-copper-primary"
+                          data-testid="chat-send-btn"
+                          disabled={!activeConversationId || !inputText.trim() || isStreaming}
+                          aria-label="Envoyer le message"
+                        >
+                          Envoyer
+                        </button>
+                      )}
+                    </div>
+                  </form>
+                </CRTPanel>
+              </section>
+
+              {/* Lower Instrument Strip */}
+              <InstrumentStrip
+                testId="chat-stage-instrument-strip"
+                ariaLabel="Bandeau d'instruments du dialogue IA"
+                items={[
+                  {
+                    id: 'chat-telemetry-status',
+                    label: 'ÉTAT DE LIAISON',
+                    badge: isStreaming ? 'TRANSMISSION' : 'PRÊT',
+                    content: (
+                      <div className="telemetry-readout mono">
+                        <span>CANAL : {currentConversation?.provider.toUpperCase() || 'LOCAL'}</span>
+                        <span>SÉLECTION : {currentConversation?.model || '—'}</span>
+                      </div>
+                    ),
+                  },
+                  {
+                    id: 'chat-telemetry-tokens',
+                    label: 'BUFFER CONVERSATION',
+                    badge: `${messages.length} MSG`,
+                    content: (
+                      <div className="telemetry-readout mono">
+                        <span>ESTIMATION : ~{totalTokensEstimated} TOKENS</span>
+                        <span>MESSAGES : {messages.length}</span>
+                      </div>
+                    ),
+                  },
+                  {
+                    id: 'chat-telemetry-trust',
+                    label: 'SÉCURITÉ TRUST=0',
+                    badge: 'STRICT',
+                    content: (
+                      <div className="telemetry-readout mono text-copper">
+                        <span>HASH SHA-256 LIÉ</span>
+                        <span>ZÉRO FUITE IDENTIFIANT</span>
+                      </div>
+                    ),
+                  },
+                ]}
+              />
+            </div>
+          }
+          rightInspector={
+            <div className="industrial-inspector-zone" data-testid="chat-inspector-zone">
+              <div className="industrial-meta-inspector-card">
+                {onSetCredential && onDeleteCredential ? (
+                  <ProviderRailSection
+                    providers={providers}
+                    onSetCredential={onSetCredential}
+                    onDeleteCredential={onDeleteCredential}
+                  />
+                ) : null}
+
+                <AuditLogRailSection
+                  entries={auditLogs}
+                  onRefresh={onAuditLogUpdated}
+                />
+              </div>
+
+              <div className="industrial-gauge-sidebar">
+                <AnalogGauge
+                  testId="chat-stage-gauge"
+                  label="ACTIVITÉ SESSION"
+                  value={Math.min(100, messages.length * 10)}
+                  min={0}
+                  max={100}
+                  unit="%"
+                  variant="copper"
+                  captionText={`${messages.length} MSG`}
+                />
+              </div>
+            </div>
+          }
+        />
+      </IndustrialFrame>
 
       {/* Trust=0 Cloud Confirmation Modal */}
       {pendingDraft && (
@@ -408,3 +558,5 @@ export function ChatStage({
     </div>
   );
 }
+
+export default ChatStage;

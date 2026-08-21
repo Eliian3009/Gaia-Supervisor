@@ -12,16 +12,18 @@ describe('Shared Industrial Module UI Kit Landmarks across Productivity Routes',
   });
 
   const routes = [
-    { name: 'Notes', navTestId: 'nav-btn-notes', stageTestId: 'notes-stage' },
-    { name: 'Contacts', navTestId: 'nav-btn-contacts', stageTestId: 'contacts-stage' },
-    { name: 'Agenda', navTestId: 'nav-btn-agenda', stageTestId: 'agenda-stage' },
-    { name: 'Fichiers', navTestId: 'nav-btn-fichiers', stageTestId: 'fichiers-stage' },
-    { name: 'Savoir', navTestId: 'nav-btn-savoir', stageTestId: 'savoir-stage' },
+    { name: 'Chat', hubRowTestId: 'hub-nav-row-chat', stageTestId: 'chat-stage' },
+    { name: 'Notes', hubRowTestId: 'hub-nav-row-notes', stageTestId: 'notes-stage' },
+    { name: 'Contacts', hubRowTestId: 'hub-nav-row-contacts', stageTestId: 'contacts-stage' },
+    { name: 'Agenda', hubRowTestId: 'hub-nav-row-agenda', stageTestId: 'agenda-stage' },
+    { name: 'Fichiers', hubRowTestId: 'hub-nav-row-fichiers', stageTestId: 'fichiers-stage' },
+    { name: 'Savoir', hubRowTestId: 'hub-nav-row-savoir', stageTestId: 'savoir-stage' },
   ];
 
-  routes.forEach(({ name, navTestId, stageTestId }) => {
+  routes.forEach(({ name, hubRowTestId, stageTestId }) => {
     it(`renders shared Industrial UI Kit landmarks on ${name} stage`, async () => {
       // Seed mock data so items render in control rails
+      await backend.createConversation('Dialogue Alpha', 'ollama', 'qwen2.5:3b');
       await backend.createNote({ title: 'Note Alpha', content: 'Content' });
       await backend.createContact({ name: 'Contact Alpha' });
       await backend.createEvent({ title: 'Event Alpha', start_time: new Date().toISOString() });
@@ -29,7 +31,7 @@ describe('Shared Industrial Module UI Kit Landmarks across Productivity Routes',
 
       render(<App />);
 
-      fireEvent.click(screen.getByTestId(navTestId));
+      fireEvent.click(screen.getByTestId(hubRowTestId));
 
       await waitFor(() => {
         expect(screen.getByTestId(stageTestId)).toBeInTheDocument();

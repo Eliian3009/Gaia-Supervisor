@@ -18,8 +18,8 @@ describe('Trust=0 Cloud Confirmation Authority & Denial', () => {
   it('triggers Trust=0 confirmation draft modal for cloud messages and completes send on confirm', async () => {
     render(<App />);
 
-    // Switch to Chat
-    fireEvent.click(screen.getByTestId('nav-btn-chat'));
+    // Switch to Chat via Hub control rail
+    fireEvent.click(screen.getByTestId('hub-nav-row-chat'));
 
     await waitFor(() => {
       expect(screen.getAllByText('Cloud OpenRouter Chat').length).toBeGreaterThan(0);
@@ -61,7 +61,7 @@ describe('Trust=0 Cloud Confirmation Authority & Denial', () => {
   it('aborts send and closes modal when user clicks Deny, recording denial in audit log', async () => {
     render(<App />);
 
-    fireEvent.click(screen.getByTestId('nav-btn-chat'));
+    fireEvent.click(screen.getByTestId('hub-nav-row-chat'));
 
     await waitFor(() => {
       expect(screen.getAllByText('Cloud OpenRouter Chat').length).toBeGreaterThan(0);
