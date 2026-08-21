@@ -115,7 +115,7 @@ describe('Gaia-OS Industrial Copper Console HubStage Target Specification', () =
     const controlRows = nav.querySelectorAll('.hub-nav-row');
     expect(controlRows.length).toBe(10);
 
-    // 7 Real Existing Routes:
+    // 7 Real Existing Routes + 2 System Ops Routes:
     // 01: HUB (Vue Système / Poste Central)
     // 02: CHAT (Dialogue IA)
     // 03: NOTES (Bloc-notes)
@@ -123,6 +123,9 @@ describe('Gaia-OS Industrial Copper Console HubStage Target Specification', () =
     // 05: AGENDA (Calendrier)
     // 06: FICHIERS (Explorateur Local)
     // 07: SAVOIR (Base de Connaissances)
+    // 08: SYSTÈME (Télémetrie Système)
+    // 09: SANTÉ (Diagnostic & Règles Santé)
+    // 10: MAILLAGE (Réseau & Mesh - Bientôt / Prévu / Désactivé)
     expect(screen.getByTestId('hub-nav-row-hub')).toHaveTextContent(/01/);
     expect(screen.getByTestId('hub-nav-row-hub')).toHaveTextContent(/HUB|VUE SYSTÈME/i);
 
@@ -144,27 +147,19 @@ describe('Gaia-OS Industrial Copper Console HubStage Target Specification', () =
     expect(screen.getByTestId('hub-nav-row-savoir')).toHaveTextContent(/07/);
     expect(screen.getByTestId('hub-nav-row-savoir')).toHaveTextContent(/SAVOIR/i);
 
-    // 3 Disabled Clearly-Marked Future Modules:
-    // 08: TERMINAL (Terminal Noyau - Bientôt / Prévu / Désactivé)
-    // 09: MAILLAGE (Réseau & Mesh - Bientôt / Prévu / Désactivé)
-    // 10: CONFIGURATION (Paramètres Avancés - Bientôt / Prévu / Désactivé)
-    const rowTerminal = screen.getByTestId('hub-nav-row-terminal');
-    expect(rowTerminal).toHaveTextContent(/08/);
-    expect(rowTerminal).toHaveTextContent(/TERMINAL/i);
-    expect(rowTerminal).toHaveTextContent(/FUTUR|PRÉVU|BIENTÔT|INDISPO/i);
-    expect(rowTerminal).toBeDisabled();
+    expect(screen.getByTestId('hub-nav-row-system')).toHaveTextContent(/08/);
+    expect(screen.getByTestId('hub-nav-row-system')).toHaveTextContent(/SYSTÈME/i);
 
+    expect(screen.getByTestId('hub-nav-row-sante')).toHaveTextContent(/09/);
+    expect(screen.getByTestId('hub-nav-row-sante')).toHaveTextContent(/SANTÉ/i);
+
+    // 1 Disabled Clearly-Marked Future Module:
+    // 10: MAILLAGE (Réseau & Mesh - Bientôt / Prévu / Désactivé)
     const rowMesh = screen.getByTestId('hub-nav-row-mesh');
-    expect(rowMesh).toHaveTextContent(/09/);
+    expect(rowMesh).toHaveTextContent(/10/);
     expect(rowMesh).toHaveTextContent(/MAILLAGE|MESH|RÉSEAU/i);
     expect(rowMesh).toHaveTextContent(/FUTUR|PRÉVU|BIENTÔT|INDISPO/i);
     expect(rowMesh).toBeDisabled();
-
-    const rowConfig = screen.getByTestId('hub-nav-row-config');
-    expect(rowConfig).toHaveTextContent(/10/);
-    expect(rowConfig).toHaveTextContent(/CONFIG/i);
-    expect(rowConfig).toHaveTextContent(/FUTUR|PRÉVU|BIENTÔT|INDISPO/i);
-    expect(rowConfig).toBeDisabled();
   });
 
   it('wires real existing routes correctly to onSelectModule and prevents disabled rows from triggering navigation', () => {
@@ -207,11 +202,17 @@ describe('Gaia-OS Industrial Copper Console HubStage Target Specification', () =
     fireEvent.click(screen.getByTestId('hub-nav-row-savoir'));
     expect(onSelectModule).toHaveBeenCalledWith('savoir');
 
-    // Attempt to click disabled rows - should NOT trigger onSelectModule
+    // Click System
+    fireEvent.click(screen.getByTestId('hub-nav-row-system'));
+    expect(onSelectModule).toHaveBeenCalledWith('system');
+
+    // Click Santé
+    fireEvent.click(screen.getByTestId('hub-nav-row-sante'));
+    expect(onSelectModule).toHaveBeenCalledWith('sante');
+
+    // Attempt to click disabled row (Row 10 mesh) - should NOT trigger onSelectModule
     onSelectModule.mockClear();
-    fireEvent.click(screen.getByTestId('hub-nav-row-terminal'));
     fireEvent.click(screen.getByTestId('hub-nav-row-mesh'));
-    fireEvent.click(screen.getByTestId('hub-nav-row-config'));
     expect(onSelectModule).not.toHaveBeenCalled();
 
     // Quick chat trigger button

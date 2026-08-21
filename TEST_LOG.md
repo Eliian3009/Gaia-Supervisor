@@ -4,6 +4,30 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-21 19:25 — rust-system-task2-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `npm test` dans `desktop/`
+  - `npm run build` dans `desktop/`
+  - `cargo test --manifest-path /workspace/rust/Cargo.toml`
+  - `cargo check --manifest-path /workspace/desktop/src-tauri/Cargo.toml`
+- **Attendu** :
+  - Task 2 de `2026-08-21-gaia-os-rust-system-operations.md` complète et vérifiée :
+    1. Ajout des routes et interfaces industrielles `SystemStage` et `SanteStage` basées sur `ModuleCockpitLayout`, `IndustrialFrame`, `ControlRail`, `CRTPanel`, `InstrumentStrip`, `AnalogGauge`, et rails d'inspection / métadonnées dédiés (`SystemMetadataRail`, `SanteMetadataRail`).
+    2. Reliage complet des commandes Tauri `get_system_telemetry`, `get_system_snapshot`, `run_local_diagnostic` dans le backend TypeScript (`TauriBackend`, `RealTauriBackend`, `MockTauriBackend`).
+    3. Présentation obligatoire de la source, de l'horodatage de collecte / évaluation, et affichage explicite de l'état `NON DISPONIBLE` / `INDISPONIBLE` pour les champs non pris en charge ou absents, sans aucune valeur inventée.
+    4. Diagnostic de santé `SanteStage` affichant la classification (`Normal`, `Degraded`, `Critical`), les dépassements de seuils mesurés, et les conseils de remédiation en lecture seule.
+    5. Absence totale de contrôles mutants : aucun bouton d'arrêt/kill de processus, aucune commande shell, aucune réparation automatique de disque ni appel cloud/réseau.
+    6. Navigation fluide intégrée au Hub (rangées `08` SYSTÈME LOCAL et `09` SANTÉ & DIAGNOSTIC), à la barre de commande universelle (`/system`, `/sante`, `/santé`), et au rail de navigation contextuel sans régression sur les routes Hub, Chat, Productivité, et Connaissances.
+    7. TDD : cycle RED (10 tests unitaires et d'intégration frontend échouant initialement sur les composants et commandes manquants) suivi du cycle GREEN (63/63 tests Vitest passés, 39/39 tests Rust workspace passés, `npm run build` et `cargo check` sans erreur).
+- **Observé** :
+  - `npm test` : **63 passed** sur 11 suites de tests frontend (100% de réussite).
+  - `npm run build` : succès (`tsc && vite build` terminé sans erreur).
+  - `cargo test` : **39 passed** sur 8 suites de crates Rust.
+  - `cargo check` (desktop/src-tauri) : succès.
+- **Erreurs** : (aucune).
+- **Notes** : Task 2 validée conformément aux spécifications du plan d'opérations système Gaia-OS.
+
 ## 2026-08-21 18:20 — rust-system-task1-green-phase
 - **Résultat** : PASS (TDD GREEN)
 - **Commande / action** :

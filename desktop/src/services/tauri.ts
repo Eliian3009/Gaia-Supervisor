@@ -26,10 +26,16 @@ import {
   IndexedFileContent,
   SearchResult,
   IndexSummary,
+  SystemTelemetrySummary,
+  SystemSnapshot,
+  HealthDiagnostic,
 } from '../types';
 
 export interface TauriBackend {
   getLocalTelemetry(): Promise<LocalTelemetry>;
+  getSystemTelemetry(): Promise<SystemTelemetrySummary>;
+  getSystemSnapshot(): Promise<SystemSnapshot>;
+  runLocalDiagnostic(): Promise<HealthDiagnostic>;
   getAppInfo(): Promise<AppInfo>;
   listModules(): Promise<ModuleMetadata[]>;
   checkModule(slug: string): Promise<boolean>;
@@ -132,6 +138,20 @@ export class MockTauriBackend implements TauriBackend {
       version: '0.1.0',
       enabled: true,
     },
+    {
+      id: 'system',
+      name: 'System',
+      description: 'Local CPU, memory, disks, OS and process telemetry',
+      version: '0.1.0',
+      enabled: true,
+    },
+    {
+      id: 'sante',
+      name: 'Santé',
+      description: 'Local diagnostics, health classifications and safe remediation guidance',
+      version: '0.1.0',
+      enabled: true,
+    },
   ];
 
   private providers: ProviderStatus[] = [
@@ -170,6 +190,16 @@ export class MockTauriBackend implements TauriBackend {
   private auditLogs: AuditEntry[] = [];
   private activeDrafts: Record<string, ConfirmationDraft> = {};
   private streamListeners: Record<string, ((event: ChatStreamEvent) => void)[]> = {};
+  private customSnapshot: SystemSnapshot | null = null;
+  private customDiagnostic: HealthDiagnostic | null = null;
+
+  setMockSystemSnapshot(snapshot: SystemSnapshot | null) {
+    this.customSnapshot = snapshot;
+  }
+
+  setMockHealthDiagnostic(diagnostic: HealthDiagnostic | null) {
+    this.customDiagnostic = diagnostic;
+  }
 
   async getLocalTelemetry(): Promise<LocalTelemetry> {
     return {
@@ -183,6 +213,163 @@ export class MockTauriBackend implements TauriBackend {
       is_simulated: true,
       source: 'mock-backend',
     };
+  }
+
+  async getSystemTelemetry(): Promise<SystemTelemetrySummary> {
+    const snap = await this.getSystemSnapshot();
+    const totalMem = snap.memory.total_mb ?? 8192;
+    const usedMem = snap.memory.used_mb ?? 2048;
+    const memUsage = snap.memory.usage_percent ?? (totalMem > 0 ? (usedMem / totalMem) * 100 : 0);
+
+    return {
+      cpu_usage_percent: snap.cpu.usage_percent ?? 28.0,
+      used_memory_mb: usedMem,
+      total_memory_mb: totalMem,
+      memory_usage_percent: memUsage,
+      host_name: snap.os.host_name ?? 'localhost',
+      os_name: snap.os.name ?? 'Gaia-OS (Mock)',
+      uptime_seconds: snap.os.uptime_seconds ?? 3600,
+      is_simulated: snap.is_simulated,
+      source: snap.source,
+    };
+  }
+
+  async getSystemSnapshot(): Promise<SystemSnapshot> {
+    if (this.customSnapshot) {
+      this.auditLogs.unshift({
+        id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+        timestamp: new Date().toISOString(),
+        conversation_id: null,
+        provider: 'local',
+        action: 'system_snapshot_read',
+        outcome: 'allowed',
+        message_digest: null,
+        details: { source: this.customSnapshot.source },
+      });
+      return this.customSnapshot;
+    }
+
+    const snapshot: SystemSnapshot = {
+      source: 'rust-sysinfo (mock)',
+      collected_at: new Date().toISOString(),
+      is_simulated: true,
+      cpu: {
+        usage_percent: 28.5,
+        core_count: 8,
+        brand: 'Mock Virtual CPU @ 2.4GHz',
+        frequency_mhz: 2400,
+      },
+      memory: {
+        total_mb: 16384,
+        used_mb: 4096,
+        free_mb: 12288,
+        usage_percent: 25.0,
+      },
+      swap: {
+        total_mb: 4096,
+        used_mb: 512,
+        usage_percent: 12.5,
+      },
+      os: {
+        name: 'Gaia-OS Linux (Mock)',
+        kernel_version: '6.12.94',
+        os_version: '2026.1',
+        host_name: 'gaia-station-01',
+        uptime_seconds: 14400,
+      },
+      disks: [
+        {
+          mount_point: '/',
+          name: 'gaia-root',
+          file_system: 'ext4',
+          total_mb: 250000,
+          available_mb: 180000,
+          usage_percent: 28.0,
+          is_removable: false,
+        },
+        {
+          mount_point: '/var/gaia',
+          name: 'gaia-data',
+          file_system: 'ext4',
+          total_mb: 500000,
+          available_mb: 420000,
+          usage_percent: 16.0,
+          is_removable: false,
+        },
+      ],
+      process_summary: {
+        total_processes: 84,
+        running_processes: 2,
+        top_cpu_processes: [
+          { pid: 1042, name: 'gaia-desktop', cpu_usage_percent: 12.4, memory_mb: 210 },
+          { pid: 820, name: 'rust-sysinfo-collector', cpu_usage_percent: 4.1, memory_mb: 45 },
+          { pid: 312, name: 'sqlite-wal-daemon', cpu_usage_percent: 1.8, memory_mb: 32 },
+        ],
+        top_memory_processes: [
+          { pid: 1042, name: 'gaia-desktop', cpu_usage_percent: 12.4, memory_mb: 210 },
+          { pid: 400, name: 'local-model-runner', cpu_usage_percent: 0.5, memory_mb: 180 },
+          { pid: 820, name: 'rust-sysinfo-collector', cpu_usage_percent: 4.1, memory_mb: 45 },
+        ],
+      },
+    };
+
+    this.auditLogs.unshift({
+      id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      timestamp: new Date().toISOString(),
+      conversation_id: null,
+      provider: 'local',
+      action: 'system_snapshot_read',
+      outcome: 'allowed',
+      message_digest: null,
+      details: { source: snapshot.source },
+    });
+
+    return snapshot;
+  }
+
+  async runLocalDiagnostic(): Promise<HealthDiagnostic> {
+    if (this.customDiagnostic) {
+      this.auditLogs.unshift({
+        id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+        timestamp: new Date().toISOString(),
+        conversation_id: null,
+        provider: 'local',
+        action: 'health_diagnostic_run',
+        outcome: 'allowed',
+        message_digest: null,
+        details: { status: this.customDiagnostic.status },
+      });
+      return this.customDiagnostic;
+    }
+
+    const snap = await this.getSystemSnapshot();
+    const diag: HealthDiagnostic = {
+      source: 'gaia-health-rules (mock)',
+      evaluated_at: new Date().toISOString(),
+      status: 'normal',
+      issues: [],
+      remediation_guidance: [
+        {
+          subsystem: 'collector',
+          suggestion: 'All local subsystems reporting nominal metrics.',
+          is_safe_read_only: true,
+        },
+      ],
+      snapshot: snap,
+    };
+
+    this.auditLogs.unshift({
+      id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      timestamp: new Date().toISOString(),
+      conversation_id: null,
+      provider: 'local',
+      action: 'health_diagnostic_run',
+      outcome: 'allowed',
+      message_digest: null,
+      details: { status: diag.status },
+    });
+
+    return diag;
   }
 
   async getAppInfo(): Promise<AppInfo> {
@@ -888,6 +1075,21 @@ export class RealTauriBackend implements TauriBackend {
   async getLocalTelemetry(): Promise<LocalTelemetry> {
     const invoke = await this.getInvoke();
     return invoke<LocalTelemetry>('get_local_telemetry');
+  }
+
+  async getSystemTelemetry(): Promise<SystemTelemetrySummary> {
+    const invoke = await this.getInvoke();
+    return invoke<SystemTelemetrySummary>('get_system_telemetry');
+  }
+
+  async getSystemSnapshot(): Promise<SystemSnapshot> {
+    const invoke = await this.getInvoke();
+    return invoke<SystemSnapshot>('get_system_snapshot');
+  }
+
+  async runLocalDiagnostic(): Promise<HealthDiagnostic> {
+    const invoke = await this.getInvoke();
+    return invoke<HealthDiagnostic>('run_local_diagnostic');
   }
 
   async listModules(): Promise<ModuleMetadata[]> {

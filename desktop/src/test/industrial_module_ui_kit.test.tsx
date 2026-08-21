@@ -18,6 +18,8 @@ describe('Shared Industrial Module UI Kit Landmarks across Productivity Routes',
     { name: 'Agenda', hubRowTestId: 'hub-nav-row-agenda', stageTestId: 'agenda-stage' },
     { name: 'Fichiers', hubRowTestId: 'hub-nav-row-fichiers', stageTestId: 'fichiers-stage' },
     { name: 'Savoir', hubRowTestId: 'hub-nav-row-savoir', stageTestId: 'savoir-stage' },
+    { name: 'System', hubRowTestId: 'hub-nav-row-system', stageTestId: 'system-stage' },
+    { name: 'Santé', hubRowTestId: 'hub-nav-row-sante', stageTestId: 'sante-stage' },
   ];
 
   routes.forEach(({ name, hubRowTestId, stageTestId }) => {

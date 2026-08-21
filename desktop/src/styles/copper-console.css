@@ -2955,6 +2955,231 @@ body {
   color: var(--copper-bright);
 }
 
+.knowledge-status-pill.degraded {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.knowledge-status-pill.critical {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+/* System & Santé Stages */
+.system-stage,
+.sante-stage {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.system-subsystems-view,
+.sante-diagnostic-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.system-telemetry-card {
+  background: rgba(26, 18, 12, 0.7);
+  border: 1px solid var(--border-copper-dim);
+  border-radius: 6px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(92, 53, 32, 0.4);
+  padding-bottom: 6px;
+}
+
+.card-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--copper-light);
+  letter-spacing: 0.5px;
+}
+
+.card-badge {
+  font-size: 9px;
+  color: var(--text-dim);
+}
+
+.system-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+  font-size: 11px;
+}
+
+.system-details-grid .dim {
+  color: var(--text-dim);
+}
+
+.system-disks-table-wrap {
+  overflow-x: auto;
+}
+
+.copper-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.copper-table th {
+  text-align: left;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border-copper-dim);
+  padding: 6px 8px;
+  font-size: 10px;
+}
+
+.copper-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(92, 53, 32, 0.2);
+}
+
+.system-top-proc-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.proc-sub-column {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.proc-col-title {
+  font-size: 10px;
+  color: var(--text-dim);
+  border-bottom: 1px solid rgba(92, 53, 32, 0.3);
+  padding-bottom: 2px;
+}
+
+.proc-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.proc-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px;
+  background: rgba(18, 12, 8, 0.5);
+  border-radius: 3px;
+  font-size: 11px;
+}
+
+.proc-pid {
+  color: var(--text-dim);
+  font-size: 10px;
+  width: 45px;
+}
+
+.proc-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.proc-stat {
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.sante-issues-section,
+.sante-guidance-section {
+  background: rgba(26, 18, 12, 0.7);
+  border: 1px solid var(--border-copper-dim);
+  border-radius: 6px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sante-issues-list,
+.sante-guidance-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sante-issue-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  background: rgba(36, 18, 12, 0.6);
+  border: 1px solid rgba(217, 119, 54, 0.3);
+  border-left: 3px solid var(--copper-glow);
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.sante-issue-item.severity-critical {
+  border-left-color: var(--color-danger);
+  background: rgba(45, 15, 15, 0.6);
+}
+
+.sante-issue-item.severity-degraded {
+  border-left-color: var(--color-warning);
+}
+
+.issue-main {
+  font-size: 12px;
+}
+
+.issue-metrics {
+  display: flex;
+  gap: 12px;
+  font-size: 10px;
+}
+
+.sante-guidance-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px;
+  background: rgba(18, 12, 8, 0.5);
+  border: 1px solid rgba(92, 53, 32, 0.3);
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.guidance-prefix {
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.guidance-text {
+  flex: 1;
+}
+
+.guidance-safety-tag {
+  font-size: 9px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
 .knowledge-rail-section {
   margin-bottom: 16px;
 }

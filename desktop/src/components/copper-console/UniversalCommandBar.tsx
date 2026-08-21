@@ -33,6 +33,10 @@ export function UniversalCommandBar({
       onNavigate('fichiers');
     } else if (cmd === '/savoir' || cmd === 'savoir') {
       onNavigate('savoir');
+    } else if (cmd === '/system' || cmd === 'system') {
+      onNavigate('system');
+    } else if (cmd === '/sante' || cmd === 'sante' || cmd === '/santé' || cmd === 'santé') {
+      onNavigate('sante');
     } else if (cmd === '/new' || cmd === 'new') {
       onNavigate('chat');
       onNewChat?.();

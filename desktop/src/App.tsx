@@ -4,6 +4,8 @@ import { HubStage } from './features/hub/HubStage';
 import { ChatStage } from './features/chat/ChatStage';
 import { NotesStage, ContactsStage, AgendaStage } from './features/productivity';
 import { FichiersStage, SavoirStage } from './features/knowledge';
+import { SystemStage } from './features/system';
+import { SanteStage } from './features/sante';
 import { UniversalCommandBar } from './components/copper-console/UniversalCommandBar';
 import { ProviderRailSection } from './features/providers/ProviderRailSection';
 import { AuditLogRailSection } from './features/audit/AuditLogRailSection';
@@ -225,6 +227,28 @@ export function App() {
                 <span className="nav-icon">🧠</span>
                 <span>SAVOIR</span>
               </button>
+
+              <button
+                type="button"
+                className={`nav-button ${activeRoute === 'system' ? 'active' : ''}`}
+                data-testid="nav-btn-system"
+                onClick={() => setActiveRoute('system')}
+                aria-label="System"
+              >
+                <span className="nav-icon">⚙️</span>
+                <span>SYSTÈME</span>
+              </button>
+
+              <button
+                type="button"
+                className={`nav-button ${activeRoute === 'sante' ? 'active' : ''}`}
+                data-testid="nav-btn-sante"
+                onClick={() => setActiveRoute('sante')}
+                aria-label="Santé"
+              >
+                <span className="nav-icon">🩺</span>
+                <span>SANTÉ</span>
+              </button>
             </div>
 
             {activeRoute === 'chat' && (
@@ -290,6 +314,8 @@ export function App() {
                 else if (slug === 'agenda') setActiveRoute('agenda');
                 else if (slug === 'fichiers') setActiveRoute('fichiers');
                 else if (slug === 'savoir') setActiveRoute('savoir');
+                else if (slug === 'system') setActiveRoute('system');
+                else if (slug === 'sante') setActiveRoute('sante');
               }}
               onNewChat={handleCreateNewConversation}
             />
@@ -329,6 +355,14 @@ export function App() {
 
           {activeRoute === 'savoir' && (
             <SavoirStage onAuditLogUpdated={refreshAuditLogs} />
+          )}
+
+          {activeRoute === 'system' && (
+            <SystemStage onAuditLogUpdated={refreshAuditLogs} />
+          )}
+
+          {activeRoute === 'sante' && (
+            <SanteStage onAuditLogUpdated={refreshAuditLogs} />
           )}
         </main>
 

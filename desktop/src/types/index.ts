@@ -75,7 +75,10 @@ export type AuditAction =
   | 'productivity_search'
   | 'knowledge_workspace_register'
   | 'knowledge_index'
-  | 'knowledge_search';
+  | 'knowledge_search'
+  | 'system_telemetry_read'
+  | 'system_snapshot_read'
+  | 'health_diagnostic_run';
 
 export type AuditOutcome = 'allowed' | 'denied' | 'pending' | 'failed';
 
@@ -223,7 +226,120 @@ export type ProductivityRoute = 'notes' | 'contacts' | 'agenda';
 
 export type KnowledgeRoute = 'fichiers' | 'savoir';
 
-export type AppRoute = 'hub' | 'chat' | ProductivityRoute | KnowledgeRoute;
+export type SystemOperationsRoute = 'system' | 'sante';
+
+export type AppRoute = 'hub' | 'chat' | ProductivityRoute | KnowledgeRoute | SystemOperationsRoute;
+
+// System & Health Types
+
+export type HealthStatus = 'normal' | 'degraded' | 'critical';
+
+export type SubsystemKind =
+  | 'cpu'
+  | 'memory'
+  | 'disk'
+  | 'os'
+  | 'process'
+  | 'collector';
+
+export interface ProcessInfo {
+  pid: number;
+  name: string;
+  cpu_usage_percent: number;
+  memory_mb: number;
+}
+
+export interface CpuTelemetry {
+  usage_percent: number | null;
+  core_count: number | null;
+  brand: string | null;
+  frequency_mhz: number | null;
+}
+
+export interface MemoryTelemetry {
+  total_mb: number | null;
+  used_mb: number | null;
+  free_mb: number | null;
+  usage_percent: number | null;
+}
+
+export interface SwapTelemetry {
+  total_mb: number | null;
+  used_mb: number | null;
+  usage_percent: number | null;
+}
+
+export interface OsTelemetry {
+  name: string | null;
+  kernel_version: string | null;
+  os_version: string | null;
+  host_name: string | null;
+  uptime_seconds: number | null;
+}
+
+export interface DiskTelemetry {
+  mount_point: string;
+  name: string;
+  file_system: string;
+  total_mb: number;
+  available_mb: number;
+  usage_percent: number;
+  is_removable: boolean;
+}
+
+export interface ProcessSummaryTelemetry {
+  total_processes: number | null;
+  running_processes: number | null;
+  top_cpu_processes: ProcessInfo[];
+  top_memory_processes: ProcessInfo[];
+}
+
+export interface SystemSnapshot {
+  source: string;
+  collected_at: string;
+  is_simulated: boolean;
+  cpu: CpuTelemetry;
+  memory: MemoryTelemetry;
+  swap: SwapTelemetry;
+  os: OsTelemetry;
+  disks: DiskTelemetry[];
+  process_summary: ProcessSummaryTelemetry;
+}
+
+export interface SystemTelemetrySummary {
+  cpu_usage_percent: number;
+  used_memory_mb: number;
+  total_memory_mb: number;
+  memory_usage_percent: number;
+  host_name: string;
+  os_name: string;
+  uptime_seconds: number;
+  is_simulated: boolean;
+  source: string;
+}
+
+export interface HealthIssue {
+  subsystem: SubsystemKind;
+  severity: HealthStatus;
+  message: string;
+  metric_value: string | null;
+  threshold: string | null;
+}
+
+export interface RemediationGuidance {
+  subsystem: SubsystemKind;
+  suggestion: string;
+  is_safe_read_only: boolean;
+}
+
+export interface HealthDiagnostic {
+  source: string;
+  evaluated_at: string;
+  status: HealthStatus;
+  issues: HealthIssue[];
+  remediation_guidance: RemediationGuidance[];
+  snapshot: SystemSnapshot;
+}
 
 export interface Workspace {
   id: string;
