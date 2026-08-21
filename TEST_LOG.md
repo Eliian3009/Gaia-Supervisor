@@ -4,6 +4,32 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-21 15:35 — tauri-industrial-module-ui-kit-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `npm test` dans `desktop/`
+  - `npm run build` dans `desktop/`
+  - `cargo test` dans `rust/`
+  - `cargo check` dans `desktop/src-tauri/`
+- **Attendu** :
+  - Shared Industrial Module UI Kit complet et standardisé dans `desktop/src/components/industrial/` :
+    - `IndustrialFrame` : châssis continu en cuivre avec 4 vis d'ancrage (`.screw-rivet`), plaque d'en-tête industrielle (`.industrial-masthead`), pilule de série et badges d'état.
+    - `ControlRail` : rail de commandes verticales avec index numérotés (`01`, `02`, ...), icônes, libellés, badges d'archive/état, en-tête et filtres.
+    - `CRTPanel` : écran cathodique dominant clair et lisible avec biseau (`.crt-bezel`), verre de protection (`.crt-screen-glass`), scanlines, en-tête d'état et barre d'actions.
+    - `InstrumentStrip` : bandeau inférieur d'instruments avec panneaux de télémétrie, indicateurs et équivalents textuels/ARIA (`role="region"`).
+    - `AnalogGauge` : jauge analogique matérielle à aiguille oscillante avec rôle sémantique `role="meter"` et attributs `aria-valuenow`, `aria-valuemin`, `aria-valuemax`.
+    - `ModuleCockpitLayout` : composition ergonomique 3 zones (rail de commandes gauche, cockpit central CRT + instruments, colonne d'inspection et jauge droite) avec repli responsive sur petits écrans.
+  - Refonte des 5 routes de productivité et connaissances (`NotesStage`, `ContactsStage`, `AgendaStage`, `FichiersStage`, `SavoirStage`) pour utiliser le kit industriel partagé au lieu de cartes génériques.
+  - Préservation intégrale de la logique métier Rust, de la politique Trust=0, de l'isolation locale, de l'accessibilité ARIA, et de la structure du shell Copper Console.
+  - Nouveaux tests Vitest `src/test/industrial_module_ui_kit.test.tsx` (5/5 passés) et régression totale au vert (49/49 frontend Vitest, 34/34 backend Rust).
+- **Observé** :
+  - `npm test` : **49 passed** sur 10 suites de tests (100% de réussite).
+  - `npm run build` : succès (`tsc && vite build` terminé sans erreur TS).
+  - `cargo test` : **34 passed** ; 0 failed sur 7 suites de crates Rust.
+  - `cargo check` (src-tauri) : succès.
+- **Erreurs** : (aucune).
+- **Notes** : Spécification ergonomique industrielle Gaia-OS Copper Console validée sur l'ensemble des modules locaux.
+
 ## 2026-08-21 15:10 — tauri-local-productivity-manual
 - **Résultat** : PASS
 - **Commande / action** : lancement GUI Tauri ; navigation Hub, Chat, Notes, Contacts, Agenda, Fichiers et Savoir via rail et commandes universelles.
