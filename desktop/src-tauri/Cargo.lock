@@ -1035,6 +1035,8 @@ dependencies = [
  "gaia-audit",
  "gaia-chat",
  "gaia-core",
+ "gaia-knowledge",
+ "gaia-productivity",
  "gaia-trust",
  "serde",
  "serde_json",
@@ -1050,6 +1052,35 @@ dependencies = [
  "gaia-desktop",
  "tauri",
  "tauri-build",
+]
+
+[[package]]
+name = "gaia-knowledge"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "gaia-audit",
+ "gaia-core",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror 2.0.20",
+ "uuid",
+]
+
+[[package]]
+name = "gaia-productivity"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "gaia-audit",
+ "gaia-core",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.20",
+ "uuid",
 ]
 
 [[package]]

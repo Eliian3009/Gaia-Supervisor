@@ -4,6 +4,39 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-21 15:06 — frontend-productivity-task3-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `npm test` dans `desktop/`
+  - `npm run build` dans `desktop/`
+  - `cargo test` dans `rust/`
+  - `cargo build` dans `desktop/src-tauri/`
+- **Attendu** :
+  - 8 nouveaux tests Vitest `productivity_routes.test.tsx` au vert : navigation Notes/Contacts/Agenda, layout Copper Console 3 zones, archive/unarchive réversible sans bouton delete, pas de contrôles cloud, préservation Hub/Chat/Trust=0.
+  - Types TS (`Note`, `Contact`, `AgendaEvent`, inputs) + méthodes `TauriBackend` (Mock + Real) pour commandes productivity Rust.
+  - Routes React `NotesStage`, `ContactsStage`, `AgendaStage` avec list/editor/metadata ou calendar/grid/inspector.
+  - Régression frontend totale (33/33) et Rust (34/34) inchangée au vert.
+- **Observé** :
+  - `npm test` : **33 passed** sur 8 suites (dont 8 nouveaux tests productivity).
+  - `npm run build` : succès (`tsc && vite build`).
+  - `cargo test` : **34 passed** ; 0 failed.
+  - `cargo build` (src-tauri) : succès.
+- **Erreurs** : (aucune).
+- **Notes** : Task 3 de `2026-08-21-gaia-os-rust-local-productivity.md` implémentée et vérifiée.
+
+## 2026-08-21 15:04 — frontend-productivity-task3-red-phase
+- **Résultat** : FAIL (RED phase - Expected)
+- **Commande / action** :
+  - `npm test -- src/test/productivity_routes.test.tsx` dans `desktop/`
+  - Tests rédigés dans `desktop/src/test/productivity_routes.test.tsx`
+- **Attendu** :
+  - Échecs attendus (RED) : routes Notes/Contacts/Agenda, nav boutons, layout 3 zones, archive/unarchive, absence delete/cloud, shell Trust=0 préservé — composants et wiring App non implémentés.
+- **Observé** :
+  - **8 failed** / 8 tests : `nav-btn-notes`, `nav-btn-contacts`, `nav-btn-agenda`, `notes-stage`, `contacts-stage`, `agenda-stage`, command bar `/notes|/contacts|/agenda`, flux archive note introuvables.
+- **Erreurs** :
+  - Échecs conformes au cycle TDD RED.
+- **Notes** : Prêt pour implémentation frontend productivity Task 3.
+
 ## 2026-08-21 15:02 — rust-knowledge-task2-green-phase
 - **Résultat** : PASS (TDD GREEN)
 - **Commande / action** :

@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 
+import { AppRoute } from '../../types';
+
 export interface UniversalCommandBarProps {
-  onNavigate: (route: 'hub' | 'chat') => void;
+  onNavigate: (route: AppRoute) => void;
   onNewChat?: () => void;
   onSearch?: (query: string) => void;
 }
@@ -21,6 +23,12 @@ export function UniversalCommandBar({
       onNavigate('chat');
     } else if (cmd === '/hub' || cmd === 'hub') {
       onNavigate('hub');
+    } else if (cmd === '/notes' || cmd === 'notes') {
+      onNavigate('notes');
+    } else if (cmd === '/contacts' || cmd === 'contacts') {
+      onNavigate('contacts');
+    } else if (cmd === '/agenda' || cmd === 'agenda') {
+      onNavigate('agenda');
     } else if (cmd === '/new' || cmd === 'new') {
       onNavigate('chat');
       onNewChat?.();

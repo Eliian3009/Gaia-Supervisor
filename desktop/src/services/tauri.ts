@@ -11,6 +11,15 @@ import {
   ChatMessage,
   SendChatMessagePayload,
   ChatStreamEvent,
+  Note,
+  CreateNoteInput,
+  UpdateNoteInput,
+  Contact,
+  CreateContactInput,
+  UpdateContactInput,
+  AgendaEvent,
+  CreateEventInput,
+  UpdateEventInput,
 } from '../types';
 
 export interface TauriBackend {
@@ -35,6 +44,27 @@ export interface TauriBackend {
     conversationId: string,
     handler: (event: ChatStreamEvent) => void
   ): Promise<() => void>;
+  createNote(input: CreateNoteInput): Promise<Note>;
+  getNote(id: string): Promise<Note | null>;
+  updateNote(id: string, input: UpdateNoteInput): Promise<Note>;
+  archiveNote(id: string): Promise<Note>;
+  unarchiveNote(id: string): Promise<Note>;
+  listNotes(includeArchived?: boolean): Promise<Note[]>;
+  searchNotes(query: string, includeArchived?: boolean): Promise<Note[]>;
+  createContact(input: CreateContactInput): Promise<Contact>;
+  getContact(id: string): Promise<Contact | null>;
+  updateContact(id: string, input: UpdateContactInput): Promise<Contact>;
+  archiveContact(id: string): Promise<Contact>;
+  unarchiveContact(id: string): Promise<Contact>;
+  listContacts(includeArchived?: boolean): Promise<Contact[]>;
+  searchContacts(query: string, includeArchived?: boolean): Promise<Contact[]>;
+  createEvent(input: CreateEventInput): Promise<AgendaEvent>;
+  getEvent(id: string): Promise<AgendaEvent | null>;
+  updateEvent(id: string, input: UpdateEventInput): Promise<AgendaEvent>;
+  archiveEvent(id: string): Promise<AgendaEvent>;
+  unarchiveEvent(id: string): Promise<AgendaEvent>;
+  listEvents(includeArchived?: boolean): Promise<AgendaEvent[]>;
+  searchEvents(query: string, includeArchived?: boolean): Promise<AgendaEvent[]>;
 }
 
 export class MockTauriBackend implements TauriBackend {
@@ -50,6 +80,27 @@ export class MockTauriBackend implements TauriBackend {
       id: 'chat',
       name: 'Chat',
       description: 'Local & Verified Cloud LLM interface',
+      version: '0.1.0',
+      enabled: true,
+    },
+    {
+      id: 'notes',
+      name: 'Notes',
+      description: 'Offline SQLite notes with full-text search and reversible archive',
+      version: '0.1.0',
+      enabled: true,
+    },
+    {
+      id: 'contacts',
+      name: 'Contacts',
+      description: 'Local address book and contact management',
+      version: '0.1.0',
+      enabled: true,
+    },
+    {
+      id: 'agenda',
+      name: 'Agenda',
+      description: 'Local calendar and schedule management',
       version: '0.1.0',
       enabled: true,
     },
@@ -81,6 +132,9 @@ export class MockTauriBackend implements TauriBackend {
 
   private conversations: Conversation[] = [];
   private messages: Record<string, ChatMessage[]> = {};
+  private notes: Note[] = [];
+  private contacts: Contact[] = [];
+  private events: AgendaEvent[] = [];
   private auditLogs: AuditEntry[] = [];
   private activeDrafts: Record<string, ConfirmationDraft> = {};
   private streamListeners: Record<string, ((event: ChatStreamEvent) => void)[]> = {};
@@ -396,6 +450,227 @@ export class MockTauriBackend implements TauriBackend {
     };
   }
 
+  private logProductivityAudit(
+    action: AuditEntry['action'],
+    entityType: string,
+    entityId: string
+  ) {
+    this.auditLogs.unshift({
+      id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      timestamp: new Date().toISOString(),
+      conversation_id: null,
+      provider: 'local',
+      action,
+      outcome: 'allowed',
+      message_digest: null,
+      details: { entity_type: entityType, entity_id: entityId },
+    });
+  }
+
+  async createNote(input: CreateNoteInput): Promise<Note> {
+    const now = new Date().toISOString();
+    const note: Note = {
+      id: `note_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      title: input.title,
+      content: input.content,
+      tags: input.tags ?? [],
+      archived: false,
+      created_at: now,
+      updated_at: now,
+    };
+    this.notes.unshift(note);
+    this.logProductivityAudit('productivity_create', 'note', note.id);
+    return note;
+  }
+
+  async getNote(id: string): Promise<Note | null> {
+    return this.notes.find(n => n.id === id) ?? null;
+  }
+
+  async updateNote(id: string, input: UpdateNoteInput): Promise<Note> {
+    const note = this.notes.find(n => n.id === id);
+    if (!note) throw new Error(`Note not found: ${id}`);
+    if (input.title !== undefined) note.title = input.title;
+    if (input.content !== undefined) note.content = input.content;
+    if (input.tags !== undefined) note.tags = input.tags;
+    note.updated_at = new Date().toISOString();
+    this.logProductivityAudit('productivity_update', 'note', note.id);
+    return note;
+  }
+
+  async archiveNote(id: string): Promise<Note> {
+    const note = this.notes.find(n => n.id === id);
+    if (!note) throw new Error(`Note not found: ${id}`);
+    note.archived = true;
+    note.updated_at = new Date().toISOString();
+    this.logProductivityAudit('productivity_archive', 'note', note.id);
+    return note;
+  }
+
+  async unarchiveNote(id: string): Promise<Note> {
+    const note = this.notes.find(n => n.id === id);
+    if (!note) throw new Error(`Note not found: ${id}`);
+    note.archived = false;
+    note.updated_at = new Date().toISOString();
+    this.logProductivityAudit('productivity_unarchive', 'note', note.id);
+    return note;
+  }
+
+  async listNotes(includeArchived = false): Promise<Note[]> {
+    return this.notes.filter(n => includeArchived || !n.archived);
+  }
+
+  async searchNotes(query: string, includeArchived = false): Promise<Note[]> {
+    const q = query.toLowerCase();
+    return this.notes.filter(
+      n =>
+        (includeArchived || !n.archived) &&
+        (n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q))
+    );
+  }
+
+  async createContact(input: CreateContactInput): Promise<Contact> {
+    const now = new Date().toISOString();
+    const contact: Contact = {
+      id: `contact_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      name: input.name,
+      email: input.email ?? null,
+      phone: input.phone ?? null,
+      company: input.company ?? null,
+      notes: input.notes ?? null,
+      tags: input.tags ?? [],
+      archived: false,
+      created_at: now,
+      updated_at: now,
+    };
+    this.contacts.unshift(contact);
+    this.logProductivityAudit('productivity_create', 'contact', contact.id);
+    return contact;
+  }
+
+  async getContact(id: string): Promise<Contact | null> {
+    return this.contacts.find(c => c.id === id) ?? null;
+  }
+
+  async updateContact(id: string, input: UpdateContactInput): Promise<Contact> {
+    const contact = this.contacts.find(c => c.id === id);
+    if (!contact) throw new Error(`Contact not found: ${id}`);
+    if (input.name !== undefined) contact.name = input.name;
+    if (input.email !== undefined) contact.email = input.email;
+    if (input.phone !== undefined) contact.phone = input.phone;
+    if (input.company !== undefined) contact.company = input.company;
+    if (input.notes !== undefined) contact.notes = input.notes;
+    if (input.tags !== undefined) contact.tags = input.tags;
+    contact.updated_at = new Date().toISOString();
+    this.logProductivityAudit('productivity_update', 'contact', contact.id);
+    return contact;
+  }
+
+  async archiveContact(id: string): Promise<Contact> {
+    const contact = this.contacts.find(c => c.id === id);
+    if (!contact) throw new Error(`Contact not found: ${id}`);
+    contact.archived = true;
+    contact.updated_at = new Date().toISOString();
+    this.logProductivityAudit('productivity_archive', 'contact', contact.id);
+    return contact;
+  }
+
+  async unarchiveContact(id: string): Promise<Contact> {
+    const contact = this.contacts.find(c => c.id === id);
+    if (!contact) throw new Error(`Contact not found: ${id}`);
+    contact.archived = false;
+    contact.updated_at = new Date().toISOString();
+    this.logProductivityAudit('productivity_unarchive', 'contact', contact.id);
+    return contact;
+  }
+
+  async listContacts(includeArchived = false): Promise<Contact[]> {
+    return this.contacts.filter(c => includeArchived || !c.archived);
+  }
+
+  async searchContacts(query: string, includeArchived = false): Promise<Contact[]> {
+    const q = query.toLowerCase();
+    return this.contacts.filter(
+      c =>
+        (includeArchived || !c.archived) &&
+        (c.name.toLowerCase().includes(q) ||
+          (c.email?.toLowerCase().includes(q) ?? false) ||
+          (c.company?.toLowerCase().includes(q) ?? false))
+    );
+  }
+
+  async createEvent(input: CreateEventInput): Promise<AgendaEvent> {
+    const now = new Date().toISOString();
+    const event: AgendaEvent = {
+      id: `event_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      title: input.title,
+      description: input.description ?? null,
+      location: input.location ?? null,
+      start_time: input.start_time,
+      end_time: input.end_time ?? null,
+      all_day: input.all_day ?? false,
+      tags: input.tags ?? [],
+      archived: false,
+      created_at: now,
+      updated_at: now,
+    };
+    this.events.unshift(event);
+    this.logProductivityAudit('productivity_create', 'event', event.id);
+    return event;
+  }
+
+  async getEvent(id: string): Promise<AgendaEvent | null> {
+    return this.events.find(e => e.id === id) ?? null;
+  }
+
+  async updateEvent(id: string, input: UpdateEventInput): Promise<AgendaEvent> {
+    const event = this.events.find(e => e.id === id);
+    if (!event) throw new Error(`Event not found: ${id}`);
+    if (input.title !== undefined) event.title = input.title;
+    if (input.description !== undefined) event.description = input.description;
+    if (input.location !== undefined) event.location = input.location;
+    if (input.start_time !== undefined) event.start_time = input.start_time;
+    if (input.end_time !== undefined) event.end_time = input.end_time;
+    if (input.all_day !== undefined) event.all_day = input.all_day;
+    if (input.tags !== undefined) event.tags = input.tags;
+    event.updated_at = new Date().toISOString();
+    this.logProductivityAudit('productivity_update', 'event', event.id);
+    return event;
+  }
+
+  async archiveEvent(id: string): Promise<AgendaEvent> {
+    const event = this.events.find(e => e.id === id);
+    if (!event) throw new Error(`Event not found: ${id}`);
+    event.archived = true;
+    event.updated_at = new Date().toISOString();
+    this.logProductivityAudit('productivity_archive', 'event', event.id);
+    return event;
+  }
+
+  async unarchiveEvent(id: string): Promise<AgendaEvent> {
+    const event = this.events.find(e => e.id === id);
+    if (!event) throw new Error(`Event not found: ${id}`);
+    event.archived = false;
+    event.updated_at = new Date().toISOString();
+    this.logProductivityAudit('productivity_unarchive', 'event', event.id);
+    return event;
+  }
+
+  async listEvents(includeArchived = false): Promise<AgendaEvent[]> {
+    return this.events.filter(e => includeArchived || !e.archived);
+  }
+
+  async searchEvents(query: string, includeArchived = false): Promise<AgendaEvent[]> {
+    const q = query.toLowerCase();
+    return this.events.filter(
+      e =>
+        (includeArchived || !e.archived) &&
+        (e.title.toLowerCase().includes(q) ||
+          (e.description?.toLowerCase().includes(q) ?? false) ||
+          (e.location?.toLowerCase().includes(q) ?? false))
+    );
+  }
+
   // Test helper to simulate server-side stream event
   emitStreamEvent(conversationId: string, event: ChatStreamEvent) {
     const listeners = this.streamListeners[conversationId] || [];
@@ -517,6 +792,111 @@ export class RealTauriBackend implements TauriBackend {
       handler(e.payload);
     });
     return unlisten;
+  }
+
+  async createNote(input: CreateNoteInput): Promise<Note> {
+    const invoke = await this.getInvoke();
+    return invoke<Note>('create_note', { input });
+  }
+
+  async getNote(id: string): Promise<Note | null> {
+    const invoke = await this.getInvoke();
+    return invoke<Note | null>('get_note', { id });
+  }
+
+  async updateNote(id: string, input: UpdateNoteInput): Promise<Note> {
+    const invoke = await this.getInvoke();
+    return invoke<Note>('update_note', { id, input });
+  }
+
+  async archiveNote(id: string): Promise<Note> {
+    const invoke = await this.getInvoke();
+    return invoke<Note>('archive_note', { id });
+  }
+
+  async unarchiveNote(id: string): Promise<Note> {
+    const invoke = await this.getInvoke();
+    return invoke<Note>('unarchive_note', { id });
+  }
+
+  async listNotes(includeArchived?: boolean): Promise<Note[]> {
+    const invoke = await this.getInvoke();
+    return invoke<Note[]>('list_notes', { includeArchived });
+  }
+
+  async searchNotes(query: string, includeArchived?: boolean): Promise<Note[]> {
+    const invoke = await this.getInvoke();
+    return invoke<Note[]>('search_notes', { query, includeArchived });
+  }
+
+  async createContact(input: CreateContactInput): Promise<Contact> {
+    const invoke = await this.getInvoke();
+    return invoke<Contact>('create_contact', { input });
+  }
+
+  async getContact(id: string): Promise<Contact | null> {
+    const invoke = await this.getInvoke();
+    return invoke<Contact | null>('get_contact', { id });
+  }
+
+  async updateContact(id: string, input: UpdateContactInput): Promise<Contact> {
+    const invoke = await this.getInvoke();
+    return invoke<Contact>('update_contact', { id, input });
+  }
+
+  async archiveContact(id: string): Promise<Contact> {
+    const invoke = await this.getInvoke();
+    return invoke<Contact>('archive_contact', { id });
+  }
+
+  async unarchiveContact(id: string): Promise<Contact> {
+    const invoke = await this.getInvoke();
+    return invoke<Contact>('unarchive_contact', { id });
+  }
+
+  async listContacts(includeArchived?: boolean): Promise<Contact[]> {
+    const invoke = await this.getInvoke();
+    return invoke<Contact[]>('list_contacts', { includeArchived });
+  }
+
+  async searchContacts(query: string, includeArchived?: boolean): Promise<Contact[]> {
+    const invoke = await this.getInvoke();
+    return invoke<Contact[]>('search_contacts', { query, includeArchived });
+  }
+
+  async createEvent(input: CreateEventInput): Promise<AgendaEvent> {
+    const invoke = await this.getInvoke();
+    return invoke<AgendaEvent>('create_event', { input });
+  }
+
+  async getEvent(id: string): Promise<AgendaEvent | null> {
+    const invoke = await this.getInvoke();
+    return invoke<AgendaEvent | null>('get_event', { id });
+  }
+
+  async updateEvent(id: string, input: UpdateEventInput): Promise<AgendaEvent> {
+    const invoke = await this.getInvoke();
+    return invoke<AgendaEvent>('update_event', { id, input });
+  }
+
+  async archiveEvent(id: string): Promise<AgendaEvent> {
+    const invoke = await this.getInvoke();
+    return invoke<AgendaEvent>('archive_event', { id });
+  }
+
+  async unarchiveEvent(id: string): Promise<AgendaEvent> {
+    const invoke = await this.getInvoke();
+    return invoke<AgendaEvent>('unarchive_event', { id });
+  }
+
+  async listEvents(includeArchived?: boolean): Promise<AgendaEvent[]> {
+    const invoke = await this.getInvoke();
+    return invoke<AgendaEvent[]>('list_events', { includeArchived });
+  }
+
+  async searchEvents(query: string, includeArchived?: boolean): Promise<AgendaEvent[]> {
+    const invoke = await this.getInvoke();
+    return invoke<AgendaEvent[]>('search_events', { query, includeArchived });
   }
 }
 

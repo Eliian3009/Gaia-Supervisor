@@ -63,13 +63,13 @@
 - Modify: `desktop/src/types/index.ts`
 - Modify: `desktop/src/styles/copper-console.css`
 
-- [ ] Write failing route/UI tests for Notes, Contacts, Agenda archive flow and
+- [x] Write failing route/UI tests for Notes, Contacts, Agenda archive flow and
   module navigation.
-- [ ] Run red tests and journal results.
-- [ ] Implement the left list/center editor/right metadata layouts with typed
+- [x] Run red tests and journal results.
+- [x] Implement the left list/center editor/right metadata layouts with typed
   backend commands.
-- [ ] Run green frontend tests and journal results.
-- [ ] Commit.
+- [x] Run green frontend tests and journal results.
+- [x] Commit.
 
 ### Task 4: Fichiers and Savoir React routes
 

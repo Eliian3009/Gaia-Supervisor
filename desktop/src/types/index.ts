@@ -55,7 +55,12 @@ export type AuditAction =
   | 'digest_mismatch_rejected'
   | 'conversation_mismatch_rejected'
   | 'local_send'
-  | 'provider_switch';
+  | 'provider_switch'
+  | 'productivity_create'
+  | 'productivity_update'
+  | 'productivity_archive'
+  | 'productivity_unarchive'
+  | 'productivity_search';
 
 export type AuditOutcome = 'allowed' | 'denied' | 'pending' | 'failed';
 
@@ -111,3 +116,94 @@ export type ChatStreamEvent =
   | { type: 'done'; payload: { conversation_id: string; full_response: string } }
   | { type: 'error'; payload: { conversation_id: string; error: string } }
   | { type: 'cancelled'; payload: { conversation_id: string } };
+
+export interface Note {
+  id: string;
+  title: string;
+  content: string;
+  tags: string[];
+  archived: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateNoteInput {
+  title: string;
+  content: string;
+  tags?: string[];
+}
+
+export interface UpdateNoteInput {
+  title?: string;
+  content?: string;
+  tags?: string[];
+}
+
+export interface Contact {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  company: string | null;
+  notes: string | null;
+  tags: string[];
+  archived: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateContactInput {
+  name: string;
+  email?: string | null;
+  phone?: string | null;
+  company?: string | null;
+  notes?: string | null;
+  tags?: string[];
+}
+
+export interface UpdateContactInput {
+  name?: string;
+  email?: string | null;
+  phone?: string | null;
+  company?: string | null;
+  notes?: string | null;
+  tags?: string[];
+}
+
+export interface AgendaEvent {
+  id: string;
+  title: string;
+  description: string | null;
+  location: string | null;
+  start_time: string;
+  end_time: string | null;
+  all_day: boolean;
+  tags: string[];
+  archived: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateEventInput {
+  title: string;
+  description?: string | null;
+  location?: string | null;
+  start_time: string;
+  end_time?: string | null;
+  all_day?: boolean;
+  tags?: string[];
+}
+
+export interface UpdateEventInput {
+  title?: string;
+  description?: string | null;
+  location?: string | null;
+  start_time?: string;
+  end_time?: string | null;
+  all_day?: boolean;
+  tags?: string[];
+}
+
+export type ProductivityRoute = 'notes' | 'contacts' | 'agenda';
+
+export type AppRoute = 'hub' | 'chat' | ProductivityRoute;

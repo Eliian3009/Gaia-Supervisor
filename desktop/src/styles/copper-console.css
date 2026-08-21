@@ -2035,3 +2035,347 @@ body {
   50% { opacity: 0.3; }
   100% { opacity: 1; }
 }
+
+.btn-sm {
+  padding: 4px 10px;
+  font-size: 11px;
+}
+
+/* Productivity modules (Notes, Contacts, Agenda) */
+.productivity-stage {
+  display: grid;
+  grid-template-columns: 240px 1fr 260px;
+  gap: 0;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-copper-dim);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.productivity-list-panel,
+.productivity-editor-panel,
+.productivity-metadata-rail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.productivity-list-panel {
+  border-right: 1px solid var(--border-copper-dim);
+  background: var(--bg-card);
+}
+
+.productivity-editor-panel {
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.productivity-metadata-rail {
+  border-left: 1px solid var(--border-copper-dim);
+  background: var(--bg-card);
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.productivity-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-copper-dim);
+}
+
+.productivity-panel-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--copper-light);
+  letter-spacing: 0.08em;
+}
+
+.productivity-search {
+  margin: 10px 12px 0;
+  width: calc(100% - 24px);
+}
+
+.productivity-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.productivity-item-list {
+  list-style: none;
+  overflow-y: auto;
+  flex: 1;
+  padding: 8px;
+}
+
+.productivity-list-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 4px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.productivity-list-item:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-copper-subtle);
+}
+
+.productivity-list-item.active {
+  background: var(--bg-card-active);
+  border-color: var(--border-copper);
+}
+
+.productivity-list-item.archived {
+  opacity: 0.7;
+}
+
+.item-title {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item-badge {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--color-warning);
+  border: 1px solid var(--color-warning);
+  padding: 1px 4px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.productivity-editor-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.productivity-editor-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--copper-light);
+}
+
+.productivity-editor-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.productivity-title-input {
+  margin-bottom: 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.productivity-content-input {
+  flex: 1;
+  min-height: 280px;
+  resize: vertical;
+  font-family: var(--font-mono);
+  line-height: 1.5;
+}
+
+.productivity-empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-dim);
+  font-size: 14px;
+}
+
+.productivity-empty-state.inline {
+  height: auto;
+  padding: 16px;
+}
+
+.productivity-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.form-group-full {
+  grid-column: 1 / -1;
+}
+
+.productivity-rail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.productivity-rail-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--copper-light);
+}
+
+.productivity-status-pill {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid var(--color-success);
+  color: var(--color-success);
+}
+
+.productivity-status-pill.archived {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.productivity-rail-section {
+  margin-bottom: 16px;
+}
+
+.productivity-rail-section-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+
+.productivity-metadata-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.productivity-metadata-row dt {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+.productivity-metadata-row dd {
+  font-size: 12px;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.productivity-audit-note {
+  font-size: 11px;
+  line-height: 1.4;
+  margin-bottom: 6px;
+}
+
+.agenda-month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+}
+
+.agenda-month-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.agenda-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  padding: 8px 12px 12px;
+}
+
+.agenda-day-pad {
+  aspect-ratio: 1;
+}
+
+.agenda-day-cell {
+  aspect-ratio: 1;
+  border: 1px solid var(--border-copper-subtle);
+  border-radius: 4px;
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.agenda-day-cell.has-events {
+  border-color: var(--border-copper);
+  color: var(--copper-light);
+}
+
+.agenda-day-cell.active {
+  background: var(--bg-card-active);
+  border-color: var(--copper-bright);
+  color: var(--text-primary);
+}
+
+.agenda-event-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.agenda-event-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-copper-subtle);
+  border-radius: 4px;
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+}
+
+.agenda-event-card.active {
+  border-color: var(--border-copper);
+  background: var(--bg-card-active);
+}
+
+.agenda-event-card.archived {
+  opacity: 0.7;
+}
+
+.event-time {
+  font-size: 12px;
+  color: var(--copper-light);
+  min-width: 48px;
+}
+
+.event-title {
+  flex: 1;
+  font-size: 13px;
+}
+
+.agenda-inline-editor {
+  border-top: 1px solid var(--border-copper-dim);
+  padding-top: 12px;
+}
+
+.agenda-grid-panel {
+  display: flex;
+  flex-direction: column;
+}

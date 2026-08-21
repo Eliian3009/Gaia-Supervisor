@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import './styles/copper-console.css';
 import { HubStage } from './features/hub/HubStage';
 import { ChatStage } from './features/chat/ChatStage';
+import { NotesStage, ContactsStage, AgendaStage } from './features/productivity';
 import { UniversalCommandBar } from './components/copper-console/UniversalCommandBar';
 import { ProviderRailSection } from './features/providers/ProviderRailSection';
 import { AuditLogRailSection } from './features/audit/AuditLogRailSection';
@@ -10,10 +11,11 @@ import {
   ProviderStatus,
   Conversation,
   AuditEntry,
+  AppRoute,
 } from './types';
 import { getTauriBackend } from './services/tauri';
 
-export type ActiveRoute = 'hub' | 'chat';
+export type ActiveRoute = AppRoute;
 
 export function App() {
   const backend = getTauriBackend();
@@ -166,6 +168,39 @@ export function App() {
               <span className="nav-icon">💬</span>
               <span>CHAT</span>
             </button>
+
+            <button
+              type="button"
+              className={`nav-button ${activeRoute === 'notes' ? 'active' : ''}`}
+              data-testid="nav-btn-notes"
+              onClick={() => setActiveRoute('notes')}
+              aria-label="Notes"
+            >
+              <span className="nav-icon">📝</span>
+              <span>NOTES</span>
+            </button>
+
+            <button
+              type="button"
+              className={`nav-button ${activeRoute === 'contacts' ? 'active' : ''}`}
+              data-testid="nav-btn-contacts"
+              onClick={() => setActiveRoute('contacts')}
+              aria-label="Contacts"
+            >
+              <span className="nav-icon">👥</span>
+              <span>CONTACTS</span>
+            </button>
+
+            <button
+              type="button"
+              className={`nav-button ${activeRoute === 'agenda' ? 'active' : ''}`}
+              data-testid="nav-btn-agenda"
+              onClick={() => setActiveRoute('agenda')}
+              aria-label="Agenda"
+            >
+              <span className="nav-icon">📅</span>
+              <span>AGENDA</span>
+            </button>
           </div>
 
           {activeRoute === 'chat' && (
@@ -225,6 +260,9 @@ export function App() {
               onSelectModule={(slug) => {
                 if (slug === 'chat') setActiveRoute('chat');
                 else if (slug === 'hub') setActiveRoute('hub');
+                else if (slug === 'notes') setActiveRoute('notes');
+                else if (slug === 'contacts') setActiveRoute('contacts');
+                else if (slug === 'agenda') setActiveRoute('agenda');
               }}
               onNewChat={handleCreateNewConversation}
             />
@@ -241,6 +279,18 @@ export function App() {
               onConversationUpdated={refreshConversations}
               onAuditLogUpdated={refreshAuditLogs}
             />
+          )}
+
+          {activeRoute === 'notes' && (
+            <NotesStage onAuditLogUpdated={refreshAuditLogs} />
+          )}
+
+          {activeRoute === 'contacts' && (
+            <ContactsStage onAuditLogUpdated={refreshAuditLogs} />
+          )}
+
+          {activeRoute === 'agenda' && (
+            <AgendaStage onAuditLogUpdated={refreshAuditLogs} />
           )}
         </main>
 
