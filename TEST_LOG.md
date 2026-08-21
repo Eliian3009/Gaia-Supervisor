@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-20 23:58 — tauri-rust-hub-chat-manual
+- **Résultat** : PASS
+- **Commande / action** : lancement GUI `npx tauri dev` dans `desktop/` ; parcours Hub/Chat ; commandes `/chat` et `/hub` ; rail droit ; widgets CRT/jauges.
+- **Attendu** : hub Copper Console et Chat Rust navigables sans appel externe ni secret.
+- **Observé** : fenêtre Tauri ouverte ; Hub/Chat et commandes universelles fonctionnels ; rail et widgets accessibles ; aucune requête cloud ni identifiant configuré.
+- **Erreurs** : (aucune)
+- **Notes** : captures : `/opt/cursor/artifacts/tauri_copper_console_hub.png` et `/opt/cursor/artifacts/tauri_copper_console_chat.png`.
+
 ## 2026-08-20 23:54 — tauri-rust-chat-task-5-ci-packaging-validation
 - **Résultat** : PASS (Non-GUI / Automated CI & Build Tests)
 - **Commande / action** :
