@@ -38,6 +38,9 @@ pub enum AuditAction {
     KnowledgeWorkspaceRegister,
     KnowledgeIndex,
     KnowledgeSearch,
+    SystemTelemetryRead,
+    SystemSnapshotRead,
+    SystemDiagnosticRun,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

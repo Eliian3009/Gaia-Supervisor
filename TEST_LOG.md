@@ -4,6 +4,27 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-21 18:20 — rust-system-task1-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `cargo test --manifest-path /workspace/rust/Cargo.toml`
+  - `cargo check --manifest-path /workspace/desktop/src-tauri/Cargo.toml`
+  - `npm test` dans `desktop/`
+- **Attendu** :
+  - Task 1 de `2026-08-21-gaia-os-rust-system-operations.md` complète et vérifiée :
+    1. Crate `gaia-system` ajoutée au workspace Cargo avec abstraction `SystemCollector`, implémentation `SysinfoCollector` et stub `MockSystemCollector`.
+    2. Modèles de données typés et véridiques pour instantanés et diagnostics (`SystemSnapshot`, `CpuTelemetry`, `MemoryTelemetry`, `SwapTelemetry`, `OsTelemetry`, `DiskTelemetry`, `ProcessSummaryTelemetry`, `ProcessInfo`, `HealthDiagnostic`, `HealthIssue`, `RemediationGuidance`, `HealthStatus`, `SubsystemKind`). Source et horodatage de collecte explicites ; champs non pris en charge modélisés par `None` sans fabrication de fausses valeurs.
+    3. Évaluateur de diagnostic de santé `evaluate_health` classifiant les états (`Normal`, `Degraded`, `Critical`) et générant des conseils de remédiation textuels strictement en lecture seule (`is_safe_read_only = true`).
+    4. Crate `gaia-system` et service `SystemService` strictement en lecture seule : aucune fonction de sous-processus, exécution shell, requête réseau, mutation de processus (`kill`), réparation de système de fichiers ou élévation de privilège.
+    5. Intégration dans `gaia-desktop` : `AppState.system_service`, commandes Tauri typées `get_system_telemetry`, `get_system_snapshot`, `run_local_diagnostic` avec journalisation d'audit sécurisée (actions `SystemTelemetryRead`, `SystemSnapshotRead`, `SystemDiagnosticRun`) sans fuite de chemins ou commandes de processus.
+    6. TDD : cycle RED (échecs 5/5 vérifiés sur tests unitaires) suivi du cycle GREEN (39/39 tests Rust workspace passés, 51/51 tests frontend passés).
+- **Observé** :
+  - `cargo test` : **39 passed** sur 8 suites de crates Rust (100% de réussite).
+  - `cargo check` (desktop/src-tauri) : succès.
+  - `npm test` : **51 passed** sur 10 suites de tests frontend.
+- **Erreurs** : (aucune).
+- **Notes** : Task 1 validée conformément aux spécifications du plan d'opérations système Gaia-OS.
+
 ## 2026-08-21 17:29 — tauri-unified-hub-chat-manual
 - **Résultat** : PASS
 - **Commande / action** : lancement GUI Tauri ; contrôle Hub puis Chat industriel.

@@ -14,6 +14,7 @@ gaia-chat = { path = "../gaia-chat" }
 gaia-core = { path = "../gaia-core" }
 gaia-productivity = { path = "../gaia-productivity" }
 gaia-knowledge = { path = "../gaia-knowledge" }
+gaia-system = { path = "../gaia-system" }
 gaia-trust = { path = "../gaia-trust" }
 serde = { workspace = true }
 serde_json = { workspace = true }

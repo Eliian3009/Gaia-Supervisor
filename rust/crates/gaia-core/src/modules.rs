@@ -8,6 +8,8 @@ pub enum ModuleId {
     Notes,
     Contacts,
     Agenda,
+    System,
+    Sante,
 }
 
 impl ModuleId {
@@ -18,6 +20,8 @@ impl ModuleId {
             ModuleId::Notes => "notes",
             ModuleId::Contacts => "contacts",
             ModuleId::Agenda => "agenda",
+            ModuleId::System => "system",
+            ModuleId::Sante => "sante",
         }
     }
 }
@@ -79,6 +83,22 @@ impl Default for ModuleRegistry {
                     description: "Local calendar and schedule management".to_string(),
                     route: "agenda".to_string(),
                     icon: "calendar".to_string(),
+                    enabled: true,
+                },
+                ModuleMetadata {
+                    id: ModuleId::System,
+                    name: "System".to_string(),
+                    description: "Local CPU, memory, disks, OS and process telemetry".to_string(),
+                    route: "system".to_string(),
+                    icon: "cpu".to_string(),
+                    enabled: true,
+                },
+                ModuleMetadata {
+                    id: ModuleId::Sante,
+                    name: "Santé".to_string(),
+                    description: "Local diagnostics, health classifications and safe remediation guidance".to_string(),
+                    route: "sante".to_string(),
+                    icon: "activity".to_string(),
                     enabled: true,
                 },
             ],

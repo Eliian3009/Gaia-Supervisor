@@ -140,10 +140,30 @@ async fn test_desktop_confirmation_and_audit_flow() {
         .expect("index file");
     assert!(indexed.content.contains("Desktop knowledge"));
 
-    // Telemetry
     let telemetry = state.get_local_telemetry();
     assert!(telemetry.cpu_usage_percent >= 0.0 && telemetry.cpu_usage_percent <= 100.0);
     assert!(telemetry.total_memory_mb > 0);
     assert_eq!(telemetry.source, "rust-sysinfo");
+
+    // 11. System Service operations through AppState
+    let sys_telemetry = state.system_service.get_telemetry().expect("system telemetry");
+    assert_eq!(sys_telemetry.source, "rust-sysinfo");
+    assert!(sys_telemetry.total_memory_mb > 0);
+
+    let sys_snapshot = state.system_service.get_snapshot().expect("system snapshot");
+    assert_eq!(sys_snapshot.source, "rust-sysinfo");
+    assert!(!sys_snapshot.is_simulated);
+    assert!(!sys_snapshot.collected_at.is_empty());
+
+    let health_diagnostic = state.system_service.run_diagnostic().expect("run diagnostic");
+    assert_eq!(health_diagnostic.source, "rust-sysinfo");
+    assert!(!health_diagnostic.evaluated_at.is_empty());
+    for guidance in &health_diagnostic.remediation_guidance {
+        assert!(guidance.is_safe_read_only);
+    }
+
+    // Verify module registry exposes system and sante
+    assert!(registry.is_enabled("system"));
+    assert!(registry.is_enabled("sante"));
 }
 
