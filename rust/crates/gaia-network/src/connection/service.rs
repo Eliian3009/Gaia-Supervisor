@@ -286,10 +286,13 @@ pub fn create_platform_connection_adapter() -> Box<dyn NetworkConnectionAdapter>
     }
     #[cfg(target_os = "windows")]
     {
-        Box::new(super::windows_adapter::WindowsNetworkConnectionAdapter::new())
+        Box::new(super::windows_adapter::WindowsNetworkConnectionAdapter::detect())
     }
     #[cfg(not(any(target_os = "linux", target_os = "windows")))]
     {
-        Box::new(super::windows_adapter::WindowsNetworkConnectionAdapter::new())
+        // Unknown platform: fail closed with the inert adapter semantics.
+        Box::new(super::mock_adapter::MockNetworkConnectionAdapter::new(
+            super::mock_adapter::MockAdapterConfig::unsupported_platform(),
+        ))
     }
 }
