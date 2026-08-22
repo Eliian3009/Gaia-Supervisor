@@ -4,6 +4,32 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-22 01:22 — rust-network-task3-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `cargo test --manifest-path /workspace/rust/Cargo.toml`
+  - `cargo check --manifest-path /workspace/desktop/src-tauri/Cargo.toml`
+  - `npm test` dans `desktop/`
+  - `npm run build` dans `desktop/`
+- **Attendu** :
+  - Task 3 de `2026-08-21-gaia-os-rust-network-discovery.md` complète et vérifiée :
+    1. Module `gaia-network::connection` avec abstraction typée `NetworkConnectionAdapter`, autorité Trust=0 cible/action (`NetworkConnectionAuthority`), service `NetworkConnectionService`, adaptateurs `MockNetworkConnectionAdapter`, `LinuxNetworkConnectionAdapter` (nmcli/bluetoothctl si outils + permissions), `WindowsNetworkConnectionAdapter` (non supporté véridique).
+    2. Commandes Tauri : `get_network_connection_capabilities`, `preview_network_connection`, `request_network_connection_draft`, `confirm_network_connection`.
+    3. Preview obligatoire, jeton single-use lié digest cible+action, refus expiration/replay/mismatch target/action/permission/plateforme, audit metadata-only sans secrets.
+    4. Références credential-store (`CredentialStoreReference`) sans valeurs en clair dans preview/audit/React.
+    5. `ConnexionStage` expose uniquement preview/confirm pour actions réellement supportées ; pas de champ mot de passe/proxy/firewall.
+    6. TDD Rust : 8 tests (`network_connection.rs`) + frontend mis à jour (71/71 Vitest).
+- **Observé** :
+  - `cargo test` : **52 passed** (dont 8 network_connection + 5 network_discovery).
+  - `cargo check` (src-tauri) : succès.
+  - `npm test` : **71 passed** sur 12 suites.
+  - `npm run build` : succès.
+- **Erreurs** : (aucune).
+- **Notes** :
+  - Environnement Cloud Linux headless : `nmcli`/`bluetoothctl` absents → capacités `not_supported` véridiques (pas de faux succès).
+  - Adaptateur Windows : retourne explicitement `NotSupported` (pas d'implémentation WLAN API dans cet incrément).
+  - Correctif `ConnexionStage` : dépendance `loadData` stabilisée (`[backend]` seul) pour éviter boucle infinie avec `onAuditLogUpdated`.
+
 ## 2026-08-22 01:07 — rust-network-task2-green-phase
 - **Résultat** : PASS (TDD GREEN)
 - **Commande / action** :
