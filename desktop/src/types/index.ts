@@ -248,7 +248,9 @@ export type CreateRoute = 'images';
 
 export type OpsRoute = 'skills';
 
-export type AppRoute = 'hub' | 'chat' | ProductivityRoute | KnowledgeRoute | SystemOperationsRoute | NetworkOperationsRoute | CreateRoute | OpsRoute;
+export type IntegrationsRoute = 'integrations';
+
+export type AppRoute = 'hub' | 'chat' | ProductivityRoute | KnowledgeRoute | SystemOperationsRoute | NetworkOperationsRoute | CreateRoute | OpsRoute | IntegrationsRoute;
 
 // System & Health Types
 
@@ -641,6 +643,22 @@ export interface SkillSummary {
   description: string;
   category: string | null;
   path: string;
+}
+
+export interface GitRepoStatus {
+  path: string;
+  branch: string | null;
+  ahead: number | null;
+  behind: number | null;
+  is_repo: boolean;
+}
+
+export interface MailConfigStatus {
+  config_found: boolean;
+  imap_host: string | null;
+  smtp_host: string | null;
+  secret_backend: string | null;
+  detail: string | null;
 }
 
 // Trust=0 Network Connection Types (Task 3)

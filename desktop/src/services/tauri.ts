@@ -39,6 +39,8 @@ import {
   DreamEntry,
   VoiceStatus,
   SkillSummary,
+  GitRepoStatus,
+  MailConfigStatus,
   DecryptPreviewRequest,
   DecryptPreview,
   DecryptResult,
@@ -70,6 +72,8 @@ export interface TauriBackend {
   probeVoice(): Promise<VoiceStatus>;
   runSecureTerminal(program: string, args: string[]): Promise<{ allowed: boolean; exit_success: boolean; stdout: string; refusal_reason: string | null }>;
   listSkillsRegistry(): Promise<SkillSummary[]>;
+  githubRepoStatus(path: string): Promise<GitRepoStatus>;
+  mailConfigStatus(): Promise<MailConfigStatus>;
   getNetworkConnectionCapabilities(): Promise<NetworkConnectionCapabilities>;
   previewNetworkConnection(action: NetworkConnectionAction, target: NetworkConnectionTarget): Promise<NetworkConnectionPreview>;
   requestNetworkConnectionDraft(req: NetworkConnectionDraftRequest): Promise<NetworkConnectionDraft>;
@@ -729,6 +733,27 @@ export class MockTauriBackend implements TauriBackend {
   async listSkillsRegistry(): Promise<SkillSummary[]> {
     // Mock : registry indisponible hors build réel (pas de faux contenu).
     throw new Error('NON DISPONIBLE : dossier skills/ introuvable (mock)');
+  }
+
+  async githubRepoStatus(path: string): Promise<GitRepoStatus> {
+    // Mock fail-closed : pas de faux état git.
+    return {
+      path,
+      branch: null,
+      ahead: null,
+      behind: null,
+      is_repo: false,
+    };
+  }
+
+  async mailConfigStatus(): Promise<MailConfigStatus> {
+    return {
+      config_found: false,
+      imap_host: null,
+      smtp_host: null,
+      secret_backend: null,
+      detail: 'NON DISPONIBLE (mock) : aucune configuration mail locale détectée',
+    };
   }
 
   private mockActionDigest(action: NetworkConnectionAction, target: NetworkConnectionTarget): string {
@@ -1695,6 +1720,16 @@ export class RealTauriBackend implements TauriBackend {
   async listSkillsRegistry(): Promise<SkillSummary[]> {
     const invoke = await this.getInvoke();
     return invoke<SkillSummary[]>('list_skills_registry');
+  }
+
+  async githubRepoStatus(path: string): Promise<GitRepoStatus> {
+    const invoke = await this.getInvoke();
+    return invoke<GitRepoStatus>('github_repo_status', { path });
+  }
+
+  async mailConfigStatus(): Promise<MailConfigStatus> {
+    const invoke = await this.getInvoke();
+    return invoke<MailConfigStatus>('mail_config_status');
   }
 
   async getNetworkConnectionCapabilities(): Promise<NetworkConnectionCapabilities> {

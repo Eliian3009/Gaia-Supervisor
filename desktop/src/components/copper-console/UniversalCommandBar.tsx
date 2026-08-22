@@ -43,6 +43,8 @@ export function UniversalCommandBar({
       onNavigate('connexion');
     } else if (cmd === '/images' || cmd === 'images') {
       onNavigate('images');
+    } else if (cmd === '/integrations' || cmd === 'integrations') {
+      onNavigate('integrations');
     } else if (cmd === '/new' || cmd === 'new') {
       onNavigate('chat');
       onNewChat?.();

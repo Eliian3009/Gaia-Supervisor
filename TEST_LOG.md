@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-22 07:00 — integrations-route-hub
+- **Résultat** : PASS frontend · cargo cloud en attente
+- **Commande / action** : `npm test` → 16 fichiers, 78/78 PASS · `npx tsc --noEmit` → 0 erreur
+- **Attendu** : routes Hub pour les backends GitHub/Mail déjà livrés, lecture seule, sans secret
+- **Observé** : IntegrationsStage (route INTÉGR. + /integrations) — panneau GitHub (saisie chemin → branche/ahead/behind ou « pas un dépôt git »), panneau Mail (config détectée → hôtes IMAP/SMTP + coffre système ; absente → NON DISPONIBLE). Types GitRepoStatus/MailConfigStatus ; mock fail-closed.
+- **Erreurs** : aucune.
+- **Notes** : backends Rust inchangés (60b8412).
+
 ## 2026-08-22 06:30 — synthese-session-gaia-os
 - **Résultat** : PASS frontend · cargo cloud en attente
 - **Commande / action** : `npm test` → 16 fichiers, 78/78 PASS · tsc strict → 0 erreur · 7 commits poussés (076fbe6→60b8412)
