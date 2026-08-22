@@ -159,7 +159,7 @@ impl Default for AppState {
             ChatOrchestrator::new(
                 chat_db.clone(),
                 credential_store.clone(),
-                confirmation_authority.clone(),
+                (*confirmation_authority).clone(),
                 audit_logger.clone(),
             )
             .with_ollama(ollama)
@@ -170,7 +170,7 @@ impl Default for AppState {
         Self {
             module_registry: Arc::new(Mutex::new(ModuleRegistry::default())),
             audit_logger,
-            confirmation_authority,
+            confirmation_authority: (*confirmation_authority).clone(),
             chat_db,
             productivity_db,
             knowledge_db,
