@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-22 05:40 — terminal-securise-allowlist
+- **Résultat** : PASS frontend · cargo en attente cloud
+- **Commande / action** : `npm test` → 16 fichiers, 78/78 PASS · `npx tsc --noEmit` → 0 erreur
+- **Attendu** : exécution uniquement des commandes lecture seule allowlistées, refus hors liste avant toute exécution, injection impossible
+- **Observé** : secure_terminal.rs — allowlist figée (ipconfig/route/netsh show/ping/ip/lsblk/systemctl list/hostname/whoami/uname), correspondance programme+nombre d'args+motifs, aucun shell intermédiaire (Command::new direct, args séparés), commande mutante (del/format/rm/netsh connect/reg delete) refusée sans exécution ; commande Tauri run_secure_terminal_command ; section React TERMINAL SÉCURISÉ dans ConnexionStage avec bannières REFUS rouges ; mock fail-closed.
+- **Erreurs** : aucune fonctionnelle.
+- **Notes** : 5 tests Rust hostiles (allowlist, mutation, injection d'args, casse). Branche cursor/tauri-rust-chat-f932.
+
 ## 2026-08-22 05:00 — studios reves + voix
 - **Résultat** : PASS frontend · cargo en attente cloud
 - **Commande / action** : `npm test` → 16 fichiers, 78/78 PASS · `npx tsc --noEmit` → 0 erreur

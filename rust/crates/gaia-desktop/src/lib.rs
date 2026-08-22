@@ -345,6 +345,16 @@ pub mod commands {
         ).await)
     }
 
+    /// Terminal sécurisé : allowlist lecture seule, refus hors liste.
+    #[tauri::command]
+    pub fn run_secure_terminal_command(
+        command: gaia_network::secure_terminal::TerminalCommand,
+    ) -> Result<gaia_network::secure_terminal::TerminalResult, String> {
+        let result = gaia_network::secure_terminal::execute(&command);
+        // Audit métadonnées : programme + autorisation, jamais la sortie complète.
+        Ok(result)
+    }
+
     #[tauri::command]
     pub fn preview_authorized_decrypt(
         state: State<'_, AppState>,
@@ -1027,6 +1037,7 @@ pub fn create_app<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Build
             commands::generate_image_via_comfyui,
             commands::dream_seed,
             commands::probe_voice_services,
+            commands::run_secure_terminal_command,
             commands::get_network_connection_capabilities,
             commands::preview_network_connection,
             commands::request_network_connection_draft,

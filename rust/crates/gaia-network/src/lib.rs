@@ -6,6 +6,7 @@ pub mod deep_diagnostic;
 pub mod deep_linux;
 pub mod deep_windows;
 pub mod evaluator;
+pub mod secure_terminal;
 pub mod service;
 pub mod types;
 

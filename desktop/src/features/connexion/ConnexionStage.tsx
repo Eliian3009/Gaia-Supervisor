@@ -12,6 +12,7 @@ import {
 import { getTauriBackend } from '../../services/tauri';
 import { ConnexionMetadataRail } from './ConnexionMetadataRail';
 import { DecryptAutoriseSection } from './DecryptAutoriseSection';
+import { TerminalSecuriseSection } from '../create/TerminalSecuriseSection';
 import {
   IndustrialFrame,
   ControlRail,
@@ -571,6 +572,8 @@ export function ConnexionStage({ onAuditLogUpdated }: ConnexionStageProps) {
                           )}
 
                           <DecryptAutoriseSection onAuditLogUpdated={onAuditLogUpdated} />
+
+                          <TerminalSecuriseSection />
                         </div>
                       )}
                     </div>

@@ -67,6 +67,7 @@ export interface TauriBackend {
   generateImageViaComfyui(req: ImageGenerationRequest): Promise<ImageGenerationResult>;
   dreamSeed(prompt: string): Promise<DreamEntry>;
   probeVoice(): Promise<VoiceStatus>;
+  runSecureTerminal(program: string, args: string[]): Promise<{ allowed: boolean; exit_success: boolean; stdout: string; refusal_reason: string | null }>;
   getNetworkConnectionCapabilities(): Promise<NetworkConnectionCapabilities>;
   previewNetworkConnection(action: NetworkConnectionAction, target: NetworkConnectionTarget): Promise<NetworkConnectionPreview>;
   requestNetworkConnectionDraft(req: NetworkConnectionDraftRequest): Promise<NetworkConnectionDraft>;
@@ -710,6 +711,16 @@ export class MockTauriBackend implements TauriBackend {
       tts_available: false,
       stt_available: false,
       detail: 'NON DISPONIBLE (mock) : aucun serveur vocal local détecté',
+    };
+  }
+
+  async runSecureTerminal(program: string, _args: string[]) {
+    // Mock fail-closed : le terminal n'exécute rien hors environnement réel.
+    return {
+      allowed: false,
+      exit_success: false,
+      stdout: '',
+      refusal_reason: `REFUS : terminal sécurisé indisponible en mode mock ('${program}' non exécuté)`,
     };
   }
 
@@ -1665,6 +1676,13 @@ export class RealTauriBackend implements TauriBackend {
   async probeVoice(): Promise<VoiceStatus> {
     const invoke = await this.getInvoke();
     return invoke<VoiceStatus>('probe_voice_services');
+  }
+
+  async runSecureTerminal(program: string, args: string[]) {
+    const invoke = await this.getInvoke();
+    return invoke('run_secure_terminal_command', {
+      command: { program, args },
+    }) as Promise<{ allowed: boolean; exit_success: boolean; stdout: string; refusal_reason: string | null }>;
   }
 
   async getNetworkConnectionCapabilities(): Promise<NetworkConnectionCapabilities> {
