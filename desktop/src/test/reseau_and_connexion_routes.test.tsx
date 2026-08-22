@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { App } from '../App';
 import { MockTauriBackend, setTauriBackend } from '../services/tauri';
-import { NetworkSnapshot, NetworkHealthDiagnostic } from '../types';
+import { NetworkSnapshot, NetworkHealthDiagnostic, NetworkConnectionCapabilities } from '../types';
 
 describe('Reseau and Connexion Operations Routes', () => {
   let backend: MockTauriBackend;
@@ -235,7 +235,7 @@ describe('Reseau and Connexion Operations Routes', () => {
     expect(screen.getByTestId('connexion-bluetooth-reason')).toHaveTextContent(/Pilote Bluetooth non chargé/i);
   });
 
-  it('guarantees complete absence of connect, disconnect, pair, credential, proxy, or firewall controls', async () => {
+  it('guarantees no plaintext credential, proxy, or firewall controls', async () => {
     render(<App />);
 
     const cmdInput = screen.getByTestId('universal-command-input');
@@ -244,15 +244,92 @@ describe('Reseau and Connexion Operations Routes', () => {
 
     await waitFor(() => expect(screen.getByTestId('connexion-stage')).toBeInTheDocument());
 
-    // Assert that NO connect/disconnect/pairing/password/proxy/firewall controls exist
-    expect(screen.queryByTestId('btn-connect')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('btn-disconnect')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('btn-pair')).not.toBeInTheDocument();
     expect(screen.queryByTestId('input-wifi-password')).not.toBeInTheDocument();
     expect(screen.queryByTestId('input-proxy')).not.toBeInTheDocument();
     expect(screen.queryByTestId('btn-firewall-rule')).not.toBeInTheDocument();
 
-    // Verify Read-Only Notice
-    expect(screen.getByTestId('connexion-read-only-badge')).toHaveTextContent(/lecture seule|read-only|trust=0/i);
+    expect(screen.getByTestId('connexion-read-only-badge')).toHaveTextContent(/trust=0|lecture seule|preview\/confirm/i);
+    expect(screen.getByTestId('connexion-trust0-no-actions')).toBeInTheDocument();
+  });
+
+  it('exposes Trust=0 preview/confirm controls only when platform capabilities support actions', async () => {
+    const supportedCaps: NetworkConnectionCapabilities = {
+      platform: 'mock-network-adapter',
+      support_level: 'full',
+      wifi_connect: true,
+      wifi_disconnect: true,
+      ethernet_connect: false,
+      ethernet_disconnect: false,
+      bluetooth_pair: false,
+      bluetooth_unpair: false,
+      bluetooth_connect: false,
+      bluetooth_disconnect: false,
+      unavailable_reason: null,
+    };
+
+    backend.setMockNetworkConnectionCapabilities(supportedCaps);
+    backend.setMockNetworkSnapshot({
+      source: 'mock-supported-network',
+      collected_at: '2026-08-22T01:00:00Z',
+      is_simulated: true,
+      interfaces: [],
+      connectivity: {
+        status: 'online',
+        default_gateway: null,
+        dns_servers: [],
+        hostname: 'gaia-test',
+        ipv4_available: true,
+        ipv6_available: false,
+      },
+      wifi: {
+        is_available: true,
+        state: 'available',
+        adapter_name: 'wlan0',
+        ssid: 'Gaia-Test-Net',
+        signal_strength_percent: 72,
+        security_type: 'WPA2',
+        is_hardware_enabled: true,
+        unavailable_reason: null,
+      },
+      bluetooth: {
+        is_available: false,
+        state: 'unavailable',
+        adapter_name: null,
+        is_powered: null,
+        paired_devices_count: null,
+        unavailable_reason: 'Non disponible en test',
+      },
+    });
+
+    render(<App />);
+    const cmdInput = screen.getByTestId('universal-command-input');
+    fireEvent.change(cmdInput, { target: { value: '/connexion' } });
+    fireEvent.keyDown(cmdInput, { key: 'Enter', code: 'Enter' });
+
+    await waitFor(() => expect(screen.getByTestId('connexion-stage')).toBeInTheDocument());
+
+    fireEvent.click(screen.getByText(/TRUST=0 MUTATIONS/i));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('connexion-trust0-section')).toBeInTheDocument();
+    });
+
+    expect(screen.getByTestId('connexion-preview-wifi-connect')).toBeInTheDocument();
+    expect(screen.getByTestId('connexion-preview-wifi-disconnect')).toBeInTheDocument();
+    expect(screen.queryByTestId('connexion-preview-bt-pair')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('connexion-preview-wifi-disconnect'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('connexion-trust0-preview')).toBeInTheDocument();
+      expect(screen.getByTestId('btn-confirm-network-action')).toBeInTheDocument();
+      expect(screen.getByTestId('btn-deny-network-action')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByTestId('btn-confirm-network-action'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('connexion-trust0-result')).toHaveTextContent(/succès|success|exécutée/i);
+    });
   });
 });

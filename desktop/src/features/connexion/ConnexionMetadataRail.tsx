@@ -10,6 +10,7 @@ export interface ConnexionMetadataRailProps {
   statusLabel: string;
   statusVariant?: 'active' | 'idle' | 'degraded' | 'critical' | 'indexed';
   localOnlyLabel?: string;
+  trust0Enabled?: boolean;
 }
 
 export function ConnexionMetadataRail({
@@ -19,6 +20,7 @@ export function ConnexionMetadataRail({
   statusLabel,
   statusVariant = 'active',
   localOnlyLabel = 'ADAPTER CAPABILITY · READ-ONLY DISCOVERY',
+  trust0Enabled = false,
 }: ConnexionMetadataRailProps) {
   return (
     <aside
@@ -47,7 +49,9 @@ export function ConnexionMetadataRail({
         <span className="knowledge-rail-section-label">SÉCURITÉ & RESTRICTIONS</span>
         <p className="knowledge-audit-note mono">{localOnlyLabel}</p>
         <p className="knowledge-audit-note mono text-dim">
-          Contrôles de connexion, déconnexion et appairage désactivés (Trust=0). Découverte de l'état système uniquement.
+          {trust0Enabled
+            ? 'Mutations réseau limitées aux opérations preview/confirm Trust=0 supportées par la plateforme. Aucun secret en clair.'
+            : 'Contrôles de connexion non disponibles sur cette plateforme. Découverte de l\'état système uniquement.'}
         </p>
       </div>
     </aside>

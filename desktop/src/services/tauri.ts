@@ -32,6 +32,14 @@ import {
   NetworkTelemetrySummary,
   NetworkSnapshot,
   NetworkHealthDiagnostic,
+  NetworkConnectionCapabilities,
+  NetworkConnectionPreview,
+  NetworkConnectionDraftRequest,
+  NetworkConnectionDraft,
+  NetworkConnectionDecision,
+  NetworkConnectionResult,
+  NetworkConnectionAction,
+  NetworkConnectionTarget,
 } from '../types';
 
 export interface TauriBackend {
@@ -42,6 +50,10 @@ export interface TauriBackend {
   getNetworkTelemetry(): Promise<NetworkTelemetrySummary>;
   getNetworkSnapshot(): Promise<NetworkSnapshot>;
   runNetworkDiagnostic(): Promise<NetworkHealthDiagnostic>;
+  getNetworkConnectionCapabilities(): Promise<NetworkConnectionCapabilities>;
+  previewNetworkConnection(action: NetworkConnectionAction, target: NetworkConnectionTarget): Promise<NetworkConnectionPreview>;
+  requestNetworkConnectionDraft(req: NetworkConnectionDraftRequest): Promise<NetworkConnectionDraft>;
+  confirmNetworkConnection(decision: NetworkConnectionDecision): Promise<NetworkConnectionResult>;
   getAppInfo(): Promise<AppInfo>;
   listModules(): Promise<ModuleMetadata[]>;
   checkModule(slug: string): Promise<boolean>;
@@ -214,6 +226,9 @@ export class MockTauriBackend implements TauriBackend {
   private customDiagnostic: HealthDiagnostic | null = null;
   private customNetworkSnapshot: NetworkSnapshot | null = null;
   private customNetworkDiagnostic: NetworkHealthDiagnostic | null = null;
+  private customNetworkConnectionCapabilities: NetworkConnectionCapabilities | null = null;
+  private networkConnectionDrafts: Record<string, NetworkConnectionDraft> = {};
+  private consumedNetworkTokens: Set<string> = new Set();
 
   setMockSystemSnapshot(snapshot: SystemSnapshot | null) {
     this.customSnapshot = snapshot;
@@ -229,6 +244,10 @@ export class MockTauriBackend implements TauriBackend {
 
   setMockNetworkDiagnostic(diagnostic: NetworkHealthDiagnostic | null) {
     this.customNetworkDiagnostic = diagnostic;
+  }
+
+  setMockNetworkConnectionCapabilities(caps: NetworkConnectionCapabilities | null) {
+    this.customNetworkConnectionCapabilities = caps;
   }
 
   async getLocalTelemetry(): Promise<LocalTelemetry> {
@@ -564,6 +583,193 @@ export class MockTauriBackend implements TauriBackend {
     });
 
     return diagnostic;
+  }
+
+  private mockActionDigest(action: NetworkConnectionAction, target: NetworkConnectionTarget): string {
+    return `net0_mock_${action}_${target.target_id}_${target.target_kind}`;
+  }
+
+  async getNetworkConnectionCapabilities(): Promise<NetworkConnectionCapabilities> {
+    if (this.customNetworkConnectionCapabilities) {
+      return this.customNetworkConnectionCapabilities;
+    }
+    return {
+      platform: 'mock-headless',
+      support_level: 'not_supported',
+      wifi_connect: false,
+      wifi_disconnect: false,
+      ethernet_connect: false,
+      ethernet_disconnect: false,
+      bluetooth_pair: false,
+      bluetooth_unpair: false,
+      bluetooth_connect: false,
+      bluetooth_disconnect: false,
+      unavailable_reason: 'Environnement mock headless — aucune mutation réseau simulée',
+    };
+  }
+
+  async previewNetworkConnection(
+    action: NetworkConnectionAction,
+    target: NetworkConnectionTarget
+  ): Promise<NetworkConnectionPreview> {
+    const caps = await this.getNetworkConnectionCapabilities();
+    const supported = Boolean(caps[action as keyof NetworkConnectionCapabilities]);
+    const permissionGranted = supported && caps.support_level !== 'not_supported';
+    const actionDigest = this.mockActionDigest(action, target);
+
+    const preview: NetworkConnectionPreview = {
+      action,
+      target,
+      description: `Prévisualisation mock: ${action} sur ${target.display_name}`,
+      action_digest: actionDigest,
+      is_supported: supported,
+      permission_granted: permissionGranted,
+      permission_detail: permissionGranted ? null : caps.unavailable_reason,
+      is_confirmable: supported && permissionGranted,
+      credential_ref:
+        action === 'wifi_connect' && supported
+          ? { store_id: 'gaia-network-wifi', key_id: `wifi:${target.target_id}` }
+          : null,
+      risk_summary: permissionGranted
+        ? 'Opération réseau locale nécessitant confirmation Trust=0'
+        : 'Action non confirmable dans cet environnement',
+    };
+
+    this.auditLogs.unshift({
+      id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      timestamp: new Date().toISOString(),
+      conversation_id: null,
+      provider: 'gaia-network',
+      action: preview.is_confirmable ? 'network_connection_preview' : 'network_connection_unsupported',
+      outcome: preview.is_confirmable ? 'allowed' : 'denied',
+      message_digest: actionDigest,
+      details: { action, target_id: target.target_id },
+    });
+
+    return preview;
+  }
+
+  async requestNetworkConnectionDraft(
+    req: NetworkConnectionDraftRequest
+  ): Promise<NetworkConnectionDraft> {
+    const expected = this.mockActionDigest(req.action, req.target);
+    if (expected !== req.action_digest) {
+      throw new Error('Action digest mismatch');
+    }
+
+    const caps = await this.getNetworkConnectionCapabilities();
+    if (caps.support_level === 'not_supported') {
+      throw new Error('Action not supported on this platform');
+    }
+
+    const token = `nettrust0_mock_${Math.random().toString(36).substring(2, 12)}`;
+    const now = new Date().toISOString();
+    const draft: NetworkConnectionDraft = {
+      token,
+      action: req.action,
+      target: req.target,
+      action_digest: req.action_digest,
+      description: `Confirmer ${req.action} sur ${req.target.display_name}`,
+      created_at: now,
+      expires_at: new Date(Date.now() + 60000).toISOString(),
+    };
+    this.networkConnectionDrafts[token] = draft;
+
+    this.auditLogs.unshift({
+      id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      timestamp: now,
+      conversation_id: null,
+      provider: 'gaia-network',
+      action: 'network_connection_draft_issued',
+      outcome: 'pending',
+      message_digest: req.action_digest,
+      details: { action: req.action, target_id: req.target.target_id },
+    });
+
+    return draft;
+  }
+
+  async confirmNetworkConnection(
+    decision: NetworkConnectionDecision
+  ): Promise<NetworkConnectionResult> {
+    if (this.consumedNetworkTokens.has(decision.token)) {
+      this.auditLogs.unshift({
+        id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+        timestamp: new Date().toISOString(),
+        conversation_id: null,
+        provider: 'gaia-network',
+        action: 'network_connection_token_replay_rejected',
+        outcome: 'denied',
+        message_digest: decision.action_digest,
+        details: { reason: 'token_replay' },
+      });
+      throw new Error('Token not found or already consumed');
+    }
+
+    const draft = this.networkConnectionDrafts[decision.token];
+    if (!draft) {
+      throw new Error('Token not found or already consumed');
+    }
+
+    if (
+      draft.action !== decision.action ||
+      draft.target.target_id !== decision.target.target_id ||
+      draft.action_digest !== decision.action_digest
+    ) {
+      this.auditLogs.unshift({
+        id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+        timestamp: new Date().toISOString(),
+        conversation_id: null,
+        provider: 'gaia-network',
+        action: 'network_connection_target_mismatch_rejected',
+        outcome: 'denied',
+        message_digest: decision.action_digest,
+        details: { reason: 'target_or_action_mismatch' },
+      });
+      throw new Error('Target or action mismatch');
+    }
+
+    this.consumedNetworkTokens.add(decision.token);
+    delete this.networkConnectionDrafts[decision.token];
+
+    if (!decision.confirmed) {
+      this.auditLogs.unshift({
+        id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+        timestamp: new Date().toISOString(),
+        conversation_id: null,
+        provider: 'gaia-network',
+        action: 'network_connection_denied',
+        outcome: 'denied',
+        message_digest: decision.action_digest,
+        details: { reason: 'user_denied' },
+      });
+      return {
+        success: false,
+        action: decision.action,
+        target: decision.target,
+        message: 'Opération refusée par l\'utilisateur',
+        audit_outcome: 'denied',
+      };
+    }
+
+    this.auditLogs.unshift({
+      id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      timestamp: new Date().toISOString(),
+      conversation_id: null,
+      provider: 'gaia-network',
+      action: 'network_connection_executed',
+      outcome: 'allowed',
+      message_digest: decision.action_digest,
+      details: { action: decision.action, target_id: decision.target.target_id },
+    });
+
+    return {
+      success: true,
+      action: decision.action,
+      target: decision.target,
+      message: 'Opération réseau mock exécutée avec succès',
+      audit_outcome: 'allowed',
+    };
   }
 
   async listModules(): Promise<ModuleMetadata[]> {
@@ -1291,6 +1497,33 @@ export class RealTauriBackend implements TauriBackend {
   async runNetworkDiagnostic(): Promise<NetworkHealthDiagnostic> {
     const invoke = await this.getInvoke();
     return invoke<NetworkHealthDiagnostic>('run_network_diagnostic');
+  }
+
+  async getNetworkConnectionCapabilities(): Promise<NetworkConnectionCapabilities> {
+    const invoke = await this.getInvoke();
+    return invoke<NetworkConnectionCapabilities>('get_network_connection_capabilities');
+  }
+
+  async previewNetworkConnection(
+    action: NetworkConnectionAction,
+    target: NetworkConnectionTarget
+  ): Promise<NetworkConnectionPreview> {
+    const invoke = await this.getInvoke();
+    return invoke<NetworkConnectionPreview>('preview_network_connection', { action, target });
+  }
+
+  async requestNetworkConnectionDraft(
+    req: NetworkConnectionDraftRequest
+  ): Promise<NetworkConnectionDraft> {
+    const invoke = await this.getInvoke();
+    return invoke<NetworkConnectionDraft>('request_network_connection_draft', { req });
+  }
+
+  async confirmNetworkConnection(
+    decision: NetworkConnectionDecision
+  ): Promise<NetworkConnectionResult> {
+    const invoke = await this.getInvoke();
+    return invoke<NetworkConnectionResult>('confirm_network_connection', { decision });
   }
 
   async listModules(): Promise<ModuleMetadata[]> {

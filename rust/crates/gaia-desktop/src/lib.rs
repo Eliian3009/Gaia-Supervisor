@@ -8,7 +8,9 @@ use gaia_chat::orchestrator::ChatOrchestrator;
 use gaia_core::modules::ModuleRegistry;
 use gaia_knowledge::KnowledgeDb;
 use gaia_network::collector::SysinfoNetworkCollector;
+use gaia_network::connection::create_platform_connection_adapter;
 use gaia_network::service::NetworkService;
+use gaia_network::connection::NetworkConnectionService;
 use gaia_productivity::ProductivityDb;
 use gaia_system::collector::SysinfoCollector;
 use gaia_system::service::SystemService;
@@ -17,6 +19,11 @@ use serde::{Deserialize, Serialize};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+pub use gaia_network::connection::{
+    NetworkConnectionAction, NetworkConnectionCapabilities, NetworkConnectionDecision,
+    NetworkConnectionDraft, NetworkConnectionDraftRequest, NetworkConnectionPreview,
+    NetworkConnectionResult, NetworkConnectionTarget, NetworkTargetKind, PlatformSupportLevel,
+};
 pub use gaia_network::service::NetworkTelemetrySummary;
 pub use gaia_network::types::{
     AdapterState, BluetoothAdapterStatus, ConnectivityKind, ConnectivityStatus, InterfaceType,
@@ -53,6 +60,7 @@ pub struct AppState {
     pub knowledge_db: Arc<KnowledgeDb>,
     pub system_service: Arc<SystemService>,
     pub network_service: Arc<NetworkService>,
+    pub network_connection_service: Arc<NetworkConnectionService>,
     pub credential_store: Arc<dyn CredentialStore>,
     pub chat_orchestrator: Arc<ChatOrchestrator>,
 }
@@ -110,6 +118,11 @@ impl Default for AppState {
         let network_service = Arc::new(
             NetworkService::new(network_collector).with_audit_logger(audit_logger.clone()),
         );
+        let network_connection_adapter = create_platform_connection_adapter();
+        let network_connection_service = Arc::new(
+            NetworkConnectionService::new(network_connection_adapter)
+                .with_audit_logger(audit_logger.clone()),
+        );
         let credential_store: Arc<dyn CredentialStore> =
             Arc::new(OsCredentialAdapter::new(Arc::new(InMemoryCredentialStore::new())));
 
@@ -146,6 +159,7 @@ impl Default for AppState {
             knowledge_db,
             system_service,
             network_service,
+            network_connection_service,
             credential_store,
             chat_orchestrator,
         }
@@ -249,6 +263,50 @@ pub mod commands {
         state
             .network_service
             .run_diagnostic()
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn get_network_connection_capabilities(
+        state: State<'_, AppState>,
+    ) -> Result<gaia_network::NetworkConnectionCapabilities, String> {
+        state
+            .network_connection_service
+            .get_capabilities()
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn preview_network_connection(
+        action: gaia_network::NetworkConnectionAction,
+        target: gaia_network::NetworkConnectionTarget,
+        state: State<'_, AppState>,
+    ) -> Result<gaia_network::NetworkConnectionPreview, String> {
+        state
+            .network_connection_service
+            .preview_action(action, target)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn request_network_connection_draft(
+        req: gaia_network::NetworkConnectionDraftRequest,
+        state: State<'_, AppState>,
+    ) -> Result<gaia_network::NetworkConnectionDraft, String> {
+        state
+            .network_connection_service
+            .request_draft(req)
+            .map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub fn confirm_network_connection(
+        decision: gaia_network::NetworkConnectionDecision,
+        state: State<'_, AppState>,
+    ) -> Result<gaia_network::NetworkConnectionResult, String> {
+        state
+            .network_connection_service
+            .confirm_and_execute(decision)
             .map_err(|e| e.to_string())
     }
 
@@ -851,6 +909,10 @@ pub fn create_app<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Build
             commands::get_network_telemetry,
             commands::get_network_snapshot,
             commands::run_network_diagnostic,
+            commands::get_network_connection_capabilities,
+            commands::preview_network_connection,
+            commands::request_network_connection_draft,
+            commands::confirm_network_connection,
             commands::get_app_info,
             commands::list_modules,
             commands::check_module,

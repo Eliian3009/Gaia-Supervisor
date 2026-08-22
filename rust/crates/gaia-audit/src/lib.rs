@@ -44,6 +44,17 @@ pub enum AuditAction {
     NetworkTelemetryRead,
     NetworkSnapshotRead,
     NetworkDiagnosticRun,
+    NetworkConnectionPreview,
+    NetworkConnectionDraftIssued,
+    NetworkConnectionConfirmed,
+    NetworkConnectionExecuted,
+    NetworkConnectionDenied,
+    NetworkConnectionTokenExpired,
+    NetworkConnectionTokenReplayRejected,
+    NetworkConnectionTargetMismatchRejected,
+    NetworkConnectionActionMismatchRejected,
+    NetworkConnectionPermissionDenied,
+    NetworkConnectionUnsupported,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

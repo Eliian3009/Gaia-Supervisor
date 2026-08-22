@@ -12,8 +12,10 @@ crate-type = ["rlib"]
 gaia-audit = { path = "../gaia-audit" }
 gaia-core = { path = "../gaia-core" }
 chrono = { workspace = true }
+rand = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+sha2 = { workspace = true }
 sysinfo = { version = "0.39.6", features = ["system", "network"] }
 thiserror = { workspace = true }
 

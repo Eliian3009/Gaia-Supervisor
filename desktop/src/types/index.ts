@@ -81,7 +81,18 @@ export type AuditAction =
   | 'health_diagnostic_run'
   | 'network_telemetry_read'
   | 'network_snapshot_read'
-  | 'network_diagnostic_run';
+  | 'network_diagnostic_run'
+  | 'network_connection_preview'
+  | 'network_connection_draft_issued'
+  | 'network_connection_confirmed'
+  | 'network_connection_executed'
+  | 'network_connection_denied'
+  | 'network_connection_token_expired'
+  | 'network_connection_token_replay_rejected'
+  | 'network_connection_target_mismatch_rejected'
+  | 'network_connection_action_mismatch_rejected'
+  | 'network_connection_permission_denied'
+  | 'network_connection_unsupported';
 
 export type AuditOutcome = 'allowed' | 'denied' | 'pending' | 'failed';
 
@@ -508,5 +519,93 @@ export interface NetworkHealthDiagnostic {
   issues: NetworkHealthIssue[];
   remediation_guidance: NetworkRemediationGuidance[];
   snapshot: NetworkSnapshot;
+}
+
+// Trust=0 Network Connection Types (Task 3)
+
+export type NetworkConnectionAction =
+  | 'wifi_connect'
+  | 'wifi_disconnect'
+  | 'ethernet_connect'
+  | 'ethernet_disconnect'
+  | 'bluetooth_pair'
+  | 'bluetooth_unpair'
+  | 'bluetooth_connect'
+  | 'bluetooth_disconnect';
+
+export type NetworkTargetKind = 'wifi' | 'ethernet' | 'bluetooth';
+
+export type PlatformSupportLevel = 'full' | 'partial' | 'not_supported';
+
+export interface NetworkConnectionTarget {
+  target_id: string;
+  target_kind: NetworkTargetKind;
+  display_name: string;
+  interface_name: string | null;
+  mac_address: string | null;
+}
+
+export interface CredentialStoreReference {
+  store_id: string;
+  key_id: string;
+}
+
+export interface NetworkConnectionCapabilities {
+  platform: string;
+  support_level: PlatformSupportLevel;
+  wifi_connect: boolean;
+  wifi_disconnect: boolean;
+  ethernet_connect: boolean;
+  ethernet_disconnect: boolean;
+  bluetooth_pair: boolean;
+  bluetooth_unpair: boolean;
+  bluetooth_connect: boolean;
+  bluetooth_disconnect: boolean;
+  unavailable_reason: string | null;
+}
+
+export interface NetworkConnectionPreview {
+  action: NetworkConnectionAction;
+  target: NetworkConnectionTarget;
+  description: string;
+  action_digest: string;
+  is_supported: boolean;
+  permission_granted: boolean;
+  permission_detail: string | null;
+  is_confirmable: boolean;
+  credential_ref: CredentialStoreReference | null;
+  risk_summary: string;
+}
+
+export interface NetworkConnectionDraftRequest {
+  action: NetworkConnectionAction;
+  target: NetworkConnectionTarget;
+  action_digest: string;
+}
+
+export interface NetworkConnectionDraft {
+  token: string;
+  action: NetworkConnectionAction;
+  target: NetworkConnectionTarget;
+  action_digest: string;
+  description: string;
+  created_at: string;
+  expires_at: string;
+}
+
+export interface NetworkConnectionDecision {
+  token: string;
+  action: NetworkConnectionAction;
+  target: NetworkConnectionTarget;
+  action_digest: string;
+  confirmed: boolean;
+}
+
+export interface NetworkConnectionResult {
+  success: boolean;
+  action: NetworkConnectionAction;
+  target: NetworkConnectionTarget;
+  message: string;
+  audit_outcome: string;
 }
 

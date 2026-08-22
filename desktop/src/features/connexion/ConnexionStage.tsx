@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { NetworkHealthDiagnostic, NetworkSnapshot } from '../../types';
+import {
+  NetworkConnectionAction,
+  NetworkConnectionCapabilities,
+  NetworkConnectionDraft,
+  NetworkConnectionPreview,
+  NetworkConnectionResult,
+  NetworkConnectionTarget,
+  NetworkHealthDiagnostic,
+  NetworkSnapshot,
+} from '../../types';
 import { getTauriBackend } from '../../services/tauri';
 import { ConnexionMetadataRail } from './ConnexionMetadataRail';
 import {
@@ -15,38 +24,194 @@ export interface ConnexionStageProps {
   onAuditLogUpdated?: () => void;
 }
 
-type ConnexionFilter = 'all' | 'wifi' | 'bluetooth' | 'diagnostic';
+type ConnexionFilter = 'all' | 'wifi' | 'bluetooth' | 'diagnostic' | 'trust0';
+
+interface SupportedActionSpec {
+  id: string;
+  action: NetworkConnectionAction;
+  label: string;
+  buildTarget: (snapshot: NetworkSnapshot) => NetworkConnectionTarget | null;
+}
+
+function buildSupportedActions(
+  caps: NetworkConnectionCapabilities,
+  snapshot: NetworkSnapshot | null
+): SupportedActionSpec[] {
+  if (!snapshot || caps.support_level === 'not_supported') return [];
+
+  const specs: SupportedActionSpec[] = [];
+
+  if (caps.wifi_disconnect && snapshot.wifi.adapter_name) {
+    specs.push({
+      id: 'wifi-disconnect',
+      action: 'wifi_disconnect',
+      label: 'DÉCONNECTER WI-FI',
+      buildTarget: (snap) => ({
+        target_id: snap.wifi.adapter_name ?? 'wlan0',
+        target_kind: 'wifi',
+        display_name: snap.wifi.ssid ?? snap.wifi.adapter_name ?? 'Wi-Fi',
+        interface_name: snap.wifi.adapter_name,
+        mac_address: null,
+      }),
+    });
+  }
+
+  if (caps.wifi_connect && snapshot.wifi.adapter_name) {
+    specs.push({
+      id: 'wifi-connect',
+      action: 'wifi_connect',
+      label: 'CONNECTER WI-FI',
+      buildTarget: (snap) => ({
+        target_id: snap.wifi.adapter_name ?? 'wlan0',
+        target_kind: 'wifi',
+        display_name: snap.wifi.ssid ?? snap.wifi.adapter_name ?? 'Wi-Fi',
+        interface_name: snap.wifi.adapter_name,
+        mac_address: null,
+      }),
+    });
+  }
+
+  if (caps.ethernet_disconnect) {
+    const eth = snapshot.interfaces.find((i) => i.interface_type === 'ethernet' && i.is_up);
+    if (eth) {
+      specs.push({
+        id: 'eth-disconnect',
+        action: 'ethernet_disconnect',
+        label: 'DÉCONNECTER ETHERNET',
+        buildTarget: () => ({
+          target_id: eth.name,
+          target_kind: 'ethernet',
+          display_name: eth.display_name ?? eth.name,
+          interface_name: eth.name,
+          mac_address: eth.mac_address,
+        }),
+      });
+    }
+  }
+
+  if (caps.bluetooth_pair && snapshot.bluetooth.adapter_name) {
+    specs.push({
+      id: 'bt-pair',
+      action: 'bluetooth_pair',
+      label: 'APPAIRER BLUETOOTH',
+      buildTarget: () => ({
+        target_id: 'bt-pending-device',
+        target_kind: 'bluetooth',
+        display_name: 'Périphérique Bluetooth cible',
+        interface_name: snapshot.bluetooth.adapter_name,
+        mac_address: null,
+      }),
+    });
+  }
+
+  return specs;
+}
 
 export function ConnexionStage({ onAuditLogUpdated }: ConnexionStageProps) {
   const backend = getTauriBackend();
   const [snapshot, setSnapshot] = useState<NetworkSnapshot | null>(null);
   const [diagnostic, setDiagnostic] = useState<NetworkHealthDiagnostic | null>(null);
+  const [capabilities, setCapabilities] = useState<NetworkConnectionCapabilities | null>(null);
   const [selectedFilter, setSelectedFilter] = useState<ConnexionFilter>('all');
   const [isRunning, setIsRunning] = useState(false);
+  const [preview, setPreview] = useState<NetworkConnectionPreview | null>(null);
+  const [draft, setDraft] = useState<NetworkConnectionDraft | null>(null);
+  const [lastResult, setLastResult] = useState<NetworkConnectionResult | null>(null);
+  const [trustError, setTrustError] = useState<string | null>(null);
+  const [isTrustBusy, setIsTrustBusy] = useState(false);
 
   const loadData = useCallback(async () => {
     setIsRunning(true);
     try {
-      const [snap, diag] = await Promise.all([
+      const [snap, diag, caps] = await Promise.all([
         backend.getNetworkSnapshot(),
         backend.runNetworkDiagnostic(),
+        backend.getNetworkConnectionCapabilities(),
       ]);
       setSnapshot(snap);
       setDiagnostic(diag);
-      onAuditLogUpdated?.();
+      setCapabilities(caps);
     } finally {
       setIsRunning(false);
     }
   }, [backend]);
 
   useEffect(() => {
-    loadData();
+    loadData().then(() => onAuditLogUpdated?.());
   }, [loadData]);
 
   const effectiveSnapshot = diagnostic?.snapshot ?? snapshot;
   const wifiStatus = effectiveSnapshot?.wifi;
   const btStatus = effectiveSnapshot?.bluetooth;
   const diagStatus = diagnostic?.status ?? 'normal';
+  const supportedActions = buildSupportedActions(capabilities ?? {
+    platform: 'unknown',
+    support_level: 'not_supported',
+    wifi_connect: false,
+    wifi_disconnect: false,
+    ethernet_connect: false,
+    ethernet_disconnect: false,
+    bluetooth_pair: false,
+    bluetooth_unpair: false,
+    bluetooth_connect: false,
+    bluetooth_disconnect: false,
+    unavailable_reason: null,
+  }, effectiveSnapshot);
+
+  const handlePreview = async (spec: SupportedActionSpec) => {
+    if (!effectiveSnapshot) return;
+    const target = spec.buildTarget(effectiveSnapshot);
+    if (!target) return;
+
+    setIsTrustBusy(true);
+    setTrustError(null);
+    setPreview(null);
+    setDraft(null);
+    setLastResult(null);
+    try {
+      const p = await backend.previewNetworkConnection(spec.action, target);
+      setPreview(p);
+      if (p.is_confirmable) {
+        const d = await backend.requestNetworkConnectionDraft({
+          action: p.action,
+          target: p.target,
+          action_digest: p.action_digest,
+        });
+        setDraft(d);
+      }
+      onAuditLogUpdated?.();
+    } catch (e) {
+      setTrustError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setIsTrustBusy(false);
+    }
+  };
+
+  const handleConfirm = async (confirmed: boolean) => {
+    if (!draft || !preview) return;
+    setIsTrustBusy(true);
+    setTrustError(null);
+    try {
+      const result = await backend.confirmNetworkConnection({
+        token: draft.token,
+        action: preview.action,
+        target: preview.target,
+        action_digest: preview.action_digest,
+        confirmed,
+      });
+      setLastResult(result);
+      setPreview(null);
+      setDraft(null);
+      onAuditLogUpdated?.();
+      if (result.success) {
+        await loadData();
+      }
+    } catch (e) {
+      setTrustError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setIsTrustBusy(false);
+    }
+  };
 
   const controlRailItems = [
     {
@@ -85,6 +250,15 @@ export function ConnexionStage({ onAuditLogUpdated }: ConnexionStageProps) {
       active: selectedFilter === 'diagnostic',
       onClick: () => setSelectedFilter('diagnostic'),
     },
+    {
+      id: 'trust0',
+      index: '05',
+      icon: '🔐',
+      label: 'TRUST=0 MUTATIONS',
+      status: supportedActions.length > 0 ? `${supportedActions.length} ACTIONS` : 'INDISPONIBLE',
+      active: selectedFilter === 'trust0',
+      onClick: () => setSelectedFilter('trust0'),
+    },
   ];
 
   const renderUnavailable = (text = 'NON DISPONIBLE') => (
@@ -96,7 +270,7 @@ export function ConnexionStage({ onAuditLogUpdated }: ConnexionStageProps) {
       <IndustrialFrame
         testId="connexion-stage-frame"
         title="GAIA-OS · CONNEXION & ADAPTATEURS SANS FIL"
-        subtitle="CAPACITÉS WI-FI & BLUETOOTH · DÉCOUVERTE VÉRIDIQUE · LECTURE SEULE · TRUST=0"
+        subtitle="CAPACITÉS WI-FI & BLUETOOTH · DÉCOUVERTE VÉRIDIQUE · TRUST=0 SÉCURISÉ"
         serialBadge="CONN-DISC // OFFLINE"
         statusText="LOCAL SECURE"
         ariaLabel="Console Industrielle Connexion"
@@ -136,7 +310,6 @@ export function ConnexionStage({ onAuditLogUpdated }: ConnexionStageProps) {
                   variant={diagStatus === 'critical' ? 'amber' : 'copper'}
                 >
                   <div className="industrial-module-editor-wrap">
-                    {/* Source and Timestamp Header Banner */}
                     <div className="crt-telemetry-header">
                       <div className="crt-header-cell">
                         <span className="crt-dim">SOURCE:</span>{' '}
@@ -152,15 +325,18 @@ export function ConnexionStage({ onAuditLogUpdated }: ConnexionStageProps) {
                       </div>
                       <div className="crt-header-cell">
                         <span className="crt-dim">POLITIQUE:</span>{' '}
-                        <span className="knowledge-status-pill active" data-testid="connexion-read-only-badge">
-                          LECTURE SEULE STRICTE (TRUST=0)
+                        <span
+                          className="knowledge-status-pill active"
+                          data-testid="connexion-read-only-badge"
+                        >
+                          {supportedActions.length > 0
+                            ? 'TRUST=0 · PREVIEW/CONFIRM UNIQUEMENT'
+                            : 'LECTURE SEULE · MUTATIONS NON SUPPORTÉES'}
                         </span>
                       </div>
                     </div>
 
-                    {/* Subsystems Content Grid */}
                     <div className="system-subsystems-view">
-                      {/* 1. Wi-Fi Adapter Section */}
                       {(selectedFilter === 'all' || selectedFilter === 'wifi') && (
                         <div className="system-telemetry-card" data-testid="connexion-wifi-section">
                           <div className="card-header">
@@ -214,7 +390,6 @@ export function ConnexionStage({ onAuditLogUpdated }: ConnexionStageProps) {
                         </div>
                       )}
 
-                      {/* 2. Bluetooth Adapter Section */}
                       {(selectedFilter === 'all' || selectedFilter === 'bluetooth') && (
                         <div className="system-telemetry-card" data-testid="connexion-bluetooth-section">
                           <div className="card-header">
@@ -260,7 +435,6 @@ export function ConnexionStage({ onAuditLogUpdated }: ConnexionStageProps) {
                         </div>
                       )}
 
-                      {/* 3. Diagnostic & Remediation Section */}
                       {(selectedFilter === 'all' || selectedFilter === 'diagnostic') && (
                         <div className="system-telemetry-card" data-testid="connexion-diagnostic-section">
                           <div className="card-header">
@@ -307,12 +481,100 @@ export function ConnexionStage({ onAuditLogUpdated }: ConnexionStageProps) {
                           )}
                         </div>
                       )}
+
+                      {(selectedFilter === 'all' || selectedFilter === 'trust0') && (
+                        <div className="system-telemetry-card" data-testid="connexion-trust0-section">
+                          <div className="card-header">
+                            <span className="card-title">🔐 OPÉRATIONS TRUST=0 (PREVIEW / CONFIRM)</span>
+                            <span className="card-badge mono text-copper" data-testid="connexion-trust0-capability-badge">
+                              {capabilities?.platform?.toUpperCase() ?? 'N/A'} · {capabilities?.support_level?.toUpperCase() ?? 'N/A'}
+                            </span>
+                          </div>
+
+                          {capabilities?.unavailable_reason && (
+                            <p className="mono text-amber" data-testid="connexion-trust0-unavailable-reason">
+                              {capabilities.unavailable_reason}
+                            </p>
+                          )}
+
+                          {supportedActions.length === 0 ? (
+                            <p className="mono text-dim" data-testid="connexion-trust0-no-actions">
+                              Aucune opération de connexion confirmable sur cette plateforme.
+                            </p>
+                          ) : (
+                            <div className="connexion-trust0-actions mono" data-testid="connexion-trust0-actions">
+                              {supportedActions.map((spec) => (
+                                <button
+                                  key={spec.id}
+                                  type="button"
+                                  className="btn-copper-secondary btn-sm"
+                                  data-testid={`connexion-preview-${spec.id}`}
+                                  disabled={isTrustBusy}
+                                  onClick={() => handlePreview(spec)}
+                                >
+                                  PRÉVISUALISER · {spec.label}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+
+                          {preview && (
+                            <div className="connexion-trust0-preview mt-3 mono" data-testid="connexion-trust0-preview">
+                              <div><span className="dim">DESCRIPTION :</span> {preview.description}</div>
+                              <div><span className="dim">CIBLE :</span> {preview.target.display_name} ({preview.target.target_id})</div>
+                              <div><span className="dim">RISQUE :</span> {preview.risk_summary}</div>
+                              {preview.credential_ref && (
+                                <div data-testid="connexion-credential-ref">
+                                  <span className="dim">RÉF. IDENTIFIANT :</span>{' '}
+                                  {preview.credential_ref.store_id} / {preview.credential_ref.key_id}
+                                </div>
+                              )}
+                              {preview.is_confirmable && draft && (
+                                <div className="connexion-trust0-confirm-row mt-2">
+                                  <button
+                                    type="button"
+                                    className="btn-copper-primary btn-sm"
+                                    data-testid="btn-confirm-network-action"
+                                    disabled={isTrustBusy}
+                                    onClick={() => handleConfirm(true)}
+                                  >
+                                    CONFIRMER TRUST=0
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn-copper-secondary btn-sm"
+                                    data-testid="btn-deny-network-action"
+                                    disabled={isTrustBusy}
+                                    onClick={() => handleConfirm(false)}
+                                  >
+                                    REFUSER
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          {lastResult && (
+                            <p
+                              className={`mono mt-2 ${lastResult.success ? 'text-emerald' : 'text-amber'}`}
+                              data-testid="connexion-trust0-result"
+                            >
+                              {lastResult.message} · audit={lastResult.audit_outcome}
+                            </p>
+                          )}
+
+                          {trustError && (
+                            <p className="mono text-amber mt-2" data-testid="connexion-trust0-error">
+                              {trustError}
+                            </p>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </CRTPanel>
               </section>
 
-              {/* Lower Instrument Strip */}
               <InstrumentStrip
                 testId="connexion-stage-instrument-strip"
                 ariaLabel="Bandeau de statut des adaptateurs sans fil"
@@ -342,11 +604,11 @@ export function ConnexionStage({ onAuditLogUpdated }: ConnexionStageProps) {
                   {
                     id: 'connexion-telemetry-trust0',
                     label: 'SÉCURITÉ TRUST=0',
-                    badge: 'LECTURE SEULE',
+                    badge: supportedActions.length > 0 ? 'PREVIEW/CONFIRM' : 'LECTURE SEULE',
                     content: (
                       <div className="telemetry-readout mono text-copper">
-                        <span>AUCUN ACCÈS IDENTIFIANTS</span>
-                        <span>ZÉRO COMMANDE DE MUTATION</span>
+                        <span>AUCUN SECRET EN CLAIR</span>
+                        <span>RÉF. CREDENTIAL STORE UNIQUEMENT</span>
                       </div>
                     ),
                   },
@@ -361,11 +623,14 @@ export function ConnexionStage({ onAuditLogUpdated }: ConnexionStageProps) {
                 title="CONNEXION TELEMETRY"
                 statusLabel={diagStatus.toUpperCase()}
                 statusVariant={diagStatus === 'normal' ? 'active' : 'degraded'}
+                trust0Enabled={supportedActions.length > 0}
                 fields={[
                   { label: 'SOURCE', value: diagnostic?.source ?? 'N/A' },
                   { label: 'TIMESTAMP', value: diagnostic?.evaluated_at ?? 'N/A' },
                   { label: 'WIFI STATE', value: wifiStatus?.state ?? 'N/A' },
                   { label: 'BT STATE', value: btStatus?.state ?? 'N/A' },
+                  { label: 'PLATFORM', value: capabilities?.platform ?? 'N/A' },
+                  { label: 'SUPPORT', value: capabilities?.support_level ?? 'N/A' },
                   { label: 'DIAG STATUS', value: diagStatus },
                   { label: 'ISSUES', value: String(diagnostic?.issues.length ?? 0) },
                 ]}
