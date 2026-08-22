@@ -75,7 +75,15 @@ fn extract_symbols(root: &Path, file: &Path, out: &mut Vec<CodeSymbol>) {
         .to_string();
 
     for (idx, line) in content.lines().enumerate() {
-        let t = line.trim_start();
+        let mut t = line.trim_start();
+        // Rust : ignorer les modificateurs de visibilité avant le mot-clé.
+        for modifier in ["pub(crate) ", "pub(super) ", "pub "] {
+            if let Some(rest) = t.strip_prefix(modifier) {
+                t = rest;
+                break;
+            }
+        }
+        let t = t.trim_start();
         let line_no = idx as u32 + 1;
 
         // Rust
