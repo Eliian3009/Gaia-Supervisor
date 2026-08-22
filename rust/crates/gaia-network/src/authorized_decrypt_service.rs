@@ -107,7 +107,7 @@ impl AuthorizedDecryptService {
             .issue_draft(ConfirmationDraftRequest {
                 conversation_id: conversation_id.to_string(),
                 provider: "gaia-decrypt".to_string(),
-                message_digest: digest,
+                message_digest: digest.clone(),
                 description: format!("Déchiffrer {} vers {}", req.file_path, req.destination_path),
             })
             .map_err(|e| e.to_string())?;

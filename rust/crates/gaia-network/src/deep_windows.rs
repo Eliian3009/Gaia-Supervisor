@@ -7,7 +7,6 @@ use super::deep_diagnostic::{
     PermissionPosture, RouteEntry, ServicesSummary,
 };
 use std::process::Command;
-use sysinfo::System;
 
 pub struct WindowsDeepCollector;
 
@@ -90,24 +89,23 @@ fn parse_dns_windows(out: &str) -> DnsConfig {
 
 impl DeepDiagnosticCollector for WindowsDeepCollector {
     fn collect(&self) -> Result<DeepDiagnosticReport, String> {
-        let mut sys = System::new();
-        sys.refresh_disks_list();
+        let mut disks_sys = sysinfo::Disks::new();
+        disks_sys.refresh_list();
 
-        let interfaces = sysinfo::Networks::new_with_length(1)
-            .map(|networks| {
-                networks
-                    .iter()
-                    .map(|(name, data)| InterfaceDeepInfo {
-                        name: name.clone(),
-                        is_up: data.received() > 0 || data.transmitted() > 0,
-                        ips: Vec::new(), // filled from ipconfig below
-                        mac_address: None,
-                        mtu: None,
-                        interface_type: "other".to_string(),
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
+        let interfaces = {
+            let mut networks = sysinfo::Networks::new_with_refreshed_list();
+            networks
+                .iter()
+                .map(|(name, data)| InterfaceDeepInfo {
+                    name: name.clone(),
+                    is_up: data.received() > 0 || data.transmitted() > 0,
+                    ips: Vec::new(), // filled from ipconfig below
+                    mac_address: None,
+                    mtu: None,
+                    interface_type: "other".to_string(),
+                })
+                .collect::<Vec<_>>()
+        };
 
         let ipconfig = Self::run(&["ipconfig", "/all"]).unwrap_or_default();
         let dns = parse_dns_windows(&ipconfig);
@@ -137,8 +135,8 @@ impl DeepDiagnosticCollector for WindowsDeepCollector {
             }
         }
 
-        let disks = sys
-            .disks()
+        let disks = disks_sys
+            .list()
             .iter()
             .map(|d| DiskDeepInfo {
                 mount_point: d.mount_point().display().to_string(),

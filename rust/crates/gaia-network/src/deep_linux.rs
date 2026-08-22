@@ -2,7 +2,7 @@
 //! needed for listing), lsblk. Nothing here mutates state.
 
 use super::deep_diagnostic::{
-    DeepDiagnosticCollector, DeepDiagnosticReport, DiskDeepInfo, DnsConfig, InterfaceDeepInfo,
+    DeepDiagnosticCollector, DeepDiagnosticReport, DiskDeepInfo, DnsConfig,
     PermissionPosture, RouteEntry, ServicesSummary,
 };
 use std::process::Command;
@@ -56,8 +56,8 @@ fn parse_routes_linux(out: &str) -> Vec<RouteEntry> {
 
 impl DeepDiagnosticCollector for LinuxDeepCollector {
     fn collect(&self) -> Result<DeepDiagnosticReport, String> {
-        let mut sys = sysinfo::System::new();
-        sys.refresh_disks_list();
+        let mut disks_sys = sysinfo::Disks::new();
+        disks_sys.refresh_list();
 
         let routes = Self::run(Command::new("ip").args(["route", "show"]))
             .map(|out| parse_routes_linux(&out))
@@ -84,7 +84,7 @@ impl DeepDiagnosticCollector for LinuxDeepCollector {
         )
         .map(|out| {
             out.lines()
-                .filter_map(|l| l.split_whitespace().first())
+                .filter_map(|l| l.split_whitespace().next())
                 .take(20)
                 .map(|s| s.to_string())
                 .collect()
@@ -106,8 +106,8 @@ impl DeepDiagnosticCollector for LinuxDeepCollector {
             }
         }
 
-        let disks = sys
-            .disks()
+        let disks = disks_sys
+            .list()
             .iter()
             .map(|d| DiskDeepInfo {
                 mount_point: d.mount_point().display().to_string(),
