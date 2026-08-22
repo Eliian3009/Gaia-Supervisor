@@ -100,8 +100,10 @@ impl AppState {
 impl Default for AppState {
     fn default() -> Self {
         let audit_logger = AuditLogger::in_memory().expect("in-memory audit logger");
-        let confirmation_authority = ConfirmationAuthority::new(Duration::from_secs(60))
-            .with_audit_logger(audit_logger.clone());
+        let confirmation_authority = Arc::new(
+            ConfirmationAuthority::new(Duration::from_secs(60))
+                .with_audit_logger(audit_logger.clone()),
+        );
         let chat_db = Arc::new(ChatDb::in_memory().expect("in-memory chat db"));
         let productivity_db = Arc::new(
             ProductivityDb::in_memory()
