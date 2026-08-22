@@ -1,4 +1,5 @@
 pub mod crypto;
+pub mod autopilot;
 pub mod deploy;
 pub mod integrations;
 pub mod modules;

@@ -418,6 +418,13 @@ pub mod commands {
         Ok(gaia_core::sensors::collect_sensors())
     }
 
+    /// Autopilot : planifie un objectif en étapes typées. N'exécute RIEN —
+    /// les étapes NeedsConfirmation exigent un jeton Trust=0 séparé.
+    #[tauri::command]
+    pub fn autopilot_plan(goal: String) -> Result<gaia_core::autopilot::AutopilotPlan, String> {
+        gaia_core::autopilot::plan(&goal)
+    }
+
     #[tauri::command]
     pub fn preview_authorized_decrypt(
         state: State<'_, AppState>,
@@ -1106,6 +1113,7 @@ pub fn create_app<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Build
             commands::mail_config_status,
             commands::deploy_inventory,
             commands::collect_sensors_report,
+            commands::autopilot_plan,
             commands::get_network_connection_capabilities,
             commands::preview_network_connection,
             commands::request_network_connection_draft,
