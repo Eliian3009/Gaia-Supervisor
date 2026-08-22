@@ -1,5 +1,8 @@
 pub mod collector;
 pub mod connection;
+pub mod deep_diagnostic;
+pub mod deep_linux;
+pub mod deep_windows;
 pub mod evaluator;
 pub mod service;
 pub mod types;
@@ -11,6 +14,10 @@ pub use connection::{
     NetworkConnectionDraft, NetworkConnectionDraftRequest, NetworkConnectionPreview,
     NetworkConnectionResult, NetworkConnectionService, NetworkConnectionTarget,
     NetworkTargetKind, PlatformSupportLevel,
+};
+pub use deep_diagnostic::{
+    DeepDiagnosticCollector, DeepDiagnosticReport, DiskDeepInfo, DnsConfig, InterfaceDeepInfo,
+    PermissionPosture, RouteEntry, ServicesSummary,
 };
 pub use evaluator::evaluate_network_health;
 pub use service::{NetworkService, NetworkTelemetrySummary};

@@ -9,6 +9,7 @@ use gaia_core::modules::ModuleRegistry;
 use gaia_knowledge::KnowledgeDb;
 use gaia_network::collector::SysinfoNetworkCollector;
 use gaia_network::connection::create_platform_connection_adapter;
+use gaia_network::deep_diagnostic::DeepDiagnosticCollector;
 use gaia_network::service::NetworkService;
 use gaia_network::connection::NetworkConnectionService;
 use gaia_productivity::ProductivityDb;
@@ -264,6 +265,22 @@ pub mod commands {
             .network_service
             .run_diagnostic()
             .map_err(|e| e.to_string())
+    }
+
+    /// Deep local diagnostic — strictly read-only. Collects routes, DNS,
+    /// disks, permission posture and service names (metadata only).
+    #[tauri::command]
+    pub fn run_deep_network_diagnostic(
+    ) -> Result<gaia_network::DeepDiagnosticReport, String> {
+        #[cfg(target_os = "windows")]
+        let collector = gaia_network::deep_windows::WindowsDeepCollector::new();
+        #[cfg(target_os = "linux")]
+        let collector = gaia_network::deep_linux::LinuxDeepCollector::new();
+        #[cfg(not(any(target_os = "windows", target_os = "linux")))]
+        return Err("NON DISPONIBLE : plateforme sans collecteur de diagnostic profond".to_string());
+
+        #[cfg(any(target_os = "windows", target_os = "linux"))]
+        collector.collect().map_err(|e| e.to_string())
     }
 
     #[tauri::command]
@@ -909,6 +926,7 @@ pub fn create_app<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Build
             commands::get_network_telemetry,
             commands::get_network_snapshot,
             commands::run_network_diagnostic,
+            commands::run_deep_network_diagnostic,
             commands::get_network_connection_capabilities,
             commands::preview_network_connection,
             commands::request_network_connection_draft,

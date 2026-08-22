@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { NetworkSnapshot } from '../../types';
+import { DeepDiagnosticReport, NetworkSnapshot } from '../../types';
 import { getTauriBackend } from '../../services/tauri';
 import { ReseauMetadataRail } from './ReseauMetadataRail';
 import {
@@ -15,7 +15,7 @@ export interface ReseauStageProps {
   onAuditLogUpdated?: () => void;
 }
 
-type ReseauView = 'all' | 'interfaces' | 'connectivity' | 'traffic';
+type ReseauView = 'all' | 'interfaces' | 'connectivity' | 'traffic' | 'deep';
 
 function formatBytes(bytes: number): string {
   if (bytes === 0) return '0 B';
@@ -28,6 +28,7 @@ function formatBytes(bytes: number): string {
 export function ReseauStage({ onAuditLogUpdated }: ReseauStageProps) {
   const backend = getTauriBackend();
   const [snapshot, setSnapshot] = useState<NetworkSnapshot | null>(null);
+  const [deepReport, setDeepReport] = useState<DeepDiagnosticReport | null>(null);
   const [selectedView, setSelectedView] = useState<ReseauView>('all');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -37,6 +38,20 @@ export function ReseauStage({ onAuditLogUpdated }: ReseauStageProps) {
       const snap = await backend.getNetworkSnapshot();
       setSnapshot(snap);
       onAuditLogUpdated?.();
+    } finally {
+      setIsLoading(false);
+    }
+  }, [backend]);
+
+  const loadDeepDiagnostic = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const report = await backend.runDeepDiagnostic();
+      setDeepReport(report);
+      onAuditLogUpdated?.();
+    } catch (err) {
+      // Truthful failure: keep previous report, surface NON DISPONIBLE in view.
+      console.warn('Diagnostic profond indisponible:', err);
     } finally {
       setIsLoading(false);
     }
@@ -86,6 +101,18 @@ export function ReseauStage({ onAuditLogUpdated }: ReseauStageProps) {
       status: `${activeIfaces.length} ACTIVES`,
       active: selectedView === 'traffic',
       onClick: () => setSelectedView('traffic'),
+    },
+    {
+      id: 'deep',
+      index: '05',
+      icon: '🔬',
+      label: 'DIAGNOSTIC PROFOND',
+      status: deepReport ? 'RELEVÉ OK' : 'NON LANCÉ',
+      active: selectedView === 'deep',
+      onClick: () => {
+        setSelectedView('deep');
+        if (!deepReport) loadDeepDiagnostic();
+      },
     },
   ];
 
@@ -279,6 +306,77 @@ export function ReseauStage({ onAuditLogUpdated }: ReseauStageProps) {
                               <span className="text-dim">LECTURE STATISTIQUES NOYAU</span>
                             </div>
                           </div>
+                        </div>
+                      )}
+
+                      {/* 4. Deep Diagnostic Section (read-only) */}
+                      {selectedView === 'deep' && (
+                        <div className="system-telemetry-card" data-testid="reseau-deep-section">
+                          <div className="card-header">
+                            <span className="card-title">🔬 DIAGNOSTIC PROFOND LOCAL (LECTURE SEULE)</span>
+                            <button
+                              type="button"
+                              className="btn-refresh"
+                              data-testid="deep-diagnostic-refresh"
+                              onClick={loadDeepDiagnostic}
+                            >
+                              ⟳ RELEVÉ PROFOND
+                            </button>
+                          </div>
+                          {!deepReport ? (
+                            <p className="mono text-dim" data-testid="deep-unavailable">
+                              AUCUN RELEVÉ — CLIQUER SUR « RELEVÉ PROFOND »
+                            </p>
+                          ) : (
+                            <div className="system-details-grid mono">
+                              <div>
+                                <span className="dim">SOURCE :</span>{' '}
+                                <span>{deepReport.source}</span>
+                              </div>
+                              <div>
+                                <span className="dim">ROUTES (IPV4) :</span>{' '}
+                                <span>{deepReport.routes.length} entrées</span>
+                              </div>
+                              <div>
+                                <span className="dim">PASSERELLE PAR DÉFAUT :</span>{' '}
+                                <span data-testid="deep-default-gateway">
+                                  {deepReport.routes.find(r => r.destination === 'default')?.gateway
+                                    ?? deepReport.routes.find(r => r.destination === '0.0.0.0')?.gateway
+                                    ?? renderUnavailable('NON DISPONIBLE')}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="dim">SERVEURS DNS :</span>{' '}
+                                <span data-testid="deep-dns-servers">
+                                  {deepReport.dns.servers.length ? deepReport.dns.servers.join(', ') : renderUnavailable()}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="dim">VOLUMES :</span>{' '}
+                                <span>{deepReport.disks.length} montés</span>
+                              </div>
+                              <div>
+                                <span className="dim">PRIVILÈGES ÉLEVÉS :</span>{' '}
+                                <span>{deepReport.permissions.elevated ? 'OUI' : 'NON'}</span>
+                              </div>
+                              <div>
+                                <span className="dim">PARE-FEU (ÉTAT) :</span>{' '}
+                                <span data-testid="deep-firewall-state">
+                                  {deepReport.permissions.firewall_state ?? renderUnavailable()}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="dim">OUTILS OS PRÉSENTS :</span>{' '}
+                                <span>{deepReport.permissions.tools_present.join(', ') || renderUnavailable()}</span>
+                              </div>
+                              {deepReport.services_summary.running_named.length > 0 && (
+                                <div className="full-width-cell">
+                                  <span className="dim">SERVICES ACTIFS (20 MAX) :</span>{' '}
+                                  <span>{deepReport.services_summary.running_named.join(', ')}</span>
+                                </div>
+                              )}
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>

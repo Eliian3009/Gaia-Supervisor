@@ -32,6 +32,7 @@ import {
   NetworkTelemetrySummary,
   NetworkSnapshot,
   NetworkHealthDiagnostic,
+  DeepDiagnosticReport,
   NetworkConnectionCapabilities,
   NetworkConnectionPreview,
   NetworkConnectionDraftRequest,
@@ -50,6 +51,7 @@ export interface TauriBackend {
   getNetworkTelemetry(): Promise<NetworkTelemetrySummary>;
   getNetworkSnapshot(): Promise<NetworkSnapshot>;
   runNetworkDiagnostic(): Promise<NetworkHealthDiagnostic>;
+  runDeepDiagnostic(): Promise<DeepDiagnosticReport>;
   getNetworkConnectionCapabilities(): Promise<NetworkConnectionCapabilities>;
   previewNetworkConnection(action: NetworkConnectionAction, target: NetworkConnectionTarget): Promise<NetworkConnectionPreview>;
   requestNetworkConnectionDraft(req: NetworkConnectionDraftRequest): Promise<NetworkConnectionDraft>;
@@ -583,6 +585,35 @@ export class MockTauriBackend implements TauriBackend {
     });
 
     return diagnostic;
+  }
+
+  async runDeepDiagnostic(): Promise<DeepDiagnosticReport> {
+    const report: DeepDiagnosticReport = {
+      source: 'mock-deep-collector',
+      collected_at: new Date().toISOString(),
+      is_simulated: true,
+      interfaces: [],
+      routes: [
+        { destination: '0.0.0.0', gateway: '192.168.1.1', netmask: null, interface: 'eth0', metric: 100 },
+      ],
+      dns: { servers: ['192.168.1.1'], suffix: 'lan' },
+      services_summary: { total_known: null, running_named: ['gaia-core'], stopped_count: null },
+      disks: [
+        { mount_point: '/', file_system: 'ext4', total_mb: 250000, available_mb: 180000, is_removable: false },
+      ],
+      permissions: { elevated: false, firewall_state: 'NON DISPONIBLE (mock)', tools_present: [] },
+    };
+    this.auditLogs.unshift({
+      id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      timestamp: new Date().toISOString(),
+      conversation_id: null,
+      provider: 'local',
+      action: 'network_diagnostic_run',
+      outcome: 'allowed',
+      message_digest: null,
+      details: { action_type: 'deep_diagnostic_run' },
+    });
+    return report;
   }
 
   private mockActionDigest(action: NetworkConnectionAction, target: NetworkConnectionTarget): string {
@@ -1497,6 +1528,11 @@ export class RealTauriBackend implements TauriBackend {
   async runNetworkDiagnostic(): Promise<NetworkHealthDiagnostic> {
     const invoke = await this.getInvoke();
     return invoke<NetworkHealthDiagnostic>('run_network_diagnostic');
+  }
+
+  async runDeepDiagnostic(): Promise<DeepDiagnosticReport> {
+    const invoke = await this.getInvoke();
+    return invoke<DeepDiagnosticReport>('run_deep_network_diagnostic');
   }
 
   async getNetworkConnectionCapabilities(): Promise<NetworkConnectionCapabilities> {

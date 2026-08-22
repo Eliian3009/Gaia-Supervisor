@@ -256,7 +256,9 @@ export type SubsystemKind =
   | 'disk'
   | 'os'
   | 'process'
-  | 'collector';
+  | 'collector'
+  | 'connectivity'
+  | 'wifi';
 
 export interface ProcessInfo {
   pid: number;
@@ -515,10 +517,64 @@ export interface NetworkRemediationGuidance {
 export interface NetworkHealthDiagnostic {
   source: string;
   evaluated_at: string;
-  status: NetworkHealthStatus;
-  issues: NetworkHealthIssue[];
-  remediation_guidance: NetworkRemediationGuidance[];
+  status: HealthStatus;
+  issues: HealthIssue[];
+  remediation_guidance: RemediationGuidance[];
   snapshot: NetworkSnapshot;
+}
+
+export interface InterfaceDeepInfo {
+  name: string;
+  is_up: boolean;
+  ips: string[];
+  mac_address: string | null;
+  mtu: number | null;
+  interface_type: string;
+}
+
+export interface RouteEntry {
+  destination: string;
+  gateway: string | null;
+  netmask: string | null;
+  interface: string | null;
+  metric: number | null;
+}
+
+export interface DnsConfig {
+  servers: string[];
+  suffix: string | null;
+}
+
+export interface ServicesSummary {
+  total_known: number | null;
+  running_named: string[];
+  stopped_count: number | null;
+}
+
+export interface DiskDeepInfo {
+  mount_point: string;
+  file_system: string | null;
+  total_mb: number | null;
+  available_mb: number | null;
+  is_removable: boolean;
+}
+
+export interface PermissionPosture {
+  elevated: boolean;
+  firewall_state: string | null;
+  tools_present: string[];
+}
+
+export interface DeepDiagnosticReport {
+  source: string;
+  collected_at: string;
+  is_simulated: boolean;
+  interfaces: InterfaceDeepInfo[];
+  routes: RouteEntry[];
+  dns: DnsConfig;
+  services_summary: ServicesSummary;
+  disks: DiskDeepInfo[];
+  permissions: PermissionPosture;
 }
 
 // Trust=0 Network Connection Types (Task 3)
