@@ -53,6 +53,10 @@ pub enum AuditAction {
     NetworkConnectionTokenReplayRejected,
     NetworkConnectionTargetMismatchRejected,
     NetworkConnectionActionMismatchRejected,
+    DecryptPreview,
+    DecryptRequested,
+    DecryptAllowed,
+    DecryptRefused,
     NetworkConnectionPermissionDenied,
     NetworkConnectionUnsupported,
 }

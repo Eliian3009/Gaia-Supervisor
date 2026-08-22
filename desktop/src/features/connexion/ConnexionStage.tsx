@@ -11,6 +11,7 @@ import {
 } from '../../types';
 import { getTauriBackend } from '../../services/tauri';
 import { ConnexionMetadataRail } from './ConnexionMetadataRail';
+import { DecryptAutoriseSection } from './DecryptAutoriseSection';
 import {
   IndustrialFrame,
   ControlRail,
@@ -568,6 +569,8 @@ export function ConnexionStage({ onAuditLogUpdated }: ConnexionStageProps) {
                               {trustError}
                             </p>
                           )}
+
+                          <DecryptAutoriseSection onAuditLogUpdated={onAuditLogUpdated} />
                         </div>
                       )}
                     </div>

@@ -577,6 +577,27 @@ export interface DeepDiagnosticReport {
   permissions: PermissionPosture;
 }
 
+export interface DecryptPreviewRequest {
+  file_path: string;
+  destination_path: string;
+}
+
+export interface DecryptPreview {
+  file_path: string;
+  file_size_bytes: number | null;
+  algorithm: string | null;
+  destination_path: string;
+  key_reference_present: boolean;
+  is_confirmable: boolean;
+  refusal_reason: string | null;
+}
+
+export interface DecryptResult {
+  success: boolean;
+  output_path: string | null;
+  refusal_reason: string | null;
+}
+
 // Trust=0 Network Connection Types (Task 3)
 
 export type NetworkConnectionAction =

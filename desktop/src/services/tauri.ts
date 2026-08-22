@@ -33,6 +33,9 @@ import {
   NetworkSnapshot,
   NetworkHealthDiagnostic,
   DeepDiagnosticReport,
+  DecryptPreviewRequest,
+  DecryptPreview,
+  DecryptResult,
   NetworkConnectionCapabilities,
   NetworkConnectionPreview,
   NetworkConnectionDraftRequest,
@@ -52,6 +55,9 @@ export interface TauriBackend {
   getNetworkSnapshot(): Promise<NetworkSnapshot>;
   runNetworkDiagnostic(): Promise<NetworkHealthDiagnostic>;
   runDeepDiagnostic(): Promise<DeepDiagnosticReport>;
+  previewAuthorizedDecrypt(req: DecryptPreviewRequest): Promise<DecryptPreview>;
+  requestAuthorizedDecryptDraft(conversationId: string, req: DecryptPreviewRequest): Promise<ConfirmationDraft>;
+  confirmAuthorizedDecrypt(decision: ConfirmationDecision, req: DecryptPreviewRequest): Promise<DecryptResult>;
   getNetworkConnectionCapabilities(): Promise<NetworkConnectionCapabilities>;
   previewNetworkConnection(action: NetworkConnectionAction, target: NetworkConnectionTarget): Promise<NetworkConnectionPreview>;
   requestNetworkConnectionDraft(req: NetworkConnectionDraftRequest): Promise<NetworkConnectionDraft>;
@@ -614,6 +620,44 @@ export class MockTauriBackend implements TauriBackend {
       details: { action_type: 'deep_diagnostic_run' },
     });
     return report;
+  }
+
+  async previewAuthorizedDecrypt(req: DecryptPreviewRequest): Promise<DecryptPreview> {
+    // Truthful mock: no key ever exists in the mock vault, so decryption is
+    // never confirmable here — mirrors the fail-closed real behavior.
+    const exists = this.fileExistsInMock(req.file_path);
+    const isAge = exists && req.file_path.endsWith('.age');
+    const algorithm = isAge ? 'age' : exists ? null : null;
+    let refusal: string | null = null;
+    if (!exists) refusal = 'Fichier introuvable';
+    else if (!algorithm) refusal = 'Format non reconnu (age ou openssl attendu) — NON DISPONIBLE';
+    else refusal = 'AUCUNE CLÉ AUTORISÉE dans le coffre pour ce fichier — déchiffrement refusé';
+    return {
+      file_path: req.file_path,
+      file_size_bytes: null,
+      algorithm,
+      destination_path: req.destination_path,
+      key_reference_present: false,
+      is_confirmable: false,
+      refusal_reason: refusal,
+    };
+  }
+
+  private fileExistsInMock(path: string): boolean {
+    // The mock tracks a tiny set of declared paths for UI testing only.
+    return path.endsWith('.age');
+  }
+
+  async requestAuthorizedDecryptDraft(): Promise<ConfirmationDraft> {
+    throw new Error('AUCUNE CLÉ AUTORISÉE dans le coffre — déchiffrement refusé (mock)');
+  }
+
+  async confirmAuthorizedDecrypt(): Promise<DecryptResult> {
+    return {
+      success: false,
+      output_path: null,
+      refusal_reason: 'Déchiffrement refusé : aucune clé autorisée dans le coffre (mock)',
+    };
   }
 
   private mockActionDigest(action: NetworkConnectionAction, target: NetworkConnectionTarget): string {
@@ -1533,6 +1577,21 @@ export class RealTauriBackend implements TauriBackend {
   async runDeepDiagnostic(): Promise<DeepDiagnosticReport> {
     const invoke = await this.getInvoke();
     return invoke<DeepDiagnosticReport>('run_deep_network_diagnostic');
+  }
+
+  async previewAuthorizedDecrypt(req: DecryptPreviewRequest): Promise<DecryptPreview> {
+    const invoke = await this.getInvoke();
+    return invoke<DecryptPreview>('preview_authorized_decrypt', { request: req });
+  }
+
+  async requestAuthorizedDecryptDraft(conversationId: string, req: DecryptPreviewRequest): Promise<ConfirmationDraft> {
+    const invoke = await this.getInvoke();
+    return invoke<ConfirmationDraft>('request_authorized_decrypt_draft', { conversationId, request: req });
+  }
+
+  async confirmAuthorizedDecrypt(decision: ConfirmationDecision, req: DecryptPreviewRequest): Promise<DecryptResult> {
+    const invoke = await this.getInvoke();
+    return invoke<DecryptResult>('confirm_authorized_decrypt', { decision, request: req });
   }
 
   async getNetworkConnectionCapabilities(): Promise<NetworkConnectionCapabilities> {

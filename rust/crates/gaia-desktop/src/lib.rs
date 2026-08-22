@@ -62,6 +62,7 @@ pub struct AppState {
     pub system_service: Arc<SystemService>,
     pub network_service: Arc<NetworkService>,
     pub network_connection_service: Arc<NetworkConnectionService>,
+    pub decrypt_service: Arc<gaia_network::authorized_decrypt_service::AuthorizedDecryptService>,
     pub credential_store: Arc<dyn CredentialStore>,
     pub chat_orchestrator: Arc<ChatOrchestrator>,
 }
@@ -127,6 +128,18 @@ impl Default for AppState {
         let credential_store: Arc<dyn CredentialStore> =
             Arc::new(OsCredentialAdapter::new(Arc::new(InMemoryCredentialStore::new())));
 
+        // Authorized decryption: keys come from the same OS-backed credential
+        // store, namespaced under gaia-decrypt:. No key = no decryption.
+        let decrypt_vault =
+            gaia_network::authorized_decrypt::PrefixedVaultKeySource::new(OsCredentialAdapter::new(Arc::new(InMemoryCredentialStore::new())));
+        let decrypt_service = Arc::new(
+            gaia_network::authorized_decrypt_service::AuthorizedDecryptService::new(
+                confirmation_authority.clone(),
+                Arc::new(decrypt_vault),
+            )
+            .with_audit_logger(audit_logger.clone()),
+        );
+
         let ollama = OllamaAdapter::new("http://127.0.0.1:11434", "qwen2.5:3b");
         let openrouter = OpenRouterAdapter::new(
             "https://openrouter.ai/api/v1",
@@ -161,6 +174,7 @@ impl Default for AppState {
             system_service,
             network_service,
             network_connection_service,
+            decrypt_service,
             credential_store,
             chat_orchestrator,
         }
@@ -281,6 +295,39 @@ pub mod commands {
 
         #[cfg(any(target_os = "windows", target_os = "linux"))]
         collector.collect().map_err(|e| e.to_string())
+    }
+
+    // ---- Authorized decryption (key-preexisting only) ----
+
+    #[tauri::command]
+    pub fn preview_authorized_decrypt(
+        state: State<'_, AppState>,
+        request: gaia_network::authorized_decrypt::DecryptPreviewRequest,
+    ) -> Result<gaia_network::authorized_decrypt::DecryptPreview, String> {
+        Ok(state.decrypt_service.preview(&request))
+    }
+
+    #[tauri::command]
+    pub fn request_authorized_decrypt_draft(
+        state: State<'_, AppState>,
+        conversation_id: String,
+        request: gaia_network::authorized_decrypt::DecryptPreviewRequest,
+    ) -> Result<gaia_trust::ConfirmationDraft, String> {
+        state
+            .decrypt_service
+            .request_draft(&conversation_id, &request)
+            .map_err(|e| e)
+    }
+
+    /// Confirm + decrypt. Refusals are surfaced as Ok(refused) so the UI can
+    /// display the truthful reason rather than a generic error.
+    #[tauri::command]
+    pub fn confirm_authorized_decrypt(
+        state: State<'_, AppState>,
+        decision: gaia_trust::ConfirmationDecision,
+        request: gaia_network::authorized_decrypt::DecryptPreviewRequest,
+    ) -> Result<gaia_network::authorized_decrypt::DecryptResult, String> {
+        Ok(state.decrypt_service.confirm_and_decrypt(decision, &request))
     }
 
     #[tauri::command]
@@ -927,6 +974,9 @@ pub fn create_app<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Build
             commands::get_network_snapshot,
             commands::run_network_diagnostic,
             commands::run_deep_network_diagnostic,
+            commands::preview_authorized_decrypt,
+            commands::request_authorized_decrypt_draft,
+            commands::confirm_authorized_decrypt,
             commands::get_network_connection_capabilities,
             commands::preview_network_connection,
             commands::request_network_connection_draft,

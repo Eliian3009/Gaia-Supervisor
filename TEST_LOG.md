@@ -4,6 +4,16 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-22 03:20 — deep-diagnostic + authorized-decrypt
+- **Résultat** : PASS frontend · cargo en attente cloud (SAC local)
+- **Commande / action** :
+  - `npm test` → **14 fichiers, 74/74 PASS** · `npx tsc --noEmit` → 0 erreur
+  - `cargo check` → bloqué localement (Smart App Control os error 4551)
+- **Attendu** : diagnostic profond lecture seule véridique + déchiffrement uniquement si clé préexistante au coffre
+- **Observé** : deep_diagnostic.rs (types) + deep_windows.rs/deep_linux.rs (collecteurs lecture seule : routes, DNS, disques, posture permissions, noms de services — jamais de contenu ni secret) + commande Tauri `run_deep_network_diagnostic` + vue React « DIAGNOSTIC PROFOND » avec NON LANCÉ/NON DISPONIBLE honnêtes. authorized_decrypt.rs/_service.rs : aperçu fichier+algo+destination, clé cherchée sous préfixe `gaia-decrypt:` du coffre, jeton Trust=0 lié fichier+algo+destination, refus d'écraser une destination existante, exécution via age/openssl CLI (clé par stdin, jamais argv), audit métadonnées uniquement ; commandes Tauri preview/request_draft/confirm ; section React « DÉCHIFFREMENT AUTORISÉ » dans ConnexionStage ; 6 tests Rust hostiles (pas de clé = non confirmable, format inconnu = NON DISPONIBLE, fichier absent, destination existante, clé retirée entre draft et confirm, aucun key_material dans les payloads).
+- **Erreurs** : aucune fonctionnelle.
+- **Notes** : zéro cracking/contournement — hors périmètre assumé. Branche cursor/tauri-rust-chat-f932.
+
 ## 2026-08-22 02:30 — windows-adapter-netsh-truthful
 - **Résultat** : PASS frontend · cargo en attente cloud (SAC local)
 - **Commande / action** :

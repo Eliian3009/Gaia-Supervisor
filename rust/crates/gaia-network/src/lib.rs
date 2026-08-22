@@ -1,3 +1,5 @@
+pub mod authorized_decrypt;
+pub mod authorized_decrypt_service;
 pub mod collector;
 pub mod connection;
 pub mod deep_diagnostic;
