@@ -10,7 +10,6 @@
 
 use std::sync::{Arc, Mutex};
 
-use gaia_audit::AuditLogger;
 use gaia_network::authorized_decrypt::{DecryptPreviewRequest, VaultKeySource};
 use gaia_network::authorized_decrypt_service::AuthorizedDecryptService;
 use gaia_trust::{ConfirmationAuthority, ConfirmationDecision};

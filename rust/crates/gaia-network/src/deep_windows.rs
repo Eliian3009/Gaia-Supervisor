@@ -93,7 +93,7 @@ impl DeepDiagnosticCollector for WindowsDeepCollector {
         disks_sys.refresh(true);
 
         let interfaces = {
-            let mut networks = sysinfo::Networks::new_with_refreshed_list();
+            let networks = sysinfo::Networks::new_with_refreshed_list();
             networks
                 .iter()
                 .map(|(name, data)| InterfaceDeepInfo {

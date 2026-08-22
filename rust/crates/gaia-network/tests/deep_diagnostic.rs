@@ -2,7 +2,7 @@
 //! truthful unavailability. No test here executes a mutating command.
 
 use gaia_network::deep_diagnostic::{
-    DeepDiagnosticCollector, DeepDiagnosticReport, RouteEntry,
+    DeepDiagnosticCollector, DeepDiagnosticReport,
 };
 
 // The Windows parsers are private to the module; we exercise them through the

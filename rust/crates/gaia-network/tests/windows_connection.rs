@@ -81,6 +81,9 @@ fn windows_capabilities_are_internally_consistent() {
         (false, false, _, Some(reason)) => {
             assert!(!reason.is_empty(), "a fully unsupported platform must explain why");
         }
+        (false, false, _, None) => {
+            panic!("fully unsupported platform must provide an unavailable_reason");
+        }
         (true, _, _, reason) => {
             assert!(caps.wifi_disconnect);
             if caps.ethernet_connect {
