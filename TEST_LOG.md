@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-22 08:00 — ops-route-capteurs-deploy-autopilot-codegraph-3d
+- **Résultat** : PASS frontend · cargo cloud en attente
+- **Commande / action** : `npm test` → 16 fichiers, 78/78 PASS · `npx tsc --noEmit` → 0 erreur
+- **Attendu** : routes Hub pour les 6 backends restants, lecture seule, autopilot propose-only
+- **Observé** : OpsStage unifié (route OPS + /ops) à 5 vues : Capteurs (caméras/batterie/monde), Deploy & Fleet (artefacts + NON DISPONIBLE pour déploiement effectif), Autopilot (plan propose-only, étapes Trust=0 marquées), Code Graph (scan symboles ou erreur véridique), 3D/Unreal (projets .uproject + exports, pont éditeur NON DISPONIBLE). Types complets ; mock fail-closed.
+- **Erreurs** : aucune fonctionnelle ; deps useCallback corrigées.
+- **Notes** : TOUS les backends de la feuille de route ont maintenant une route Hub. Reste Plugins (léger) + consolidation crates + validation cloud.
+
 ## 2026-08-22 07:00 — integrations-route-hub
 - **Résultat** : PASS frontend · cargo cloud en attente
 - **Commande / action** : `npm test` → 16 fichiers, 78/78 PASS · `npx tsc --noEmit` → 0 erreur

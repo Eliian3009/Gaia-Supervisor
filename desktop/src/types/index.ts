@@ -250,7 +250,9 @@ export type OpsRoute = 'skills';
 
 export type IntegrationsRoute = 'integrations';
 
-export type AppRoute = 'hub' | 'chat' | ProductivityRoute | KnowledgeRoute | SystemOperationsRoute | NetworkOperationsRoute | CreateRoute | OpsRoute | IntegrationsRoute;
+export type OpsHubRoute = 'ops';
+
+export type AppRoute = 'hub' | 'chat' | ProductivityRoute | KnowledgeRoute | SystemOperationsRoute | NetworkOperationsRoute | CreateRoute | OpsRoute | IntegrationsRoute | OpsHubRoute;
 
 // System & Health Types
 
@@ -643,6 +645,69 @@ export interface SkillSummary {
   description: string;
   category: string | null;
   path: string;
+}
+
+// Sensors (Vision/Sense/World)
+export interface CaptureDevice {
+  name: string;
+  kind: string;
+  status: string;
+}
+
+export interface SensorsReport {
+  source: string;
+  collected_at: string;
+  capture_devices: CaptureDevice[];
+  input_devices_count: number | null;
+  battery_present: boolean;
+  battery_percent: number | null;
+  world_reachable: boolean;
+  world_detail: string | null;
+}
+
+// Deploy / Fleet
+export interface BuildArtifact {
+  name: string;
+  path: string;
+  size_mb: number | null;
+  built_at: string | null;
+}
+
+export interface FleetTarget {
+  name: string;
+  host: string;
+  reachable_hint: string | null;
+}
+
+export interface DeployInventory {
+  artifacts: BuildArtifact[];
+  fleet_targets: FleetTarget[];
+  source: string;
+  collected_at: string;
+  deploy_implemented: boolean;
+}
+
+// Autopilot
+export interface AutopilotStep {
+  index: number;
+  kind: 'local_search' | 'telemetry_read' | 'needs_confirmation';
+  description: string;
+  status: string;
+}
+
+export interface AutopilotPlan {
+  goal: string;
+  created_at: string;
+  steps: AutopilotStep[];
+  needs_confirmation_count: number;
+}
+
+// Code Graph / 3D
+export interface CodeSymbol {
+  kind: string;
+  name: string;
+  file: string;
+  line: number;
 }
 
 export interface GitRepoStatus {

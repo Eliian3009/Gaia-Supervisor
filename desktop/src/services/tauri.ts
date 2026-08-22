@@ -41,6 +41,10 @@ import {
   SkillSummary,
   GitRepoStatus,
   MailConfigStatus,
+  DeployInventory,
+  SensorsReport,
+  AutopilotPlan,
+  CodeSymbol,
   DecryptPreviewRequest,
   DecryptPreview,
   DecryptResult,
@@ -74,6 +78,11 @@ export interface TauriBackend {
   listSkillsRegistry(): Promise<SkillSummary[]>;
   githubRepoStatus(path: string): Promise<GitRepoStatus>;
   mailConfigStatus(): Promise<MailConfigStatus>;
+  deployInventory(): Promise<DeployInventory>;
+  collectSensorsReport(): Promise<SensorsReport>;
+  autopilotPlan(goal: string): Promise<AutopilotPlan>;
+  codeGraphScan(): Promise<CodeSymbol[]>;
+  studio3dReport(): Promise<{ uprojects: { name: string; path: string }[]; mesh_exports: { path: string; format: string; size_mb: number | null }[]; editor_bridge_implemented: boolean }>;
   getNetworkConnectionCapabilities(): Promise<NetworkConnectionCapabilities>;
   previewNetworkConnection(action: NetworkConnectionAction, target: NetworkConnectionTarget): Promise<NetworkConnectionPreview>;
   requestNetworkConnectionDraft(req: NetworkConnectionDraftRequest): Promise<NetworkConnectionDraft>;
@@ -754,6 +763,49 @@ export class MockTauriBackend implements TauriBackend {
       secret_backend: null,
       detail: 'NON DISPONIBLE (mock) : aucune configuration mail locale détectée',
     };
+  }
+
+  async deployInventory(): Promise<DeployInventory> {
+    return {
+      artifacts: [],
+      fleet_targets: [],
+      source: 'mock-scan',
+      collected_at: new Date().toISOString(),
+      deploy_implemented: false,
+    };
+  }
+
+  async collectSensorsReport(): Promise<SensorsReport> {
+    return {
+      source: 'mock-sensors',
+      collected_at: new Date().toISOString(),
+      capture_devices: [],
+      input_devices_count: null,
+      battery_present: false,
+      battery_percent: null,
+      world_reachable: false,
+      world_detail: 'NON DISPONIBLE (mock)',
+    };
+  }
+
+  async autopilotPlan(goal: string): Promise<AutopilotPlan> {
+    return {
+      goal,
+      created_at: new Date().toISOString(),
+      steps: [
+        { index: 1, kind: 'telemetry_read', description: "Relever l'état système et réseau local", status: 'propose' },
+        { index: 2, kind: 'local_search', description: "Rédiger le rapport d'exécution local", status: 'propose' },
+      ],
+      needs_confirmation_count: 0,
+    };
+  }
+
+  async codeGraphScan(): Promise<CodeSymbol[]> {
+    throw new Error('NON DISPONIBLE : racine de crates introuvable (mock)');
+  }
+
+  async studio3dReport() {
+    return { uprojects: [], mesh_exports: [], editor_bridge_implemented: false };
   }
 
   private mockActionDigest(action: NetworkConnectionAction, target: NetworkConnectionTarget): string {
@@ -1730,6 +1782,31 @@ export class RealTauriBackend implements TauriBackend {
   async mailConfigStatus(): Promise<MailConfigStatus> {
     const invoke = await this.getInvoke();
     return invoke<MailConfigStatus>('mail_config_status');
+  }
+
+  async deployInventory(): Promise<DeployInventory> {
+    const invoke = await this.getInvoke();
+    return invoke<DeployInventory>('deploy_inventory');
+  }
+
+  async collectSensorsReport(): Promise<SensorsReport> {
+    const invoke = await this.getInvoke();
+    return invoke<SensorsReport>('collect_sensors_report');
+  }
+
+  async autopilotPlan(goal: string): Promise<AutopilotPlan> {
+    const invoke = await this.getInvoke();
+    return invoke<AutopilotPlan>('autopilot_plan', { goal });
+  }
+
+  async codeGraphScan(): Promise<CodeSymbol[]> {
+    const invoke = await this.getInvoke();
+    return invoke<CodeSymbol[]>('code_graph_scan');
+  }
+
+  async studio3dReport() {
+    const invoke = await this.getInvoke();
+    return invoke<{ uprojects: { name: string; path: string }[]; mesh_exports: { path: string; format: string; size_mb: number | null }[]; editor_bridge_implemented: boolean }>('studio3d_report');
   }
 
   async getNetworkConnectionCapabilities(): Promise<NetworkConnectionCapabilities> {

@@ -11,6 +11,7 @@ import { ConnexionStage } from './features/connexion';
 import { ImagesStage } from './features/create';
 import { SkillsStage } from './features/create/SkillsStage';
 import { IntegrationsStage } from './features/create/IntegrationsStage';
+import { OpsStage } from './features/create/OpsStage';
 import { UniversalCommandBar } from './components/copper-console/UniversalCommandBar';
 import { ProviderRailSection } from './features/providers/ProviderRailSection';
 import { AuditLogRailSection } from './features/audit/AuditLogRailSection';
@@ -309,6 +310,17 @@ export function App() {
                 <span className="nav-icon">🔗</span>
                 <span>INTÉGR.</span>
               </button>
+
+              <button
+                type="button"
+                className={`nav-button ${activeRoute === 'ops' ? 'active' : ''}`}
+                data-testid="nav-btn-ops"
+                onClick={() => setActiveRoute('ops')}
+                aria-label="Orchestration"
+              >
+                <span className="nav-icon">🎛</span>
+                <span>OPS</span>
+              </button>
             </div>
 
             {activeRoute === 'chat' && (
@@ -445,6 +457,10 @@ export function App() {
 
           {activeRoute === 'integrations' && (
             <IntegrationsStage onAuditLogUpdated={refreshAuditLogs} />
+          )}
+
+          {activeRoute === 'ops' && (
+            <OpsStage onAuditLogUpdated={refreshAuditLogs} />
           )}
         </main>
 
