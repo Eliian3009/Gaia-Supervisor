@@ -3,6 +3,7 @@ pub mod deploy;
 pub mod integrations;
 pub mod modules;
 pub mod providers;
+pub mod sensors;
 pub mod skills_registry;
 
 pub use crypto::compute_message_digest;

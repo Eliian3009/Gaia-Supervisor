@@ -410,6 +410,14 @@ pub mod commands {
         })
     }
 
+    /// Vision/Sense/World : capteurs locaux lecture seule. Aucune capture
+    /// d'image, aucune donnée envoyée — seulement des noms et un état DNS.
+    #[tauri::command]
+    pub fn collect_sensors_report(
+    ) -> Result<gaia_core::sensors::SensorsReport, String> {
+        Ok(gaia_core::sensors::collect_sensors())
+    }
+
     #[tauri::command]
     pub fn preview_authorized_decrypt(
         state: State<'_, AppState>,
@@ -1097,6 +1105,7 @@ pub fn create_app<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Build
             commands::github_repo_status,
             commands::mail_config_status,
             commands::deploy_inventory,
+            commands::collect_sensors_report,
             commands::get_network_connection_capabilities,
             commands::preview_network_connection,
             commands::request_network_connection_draft,
