@@ -4,6 +4,16 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-22 04:10 — create-studio-images-comfyui
+- **Résultat** : PASS frontend · cargo en attente cloud (SAC local)
+- **Commande / action** :
+  - `npm test` → **15 fichiers, 76/76 PASS** · `npx tsc --noEmit` → 0 erreur
+  - cargo (gaia-create) → validation cloud requise
+- **Attendu** : studio Images branché sur ComfyUI local, NON DISPONIBLE véridique si service absent, aucune génération simulée
+- **Observé** : nouveau crate `gaia-create` — probe_comfyui (/system_stats), generate_image (workflow txt2img API-format, checkpoint auto-découvert via /object_info, prompt_id retourné), erreurs typées Unavailable/Invalid/Backend ; commandes Tauri probe_create_services + generate_image_via_comfyui (refus surfaced en data) ; route React IMAGES dans le Hub + commande /images ; mock backend fail-closed par construction ; 4 tests wiremock Rust + 2 tests Vitest.
+- **Erreurs** : aucune fonctionnelle ; boucle de re-render corrigée (deps useCallback).
+- **Notes** : Rêves/Voix/3D marqués NON MIGRÉ dans le rail — prochains incréments. Packaging : un seul exe Tauri existant confirmé (desktop/src-tauri).
+
 ## 2026-08-22 03:20 — deep-diagnostic + authorized-decrypt
 - **Résultat** : PASS frontend · cargo en attente cloud (SAC local)
 - **Commande / action** :

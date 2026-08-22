@@ -11,6 +11,7 @@ crate-type = ["rlib"]
 [dependencies]
 gaia-audit = { path = "../gaia-audit" }
 gaia-chat = { path = "../gaia-chat" }
+gaia-create = { path = "../gaia-create" }
 gaia-core = { path = "../gaia-core" }
 gaia-productivity = { path = "../gaia-productivity" }
     gaia-knowledge = { path = "../gaia-knowledge" }

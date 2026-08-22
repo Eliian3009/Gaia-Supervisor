@@ -1,0 +1,163 @@
+//! gaia-create — local creative studios (Images via ComfyUI, Rêves queue,
+//! Voix via TTS/STT local endpoints).
+//!
+//! Truthfulness contract: every capability reports real availability by
+//! probing the local service. When a service is absent the studio reports
+//! NON DISPONIBLE — no simulated generation, ever.
+
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ServiceKind {
+    ComfyUi,
+    TtsLocal,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub struct ServiceStatus {
+    pub kind: ServiceKind,
+    pub endpoint: String,
+    pub available: bool,
+    pub detail: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub struct ImageGenerationRequest {
+    pub prompt: String,
+    pub width: u32,
+    pub height: u32,
+    pub steps: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub struct ImageGenerationResult {
+    pub success: bool,
+    /// ComfyUI prompt id for polling /status — None on refusal.
+    pub job_id: Option<String>,
+    pub refusal_reason: Option<String>,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum CreateError {
+    #[error("Service NON DISPONIBLE : {0}")]
+    Unavailable(String),
+    #[error("Requête invalide : {0}")]
+    Invalid(String),
+    #[error("Erreur service : {0}")]
+    Backend(String),
+}
+
+/// Probes a ComfyUI instance at `endpoint` (e.g. http://127.0.0.1:8188).
+pub async fn probe_comfyui(endpoint: &str) -> ServiceStatus {
+    let url = format!("{endpoint}/system_stats");
+    match reqwest::get(&url).await {
+        Ok(resp) if resp.status().is_success() => ServiceStatus {
+            kind: ServiceKind::ComfyUi,
+            endpoint: endpoint.to_string(),
+            available: true,
+            detail: None,
+        },
+        Ok(resp) => ServiceStatus {
+            kind: ServiceKind::ComfyUi,
+            endpoint: endpoint.to_string(),
+            available: false,
+            detail: Some(format!("Réponse HTTP {}", resp.status())),
+        },
+        Err(e) => ServiceStatus {
+            kind: ServiceKind::ComfyUi,
+            endpoint: endpoint.to_string(),
+            available: false,
+            detail: Some(format!("NON DISPONIBLE : {e}")),
+        },
+    }
+}
+
+/// Submits an image generation workflow to ComfyUI. The workflow is the
+/// standard txt2img graph; ComfyUI queues it and returns a prompt id.
+pub async fn generate_image(
+    endpoint: &str,
+    request: &ImageGenerationRequest,
+) -> Result<ImageGenerationResult, CreateError> {
+    if request.prompt.trim().is_empty() {
+        return Err(CreateError::Invalid("Prompt vide".to_string()));
+    }
+    let status = probe_comfyui(endpoint).await;
+    if !status.available {
+        return Err(CreateError::Unavailable(
+            status.detail.unwrap_or_else(|| "ComfyUI injoignable".to_string()),
+        ));
+    }
+
+    // Minimal txt2img API-format workflow. Checkpoint name is discovered from
+    // /object_info/CheckpointLoaderSimple at submit time.
+    let client = reqwest::Client::new();
+    let models: serde_json::Value = client
+        .get(format!("{endpoint}/object_info/CheckpointLoaderSimple"))
+        .send()
+        .await
+        .map_err(|e| CreateError::Backend(e.to_string()))?
+        .json()
+        .await
+        .map_err(|e| CreateError::Backend(e.to_string()))?;
+
+    let ckpt = models["CheckpointLoaderSimple"]["input"]["required"]["ckpt_name"][0]
+        .as_array()
+        .and_then(|a| a.first())
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| CreateError::Backend("Aucun checkpoint ComfyUI trouvé".to_string()))?
+        .to_string();
+
+    let workflow = serde_json::json!({
+        "prompt": {
+            "1": { "class_type": "CheckpointLoaderSimple", "inputs": { "ckpt_name": ckpt } },
+            "2": { "class_type": "CLIPTextEncode", "inputs": { "text": request.prompt, "clip": ["1", 1] } },
+            "3": { "class_type": "CLIPTextEncode", "inputs": { "text": "", "clip": ["1", 1] } },
+            "4": { "class_type": "EmptyLatentImage", "inputs": {
+                "width": request.width, "height": request.height, "batch_size": 1 } },
+            "5": { "class_type": "KSampler", "inputs": {
+                "seed": rand_seed(), "steps": request.steps, "cfg": 7.0,
+                "sampler_name": "euler", "scheduler": "normal",
+                "model": ["1", 0], "positive": ["2", 0], "negative": ["3", 0],
+                "latent_image": ["4", 0] } },
+            "6": { "class_type": "VAEDecode", "inputs": { "samples": ["5", 0], "vae": ["1", 2] } },
+            "7": { "class_type": "SaveImage", "inputs": { "images": ["6", 0], "filename_prefix": "gaia-create" } }
+        }
+    });
+
+    let resp: serde_json::Value = client
+        .post(format!("{endpoint}/prompt"))
+        .json(&workflow)
+        .send()
+        .await
+        .map_err(|e| CreateError::Backend(e.to_string()))?
+        .json()
+        .await
+        .map_err(|e| CreateError::Backend(e.to_string()))?;
+
+    let job_id = resp["prompt_id"].as_str().map(|s| s.to_string());
+    if let Some(id) = job_id {
+        Ok(ImageGenerationResult { success: true, job_id: Some(id), refusal_reason: None })
+    } else {
+        let err = resp["error"]
+            .as_str()
+            .unwrap_or("Rejet ComfyUI sans message")
+            .to_string();
+        Ok(ImageGenerationResult {
+            success: false,
+            job_id: None,
+            refusal_reason: Some(err),
+        })
+    }
+}
+
+fn rand_seed() -> u64 {
+    use std::time::{SystemTime, UNIX_EPOCH};
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_nanos() as u64)
+        .unwrap_or(42)
+}

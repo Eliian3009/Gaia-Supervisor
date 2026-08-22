@@ -298,6 +298,34 @@ pub mod commands {
     }
 
     // ---- Authorized decryption (key-preexisting only) ----
+    // (commands below)
+
+    // ---- Create studios (ComfyUI local) ----
+
+    #[tauri::command]
+    pub async fn probe_create_services(
+    ) -> Result<Vec<gaia_create::ServiceStatus>, String> {
+        let comfy = gaia_create::probe_comfyui("http://127.0.0.1:8188").await;
+        Ok(vec![comfy])
+    }
+
+    #[tauri::command]
+    pub async fn generate_image_via_comfyui(
+        request: gaia_create::ImageGenerationRequest,
+    ) -> Result<gaia_create::ImageGenerationResult, String> {
+        match gaia_create::generate_image("http://127.0.0.1:8188", &request).await {
+            Ok(r) => Ok(r),
+            Err(gaia_create::CreateError::Unavailable(reason)) => {
+                // Truthful refusal surfaced as data, not error.
+                Ok(gaia_create::ImageGenerationResult {
+                    success: false,
+                    job_id: None,
+                    refusal_reason: Some(format!("NON DISPONIBLE : {reason}")),
+                })
+            }
+            Err(e) => Err(e.to_string()),
+        }
+    }
 
     #[tauri::command]
     pub fn preview_authorized_decrypt(
@@ -977,6 +1005,8 @@ pub fn create_app<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Build
             commands::preview_authorized_decrypt,
             commands::request_authorized_decrypt_draft,
             commands::confirm_authorized_decrypt,
+            commands::probe_create_services,
+            commands::generate_image_via_comfyui,
             commands::get_network_connection_capabilities,
             commands::preview_network_connection,
             commands::request_network_connection_draft,

@@ -244,7 +244,9 @@ export type SystemOperationsRoute = 'system' | 'sante';
 
 export type NetworkOperationsRoute = 'reseau' | 'connexion';
 
-export type AppRoute = 'hub' | 'chat' | ProductivityRoute | KnowledgeRoute | SystemOperationsRoute | NetworkOperationsRoute;
+export type CreateRoute = 'images';
+
+export type AppRoute = 'hub' | 'chat' | ProductivityRoute | KnowledgeRoute | SystemOperationsRoute | NetworkOperationsRoute | CreateRoute;
 
 // System & Health Types
 
@@ -595,6 +597,27 @@ export interface DecryptPreview {
 export interface DecryptResult {
   success: boolean;
   output_path: string | null;
+  refusal_reason: string | null;
+}
+
+// Create studios (ComfyUI local)
+export interface ServiceStatus {
+  kind: string;
+  endpoint: string;
+  available: boolean;
+  detail: string | null;
+}
+
+export interface ImageGenerationRequest {
+  prompt: string;
+  width: number;
+  height: number;
+  steps: number;
+}
+
+export interface ImageGenerationResult {
+  success: boolean;
+  job_id: string | null;
   refusal_reason: string | null;
 }
 

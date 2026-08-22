@@ -41,6 +41,8 @@ export function UniversalCommandBar({
       onNavigate('reseau');
     } else if (cmd === '/connexion' || cmd === 'connexion' || cmd === '/connection' || cmd === 'connection') {
       onNavigate('connexion');
+    } else if (cmd === '/images' || cmd === 'images') {
+      onNavigate('images');
     } else if (cmd === '/new' || cmd === 'new') {
       onNavigate('chat');
       onNewChat?.();

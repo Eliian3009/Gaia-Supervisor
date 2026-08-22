@@ -9,6 +9,7 @@ members = [
     "crates/gaia-knowledge",
     "crates/gaia-system",
     "crates/gaia-network",
+    "crates/gaia-create",
     "crates/gaia-desktop",
 ]
 

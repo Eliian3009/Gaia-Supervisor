@@ -33,6 +33,9 @@ import {
   NetworkSnapshot,
   NetworkHealthDiagnostic,
   DeepDiagnosticReport,
+  ServiceStatus,
+  ImageGenerationRequest,
+  ImageGenerationResult,
   DecryptPreviewRequest,
   DecryptPreview,
   DecryptResult,
@@ -58,6 +61,8 @@ export interface TauriBackend {
   previewAuthorizedDecrypt(req: DecryptPreviewRequest): Promise<DecryptPreview>;
   requestAuthorizedDecryptDraft(conversationId: string, req: DecryptPreviewRequest): Promise<ConfirmationDraft>;
   confirmAuthorizedDecrypt(decision: ConfirmationDecision, req: DecryptPreviewRequest): Promise<DecryptResult>;
+  probeCreateServices(): Promise<ServiceStatus[]>;
+  generateImageViaComfyui(req: ImageGenerationRequest): Promise<ImageGenerationResult>;
   getNetworkConnectionCapabilities(): Promise<NetworkConnectionCapabilities>;
   previewNetworkConnection(action: NetworkConnectionAction, target: NetworkConnectionTarget): Promise<NetworkConnectionPreview>;
   requestNetworkConnectionDraft(req: NetworkConnectionDraftRequest): Promise<NetworkConnectionDraft>;
@@ -657,6 +662,25 @@ export class MockTauriBackend implements TauriBackend {
       success: false,
       output_path: null,
       refusal_reason: 'Déchiffrement refusé : aucune clé autorisée dans le coffre (mock)',
+    };
+  }
+
+  async probeCreateServices(): Promise<ServiceStatus[]> {
+    return [
+      {
+        kind: 'comfy_ui',
+        endpoint: 'http://127.0.0.1:8188',
+        available: false,
+        detail: 'NON DISPONIBLE (mock) — ComfyUI non détecté',
+      },
+    ];
+  }
+
+  async generateImageViaComfyui(_req?: ImageGenerationRequest): Promise<ImageGenerationResult> {
+    return {
+      success: false,
+      job_id: null,
+      refusal_reason: 'NON DISPONIBLE (mock) — ComfyUI non détecté, aucune génération simulée',
     };
   }
 
@@ -1592,6 +1616,16 @@ export class RealTauriBackend implements TauriBackend {
   async confirmAuthorizedDecrypt(decision: ConfirmationDecision, req: DecryptPreviewRequest): Promise<DecryptResult> {
     const invoke = await this.getInvoke();
     return invoke<DecryptResult>('confirm_authorized_decrypt', { decision, request: req });
+  }
+
+  async probeCreateServices(): Promise<ServiceStatus[]> {
+    const invoke = await this.getInvoke();
+    return invoke<ServiceStatus[]>('probe_create_services');
+  }
+
+  async generateImageViaComfyui(req: ImageGenerationRequest): Promise<ImageGenerationResult> {
+    const invoke = await this.getInvoke();
+    return invoke<ImageGenerationResult>('generate_image_via_comfyui', { request: req });
   }
 
   async getNetworkConnectionCapabilities(): Promise<NetworkConnectionCapabilities> {

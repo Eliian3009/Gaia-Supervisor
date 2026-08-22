@@ -8,6 +8,7 @@ import { SystemStage } from './features/system';
 import { SanteStage } from './features/sante';
 import { ReseauStage } from './features/reseau';
 import { ConnexionStage } from './features/connexion';
+import { ImagesStage } from './features/create';
 import { UniversalCommandBar } from './components/copper-console/UniversalCommandBar';
 import { ProviderRailSection } from './features/providers/ProviderRailSection';
 import { AuditLogRailSection } from './features/audit/AuditLogRailSection';
@@ -273,6 +274,17 @@ export function App() {
                 <span className="nav-icon">📶</span>
                 <span>CONNEXION</span>
               </button>
+
+              <button
+                type="button"
+                className={`nav-button ${activeRoute === 'images' ? 'active' : ''}`}
+                data-testid="nav-btn-images"
+                onClick={() => setActiveRoute('images')}
+                aria-label="Images"
+              >
+                <span className="nav-icon">🖼</span>
+                <span>IMAGES</span>
+              </button>
             </div>
 
             {activeRoute === 'chat' && (
@@ -397,6 +409,10 @@ export function App() {
 
           {activeRoute === 'connexion' && (
             <ConnexionStage onAuditLogUpdated={refreshAuditLogs} />
+          )}
+
+          {activeRoute === 'images' && (
+            <ImagesStage onAuditLogUpdated={refreshAuditLogs} />
           )}
         </main>
 
