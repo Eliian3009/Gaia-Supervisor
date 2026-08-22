@@ -57,7 +57,7 @@ fn parse_routes_linux(out: &str) -> Vec<RouteEntry> {
 impl DeepDiagnosticCollector for LinuxDeepCollector {
     fn collect(&self) -> Result<DeepDiagnosticReport, String> {
         let mut disks_sys = sysinfo::Disks::new();
-        disks_sys.refresh_list();
+        disks_sys.refresh(true);
 
         let routes = Self::run(Command::new("ip").args(["route", "show"]))
             .map(|out| parse_routes_linux(&out))

@@ -6,7 +6,6 @@
 //! preview (file, algorithm, destination) -> Trust=0 single-use token ->
 //! decrypt to an explicit local destination. Everything else refuses.
 
-use gaia_audit::{AuditAction, AuditEntry, AuditLogger, AuditOutcome, RedactedDetails};
 use serde::{Deserialize, Serialize};
 
 /// Supported algorithms — deliberately minimal and honest.

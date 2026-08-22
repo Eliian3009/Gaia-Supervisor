@@ -90,7 +90,7 @@ fn parse_dns_windows(out: &str) -> DnsConfig {
 impl DeepDiagnosticCollector for WindowsDeepCollector {
     fn collect(&self) -> Result<DeepDiagnosticReport, String> {
         let mut disks_sys = sysinfo::Disks::new();
-        disks_sys.refresh_list();
+        disks_sys.refresh(true);
 
         let interfaces = {
             let mut networks = sysinfo::Networks::new_with_refreshed_list();
