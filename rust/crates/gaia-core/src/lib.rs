@@ -1,4 +1,5 @@
 pub mod crypto;
+pub mod integrations;
 pub mod modules;
 pub mod providers;
 pub mod skills_registry;

@@ -375,6 +375,21 @@ pub mod commands {
         Err("NON DISPONIBLE : dossier skills/ introuvable".to_string())
     }
 
+    /// GitHub : état git local d'un dépôt (branche, avance/retard) — lecture seule.
+    #[tauri::command]
+    pub fn github_repo_status(
+        path: String,
+    ) -> Result<gaia_core::integrations::GitRepoStatus, String> {
+        Ok(gaia_core::integrations::git_repo_status(&path))
+    }
+
+    /// Mail : détection de configuration IMAP/SMTP locale — jamais de secret.
+    #[tauri::command]
+    pub fn mail_config_status(
+    ) -> Result<gaia_core::integrations::MailConfigStatus, String> {
+        Ok(gaia_core::integrations::detect_mail_config())
+    }
+
     #[tauri::command]
     pub fn preview_authorized_decrypt(
         state: State<'_, AppState>,
@@ -1059,6 +1074,8 @@ pub fn create_app<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Build
             commands::probe_voice_services,
             commands::run_secure_terminal_command,
             commands::list_skills_registry,
+            commands::github_repo_status,
+            commands::mail_config_status,
             commands::get_network_connection_capabilities,
             commands::preview_network_connection,
             commands::request_network_connection_draft,
