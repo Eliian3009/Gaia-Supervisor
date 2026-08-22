@@ -161,3 +161,60 @@ fn rand_seed() -> u64 {
         .map(|d| d.as_nanos() as u64)
         .unwrap_or(42)
 }
+
+// ---- Rêves (Dreams) : file de générations imaginaires locales ----
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub struct DreamEntry {
+    pub id: String,
+    pub seed_prompt: String,
+    pub created_at: String,
+    pub status: String, // "reve" | "en_cours" | "materialise"
+}
+
+/// Génère une "grève de rêve" : variation onirique déterministe du prompt
+/// (local, sans IA distante — le rêve est composé par des règles locales).
+pub fn dream_seed(prompt: &str) -> DreamEntry {
+    let motifs = [
+        "cuivre patiné", "brume lente", "racines de bronze", "aube terreuse",
+        "mousses électriques", "sable magnétique", "pluie tiède", "lichens lumineux",
+    ];
+    let mut acc: u64 = 7;
+    for b in prompt.bytes() {
+        acc = acc.wrapping_mul(31).wrapping_add(b as u64);
+    }
+    let m1 = motifs[(acc % motifs.len() as u64) as usize];
+    let m2 = motifs[((acc / 13) % motifs.len() as u64) as usize];
+    DreamEntry {
+        id: format!("reve-{acc:016x}"),
+        seed_prompt: format!("{prompt}, {m1}, {m2}"),
+        created_at: chrono::Utc::now().to_rfc3339(),
+        status: "reve".to_string(),
+    }
+}
+
+// ---- Voix : TTS/STT local via endpoints standards (Piper/whisper.cpp) ----
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub struct VoiceStatus {
+    pub tts_available: bool,
+    pub stt_available: bool,
+    pub detail: Option<String>,
+}
+
+pub async fn probe_voice(tts_endpoint: &str, stt_endpoint: &str) -> VoiceStatus {
+    let tts = reqwest::get(tts_endpoint).await.map(|r| r.status().is_success()).unwrap_or(false);
+    let stt = reqwest::get(stt_endpoint).await.map(|r| r.status().is_success()).unwrap_or(false);
+    VoiceStatus {
+        tts_available: tts,
+        stt_available: stt,
+        detail: if !tts && !stt {
+            Some("NON DISPONIBLE : aucun serveur vocal local détecté".to_string())
+        } else {
+            None
+        },
+    }
+}
+

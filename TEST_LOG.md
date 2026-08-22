@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-22 05:00 — studios reves + voix
+- **Résultat** : PASS frontend · cargo en attente cloud
+- **Commande / action** : `npm test` → 16 fichiers, 78/78 PASS · `npx tsc --noEmit` → 0 erreur
+- **Attendu** : Rêves locaux déterministes hors-ligne ; Voix sonde Piper/whisper.cpp avec NON DISPONIBLE véridique
+- **Observé** : dream_seed Rust+TS (hash déterministe, motifs nature/cuivre — thème Gaia nature/terre) ; probe_voice_services (Piper :5000, whisper.cpp :8080) ; studio à onglets dans le cockpit Création ; mock fail-closed.
+- **Erreurs** : aucune. Buffer remplacé par codePointAt pour compat TS DOM.
+- **Notes** : 3D/Unreal reste NON MIGRÉ (pont fichier Unreal présent sur la machine, increment suivant).
+
 ## 2026-08-22 04:10 — create-studio-images-comfyui
 - **Résultat** : PASS frontend · cargo en attente cloud (SAC local)
 - **Commande / action** :

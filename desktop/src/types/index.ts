@@ -621,6 +621,19 @@ export interface ImageGenerationResult {
   refusal_reason: string | null;
 }
 
+export interface DreamEntry {
+  id: string;
+  seed_prompt: string;
+  created_at: string;
+  status: string;
+}
+
+export interface VoiceStatus {
+  tts_available: boolean;
+  stt_available: boolean;
+  detail: string | null;
+}
+
 // Trust=0 Network Connection Types (Task 3)
 
 export type NetworkConnectionAction =

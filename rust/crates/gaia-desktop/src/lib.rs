@@ -328,6 +328,24 @@ pub mod commands {
     }
 
     #[tauri::command]
+    pub fn dream_seed(prompt: String) -> Result<gaia_create::DreamEntry, String> {
+        if prompt.trim().is_empty() {
+            return Err("Prompt vide : un rêve a besoin d'une graine".to_string());
+        }
+        Ok(gaia_create::dream_seed(&prompt))
+    }
+
+    #[tauri::command]
+    pub async fn probe_voice_services(
+    ) -> Result<gaia_create::VoiceStatus, String> {
+        // Piper HTTP (5000) et whisper.cpp server (8080) — endpoints standards.
+        Ok(gaia_create::probe_voice(
+            "http://127.0.0.1:5000",
+            "http://127.0.0.1:8080",
+        ).await)
+    }
+
+    #[tauri::command]
     pub fn preview_authorized_decrypt(
         state: State<'_, AppState>,
         request: gaia_network::authorized_decrypt::DecryptPreviewRequest,
@@ -1007,6 +1025,8 @@ pub fn create_app<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Build
             commands::confirm_authorized_decrypt,
             commands::probe_create_services,
             commands::generate_image_via_comfyui,
+            commands::dream_seed,
+            commands::probe_voice_services,
             commands::get_network_connection_capabilities,
             commands::preview_network_connection,
             commands::request_network_connection_draft,

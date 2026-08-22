@@ -36,6 +36,8 @@ import {
   ServiceStatus,
   ImageGenerationRequest,
   ImageGenerationResult,
+  DreamEntry,
+  VoiceStatus,
   DecryptPreviewRequest,
   DecryptPreview,
   DecryptResult,
@@ -63,6 +65,8 @@ export interface TauriBackend {
   confirmAuthorizedDecrypt(decision: ConfirmationDecision, req: DecryptPreviewRequest): Promise<DecryptResult>;
   probeCreateServices(): Promise<ServiceStatus[]>;
   generateImageViaComfyui(req: ImageGenerationRequest): Promise<ImageGenerationResult>;
+  dreamSeed(prompt: string): Promise<DreamEntry>;
+  probeVoice(): Promise<VoiceStatus>;
   getNetworkConnectionCapabilities(): Promise<NetworkConnectionCapabilities>;
   previewNetworkConnection(action: NetworkConnectionAction, target: NetworkConnectionTarget): Promise<NetworkConnectionPreview>;
   requestNetworkConnectionDraft(req: NetworkConnectionDraftRequest): Promise<NetworkConnectionDraft>;
@@ -681,6 +685,31 @@ export class MockTauriBackend implements TauriBackend {
       success: false,
       job_id: null,
       refusal_reason: 'NON DISPONIBLE (mock) — ComfyUI non détecté, aucune génération simulée',
+    };
+  }
+
+  async dreamSeed(prompt: string): Promise<DreamEntry> {
+    // Deterministic local dream — same contract as the Rust side.
+    const motifs = ['cuivre patiné', 'brume lente', 'racines de bronze', 'aube terreuse', 'mousses électriques', 'sable magnétique', 'pluie tiède', 'lichens lumineux'];
+    let acc = 7;
+    for (const ch of prompt) {
+      acc = ((acc * 31) + ch.codePointAt(0)!) >>> 0;
+    }
+    const m1 = motifs[acc % motifs.length];
+    const m2 = motifs[Math.floor(acc / 13) % motifs.length];
+    return {
+      id: `reve-${acc.toString(16).padStart(16, '0')}`,
+      seed_prompt: `${prompt}, ${m1}, ${m2}`,
+      created_at: new Date().toISOString(),
+      status: 'reve',
+    };
+  }
+
+  async probeVoice(): Promise<VoiceStatus> {
+    return {
+      tts_available: false,
+      stt_available: false,
+      detail: 'NON DISPONIBLE (mock) : aucun serveur vocal local détecté',
     };
   }
 
@@ -1626,6 +1655,16 @@ export class RealTauriBackend implements TauriBackend {
   async generateImageViaComfyui(req: ImageGenerationRequest): Promise<ImageGenerationResult> {
     const invoke = await this.getInvoke();
     return invoke<ImageGenerationResult>('generate_image_via_comfyui', { request: req });
+  }
+
+  async dreamSeed(prompt: string): Promise<DreamEntry> {
+    const invoke = await this.getInvoke();
+    return invoke<DreamEntry>('dream_seed', { prompt });
+  }
+
+  async probeVoice(): Promise<VoiceStatus> {
+    const invoke = await this.getInvoke();
+    return invoke<VoiceStatus>('probe_voice_services');
   }
 
   async getNetworkConnectionCapabilities(): Promise<NetworkConnectionCapabilities> {

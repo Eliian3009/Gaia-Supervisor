@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ImageGenerationResult, ServiceStatus } from '../../types';
+import {
+  DreamEntry,
+  ImageGenerationResult,
+  ServiceStatus,
+  VoiceStatus,
+} from '../../types';
 import { getTauriBackend } from '../../services/tauri';
 import {
   IndustrialFrame,
@@ -15,6 +20,10 @@ export interface ImagesStageProps {
 export function ImagesStage({ onAuditLogUpdated }: ImagesStageProps) {
   const backend = getTauriBackend();
   const [services, setServices] = useState<ServiceStatus[] | null>(null);
+  const [studio, setStudio] = useState<'images' | 'reves' | 'voix'>('images');
+  const [voice, setVoice] = useState<VoiceStatus | null>(null);
+  const [dreams, setDreams] = useState<DreamEntry[]>([]);
+  const [dreamPrompt, setDreamPrompt] = useState('');
   const [prompt, setPrompt] = useState('');
   const [result, setResult] = useState<ImageGenerationResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -33,6 +42,24 @@ export function ImagesStage({ onAuditLogUpdated }: ImagesStageProps) {
   useEffect(() => {
     loadServices();
   }, [loadServices]);
+
+  const loadVoice = useCallback(async () => {
+    try {
+      const v = await backend.probeVoice();
+      setVoice(v);
+      onAuditLogUpdated?.();
+    } catch {
+      setVoice({ tts_available: false, stt_available: false, detail: 'NON DISPONIBLE' });
+    }
+  }, [backend, onAuditLogUpdated]);
+
+  const addDream = useCallback(async () => {
+    if (!dreamPrompt.trim()) return;
+    const d = await backend.dreamSeed(dreamPrompt.trim());
+    setDreams(prev => [d, ...prev].slice(0, 20));
+    setDreamPrompt('');
+    onAuditLogUpdated?.();
+  }, [backend, dreamPrompt, onAuditLogUpdated]);
 
   const comfyAvailable = services?.some(s => s.kind === 'comfy_ui' && s.available) ?? false;
 
@@ -69,16 +96,21 @@ export function ImagesStage({ onAuditLogUpdated }: ImagesStageProps) {
       index: '02',
       icon: '🌙',
       label: 'RÊVES',
-      status: 'NON MIGRÉ',
+      status: 'LOCAL',
       active: false,
+      onClick: () => setStudio('reves'),
     },
     {
       id: 'voix',
       index: '03',
       icon: '🎙',
       label: 'VOIX',
-      status: 'NON MIGRÉ',
+      status: voice?.tts_available || voice?.stt_available ? 'DISPONIBLE' : 'NON DISPONIBLE',
       active: false,
+      onClick: () => {
+        setStudio('voix');
+        loadVoice();
+      },
     },
     {
       id: 'studio3d',
@@ -110,6 +142,8 @@ export function ImagesStage({ onAuditLogUpdated }: ImagesStageProps) {
           }
           centerCockpit={
             <CRTPanel testId="images-crt-panel" title="GÉNÉRATION D'IMAGES LOCALE">
+              {studio === 'images' && (
+              <>
               <section data-testid="images-service-section" aria-label="État du service ComfyUI">
                 {(services ?? []).map(s => (
                   <div key={s.kind + s.endpoint} className="mono">
@@ -157,6 +191,58 @@ export function ImagesStage({ onAuditLogUpdated }: ImagesStageProps) {
                 <div className="mono" role="status" data-testid="image-job-banner" style={{ marginTop: '0.8rem' }}>
                   ✔ FILE D'ATTENTE COMFYUI : job {result.job_id} — l'image apparaîtra dans la sortie ComfyUI.
                 </div>
+              )}
+              </>
+              )}
+
+              {studio === 'reves' && (
+                <section aria-label="Studio Rêves" data-testid="reves-section">
+                  <p className="mono text-dim">
+                    Rêves locaux : variation onirique déterministe de ta graine, composée hors-ligne.
+                  </p>
+                  <label className="mono">
+                    <span className="dim">GRAINE :</span>{' '}
+                    <input
+                      type="text"
+                      data-testid="dream-prompt-input"
+                      value={dreamPrompt}
+                      onChange={(e) => setDreamPrompt(e.target.value)}
+                      placeholder="ex: forêt, planète, terre après la pluie..."
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="btn-action"
+                    data-testid="dream-seed-button"
+                    onClick={addDream}
+                    disabled={!dreamPrompt.trim()}
+                    style={{ display: 'block', margin: '0.5rem 0' }}
+                  >
+                    RÊVER
+                  </button>
+                  {(dreams.length === 0) && (
+                    <p className="mono text-dim">AUCUN RÊVE — entre une graine et lance RÊVER.</p>
+                  )}
+                  {dreams.map(d => (
+                    <div key={d.id} className="mono" data-testid={`dream-${d.id}`}>
+                      🌙 {d.seed_prompt}
+                    </div>
+                  ))}
+                </section>
+              )}
+
+              {studio === 'voix' && (
+                <section aria-label="Studio Voix" data-testid="voix-section">
+                  <dl className="kv mono">
+                    <dt>TTS LOCAL</dt>
+                    <dd>{voice?.tts_available ? 'DISPONIBLE' : 'NON DISPONIBLE'}</dd>
+                    <dt>STT LOCAL</dt>
+                    <dd>{voice?.stt_available ? 'DISPONIBLE' : 'NON DISPONIBLE'}</dd>
+                    <dt>MOTIF</dt>
+                    <dd>{voice?.detail ?? '—'}</dd>
+                  </dl>
+                  {!voice && <p className="mono text-dim">Sonder les serveurs vocaux via le rail VOIX.</p>}
+                </section>
               )}
             </CRTPanel>
           }
