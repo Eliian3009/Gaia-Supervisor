@@ -390,6 +390,26 @@ pub mod commands {
         Ok(gaia_core::integrations::detect_mail_config())
     }
 
+    /// Deploy/Fleet : inventaire lecture seule des artefacts + cibles déclarées.
+    #[tauri::command]
+    pub fn deploy_inventory(
+    ) -> Result<gaia_core::deploy::DeployInventory, String> {
+        let artifacts = gaia_core::deploy::scan_build_artifacts(std::path::Path::new(
+            "target/release",
+        ));
+        let fleet_targets = gaia_core::deploy::scan_fleet_targets(std::path::Path::new(
+            "gaia.json",
+        ));
+        Ok(gaia_core::deploy::DeployInventory {
+            artifacts,
+            fleet_targets,
+            source: "local-scan".to_string(),
+            collected_at: chrono::Utc::now().to_rfc3339(),
+            // Déploiement effectif : non implémenté — affiché véridiquement.
+            deploy_implemented: false,
+        })
+    }
+
     #[tauri::command]
     pub fn preview_authorized_decrypt(
         state: State<'_, AppState>,
@@ -1076,6 +1096,7 @@ pub fn create_app<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Build
             commands::list_skills_registry,
             commands::github_repo_status,
             commands::mail_config_status,
+            commands::deploy_inventory,
             commands::get_network_connection_capabilities,
             commands::preview_network_connection,
             commands::request_network_connection_draft,
