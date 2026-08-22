@@ -4,6 +4,16 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-22 02:30 — windows-adapter-netsh-truthful
+- **Résultat** : PASS frontend · cargo en attente cloud (SAC local)
+- **Commande / action** :
+  - `npm test` → **12 fichiers, 71/71 PASS** · `npx tsc --noEmit` → 0 erreur
+  - `cargo check -p gaia-network` → bloqué localement (Smart App Control, os error 4551 sur build scripts)
+- **Attendu** : adaptateur Windows réel Wi-Fi/Ethernet, BT véridiquement NON DISPONIBLE, cohérence caps↔permissions
+- **Observé** : WindowsNetworkConnectionAdapter::detect() — netsh wlan connect/disconnect conditionné à la sonde WLAN AutoConfig ; netsh interface enable/disable conditionné à la sonde d'élévation (`net session`) ; BT refusé partout (pas de CLI d'appairage fiable) avec motif affiché ; create_platform_connection_adapter utilise detect() et retombe sur mock unsupported pour plateforme inconnue ; 4 tests d'intégration windows_connection.rs.
+- **Erreurs** : aucune fonctionnelle ; validation cargo reportée cloud.
+- **Notes** : fusion avec Task 3 Cursor (linux nmcli/bluetoothctl conservé) — branche cursor/tauri-rust-chat-f932.
+
 ## 2026-08-22 01:27 — tauri-connexion-trust-zero-manual
 - **Résultat** : PASS
 - **Commande / action** : lancement GUI Tauri ; navigation vers Connexion ; lecture des capacités et du rail Trust=0.
