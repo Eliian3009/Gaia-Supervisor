@@ -442,6 +442,14 @@ pub mod commands {
         Err("NON DISPONIBLE : racine de crates introuvable".to_string())
     }
 
+    /// 3D/Unreal : pont de fichiers lecture seule (projets .uproject + exports
+    /// mesh locaux). Aucune écriture, aucun lancement d'éditeur.
+    #[tauri::command]
+    pub fn studio3d_report(
+    ) -> Result<gaia_core::studio3d::Studio3DReport, String> {
+        Ok(gaia_core::studio3d::scan_studio3d())
+    }
+
     #[tauri::command]
     pub fn preview_authorized_decrypt(
         state: State<'_, AppState>,
@@ -1132,6 +1140,7 @@ pub fn create_app<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Build
             commands::collect_sensors_report,
             commands::autopilot_plan,
             commands::code_graph_scan,
+            commands::studio3d_report,
             commands::get_network_connection_capabilities,
             commands::preview_network_connection,
             commands::request_network_connection_draft,
