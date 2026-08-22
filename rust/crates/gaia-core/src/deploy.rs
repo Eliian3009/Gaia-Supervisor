@@ -4,6 +4,11 @@
 
 use serde::{Deserialize, Serialize};
 
+/// Horodatage RFC3339 sans dépendre de chrono côté consommateurs.
+pub fn now_rfc3339() -> String {
+    chrono::Utc::now().to_rfc3339()
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub struct BuildArtifact {

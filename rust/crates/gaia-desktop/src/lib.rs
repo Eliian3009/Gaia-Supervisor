@@ -9,6 +9,7 @@ use gaia_core::modules::ModuleRegistry;
 use gaia_knowledge::KnowledgeDb;
 use gaia_network::collector::SysinfoNetworkCollector;
 use gaia_network::connection::create_platform_connection_adapter;
+#[allow(unused_imports)]
 use gaia_network::deep_diagnostic::DeepDiagnosticCollector;
 use gaia_network::service::NetworkService;
 use gaia_network::connection::NetworkConnectionService;
@@ -134,7 +135,7 @@ impl Default for AppState {
             gaia_network::authorized_decrypt::PrefixedVaultKeySource::new(OsCredentialAdapter::new(Arc::new(InMemoryCredentialStore::new())));
         let decrypt_service = Arc::new(
             gaia_network::authorized_decrypt_service::AuthorizedDecryptService::new(
-                confirmation_authority.clone(),
+                std::sync::Arc::clone(&confirmation_authority),
                 Arc::new(decrypt_vault),
             )
             .with_audit_logger(audit_logger.clone()),
@@ -294,7 +295,10 @@ pub mod commands {
         return Err("NON DISPONIBLE : plateforme sans collecteur de diagnostic profond".to_string());
 
         #[cfg(any(target_os = "windows", target_os = "linux"))]
-        collector.collect().map_err(|e| e.to_string())
+        {
+            use gaia_network::deep_diagnostic::DeepDiagnosticCollector;
+            collector.collect().map_err(|e| e.to_string())
+        }
     }
 
     // ---- Authorized decryption (key-preexisting only) ----
@@ -404,7 +408,7 @@ pub mod commands {
             artifacts,
             fleet_targets,
             source: "local-scan".to_string(),
-            collected_at: chrono::Utc::now().to_rfc3339(),
+            collected_at: gaia_core::deploy::now_rfc3339(),
             // Déploiement effectif : non implémenté — affiché véridiquement.
             deploy_implemented: false,
         })
