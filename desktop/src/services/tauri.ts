@@ -38,6 +38,7 @@ import {
   ImageGenerationResult,
   DreamEntry,
   VoiceStatus,
+  SkillSummary,
   DecryptPreviewRequest,
   DecryptPreview,
   DecryptResult,
@@ -68,6 +69,7 @@ export interface TauriBackend {
   dreamSeed(prompt: string): Promise<DreamEntry>;
   probeVoice(): Promise<VoiceStatus>;
   runSecureTerminal(program: string, args: string[]): Promise<{ allowed: boolean; exit_success: boolean; stdout: string; refusal_reason: string | null }>;
+  listSkillsRegistry(): Promise<SkillSummary[]>;
   getNetworkConnectionCapabilities(): Promise<NetworkConnectionCapabilities>;
   previewNetworkConnection(action: NetworkConnectionAction, target: NetworkConnectionTarget): Promise<NetworkConnectionPreview>;
   requestNetworkConnectionDraft(req: NetworkConnectionDraftRequest): Promise<NetworkConnectionDraft>;
@@ -722,6 +724,11 @@ export class MockTauriBackend implements TauriBackend {
       stdout: '',
       refusal_reason: `REFUS : terminal sécurisé indisponible en mode mock ('${program}' non exécuté)`,
     };
+  }
+
+  async listSkillsRegistry(): Promise<SkillSummary[]> {
+    // Mock : registry indisponible hors build réel (pas de faux contenu).
+    throw new Error('NON DISPONIBLE : dossier skills/ introuvable (mock)');
   }
 
   private mockActionDigest(action: NetworkConnectionAction, target: NetworkConnectionTarget): string {
@@ -1683,6 +1690,11 @@ export class RealTauriBackend implements TauriBackend {
     return invoke('run_secure_terminal_command', {
       command: { program, args },
     }) as Promise<{ allowed: boolean; exit_success: boolean; stdout: string; refusal_reason: string | null }>;
+  }
+
+  async listSkillsRegistry(): Promise<SkillSummary[]> {
+    const invoke = await this.getInvoke();
+    return invoke<SkillSummary[]>('list_skills_registry');
   }
 
   async getNetworkConnectionCapabilities(): Promise<NetworkConnectionCapabilities> {

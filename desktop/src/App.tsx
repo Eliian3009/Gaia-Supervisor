@@ -9,6 +9,7 @@ import { SanteStage } from './features/sante';
 import { ReseauStage } from './features/reseau';
 import { ConnexionStage } from './features/connexion';
 import { ImagesStage } from './features/create';
+import { SkillsStage } from './features/create/SkillsStage';
 import { UniversalCommandBar } from './components/copper-console/UniversalCommandBar';
 import { ProviderRailSection } from './features/providers/ProviderRailSection';
 import { AuditLogRailSection } from './features/audit/AuditLogRailSection';
@@ -285,6 +286,17 @@ export function App() {
                 <span className="nav-icon">🖼</span>
                 <span>IMAGES</span>
               </button>
+
+              <button
+                type="button"
+                className={`nav-button ${activeRoute === 'skills' ? 'active' : ''}`}
+                data-testid="nav-btn-skills"
+                onClick={() => setActiveRoute('skills')}
+                aria-label="Skills"
+              >
+                <span className="nav-icon">🧩</span>
+                <span>SKILLS</span>
+              </button>
             </div>
 
             {activeRoute === 'chat' && (
@@ -413,6 +425,10 @@ export function App() {
 
           {activeRoute === 'images' && (
             <ImagesStage onAuditLogUpdated={refreshAuditLogs} />
+          )}
+
+          {activeRoute === 'skills' && (
+            <SkillsStage onAuditLogUpdated={refreshAuditLogs} />
           )}
         </main>
 

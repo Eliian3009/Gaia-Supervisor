@@ -355,6 +355,26 @@ pub mod commands {
         Ok(result)
     }
 
+    /// Skills registry : liste lecture seule du dossier skills/ embarqué au dépôt.
+    #[tauri::command]
+    pub fn list_skills_registry(
+    ) -> Result<Vec<gaia_core::skills_registry::SkillSummary>, String> {
+        // Le dossier skills/ vit à la racine du dépôt ; en mode packagé on
+        // cherche à côté de l'exécutable puis en remontant.
+        let candidates = [
+            std::path::PathBuf::from("skills"),
+            std::path::PathBuf::from("../skills"),
+            std::path::PathBuf::from("../../skills"),
+        ];
+        for c in &candidates {
+            if c.is_dir() {
+                return gaia_core::skills_registry::list_skills(c)
+                    .map_err(|e| e.to_string());
+            }
+        }
+        Err("NON DISPONIBLE : dossier skills/ introuvable".to_string())
+    }
+
     #[tauri::command]
     pub fn preview_authorized_decrypt(
         state: State<'_, AppState>,
@@ -1038,6 +1058,7 @@ pub fn create_app<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Build
             commands::dream_seed,
             commands::probe_voice_services,
             commands::run_secure_terminal_command,
+            commands::list_skills_registry,
             commands::get_network_connection_capabilities,
             commands::preview_network_connection,
             commands::request_network_connection_draft,

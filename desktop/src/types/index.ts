@@ -246,7 +246,9 @@ export type NetworkOperationsRoute = 'reseau' | 'connexion';
 
 export type CreateRoute = 'images';
 
-export type AppRoute = 'hub' | 'chat' | ProductivityRoute | KnowledgeRoute | SystemOperationsRoute | NetworkOperationsRoute | CreateRoute;
+export type OpsRoute = 'skills';
+
+export type AppRoute = 'hub' | 'chat' | ProductivityRoute | KnowledgeRoute | SystemOperationsRoute | NetworkOperationsRoute | CreateRoute | OpsRoute;
 
 // System & Health Types
 
@@ -632,6 +634,13 @@ export interface VoiceStatus {
   tts_available: boolean;
   stt_available: boolean;
   detail: string | null;
+}
+
+export interface SkillSummary {
+  name: string;
+  description: string;
+  category: string | null;
+  path: string;
 }
 
 // Trust=0 Network Connection Types (Task 3)
