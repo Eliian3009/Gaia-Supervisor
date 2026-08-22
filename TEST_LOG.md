@@ -4,6 +4,12 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-22 06:30 — synthese-session-gaia-os
+- **Résultat** : PASS frontend · cargo cloud en attente
+- **Commande / action** : `npm test` → 16 fichiers, 78/78 PASS · tsc strict → 0 erreur · 7 commits poussés (076fbe6→60b8412)
+- **Observé** : modules livrés = Diagnostic profond, Déchiffrement autorisé (clé-coffre), Images ComfyUI, Rêves déterministes, sonde Voix, Terminal allowlist lecture seule, Skills registry, GitHub status git local, Mail config détection sans secrets. Blueprint d'ensemble : docs/blueprints/gaia-reality/ensemble.html.
+- **Reste** : routes Hub GitHub/Mail, modules Vision/Sense/World/Autopilot/Deploy/Fleet/3D, consolidation crates, validation cargo+tauri cloud + captures GUI.
+
 ## 2026-08-22 05:40 — terminal-securise-allowlist
 - **Résultat** : PASS frontend · cargo en attente cloud
 - **Commande / action** : `npm test` → 16 fichiers, 78/78 PASS · `npx tsc --noEmit` → 0 erreur

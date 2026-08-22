@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Ga-ia-OS · Blueprint d'ensemble — Réalité livrée</title>
+<style>
+  body { font-family: 'Segoe UI', sans-serif; background: #14100c; color: #e8dcc8; margin: 0; padding: 2rem; line-height: 1.6; }
+  h1 { color: #d4a24e; border-bottom: 2px solid #8a5a28; padding-bottom: .5rem; }
+  h2 { color: #c8955a; margin-top: 2rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  th, td { border: 1px solid #5a4530; padding: .5rem .8rem; text-align: left; }
+  th { background: #2a2018; color: #d4a24e; }
+  .tag { display: inline-block; padding: .1rem .6rem; border-radius: 3px; font-weight: bold; font-size: .85em; }
+  .ok { background: #1d3a24; color: #7fd48f; }
+  .wip { background: #3a301d; color: #e8c86a; }
+  .no { background: #3a1d1d; color: #e87f6a; }
+  code { background: #241c14; padding: .15rem .4rem; border-radius: 3px; }
+  footer { margin-top: 3rem; font-size: .85em; color: #9a8870; }
+</style>
+</head>
+<body>
+
+<h1>Ga-iA-OS — Blueprint d'ensemble (réalité livrée)</h1>
+<p><strong>Principe :</strong> un seul exécutable Tauri embarque tout (webview, Rust, SQLite locale, coffre OS, sondes). Chaque module affiche des données réelles ou <code>NON DISPONIBLE</code> — jamais de simulation. Trust=0 pour toute action externe ou mutante.</p>
+
+<h2>1 · État par module</h2>
+<table>
+<tr><th>Rangée Hub</th><th>Backend</th><th>Frontend</th><th>État</th></tr>
+<tr><td>Hub · Chat · Audit</td><td>gaia-chat + gaia-audit + gaia-trust</td><td>HubStage/ChatStage Copper Console</td><td><span class="tag ok">OPÉRATIONNEL</span></td></tr>
+<tr><td>Notes · Contacts · Agenda</td><td>gaia-productivity (SQLite)</td><td>routes productivité</td><td><span class="tag ok">OPÉRATIONNEL</span></td></tr>
+<tr><td>Fichiers · Savoir</td><td>gaia-knowledge (FTS)</td><td>routes connaissance</td><td><span class="tag ok">OPÉRATIONNEL</span></td></tr>
+<tr><td>Système · Santé</td><td>gaia-system (sysinfo)</td><td>cockpits SYS/SANTÉ</td><td><span class="tag ok">OPÉRATIONNEL</span></td></tr>
+<tr><td>Réseau</td><td>gaia-network collector+deep_diagnostic (Win netsh / Linux ip)</td><td>ReseauStage + vue DIAGNOSTIC PROFOND</td><td><span class="tag ok">OPÉRATIONNEL*</span></td></tr>
+<tr><td>Connexion</td><td>adaptateurs nmcli/BT Linux + netsh Windows, Trust=0 lié cible</td><td>ConnexionStage + Déchiffrement autorisé + Terminal sécurisé</td><td><span class="tag wip">CODE LIVRÉ · cargo cloud requis</span></td></tr>
+<tr><td>Images (ComfyUI)</td><td>gaia-create probe+/prompt</td><td>ImagesStage</td><td><span class="tag wip">LIVRÉ · cargo cloud requis</span></td></tr>
+<tr><td>Rêves · Voix</td><td>dream_seed déterministe · sonde Piper/whisper.cpp</td><td>onglets studio</td><td><span class="tag wip">LIVRÉ</span></td></tr>
+<tr><td>Skills</td><td>gaia-core::skills_registry (scan SKILL.md)</td><td>SkillsStage</td><td><span class="tag wip">LIVRÉ</span></td></tr>
+<tr><td>GitHub · Mail</td><td>git status local · config himalaya (sans secrets)</td><td>(commandes prêtes, route à venir)</td><td><span class="tag wip">BACKEND LIVRÉ</span></td></tr>
+<tr><td>3D/Unreal · Vision · Sense · World · Autopilot · Deploy · Fleet · Plugins · Code Graph</td><td>—</td><td>rail NON MIGRÉ</td><td><span class="tag no">NON MIGRÉ</span></td></tr>
+</table>
+<p>* Validation cargo complète à rejouer dans l'environnement cloud (Smart App Control bloque les binaires fraîchement compilés sur la machine locale).</p>
+
+<h2>2 · Garanties transversales implémentées</h2>
+<ul>
+<li><strong>Trust=0</strong> : jetons usage unique liés conversation+fournisseur+digest (chat) et cible+action (réseau/déchiffrement). Rejeu/expiry/mismatch = échec fermé audité.</li>
+<li><strong>Coffre système</strong> : secrets uniquement via CredentialStore OS ; clés déchiffrement namespacées <code>gaia-decrypt:</code> ; jamais SQLite/logs/UI.</li>
+<li><strong>Audit métadonnées</strong> : actions typées (Decrypt*, NetworkMutation*), aucun contenu sensible testé par assertions dédiées.</li>
+<li><strong>Lecture seule</strong> : diagnostic profond et terminal allowlist ne mutent rien ; terminal sans shell intermédiaire → injection impossible par construction.</li>
+<li><strong>Vérité</strong> : NON DISPONIBLE affiché partout où une capacité manque (BT Windows, Voix absente, ComfyUI éteint, mock backends).</li>
+</ul>
+
+<h2>3 · Tests livrés</h2>
+<table>
+<tr><th>Suite</th><th>Nombre</th><th>Validation</th></tr>
+<tr><td>Vitest (frontend)</td><td>78 tests / 16 fichiers</td><td><span class="tag ok">PASS local</span></td></tr>
+<tr><td>Rust gaia-network (connection, mutation, windows, deep, decrypt, terminal)</td><td>+25 tests</td><td><span class="tag wip">cloud</span></td></tr>
+<tr><td>Rust gaia-core (skills, integrations)</td><td>+5 tests</td><td><span class="tag wip">cloud</span></td></tr>
+<tr><td>TypeScript strict</td><td>—</td><td><span class="tag ok">0 erreur</span></td></tr>
+</table>
+
+<h2>4 · Feuille de route restante</h2>
+<ol>
+<li>Validation cloud : cargo test workspace + tauri build --no-bundle + captures GUI réelles par module</li>
+<li>Routes GitHub/Mail dans le Hub (backends prêts)</li>
+<li>Modules restants : 3D/Unreal (pont fichiers), Vision, Sense, World, Autopilot, Deploy, Fleet, Plugins, Code Graph</li>
+<li>Consolidation crates 10→4 après validation</li>
+</ol>
+
+<footer>Branche cursor/tauri-rust-chat-f932 · PR #50 · commits 076fbe6→60b8412 · Ga-ia-OS Blueprint Reality · Trust=0</footer>
+</body>
+</html>
