@@ -425,6 +425,23 @@ pub mod commands {
         gaia_core::autopilot::plan(&goal)
     }
 
+    /// Code Graph : scan des symboles du dépôt (lecture seule).
+    #[tauri::command]
+    pub fn code_graph_scan(
+    ) -> Result<Vec<gaia_core::code_graph::CodeSymbol>, String> {
+        let candidates = [
+            std::path::PathBuf::from("rust/crates"),
+            std::path::PathBuf::from("../rust/crates"),
+            std::path::PathBuf::from("../../rust/crates"),
+        ];
+        for c in &candidates {
+            if c.is_dir() {
+                return gaia_core::code_graph::scan_symbols(c).map_err(|e| e.to_string());
+            }
+        }
+        Err("NON DISPONIBLE : racine de crates introuvable".to_string())
+    }
+
     #[tauri::command]
     pub fn preview_authorized_decrypt(
         state: State<'_, AppState>,
@@ -1114,6 +1131,7 @@ pub fn create_app<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Build
             commands::deploy_inventory,
             commands::collect_sensors_report,
             commands::autopilot_plan,
+            commands::code_graph_scan,
             commands::get_network_connection_capabilities,
             commands::preview_network_connection,
             commands::request_network_connection_draft,
