@@ -5,6 +5,7 @@
 //! Aucune écriture dans les projets, aucun lancement d'éditeur.
 
 use serde::{Deserialize, Serialize};
+use std::fs;
 use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -83,7 +84,7 @@ pub fn scan_studio3d() -> Studio3DReport {
     let home = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")).unwrap_or_default();
     let mut locations = Vec::new();
     let mut uprojects = Vec::new();
-    let mut meshes = Vec::new();
+    let mut mesh_exports = Vec::new();
 
     let candidates = [
         PathBuf::from(format!("{home}/Documents/Unreal Projects")),
@@ -95,7 +96,7 @@ pub fn scan_studio3d() -> Studio3DReport {
     for c in &candidates {
         locations.push(c.to_string_lossy().to_string());
         find_uprojects(c, 0, &mut uprojects);
-        find_mesh_exports(c, 0, &mut meshes);
+        find_mesh_exports(c, 0, &mut mesh_exports);
     }
 
     Studio3DReport {
