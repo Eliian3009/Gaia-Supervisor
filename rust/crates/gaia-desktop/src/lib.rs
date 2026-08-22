@@ -450,6 +450,24 @@ pub mod commands {
         Ok(gaia_core::studio3d::scan_studio3d())
     }
 
+    /// Plugins : lecture seule des manifests. Aucune exécution — le runtime
+    /// Rust n'embarque pas de moteur Python, affiché véridiquement.
+    #[tauri::command]
+    pub fn list_plugins_registry(
+    ) -> Result<Vec<gaia_core::plugins::PluginManifest>, String> {
+        let candidates = [
+            std::path::PathBuf::from("plugins"),
+            std::path::PathBuf::from("../plugins"),
+            std::path::PathBuf::from("../../plugins"),
+        ];
+        for c in &candidates {
+            if c.is_dir() {
+                return Ok(gaia_core::plugins::list_plugins(c));
+            }
+        }
+        Err("NON DISPONIBLE : dossier plugins/ introuvable".to_string())
+    }
+
     #[tauri::command]
     pub fn preview_authorized_decrypt(
         state: State<'_, AppState>,
@@ -1141,6 +1159,7 @@ pub fn create_app<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Build
             commands::autopilot_plan,
             commands::code_graph_scan,
             commands::studio3d_report,
+            commands::list_plugins_registry,
             commands::get_network_connection_capabilities,
             commands::preview_network_connection,
             commands::request_network_connection_draft,

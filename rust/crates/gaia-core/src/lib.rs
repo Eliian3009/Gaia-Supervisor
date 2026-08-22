@@ -4,6 +4,7 @@ pub mod crypto;
 pub mod deploy;
 pub mod integrations;
 pub mod modules;
+pub mod plugins;
 pub mod providers;
 pub mod sensors;
 pub mod skills_registry;

@@ -83,6 +83,7 @@ export interface TauriBackend {
   autopilotPlan(goal: string): Promise<AutopilotPlan>;
   codeGraphScan(): Promise<CodeSymbol[]>;
   studio3dReport(): Promise<{ uprojects: { name: string; path: string }[]; mesh_exports: { path: string; format: string; size_mb: number | null }[]; editor_bridge_implemented: boolean }>;
+  listPluginsRegistry(): Promise<{ name: string; version: string; description: string; author: string | null; license: string | null; permissions: string[]; entry: string; tools: string[]; executable_in_rust_runtime: boolean }[]>;
   getNetworkConnectionCapabilities(): Promise<NetworkConnectionCapabilities>;
   previewNetworkConnection(action: NetworkConnectionAction, target: NetworkConnectionTarget): Promise<NetworkConnectionPreview>;
   requestNetworkConnectionDraft(req: NetworkConnectionDraftRequest): Promise<NetworkConnectionDraft>;
@@ -806,6 +807,11 @@ export class MockTauriBackend implements TauriBackend {
 
   async studio3dReport() {
     return { uprojects: [], mesh_exports: [], editor_bridge_implemented: false };
+  }
+
+  async listPluginsRegistry(): Promise<{ name: string; version: string; description: string; author: string | null; license: string | null; permissions: string[]; entry: string; tools: string[]; executable_in_rust_runtime: boolean }[]> {
+    // Mock fail-closed : aucun faux manifest.
+    throw new Error('NON DISPONIBLE : dossier plugins/ introuvable (mock)');
   }
 
   private mockActionDigest(action: NetworkConnectionAction, target: NetworkConnectionTarget): string {
@@ -1807,6 +1813,11 @@ export class RealTauriBackend implements TauriBackend {
   async studio3dReport() {
     const invoke = await this.getInvoke();
     return invoke<{ uprojects: { name: string; path: string }[]; mesh_exports: { path: string; format: string; size_mb: number | null }[]; editor_bridge_implemented: boolean }>('studio3d_report');
+  }
+
+  async listPluginsRegistry() {
+    const invoke = await this.getInvoke();
+    return invoke<{ name: string; version: string; description: string; author: string | null; license: string | null; permissions: string[]; entry: string; tools: string[]; executable_in_rust_runtime: boolean }[]>('list_plugins_registry');
   }
 
   async getNetworkConnectionCapabilities(): Promise<NetworkConnectionCapabilities> {

@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-22 09:00 — plugins-registry-readonly
+- **Résultat** : PASS frontend · cargo cloud en attente
+- **Commande / action** : `npm test` → 16 fichiers, 78/78 PASS · `npx tsc --noEmit` → 0 erreur
+- **Attendu** : lecture des manifests plugins/ sans exécution, vérité sur le runtime
+- **Observé** : gaia-core::plugins (load_manifest + list_plugins, manifest plat ou sous-dossiers), PluginManifest avec executable_in_rust_runtime=false affiché honnêtement (moteur Python absent du runtime Rust) ; commande Tauri list_plugins_registry ; ongle PLUGINS dans OpsStage.
+- **Erreurs** : aucune.
+- **Notes** : DERNIER module de la feuille de route. Tous les modules ont backend+route.
+
 ## 2026-08-22 08:00 — ops-route-capteurs-deploy-autopilot-codegraph-3d
 - **Résultat** : PASS frontend · cargo cloud en attente
 - **Commande / action** : `npm test` → 16 fichiers, 78/78 PASS · `npx tsc --noEmit` → 0 erreur

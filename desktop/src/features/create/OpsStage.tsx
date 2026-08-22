@@ -17,7 +17,7 @@ export interface OpsStageProps {
   onAuditLogUpdated?: () => void;
 }
 
-type OpsView = 'sensors' | 'deploy' | 'autopilot' | 'codegraph' | 'studio3d';
+type OpsView = 'sensors' | 'deploy' | 'autopilot' | 'codegraph' | 'studio3d' | 'plugins';
 
 export function OpsStage({ onAuditLogUpdated }: OpsStageProps) {
   const backend = getTauriBackend();
@@ -33,6 +33,10 @@ export function OpsStage({ onAuditLogUpdated }: OpsStageProps) {
     mesh_exports: { path: string; format: string; size_mb: number | null }[];
     editor_bridge_implemented: boolean;
   } | null>(null);
+  const [plugins, setPlugins] = useState<{
+    name: string; version: string; description: string;
+    tools: string[]; category_label?: string;
+  }[] | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const loadFor = useCallback(
@@ -49,13 +53,21 @@ export function OpsStage({ onAuditLogUpdated }: OpsStageProps) {
           }
         }
         if (v === 'studio3d' && !studio3d) setStudio3d(await backend.studio3dReport());
+        if (v === 'plugins' && !plugins) {
+          try {
+            setPlugins(await backend.listPluginsRegistry());
+          } catch (e) {
+            console.warn('Plugins indisponibles:', e);
+            setPlugins([]);
+          }
+        }
         onAuditLogUpdated?.();
       } finally {
         setIsLoading(false);
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [backend, sensors, deploy, symbols, codeGraphError, studio3d]
+    [backend, sensors, deploy, symbols, codeGraphError, studio3d, plugins]
   );
 
   useEffect(() => {
@@ -79,6 +91,7 @@ export function OpsStage({ onAuditLogUpdated }: OpsStageProps) {
     { id: 'autopilot', index: '03', icon: '🤖', label: 'AUTOPILOT (PROPOSE-ONLY)', status: plan ? `${plan.needs_confirmation_count} CONF.` : 'NON LANCÉ', active: view === 'autopilot', onClick: () => setView('autopilot') },
     { id: 'codegraph', index: '04', icon: '🕸', label: 'CODE GRAPH', status: symbols ? `${symbols.length} SYMBOLES` : codeGraphError ? 'NON DISPONIBLE' : 'NON LANCÉ', active: view === 'codegraph', onClick: () => setView('codegraph') },
     { id: 'studio3d', index: '05', icon: '🧊', label: '3D / UNREAL', status: studio3d ? `${studio3d.uprojects.length} PROJETS` : 'NON LANCÉ', active: view === 'studio3d', onClick: () => setView('studio3d') },
+    { id: 'plugins', index: '06', icon: '🔌', label: 'PLUGINS', status: plugins ? `${plugins.length} MANIFEST(S)` : 'NON LANCÉ', active: view === 'plugins', onClick: () => setView('plugins') },
   ];
 
   return (
@@ -206,6 +219,29 @@ export function OpsStage({ onAuditLogUpdated }: OpsStageProps) {
                         <dd data-testid="editor-bridge">{studio3d.editor_bridge_implemented ? 'OUI' : 'NON DISPONIBLE — incrément futur'}</dd>
                       </dl>
                       {studio3d.uprojects.map(u => <div key={u.path}>🎮 {u.name} — {u.path}</div>)}
+                    </>
+                  )}
+                </section>
+              )}
+
+              {view === 'plugins' && (
+                <section data-testid="ops-plugins-section" className="mono">
+                  {!plugins ? (
+                    <p className="text-dim">SCAN...</p>
+                  ) : plugins.length === 0 ? (
+                    <p className="text-dim">AUCUN PLUGIN DÉTECTÉ</p>
+                  ) : (
+                    <>
+                      {plugins.map(p => (
+                        <div key={p.name} data-testid={`plugin-${p.name}`}>
+                          🔌 <strong>{p.name}</strong> v{p.version}
+                          {p.category_label && <span className="text-dim"> [{p.category_label}]</span>}
+                          <br />
+                          <span className="text-dim">{p.description}</span>
+                          <br />
+                          <span className="text-dim">outils : {p.tools.join(', ') || '—'} · exécutable dans ce runtime : NON (moteur Python absent)</span>
+                        </div>
+                      ))}
                     </>
                   )}
                 </section>
