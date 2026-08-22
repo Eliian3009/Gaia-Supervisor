@@ -37,6 +37,10 @@ export function UniversalCommandBar({
       onNavigate('system');
     } else if (cmd === '/sante' || cmd === 'sante' || cmd === '/santé' || cmd === 'santé') {
       onNavigate('sante');
+    } else if (cmd === '/reseau' || cmd === 'reseau' || cmd === '/réseau' || cmd === 'réseau') {
+      onNavigate('reseau');
+    } else if (cmd === '/connexion' || cmd === 'connexion' || cmd === '/connection' || cmd === 'connection') {
+      onNavigate('connexion');
     } else if (cmd === '/new' || cmd === 'new') {
       onNavigate('chat');
       onNewChat?.();

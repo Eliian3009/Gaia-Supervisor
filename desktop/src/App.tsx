@@ -6,6 +6,8 @@ import { NotesStage, ContactsStage, AgendaStage } from './features/productivity'
 import { FichiersStage, SavoirStage } from './features/knowledge';
 import { SystemStage } from './features/system';
 import { SanteStage } from './features/sante';
+import { ReseauStage } from './features/reseau';
+import { ConnexionStage } from './features/connexion';
 import { UniversalCommandBar } from './components/copper-console/UniversalCommandBar';
 import { ProviderRailSection } from './features/providers/ProviderRailSection';
 import { AuditLogRailSection } from './features/audit/AuditLogRailSection';
@@ -249,6 +251,28 @@ export function App() {
                 <span className="nav-icon">🩺</span>
                 <span>SANTÉ</span>
               </button>
+
+              <button
+                type="button"
+                className={`nav-button ${activeRoute === 'reseau' ? 'active' : ''}`}
+                data-testid="nav-btn-reseau"
+                onClick={() => setActiveRoute('reseau')}
+                aria-label="Réseau"
+              >
+                <span className="nav-icon">🌐</span>
+                <span>RÉSEAU</span>
+              </button>
+
+              <button
+                type="button"
+                className={`nav-button ${activeRoute === 'connexion' ? 'active' : ''}`}
+                data-testid="nav-btn-connexion"
+                onClick={() => setActiveRoute('connexion')}
+                aria-label="Connexion"
+              >
+                <span className="nav-icon">📶</span>
+                <span>CONNEXION</span>
+              </button>
             </div>
 
             {activeRoute === 'chat' && (
@@ -316,6 +340,8 @@ export function App() {
                 else if (slug === 'savoir') setActiveRoute('savoir');
                 else if (slug === 'system') setActiveRoute('system');
                 else if (slug === 'sante') setActiveRoute('sante');
+                else if (slug === 'reseau') setActiveRoute('reseau');
+                else if (slug === 'connexion') setActiveRoute('connexion');
               }}
               onNewChat={handleCreateNewConversation}
             />
@@ -363,6 +389,14 @@ export function App() {
 
           {activeRoute === 'sante' && (
             <SanteStage onAuditLogUpdated={refreshAuditLogs} />
+          )}
+
+          {activeRoute === 'reseau' && (
+            <ReseauStage onAuditLogUpdated={refreshAuditLogs} />
+          )}
+
+          {activeRoute === 'connexion' && (
+            <ConnexionStage onAuditLogUpdated={refreshAuditLogs} />
           )}
         </main>
 

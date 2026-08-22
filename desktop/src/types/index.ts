@@ -78,7 +78,10 @@ export type AuditAction =
   | 'knowledge_search'
   | 'system_telemetry_read'
   | 'system_snapshot_read'
-  | 'health_diagnostic_run';
+  | 'health_diagnostic_run'
+  | 'network_telemetry_read'
+  | 'network_snapshot_read'
+  | 'network_diagnostic_run';
 
 export type AuditOutcome = 'allowed' | 'denied' | 'pending' | 'failed';
 
@@ -228,7 +231,9 @@ export type KnowledgeRoute = 'fichiers' | 'savoir';
 
 export type SystemOperationsRoute = 'system' | 'sante';
 
-export type AppRoute = 'hub' | 'chat' | ProductivityRoute | KnowledgeRoute | SystemOperationsRoute;
+export type NetworkOperationsRoute = 'reseau' | 'connexion';
+
+export type AppRoute = 'hub' | 'chat' | ProductivityRoute | KnowledgeRoute | SystemOperationsRoute | NetworkOperationsRoute;
 
 // System & Health Types
 
@@ -384,3 +389,124 @@ export interface IndexSummary {
   files_skipped: number;
   bytes_indexed: number;
 }
+
+// Network & Connectivity Discovery Types
+
+export type NetworkHealthStatus = 'normal' | 'degraded' | 'critical';
+
+export type NetworkSubsystemKind =
+  | 'interface'
+  | 'connectivity'
+  | 'dns'
+  | 'wifi'
+  | 'bluetooth'
+  | 'collector';
+
+export type InterfaceType =
+  | 'ethernet'
+  | 'wifi'
+  | 'loopback'
+  | 'virtual'
+  | 'bridge'
+  | 'other';
+
+export type ConnectivityKind =
+  | 'online'
+  | 'local_only'
+  | 'offline'
+  | 'unknown';
+
+export type AdapterState =
+  | 'available'
+  | 'disabled'
+  | 'unavailable'
+  | 'not_supported';
+
+export interface NetworkInterfaceSummary {
+  name: string;
+  display_name: string | null;
+  mac_address: string | null;
+  ips: string[];
+  is_up: boolean;
+  is_loopback: boolean;
+  interface_type: InterfaceType;
+  received_bytes: number;
+  transmitted_bytes: number;
+  received_packets: number;
+  transmitted_packets: number;
+  errors_on_receive: number;
+  errors_on_transmit: number;
+}
+
+export interface ConnectivityStatus {
+  status: ConnectivityKind;
+  default_gateway: string | null;
+  dns_servers: string[];
+  hostname: string | null;
+  ipv4_available: boolean;
+  ipv6_available: boolean;
+}
+
+export interface WifiAdapterStatus {
+  is_available: boolean;
+  state: AdapterState;
+  adapter_name: string | null;
+  ssid: string | null;
+  signal_strength_percent: number | null;
+  security_type: string | null;
+  is_hardware_enabled: boolean | null;
+  unavailable_reason: string | null;
+}
+
+export interface BluetoothAdapterStatus {
+  is_available: boolean;
+  state: AdapterState;
+  adapter_name: string | null;
+  is_powered: boolean | null;
+  paired_devices_count: number | null;
+  unavailable_reason: string | null;
+}
+
+export interface NetworkSnapshot {
+  source: string;
+  collected_at: string;
+  is_simulated: boolean;
+  interfaces: NetworkInterfaceSummary[];
+  connectivity: ConnectivityStatus;
+  wifi: WifiAdapterStatus;
+  bluetooth: BluetoothAdapterStatus;
+}
+
+export interface NetworkTelemetrySummary {
+  total_interfaces: number;
+  active_interfaces: number;
+  total_received_bytes: number;
+  total_transmitted_bytes: number;
+  connectivity_status: ConnectivityKind;
+  is_simulated: boolean;
+  source: string;
+}
+
+export interface NetworkHealthIssue {
+  subsystem: NetworkSubsystemKind;
+  severity: NetworkHealthStatus;
+  message: string;
+  metric_value: string | null;
+  threshold: string | null;
+}
+
+export interface NetworkRemediationGuidance {
+  subsystem: NetworkSubsystemKind;
+  suggestion: string;
+  is_safe_read_only: boolean;
+}
+
+export interface NetworkHealthDiagnostic {
+  source: string;
+  evaluated_at: string;
+  status: NetworkHealthStatus;
+  issues: NetworkHealthIssue[];
+  remediation_guidance: NetworkRemediationGuidance[];
+  snapshot: NetworkSnapshot;
+}
+

@@ -29,6 +29,9 @@ import {
   SystemTelemetrySummary,
   SystemSnapshot,
   HealthDiagnostic,
+  NetworkTelemetrySummary,
+  NetworkSnapshot,
+  NetworkHealthDiagnostic,
 } from '../types';
 
 export interface TauriBackend {
@@ -36,6 +39,9 @@ export interface TauriBackend {
   getSystemTelemetry(): Promise<SystemTelemetrySummary>;
   getSystemSnapshot(): Promise<SystemSnapshot>;
   runLocalDiagnostic(): Promise<HealthDiagnostic>;
+  getNetworkTelemetry(): Promise<NetworkTelemetrySummary>;
+  getNetworkSnapshot(): Promise<NetworkSnapshot>;
+  runNetworkDiagnostic(): Promise<NetworkHealthDiagnostic>;
   getAppInfo(): Promise<AppInfo>;
   listModules(): Promise<ModuleMetadata[]>;
   checkModule(slug: string): Promise<boolean>;
@@ -152,6 +158,20 @@ export class MockTauriBackend implements TauriBackend {
       version: '0.1.0',
       enabled: true,
     },
+    {
+      id: 'reseau',
+      name: 'Réseau',
+      description: 'Local network interfaces, IP addresses, traffic telemetry and truthful status',
+      version: '0.1.0',
+      enabled: true,
+    },
+    {
+      id: 'connexion',
+      name: 'Connexion',
+      description: 'Read-only Wi-Fi and Bluetooth adapter capability and diagnostics',
+      version: '0.1.0',
+      enabled: true,
+    },
   ];
 
   private providers: ProviderStatus[] = [
@@ -192,6 +212,8 @@ export class MockTauriBackend implements TauriBackend {
   private streamListeners: Record<string, ((event: ChatStreamEvent) => void)[]> = {};
   private customSnapshot: SystemSnapshot | null = null;
   private customDiagnostic: HealthDiagnostic | null = null;
+  private customNetworkSnapshot: NetworkSnapshot | null = null;
+  private customNetworkDiagnostic: NetworkHealthDiagnostic | null = null;
 
   setMockSystemSnapshot(snapshot: SystemSnapshot | null) {
     this.customSnapshot = snapshot;
@@ -199,6 +221,14 @@ export class MockTauriBackend implements TauriBackend {
 
   setMockHealthDiagnostic(diagnostic: HealthDiagnostic | null) {
     this.customDiagnostic = diagnostic;
+  }
+
+  setMockNetworkSnapshot(snapshot: NetworkSnapshot | null) {
+    this.customNetworkSnapshot = snapshot;
+  }
+
+  setMockNetworkDiagnostic(diagnostic: NetworkHealthDiagnostic | null) {
+    this.customNetworkDiagnostic = diagnostic;
   }
 
   async getLocalTelemetry(): Promise<LocalTelemetry> {
@@ -378,6 +408,162 @@ export class MockTauriBackend implements TauriBackend {
       version: '0.1.0',
       active_modules: this.modules,
     };
+  }
+
+  async getNetworkTelemetry(): Promise<NetworkTelemetrySummary> {
+    const snap = await this.getNetworkSnapshot();
+    const totalIfaces = snap.interfaces.length;
+    const activeIfaces = snap.interfaces.filter((i) => i.is_up).length;
+    const rxBytes = snap.interfaces.reduce((acc, i) => acc + i.received_bytes, 0);
+    const txBytes = snap.interfaces.reduce((acc, i) => acc + i.transmitted_bytes, 0);
+
+    return {
+      total_interfaces: totalIfaces,
+      active_interfaces: activeIfaces,
+      total_received_bytes: rxBytes,
+      total_transmitted_bytes: txBytes,
+      connectivity_status: snap.connectivity.status,
+      is_simulated: snap.is_simulated,
+      source: snap.source,
+    };
+  }
+
+  async getNetworkSnapshot(): Promise<NetworkSnapshot> {
+    if (this.customNetworkSnapshot) {
+      this.auditLogs.unshift({
+        id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+        timestamp: new Date().toISOString(),
+        conversation_id: null,
+        provider: 'local',
+        action: 'network_snapshot_read',
+        outcome: 'allowed',
+        message_digest: null,
+        details: { source: this.customNetworkSnapshot.source },
+      });
+      return this.customNetworkSnapshot;
+    }
+
+    const snapshot: NetworkSnapshot = {
+      source: 'rust-sysinfo-network (mock)',
+      collected_at: new Date().toISOString(),
+      is_simulated: true,
+      interfaces: [
+        {
+          name: 'eth0',
+          display_name: 'Ethernet Principal',
+          mac_address: '02:42:ac:11:00:02',
+          ips: ['192.168.1.42/24', 'fe80::42:acff:fe11:2/64'],
+          is_up: true,
+          is_loopback: false,
+          interface_type: 'ethernet',
+          received_bytes: 142589000,
+          transmitted_bytes: 38450100,
+          received_packets: 112000,
+          transmitted_packets: 48000,
+          errors_on_receive: 0,
+          errors_on_transmit: 0,
+        },
+        {
+          name: 'lo',
+          display_name: 'Loopback Interface',
+          mac_address: null,
+          ips: ['127.0.0.1/8', '::1/128'],
+          is_up: true,
+          is_loopback: true,
+          interface_type: 'loopback',
+          received_bytes: 8450000,
+          transmitted_bytes: 8450000,
+          received_packets: 14000,
+          transmitted_packets: 14000,
+          errors_on_receive: 0,
+          errors_on_transmit: 0,
+        },
+      ],
+      connectivity: {
+        status: 'online',
+        default_gateway: '192.168.1.1',
+        dns_servers: ['192.168.1.1', '1.1.1.1'],
+        hostname: 'gaia-station-01',
+        ipv4_available: true,
+        ipv6_available: true,
+      },
+      wifi: {
+        is_available: false,
+        state: 'not_supported',
+        adapter_name: null,
+        ssid: null,
+        signal_strength_percent: null,
+        security_type: null,
+        is_hardware_enabled: null,
+        unavailable_reason: 'Non supporté sur cet environnement (headless/CI)',
+      },
+      bluetooth: {
+        is_available: false,
+        state: 'not_supported',
+        adapter_name: null,
+        is_powered: null,
+        paired_devices_count: null,
+        unavailable_reason: 'Non supporté sur cet environnement (headless/CI)',
+      },
+    };
+
+    this.auditLogs.unshift({
+      id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      timestamp: new Date().toISOString(),
+      conversation_id: null,
+      provider: 'local',
+      action: 'network_snapshot_read',
+      outcome: 'allowed',
+      message_digest: null,
+      details: { source: snapshot.source },
+    });
+
+    return snapshot;
+  }
+
+  async runNetworkDiagnostic(): Promise<NetworkHealthDiagnostic> {
+    if (this.customNetworkDiagnostic) {
+      this.auditLogs.unshift({
+        id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+        timestamp: new Date().toISOString(),
+        conversation_id: null,
+        provider: 'local',
+        action: 'network_diagnostic_run',
+        outcome: 'allowed',
+        message_digest: null,
+        details: { status: this.customNetworkDiagnostic.status },
+      });
+      return this.customNetworkDiagnostic;
+    }
+
+    const snapshot = await this.getNetworkSnapshot();
+    const diagnostic: NetworkHealthDiagnostic = {
+      source: 'gaia-network-evaluator (mock)',
+      evaluated_at: new Date().toISOString(),
+      status: 'normal',
+      issues: [],
+      remediation_guidance: [
+        {
+          subsystem: 'connectivity',
+          suggestion: 'Connectivité nominale. Passerelles et DNS locaux joignables.',
+          is_safe_read_only: true,
+        },
+      ],
+      snapshot,
+    };
+
+    this.auditLogs.unshift({
+      id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      timestamp: new Date().toISOString(),
+      conversation_id: null,
+      provider: 'local',
+      action: 'network_diagnostic_run',
+      outcome: 'allowed',
+      message_digest: null,
+      details: { status: diagnostic.status },
+    });
+
+    return diagnostic;
   }
 
   async listModules(): Promise<ModuleMetadata[]> {
@@ -1090,6 +1276,21 @@ export class RealTauriBackend implements TauriBackend {
   async runLocalDiagnostic(): Promise<HealthDiagnostic> {
     const invoke = await this.getInvoke();
     return invoke<HealthDiagnostic>('run_local_diagnostic');
+  }
+
+  async getNetworkTelemetry(): Promise<NetworkTelemetrySummary> {
+    const invoke = await this.getInvoke();
+    return invoke<NetworkTelemetrySummary>('get_network_telemetry');
+  }
+
+  async getNetworkSnapshot(): Promise<NetworkSnapshot> {
+    const invoke = await this.getInvoke();
+    return invoke<NetworkSnapshot>('get_network_snapshot');
+  }
+
+  async runNetworkDiagnostic(): Promise<NetworkHealthDiagnostic> {
+    const invoke = await this.getInvoke();
+    return invoke<NetworkHealthDiagnostic>('run_network_diagnostic');
   }
 
   async listModules(): Promise<ModuleMetadata[]> {

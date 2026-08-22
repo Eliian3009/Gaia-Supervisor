@@ -115,7 +115,7 @@ describe('Gaia-OS Industrial Copper Console HubStage Target Specification', () =
     const controlRows = nav.querySelectorAll('.hub-nav-row');
     expect(controlRows.length).toBe(10);
 
-    // 7 Real Existing Routes + 2 System Ops Routes:
+    // 7 Real Existing Routes + 2 System Ops Routes + 1 Network Discovery Route:
     // 01: HUB (Vue Système / Poste Central)
     // 02: CHAT (Dialogue IA)
     // 03: NOTES (Bloc-notes)
@@ -125,7 +125,7 @@ describe('Gaia-OS Industrial Copper Console HubStage Target Specification', () =
     // 07: SAVOIR (Base de Connaissances)
     // 08: SYSTÈME (Télémetrie Système)
     // 09: SANTÉ (Diagnostic & Règles Santé)
-    // 10: MAILLAGE (Réseau & Mesh - Bientôt / Prévu / Désactivé)
+    // 10: RÉSEAU (Réseau & Connexions)
     expect(screen.getByTestId('hub-nav-row-hub')).toHaveTextContent(/01/);
     expect(screen.getByTestId('hub-nav-row-hub')).toHaveTextContent(/HUB|VUE SYSTÈME/i);
 
@@ -153,16 +153,11 @@ describe('Gaia-OS Industrial Copper Console HubStage Target Specification', () =
     expect(screen.getByTestId('hub-nav-row-sante')).toHaveTextContent(/09/);
     expect(screen.getByTestId('hub-nav-row-sante')).toHaveTextContent(/SANTÉ/i);
 
-    // 1 Disabled Clearly-Marked Future Module:
-    // 10: MAILLAGE (Réseau & Mesh - Bientôt / Prévu / Désactivé)
-    const rowMesh = screen.getByTestId('hub-nav-row-mesh');
-    expect(rowMesh).toHaveTextContent(/10/);
-    expect(rowMesh).toHaveTextContent(/MAILLAGE|MESH|RÉSEAU/i);
-    expect(rowMesh).toHaveTextContent(/FUTUR|PRÉVU|BIENTÔT|INDISPO/i);
-    expect(rowMesh).toBeDisabled();
+    expect(screen.getByTestId('hub-nav-row-reseau')).toHaveTextContent(/10/);
+    expect(screen.getByTestId('hub-nav-row-reseau')).toHaveTextContent(/RÉSEAU|CONNEXION/i);
   });
 
-  it('wires real existing routes correctly to onSelectModule and prevents disabled rows from triggering navigation', () => {
+  it('wires real existing routes correctly to onSelectModule and triggers navigation', () => {
     const onSelectModule = vi.fn();
     const onNewChat = vi.fn();
 
@@ -210,10 +205,9 @@ describe('Gaia-OS Industrial Copper Console HubStage Target Specification', () =
     fireEvent.click(screen.getByTestId('hub-nav-row-sante'));
     expect(onSelectModule).toHaveBeenCalledWith('sante');
 
-    // Attempt to click disabled row (Row 10 mesh) - should NOT trigger onSelectModule
-    onSelectModule.mockClear();
-    fireEvent.click(screen.getByTestId('hub-nav-row-mesh'));
-    expect(onSelectModule).not.toHaveBeenCalled();
+    // Click Réseau
+    fireEvent.click(screen.getByTestId('hub-nav-row-reseau'));
+    expect(onSelectModule).toHaveBeenCalledWith('reseau');
 
     // Quick chat trigger button
     const newChatBtn = screen.getByTestId('hub-quick-new-chat-btn');

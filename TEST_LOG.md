@@ -4,6 +4,29 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-22 01:07 — rust-network-task2-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `npm test` dans `desktop/`
+  - `npm run build` dans `desktop/`
+  - `cargo test --manifest-path /workspace/rust/Cargo.toml`
+  - `cargo check --manifest-path /workspace/desktop/src-tauri/Cargo.toml`
+- **Attendu** :
+  - Task 2 de `2026-08-21-gaia-os-rust-network-discovery.md` complète et vérifiée :
+    1. Routes industrielles `ReseauStage` et `ConnexionStage` basées sur `ModuleCockpitLayout`, `IndustrialFrame`, `ControlRail`, `CRTPanel`, `InstrumentStrip`, `AnalogGauge`, et rails d'inspection dédiés (`ReseauMetadataRail`, `ConnexionMetadataRail`).
+    2. Reliage complet des commandes Tauri `get_network_snapshot`, `run_network_diagnostic` (et `get_network_telemetry`) dans le backend TypeScript (`TauriBackend`, `RealTauriBackend`, `MockTauriBackend`).
+    3. Présentation obligatoire de la source, de l'horodatage, états `NON DISPONIBLE` / `INDISPONIBLE` véridiques pour champs non pris en charge, badge lecture seule Trust=0, diagnostics avec issues et remédiation en lecture seule.
+    4. Absence totale de contrôles mutants : aucun connect/disconnect/pair/credential/proxy/firewall (Task 3 différée).
+    5. Navigation intégrée au Hub (rangée `10` RÉSEAU & CONNEXION), barre de commande universelle (`/reseau`, `/réseau`, `/connexion`, `/connection`), rail contextuel gauche (`nav-btn-reseau`, `nav-btn-connexion`).
+    6. TDD : cycle RED (tests frontend `reseau_and_connexion_routes.test.tsx` + régression Hub) suivi du cycle GREEN (70/70 tests Vitest passés).
+- **Observé** :
+  - `npm test` : **70 passed** sur 12 suites de tests frontend (100% de réussite).
+  - `npm run build` : succès (`tsc && vite build` terminé sans erreur).
+  - `cargo test` : **44 passed** sur 9 suites de crates Rust.
+  - `cargo check` (desktop/src-tauri) : succès.
+- **Erreurs** : (aucune).
+- **Notes** : correctif `ConnexionStage` — dépendance `useEffect` stabilisée (`[backend]` seul) pour éviter boucle infinie ; affichage Wi-Fi/Bluetooth priorise `diagnostic.snapshot` quand présent.
+
 ## 2026-08-21 19:45 — rust-network-task1-green-phase
 - **Résultat** : PASS (TDD GREEN)
 - **Commande / action** :

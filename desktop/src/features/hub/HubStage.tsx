@@ -130,7 +130,7 @@ export function HubStage({
   const localProvider = providers.find((p) => !p.requires_confirmation) || { name: 'Ollama Local', enabled: true };
 
   // Fixed 10 Control Rows according to Gaia-OS Industrial Target:
-  // 7 Real Existing Routes + 3 Clearly-Marked Future Disabled Modules
+  // 9 Real Existing Routes + 1 Clearly-Marked Future Module (Mesh/Ext)
   const controlRows: ControlRow[] = [
     {
       id: 'hub',
@@ -205,12 +205,12 @@ export function HubStage({
       targetModule: 'sante',
     },
     {
-      id: 'mesh',
+      id: 'reseau',
       index: '10',
       icon: '🌐',
-      label: 'MAILLAGE & RÉSEAU',
-      status: 'FUTUR',
-      disabled: true,
+      label: 'RÉSEAU & CONNEXION',
+      status: 'INTERFACES',
+      targetModule: 'reseau',
     },
   ];
 
