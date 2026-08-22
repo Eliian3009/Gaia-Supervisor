@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-22 01:27 — tauri-connexion-trust-zero-manual
+- **Résultat** : PASS
+- **Commande / action** : lancement GUI Tauri ; navigation vers Connexion ; lecture des capacités et du rail Trust=0.
+- **Attendu** : capacités supportées réellement, sinon indisponibilité explicite sans opération simulée.
+- **Observé** : VM sans `nmcli` ni `bluetoothctl` ; l’interface affiche `not_supported`, découverte seule et aucune mutation confirmable.
+- **Erreurs** : (aucune)
+- **Notes** : capture : `/opt/cursor/artifacts/tauri_connexion_trust_zero.png`.
+
 ## 2026-08-22 01:22 — rust-network-task3-green-phase
 - **Résultat** : PASS (TDD GREEN)
 - **Commande / action** :
