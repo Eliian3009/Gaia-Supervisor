@@ -4,6 +4,691 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-22 09:00 — plugins-registry-readonly
+- **Résultat** : PASS frontend · cargo cloud en attente
+- **Commande / action** : `npm test` → 16 fichiers, 78/78 PASS · `npx tsc --noEmit` → 0 erreur
+- **Attendu** : lecture des manifests plugins/ sans exécution, vérité sur le runtime
+- **Observé** : gaia-core::plugins (load_manifest + list_plugins, manifest plat ou sous-dossiers), PluginManifest avec executable_in_rust_runtime=false affiché honnêtement (moteur Python absent du runtime Rust) ; commande Tauri list_plugins_registry ; ongle PLUGINS dans OpsStage.
+- **Erreurs** : aucune.
+- **Notes** : DERNIER module de la feuille de route. Tous les modules ont backend+route.
+
+## 2026-08-22 08:00 — ops-route-capteurs-deploy-autopilot-codegraph-3d
+- **Résultat** : PASS frontend · cargo cloud en attente
+- **Commande / action** : `npm test` → 16 fichiers, 78/78 PASS · `npx tsc --noEmit` → 0 erreur
+- **Attendu** : routes Hub pour les 6 backends restants, lecture seule, autopilot propose-only
+- **Observé** : OpsStage unifié (route OPS + /ops) à 5 vues : Capteurs (caméras/batterie/monde), Deploy & Fleet (artefacts + NON DISPONIBLE pour déploiement effectif), Autopilot (plan propose-only, étapes Trust=0 marquées), Code Graph (scan symboles ou erreur véridique), 3D/Unreal (projets .uproject + exports, pont éditeur NON DISPONIBLE). Types complets ; mock fail-closed.
+- **Erreurs** : aucune fonctionnelle ; deps useCallback corrigées.
+- **Notes** : TOUS les backends de la feuille de route ont maintenant une route Hub. Reste Plugins (léger) + consolidation crates + validation cloud.
+
+## 2026-08-22 07:00 — integrations-route-hub
+- **Résultat** : PASS frontend · cargo cloud en attente
+- **Commande / action** : `npm test` → 16 fichiers, 78/78 PASS · `npx tsc --noEmit` → 0 erreur
+- **Attendu** : routes Hub pour les backends GitHub/Mail déjà livrés, lecture seule, sans secret
+- **Observé** : IntegrationsStage (route INTÉGR. + /integrations) — panneau GitHub (saisie chemin → branche/ahead/behind ou « pas un dépôt git »), panneau Mail (config détectée → hôtes IMAP/SMTP + coffre système ; absente → NON DISPONIBLE). Types GitRepoStatus/MailConfigStatus ; mock fail-closed.
+- **Erreurs** : aucune.
+- **Notes** : backends Rust inchangés (60b8412).
+
+## 2026-08-22 06:30 — synthese-session-gaia-os
+- **Résultat** : PASS frontend · cargo cloud en attente
+- **Commande / action** : `npm test` → 16 fichiers, 78/78 PASS · tsc strict → 0 erreur · 7 commits poussés (076fbe6→60b8412)
+- **Observé** : modules livrés = Diagnostic profond, Déchiffrement autorisé (clé-coffre), Images ComfyUI, Rêves déterministes, sonde Voix, Terminal allowlist lecture seule, Skills registry, GitHub status git local, Mail config détection sans secrets. Blueprint d'ensemble : docs/blueprints/gaia-reality/ensemble.html.
+- **Reste** : routes Hub GitHub/Mail, modules Vision/Sense/World/Autopilot/Deploy/Fleet/3D, consolidation crates, validation cargo+tauri cloud + captures GUI.
+
+## 2026-08-22 05:40 — terminal-securise-allowlist
+- **Résultat** : PASS frontend · cargo en attente cloud
+- **Commande / action** : `npm test` → 16 fichiers, 78/78 PASS · `npx tsc --noEmit` → 0 erreur
+- **Attendu** : exécution uniquement des commandes lecture seule allowlistées, refus hors liste avant toute exécution, injection impossible
+- **Observé** : secure_terminal.rs — allowlist figée (ipconfig/route/netsh show/ping/ip/lsblk/systemctl list/hostname/whoami/uname), correspondance programme+nombre d'args+motifs, aucun shell intermédiaire (Command::new direct, args séparés), commande mutante (del/format/rm/netsh connect/reg delete) refusée sans exécution ; commande Tauri run_secure_terminal_command ; section React TERMINAL SÉCURISÉ dans ConnexionStage avec bannières REFUS rouges ; mock fail-closed.
+- **Erreurs** : aucune fonctionnelle.
+- **Notes** : 5 tests Rust hostiles (allowlist, mutation, injection d'args, casse). Branche cursor/tauri-rust-chat-f932.
+
+## 2026-08-22 05:00 — studios reves + voix
+- **Résultat** : PASS frontend · cargo en attente cloud
+- **Commande / action** : `npm test` → 16 fichiers, 78/78 PASS · `npx tsc --noEmit` → 0 erreur
+- **Attendu** : Rêves locaux déterministes hors-ligne ; Voix sonde Piper/whisper.cpp avec NON DISPONIBLE véridique
+- **Observé** : dream_seed Rust+TS (hash déterministe, motifs nature/cuivre — thème Gaia nature/terre) ; probe_voice_services (Piper :5000, whisper.cpp :8080) ; studio à onglets dans le cockpit Création ; mock fail-closed.
+- **Erreurs** : aucune. Buffer remplacé par codePointAt pour compat TS DOM.
+- **Notes** : 3D/Unreal reste NON MIGRÉ (pont fichier Unreal présent sur la machine, increment suivant).
+
+## 2026-08-22 04:10 — create-studio-images-comfyui
+- **Résultat** : PASS frontend · cargo en attente cloud (SAC local)
+- **Commande / action** :
+  - `npm test` → **15 fichiers, 76/76 PASS** · `npx tsc --noEmit` → 0 erreur
+  - cargo (gaia-create) → validation cloud requise
+- **Attendu** : studio Images branché sur ComfyUI local, NON DISPONIBLE véridique si service absent, aucune génération simulée
+- **Observé** : nouveau crate `gaia-create` — probe_comfyui (/system_stats), generate_image (workflow txt2img API-format, checkpoint auto-découvert via /object_info, prompt_id retourné), erreurs typées Unavailable/Invalid/Backend ; commandes Tauri probe_create_services + generate_image_via_comfyui (refus surfaced en data) ; route React IMAGES dans le Hub + commande /images ; mock backend fail-closed par construction ; 4 tests wiremock Rust + 2 tests Vitest.
+- **Erreurs** : aucune fonctionnelle ; boucle de re-render corrigée (deps useCallback).
+- **Notes** : Rêves/Voix/3D marqués NON MIGRÉ dans le rail — prochains incréments. Packaging : un seul exe Tauri existant confirmé (desktop/src-tauri).
+
+## 2026-08-22 03:20 — deep-diagnostic + authorized-decrypt
+- **Résultat** : PASS frontend · cargo en attente cloud (SAC local)
+- **Commande / action** :
+  - `npm test` → **14 fichiers, 74/74 PASS** · `npx tsc --noEmit` → 0 erreur
+  - `cargo check` → bloqué localement (Smart App Control os error 4551)
+- **Attendu** : diagnostic profond lecture seule véridique + déchiffrement uniquement si clé préexistante au coffre
+- **Observé** : deep_diagnostic.rs (types) + deep_windows.rs/deep_linux.rs (collecteurs lecture seule : routes, DNS, disques, posture permissions, noms de services — jamais de contenu ni secret) + commande Tauri `run_deep_network_diagnostic` + vue React « DIAGNOSTIC PROFOND » avec NON LANCÉ/NON DISPONIBLE honnêtes. authorized_decrypt.rs/_service.rs : aperçu fichier+algo+destination, clé cherchée sous préfixe `gaia-decrypt:` du coffre, jeton Trust=0 lié fichier+algo+destination, refus d'écraser une destination existante, exécution via age/openssl CLI (clé par stdin, jamais argv), audit métadonnées uniquement ; commandes Tauri preview/request_draft/confirm ; section React « DÉCHIFFREMENT AUTORISÉ » dans ConnexionStage ; 6 tests Rust hostiles (pas de clé = non confirmable, format inconnu = NON DISPONIBLE, fichier absent, destination existante, clé retirée entre draft et confirm, aucun key_material dans les payloads).
+- **Erreurs** : aucune fonctionnelle.
+- **Notes** : zéro cracking/contournement — hors périmètre assumé. Branche cursor/tauri-rust-chat-f932.
+
+## 2026-08-22 02:30 — windows-adapter-netsh-truthful
+- **Résultat** : PASS frontend · cargo en attente cloud (SAC local)
+- **Commande / action** :
+  - `npm test` → **12 fichiers, 71/71 PASS** · `npx tsc --noEmit` → 0 erreur
+  - `cargo check -p gaia-network` → bloqué localement (Smart App Control, os error 4551 sur build scripts)
+- **Attendu** : adaptateur Windows réel Wi-Fi/Ethernet, BT véridiquement NON DISPONIBLE, cohérence caps↔permissions
+- **Observé** : WindowsNetworkConnectionAdapter::detect() — netsh wlan connect/disconnect conditionné à la sonde WLAN AutoConfig ; netsh interface enable/disable conditionné à la sonde d'élévation (`net session`) ; BT refusé partout (pas de CLI d'appairage fiable) avec motif affiché ; create_platform_connection_adapter utilise detect() et retombe sur mock unsupported pour plateforme inconnue ; 4 tests d'intégration windows_connection.rs.
+- **Erreurs** : aucune fonctionnelle ; validation cargo reportée cloud.
+- **Notes** : fusion avec Task 3 Cursor (linux nmcli/bluetoothctl conservé) — branche cursor/tauri-rust-chat-f932.
+
+## 2026-08-22 01:27 — tauri-connexion-trust-zero-manual
+- **Résultat** : PASS
+- **Commande / action** : lancement GUI Tauri ; navigation vers Connexion ; lecture des capacités et du rail Trust=0.
+- **Attendu** : capacités supportées réellement, sinon indisponibilité explicite sans opération simulée.
+- **Observé** : VM sans `nmcli` ni `bluetoothctl` ; l’interface affiche `not_supported`, découverte seule et aucune mutation confirmable.
+- **Erreurs** : (aucune)
+- **Notes** : capture : `/opt/cursor/artifacts/tauri_connexion_trust_zero.png`.
+
+## 2026-08-22 01:22 — rust-network-task3-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `cargo test --manifest-path /workspace/rust/Cargo.toml`
+  - `cargo check --manifest-path /workspace/desktop/src-tauri/Cargo.toml`
+  - `npm test` dans `desktop/`
+  - `npm run build` dans `desktop/`
+- **Attendu** :
+  - Task 3 de `2026-08-21-gaia-os-rust-network-discovery.md` complète et vérifiée :
+    1. Module `gaia-network::connection` avec abstraction typée `NetworkConnectionAdapter`, autorité Trust=0 cible/action (`NetworkConnectionAuthority`), service `NetworkConnectionService`, adaptateurs `MockNetworkConnectionAdapter`, `LinuxNetworkConnectionAdapter` (nmcli/bluetoothctl si outils + permissions), `WindowsNetworkConnectionAdapter` (non supporté véridique).
+    2. Commandes Tauri : `get_network_connection_capabilities`, `preview_network_connection`, `request_network_connection_draft`, `confirm_network_connection`.
+    3. Preview obligatoire, jeton single-use lié digest cible+action, refus expiration/replay/mismatch target/action/permission/plateforme, audit metadata-only sans secrets.
+    4. Références credential-store (`CredentialStoreReference`) sans valeurs en clair dans preview/audit/React.
+    5. `ConnexionStage` expose uniquement preview/confirm pour actions réellement supportées ; pas de champ mot de passe/proxy/firewall.
+    6. TDD Rust : 8 tests (`network_connection.rs`) + frontend mis à jour (71/71 Vitest).
+- **Observé** :
+  - `cargo test` : **52 passed** (dont 8 network_connection + 5 network_discovery).
+  - `cargo check` (src-tauri) : succès.
+  - `npm test` : **71 passed** sur 12 suites.
+  - `npm run build` : succès.
+- **Erreurs** : (aucune).
+- **Notes** :
+  - Environnement Cloud Linux headless : `nmcli`/`bluetoothctl` absents → capacités `not_supported` véridiques (pas de faux succès).
+  - Adaptateur Windows : retourne explicitement `NotSupported` (pas d'implémentation WLAN API dans cet incrément).
+  - Correctif `ConnexionStage` : dépendance `loadData` stabilisée (`[backend]` seul) pour éviter boucle infinie avec `onAuditLogUpdated`.
+
+## 2026-08-22 01:07 — rust-network-task2-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `npm test` dans `desktop/`
+  - `npm run build` dans `desktop/`
+  - `cargo test --manifest-path /workspace/rust/Cargo.toml`
+  - `cargo check --manifest-path /workspace/desktop/src-tauri/Cargo.toml`
+- **Attendu** :
+  - Task 2 de `2026-08-21-gaia-os-rust-network-discovery.md` complète et vérifiée :
+    1. Routes industrielles `ReseauStage` et `ConnexionStage` basées sur `ModuleCockpitLayout`, `IndustrialFrame`, `ControlRail`, `CRTPanel`, `InstrumentStrip`, `AnalogGauge`, et rails d'inspection dédiés (`ReseauMetadataRail`, `ConnexionMetadataRail`).
+    2. Reliage complet des commandes Tauri `get_network_snapshot`, `run_network_diagnostic` (et `get_network_telemetry`) dans le backend TypeScript (`TauriBackend`, `RealTauriBackend`, `MockTauriBackend`).
+    3. Présentation obligatoire de la source, de l'horodatage, états `NON DISPONIBLE` / `INDISPONIBLE` véridiques pour champs non pris en charge, badge lecture seule Trust=0, diagnostics avec issues et remédiation en lecture seule.
+    4. Absence totale de contrôles mutants : aucun connect/disconnect/pair/credential/proxy/firewall (Task 3 différée).
+    5. Navigation intégrée au Hub (rangée `10` RÉSEAU & CONNEXION), barre de commande universelle (`/reseau`, `/réseau`, `/connexion`, `/connection`), rail contextuel gauche (`nav-btn-reseau`, `nav-btn-connexion`).
+    6. TDD : cycle RED (tests frontend `reseau_and_connexion_routes.test.tsx` + régression Hub) suivi du cycle GREEN (70/70 tests Vitest passés).
+- **Observé** :
+  - `npm test` : **70 passed** sur 12 suites de tests frontend (100% de réussite).
+  - `npm run build` : succès (`tsc && vite build` terminé sans erreur).
+  - `cargo test` : **44 passed** sur 9 suites de crates Rust.
+  - `cargo check` (desktop/src-tauri) : succès.
+- **Erreurs** : (aucune).
+- **Notes** : correctif `ConnexionStage` — dépendance `useEffect` stabilisée (`[backend]` seul) pour éviter boucle infinie ; affichage Wi-Fi/Bluetooth priorise `diagnostic.snapshot` quand présent.
+
+## 2026-08-21 19:45 — rust-network-task1-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `cargo test --manifest-path /workspace/rust/Cargo.toml`
+  - `cargo check --manifest-path /workspace/desktop/src-tauri/Cargo.toml`
+  - `npm test` dans `desktop/`
+- **Attendu** :
+  - Task 1 de `2026-08-21-gaia-os-rust-network-discovery.md` complète et vérifiée :
+    1. Crate `gaia-network` ajoutée au workspace Cargo avec abstraction `NetworkCollector`, implémentation `SysinfoNetworkCollector` et stub `MockNetworkCollector`.
+    2. Modèles de données typés et véridiques pour instantanés et diagnostics réseau (`NetworkSnapshot`, `NetworkInterfaceSummary`, `ConnectivityStatus`, `WifiAdapterStatus`, `BluetoothAdapterStatus`, `NetworkHealthDiagnostic`, `NetworkHealthIssue`, `NetworkRemediationGuidance`, `NetworkTelemetrySummary`, `NetworkHealthStatus`, `NetworkSubsystemKind`, `InterfaceType`, `ConnectivityKind`, `AdapterState`). Source et horodatage de collecte explicites ; capacités matérielles Wi-Fi / Bluetooth non prises en charge modélisées de manière véridique par `AdapterState::Unavailable` / `AdapterState::NotSupported` avec `unavailable_reason` sans aucune fabrication de fausses valeurs.
+    3. Évaluateur de diagnostic de santé réseau `evaluate_network_health` classifiant les états (`Normal`, `Degraded`, `Critical`), détectant les coupures réseau, absences d'interfaces ou erreurs de paquets, et générant des conseils de remédiation textuels strictement en lecture seule (`is_safe_read_only = true`).
+    4. Crate `gaia-network` et service `NetworkService` strictement en lecture seule : aucune fonction de connexion, déconnexion, appairage bluetooth, saisie d'identifiants, altération de proxy ou de pare-feu, exécution shell, capture de paquets, requête HTTP externe ou mutation.
+    5. Intégration dans `gaia-desktop` : `AppState.network_service`, commandes Tauri typées `get_network_telemetry`, `get_network_snapshot`, `run_network_diagnostic` avec journalisation d'audit sécurisée (actions `NetworkTelemetryRead`, `NetworkSnapshotRead`, `NetworkDiagnosticRun`) sans fuite de données privées.
+    6. Enregistrement des modules `Reseau` et `Connexion` dans `ModuleRegistry` de `gaia-core` avec leurs métadonnées et routes associées.
+    7. TDD : cycle RED (7 erreurs de compilation/types vérifiées sur tests unitaires) suivi du cycle GREEN (44/44 tests Rust workspace passés, 63/63 tests frontend Vitest passés, `cargo check` src-tauri sans erreur).
+- **Observé** :
+  - `cargo test` : **44 passed** sur 9 suites de crates Rust (100% de réussite).
+  - `cargo check` (desktop/src-tauri) : succès.
+  - `npm test` : **63 passed** sur 11 suites de tests frontend.
+- **Erreurs** : (aucune).
+- **Notes** : Task 1 validée conformément aux spécifications du plan de découverte réseau Gaia-OS.
+
+
+## 2026-08-21 19:30 — tauri-system-sante-manual
+- **Résultat** : PASS
+- **Commande / action** : lancement GUI Tauri ; navigation vers Système et Santé.
+- **Attendu** : cockpit industriel local, source/horodatage explicites et aucun contrôle mutant.
+- **Observé** : source, horodatage et états `NON DISPONIBLE` visibles ; diagnostics et télémétrie en lecture seule ; aucun kill, réparation, shell ou cloud.
+- **Erreurs** : (aucune)
+- **Notes** : captures : `/opt/cursor/artifacts/tauri_system_local.png` et `/opt/cursor/artifacts/tauri_sante_local.png`.
+
+## 2026-08-21 19:25 — rust-system-task2-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `npm test` dans `desktop/`
+  - `npm run build` dans `desktop/`
+  - `cargo test --manifest-path /workspace/rust/Cargo.toml`
+  - `cargo check --manifest-path /workspace/desktop/src-tauri/Cargo.toml`
+- **Attendu** :
+  - Task 2 de `2026-08-21-gaia-os-rust-system-operations.md` complète et vérifiée :
+    1. Ajout des routes et interfaces industrielles `SystemStage` et `SanteStage` basées sur `ModuleCockpitLayout`, `IndustrialFrame`, `ControlRail`, `CRTPanel`, `InstrumentStrip`, `AnalogGauge`, et rails d'inspection / métadonnées dédiés (`SystemMetadataRail`, `SanteMetadataRail`).
+    2. Reliage complet des commandes Tauri `get_system_telemetry`, `get_system_snapshot`, `run_local_diagnostic` dans le backend TypeScript (`TauriBackend`, `RealTauriBackend`, `MockTauriBackend`).
+    3. Présentation obligatoire de la source, de l'horodatage de collecte / évaluation, et affichage explicite de l'état `NON DISPONIBLE` / `INDISPONIBLE` pour les champs non pris en charge ou absents, sans aucune valeur inventée.
+    4. Diagnostic de santé `SanteStage` affichant la classification (`Normal`, `Degraded`, `Critical`), les dépassements de seuils mesurés, et les conseils de remédiation en lecture seule.
+    5. Absence totale de contrôles mutants : aucun bouton d'arrêt/kill de processus, aucune commande shell, aucune réparation automatique de disque ni appel cloud/réseau.
+    6. Navigation fluide intégrée au Hub (rangées `08` SYSTÈME LOCAL et `09` SANTÉ & DIAGNOSTIC), à la barre de commande universelle (`/system`, `/sante`, `/santé`), et au rail de navigation contextuel sans régression sur les routes Hub, Chat, Productivité, et Connaissances.
+    7. TDD : cycle RED (10 tests unitaires et d'intégration frontend échouant initialement sur les composants et commandes manquants) suivi du cycle GREEN (63/63 tests Vitest passés, 39/39 tests Rust workspace passés, `npm run build` et `cargo check` sans erreur).
+- **Observé** :
+  - `npm test` : **63 passed** sur 11 suites de tests frontend (100% de réussite).
+  - `npm run build` : succès (`tsc && vite build` terminé sans erreur).
+  - `cargo test` : **39 passed** sur 8 suites de crates Rust.
+  - `cargo check` (desktop/src-tauri) : succès.
+- **Erreurs** : (aucune).
+- **Notes** : Task 2 validée conformément aux spécifications du plan d'opérations système Gaia-OS.
+
+## 2026-08-21 18:20 — rust-system-task1-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `cargo test --manifest-path /workspace/rust/Cargo.toml`
+  - `cargo check --manifest-path /workspace/desktop/src-tauri/Cargo.toml`
+  - `npm test` dans `desktop/`
+- **Attendu** :
+  - Task 1 de `2026-08-21-gaia-os-rust-system-operations.md` complète et vérifiée :
+    1. Crate `gaia-system` ajoutée au workspace Cargo avec abstraction `SystemCollector`, implémentation `SysinfoCollector` et stub `MockSystemCollector`.
+    2. Modèles de données typés et véridiques pour instantanés et diagnostics (`SystemSnapshot`, `CpuTelemetry`, `MemoryTelemetry`, `SwapTelemetry`, `OsTelemetry`, `DiskTelemetry`, `ProcessSummaryTelemetry`, `ProcessInfo`, `HealthDiagnostic`, `HealthIssue`, `RemediationGuidance`, `HealthStatus`, `SubsystemKind`). Source et horodatage de collecte explicites ; champs non pris en charge modélisés par `None` sans fabrication de fausses valeurs.
+    3. Évaluateur de diagnostic de santé `evaluate_health` classifiant les états (`Normal`, `Degraded`, `Critical`) et générant des conseils de remédiation textuels strictement en lecture seule (`is_safe_read_only = true`).
+    4. Crate `gaia-system` et service `SystemService` strictement en lecture seule : aucune fonction de sous-processus, exécution shell, requête réseau, mutation de processus (`kill`), réparation de système de fichiers ou élévation de privilège.
+    5. Intégration dans `gaia-desktop` : `AppState.system_service`, commandes Tauri typées `get_system_telemetry`, `get_system_snapshot`, `run_local_diagnostic` avec journalisation d'audit sécurisée (actions `SystemTelemetryRead`, `SystemSnapshotRead`, `SystemDiagnosticRun`) sans fuite de chemins ou commandes de processus.
+    6. TDD : cycle RED (échecs 5/5 vérifiés sur tests unitaires) suivi du cycle GREEN (39/39 tests Rust workspace passés, 51/51 tests frontend passés).
+- **Observé** :
+  - `cargo test` : **39 passed** sur 8 suites de crates Rust (100% de réussite).
+  - `cargo check` (desktop/src-tauri) : succès.
+  - `npm test` : **51 passed** sur 10 suites de tests frontend.
+- **Erreurs** : (aucune).
+- **Notes** : Task 1 validée conformément aux spécifications du plan d'opérations système Gaia-OS.
+
+## 2026-08-21 17:29 — tauri-unified-hub-chat-manual
+- **Résultat** : PASS
+- **Commande / action** : lancement GUI Tauri ; contrôle Hub puis Chat industriel.
+- **Attendu** : un seul rail de navigation sur Hub et cockpit industriel complet sur Chat.
+- **Observé** : Hub présente un rail unique de dix contrôles ; Chat présente châssis, ControlRail, CRT central, bande instrumentale et inspecteur droit.
+- **Erreurs** : (aucune)
+- **Notes** : captures : `/opt/cursor/artifacts/tauri_unified_hub.png` et `/opt/cursor/artifacts/tauri_unified_chat.png`.
+
+## 2026-08-21 17:37 — tauri-release-build
+- **Résultat** : PASS
+- **Commande / action** : `npm run build && npx tauri build --no-bundle` dans `desktop/`.
+- **Attendu** : bundle TypeScript/Vite et binaire Rust Tauri de production.
+- **Observé** : build frontend réussi ; profil Rust `release` optimisé réussi ; binaire produit : `desktop/src-tauri/target/release/gaia-desktop-bin`.
+- **Erreurs** : (aucune)
+- **Notes** : build sans installateur, adapté à la validation Linux actuelle.
+
+## 2026-08-21 17:25 — tauri-industrial-task1-unify-shell-hub-chat-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `npm test` dans `desktop/`
+  - `npm run build` dans `desktop/`
+  - `cargo test --manifest-path /workspace/rust/Cargo.toml`
+  - `cargo check --manifest-path /workspace/desktop/src-tauri/Cargo.toml`
+- **Attendu** :
+  - Task 1 de `2026-08-21-gaia-os-industrial-module-ux.md` complète et vérifiée :
+    1. Hub devient la seule autorité de navigation globale (rail de navigation `App.tsx` masqué sur la vue Hub).
+    2. Fournisseurs / Trust=0 / Journal d'audit intégrés dans le châssis industriel sans colonne générique dupliquée sur Hub et Chat.
+    3. Refonte complète de `ChatStage.tsx` avec `ModuleCockpitLayout`, `IndustrialFrame`, `ControlRail` (sessions numérotées), `CRTPanel` (terminal IA avec flux et sélection de modèle), `InstrumentStrip` (état de liaison, buffer tokens, Trust=0), et `AnalogGauge` partagée (activité session).
+    4. Réutilisation du composant partagé `AnalogGauge` dans `HubStage.tsx` pour les quatre cadrans (CPU, Réseau, Température, Ventilateur).
+    5. Commande Rust typée `get_local_telemetry` via `sysinfo` dans `gaia-desktop`, intégrée aux types TypeScript et au service `TauriBackend`. Source et télémétrie explicitement étiquetées.
+    6. Lexique technique français uniforme sur le Hub, le Chat et le shell (`BLOC-NOTES CHIFFRÉ`, `ANNUAIRE CONTACTS`, `AGENDA & ÉVÉNEMENTS`, `FICHIERS & ESPACES`, `BASE DE SAVOIR`, `TERMINAL NOYAU`, etc.).
+    7. Nettoyage des conflits CSS grid et repli responsive propre du rail droit et des zones de contrôle.
+  - Régression intégrale au vert : 51/51 tests Vitest (10 suites), 34/34 tests Rust workspace (7 suites), compilation native `gaia-desktop-bin` OK.
+- **Observé** :
+  - `npm test` : **51 passed** sur 10 suites de tests frontend (100% de réussite).
+  - `npm run build` : succès (`tsc && vite build` terminé sans erreur).
+  - `cargo test` : **34 passed** sur 7 suites de crates Rust.
+  - `cargo check` (src-tauri) : succès.
+- **Erreurs** : (aucune).
+- **Notes** : Task 1 validée conformément aux spécifications du plan ergonomique industriel Gaia-OS.
+
+## 2026-08-21 16:58 — tauri-live-industrial-hub-manual
+- **Résultat** : PASS
+- **Commande / action** : lancement GUI Tauri ; contrôle de la télémétrie locale ; navigation Hub → Notes → Hub.
+- **Attendu** : dix contrôles, CRT central, bande instrumentale, quatre jauges et routage réel visibles.
+- **Observé** : les quatre régions sont présentes ; télémétrie `LOCAL / SIMULÉ` se met à jour ; Notes et retour Hub fonctionnent sans action externe.
+- **Erreurs** : (aucune)
+- **Notes** : capture : `/opt/cursor/artifacts/tauri_live_industrial_hub.png`.
+
+## 2026-08-21 16:42 — tauri-industrial-hub-rework-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `npm test` dans `desktop/`
+  - `npm run build` dans `desktop/`
+  - `cargo test` dans `rust/`
+  - `cargo check` dans `desktop/src-tauri/`
+- **Attendu** :
+  - Rework exact du Hub industriel (`HubStage.tsx`) selon la spécification de référence :
+    1. Rail de contrôle gauche fixe GAIA-OS avec exactement 10 rangées numérotées :
+       - 7 routes existantes réelles branchées : `01` Hub (Vue Système), `02` Chat (Dialogue IA), `03` Notes (Bloc-notes chiffré), `04` Contacts (Annuaire local), `05` Agenda (Calendrier & événements), `06` Fichiers (Espaces locaux), `07` Savoir (Base de connaissances FTS5).
+       - 3 modules futurs clairement identifiés et désactivés : `08` Terminal Noyau (Prévu), `09` Maillage & Réseau (Futur), `10` Configuration Avancée (Bientôt).
+    2. Grand écran cathodique central CRT 'TABLEAU DE BORD' dominant et lisible avec télémétrie locale en direct, matrice système, barre de puces des modules déclarés, et graphique vectoriel SVG avec rafraîchissement périodique et étiquetage explicite local/simulé.
+    3. Bandeau inférieur d'instruments à quatre compartiments : Horloge système, Graphe de signal CRT RX/TX, Voyants d'état LED des services (ALIM, TRUST=0, LOCAL, VAULT, BUS IPC, AUDIT) et Cadran d'alerte rotatif (Niv 4 Strict Trust=0).
+    4. Colonne droite de contrôles avec quatre jauges analogiques matérielles : Charge CPU, Activité réseau, Température système, Vitesse ventilateur avec mise à jour temps réel sur intervalle.
+    5. Châssis en cuivre vieilli doux, vis d'ancrage aux coins, biseaux et patine verdigris, sans cartes web génériques.
+    6. Tous les éléments et indicateurs disposent d'équivalents textuels et d'attributs sémantiques ARIA (`region`, `navigation`, `meter`, `img`, `group`).
+  - Tests de régression Vitest (50/50 passés) et Rust (34/34 passés) sans régression sur Chat, Trust=0 ou routes de productivité.
+- **Observé** :
+  - `npm test` : **50 passed** sur 10 suites de tests (dont 7 tests pour `hub_stage.test.tsx`).
+  - `npm run build` : succès (`tsc && vite build` terminé sans erreur TS).
+  - `cargo test` : **34 passed** ; 0 failed sur 7 suites de crates Rust workspace.
+  - `cargo check` (src-tauri) : succès.
+- **Erreurs** : (aucune).
+- **Notes** : Hub industriel Gaia-OS Copper Console aligné sur la référence industrielle exacte.
+
+## 2026-08-21 16:39 — tauri-industrial-hub-rework-red-phase
+- **Résultat** : FAIL (RED phase - Expected)
+- **Commande / action** :
+  - `npx vitest run src/test/hub_stage.test.tsx` dans `desktop/`
+- **Attendu** :
+  - Échecs attendus (RED) : les 10 rangées de contrôles avec les 7 routes existantes câblées et les 3 modules futurs désactivés ne sont pas encore présentes dans `HubStage.tsx`.
+- **Observé** :
+  - **2 failed** / 7 tests : échec sur la recherche de `hub-nav-row-notes` et câblage de sélection de modules.
+- **Erreurs** :
+  - Échecs conformes au cycle TDD RED.
+- **Notes** : Prêt pour l'implémentation GREEN dans `desktop/src/features/hub/HubStage.tsx`.
+
+## 2026-08-21 15:39 — tauri-industrial-productivity-manual
+- **Résultat** : PASS
+- **Commande / action** : lancement GUI Tauri ; navigation Notes et Fichiers ; inspection des régions du kit industriel.
+- **Attendu** : châssis/rivets, rail numéroté, CRT central, bande instrumentale et jauge du module visibles.
+- **Observé** : les cinq régions sont présentes sur Fichiers, sans donnée créée, workspace enregistré ni requête externe.
+- **Erreurs** : (aucune)
+- **Notes** : capture : `/opt/cursor/artifacts/tauri_industrial_files_real.png`.
+
+## 2026-08-21 15:35 — tauri-industrial-module-ui-kit-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `npm test` dans `desktop/`
+  - `npm run build` dans `desktop/`
+  - `cargo test` dans `rust/`
+  - `cargo check` dans `desktop/src-tauri/`
+- **Attendu** :
+  - Shared Industrial Module UI Kit complet et standardisé dans `desktop/src/components/industrial/` :
+    - `IndustrialFrame` : châssis continu en cuivre avec 4 vis d'ancrage (`.screw-rivet`), plaque d'en-tête industrielle (`.industrial-masthead`), pilule de série et badges d'état.
+    - `ControlRail` : rail de commandes verticales avec index numérotés (`01`, `02`, ...), icônes, libellés, badges d'archive/état, en-tête et filtres.
+    - `CRTPanel` : écran cathodique dominant clair et lisible avec biseau (`.crt-bezel`), verre de protection (`.crt-screen-glass`), scanlines, en-tête d'état et barre d'actions.
+    - `InstrumentStrip` : bandeau inférieur d'instruments avec panneaux de télémétrie, indicateurs et équivalents textuels/ARIA (`role="region"`).
+    - `AnalogGauge` : jauge analogique matérielle à aiguille oscillante avec rôle sémantique `role="meter"` et attributs `aria-valuenow`, `aria-valuemin`, `aria-valuemax`.
+    - `ModuleCockpitLayout` : composition ergonomique 3 zones (rail de commandes gauche, cockpit central CRT + instruments, colonne d'inspection et jauge droite) avec repli responsive sur petits écrans.
+  - Refonte des 5 routes de productivité et connaissances (`NotesStage`, `ContactsStage`, `AgendaStage`, `FichiersStage`, `SavoirStage`) pour utiliser le kit industriel partagé au lieu de cartes génériques.
+  - Préservation intégrale de la logique métier Rust, de la politique Trust=0, de l'isolation locale, de l'accessibilité ARIA, et de la structure du shell Copper Console.
+  - Nouveaux tests Vitest `src/test/industrial_module_ui_kit.test.tsx` (5/5 passés) et régression totale au vert (49/49 frontend Vitest, 34/34 backend Rust).
+- **Observé** :
+  - `npm test` : **49 passed** sur 10 suites de tests (100% de réussite).
+  - `npm run build` : succès (`tsc && vite build` terminé sans erreur TS).
+  - `cargo test` : **34 passed** ; 0 failed sur 7 suites de crates Rust.
+  - `cargo check` (src-tauri) : succès.
+- **Erreurs** : (aucune).
+- **Notes** : Spécification ergonomique industrielle Gaia-OS Copper Console validée sur l'ensemble des modules locaux.
+
+## 2026-08-21 15:10 — tauri-local-productivity-manual
+- **Résultat** : PASS
+- **Commande / action** : lancement GUI Tauri ; navigation Hub, Chat, Notes, Contacts, Agenda, Fichiers et Savoir via rail et commandes universelles.
+- **Attendu** : les cinq modules locaux s’ouvrent sans cloud, suppression ni indexation implicite.
+- **Observé** : toutes les routes fonctionnent ; Notes/Contacts/Agenda affichent leurs trois zones ; Fichiers demande une racine explicite ; Savoir ne recherche que l’index local ; aucune donnée ou requête externe créée.
+- **Erreurs** : (aucune)
+- **Notes** : captures : `/opt/cursor/artifacts/tauri_notes_local.png`, `/opt/cursor/artifacts/tauri_files_local.png`, `/opt/cursor/artifacts/tauri_knowledge_local.png`.
+
+## 2026-08-21 15:09 — frontend-knowledge-task4-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `npm test` dans `desktop/`
+  - `npm run build` dans `desktop/`
+  - `cargo test` dans `rust/`
+  - `cargo build` dans `desktop/src-tauri/`
+- **Attendu** :
+  - 11 nouveaux tests Vitest `knowledge_routes.test.tsx` au vert : navigation Fichiers/Savoir, layout Copper Console 3 zones, enregistrement explicite workspace, statut index, recherche locale, pas de contrôles cloud, pas de delete, pas de contenu brut dans audit metadata, préservation Hub/Chat/Trust=0.
+  - Types TS (`Workspace`, `IndexedFile`, `SearchResult`, `IndexSummary`) + méthodes `TauriBackend` knowledge (Mock + Real).
+  - Routes React `FichiersStage`, `SavoirStage` avec workspace/tree, file list, index status, filters, search results, source inspector.
+  - Régression frontend totale (44/44) et Rust (34/34) inchangée au vert.
+- **Observé** :
+  - `npm test` : **44 passed** sur 9 suites (dont 11 nouveaux tests knowledge).
+  - `npm run build` : succès (`tsc && vite build`).
+  - `cargo test` : **34 passed** ; 0 failed.
+  - `cargo build` (src-tauri) : succès.
+- **Erreurs** : (aucune).
+- **Notes** : Task 4 de `2026-08-21-gaia-os-rust-local-productivity.md` implémentée et vérifiée.
+
+## 2026-08-21 15:07 — frontend-knowledge-task4-red-phase
+- **Résultat** : FAIL (RED phase - Expected)
+- **Commande / action** :
+  - `npm test -- src/test/knowledge_routes.test.tsx` dans `desktop/`
+  - Tests rédigés dans `desktop/src/test/knowledge_routes.test.tsx`
+- **Attendu** :
+  - Échecs attendus (RED) : routes Fichiers/Savoir, nav boutons, layout 3 zones, workspace registration, index status, search results, absence delete/cloud, audit sans contenu brut — composants et wiring App non implémentés.
+- **Observé** :
+  - **11 failed** / 11 tests : `nav-btn-fichiers`, `nav-btn-savoir`, `fichiers-stage`, `savoir-stage`, command bar `/fichiers|/savoir`, flux workspace/index/search introuvables.
+- **Erreurs** :
+  - Échecs conformes au cycle TDD RED.
+- **Notes** : Prêt pour implémentation frontend knowledge Task 4.
+
+## 2026-08-21 15:06 — frontend-productivity-task3-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `npm test` dans `desktop/`
+  - `npm run build` dans `desktop/`
+  - `cargo test` dans `rust/`
+  - `cargo build` dans `desktop/src-tauri/`
+- **Attendu** :
+  - 8 nouveaux tests Vitest `productivity_routes.test.tsx` au vert : navigation Notes/Contacts/Agenda, layout Copper Console 3 zones, archive/unarchive réversible sans bouton delete, pas de contrôles cloud, préservation Hub/Chat/Trust=0.
+  - Types TS (`Note`, `Contact`, `AgendaEvent`, inputs) + méthodes `TauriBackend` (Mock + Real) pour commandes productivity Rust.
+  - Routes React `NotesStage`, `ContactsStage`, `AgendaStage` avec list/editor/metadata ou calendar/grid/inspector.
+  - Régression frontend totale (33/33) et Rust (34/34) inchangée au vert.
+- **Observé** :
+  - `npm test` : **33 passed** sur 8 suites (dont 8 nouveaux tests productivity).
+  - `npm run build` : succès (`tsc && vite build`).
+  - `cargo test` : **34 passed** ; 0 failed.
+  - `cargo build` (src-tauri) : succès.
+- **Erreurs** : (aucune).
+- **Notes** : Task 3 de `2026-08-21-gaia-os-rust-local-productivity.md` implémentée et vérifiée.
+
+## 2026-08-21 15:04 — frontend-productivity-task3-red-phase
+- **Résultat** : FAIL (RED phase - Expected)
+- **Commande / action** :
+  - `npm test -- src/test/productivity_routes.test.tsx` dans `desktop/`
+  - Tests rédigés dans `desktop/src/test/productivity_routes.test.tsx`
+- **Attendu** :
+  - Échecs attendus (RED) : routes Notes/Contacts/Agenda, nav boutons, layout 3 zones, archive/unarchive, absence delete/cloud, shell Trust=0 préservé — composants et wiring App non implémentés.
+- **Observé** :
+  - **8 failed** / 8 tests : `nav-btn-notes`, `nav-btn-contacts`, `nav-btn-agenda`, `notes-stage`, `contacts-stage`, `agenda-stage`, command bar `/notes|/contacts|/agenda`, flux archive note introuvables.
+- **Erreurs** :
+  - Échecs conformes au cycle TDD RED.
+- **Notes** : Prêt pour implémentation frontend productivity Task 3.
+
+## 2026-08-21 15:02 — rust-knowledge-task2-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `cargo test` dans `rust/`
+  - `npm test` dans `desktop/`
+- **Attendu** :
+  - Succès intégral de la suite Rust workspace (34 tests passés sur 7 suites) : `gaia-audit` (3/3), `gaia-chat` (7/7), `gaia-core` (3/3), `gaia-desktop` (1/1), `gaia-knowledge` (7/7), `gaia-productivity` (6/6), `gaia-trust` (7/7).
+  - `gaia-knowledge` : enregistrement explicite de workspace avec racine canonique, indexation texte approuvé, recherche FTS locale, refus traversal `..` et symlinks hors racine, plafond taille 1 MiB, audit sans contenu brut.
+  - `gaia-desktop` : commandes Tauri `register_workspace`, `list_workspaces`, `index_workspace`, `index_workspace_file`, `list_indexed_files`, `get_indexed_file`, `search_knowledge` ; `AppState.knowledge_db` intégré.
+  - Régression frontend inchangée (25/25 Vitest).
+- **Observé** :
+  - `cargo test` : **34 passed** ; 0 failed ; 0 ignored.
+  - `npm test` : **25 passed** sur 7 suites.
+- **Erreurs** : (aucune).
+- **Notes** : Task 2 de `2026-08-21-gaia-os-rust-local-productivity.md` implémentée et vérifiée.
+
+## 2026-08-21 15:00 — rust-knowledge-task2-red-phase
+- **Résultat** : FAIL (RED phase - Expected)
+- **Commande / action** :
+  - `cargo test -p gaia-knowledge` dans `rust/` (avant ajout au workspace)
+  - Tests rédigés dans `rust/crates/gaia-knowledge/tests/workspace_index.rs`
+- **Attendu** :
+  - Échec attendu (RED) : crate `gaia-knowledge` absente du workspace Cargo, tests non exécutables.
+  - Couverture tests prévue : canonicalisation racine, indexation texte, recherche locale, refus traversal, blocage symlink Unix, plafond taille / extensions non approuvées, audit sans fuite requête/contenu.
+- **Observé** :
+  - `error: package ID specification 'gaia-knowledge' did not match any packages`
+- **Erreurs** :
+  - Échec conforme au cycle TDD RED (crate non enregistrée).
+- **Notes** : Prêt pour implémentation `gaia-knowledge` + commandes Tauri.
+
+## 2026-08-21 14:58 — rust-productivity-task1-review-findings-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `cargo test --manifest-path /workspace/rust/Cargo.toml`
+  - `npm test` dans `desktop/`
+- **Attendu** :
+  - Succès intégral de la suite Rust workspace (27 tests passés sur 6 suites) : `gaia-audit` (3/3), `gaia-chat` (7/7), `gaia-core` (3/3), `gaia-desktop` (1/1), `gaia-productivity` (6/6), `gaia-trust` (7/7).
+  - Correction 1 : Anonymisation des recherches dans l'audit avec `entity_id` au format `digest:<sha256>` et champ `message_digest` sans exposition de requête brute.
+  - Correction 2 : `update_event` rejette strictement les chaînes vides ou composées d'espaces pour `Some(start_time)`, aligné sur la validation à la création.
+  - Correction 3 : Échappement explicite des caractères génériques SQLite LIKE (`%`, `_`, `\`) avec clause `ESCAPE '\'` pour des requêtes strictement littérales dans notes, contacts et événements.
+  - Maintien au vert de la suite de tests frontend (25/25 tests Vitest).
+- **Observé** :
+  - `cargo test` : **27 passed** ; 0 failed ; 0 ignored.
+  - `npm test` : **25 passed** sur 7 suites.
+- **Erreurs** : (aucune).
+- **Notes** : Les trois points de revue importants de la Task 1 sont résolus et validés.
+
+## 2026-08-21 14:55 — rust-productivity-task1-review-findings-red-phase
+- **Résultat** : FAIL (RED phase - Expected)
+- **Commande / action** :
+  - `cargo test --manifest-path /workspace/rust/Cargo.toml -p gaia-productivity`
+- **Attendu** :
+  - Échecs attendus (RED) sur les 3 nouveaux tests ciblant les 3 points de revue Importants :
+    1. `test_search_audit_does_not_leak_raw_query_text` : fuite du texte brut de requête dans `entity_id` / details d'audit.
+    2. `test_update_event_rejects_empty_or_whitespace_start_time` : absence de rejet des chaînes vides/espaces pour `start_time` dans `update_event`.
+    3. `test_search_escapes_wildcards_and_escape_char_literally` : comportement non-littéral de `LIKE` pour les caractères `%`, `_` et `\`.
+- **Observé** :
+  - `test_search_audit_does_not_leak_raw_query_text` : FAILED (assertion `left != right` failed car `entity_id` contient la requête brute).
+  - `test_search_escapes_wildcards_and_escape_char_literally` : FAILED (assertion `left == right` failed: `100%` a matché 2 entrées au lieu d'1 seule).
+  - `test_update_event_rejects_empty_or_whitespace_start_time` : FAILED (l'entrée vide n'a pas déclenché d'erreur de validation).
+  - 3 tests passed, 3 tests failed sur `productivity.rs`.
+- **Erreurs** :
+  - Échecs conformes au cycle TDD RED.
+- **Notes** : Prêt pour l'implémentation des 3 correctifs dans `gaia-productivity/src/db.rs`.
+
+## 2026-08-21 14:40 — rust-productivity-crate-green-phase
+- **Résultat** : PASS (TDD GREEN)
+- **Commande / action** :
+  - `cargo test` dans `rust/`
+  - `npm test` dans `desktop/`
+  - `npm run build` dans `desktop/`
+- **Attendu** :
+  - Succès de tous les tests Rust workspace (24 tests passés sur 6 suites) : `gaia-audit` (3/3), `gaia-chat` (7/7), `gaia-core` (3/3), `gaia-desktop` (1/1), `gaia-productivity` (3/3), `gaia-trust` (7/7).
+  - Persistance SQLite in-memory et sur disque pour `notes`, `contacts` et `events` (Agenda).
+  - Validation du CRUD complet, de la recherche insensibilisée à la casse et de l'archivage réversible (soft archive sans suppression destructive).
+  - Enregistrement d'audit sécurisé sans inclusion de contenu brut (titres, contenu de note, corps d'événement) dans les journaux d'audit Trust.
+  - Enregistrement des 21 commandes Tauri typées et gestion dans `AppState` sans régression sur Hub, Chat ou Trust=0.
+  - Préservation intégrale des 25 tests Vitest et build TypeScript/Vite dans `desktop/`.
+- **Observé** :
+  - `cargo test` : **24 passed** ; 0 failed ; 0 ignored.
+  - `npm test` : **25 passed** sur 7 suites.
+  - `npm run build` : `tsc && vite build` terminé avec succès.
+- **Erreurs** : (aucune).
+- **Notes** : Task 1 de `2026-08-21-gaia-os-rust-local-productivity.md` implémentée et vérifiée avec succès.
+
+## 2026-08-21 14:35 — rust-productivity-crate-red-phase
+- **Résultat** : FAIL (RED phase - Expected)
+- **Commande / action** :
+  - `cargo test` dans `rust/`
+  - `cargo test -p gaia-productivity` dans `rust/`
+- **Attendu** :
+  - Échec attendu (RED) sur les suites de tests `gaia-productivity` (`test_notes_crud_search_and_reversible_archive`, `test_contacts_crud_search_and_reversible_archive`, `test_events_crud_search_and_reversible_archive`) et `gaia-desktop` (`test_desktop_confirmation_and_audit_flow`) en raison des méthodes stubbées `todo!()`.
+- **Observé** :
+  - `gaia-productivity`: 3 tests FAILED (`not yet implemented: create_note`, `create_contact`, `create_event`).
+  - `gaia-desktop`: 1 test FAILED (`test_desktop_confirmation_and_audit_flow` panics on `create_note`).
+  - Tests existants `gaia-audit` (3/3), `gaia-chat` (7/7), `gaia-trust` (7/7), `gaia-core` (3/3) intacts et passants.
+- **Erreurs** :
+  - Panics conformes au cycle TDD RED sur les stubs de `gaia-productivity`.
+- **Notes** : Prêt pour l'implémentation GREEN des schémas SQLite, CRUD, recherche et archivage réversible.
+
+## 2026-08-21 00:58 — tauri-hub-industrial-copper-console-target
+- **Résultat** : PASS (TDD + Full Build)
+- **Commande / action** :
+  - `npm test` dans `desktop/` : exécution de la suite complète Vitest comprenant le nouveau test de spécification cible `src/test/hub_stage.test.tsx` (25 tests passés avec succès).
+  - `npm run build` dans `desktop/` : vérification TypeScript (`tsc`) et packaging de production Vite (`vite build`).
+- **Attendu** :
+  - TDD : vérification initiale de l'échec rouge (RED) constatée avant adaptation, puis validation au vert (GREEN) après implémentation.
+  - Reconstruction de `desktop/src/features/hub/HubStage.tsx` et styles dans `desktop/src/styles/copper-console.css` selon la hiérarchie industrielle Gaia-OS approuvée (non-dashboard, sans grille de cartes générique) :
+    1. Navigation verticale gauche fixe GAIA-OS avec 10 rangées de contrôles (VUE SYSTÈME, DIALOGUE IA, TÉLÉMÉTRIE, SÉCURITÉ TRUST=0, RÉSEAU & MESH, COFFRE & VAULT, REGISTRE OUTILS, JOURNAL D'AUDIT, TERMINAL NOYAU, CONFIGURATION).
+    2. Écran CRT dominant central 'TABLEAU DE BORD' avec télémétrie système, graphique vectoriel temps réel, matrice de statut noyau et barre de modules.
+    3. Bandeau d'instruments de bord inférieur avec horloge système temps réel, oscilloscope signal CRT, rangée d'indicateurs LED (ALIM, TRUST=0, LOCAL, VAULT, BUS IPC, AUDIT) et cadran rotatif d'alerte.
+    4. Colonne verticale droite de contrôles analogiques avec 4 jauges à aiguille VU (charge CPU, activité réseau, température système, vitesse ventilateur).
+    5. Rendu soigné : cuivre vieilli doux, vis d'ancrage aux 4 coins, patine sobre, biseautage, équivalents textuels et rôles ARIA (`region`, `navigation`, `meter`, `img`, `group`) pour l'accessibilité.
+  - Préservation intégrale des routes App (`hub`, `chat`), rail de providers, flux Chat et politique de sécurité Trust=0.
+- **Observé** :
+  - Étape RED : 6 tests en échec constatés sur `src/test/hub_stage.test.tsx` (absence des repères et composants industriels).
+  - Étape GREEN : **25 tests passed** sur 7 suites de tests Vitest (100% de réussite).
+    - `src/test/hub_stage.test.tsx` : 6 passed.
+    - `src/test/app_shell.test.tsx` : 4 passed.
+    - `src/test/chat_flow.test.tsx` : 4 passed.
+    - `src/test/trust0_confirmation.test.tsx` : 2 passed.
+    - `src/test/providers_and_secrets.test.tsx` : 3 passed.
+    - `src/test/router.test.tsx` : 3 passed.
+    - `src/test/widgets.test.tsx` : 3 passed.
+  - Build frontend de production `tsc && vite build` terminé avec succès (`dist/index.html`, bundle JS/CSS généré sans erreur).
+- **Erreurs** : (aucune).
+- **Notes** : Spécification visuelle et hiérarchique industrielle Gaia-OS Copper Console validée.
+
+## 2026-08-20 23:58 — tauri-rust-hub-chat-manual
+- **Résultat** : PASS
+- **Commande / action** : lancement GUI `npx tauri dev` dans `desktop/` ; parcours Hub/Chat ; commandes `/chat` et `/hub` ; rail droit ; widgets CRT/jauges.
+- **Attendu** : hub Copper Console et Chat Rust navigables sans appel externe ni secret.
+- **Observé** : fenêtre Tauri ouverte ; Hub/Chat et commandes universelles fonctionnels ; rail et widgets accessibles ; aucune requête cloud ni identifiant configuré.
+- **Erreurs** : (aucune)
+- **Notes** : captures : `/opt/cursor/artifacts/tauri_copper_console_hub.png` et `/opt/cursor/artifacts/tauri_copper_console_chat.png`.
+
+## 2026-08-21 00:59 — tauri-industrial-hub-manual
+- **Résultat** : PASS
+- **Commande / action** : lancement GUI Tauri du hub industriel reconstruit.
+- **Attendu** : navigation de contrôle verticale, CRT central dominant, bande instrumentale basse et quatre jauges analogiques visibles.
+- **Observé** : les quatre régions sont affichées et accessibles dans le build réel ; aucune requête externe ni identifiant cloud configuré.
+- **Erreurs** : (aucune)
+- **Notes** : capture : `/opt/cursor/artifacts/tauri_industrial_hub_real.png`.
+
+## 2026-08-20 23:54 — tauri-rust-chat-task-5-ci-packaging-validation
+- **Résultat** : PASS (Non-GUI / Automated CI & Build Tests)
+- **Commande / action** :
+  - `cargo test --manifest-path /workspace/rust/Cargo.toml --all-targets` (rust/ workspace : 21 tests unitaires et d'intégration validés sans régression)
+  - `npm test` (desktop/ vitest : 19 tests frontend de composants, navigation, chat flow, Trust=0 confirmation, providers vault et widgets analogiques/CRT)
+  - `npm run build` (desktop/ tsc + vite production build)
+  - `npx tauri build --no-bundle` (desktop/ release profile build de l'exécutable natif Tauri `gaia-desktop-bin`)
+  - Création du workflow GitHub Actions `.github/workflows/tauri-smoke.yml` (matrice cross-platform Ubuntu x86_64 et Windows x86_64 avec installation de dépendances webkit2gtk, build TS/Vite, tests Vitest/Cargo et validation binaire)
+  - Mise à jour du `README.md` avec la documentation et les instructions d'installation, test et build de la nouvelle architecture Tauri v2 + Rust
+- **Attendu** :
+  - Tests automatisés Rust et Frontend au vert (100% de passage).
+  - Validation complète de la chaîne de compilation native Linux et configuration CI pour Windows.
+  - Définition explicite des scénarios manuels GUI requis sur environnement avec affichage et périphériques (Ollama local, annulation Trust=0, envoi confirmé cloud, journal d'audit, bascule de provider, hub réactif).
+- **Observé** :
+  - Rust workspace tests : **21 passed** (0 failed, 0 warnings).
+    - `gaia-core` : 3 passed (`tests/module_registry.rs`).
+    - `gaia-audit` : 3 passed (`tests/audit_log.rs`).
+    - `gaia-trust` : 7 passed (`tests/confirmation_tokens.rs`).
+    - `gaia-chat` : 7 passed (`tests/providers.rs`).
+    - `gaia-desktop` : 1 passed (`tests/tauri_commands.rs`).
+  - Frontend Vitest suite : **19 passed** (0 failed).
+    - `src/test/app_shell.test.tsx` : 4 passed.
+    - `src/test/trust0_confirmation.test.tsx` : 2 passed.
+    - `src/test/chat_flow.test.tsx` : 4 passed.
+    - `src/test/widgets.test.tsx` : 3 passed.
+    - `src/test/providers_and_secrets.test.tsx` : 3 passed.
+    - `src/test/router.test.tsx` : 3 passed.
+  - Production Frontend Build : `tsc && vite build` terminé avec succès en 561ms (`dist/index.html`, `dist/assets/*`).
+  - Tauri Release Build : `npx tauri build --no-bundle` terminé avec succès (`desktop/src-tauri/target/release/gaia-desktop-bin`, taille 17M).
+  - Intégrité CI : `.github/workflows/tauri-smoke.yml` configuré pour valider automatiquement Ubuntu et Windows à chaque push / pull-request.
+- **Erreurs** : (aucune).
+- **Notes** : Task 5 portions non-GUI terminées. Les tests manuels interactifs GUI sont décrits dans le rapport pour exécution sur poste cible avec serveur Ollama actif.
+
+## 2026-08-20 23:42 — tauri-rust-chat-task-4-copper-console-frontend
+- **Résultat** : PASS
+- **Commande / action** :
+  - `npm test` (desktop/ vitest : suite de 19 tests frontend répartis sur 6 fichiers)
+  - `npm run build` (desktop/ tsc + vite build frontend de production)
+  - `cargo test` (rust/ workspace : 21 tests unitaires et d'intégration)
+  - `cargo build` (desktop/src-tauri exécutable Tauri v2 `gaia-desktop-bin`)
+- **Attendu** :
+  - Test-Driven Development (TDD) :
+    - Échecs rouges (RED) constatés et confirmés lors de l'implémentation des tests de composants (12 failed / 4 passed).
+    - Passage vert (GREEN) après implémentation complète des composants Copper Console.
+  - Architecture Copper Console 3 zones :
+    - Navigation gauche (Hub & Chat, sélecteur et création de conversations, suppression).
+    - Scène centrale (Universal Command Bar avec routage `/chat`, `/hub`, `/new`, HubStage avec télémétrie analogique, ChatStage avec streaming temps réel et gestionnaire de messages).
+    - Rail droit de statut et audit (gestion des statuts de providers, saisie sécurisée des clés API sans affichage ni fuite en clair, affichage en temps réel du journal d'audit filtrable).
+  - Contrôle Trust=0 pour le Cloud :
+    - Envois locaux Ollama directs et fluides sans modalité intempestive.
+    - Envois OpenRouter et Compatible Cloud soumis à la délivrance d'un jeton de consentement explicite par l'autorité Rust avec hash SHA-256 du prompt, conversation et provider.
+    - Modal d'autorisation / refus bloquant avec journalisation sécurisée des refus et des consentements.
+  - Accessibilité et widgets analogiques/CRT :
+    - Jauges VU et écrans CRT avec scanlines stylisées comme surfaces de statut complémentaires à des textes et rôles ARIA (`meter`, `region`, `status`) accessibles.
+- **Observé** :
+  - Frontend Vitest tests : **19 passed** (0 failed).
+    - `src/test/app_shell.test.tsx`: 4 passed.
+    - `src/test/chat_flow.test.tsx`: 4 passed.
+    - `src/test/trust0_confirmation.test.tsx`: 2 passed.
+    - `src/test/providers_and_secrets.test.tsx`: 3 passed.
+    - `src/test/widgets.test.tsx`: 3 passed.
+    - `src/test/router.test.tsx`: 3 passed.
+  - Frontend TypeScript & Vite Build : **OK** (bundle JS/CSS compilé sans erreur TS).
+  - Rust tests : **21 passed** (0 failed, 0 warnings).
+  - Tauri executable build : `cargo build` terminé avec succès (`gaia-desktop-bin`).
+- **Erreurs** : (aucune).
+- **Notes** : Task 4 de `2026-08-20-gaia-os-tauri-rust-chat` terminée.
+
+## 2026-08-20 23:28 — tauri-rust-chat-task-3-providers-streaming
+- **Résultat** : PASS
+- **Commande / action** :
+  - `cargo test` (rust/ workspace : `gaia-core`, `gaia-audit`, `gaia-trust`, `gaia-chat`, `gaia-desktop`)
+  - `npm test` (desktop/ vitest : router navigation Hub/Chat)
+  - `cargo build` (desktop/src-tauri Tauri v2 executable `gaia-desktop-bin`)
+- **Attendu** :
+  - Test-Driven Development : échec rouge (RED) initial avant implémentation (`unresolved import gaia-chat`).
+  - Passage vert (GREEN) après implémentation :
+    - `gaia-chat` : 7 tests de providers avec mock HTTP servers (`wiremock` sans clés réelles ni réseau externe) :
+      - `test_local_ollama_streaming_success_without_token` : streaming local NDJSON fonctionnel sans jeton de confirmation.
+      - `test_openrouter_disabled_by_default_and_requires_confirmation` : OpenRouter désactivé par défaut, fail closed sans jeton Trust=0.
+      - `test_confirmed_openrouter_send_with_mock_http_server` : requête externe autorisée uniquement avec jeton confirmé à usage unique, rejet anti-replay.
+      - `test_compatible_cloud_adapter_streaming_and_redacted_errors` : normalisation des erreurs HTTP/Auth avec caviardage complet des clés API / secrets.
+      - `test_chat_stream_cancellation` : interruption propre et réactive du flux via `CancellationToken`.
+      - `test_sqlite_conversation_and_message_persistence` : persistance SQLite des conversations et messages avec intégrité référentielle et hash message.
+      - `test_orchestrator_end_to_end_chat_workflow` : orchestration complète conversation/persistance/envoi/audit/événements.
+    - `gaia-desktop` : commandes Tauri et intégration `AppState` validées (`tauri_commands.rs`).
+    - Zéro exposition de clé API dans React/logs/audit/SQLite (`OsCredentialAdapter` / `InMemoryCredentialStore`).
+- **Observé** :
+  - Rust tests : **21 passed** (0 failed, 0 warnings).
+  - Frontend Vitest tests : **3 passed** (0 failed).
+  - Tauri binary build : `cargo build` terminé avec succès (`gaia-desktop-bin`).
+- **Erreurs** : (aucune).
+- **Notes** : Task 3 de `2026-08-20-gaia-os-tauri-rust-chat` terminée.
+
+## 2026-08-20 23:18 — tauri-rust-chat-task-2-persistence-trust0
+- **Résultat** : PASS
+- **Commande / action** :
+  - `cargo test` (rust/ workspace : `gaia-core`, `gaia-audit`, `gaia-trust`, `gaia-desktop`)
+  - `npm test` (desktop/ vitest : router navigation Hub/Chat)
+  - `cargo build` (desktop/src-tauri Tauri v2 executable)
+- **Attendu** :
+  - Test-Driven Development : échec rouge (RED) constaté avant implémentation (`unresolved imports`).
+  - Passage vert (GREEN) après implémentation :
+    - `gaia-trust` : 7 tests de sécurité (confirmation liée au hash sha256 du prompt/conversation/provider, rejet deProviderMismatch, ConversationMismatch, DigestMismatch, usage unique (single-use / anti-replay), expiration TTL, validation provider local/cloud).
+    - `gaia-audit` : 3 tests (persistance SQLite in-memory / WAL, anonymisation et non-inclusion des clés API et prompts bruts, requêtage et filtrage par conversation/outcome).
+    - `gaia-desktop` : 1 test d'intégration des commandes Tauri (`request_confirmation_draft`, `confirm_draft`, `query_audit_logs`).
+    - `gaia-core` : 3 tests module registry.
+    - `desktop/` frontend : 3 tests Vitest router.
+  - Absence de fuite de secret dans les journaux d'audit et types sérialisés.
+- **Observé** :
+  - Rust tests : **14 passed** (0 failed, 0 warnings).
+  - Frontend tests : **3 passed** (router tests OK).
+  - Tauri executable build : `cargo build` terminé avec succès.
+- **Erreurs** : (aucune).
+- **Notes** : Task 2 de `2026-08-20-gaia-os-tauri-rust-chat` terminée.
+
+## 2026-08-20 23:05 — tauri-rust-chat-task-1-scaffold
+- **Résultat** : PASS
+- **Commande / action** :
+  - `cargo test` (rust/ workspace : `gaia-core`, `gaia-desktop`)
+  - `npm test` (desktop/ vitest : router navigation Hub/Chat)
+  - `npm run build` (desktop/ tsc + vite build frontend)
+  - `cargo build` (desktop/src-tauri Tauri v2 executable)
+  - `timeout 5 ./target/debug/gaia-desktop-bin` (Linux binary launch smoke)
+- **Attendu** :
+  - Test-Driven Development : échec rouge d'abord (module registry non résolu, router sans éléments attendus).
+  - Passage vert après implémentation : 3 tests unitaires Rust passent, 3 tests Vitest frontend passent.
+  - Workspace Tauri 2 + React + Vite + Rust multi-crates fonctionnel sans chemins spécifiques à un OS.
+  - Enregistrement strict des modules Hub et Chat uniquement dans `ModuleRegistry`.
+- **Observé** :
+  - Rust tests : **3 passed** (`test_default_registry_contains_hub_and_chat_only`, `test_registry_rejects_unauthorized_runtime_modules`, `test_registry_lookup_by_string_slug`).
+  - Frontend tests : **3 passed** (Hub rendu par défaut, navigation vers Chat, retour vers Hub).
+  - Frontend build : **OK** (`dist/index.html`, bundle 146.62 kB JS, 2.74 kB CSS).
+  - Tauri build & launch : `gaia-desktop-bin` compilé et exécuté avec succès.
+- **Erreurs** : (aucune bloquante) — avertissement DRI3 standard en environnement headless X11.
+- **Notes** : Task 1 de `2026-08-20-gaia-os-tauri-rust-chat` terminée.
+
 ## 2026-08-15 19:20 — full-debug-systematic-2teams
 - **Résultat** : PASS (cœur prod) · 18 FAIL (intégration infra)
 - **Commande / action** : pytest full 662 tests (timeout 90s) · 2 équipes A/B · compileall · registry 461 · gate 61 passed

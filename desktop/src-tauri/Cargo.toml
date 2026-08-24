@@ -1,0 +1,11 @@
+[package]
+name = "gaia-desktop-bin"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+gaia-desktop = { path = "../../rust/crates/gaia-desktop" }
+tauri = { version = "2.2", features = [] }
+
+[build-dependencies]
+tauri-build = { version = "2.0", features = [] }

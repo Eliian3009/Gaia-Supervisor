@@ -54,6 +54,43 @@ Checklist publication : [`docs/PUBLICATION.md`](docs/PUBLICATION.md)
 
 ---
 
+## ▌Gaia-OS Tauri / Rust Desktop (Nouvelle architecture v2)
+
+Une nouvelle architecture de bureau native Tauri v2 + Rust est disponible sous `rust/` et `desktop/`, intégrant le **Copper Console Command Center**, le module **Chat multi-fournisseur** (Ollama local, OpenRouter, cloud compatible) et l'autorité de sécurité stricte **Trust=0**.
+
+### Prérequis
+- **Rust** (stable, 1.80+) : `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`
+- **Node.js** (v20+) & **npm** : pour le frontend React/TypeScript
+- **Linux** (paquets système webview) :
+  ```bash
+  sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget libssl-dev libayatana-appindicator3-dev librsvg2-dev
+  ```
+
+### Lancement en développement
+```bash
+cd desktop
+npm install
+npm run dev           # Serveur Vite seul (http://localhost:1420)
+npx tauri dev         # Application de bureau complète avec backend Rust
+```
+
+### Tests automatisés (Rust & Frontend)
+```bash
+# Tests unitaires et d'intégration Rust (sécurité Trust=0, audit, chat, providers)
+cargo test --manifest-path rust/Cargo.toml
+
+# Tests unitaires frontend (Vitest / React Testing Library)
+cd desktop && npm test
+
+# Build de production frontend
+cd desktop && npm run build
+
+# Build du binaire natif Tauri
+cd desktop && npx tauri build --no-bundle
+```
+
+---
+
 ## Installation (développement)
 
 ```bash
