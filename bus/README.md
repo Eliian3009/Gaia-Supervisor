@@ -1,0 +1,65 @@
+# gaia_bus — Bus de messages NATS du mesh Gaia
+
+## Rôle
+
+`gaia_bus` est le socle de communication asynchrone entre les modules Gaia
+(Supervisor, Opal, Ollama local, agents) répartis sur le mesh 2 PCs.
+
+- Serveur : NATS Server v2.12.2 (`C:/Users/sangoku/gaia-stack/bin/nats-server.exe`)
+- Client Python : `nats-py` (venv dédié `gaia-stack/bus-venv`)
+- URL configurable via la variable d'environnement `NATS_URL`
+  (défaut : `nats://127.0.0.1:4222`).
+
+## Convention de sujets
+
+```
+gaia.<module>.<action>
+```
+
+Exemples :
+
+| Sujet                | Sens                                        |
+|----------------------|---------------------------------------------|
+| `gaia.ping.ping`     | Ping/réponse (test mesh)                    |
+| `gaia.opal.chat`     | Requête chat vers le runtime Opal           |
+| `gaia.vision.analyze`| Analyse d'image (PC Puissance, RTX 4070 Ti) |
+| `gaia.agenda.add`    | Ajout d'un événement agenda                 |
+
+Wildcards : `gaia.*.ping` (action sur tous les modules), `gaia.opal.>`
+(toutes les actions d'Opal).
+
+## Mapping ToolRegistry
+
+Chaque outil enregistré dans la `ToolRegistry` de Gaia-Opal est exposé sur le
+bus sous `gaia.<module>.<tool_name>`. Le dispatcher du module souscrit à son
+propre préfixe `gaia.<module>.*`, exécute l'outil localement et répond en
+request/reply avec un JSON `{ok, result}` ou `{ok: false, error}`.
+
+## Topologie mesh
+
+```
+PC Puissance  10.0.0.1   (RTX 4070 Ti, Ollama, nats-server principal)
+     |  RJ45 direct, ping ~1 ms
+mini-PC       10.0.0.2   (Ryzen9, Ollama UP : qwen3.5:4b, gemma4:12b)
+```
+
+- Le `nats-server` tourne sur **10.0.0.1** ; les deux PCs s'y connectent :
+  `NATS_URL=nats://10.0.0.1:4222`.
+- En mode loopback / dev mono-machine : `NATS_URL=nats://127.0.0.1:4222`.
+- Les deux nœuds Ollama sont joignables via des sujets `gaia.llm.<node>.<model>`.
+
+## Utilisation
+
+```python
+from bus.client import GaiaBus
+
+async with GaiaBus() as bus:
+    await bus.subscribe("gaia.ping", handler)
+    reply = await bus.request("gaia.ping", {"msg": "hello"})
+```
+
+Test réel loopback :
+
+```bash
+C:/Users/sangoku/gaia-stack/bus-venv/Scripts/python bus/test_mesh.py
+```
