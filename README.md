@@ -1,329 +1,109 @@
-# ▌GAIA-OS / Gaia-Opal — v1.0_Final
+# Gaia-OS — Mesh Agentique Local
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
-[![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](requirements.txt)
-[![Statut](https://img.shields.io/badge/statut-pré--release-orange.svg)](#-statut-du-dépôt)
-[![English](https://img.shields.io/badge/README-English-blue.svg)](README.en.md)
+> Orchestrateur 100% local sur mesh 2 PCs (RJ45 direct, 1ms). Bus NATS + modules
+> découplés. Inspiré des principes du *BLUEPRINT llama.cpp/Qwen3* (Michel Husson) :
+> arrêt sur assertion bash vérifiable, file-system-first, chaînes de repli par rôle.
 
-**Gaia-OS** est le noyau local (kernel, services, ToolRegistry). **Gaia-Opal** est l'interface bureau PyQt6 — compagnon **Ga-ia**, **offline-first**, **Trust=0**, interface **100 % française**.
+## Topologie
 
-> **Version :** `1.0_Final` · **Entrée UI :** `gaia_opal.py`  
-> **Dépôt :** [github.com/Eliian3009/Gaia-Supervisor](https://github.com/Eliian3009/Gaia-Supervisor) *(privé — préparation publication)*  
-> **Doc :** [`docs/README.md`](docs/README.md) · **État réel :** [`ETAT-PROJET.md`](ETAT-PROJET.md)
+```
+┌─────────────────────┐              RJ45 1ms              ┌─────────────────────┐
+│   PC PUISSANCE      │◄─────────────────────────────────►│   MINI-PC (relais)   │
+│   10.0.0.1          │                                   │   10.0.0.2          │
+│   RTX 4070 Ti 12GB  │                                   │   Ryzen 9 (CPU)     │
+│                     │                                   │                     │
+│  Ollama :           │                                   │  Ollama :           │
+│  ├ qwen3:14b        │                                   │  ├ Qwen3-VL-4B  👁️  │
+│  ├ Qwen2.5-VL-7B 👁️ │                                   │  ├ Qwen3-ASR   🎤    │
+│  └ qwen2.5-coder:7b │                                   │  ├ Qwen3-TTS   🔊    │
+└─────────┬───────────┘                                   │  └ Qwen3-Embed 🧮    │
+          │ NATS (localhost:4222)                         └─────────┬───────────┘
+          ▼                                                      ▲
+   ┌──────────────────────────────────────────────────────────┐  │
+   │  gaia_bus : sujets gaia.<module>.<action>                 │──┘
+   │  (route, vision, voice, code, llm, verify, rag)           │
+   └──────────────────────────────────────────────────────────┘
+```
 
----
+## Arborescence (worktree `feat/gaia-bus`)
 
-## ⏸ Statut du dépôt
+```
+Gaia-Supervisor-bus/
+├── bus/                    # Socle bus NATS
+│   ├── README.md           #   archi, sujets, topologie mesh
+│   ├── client.py           #   classe GaiaBus (publish/subscribe/request)
+│   └── test_mesh.py        #   test loopback round-trip
+├── vision/                 # Module vision agentique (GPU 4070Ti)
+│   ├── agent.py            #   gaia.vision.request : describe / tools(JSON)
+│   └── test_loopback.py
+├── voice/                  # Squelettes voix
+│   ├── asr_service.py      #   gaia.voice.asr  (faster-whisper local)
+│   └── tts_service.py      #   gaia.voice.tts  (Piper)
+├── embeddings/
+│   └── upgrade.py          # ré-index RAG via Qwen3-Embedding → table notes_qwen
+├── router/
+│   └── route.py            # gaia.route : routage par règles FR (0 LLM)
+├── verifier/               # [NOUVEAU] Validation isolée (Blueprint §4-5)
+│   ├── verify.py           #   gaia.verify.request : lit fichiers + assertion bash
+│   ├── test_verify.py      #   test réel → PASS ✅
+│   └── journal.jsonl       #   trace RED/GREEN (File over App)
+└── AGENTS.md
+```
 
-| | |
+Runtime local (hors git) dans `C:\Users\sangoku\gaia-stack\` :
+`bin/nats-server.exe`, `bus-venv/`, `venv/`, `rag/`, `voice/`, `relay/`.
+
+## Modèles par nœud
+
+| PC Puissance (10.0.0.1) | Mini-PC relais (10.0.0.2) |
 |---|---|
-| **Publication publique** | **En attente** — ne pas rendre le dépôt public ni publier de release tant que la validation terrain Windows n'est pas terminée |
-| **Branche de référence** | `main` |
-| **Cible utilisateur** | Windows 10/11 · Python 3.11 · Ollama local |
-| **Développement / CI** | Linux possible avec `GAIA_SIM=1` (UI offscreen, backends simulés) |
+| qwen3:14b (LLM principal) | Qwen3-VL-4B (vision agentique) |
+| Qwen2.5-VL-7B (vision GPU) | Qwen3-ASR-0.6B (speech-to-text) |
+| qwen2.5-coder:7b (code) | Qwen3-TTS-1.7B (text-to-speech) |
+| | Qwen3-Embedding-0.6B (embeddings RAG) |
+| | qwen3:4b, qwen3.5:4b (chat CPU) |
+| | gemma3:4b, gemma4:12b, nomic-embed-text |
 
-Checklist publication : [`docs/PUBLICATION.md`](docs/PUBLICATION.md)
-
----
-
-## En bref (ce qui existe vraiment)
-
-| Élément | Réalité vérifiée |
-|---------|------------------|
-| **Applications** | **32 panneaux** enregistrés dans `apps/registry.py` |
-| **Mode novice** | Chat Ga-ia plein écran, tiroirs média/savoir, bascule Expert |
-| **Mode expert** | Barre de **32 modules** groupés + rail **InsightRail** (modèles, VRAM/RAM/CPU/GPU/NPU) |
-| **Agents visibles** | **5 chips** (Ga-ia, Création, Connexion, Quotidien, Paramètres) + routage auto vers 7 domaines backend |
-| **Skins UI** | **5 concepts** (`chat-first`, `hub-tuiles`, `rail-contextuel`, …) — sélecteur en mode expert |
-| **Thème** | **Orange Rouille** + polish ambre/verre, fond dégradé sombre (`ui/ambient_paint.py`) |
-| **Modèle chat défaut** | `qwen3:14b` via Ollama (`ollama pull qwen3:14b`) |
-| **Version données** | `gaia_version` dans config + `_gaia_meta` dans JSON persistés (`core/version_meta.py`) |
-| **EXE Windows** | `Gaia-Opal-1.0_Final.exe` (build PyInstaller) |
-
----
-
-## Principes
-
-| Principe | Détail |
-|----------|--------|
-| **Offline-first** | Modèles et données sous `GAIA_BASE` — aucun cloud obligatoire |
-| **Trust=0** | Pas d'action réseau / mail / deploy sans confirmation humaine |
-| **Deux modes** | **Novice** (chat) · **Expert** (32 modules + chrome complet) |
-| **Robustesse** | Mode SIM si matériel absent (`GAIA_SIM=1`) |
-| **Langue** | Interface française |
-
----
-
-## ▌Gaia-OS Tauri / Rust Desktop (Nouvelle architecture v2)
-
-Une nouvelle architecture de bureau native Tauri v2 + Rust est disponible sous `rust/` et `desktop/`, intégrant le **Copper Console Command Center**, le module **Chat multi-fournisseur** (Ollama local, OpenRouter, cloud compatible) et l'autorité de sécurité stricte **Trust=0**.
-
-### Prérequis
-- **Rust** (stable, 1.80+) : `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`
-- **Node.js** (v20+) & **npm** : pour le frontend React/TypeScript
-- **Linux** (paquets système webview) :
-  ```bash
-  sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget libssl-dev libayatana-appindicator3-dev librsvg2-dev
-  ```
-
-### Lancement en développement
-```bash
-cd desktop
-npm install
-npm run dev           # Serveur Vite seul (http://localhost:1420)
-npx tauri dev         # Application de bureau complète avec backend Rust
-```
-
-### Tests automatisés (Rust & Frontend)
-```bash
-# Tests unitaires et d'intégration Rust (sécurité Trust=0, audit, chat, providers)
-cargo test --manifest-path rust/Cargo.toml
-
-# Tests unitaires frontend (Vitest / React Testing Library)
-cd desktop && npm test
-
-# Build de production frontend
-cd desktop && npm run build
-
-# Build du binaire natif Tauri
-cd desktop && npx tauri build --no-bundle
-```
-
----
-
-## Installation (développement)
+## Démarrer le bus
 
 ```bash
-git clone https://github.com/Eliian3009/Gaia-Supervisor.git
-cd Gaia-Supervisor
+# 1. Lancer NATS (binaire local)
+C:/Users/sangoku/gaia-stack/bin/nats-server.exe -p 4222 -a 127.0.0.1
+
+# 2. Lancer un module (ex: verifier)
+C:/Users/sangoku/gaia-stack/bus-venv/Scripts/python.exe verifier/verify.py
+
+# 3. Tester la boucle fermée
+C:/Users/sangoku/gaia-stack/bus-venv/Scripts/python.exe verifier/test_verify.py
 ```
 
-| Profil | Commande |
-|--------|----------|
-| **Windows** | `Install-Gaia.bat` puis `Lancer-GaiaOpal-Avec-Ollama.bat` |
-| **Manuel** | `pip install -r requirements.txt` · copier `config/gaia.json.example` → `config/gaia.json` |
-| **LLM** | `ollama pull qwen3:14b` · optionnel : `qwen3:8b` (profil rapide) |
+## Modules disponibles
 
-`GAIA_BASE` : variable d'environnement > `config/gaia.json` > racine du repo (portable).
+| Sujet NATS | Module | Statut |
+|---|---|---|
+| `gaia.route` | router/route.py | ✅ règles FR (vision > voice > coder > llm) |
+| `gaia.vision.request` | vision/agent.py | ✅ describe + tools(JSON) testés RÉELLEMENT |
+| `gaia.voice.asr` / `gaia.voice.tts` | voice/* | 🟡 squelettes (faster-whisper/Piper) |
+| `gaia.rag.search` | embeddings/upgrade.py | 🟡 index Qwen3-Embedding (table notes_qwen) |
+| `gaia.verify.request` | verifier/verify.py | ✅ assertion bash + journal.jsonl |
 
-Guide : [`installer/README-INSTALLATION.md`](installer/README-INSTALLATION.md) · [`docs/GETTING-STARTED.md`](docs/GETTING-STARTED.md) · **Lanceurs :** [`LANCER.md`](LANCER.md)
+## Principe de vérification (Blueprint §1.4 n°2)
 
----
+> Arrêt sur assertion bash vérifiable — jamais sur jugement qualitatif.
 
-## Interface — captures à jour (2026-08-15)
+Chaque module qui produit une sortie de fichier peut publier sur
+`gaia.verify.request` avec `files` + `assertion`. Le verifier renvoie
+`[OK]` / `[ECHEC]` dans `journal.jsonl`. C'est la boucle fermée du mesh.
 
-Captures régénérées en VM Linux (`GAIA_SIM=1`, `QT_QPA_PLATFORM=offscreen`) — **50 PNG** reflétant le polish UI actuel (ambre/verre, fond sombre, InsightRail, 5 skins).
+## Prochaines étapes
 
-### Mode novice
+- [ ] NATS sur le mini-PC (déploiement manuel — SSH fermé, voir `relay/deploy.md`)
+- [ ] Câbler vision→verifier automatiquement après chaque requête
+- [ ] Routeur LLM (qwen3:1.7b) en remplacement des règles
+- [ ] Gateway Telegram branchée au bus
+- [ ] Health-check providers + round-robin (failover 4070Ti → Ryzen9)
 
-| Capture | Description |
-|---------|-------------|
-| ![Mode simple](docs/tuto/screenshots/01-fenetre-mode-simple.png) | Fenêtre complète — chat + rail modèles à droite |
-| ![Conversation](docs/tuto/screenshots/02-mode-simple-conversation.png) | Bulles utilisateur / agent |
-| ![Autopilot](docs/tuto/screenshots/03-mode-simple-autopilot.png) | Toggle Auto activé |
-| ![Tiroir média](docs/validation/screenshots/minimal-ui/03-minimal-tiroir-media.png) | Panneau caméra / micro |
-| ![Conversation outils](docs/validation/screenshots/minimal-ui/04-minimal-conversation.png) | Chat + contexte |
+## Branche
 
-### Mode expert
-
-| Capture | Description |
-|---------|-------------|
-| ![Mode expert](docs/tuto/screenshots/04-fenetre-mode-expert.png) | Chrome expert — agents + barre modules + InsightRail |
-| ![Réseau](docs/tuto/screenshots/05-mode-expert-reseau.png) | Module Réseau |
-| ![Agenda](docs/tuto/screenshots/06-mode-expert-agenda.png) | Module Agenda |
-
-### 5 skins d'interface (mode expert)
-
-| Skin | Capture |
-|------|---------|
-| Chat d'abord | ![chat-first](docs/validation/screenshots/5-modes/01-chat-first.png) |
-| Hubs en tuiles | ![hub-tuiles](docs/validation/screenshots/5-modes/02-hub-tuiles.png) |
-| Rail contextuel | ![rail](docs/validation/screenshots/5-modes/03-rail-contextuel.png) |
-| Onglets + recherche | ![onglets](docs/validation/screenshots/5-modes/04-onglets-recherche.png) |
-| Flux unique | ![flux](docs/validation/screenshots/5-modes/05-flux-unique.png) |
-
-### Galeries
-
-| Ressource | Contenu |
-|-----------|---------|
-| [Galerie 32 modules](docs/validation/screenshots/index.html) | **34 PNG** — tous les panneaux expert |
-| [Interface minimaliste](docs/validation/screenshots/minimal-ui/index.html) | 5 captures mode simple |
-| [Screenshots tuto](docs/tuto/screenshots/) | 6 PNG modes novice/expert |
-
-```bash
-# Régénérer toutes les captures (50 PNG)
-GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python3 scripts/capture_tuto_screenshots.py
-GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python3 scripts/capture_minimal_ui.py
-GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python3 scripts/capture_5_modes_screenshots.py
-GAIA_SIM=1 QT_QPA_PLATFORM=offscreen python3 scripts/capture_all_modules_screenshots.py
-```
-
----
-
-## Architecture UI — novice vs expert
-
-**Un seul shell expert** (`GaiaExpertShell`) ; en mode novice le chrome expert est masqué et le panneau `cube` affiche le chat minimaliste. **InsightRail** (modèles + monitoring matériel) reste visible à droite dans les deux modes.
-
-```
-NOVICE                          EXPERT
-┌──────────────────────────┐    ┌────────────────────────────────────┐
-│ Header simplifié         │    │ Header + AgentRail + ModuleChipBar │
-│ Chat Ga-ia               │    │ Module courant (lazy-load)         │
-│                          │    │ Tiroirs latéraux (état, créations) │
-├──────────────────────────┤    ├────────────────────────────────────┤
-│ InsightRail (modèles,    │    │ InsightRail (idem)                 │
-│ NPU/VRAM/RAM/CPU/GPU)    │    │ + sélecteur skin (5 modes)         │
-└──────────────────────────┘    └────────────────────────────────────┘
-```
-
-```bat
-Lancer-GaiaOpal-Mode-Simple.bat    rem novice
-Lancer-GaiaOpal-Mode-Expert.bat    rem expert
-```
-
-Agents : [`docs/AGENTS-SPECIALISES.md`](docs/AGENTS-SPECIALISES.md) · Skins : [`docs/presentation/alternatives-unifiees/LIRE.md`](docs/presentation/alternatives-unifiees/LIRE.md)
-
----
-
-## Validation (2026-08-15)
-
-Tests exécutés sur `main` — **VM Linux**, `GAIA_SIM=1`, `QT_QPA_PLATFORM=offscreen`. Rapport complet : [`DEBUG-FULL.md`](DEBUG-FULL.md).
-
-| Suite | Résultat | Notes |
-|-------|----------|-------|
-| **Pytest complet** | **644 passed**, 18 failed, 4 skipped | ~7 min 30 · échecs = intégration / infra (Qdrant, OAuth live, torch/CUDA, mesh réel) |
-| **Gate publication** | **61 passed**, 1 skipped | UI, skins, apps, boot, version |
-| **5 skins** | **5/5 PASS** | `scripts/verify_skin_button_logic.py` |
-| **ToolRegistry** | **461 outils** · hash `df7f969bc2701285` | `python3 tools/export_registry.py --check` |
-| **Boutons UI** | 63 connectés / 30 panneaux | `ui_audit.py` |
-| Captures UI | **50 PNG** | 6 tuto + 5 minimal + 5 skins + 34 modules |
-
-> Les 18 échecs pytest ne bloquent pas la publication UI (cœur + apps + skins validés). Verdict détaillé : [`AUDIT-PUBLICATION.md`](AUDIT-PUBLICATION.md) · état global : [`ETAT-PROJET.md`](ETAT-PROJET.md).
-
----
-
-## 32 applications
-
-Registre : `apps/registry.py` — liste : [`docs/APPS.md`](docs/APPS.md)
-
-cube · gaia_hub · chat · autopilot · skills · codegraph · deploy · sense · world · fleet · files · knowledge · terminal · agenda · network · mail · studio3d · imagegen · dreams · health · github · vision · voice · home · unreal · connection_hub · notes · contacts · plugins · settings · creation_hub · system
-
-| Module | Capture | Module | Capture |
-|--------|---------|--------|---------|
-| Chat | ![chat](docs/validation/screenshots/chat.png) | Réseau | ![network](docs/validation/screenshots/network.png) |
-| Agenda | ![agenda](docs/validation/screenshots/agenda.png) | Courriel | ![mail](docs/validation/screenshots/mail.png) |
-| Images | ![imagegen](docs/validation/screenshots/imagegen.png) | Autopilot | ![autopilot](docs/validation/screenshots/autopilot.png) |
-| Hub Ga-ia | ![gaia_hub](docs/validation/screenshots/gaia_hub.png) | Création | ![creation_hub](docs/validation/screenshots/creation_hub.png) |
-
----
-
-## Trust & sécurité
-
-| Mode | Comportement |
-|------|--------------|
-| **Trust=0** (défaut) | Pas de mutation silencieuse |
-| **confirm_token** | Actions sensibles (mail, réseau forcé) |
-| **Autopilot** | File d'objectifs via `agent_loop` — activation explicite |
-
-[`docs/TRUST-AND-SECURITY.md`](docs/TRUST-AND-SECURITY.md) · [`SECURITY.md`](SECURITY.md)
-
----
-
-## Modules récents (v201→v237)
-
-Fonctionnalités livrées dans le code — **validation terrain variable** (voir [`ETAT-PROJET.md`](ETAT-PROJET.md)) :
-
-| Domaine | Modules clés |
-|---------|--------------|
-| Mesh / réseau | `network_sweep`, `wifi_force_recovery` |
-| Mobile | `sync_agenda`, `mobile_sync`, `notifications`, `oauth_qr`, `backup_mobile` |
-| IA | `multi_llm_orchestrator`, `autonomy_suite`, `voice_assistant`, `vision_3d` |
-| Sécurité | `security_audit`, `settings_hub`, `product_suite` |
-
-Roadmap détaillée : [`docs/V1000-V1900-CONSOLIDE.md`](docs/V1000-V1900-CONSOLIDE.md)
-
----
-
-## ToolRegistry
-
-**461 outils** découverts au boot (`kernel/tool.py`, hash `df7f969bc2701285`).
-
-| Document | Contenu |
-|----------|---------|
-| [`REGISTRE.md`](REGISTRE.md) | Liste par catégorie |
-| [`INVENTAIRE-OUTILS.md`](INVENTAIRE-OUTILS.md) | Outils + emplacements fichiers (115 fichiers) |
-| [`OUTILS-ET-PIPES.md`](OUTILS-ET-PIPES.md) | Outils, pipes et sens entrée/sortie |
-
----
-
-## Documentation
-
-| Document | Contenu |
-|----------|---------|
-| [`docs/README.md`](docs/README.md) | Index documentation |
-| [`docs/GETTING-STARTED.md`](docs/GETTING-STARTED.md) | Installation |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture |
-| [`docs/PUBLICATION.md`](docs/PUBLICATION.md) | Publication GitHub *(en attente)* |
-| [`DEBUG-FULL.md`](DEBUG-FULL.md) | Debug systématique (644/18 pytest) |
-| [`AUDIT-PUBLICATION.md`](AUDIT-PUBLICATION.md) | Verdict publication (2 équipes) |
-| [`BENCHMARK-MODELES.md`](BENCHMARK-MODELES.md) | Benchmark modèles (qualité + débit) |
-| [`CHANGELOG.md`](CHANGELOG.md) | Historique versions |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Contribuer |
-| [`README.en.md`](README.en.md) | English summary |
-
-### PDF & formation
-
-| PDF | Lien |
-|-----|------|
-| Ergonomie | [`docs/presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf`](docs/presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf) |
-| Tuto fonctionnement | [`docs/presentation/exports/Gaia-Opal-Tuto-Fonctionnement.pdf`](docs/presentation/exports/Gaia-Opal-Tuto-Fonctionnement.pdf) |
-| Formation dev | [`docs/formation/index.html`](docs/formation/index.html) |
-
----
-
-## Arborescence (résumé)
-
-```text
-Gaia-Supervisor/
-├── gaia_opal.py           # Entrée UI PyQt6
-├── core/                  # Config, Ollama, agents, nl_intents
-├── kernel/                # Gaia agent, ToolRegistry
-├── modules/               # Fonctionnalités (mesh, voix, sécurité…)
-├── ui/                    # Shells novice/expert, InsightRail, thèmes
-├── apps/                  # 32 panneaux lazy-load
-├── config/                # gaia.json.example
-├── installer/             # Install-Gaia.bat, MSI Inno Setup
-├── docs/                  # Guides, tuto, captures, PDF
-└── tests/                 # pytest (GUI + modules)
-```
-
----
-
-## Tests
-
-```bash
-export QT_QPA_PLATFORM=offscreen GAIA_SIM=1
-
-# Gate publication (rapide, ~2 min)
-python3 tools/export_registry.py --check
-python3 scripts/verify_skin_button_logic.py
-python3 ui_audit.py
-python3 -m pytest \
-  tests/test_skin_button_logic.py tests/test_ui_skin.py \
-  tests/test_apps_action_matrix.py tests/test_modules_validation.py \
-  tests/test_expert_shell.py tests/gui/test_smoke_ui.py \
-  tests/test_version.py tests/test_boot_chain.py \
-  tests/test_knowledge_ui.py -q
-```
-
-Windows : `Lancer-Tests-GUI.bat` · suite complète : `pytest` (~7 min, voir [`DEBUG-FULL.md`](DEBUG-FULL.md)).
-
----
-
-## Licence
-
-MIT — [`LICENSE`](LICENSE) · Attributions tierces : [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)
-
----
-
-*Gaia-Opal v1.0_Final · 32 apps · 461 outils · novice + expert · offline-first · Trust=0 · **pré-release — publication en attente***
+`feat/gaia-bus` (worktree isolé depuis `origin/main`, aucun code existant modifié).
+PR : https://github.com/Eliian3009/Gaia-Supervisor/pull/new/feat/gaia-bus
