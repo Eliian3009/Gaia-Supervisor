@@ -47,6 +47,9 @@ mini-PC       10.0.0.2   (Ryzen9, Ollama UP : qwen3.5:4b, gemma4:12b)
   `NATS_URL=nats://10.0.0.1:4222`.
 - En mode loopback / dev mono-machine : `NATS_URL=nats://127.0.0.1:4222`.
 - Les deux nœuds Ollama sont joignables via des sujets `gaia.llm.<node>.<model>`.
+- Mini-PC (10.0.0.2) — modèles présents : `gemma4:12b`, `qwen3.5:4b`,
+  `huihui_ai/huihui-4:8b`, `qwen2.5:3b`, `nomic-embed-text:latest`
+  (tous à jour au 2026-08-24 via `api/pull`).
 
 ## Utilisation
 
