@@ -1459,3 +1459,9 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Observé** : 6/6 PDF regénérés · wireframes cuivre · page voir.html avec liens navigateur
 - **Erreurs** : (aucune)
 - **Notes** : GitHub ne rend pas les PDF — utiliser htmlpreview ou HTML local
+
+## 2026-08-25 19:45 — MERGE audit/general-fixes -> main (M8 build déclenché)
+- **Résultat** : PASS
+- **Action** : `git checkout main` + `merge --ff-only origin/main` (69 commits Tauri, main local était ancêtre pur) + `git merge audit/general-fixes --no-edit` (conflits .gitignore + TEST_LOG résolus en gardant les 2 côtés, ordre chrono 22/08 puis 25/08) + `git push origin main`.
+- **Observé** : MAIN_BOOT_OK 'Gaia-Opal · 1.0_Final' same_stack=True (post-merge) · py_compile gaia_opal/expert_shell/surface_views = 0 · push `5c08311..c5833e3`. `build.yml` (Gaia-Opal V1310 Build) se déclenche auto sur push main -> build EXE Windows lancé sur GitHub (windows-latest).
+- **Note** : M8 = build CI en cours (run visible dans Actions GitHub). Tous les matchs M1-M8 terminés.
