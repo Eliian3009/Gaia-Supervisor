@@ -17,7 +17,7 @@ from PyQt6.QtWidgets import (
 from core.gaia_common import GAIA_VERSION
 from core.agents import detect_agent, get_agent
 from core.ui_mode import MODE_NOVICE
-from gaia_chat import GaiaAgent
+from core.gaia_chat import GaiaAgent
 from ui.amber_glass_pill import AmberGlassPillButton, make_send_button
 from ui.media_bar import MediaBar
 from ui.pill_metrics import (

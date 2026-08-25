@@ -66,8 +66,8 @@ class MetricBar(QProgressBar):
 
     def _apply_color(self, color: str) -> None:
         pal = self.palette()
-        pal.setColor(QPalette.ColorRole.FullyRendered, QColor(color))
-        pal.setColor(QPalette.ColorRole.Chunk, QColor(color))
+        pal.setColor(QPalette.ColorRole.Window, QColor(color))
+        pal.setColor(QPalette.ColorRole.Highlight, QColor(color))
         self.setPalette(pal)
         self.setStyleSheet(
             f"QProgressBar {{ text-align: center; border: 1px solid #444; }} "

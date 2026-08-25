@@ -95,7 +95,7 @@ def minimal_shell_qss(t: dict | None = None) -> str:
         background: transparent;
         border: none;
     }}
-    QFrame#gaia_expert_shell, QFrame#expert_stage_host {{
+    QFrame#gaia_expert_shell, QFrame#surface_stack {{
         background: {bg};
     }}
     QFrame#minimal_composer {{

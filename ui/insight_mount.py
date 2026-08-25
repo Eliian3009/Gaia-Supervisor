@@ -1,4 +1,4 @@
-"""Montage partagé du rail InsightRail — tous shells / skins."""
+"""Montage partagé du rail InsightRail — tous shells (expert / novice / minimal)."""
 from __future__ import annotations
 
 from PyQt6.QtWidgets import QHBoxLayout, QLayout

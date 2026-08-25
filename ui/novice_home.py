@@ -17,7 +17,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from gaia_chat import GaiaAgent
+from core.gaia_chat import GaiaAgent
 from core.companion_vibes import COMPANION_VIBES, CompanionVibe, default_vibe
 from core.gaia_common import GAIA_VERSION
 from core.ui_mode import MODE_EXPERT, MODE_NOVICE
