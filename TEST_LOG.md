@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-25 18:55 — boot-cleanup-segmentation-versions
+- **Résultat** : PASS
+- **Commande / action** : suppression 4 .bat obsolètes (Log/Supervisor/Checklist-V1.0.1/V1.2.0) · raccourci Bureau `Gaia-Opal (Live).lnk` -> `Lancer-GaiaOpal.bat` (exe figé 16/08 archivé) · BOOT.md (chaîne boot + segmentation VERSION=1.0_Final vs Volumes V100-V1900) · README.md/README.en.md réécrits par agent · boot live offscreen `GaiaOpalWindow(app)`
+- **Attendu** : 1 launcher canonique · version affichée 1.0_Final · aucun .bat mort · README reflète refonte UI
+- **Observé** : **LIVE_BOOT_OK 'Gaia-Opal · 1.0_Final' version=1.0_Final** + EXIT_CLEAN · py_compile gaia_opal/gaia_opal_run/os/gaia_common exit 0 · README FR 17958 o / EN 6065 o
+- **Erreurs** : (aucune bloquante) — **re-détecté stat-cache empoisonné par checkpoints Cursor** en cours de route (worktree réécrit avec vieilles versions ; `git update-index --really-refresh` + `git checkout HEAD -- .` a récupéré l'état) ; clone Bureau `Desktop/Gaia-Supervisor` est sur branche `cursor/tauri-rust-chat-f932` (dev Tauri, distinct du canonique) — laissé intact
+- **Notes** : branche `audit/general-fixes` · voir BOOT.md pour matrice lanceurs + règle des 2 numérotations
+
 ## 2026-08-25 18:19 — ui-refonte-surfaces-5types
 - **Résultat** : PASS
 - **Commande / action** : audit statique 2 agents (réfs modules supprimés + py_compile 14 fichiers) · pytest `tests/test_audit_superviseur_fixes.py` (venv runtime D:/Gaia) · `smoke_test.py --boot` (.venv repo) · boot GUI offscreen `GaiaOpalWindow(app, kernel_status=_boot_kernel())`
