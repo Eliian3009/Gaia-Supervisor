@@ -39,3 +39,6 @@ node_modules/
 target/
 desktop/dist/
 
+# Poids modèles locaux (24 Go, jamais versionnés)
+models/
+__pycache__/

@@ -114,6 +114,15 @@ Guide : [`installer/README-INSTALLATION.md`](installer/README-INSTALLATION.md) �
 
 Captures régénérées en VM Linux (`GAIA_SIM=1`, `QT_QPA_PLATFORM=offscreen`) — **50 PNG** reflétant le polish UI actuel (ambre/verre, fond sombre, InsightRail, 5 skins).
 
+### Refonte UI (2026-08-25) — surfaces 5 types
+
+| Capture | Description |
+|---------|-------------|
+| ![UI refonte chat](docs/tuto/screenshots/00-refonte-ui-1.0_Final-chat.png) | Vue chat — barre de modes (Chat/Monitor/Operate/Composer), NavTwoTier (Ga-ia/Création/Connexion/Quotidien/Paramètres), rail modèles + hardware monitoring |
+| ![UI refonte monitor](docs/tuto/screenshots/01-refonte-ui-monitor.png) | Mode **Monitor** — Health Dashboard (CPU/RAM/Disk/GPU) + Hardware Monitoring (NPU/VRAM/GPU/RAM/CPU) + modèles |
+| ![UI refonte operate](docs/tuto/screenshots/01-refonte-ui-operate.png) | Mode **Operate** — grille multi-agents / ops |
+| ![UI refonte compose](docs/tuto/screenshots/01-refonte-ui-compose.png) | Mode **Compose** — atelier visuel canvas (glisser-déposer modules) |
+
 ### Mode novice
 
 | Capture | Description |

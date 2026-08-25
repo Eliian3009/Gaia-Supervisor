@@ -14,7 +14,7 @@
 | **V1000** | Build GA + EXE 47 MB + Tag | `build_opal.spec` | ✅ 8/8 |
 | **V1010** | Edge LLM Q4_K_M (port :11435) | `edge/edge_llm.py` | ✅ 9/9 |
 | **V1020** | Router (Ollama → Edge → Nous, 3 providers) | `kernel/llm_router.py` | ✅ 6/6 |
-| **V1040** | Installeurs (PS5.1 + GUI PyQt6) | `install_gaia_opal.{ps1,cmd}` + `ui/gaia_installer.py` | ✅ 5/5 |
+| **V1040** | Installeurs (PS5.1 + GUI PyQt6) | `install_gaia_opal.{ps1,cmd}` | ✅ 5/5 |
 | **V1110** | Service Windows 24/7 | `edge/gaia_service.py` | ✅ 6/6 |
 | **V1200** | Updater diff binaire | `core/updater.py` | ✅ 5/5 |
 | **V1300** | Code Signing RSA-4096 (Trust=0) | `certs/` + `scripts/sign_gaia_exe.py` | ✅ 7/7 |
@@ -23,7 +23,7 @@
 | **V1510** | Orchestrateur fallback rules | `kernel/orchestrator.py` | ✅ |
 | **V1520** | Orchestrateur LLM (:11435) + Frigate→LLM→Action | `kernel/orchestrator.py` | ✅ 7/7 |
 | **V1600** | UI Dashboard PyQt6 | `ui/frigate_dashboard.py` | ✅ 5/5 |
-| **V1600** | Installateur GUI PyQt6 | `ui/gaia_installer.py` | ✅ 5/5 |
+| **V1600** | Installateur GUI PyQt6 | `scripts/install_gaia_opal.ps1` | ✅ 5/5 |
 | **V1700** | Auto-bootstrap HKCU Run (zero UAC) | `scripts/gaia_autoboot.bat` | ✅ 4/4 |
 | **V1800** | LLM streaming chunks (qwen → Edge) | `edge/llm_streamer.py` | ✅ 6/6 |
 | **V1900** | Mesh UDP EventBus bridge + bind_ip | `kernel/transport.py` + `edge/node_agent.py` | ✅ 5/5 |
@@ -84,7 +84,7 @@ Gaia-Supervisor/
 │   └── updater.py                  # V1200  Updater diff binaire
 ├── ui/
 │   ├── frigate_dashboard.py        # V1600  UI Dashboard PyQt6
-│   └── gaia_installer.py           # V1040/V1600  GUI PyQt6 installer
+│   └── scripts/install_gaia_opal.ps1           # V1040/V1600  installer
 └── scripts/
     ├── sign_gaia_exe.py            # V1300  Signature authenticode
     ├── generate_signing_cert.py    # V1300  Cert autofinalisé (Trust=0)
@@ -127,7 +127,7 @@ et `.github/workflows/build.yml`, initialement incertains).
 | `edge/node_agent.py` (V1900) | ✅ |
 | `core/updater.py` | ✅ |
 | `ui/frigate_dashboard.py` | ✅ |
-| `ui/gaia_installer.py` | ✅ |
+| `scripts/install_gaia_opal.ps1` | ✅ |
 | `scripts/sign_gaia_exe.py` | ✅ |
 | `scripts/gaia_autoboot.bat` | ✅ |
 | `.github/workflows/build.yml` | ✅ |

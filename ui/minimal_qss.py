@@ -95,7 +95,7 @@ def minimal_shell_qss(t: dict | None = None) -> str:
         background: transparent;
         border: none;
     }}
-    QFrame#gaia_expert_shell, QFrame#expert_stage_host {{
+    QFrame#gaia_expert_shell, QFrame#surface_stack {{
         background: {bg};
     }}
     QFrame#minimal_composer {{
@@ -118,40 +118,7 @@ def minimal_shell_qss(t: dict | None = None) -> str:
     }}
     QFrame#media_drawer {{
         background: {panel};
-        border-top: 1px solid {line};
-    }}
-    QFrame#knowledge_drawer {{
-        background: {panel};
-        border-left: 1px solid {line};
-    }}
-    QFrame#knowledge_drawer QLabel {{
-        color: {ink};
-    }}
-    QFrame#knowledge_drawer QTextEdit,
-    QFrame#knowledge_drawer QPlainTextEdit {{
-        background: {panel2};
-        color: {ink};
-        border: 1px solid {line};
-        border-radius: 8px;
-        padding: 6px;
-        font-size: 12px;
-    }}
-    QFrame#knowledge_drawer QLineEdit {{
-        background: {panel2};
-        color: {ink};
-        border: 1px solid {line};
-        border-radius: 8px;
-        padding: 5px 8px;
-    }}
-    QFrame#knowledge_drawer QPushButton {{
-        background: {panel2};
-        color: {ink};
-        border: 1px solid {line};
-        border-radius: 8px;
-        padding: 5px 10px;
-    }}
-    QFrame#knowledge_drawer QPushButton:hover {{
-        border-color: {accent};
+        border-top: 1px solid {{line}};
     }}
     QPushButton#drawer_close {{
         background: transparent;
@@ -219,7 +186,6 @@ def minimal_global_qss(t: dict | None = None) -> str:
         background: {panel};
         border-bottom: 1px solid {line};
     }}
-    QFrame#inspector_column,
     QFrame#status_column,
     QFrame#live_creations {{
         background: {panel};

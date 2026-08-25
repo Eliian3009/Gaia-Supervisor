@@ -9,6 +9,9 @@ from ui.insight_mount import ensure_insight_visible
 from ui.insight_rail import InsightRail
 from ui.live_creations import LiveCreations
 from ui.shell_chrome import AgentRail, ChromeStack, ModuleChipBar, ShellHeader
+from ui.nav_two_tier import NavTwoTier
+from apps.registry import panel_index
+from core.interaction_observer import nav_sub_tab
 from ui.skin_layouts import apply_skin_layout
 from ui.skin_selector import SkinSelector
 from ui.status_column import StatusColumn
@@ -20,6 +23,7 @@ class GaiaExpertShell(QFrame):
     WIDTH = 0  # pleine largeur — plus de sidebar fixe
     module_requested = pyqtSignal(int)
     mode_changed = pyqtSignal(str)
+    surface_mode_changed = pyqtSignal(str)
     skin_changed = pyqtSignal(str)
     theme_cycle_requested = pyqtSignal()
     agent_changed = pyqtSignal(str)
@@ -46,13 +50,21 @@ class GaiaExpertShell(QFrame):
         self.header.drawer_toggled.connect(self._on_drawer_toggle)
         chrome_lay.addWidget(self.header)
 
+        # Navigation principale a 2 niveaux (refonte Ga-ia : Ligne1 fixe + Ligne2 contextuelle)
+        self.nav_two_tier = NavTwoTier(initial_main="Ga-ia")
+        self.nav_two_tier.sub_tab_selected.connect(self._on_nav_sub_tab)
+        self.nav_two_tier.auto_toggled.connect(self._on_nav_auto)
+        chrome_lay.addWidget(self.nav_two_tier)
+
+        # AgentRail / ModuleChipBar : conserves comme attributs (compat gaia_opal)
+        # mais RETIRES du layout — NavTwoTier est desormais l'unique navigation.
+        # Cela elimine les widgets morts empiles dans le chrome.
         self.agent_rail = AgentRail()
         self.agent_rail.agent_selected.connect(self._on_agent_selected)
-        chrome_lay.addWidget(self.agent_rail)
-
+        self.agent_rail.hide()
         self.module_bar = ModuleChipBar()
         self.module_bar.module_requested.connect(self.module_requested.emit)
-        chrome_lay.addWidget(self.module_bar)
+        self.module_bar.hide()
 
         self.skin_selector = SkinSelector()
         self.skin_selector.skin_changed.connect(self._on_skin_changed)
@@ -65,21 +77,27 @@ class GaiaExpertShell(QFrame):
         self._body = QHBoxLayout()
         self._body.setContentsMargins(0, 0, 0, 0)
         self._body.setSpacing(0)
-        self._stage_host = QWidget()
-        self._stage_host.setObjectName("expert_stage_host")
-        stage_lay = QVBoxLayout(self._stage_host)
-        stage_lay.setContentsMargins(0, 0, 0, 0)
-        self._body.addWidget(self._stage_host, 1)
+        # Stage multi-surface (chat/monitor/operate/compose) — refonte Ga-ia
+        from ui.surface_views import SurfaceStack
+        self.surface_stack = SurfaceStack()
+        # Alias de compat : la vue chat du stack joue le role d'expert_stage_host
+        # (code existant + tests y reference _stage_host).
+        self._stage_host = self.surface_stack.view("chat")
+        self._body.addWidget(self.surface_stack, 1)
 
+        # Refonte Ga-ia : la barre de modes de surface (header) pilote le stack
+        self.header.surface_mode_changed.connect(self.surface_stack.set_mode)
+        self.header.surface_mode_changed.connect(self.surface_mode_changed.emit)
+
+        # StatusColumn / LiveCreations : conserves comme attributs (compat
+        # gaia_opal + tiroirs) mais RETIRES du layout — ils ne sont affiches
+        # QUE via _on_drawer_toggle (tiroir), pas empiles en permanence.
         self.status_column = StatusColumn(ping_fn=ping_fn)
         self.status_column.setVisible(False)
         self.status_column.setFixedWidth(0)
-        self._body.addWidget(self.status_column)
-
         self.live_creations = LiveCreations()
         self.live_creations.setVisible(False)
         self.live_creations.setFixedWidth(0)
-        self._body.addWidget(self.live_creations)
 
         self.insight_rail = InsightRail()
         ensure_insight_visible(self.insight_rail)
@@ -97,14 +115,15 @@ class GaiaExpertShell(QFrame):
         self.cluster_chip = None
 
     def mount_stage(self, widget: QWidget) -> None:
-        """Intègre CenterStage (ou pile de panneaux) dans le corps."""
-        lay = self._stage_host.layout()
+        """Intègre CenterStage (ou pile de panneaux) dans la vue Chat du stack."""
+        chat_view = self.surface_stack.view("chat")
+        lay = chat_view.layout() if chat_view.layout() else QVBoxLayout(chat_view)
         while lay.count():
             item = lay.takeAt(0)
             w = item.widget()
             if w and w is not widget:
                 w.setParent(None)
-        if widget.parent() is not self._stage_host:
+        if widget.parent() is not chat_view:
             lay.addWidget(widget)
 
     def set_chrome_visible(self, visible: bool) -> None:
@@ -196,6 +215,39 @@ class GaiaExpertShell(QFrame):
         self._sync_agent_combo(agent_id)
         self.agent_changed.emit(agent_id)
         self._open_primary_module(agent_id)
+
+    # --- Navigation 2 niveaux (refonte Ga-ia) ---
+    def _on_nav_sub_tab(self, app_id: str, detail=None) -> None:
+        main_tab = getattr(self.nav_two_tier, "_main", "?")
+        sub_label = "?"
+        try:
+            for lbl, aid, _d in self.nav_two_tier._SUBTABS.get(main_tab, []):
+                if aid == app_id and _d == detail:
+                    sub_label = lbl; break
+        except Exception:
+            pass
+        nav_sub_tab(main_tab, sub_label, app_id, detail)
+        idx = panel_index(app_id)
+        if idx < 0:
+            from core.defect_log import log_defect
+            log_defect("nav2 sub_tab", ValueError(f"app_id inconnu: {app_id}"))
+            return
+        self.module_requested.emit(idx)
+        # transmet le detail (sous-section du hub) au panneau cible si supporte
+        if detail:
+            try:
+                panel = self._stage_host.layout().itemAt(0).widget() \
+                    if self._stage_host.layout().count() else None
+                if panel is not None and hasattr(panel, "set_sub_tab"):
+                    panel.set_sub_tab(detail)
+            except Exception:
+                pass
+
+    def _on_nav_auto(self, on: bool) -> None:
+        self.header.auto_toggle.setChecked(on) if hasattr(self.header, "auto_toggle") else None
+        # bascule mode auto de l'agent (reutilise la logique agent 'auto')
+        self._open_primary_module("auto" if on else "")
+        self.agent_changed.emit("auto" if on else "")
 
     def _on_combo_agent(self, _index: int) -> None:
         agent_id = self.header.agent_combo.currentData()

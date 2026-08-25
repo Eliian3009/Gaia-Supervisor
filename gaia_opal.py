@@ -35,8 +35,13 @@ from core.gaia_common import GAIA_BASE, GAIA_VERSION, cfg
 # V39 — anti-crash UI : hooks globaux + helpers (import sûrs, PyQt6 paresseux)
 from core.exceptions import install as install_anti_crash
 from core.exceptions import report_exception, run_async, safe_reload
+# V-DEFECT — journal des defauts UI/runtime pendant l'usage (correction iterative)
+from core.defect_log import install_defect_hook, log_defect
+from core.interaction_observer import (
+    boot_stage, panel_switch, nav_sub_tab, tool_call, defect, summarize,
+)
+install_defect_hook()
 from ui.expert_shell import GaiaExpertShell
-from ui.center_stage import CenterStage
 from ui.themes import (
     THEMES,
     THEME_NAMES,
@@ -242,6 +247,7 @@ class GaiaOpalWindow(QMainWindow):
         self.setWindowTitle(f"Gaia-Opal · {GAIA_VERSION}")
         self.setMinimumSize(900, 600)
         self.resize(1100, 720)
+        boot_stage("window_created")
 
         # Widget central — colonne : [bannière kernel] + [sidebar | splitter]
         central = QWidget()
@@ -265,6 +271,10 @@ class GaiaOpalWindow(QMainWindow):
         self.expert_shell.theme_cycle_requested.connect(self._cycle_theme)
         self.expert_shell.skin_changed.connect(self._on_skin_changed)
         self.expert_shell.status_column.module_requested.connect(self._on_status_module_requested)
+        # Clic sur une pastille live Wi-Fi/BT/USB -> ouvre l'onglet Connexion
+        header = getattr(self.expert_shell, "header", None)
+        if header is not None and hasattr(header, "connection_requested"):
+            header.connection_requested.connect(lambda _k: self._open_connection_hub())
         self.expert_sidebar = self.expert_shell  # alias compat tests / scripts
         self.sidebar = self.expert_shell
         self.nav_buttons = self.expert_shell.nav_buttons
@@ -284,10 +294,27 @@ class GaiaOpalWindow(QMainWindow):
         self._panel_ids = panel_order()
 
         # === ZONE CENTRALE (dans le shell expert) ===
-        self.center_stage = CenterStage()
+        # SurfaceStack (chat/monitor/operate/compose) est instancie par
+        # expert_shell. La vue 'chat' EST un CenterStage : on l'utilise
+        # directement comme zone centrale pour le routage des ~32 apps,
+        # evitant le double-CenterStage de l'ancien montage via mount_stage.
+        self.surface_stack = self.expert_shell.surface_stack
+        self.center_stage = self.surface_stack.view("chat")  # CenterStage interne du stack
         self.panels = self.center_stage.stack
         self._create_panels()
-        self.expert_shell.mount_stage(self.center_stage)
+        # La vue chat du stack est deja ce CenterStage : aucun montage separe.
+        # Cablage du signal de mode de surface -> swap de la vue centrale.
+        self.expert_shell.surface_mode_changed.connect(self.surface_stack.set_mode)
+
+        # === PALETTE DE COMMANDES (Ctrl+K) — refonte Ga-ia ===
+        from ui.command_palette import CommandPalette
+        from PyQt6.QtGui import QKeySequence, QShortcut
+        self.command_palette = CommandPalette(self)
+        self.command_palette.app_selected.connect(self.switch_app_by_id)
+        self._ctrlk = QShortcut(QKeySequence("Ctrl+K"), self)
+        self._ctrlk.activated.connect(
+            lambda: self.command_palette.open_at(self.expert_shell.geometry())
+        )
 
         self.inspector = self.expert_shell
         self.status_column = self.expert_shell.status_column
@@ -558,6 +585,16 @@ class GaiaOpalWindow(QMainWindow):
             title = app_id
         self.statusBar().showMessage(f"[STAT] État -> {title}")
 
+    def _open_connection_hub(self) -> None:
+        """Ouvre l'onglet Connexion (pastilles live Wi-Fi/BT/USB)."""
+        try:
+            idx = panel_index("connection_hub")
+            self._switch_panel(idx)
+            self.statusBar().showMessage("[STAT] Connexion ouverte")
+        except Exception as e:
+            from core.defect_log import log_defect
+            log_defect("open connection_hub", e)
+
     def set_preview(self, text: str) -> None:
         """Affiche du contenu dans le panneau preview."""
         self.preview.show_content(text)
@@ -582,6 +619,7 @@ class GaiaOpalWindow(QMainWindow):
         self._sync_chat_chrome(app_id)
         flag = " [!] >=100 ms" if dt_ms >= 100.0 else ""
         print(f"[Gaia-Opal] switch {app_id}: {dt_ms:.1f} ms{flag}")
+        panel_switch(app_id, index=index, ms=dt_ms, ok=True)
 
     def _sync_chat_chrome(self, app_id: str) -> None:
         """Masque le chrome shell OU le chrome embarqué sur cube / gaia_hub / chat."""

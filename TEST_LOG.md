@@ -688,6 +688,33 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
   - Tauri build & launch : `gaia-desktop-bin` compilé et exécuté avec succès.
 - **Erreurs** : (aucune bloquante) — avertissement DRI3 standard en environnement headless X11.
 - **Notes** : Task 1 de `2026-08-20-gaia-os-tauri-rust-chat` terminée.
+## 2026-08-25 19:20 — plan-de-match (M4 câblage + M5 captures)
+- **Résultat** : PASS
+- **Action** : M4 = `gaia_opal.py` monte désormais `expert_shell.surface_stack` (SurfaceStack chat/monitor/operate/compose) au lieu de CenterStage seul ; `SurfaceModeBar` swap la vue via `header.surface_mode_changed -> surface_stack.set_mode` (déjà câblé dans expert_shell.py l.89). M5 = captures offscreen rendues (QPixmap) des 4 modes -> docs/tuto/screenshots/ + galerie README.
+- **Observé** : **M4_VERIFY PASS** (swap chat/monitor/operate/compose OK, `win.surface_stack` accessible) · py_compile gaia_opal+expert_shell COMPILE_OK · vision_analyze confirme monitor = Health Dashboard distinct du chat
+- **Note** : agent delegate M4 a fait le patch + test (COMPILE_OK), vérifié indépendamment par moi (M4_VERIFY PASS + captures). M8 (build EXE) toujours après merge main.
+
+## 2026-08-25 19:05 — plan-de-match (matches 1-3,6,7)
+- **Résultat** : PASS
+- **Action** : M1 PR body (`PR_BODY.md`) · M2 refs mortes docs+CSV (inspector_column/knowledge_drawer/gaia_installer -> insight_rail/apps.knowledge/install_gaia_opal.ps1) · M3 purge CSS mort minimal_qss (31+1 lignes) · M6 clone Bureau Tauri renommé `Gaia-Supervisor-TAURI-DEV` (brancle tauri-rust-chat-f932, .git intact) · M7 hook post-checkout really-refresh
+- **Observé** : FINAL_BOOT_OK 'Gaia-Opal · 1.0_Final' + EXIT_CLEAN · refs mortes actives = 0 · CSS mort = 0 · push `544a39f..ceda9d5`
+- **Note** : agent delegate M2 a fait la recon mais n'a pas écrit (corrigé manuellement) ; M4 (câblage modes) et M5 (captures) reportés à session dédiée ; M8 (build EXE) après merge main
+
+## 2026-08-25 18:55 — boot-cleanup-segmentation-versions
+- **Résultat** : PASS
+- **Commande / action** : suppression 4 .bat obsolètes (Log/Supervisor/Checklist-V1.0.1/V1.2.0) · raccourci Bureau `Gaia-Opal (Live).lnk` -> `Lancer-GaiaOpal.bat` (exe figé 16/08 archivé) · BOOT.md (chaîne boot + segmentation VERSION=1.0_Final vs Volumes V100-V1900) · README.md/README.en.md réécrits par agent · boot live offscreen `GaiaOpalWindow(app)`
+- **Attendu** : 1 launcher canonique · version affichée 1.0_Final · aucun .bat mort · README reflète refonte UI
+- **Observé** : **LIVE_BOOT_OK 'Gaia-Opal · 1.0_Final' version=1.0_Final** + EXIT_CLEAN · py_compile gaia_opal/gaia_opal_run/os/gaia_common exit 0 · README FR 17958 o / EN 6065 o
+- **Erreurs** : (aucune bloquante) — **re-détecté stat-cache empoisonné par checkpoints Cursor** en cours de route (worktree réécrit avec vieilles versions ; `git update-index --really-refresh` + `git checkout HEAD -- .` a récupéré l'état) ; clone Bureau `Desktop/Gaia-Supervisor` est sur branche `cursor/tauri-rust-chat-f932` (dev Tauri, distinct du canonique) — laissé intact
+- **Notes** : branche `audit/general-fixes` · voir BOOT.md pour matrice lanceurs + règle des 2 numérotations
+
+## 2026-08-25 18:19 — ui-refonte-surfaces-5types
+- **Résultat** : PASS
+- **Commande / action** : audit statique 2 agents (réfs modules supprimés + py_compile 14 fichiers) · pytest `tests/test_audit_superviseur_fixes.py` (venv runtime D:/Gaia) · `smoke_test.py --boot` (.venv repo) · boot GUI offscreen `GaiaOpalWindow(app, kernel_status=_boot_kernel())`
+- **Attendu** : zéro référence morte vers gaia_installer/inspector_column/knowledge_drawer/opal_v3_qss · compile OK · 10 tests verts · fenêtre créée+affichée, arrêt propre
+- **Observé** : **GO** (0 réf cassée dans code/specs ; docs obsolètes listées à jour plus tard) · py_compile exit 0 · **10 passed** (1.84s) · boot-chain GREEN 8/8 · **BOOT_OK 'Gaia-Opal · 1.0_Final'** + EXIT_CLEAN
+- **Erreurs** : (aucune bloquante) — pytest absent du `.venv` repo (suite exécutée via `D:/Gaia/.venv`) ; import direct racine exige le PYTHONPATH machine posé par les lanceurs (racine+core+modules)
+- **Notes** : branche `audit/general-fixes` · palette Ctrl+K + SurfaceModeBar chat/monitor/operate/compose + NavTwoTier navigation unique · piège détecté : checkpoints Cursor empoisonnent le stat-cache git (`git update-index --really-refresh` = remède)
 
 ## 2026-08-15 19:20 — full-debug-systematic-2teams
 - **Résultat** : PASS (cœur prod) · 18 FAIL (intégration infra)

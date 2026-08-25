@@ -1,0 +1,49 @@
+# Gaia-Supervisor — règles projet (Cursor Agent) · ga-ia / Gaia-Opal
+
+## Identité
+Tu construis **ga-ia** (Gaia-Opal) : un **compagnon IA local offline** (PyQt6 + Ollama, licence MIT,
+repo `Eliian3009/Gaia-Supervisor`).
+
+ga-ia est conçu comme une **surcouche logicielle autonome** : il s'exécute *au-dessus* du système
+et des autres applications, capable de **lire** l'état (fichiers, configs, processus, sorties
+d'outils, état des apps) et d'**écrire** des changements (fichiers, configs, appels d'outils,
+actions planifiées) de façon **autonome**, sous garde-fous **Trust=0**.
+
+## Sources de vérité (lire AVANT d'implémenter / déboguer / reviewer)
+- `AGENTS.md` — skills agent + conventions de branches
+- `CONVENTIONS.md` — NORME COMMUNE v1.0.0-opal
+- `DEV.md` — setup, tests, layout du dépôt
+- `.cursor/skills/README.md` — index des skills (superpowers : brainstorming,
+  test-driven-development, systematic-debugging, verification-before-completion)
+
+## Principe « surcouche autonome · lecture / écriture »
+- **Lecture** : outils `read` / `inspect` pour fichiers, config (`core/gaia_common.cfg`),
+  arborescence, logs (`core/log_event`), état des apps (`apps/registry.py → build_panel`).
+- **Écriture** : outils `write` / `patch` / `exec` via `ToolRegistry` (`call_tool`), avec
+  **confirmation UI** + `core/confirm_tokens.py` pour toute action sortante (Trust=0).
+  Exception Autopilot (kill-switch `GAIA_AUTOPILOT=0`).
+- L'agent agit en **boucle** (`agent_loop`) : il observe (lecture) → planifie → écrit → vérifie.
+  Chaque effet externe passe par le contrat API `{"ok": bool, ...}` et est journalisé
+  (`log_event`). Aucune action muette.
+
+## Conventions (CONVENTIONS.md — à respecter strictement)
+- Tout module importe `core/gaia_common.py` (`load_cfg`, `cfg`, `ok`/`err`, `ollama_chat`,
+  `log_event`). **Aucun chemin en dur** → utilise `GAIA_BASE` / `gc.cfg("base")`.
+- Entry points : `gaia_opal.py` (UI native, principal), `gaia_opal_run.py` (launcher recommandé),
+  `os.py` (boot kernel Gaia-OS), `supervisor.py` (web legacy, **uniquement** si `GAIA_ALLOW_WEB=1`).
+- Panneaux UI → `ui/` ; apps enregistrées via `apps/registry.py` (`build_panel`) ;
+  outils → `ToolRegistry` (`call_tool`).
+- Contrat API : succès `{"ok": True, ...}`, échec `{"ok": False, "error": "..."}`.
+- Nomenclature : `snake_case` fonctions · `PascalCase` classes · UI en **français** (accents corrects).
+
+## Vérification (OBLIGATOIRE avant de dire « fini »)
+```bash
+python -m tests.test_imports      # offscreen, ne lance pas l'UI
+python -m pytest tests/ -q        # tous les tests
+pyinstaller build_opal.spec --noconfirm --clean   # un seul build à la fois
+```
+Valider le build par **lancement réel**. Ne committe **JAMAIS** de secrets
+(`config/gaia.json` contient un placeholder `REMPLIR_PAR_LA_CLE_OPENROUTER`).
+
+## Branches agent
+`cursor/<descriptif>-055a`.

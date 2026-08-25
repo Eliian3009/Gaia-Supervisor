@@ -107,7 +107,7 @@ def main() -> int:
     win.show()
     app.processEvents()
     time.sleep(0.5)
-    # Chrome expert masqué sur apps chat (P0-2) — tester les skins hors chat
+    # Chrome expert masqué sur apps chat (P0-2) — tester les themes hors chat
     win.switch_app_by_id("files")
     app.processEvents()
     time.sleep(0.2)

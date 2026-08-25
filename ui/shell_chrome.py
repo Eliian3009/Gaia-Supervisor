@@ -32,6 +32,8 @@ from ui.pill_metrics import (
     apply_row_layout,
 )
 from ui.ui_typography import chrome_font
+from ui.connection_status_bar import ConnectionStatusBar
+from ui.surface_mode_bar import SurfaceModeBar
 
 
 class ShellHeader(QFrame):
@@ -39,16 +41,21 @@ class ShellHeader(QFrame):
 
     theme_cycle_requested = pyqtSignal()
     mode_changed = pyqtSignal(str)
+    surface_mode_changed = pyqtSignal(str)
     drawer_toggled = pyqtSignal(str, bool)
+    connection_requested = pyqtSignal(str)  # relay de conn_bar : "wifi"|"bluetooth"|"usb"
 
     def __init__(self, initial_mode: str, theme_name: str, *, expert: bool = True, parent=None):
         super().__init__(parent)
         self.setObjectName("minimal_header")
-        self.setFixedHeight(CHROME_HEADER_H)
         self._expert = expert
-        lay = QHBoxLayout(self)
-        lay.setContentsMargins(*CHROME_ROW_MARGINS)
+        root = QVBoxLayout(self)
+        root.setContentsMargins(*CHROME_ROW_MARGINS)
+        root.setSpacing(2)
+        lay = QHBoxLayout()
+        lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(TAB_SPACING)
+        root.addLayout(lay, 0)
 
         brand = QLabel("Ga-ia")
         brand.setObjectName("minimal_brand")
@@ -103,11 +110,23 @@ class ShellHeader(QFrame):
         self.mode_switch.mode_changed.connect(self.mode_changed.emit)
         lay.addWidget(self.mode_switch)
 
+        # Barre de modes de surface (chat/monitor/operate/compose) — refonte Ga-ia
+        self.surface_mode_bar = SurfaceModeBar("chat")
+        self.surface_mode_bar.setObjectName("surface_mode_bar")
+        self.surface_mode_bar.surface_mode_changed.connect(self.surface_mode_changed.emit)
+        lay.addWidget(self.surface_mode_bar)
+
         ver = QLabel(f"v{GAIA_VERSION.split('-')[0]}")
         ver.setObjectName("minimal_muted")
         ver.setFont(chrome_font(8))
         ver.setToolTip(f"v{GAIA_VERSION}")
         lay.addWidget(ver)
+
+        # Rangée 2 : pastilles live Wi-Fi / Bluetooth / USB (sous le logo Ga-ia)
+        self.conn_bar = ConnectionStatusBar()
+        root.addWidget(self.conn_bar, 0)
+        self.conn_bar.start()
+        self.conn_bar.connection_requested.connect(self.connection_requested.emit)
 
     def set_theme_label(self, name: str) -> None:
         if hasattr(self, "theme_btn"):

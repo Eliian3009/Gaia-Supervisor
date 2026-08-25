@@ -118,7 +118,7 @@ def ambient_stage_qss(t: dict | None = None) -> str:
     s = _dark_gradient_stops(t)
     panel = t["panel"]
     return f"""
-    QWidget#expert_stage_host, QWidget#gaia_minimal_root {{
+    QWidget#surface_stack, QWidget#gaia_minimal_root {{
         background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
             stop:0 {s['top']}, stop:0.18 {s['upper']},
             stop:0.5 {s['mid']}, stop:0.82 {s['deep']}, stop:1 {s['floor']});

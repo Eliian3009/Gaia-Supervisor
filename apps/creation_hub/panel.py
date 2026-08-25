@@ -61,13 +61,13 @@ class CreationHubPanel(BaseAppPanel):
         prefs.addWidget(self.fidelity, 1)
         self.body_layout.addLayout(prefs)
 
-        tabs = QTabWidget()
-        tabs.addTab(self._tab_photo(), "📷 Photo")
-        tabs.addTab(self._tab_edit(), "✏ Retouche")
-        tabs.addTab(self._tab_video(), "🎬 Vidéo")
-        tabs.addTab(self._tab_music(), "🎵 Musique")
-        tabs.addTab(self._tab_rework(), "🔄 Retravailler")
-        self.body_layout.addWidget(tabs, 1)
+        self.tabs = QTabWidget()
+        self.tabs.addTab(self._tab_photo(), "📷 Photo")
+        self.tabs.addTab(self._tab_edit(), "✏ Retouche")
+        self.tabs.addTab(self._tab_video(), "🎬 Vidéo")
+        self.tabs.addTab(self._tab_music(), "🎵 Musique")
+        self.tabs.addTab(self._tab_rework(), "🔄 Retravailler")
+        self.body_layout.addWidget(self.tabs, 1)
 
         row = QHBoxLayout()
         for label, app_id in (
@@ -83,6 +83,13 @@ class CreationHubPanel(BaseAppPanel):
         self.body_layout.addLayout(row)
 
         self.set_status("Choisissez un type de création ou ouvrez un studio détaillé.", True)
+
+    def set_sub_tab(self, detail: str) -> None:
+        """Selectionne l'onglet interne depuis la nav 2 niveaux (Création)."""
+        idx = {"photo": 0, "editor": 1, "video": 2, "music": 3, "rework": 4,
+               "player": 2}.get(str(detail))
+        if idx is not None and hasattr(self, "tabs"):
+            self.tabs.setCurrentIndex(idx)
 
     def _tab_photo(self) -> QWidget:
         w = QWidget()

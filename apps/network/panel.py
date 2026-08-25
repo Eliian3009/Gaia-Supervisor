@@ -249,10 +249,32 @@ class NetworkPanel(BaseAppPanel):
         )
 
     def _network_module(self):
-        return import_module("network_devices")
+        try:
+            return import_module("network_devices")
+        except Exception:
+            try:
+                return import_module("modules.network_devices")
+            except Exception as _e:
+                try:
+                    from core.defect_log import log_defect
+                    log_defect("import network_devices", _e)
+                except Exception:
+                    pass
+                raise
 
     def _bt_module(self):
-        return import_module("bluetooth_devices")
+        try:
+            return import_module("bluetooth_devices")
+        except Exception:
+            try:
+                return import_module("modules.bluetooth_devices")
+            except Exception as _e:
+                try:
+                    from core.defect_log import log_defect
+                    log_defect("import bluetooth_devices", _e)
+                except Exception:
+                    pass
+                raise
 
     def _call(self, module: str, fn_name: str, **kwargs: Any) -> dict[str, Any]:
         try:

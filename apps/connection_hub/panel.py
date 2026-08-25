@@ -27,11 +27,11 @@ class ConnectionHubPanel(BaseAppPanel):
         self._build_ui()
 
     def _build_ui(self) -> None:
-        tabs = QTabWidget()
-        tabs.addTab(self._wifi_tab(), "📶 Wi-Fi")
-        tabs.addTab(self._bt_tab(), "🔵 Bluetooth")
-        tabs.addTab(self._usb_tab(), "🔌 USB / Caméras")
-        self.body_layout.addWidget(tabs, 1)
+        self.tabs = QTabWidget()
+        self.tabs.addTab(self._wifi_tab(), "📶 Wi-Fi")
+        self.tabs.addTab(self._bt_tab(), "🔵 Bluetooth")
+        self.tabs.addTab(self._usb_tab(), "🔌 USB / Caméras")
+        self.body_layout.addWidget(self.tabs, 1)
         self.install_simple_result_area()
 
         auto_row = QHBoxLayout()
@@ -44,6 +44,12 @@ class ConnectionHubPanel(BaseAppPanel):
         open_btn.clicked.connect(lambda: self.open_app_requested.emit("network"))
         auto_row.addWidget(open_btn)
         self.body_layout.addLayout(auto_row)
+
+    def set_sub_tab(self, detail: str) -> None:
+        """Selectionne l'onglet interne (wifi/bt/usb) depuis la nav 2 niveaux."""
+        idx = {"wifi": 0, "bt": 1, "usb": 2}.get(str(detail))
+        if idx is not None and hasattr(self, "tabs"):
+            self.tabs.setCurrentIndex(idx)
 
     def _wifi_tab(self) -> QWidget:
         w = QWidget()

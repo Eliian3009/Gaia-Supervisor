@@ -130,7 +130,7 @@ core/agents/
 |------|---------|--------------|
 | Sidebar expert | `ui/expert_sidebar.py` | 6 groupes par agent, rails colorés, quick pins (1/agent) |
 | Centre | `ui/center_stage.py` | Badge agent + titre module visible |
-| Inspecteur | `ui/inspector_column.py` | Onglets ⚡ État / 🎨 Créations thématisés |
+| Inspecteur | `ui/insight_rail.py` | Onglets ⚡ État / 🎨 Créations thématisés (remplace `ui/inspector_column.py`) |
 | Mode simple | `ui/gaia_minimal.py` | Rail pills colorées (7 agents) sous l'en-tête |
 | Tokens | `ui/agent_tokens.py` | Couleurs et badges par agent |
 

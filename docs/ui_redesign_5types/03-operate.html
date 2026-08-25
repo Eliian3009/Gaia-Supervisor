@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@page { size: A4; margin: 14mm; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: "Segoe UI", "DejaVu Sans", sans-serif;
+  background: #1a120a; color: #f4e9d8; }
+.wrap { background: linear-gradient(160deg,#1c1409,#0f0a04);
+  border:1px solid rgba(255,179,71,0.25); border-radius:14px; padding:22px 26px;
+  min-height: 262mm; }
+.kicker { color:#ffb347; letter-spacing:3px; font-size:11px; text-transform:uppercase; }
+h1 { font-size:30px; margin:4px 0 2px; color:#ffb347; }
+h2 { font-size:14px; color:#ffb347; border-bottom:1px solid rgba(255,179,71,0.25);
+  padding-bottom:4px; margin-top:18px; }
+.principle { font-size:13px; line-height:1.5; color:#f4e9d8; opacity:.92; }
+.grid { display:flex; gap:14px; }
+.col { flex:1; }
+.layout, .colors, .gaia, .mock { font-size:12px; line-height:1.5; }
+.mock { background:rgba(40,30,18,0.55); border:1px solid rgba(255,179,71,0.25); border-radius:10px;
+  padding:10px 12px; font-family:"Consolas","DejaVu Sans Mono",monospace;
+  font-size:11px; white-space:pre; color:#ffb347; line-height:1.35; }
+ul { margin:6px 0; padding-left:16px; }
+li { font-size:12px; margin-bottom:7px; }
+.meta { color:#b89a78; font-size:10.5px; }
+.tag { display:inline-block; background:rgba(40,30,18,0.55); border:1px solid rgba(255,179,71,0.25);
+  border-radius:20px; padding:2px 10px; font-size:10px; color:#ffb347; margin:2px 4px 0 0; }
+.foot { margin-top:14px; font-size:10px; color:#8a755a; text-align:right; }
+</style></head><body><div class="wrap">
+<div class="kicker">TYPE 03 / PILOTER</div>
+<h1>Operate — La console de pilotage</h1>
+<h2>Principe</h2><div class="principle">Surface d'action dense : on lance, arrete, redirige des agents. Pour les utilisateurs qui veulent un controle fin, pas une conversation passive.</div>
+<div class="grid">
+  <div class="col"><h2>Layout typique</h2><div class="layout">Panneaux multiples (un par agent/process) + barre d'actions + statut par ligne. Souvent TUI ou multi-pane.</div></div>
+  <div class="col"><h2>Couleurs / Matiere</h2><div class="colors">Verre ambre sombre, bordures vives, etats colores (run/stop/err). Densite elevee, peu de vide.</div>
+    <div><span class="tag">console</span><span class="tag">actions</span><span class="tag">fleet</span><span class="tag">control</span><span class="tag">TUI</span></div></div>
+</div>
+<h2>Exemples reels (GitHub / HF)</h2>
+<ul><li><b>patrickdappollonio/dux</b> — TUI qui lance plusieurs agents de codage en parallele<br><span class="meta">★66 · multi-agent TUI</span></li><li><b>dotdevdotdev/agentwire-dev</b> — Cockpit self-hosted clavier pour une flotte d&#x27;agents<br><span class="meta">★20 · cockpit</span></li><li><b>Dicklesworthstone/ntm</b> — Named Tmux Manager : coordonne plusieurs agents<br><span class="meta">★428 · tmux mgr</span></li></ul>
+<h2>Pertinence pour Ga-ia</h2><div class="gaia">Ga-ia pourrait offrir un mode 'Operate' (au-dela du chat) pour surveiller et rediriger ses 24 modules/agents en parallele — utile pour le mode expert.</div>
+<h2>Maquette (esprit)</h2><div class="mock">┌─ GA-IA · OPERATE ─────────────┐
+│ [+ agent] [■ stop] [↻ restart]  │
+├──────────┬──────────┬───────────┤
+│ hermes   │ dsh      │ auto      │
+│ RUN ▓▓▓░  │ RUN ▓▓░░ │ IDLE      │
+│ task #12 │ task #3  │ waiting   │
+│ [log]    │ [log]    │ [log]     │
+└──────────┴──────────┴───────────┘</div>
+<div class="foot">Ga-ia UI inspiration · Type TYPE 03 / PILOTER · palette ambre/glass conservee</div>
+</div></body></html>
