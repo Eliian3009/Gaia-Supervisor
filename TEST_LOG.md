@@ -4,6 +4,12 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-25 19:05 — plan-de-match (matches 1-3,6,7)
+- **Résultat** : PASS
+- **Action** : M1 PR body (`PR_BODY.md`) · M2 refs mortes docs+CSV (inspector_column/knowledge_drawer/gaia_installer -> insight_rail/apps.knowledge/install_gaia_opal.ps1) · M3 purge CSS mort minimal_qss (31+1 lignes) · M6 clone Bureau Tauri renommé `Gaia-Supervisor-TAURI-DEV` (brancle tauri-rust-chat-f932, .git intact) · M7 hook post-checkout really-refresh
+- **Observé** : FINAL_BOOT_OK 'Gaia-Opal · 1.0_Final' + EXIT_CLEAN · refs mortes actives = 0 · CSS mort = 0 · push `544a39f..ceda9d5`
+- **Note** : agent delegate M2 a fait la recon mais n'a pas écrit (corrigé manuellement) ; M4 (câblage modes) et M5 (captures) reportés à session dédiée ; M8 (build EXE) après merge main
+
 ## 2026-08-25 18:55 — boot-cleanup-segmentation-versions
 - **Résultat** : PASS
 - **Commande / action** : suppression 4 .bat obsolètes (Log/Supervisor/Checklist-V1.0.1/V1.2.0) · raccourci Bureau `Gaia-Opal (Live).lnk` -> `Lancer-GaiaOpal.bat` (exe figé 16/08 archivé) · BOOT.md (chaîne boot + segmentation VERSION=1.0_Final vs Volumes V100-V1900) · README.md/README.en.md réécrits par agent · boot live offscreen `GaiaOpalWindow(app)`
