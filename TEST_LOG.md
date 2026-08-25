@@ -4,6 +4,14 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-25 18:19 — ui-refonte-surfaces-5types
+- **Résultat** : PASS
+- **Commande / action** : audit statique 2 agents (réfs modules supprimés + py_compile 14 fichiers) · pytest `tests/test_audit_superviseur_fixes.py` (venv runtime D:/Gaia) · `smoke_test.py --boot` (.venv repo) · boot GUI offscreen `GaiaOpalWindow(app, kernel_status=_boot_kernel())`
+- **Attendu** : zéro référence morte vers gaia_installer/inspector_column/knowledge_drawer/opal_v3_qss · compile OK · 10 tests verts · fenêtre créée+affichée, arrêt propre
+- **Observé** : **GO** (0 réf cassée dans code/specs ; docs obsolètes listées à jour plus tard) · py_compile exit 0 · **10 passed** (1.84s) · boot-chain GREEN 8/8 · **BOOT_OK 'Gaia-Opal · 1.0_Final'** + EXIT_CLEAN
+- **Erreurs** : (aucune bloquante) — pytest absent du `.venv` repo (suite exécutée via `D:/Gaia/.venv`) ; import direct racine exige le PYTHONPATH machine posé par les lanceurs (racine+core+modules)
+- **Notes** : branche `audit/general-fixes` · palette Ctrl+K + SurfaceModeBar chat/monitor/operate/compose + NavTwoTier navigation unique · piège détecté : checkpoints Cursor empoisonnent le stat-cache git (`git update-index --really-refresh` = remède)
+
 ## 2026-08-15 19:20 — full-debug-systematic-2teams
 - **Résultat** : PASS (cœur prod) · 18 FAIL (intégration infra)
 - **Commande / action** : pytest full 662 tests (timeout 90s) · 2 équipes A/B · compileall · registry 461 · gate 61 passed
