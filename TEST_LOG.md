@@ -1465,3 +1465,10 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Action** : `git checkout main` + `merge --ff-only origin/main` (69 commits Tauri, main local était ancêtre pur) + `git merge audit/general-fixes --no-edit` (conflits .gitignore + TEST_LOG résolus en gardant les 2 côtés, ordre chrono 22/08 puis 25/08) + `git push origin main`.
 - **Observé** : MAIN_BOOT_OK 'Gaia-Opal · 1.0_Final' same_stack=True (post-merge) · py_compile gaia_opal/expert_shell/surface_views = 0 · push `5c08311..c5833e3`. `build.yml` (Gaia-Opal V1310 Build) se déclenche auto sur push main -> build EXE Windows lancé sur GitHub (windows-latest).
 - **Note** : M8 = build CI en cours (run visible dans Actions GitHub). Tous les matchs M1-M8 terminés.
+
+## 2026-08-25 20:10 — captures 5 skins UI + galerie README
+- **Résultat** : PASS
+- **Commande / action** : boot offscreen unique, pour chaque concept (chat-first/hub-tuiles/rail-contextuel/onglets-recherche/flux-unique): `_apply_theme_and_zoom(theme_associe)` + `apply_skin(slug)` + `win.render(QPixmap)` -> docs/tuto/screenshots/skin-*.png
+- **Attendu** : 5 PNG distincts representant chaque slug par son accent signature (layout chrome unifie rail-contextuel par design — voir ui/skin_layouts.py l.13)
+- **Observé** : **5/5 OK, 5 MD5 distincts** (58544-66994 o) · accents: vert Crystal/bleu Friendly/ambre Rouille/violet/teal Opal · vision_analyze indisponible (401 auth depuis switch modele) — preuve par hash+taille
+- **Notes** : Bureau nettoye (skin-*.png) ; README.md section "Les 5 skins UI" ajoutee ; skin par defaut restaure (rail-contextuel)

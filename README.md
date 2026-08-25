@@ -123,6 +123,19 @@ Captures régénérées en VM Linux (`GAIA_SIM=1`, `QT_QPA_PLATFORM=offscreen`) 
 | ![UI refonte operate](docs/tuto/screenshots/01-refonte-ui-operate.png) | Mode **Operate** — grille multi-agents / ops |
 | ![UI refonte compose](docs/tuto/screenshots/01-refonte-ui-compose.png) | Mode **Compose** — atelier visuel canvas (glisser-déposer modules) |
 
+### Les 5 skins UI (concepts `core/ui_skin.py`)
+
+> Le layout chrome est unifié « rail-contextuel » par design ; chaque concept se distingue
+> par son **accent signature** rendu ici via son thème associé.
+
+| Skin | Accent / thème | Capture |
+|------|----------------|---------|
+| 💬 Chat d'abord (`chat-first`) | Vert · Gaia Crystal | ![skin chat-first](docs/tuto/screenshots/skin-chat-first.png) |
+| ◼ Hubs en tuiles (`hub-tuiles`) | Bleu · Gaia Friendly | ![skin hub-tuiles](docs/tuto/screenshots/skin-hub-tuiles.png) |
+| │ Rail contextuel (`rail-contextuel`, défaut) | Ambre · Orange Rouille | ![skin rail-contextuel](docs/tuto/screenshots/skin-rail-contextuel.png) |
+| ⋯ Onglets + recherche (`onglets-recherche`) | Violet · Ga-ia Violet | ![skin onglets](docs/tuto/screenshots/skin-onglets-recherche.png) |
+| ↓ Flux unique (`flux-unique`) | Teal · Opal Pro | ![skin flux-unique](docs/tuto/screenshots/skin-flux-unique.png) |
+
 ### Mode novice
 
 | Capture | Description |
