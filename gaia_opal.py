@@ -300,6 +300,16 @@ class GaiaOpalWindow(QMainWindow):
         self._create_panels()
         self.expert_shell.mount_stage(self.center_stage)
 
+        # === PALETTE DE COMMANDES (Ctrl+K) — refonte Ga-ia ===
+        from ui.command_palette import CommandPalette
+        from PyQt6.QtGui import QKeySequence, QShortcut
+        self.command_palette = CommandPalette(self)
+        self.command_palette.app_selected.connect(self.switch_app_by_id)
+        self._ctrlk = QShortcut(QKeySequence("Ctrl+K"), self)
+        self._ctrlk.activated.connect(
+            lambda: self.command_palette.open_at(self.expert_shell.geometry())
+        )
+
         self.inspector = self.expert_shell
         self.status_column = self.expert_shell.status_column
         self.live_creations = self.expert_shell.live_creations

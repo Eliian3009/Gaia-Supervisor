@@ -33,6 +33,7 @@ from ui.pill_metrics import (
 )
 from ui.ui_typography import chrome_font
 from ui.connection_status_bar import ConnectionStatusBar
+from ui.surface_mode_bar import SurfaceModeBar
 
 
 class ShellHeader(QFrame):
@@ -40,6 +41,7 @@ class ShellHeader(QFrame):
 
     theme_cycle_requested = pyqtSignal()
     mode_changed = pyqtSignal(str)
+    surface_mode_changed = pyqtSignal(str)
     drawer_toggled = pyqtSignal(str, bool)
     connection_requested = pyqtSignal(str)  # relay de conn_bar : "wifi"|"bluetooth"|"usb"
 
@@ -107,6 +109,12 @@ class ShellHeader(QFrame):
         self.mode_switch = ModeSwitch(initial_mode)
         self.mode_switch.mode_changed.connect(self.mode_changed.emit)
         lay.addWidget(self.mode_switch)
+
+        # Barre de modes de surface (chat/monitor/operate/compose) — refonte Ga-ia
+        self.surface_mode_bar = SurfaceModeBar("chat")
+        self.surface_mode_bar.setObjectName("surface_mode_bar")
+        self.surface_mode_bar.surface_mode_changed.connect(self.surface_mode_changed.emit)
+        lay.addWidget(self.surface_mode_bar)
 
         ver = QLabel(f"v{GAIA_VERSION.split('-')[0]}")
         ver.setObjectName("minimal_muted")
