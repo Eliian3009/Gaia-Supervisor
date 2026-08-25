@@ -1,48 +1,51 @@
-# PR — Correction générale du noyau Gaia-OS (framework « Superviseur Ga-ia »)
+# PR — audit/general-fixes → main (Gaia-Opal · 1.0_Final)
 
-## Contexte
-Audit complet du noyau (`kernel/`, `core/`, `boot/`, `apps/base.py`, `apps/registry.py`)
-via le framework **Superviseur Ga-ia** (4 agents virtuels : Architecte Système, Expert
-Sécurité, Optimiseur Performance, Ingénieur QA). Aucun fichier modifié sans validation.
+**Résumé** : Refonte UI « 5 surfaces » (palette Ctrl+K + barre de modes chat/monitor/operate/compose + navigation 2 niveaux NavTwoTier), nettoyage des modules morts, documentation boot/versions, et sécurisation du lancement.
 
-Branche : `audit/general-fixes` (4 commits de correction + rapports d'audit).
+**Statut validation** : ✅ audit statique GO · ✅ pytest 10/10 · ✅ boot GUI offscreen `BOOT_OK 'Gaia-Opal · 1.0_Final'` + EXIT_CLEAN · ✅ py_compile exit 0.
 
-## Corrections appliquées
+---
 
-### 🔴 P0 — Critiques (impact fonctionnel direct)
-| Module | Défaut | Correctif |
-|--------|--------|-----------|
-| `kernel/kernel.py` | `shutdown()` ne libère pas le bus → fuite 4 threads daemon | `self.bus.shutdown()` ajouté |
-| `kernel/kernel.py` | `phase: self.state` invalide dans le rapport d'erreur boot | `phase: "boot"` |
-| `kernel/gaia.py` | `msgs[-10:]` exclut le prompt système >6ᵉ tour → l'agent perd ses règles | prompt système conservé + `context` réellement utilisé |
-| `kernel/gaia.py` | Race condition `_history` (partagé) | verrou `self._lock` sur `reason()`/`call_tool()` |
-| `kernel/node.py` | `stop_auto_discovery()` orphelin (pas de `join()`) | `join()` avec timeout |
-| `kernel/eventbus.py` | Nouvelle event loop par coroutine + `self._loop` mort + code mort | exécution isolée dans l'executor, suppression `_loop`/`_WILDCARD_RE` |
-| `kernel/orchestrator.py` | `fridge.event.new` mort (handler le rejette) + `stop()` ne désabonne pas | alias accepté + `stop()` unsubscribe |
-| `core/bootstrap.py` | `D:\Gaia` en dur (`gaia.json['base']`) → portabilité cassée | lecture `GAIA_BASE` env > racine repo |
-| `core/autonomous_planner.py` | `D:\Gaia` en dur + `fn() or {ok}` (faux succès) | `GAIA_BASE` + résultat réel |
-| `core/encryption_at_rest.py` | Sel dérivé de `GAIA_BASE` → **statique** → KDF neutralisée | `os.urandom(16)` |
-| `core/audit_log.py` | Race `_load()` hors `_lock` → chaîne de hash cassée | `_load()` sous `_lock` |
-| `core/automation_rules.py` | `notify_log` : `_do_log(p) or _do_notify(p)` → **notif jamais envoyée** | `_do_notify_log()` exécute les deux |
-| `core/benchmark.py` | Pollue la mémoire épisodique à chaque `record()` | lecture seule |
-| `core/behavioral.py` | `_load()` sans fallback → crash/perte données | fallback fichier + sauvegarde robuste |
-| `boot/config.py` | `status` renvoie `ok:True` même si config cassée | `status` reflète l'erreur |
-| `boot/gaia.py`, `boot/supervisor.py` | `on_start()` non protégé → boot échoue si agent KO | `try/except` + émet `*.boot.error` |
-| `apps/base.py` | `Ctrl+1..9` mort (`AppRegistry` inexistante) + log double | `list_apps()` + log unique |
-| `apps/registry.py` | `ui_cube` non importable (`ui/` absent de sys.path) | `ui.ui_cube` |
+## 🎯 Changements principaux
 
-### 🟠 P1 / 🟡 P2
-- `core/auto_diag.py` : `shutil.disk_usage("/")` non portable Windows → racine disque courant.
-- `core/degraded_mode.py` : `8.8.8.8` en dur + `socket.setdefaulttimeout` global (effet de bord) → timeout local + DNS localhost.
+### 1. Refonte UI — surfaces 5 types (`e7d3efb`)
+- **Palette de commandes `Ctrl+K`** (`ui/command_palette.py`) : ouvre un module, bascule de surface, exécute une action.
+- **Barre de modes `SurfaceModeBar`** (`ui/surface_mode_bar.py`) : `chat` · `monitor` · `operate` · `compose`, sélectionnable à chaud.
+- **`NavTwoTier`** (`ui/shell_chrome.py`) : navigation 2 niveaux unique (Ligne1 = 5 hubs, Ligne2 = modules du hub). Remplace `AgentRail` + `ModuleChipBar` (retirés du layout).
+- Vues surfaces (`ui/surface_views.py`) + canevas création (`ui/compose_canvas.py`).
 
-## Garde-fous respectés
-- Aucune signature publique changée (≤10 msg : comportement strictement identique).
-- Topologie 2 nœuds, garde RJ45, Trust=0, format `gaia.*` préservés.
-- Chaque correctif accompagné d'un test de non-régression (voir rapports).
+### 2. Suppression modules morts (`dc63b5d`)
+`gaia_installer`, `inspector_column`, `knowledge_drawer`, `opal_v3_qss` supprimés — **audit : zéro référence restante** (imports, specs, scripts).
 
-## Preuves
-- `py_compile` des 19 fichiers modifiés : OK.
-- Vérification ad-hoc post-correction : **19/19** défauts confirmés corrigés, branche `audit/general-fixes` + 4 commits.
+### 3. Corrections bugs réels (`80880f8`)
+- `QPalette.ColorRole.Chunk` → `Window`/`Highlight` (rôle inexistant en Qt).
+- Imports `gaia_chat` → `core.gaia_chat` ; sélecteurs `expert_stage_host` → `surface_stack`.
 
-## Tests proposés (non exécutés — à valider)
-Voir `AUDIT_CORE_REPORT.md` et `AUDIT_BOOT_REPORT.md` (blocs pytest par module).
+### 4. Boot & versions (`544a39f`)
+- **`BOOT.md`** : chaîne de boot canonique (`Lancer-GaiaOpal.bat` → `_boot.bat` → `gaia_opal_run.py` → `os.py` → `gaia_opal.py`) + segmentation `VERSION=1.0_Final` vs Volumes `V100→V1900`.
+- Suppression 4 `.bat` obsolètes (`-Log` auto-OBSOLETE, `-Supervisor` legacy web, `Checklist-V1.0.1/V1.2.0`).
+- Raccourci Bureau **`Gaia-Opal (Live).lnk`** → launcher live (l'exe figé 16/08 est archivé).
+- README.md / README.en.md mis à jour (FR/EN).
+
+### 5. Robustesse build/deploy
+- `build_opal.spec` corrigé (chemins `core/`, bundle bootstrap/root) · `core.defect_log` dans hiddenimports · `modules/__init__.py` (rend `modules` package) · `deploy/build_and_deploy.ps1` (kill+build+copie Bureau+raccourci 1 passe).
+- `.gitignore` : `models/` (24 Go) + `__pycache__/`.
+- `.cursorrules` : règles projet Cursor Agent (identité ga-ia, Trust=0).
+
+---
+
+## 🧪 Vérification
+| Preuve | Résultat |
+|---|---|
+| Audit statique (réfs cassées + compile) | GO — 0 référence morte, py_compile 14/14 |
+| pytest non-régression | **10/10** (`tests/test_audit_superviseur_fixes.py`) |
+| Boot kernel | GREEN 8/8 (`smoke_test.py --boot`) |
+| Boot GUI offscreen | **`BOOT_OK 'Gaia-Opal · 1.0_Final' version=1.0_Final`** + EXIT_CLEAN |
+
+## ⚠️ Note fusion
+`origin/main` a divergé (dev Tauri/Rust + autres branches, 69 commits). Cette PR porte **uniquement les changements UI/documentation** de `audit/general-fixes`. Un merge classique est recommandé ; conflits possibles sur `README.md` / `VERSION_MANIFEST.json` si `main` a été modifié en parallèle — à résoudre au merge.
+
+## 📎 Liens
+- Branche : `audit/general-fixes`
+- Ouvrir la PR : https://github.com/Eliian3009/Gaia-Supervisor/pull/new/audit/general-fixes
+- Boot/versions : `BOOT.md`

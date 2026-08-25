@@ -80,7 +80,7 @@ Fichier : `gaia_opal.py` · classe `GaiaOpalWindow(QMainWindow)`
 ┌─────────────────────────────────────────────────────────────────────────┐
 │ [Bannière kernel — dégradé / erreur boot]                               │
 ├──────────────┬──────────────────────────────────────┬───────────────────┤
-│ ExpertSidebar│           CenterStage                │ InspectorColumn   │
+│ ExpertSidebar│           CenterStage                │ InsightRail       │
 │   284 px     │     QStackedWidget (24 panneaux)     │     300 px        │
 │              │     fil d'Ariane · chrome module     │  ┌─────────────┐ │
 │ · 5 groupes  │                                      │  │ État        │ │
@@ -94,7 +94,7 @@ Fichier : `gaia_opal.py` · classe `GaiaOpalWindow(QMainWindow)`
 |-----------|---------|------|
 | `ExpertSidebar` | `ui/expert_sidebar.py` | Navigation 5 groupes, filtre, thèmes, bascule mode |
 | `CenterStage` | `ui/center_stage.py` | Zone centrale, fil d'Ariane compact, stack de panneaux |
-| `InspectorColumn` | `ui/inspector_column.py` | Fusion `StatusColumn` + `LiveCreations` (onglets) |
+| `InsightRail` | `ui/insight_rail.py` | Colonne droite (État / Créations) — remplace l'ancien `InspectorColumn` |
 | `StatusColumn` | `ui/status_column.py` | CPU/RAM, cluster RJ45, Wi‑Fi/BT, USB, mail non-lus |
 | `LiveCreations` | `ui/live_creations.py` | Feed images 3D / créations temps réel |
 
@@ -127,14 +127,14 @@ Accueil = app "cube" → ui_cube.CubeHome → ui/gaia_minimal.GaiaMinimalShell
 ├────────────────────────────────────────────────────────────────┤
 │ Corps: chat scroll (bulles) + suggestions + composer             │
 │ Tiroir bas: MediaBar (📷, masqué par défaut)                   │
-│ Tiroir droit: KnowledgeDrawer 🧠 (360 px, optionnel)           │
+│ Tiroir droit: Knowledge (apps/knowledge/panel.py) 🧠 (optionnel) │
 └────────────────────────────────────────────────────────────────┘
 ```
 
 | Fichier | Rôle |
 |---------|------|
 | `ui/gaia_minimal.py` | Shell conversation v2 |
-| `ui/knowledge_drawer.py` | Ajout / index / recherche savoir |
+| `apps/knowledge/panel.py` | Ajout / index / recherche savoir (remplace `ui/knowledge_drawer.py`) |
 | `ui/media_bar.py` | Caméra + micro |
 | `ui/minimal_qss.py` | Styles QSS mode minimal |
 | `gaia_chat.GaiaAgent` | Moteur chat (partagé expert) |
@@ -234,7 +234,7 @@ Fichier central : `core/knowledge.py`
 | Ingest fichiers | `knowledge_ingest/` | fichiers importés horodatés |
 
 Surfaces UI :
-- **Mode simple** : `ui/knowledge_drawer.py` (tiroir 🧠)
+- **Mode simple** : `apps/knowledge/panel.py` (tiroir 🧠)
 - **Mode expert** : `apps/knowledge/panel.py`
 
 Détail : [`KNOWLEDGE.md`](KNOWLEDGE.md)
