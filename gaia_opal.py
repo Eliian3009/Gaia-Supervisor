@@ -42,7 +42,6 @@ from core.interaction_observer import (
 )
 install_defect_hook()
 from ui.expert_shell import GaiaExpertShell
-from ui.center_stage import CenterStage
 from ui.themes import (
     THEMES,
     THEME_NAMES,
@@ -295,10 +294,17 @@ class GaiaOpalWindow(QMainWindow):
         self._panel_ids = panel_order()
 
         # === ZONE CENTRALE (dans le shell expert) ===
-        self.center_stage = CenterStage()
+        # SurfaceStack (chat/monitor/operate/compose) est instancie par
+        # expert_shell. La vue 'chat' EST un CenterStage : on l'utilise
+        # directement comme zone centrale pour le routage des ~32 apps,
+        # evitant le double-CenterStage de l'ancien montage via mount_stage.
+        self.surface_stack = self.expert_shell.surface_stack
+        self.center_stage = self.surface_stack.view("chat")  # CenterStage interne du stack
         self.panels = self.center_stage.stack
         self._create_panels()
-        self.expert_shell.mount_stage(self.center_stage)
+        # La vue chat du stack est deja ce CenterStage : aucun montage separe.
+        # Cablage du signal de mode de surface -> swap de la vue centrale.
+        self.expert_shell.surface_mode_changed.connect(self.surface_stack.set_mode)
 
         # === PALETTE DE COMMANDES (Ctrl+K) — refonte Ga-ia ===
         from ui.command_palette import CommandPalette

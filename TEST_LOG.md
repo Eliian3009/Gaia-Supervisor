@@ -4,6 +4,12 @@
 
 Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 
+## 2026-08-25 19:20 — plan-de-match (M4 câblage + M5 captures)
+- **Résultat** : PASS
+- **Action** : M4 = `gaia_opal.py` monte désormais `expert_shell.surface_stack` (SurfaceStack chat/monitor/operate/compose) au lieu de CenterStage seul ; `SurfaceModeBar` swap la vue via `header.surface_mode_changed -> surface_stack.set_mode` (déjà câblé dans expert_shell.py l.89). M5 = captures offscreen rendues (QPixmap) des 4 modes -> docs/tuto/screenshots/ + galerie README.
+- **Observé** : **M4_VERIFY PASS** (swap chat/monitor/operate/compose OK, `win.surface_stack` accessible) · py_compile gaia_opal+expert_shell COMPILE_OK · vision_analyze confirme monitor = Health Dashboard distinct du chat
+- **Note** : agent delegate M4 a fait le patch + test (COMPILE_OK), vérifié indépendamment par moi (M4_VERIFY PASS + captures). M8 (build EXE) toujours après merge main.
+
 ## 2026-08-25 19:05 — plan-de-match (matches 1-3,6,7)
 - **Résultat** : PASS
 - **Action** : M1 PR body (`PR_BODY.md`) · M2 refs mortes docs+CSV (inspector_column/knowledge_drawer/gaia_installer -> insight_rail/apps.knowledge/install_gaia_opal.ps1) · M3 purge CSS mort minimal_qss (31+1 lignes) · M6 clone Bureau Tauri renommé `Gaia-Supervisor-TAURI-DEV` (brancle tauri-rust-chat-f932, .git intact) · M7 hook post-checkout really-refresh
