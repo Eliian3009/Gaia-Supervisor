@@ -58,8 +58,16 @@ a = Analysis(
         'apps.network.panel', 'apps.mail.panel', 'apps.agenda.panel',
         'ui.status_column', 'ui.expert_sidebar', 'ui.novice_home',
         'ui.card_styles', 'ui.widgets.wasteland_textures',
-        'ui', 'ui.themes',
-        # Modules UI critiques créés/ajoutés lors de la correction
+        # Refonte UI 2026-08-25 (surfaces 5 types / Ctrl+K / NavTwoTier)
+        'ui.surface_views', 'ui.compose_canvas', 'ui.surface_mode_bar',
+        'ui.insight_rail', 'ui.command_palette', 'ui.shell_chrome',
+        'ui.minimal_qss', 'ui.monitoring_dashboard', 'ui.gaia_minimal',
+        'ui.ambient_paint', 'ui.nav_two_tier', 'ui.center_stage',
+        'ui.agent_tokens', 'ui.amber_glass', 'ui.amber_glass_pill',
+        'ui.connection_status_bar', 'ui.controls', 'ui.dpi',
+        'ui.hardware_gauge', 'ui.live_creations', 'ui.media_bar',
+        'ui.skin_layouts', 'ui.bundle', 'ui.theme', 'ui_cube',
+        'ui',
         'ui.ui_typography', 'ui.insight_mount', 'ui.pill_metrics',
         'scripts.skin_interface_unifiee',
         'modules.image_gen', 'modules.image_gen_cli',
