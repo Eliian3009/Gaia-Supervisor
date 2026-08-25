@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@page { size: A4; margin: 14mm; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: "Segoe UI", "DejaVu Sans", sans-serif;
+  background: #1a120a; color: #f4e9d8; }
+.wrap { background: linear-gradient(160deg,#1c1409,#0f0a04);
+  border:1px solid rgba(255,179,71,0.25); border-radius:14px; padding:22px 26px;
+  min-height: 262mm; }
+.kicker { color:#ffb347; letter-spacing:3px; font-size:11px; text-transform:uppercase; }
+h1 { font-size:30px; margin:4px 0 2px; color:#ffb347; }
+h2 { font-size:14px; color:#ffb347; border-bottom:1px solid rgba(255,179,71,0.25);
+  padding-bottom:4px; margin-top:18px; }
+.principle { font-size:13px; line-height:1.5; color:#f4e9d8; opacity:.92; }
+.grid { display:flex; gap:14px; }
+.col { flex:1; }
+.layout, .colors, .gaia, .mock { font-size:12px; line-height:1.5; }
+.mock { background:rgba(40,30,18,0.55); border:1px solid rgba(255,179,71,0.25); border-radius:10px;
+  padding:10px 12px; font-family:"Consolas","DejaVu Sans Mono",monospace;
+  font-size:11px; white-space:pre; color:#ffb347; line-height:1.35; }
+ul { margin:6px 0; padding-left:16px; }
+li { font-size:12px; margin-bottom:7px; }
+.meta { color:#b89a78; font-size:10.5px; }
+.tag { display:inline-block; background:rgba(40,30,18,0.55); border:1px solid rgba(255,179,71,0.25);
+  border-radius:20px; padding:2px 10px; font-size:10px; color:#ffb347; margin:2px 4px 0 0; }
+.foot { margin-top:14px; font-size:10px; color:#8a755a; text-align:right; }
+</style></head><body><div class="wrap">
+<div class="kicker">TYPE 01 / SURVEILLER</div>
+<h1>Monitor — Le poste de commandement</h1>
+<h2>Principe</h2><div class="principle">Vue d'ensemble glanceable : etat des agents, sante du systeme, couts, historique. On ne pilote pas, on lit. L'oeil balaye une seule surface pour savoir 'ca tourne ou ca brûle'.</div>
+<div class="grid">
+  <div class="col"><h2>Layout typique</h2><div class="layout">Grille de cartes (KPI) en haut + flux d'evenements temps reel a droite + sparklines. Peu de controles, beaucoup de lecture.</div></div>
+  <div class="col"><h2>Couleurs / Matiere</h2><div class="colors">Verre fume ambre, chiffres lumineux, seuils couleur (vert/orange/rouge sur fond sombre). Aucun element distracteur.</div>
+    <div><span class="tag">dashboard</span><span class="tag">glanceable</span><span class="tag">health</span><span class="tag">metrics</span><span class="tag">real-time</span></div></div>
+</div>
+<h2>Exemples reels (GitHub / HF)</h2>
+<ul><li><b>pyrate-llama/hermes-ui</b> — Command center pour Hermes Agent — chat, steer, files, browser<br><span class="meta">★197 · chat+steer+fichiers</span></li><li><b>MattMagg/clawdash</b> — Real-time control plane pour OpenClaw — monitore/gere/configure<br><span class="meta">★13 · control plane</span></li><li><b>kyyasdev/llm-usage-monitoring</b> — Capture tout le trafic LLM : couts, tokens, latence<br><span class="meta">monitoring couts</span></li></ul>
+<h2>Pertinence pour Ga-ia</h2><div class="gaia">Ga-ia a besoin d'un 'etat global' visible sans ouvrir de panneau. Inspire le status_column / live_creations : transformes-les en une vraie carte sante, pas en widgets fantomes caches.</div>
+<h2>Maquette (esprit)</h2><div class="mock">┌─ GA-IA · MONITOR ─────────────┐
+│ [agents:3] [cpu 42%] [tok 1.2k] │
+├──────────────┬─────────────────┤
+│ AGENTS       │ FLUX TEMPS REEL │
+│ ▸ hermes  OK │ &gt; run #447 done │
+│ ▸ dsh    OK  │ &gt; ollama 28*C   │
+│ ▸ auto  IDLE │ &gt; err 0         │
+├──────────────┴─────────────────┤
+│ ▁▂▃▅▇▆▄▂ sparkline tokens/min  │
+└────────────────────────────────┘</div>
+<div class="foot">Ga-ia UI inspiration · Type TYPE 01 / SURVEILLER · palette ambre/glass conservee</div>
+</div></body></html>

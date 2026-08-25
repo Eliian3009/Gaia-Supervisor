@@ -1,0 +1,178 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>
+:root{
+  --amber:#ffb347; --amber-deep:#e8870c; --ink:#f4e9d8; --panel:#241a10;
+  --panel2:#2e2114; --glass:rgba(40,30,18,0.55); --glass-line:rgba(255,179,71,0.25);
+  --meta:#b89a78;
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:"Segoe UI","DejaVu Sans",system-ui,sans-serif;
+  background:radial-gradient(1200px 800px at 70% -10%,#3a2a16,#120c05 70%);
+  color:var(--ink);height:100vh;overflow:hidden;}
+.app{display:flex;flex-direction:column;height:100vh;}
+/* HEADER */
+.header{display:flex;align-items:center;gap:14px;padding:10px 16px;
+  background:var(--glass);border-bottom:1px solid var(--glass-line);backdrop-filter:blur(8px);}
+.brand{font-weight:700;color:var(--amber);font-size:18px;letter-spacing:1px;}
+.brand small{color:var(--meta);font-weight:400;font-size:11px;display:block;letter-spacing:0;}
+.mode-switch{margin-left:auto;display:flex;gap:6px;}
+.mode-switch button{background:transparent;border:1px solid var(--glass-line);color:var(--ink);
+  padding:5px 12px;border-radius:20px;cursor:pointer;font-size:12px;}
+.mode-switch button.active{background:var(--amber);color:#1a120a;font-weight:700;}
+.theme-btn{background:transparent;border:1px solid var(--glass-line);color:var(--amber);
+  border-radius:8px;padding:5px 10px;cursor:pointer;}
+/* NAV TWO-TIER */
+.nav{border-bottom:1px solid var(--glass-line);background:rgba(20,14,8,0.6);}
+.nav-l1{display:flex;gap:4px;padding:6px 16px 0;}
+.nav-l1 button{background:none;border:none;color:var(--meta);padding:6px 14px;cursor:pointer;
+  font-size:13px;border-bottom:2px solid transparent;}
+.nav-l1 button.active{color:var(--amber);border-bottom-color:var(--amber);}
+.nav-l2{display:flex;gap:6px;padding:6px 16px;flex-wrap:wrap;}
+.nav-l2 button{background:var(--glass);border:1px solid var(--glass-line);color:var(--ink);
+  padding:4px 12px;border-radius:16px;cursor:pointer;font-size:12px;}
+.nav-l2 button.active{background:var(--amber);color:#1a120a;}
+/* BODY */
+.body{flex:1;display:flex;min-height:0;}
+.stage{flex:1;padding:22px;overflow:auto;}
+.stage h3{color:var(--amber);margin:0 0 8px;font-size:15px;}
+.card{background:var(--glass);border:1px solid var(--glass-line);border-radius:12px;
+  padding:14px 16px;margin-bottom:12px;}
+.msg{background:var(--glass);border:1px solid var(--glass-line);border-radius:12px;
+  padding:12px 14px;margin-bottom:10px;max-width:80%;}
+.msg.agent{border-color:var(--amber-deep);}
+.tool{font-family:"Consolas",monospace;font-size:11px;color:var(--amber);
+  background:rgba(0,0,0,0.3);border-left:2px solid var(--amber);padding:4px 8px;border-radius:6px;margin-top:6px;}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.kpi{background:var(--glass);border:1px solid var(--glass-line);border-radius:12px;padding:14px;}
+.kpi .n{font-size:24px;color:var(--amber);font-weight:700;}
+.kpi .l{color:var(--meta);font-size:11px;}
+.pane{border:1px solid var(--glass-line);border-radius:10px;padding:8px;margin-bottom:8px;}
+.cmd-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);display:none;align-items:center;justify-content:center;}
+.cmd-box{background:var(--panel2);border:1px solid var(--glass-line);border-radius:14px;
+  width:520px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,0.6);}
+.cmd-box input{width:100%;background:#15100a;border:1px solid var(--glass-line);color:var(--ink);
+  border-radius:8px;padding:10px;font-size:14px;}
+.cmd-list{margin-top:8px;font-size:13px;}
+.cmd-list div{padding:6px 8px;border-radius:6px;color:var(--ink);}
+.cmd-list div.sel{background:var(--amber);color:#1a120a;font-weight:700;}
+/* INSIGHT RAIL */
+.insight{width:300px;border-left:1px solid var(--glass-line);background:rgba(20,14,8,0.6);
+  padding:14px;overflow:auto;transition:width .2s;}
+.insight.collapsed{width:0;padding:0;overflow:hidden;border:none;}
+.insight h4{color:var(--amber);font-size:13px;margin:0 0 8px;}
+.chip{display:inline-block;background:var(--glass);border:1px solid var(--glass-line);
+  border-radius:16px;padding:3px 10px;font-size:11px;color:var(--amber);margin:2px;}
+.fold-btn{position:absolute;right:312px;top:50%;background:var(--amber);border:none;
+  color:#1a120a;border-radius:6px;cursor:pointer;padding:6px 4px;font-size:11px;}
+.fold-btn.collapsed{right:8px;}
+.canvas{position:relative;height:100%;}
+.node{position:absolute;background:var(--glass);border:1px solid var(--amber);border-radius:10px;
+  padding:10px 14px;color:var(--amber);font-size:12px;}
+.link{position:absolute;height:2px;background:linear-gradient(90deg,var(--amber),transparent);}
+</style></head><body>
+<div class="app">
+  <div class="header">
+    <div class="brand">GA-IA <small>Agentic OS · ambre/glass</small></div>
+    <div class="mode-switch" id="modeSwitch">
+      <button data-mode="chat" class="active">Chat</button>
+      <button data-mode="monitor">Monitor</button>
+      <button data-mode="operate">Operate</button>
+      <button data-mode="compose">Compose</button>
+    </div>
+    <button class="theme-btn" onclick="alert('theme cycle')">◐ Thème</button>
+    <button class="theme-btn" onclick="toggleInsight()">⊟ Insight</button>
+    <button class="theme-btn" onclick="openCmd()">⌕ Ctrl+K</button>
+  </div>
+
+  <div class="nav">
+    <div class="nav-l1" id="navL1">
+      <button class="active">Ga-ia</button><button>Agents</button><button>Outils</button><button>Paramètres</button>
+    </div>
+    <div class="nav-l2" id="navL2">
+      <button class="active">file_list</button><button>terminal_run</button><button>search_files</button>
+      <button>write_file</button><button>web_fetch</button><button>delegate_task</button>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="stage" id="stage"></div>
+    <button class="fold-btn" id="foldBtn" onclick="toggleInsight()">⊟</button>
+    <div class="insight" id="insight">
+      <h4>Insight Rail</h4>
+      <div class="chip">hermes OK</div><div class="chip">dsh OK</div><div class="chip">auto IDLE</div>
+      <div class="chip">tok 1.2k</div><div class="chip">cpu 42%</div>
+      <p style="color:var(--meta);font-size:11px;margin-top:12px;">
+        Rail repliable (header → nav → stage → insight). Inspiré des 5 types d'UI.</p>
+    </div>
+  </div>
+</div>
+
+<div class="cmd-overlay" id="cmd">
+  <div class="cmd-box">
+    <input placeholder="allez à… (ex: file_list, dsh, amber_glass)" oninput="filterCmd(this.value)">
+    <div class="cmd-list" id="cmdList">
+      <div class="sel">▸ Module: file_list</div>
+      <div>  Agent: dsh</div>
+      <div>  Theme: amber_glass</div>
+      <div>  Action: restart agent</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const stages={
+ chat:`<h3>Converse — cœur chat</h3>
+   <div class="msg agent">● Ga-ia : je lis le dossier… <span class="tool">[file_read ✓ 12 lignes]</span></div>
+   <div class="msg">◍ Vous : résume le module dsh</div>
+   <div class="msg agent">● Ga-ia : dsh expose 6 outils MCP (terminal_run, file_list…)</div>
+   <div class="card" style="margin-top:18px;color:var(--meta)">Barre de saisie en bas · outils repliables à droite</div>`,
+ monitor:`<h3>Monitor — poste de commandement</h3>
+   <div class="kpi-grid">
+     <div class="kpi"><div class="n">3</div><div class="l">agents actifs</div></div>
+     <div class="kpi"><div class="n">42%</div><div class="l">CPU</div></div>
+     <div class="kpi"><div class="n">1.2k</div><div class="l">tokens/min</div></div>
+   </div>
+   <div class="card" style="margin-top:14px;"><b>Flux temps réel</b><br>
+     <div class="pane">› run #447 done</div><div class="pane">› ollama 28°C</div><div class="pane">› err 0</div></div>`,
+ operate:`<h3>Operate — console de pilotage</h3>
+   <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+     <div class="kpi"><div class="n" style="color:#7CFC00">RUN</div><div class="l">hermes #12</div></div>
+     <div class="kpi"><div class="n" style="color:#7CFC00">RUN</div><div class="l">dsh #3</div></div>
+     <div class="kpi"><div class="n" style="color:var(--meta)">IDLE</div><div class="l">auto</div></div>
+   </div>
+   <div class="card" style="margin-top:14px;"><button style="background:var(--amber);border:none;padding:6px 14px;border-radius:8px;cursor:pointer">+ agent</button>
+     <button style="background:transparent;border:1px solid var(--glass-line);color:var(--ink);padding:6px 14px;border-radius:8px;cursor:pointer">■ stop</button>
+     <button style="background:transparent;border:1px solid var(--glass-line);color:var(--ink);padding:6px 14px;border-radius:8px;cursor:pointer">↻ restart</button></div>`,
+ compose:`<h3>Compose — atelier visuel</h3>
+   <div class="canvas">
+     <div class="node" style="left:8%;top:30%">file</div>
+     <div class="link" style="left:18%;top:42%;width:14%"></div>
+     <div class="node" style="left:33%;top:30%">LLM</div>
+     <div class="link" style="left:43%;top:42%;width:14%"></div>
+     <div class="node" style="left:58%;top:30%">out</div>
+     <div class="node" style="left:8%;top:60%">web_fetch</div>
+   </div>
+   <div class="card" style="margin-top:14px;color:var(--meta)">Canvas glisser-déposer · palette à gauche · inspecteur à droite</div>`,
+};
+function setMode(m){
+  document.getElementById('stage').innerHTML=stages[m];
+  document.querySelectorAll('#modeSwitch button').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
+}
+document.getElementById('modeSwitch').addEventListener('click',e=>{
+  if(e.target.dataset.mode) setMode(e.target.dataset.mode);
+});
+document.getElementById('navL1').addEventListener('click',e=>{
+  if(e.target.tagName==='BUTTON'){document.querySelectorAll('#navL1 button').forEach(b=>b.classList.remove('active'));e.target.classList.add('active');}
+});
+document.getElementById('navL2').addEventListener('click',e=>{
+  if(e.target.tagName==='BUTTON'){document.querySelectorAll('#navL2 button').forEach(b=>b.classList.remove('active'));e.target.classList.add('active');}
+});
+function toggleInsight(){
+  const i=document.getElementById('insight'),b=document.getElementById('foldBtn');
+  i.classList.toggle('collapsed');b.classList.toggle('collapsed');
+}
+function openCmd(){document.getElementById('cmd').style.display='flex';}
+function filterCmd(v){/* stub */}
+document.getElementById('cmd').addEventListener('click',e=>{if(e.target.id==='cmd')e.target.style.display='none';});
+setMode('chat');
+</script>
+</body></html>

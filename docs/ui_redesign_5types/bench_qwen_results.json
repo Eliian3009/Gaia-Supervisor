@@ -1,0 +1,46 @@
+{
+  "qwen38-27b:q2kxl": {
+    "vram_avant": 1316,
+    "vram_apres": 10734,
+    "vram_pic": 10734,
+    "total_tokens": 2348,
+    "total_s": 73.46,
+    "avg_first_tok": 2.68,
+    "avg_tok_s": 32.0,
+    "min_tok_s": 29.9,
+    "max_tok_s": 35.9
+  },
+  "qwen3:14b": {
+    "vram_avant": 10734,
+    "vram_apres": 10716,
+    "vram_pic": 10734,
+    "total_tokens": 1265,
+    "total_s": 75.56,
+    "avg_first_tok": 15.2,
+    "avg_tok_s": 16.7,
+    "min_tok_s": 15.7,
+    "max_tok_s": 17.9
+  },
+  "qwen3.6": {
+    "vram_avant": 10716,
+    "vram_apres": 11555,
+    "vram_pic": 11555,
+    "total_tokens": 1030,
+    "total_s": 108.09,
+    "avg_first_tok": 29.92,
+    "avg_tok_s": 9.5,
+    "min_tok_s": 5.2,
+    "max_tok_s": 17.2
+  },
+  "qwen25-7b:q4km": {
+    "vram_avant": 7745,
+    "vram_apres": 5974,
+    "vram_pic": 5974,
+    "total_tokens": 1000,
+    "total_s": 15.50,
+    "avg_first_tok": 1.04,
+    "avg_tok_s": 64.5,
+    "min_tok_s": 54.3,
+    "max_tok_s": 79.9
+  }
+}

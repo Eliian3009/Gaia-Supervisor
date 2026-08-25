@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@page { size: A4; margin: 14mm; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: "Segoe UI", "DejaVu Sans", sans-serif;
+  background: #1a120a; color: #f4e9d8; }
+.wrap { background: linear-gradient(160deg,#1c1409,#0f0a04);
+  border:1px solid rgba(255,179,71,0.25); border-radius:14px; padding:22px 26px;
+  min-height: 262mm; }
+.kicker { color:#ffb347; letter-spacing:3px; font-size:11px; text-transform:uppercase; }
+h1 { font-size:30px; margin:4px 0 2px; color:#ffb347; }
+h2 { font-size:14px; color:#ffb347; border-bottom:1px solid rgba(255,179,71,0.25);
+  padding-bottom:4px; margin-top:18px; }
+.principle { font-size:13px; line-height:1.5; color:#f4e9d8; opacity:.92; }
+.grid { display:flex; gap:14px; }
+.col { flex:1; }
+.layout, .colors, .gaia, .mock { font-size:12px; line-height:1.5; }
+.mock { background:rgba(40,30,18,0.55); border:1px solid rgba(255,179,71,0.25); border-radius:10px;
+  padding:10px 12px; font-family:"Consolas","DejaVu Sans Mono",monospace;
+  font-size:11px; white-space:pre; color:#ffb347; line-height:1.35; }
+ul { margin:6px 0; padding-left:16px; }
+li { font-size:12px; margin-bottom:7px; }
+.meta { color:#b89a78; font-size:10.5px; }
+.tag { display:inline-block; background:rgba(40,30,18,0.55); border:1px solid rgba(255,179,71,0.25);
+  border-radius:20px; padding:2px 10px; font-size:10px; color:#ffb347; margin:2px 4px 0 0; }
+.foot { margin-top:14px; font-size:10px; color:#8a755a; text-align:right; }
+</style></head><body><div class="wrap">
+<div class="kicker">TYPE 04 / CONSTRUIRE</div>
+<h1>Compose — L&#x27;atelier visuel</h1>
+<h2>Principe</h2><div class="principle">On cree des agents / workflows par glisser-deposer : noeuds, connexions, parametres. Pour l'utilisateur qui veut faire, pas seulement demander.</div>
+<div class="grid">
+  <div class="col"><h2>Layout typique</h2><div class="layout">Canvas central + palette de noeuds a gauche + inspecteur de proprietes a droite. Liens courbes entre blocs.</div></div>
+  <div class="col"><h2>Couleurs / Matiere</h2><div class="colors">Verre ambre, noeuds lumineux, liens en degrade. Le canvas est la star.</div>
+    <div><span class="tag">builder</span><span class="tag">drag-drop</span><span class="tag">flow</span><span class="tag">visual</span><span class="tag">no-code</span></div></div>
+</div>
+<h2>Exemples reels (GitHub / HF)</h2>
+<ul><li><b>simstudioai/sim</b> — Workspace collaboratif pour build/deploy/monitor agents<br><span class="meta">★29.4k · builder</span></li><li><b>0xDaniiel/flowforge-ai</b> — Visual workflow builder (Next.js, React Flow)<br><span class="meta">★33 · flow</span></li><li><b>hubertlim/SkillForge</b> — Drag-drop builder pour skills d&#x27;agents composables<br><span class="meta">★5 · skill builder</span></li></ul>
+<h2>Pertinence pour Ga-ia</h2><div class="gaia">Ga-ia pourrait exposer la composition de ses modules (24) comme un canvas, inspirant pour le mode 'Builder' — a considerer apres la v1 de nettoyage.</div>
+<h2>Maquette (esprit)</h2><div class="mock">┌─ GA-IA · COMPOSE ─────────────┐
+│ [palette]      [canvas]   [props]│
+│ ┌─noeuds┐  ┌────┐      ┌──────┐  │
+│ │ file  │─▶│ LLM │────▶│ out  │  │
+│ └──────┘  └────┘      └──────┘  │
+│ ┌─web──┐            sel: LLM    │
+│ │ fetch│  (glisser-deposer)     │
+└──────────────────────────────────┘</div>
+<div class="foot">Ga-ia UI inspiration · Type TYPE 04 / CONSTRUIRE · palette ambre/glass conservee</div>
+</div></body></html>
