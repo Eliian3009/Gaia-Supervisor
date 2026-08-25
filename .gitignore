@@ -33,3 +33,7 @@ config/gaia.json
 .gaia_splash_done
 state/
 memory/
+
+# Poids modèles locaux (24 Go, jamais versionnés)
+models/
+__pycache__/
