@@ -1472,3 +1472,9 @@ Journal de vérification ad-hoc (norme projet). Une entrée = un run réel.
 - **Attendu** : 5 PNG distincts representant chaque slug par son accent signature (layout chrome unifie rail-contextuel par design — voir ui/skin_layouts.py l.13)
 - **Observé** : **5/5 OK, 5 MD5 distincts** (58544-66994 o) · accents: vert Crystal/bleu Friendly/ambre Rouille/violet/teal Opal · vision_analyze indisponible (401 auth depuis switch modele) — preuve par hash+taille
 - **Notes** : Bureau nettoye (skin-*.png) ; README.md section "Les 5 skins UI" ajoutee ; skin par defaut restaure (rail-contextuel)
+
+## 2026-08-25 20:40 — mode Compose -> infinite canvas workspace
+- **Résultat** : PASS
+- **Action** : ui/compose_canvas.py réécrit — cartes agents/tâches/notes draggables (types stylés), scène 4000x4000 (~infini), zoom molette, pan fond/milieu, toolbar (＋Note/＋Tâche/＋Agent/Lier/Suppr), double-clic=note, Suppr=delete, liens dynamiques resync au release.
+- **Observé** : CANVAS_PASS unitaire (6 seed, add/lien/delete ciblé) · COMPOSE_PASS intégré (boot app complet, set_mode('compose'), add carte depuis l'app 6->7, capture win.render 55401 o) · py_compile OK
+- **Notes** : ancien prototype statique remplacé ; surface_views.ComposeView inchangé (wrappe le nouveau canvas) ; capture docs/tuto/screenshots/02-refonte-ui-compose-canvas.png
