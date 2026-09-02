@@ -6,46 +6,71 @@ Réponse JSON : {"ok": true, "wav_path": "..."} ou {"ok": false, "error": "..."}
 
 Moteur : Piper local via voice/tts.py de gaia-stack (modèle fr_FR-siwis-medium).
 Délégation en sous-processus via le venv gaia-stack (piper y est installé).
+
+Path validation: out_wav must be under TEMP or configured voice output dir.
 """
+import asyncio
 import json
 import os
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
+sys.path.insert(0, os.path.join(HERE, "..", "core"))
 from bus.client import GaiaBus  # noqa: E402
+from gaia_common import GAIA_BASE, cfg
 
-TTS_REF = r"C:\Users\sangoku\gaia-stack\voice\tts.py"
-VENV_PY = r"C:\Users\sangoku\gaia-stack\venv\Scripts\python.exe"
+# Use config, fallback to GAIA_BASE parent/gaia-stack
+GAIA_STACK_BASE = os.environ.get("GAIA_STACK_BASE",
+                                 str(Path(GAIA_BASE).parent / "gaia-stack"))
+TTS_REF = os.path.join(GAIA_STACK_BASE, "voice", "tts.py")
+VENV_PY = os.path.join(GAIA_STACK_BASE, "venv", "Scripts", "python.exe")
+
+# Safe output directory for generated WAV files
+VOICE_OUTPUT_DIR = cfg("base_voix", os.path.join(str(GAIA_BASE), "voix"))
 
 
 def synth(text: str, out_wav: str) -> str:
+    """Synthèse TTS via venv gaia-stack. Valide le chemin de sortie."""
+    # Validate output path: must be under VOICE_OUTPUT_DIR or TEMP
+    out_path = Path(out_wav).resolve()
+    safe_dirs = [Path(VOICE_OUTPUT_DIR).resolve(), Path(os.environ.get("TEMP", "."))]
+    
+    if not any(str(out_path).startswith(str(safe_dir)) for safe_dir in safe_dirs):
+        raise ValueError(f"out_wav must be under {VOICE_OUTPUT_DIR} or TEMP, got {out_wav}")
+    
     code = (
-        "import sys; sys.path.insert(0, r'C:\\Users\\sangoku\\gaia-stack\\voice');"
+        f"import sys; sys.path.insert(0, {GAIA_STACK_BASE!r}/voice);"
         "from tts import synth; print(synth(sys.argv[1], sys.argv[2]))"
     )
-    r = subprocess.run([VENV_PY, "-c", code, text, out_wav],
+    r = subprocess.run([VENV_PY, "-c", code, text, str(out_path)],
                        capture_output=True, timeout=300)
     if r.returncode != 0:
         raise RuntimeError(r.stderr.decode(errors="replace")[-500:])
-    return out_wav
+    return str(out_path)
 
 
-def handler(subject: str, payload) -> dict:
+async def handler(subject: str, payload) -> dict:
+    """Async handler: run blocking TTS in thread pool."""
     try:
-        out = payload.get("out_wav") or os.path.join(
-            os.environ.get("TEMP", "."), f"gaia_tts_{int(time.time())}.wav")
-        synth(payload["text"], out)
-        return {"ok": True, "wav_path": out}
+        loop = asyncio.get_event_loop()
+        
+        # Get or generate output path
+        out_wav = payload.get("out_wav")
+        if not out_wav:
+            Path(VOICE_OUTPUT_DIR).mkdir(parents=True, exist_ok=True)
+            out_wav = os.path.join(VOICE_OUTPUT_DIR, f"gaia_tts_{int(time.time())}.wav")
+        
+        result = await loop.run_in_executor(None, synth, payload["text"], out_wav)
+        return {"ok": True, "wav_path": result}
     except Exception as e:
         return {"ok": False, "error": f"{e.__class__.__name__}: {e}"}
 
 
 def main():
-    import asyncio
-
     async def _run():
         bus = GaiaBus()
         await bus.connect()

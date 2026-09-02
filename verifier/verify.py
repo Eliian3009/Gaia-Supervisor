@@ -4,7 +4,7 @@ gaia.verifier — Module de vérification isolée (inspiré Blueprint §4-5)
 
 Valide la sortie d'un module Gaia par :
   1. Lecture fichier par fichier (injection via chemin, jamais en mémoire partagée)
-  2. Exécution de l'assertion bash vérifiable fournie dans la requête
+  2. Exécution de l'assertion bash vérifiable fournie dans la requête (Trust=0 avec token)
   3. Émission d'un verdict [OK] / [ECHEC] sur le bus + journal.jsonl
 
 Contrat d'entrée (gaia.verify.request) :
@@ -13,7 +13,8 @@ Contrat d'entrée (gaia.verify.request) :
   "files": ["/chemin/vers/sortie.py"],        # fichiers à relire
   "assertion": "python -c \"import ast; ast.parse(open('/chemin/vers/sortie.py').read())\"",
   "module": "vision",                          # module ayant produit la sortie (pour trace)
-  "expected": "OK"                              # valeur attendue du exit code (défaut 0)
+  "expected": 0,                                # exit code attendu (défaut 0) — int ou "OK" (→ 0)
+  "confirm_token": "exp.nonce.sig"             # REQUIS si assertion fournie (Trust=0)
 }
 
 Contrat de sortie (gaia.verify.response) :
@@ -28,7 +29,7 @@ Contrat de sortie (gaia.verify.response) :
 }
 
 Principe intangible (Blueprint §1.4 n°2) : arrêt sur assertion bash vérifiable,
-jamais sur jugement qualitatif.
+jamais sur jugement qualitatif. Shell commands (Trust=0) require confirmation token.
 """
 import asyncio
 import json
@@ -40,7 +41,9 @@ from pathlib import Path
 
 # Ajout du dossier bus/ au path pour importer GaiaBus
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "bus"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "core"))
 from client import GaiaBus, gaia_bus
+from confirm_tokens import require_token
 
 JOURNAL = Path(__file__).resolve().parent / "journal.jsonl"
 VERIFY_SUBJECT = "gaia.verify.request"
@@ -91,20 +94,38 @@ async def handle_verify(subject, payload):
     files = payload.get("files", [])
     assertion = payload.get("assertion", "")
     module = payload.get("module", "unknown")
-    expected = int(payload.get("expected", 0))
-
-    # 1. Lecture isolée fichier par fichier (Blueprint §4.1)
-    n_missing, files_status = _check_files(files)
+    confirm_token = payload.get("confirm_token")
+    
+    # Parse expected: can be int (0, 1, ...) or string ("OK" → 0)
+    expected_raw = payload.get("expected", 0)
+    if isinstance(expected_raw, str):
+        expected = 0 if expected_raw.upper() == "OK" else int(expected_raw)
+    else:
+        expected = int(expected_raw)
 
     result = {
         "task_id": task_id,
         "module": module,
-        "files_checked": len(files) - n_missing,
-        "files_status": files_status,
         "ts": _now(),
     }
 
-    # 2. Assertion bash vérifiable (si fournie)
+    # 1. Trust=0: shell execution requires confirm token (high severity)
+    if assertion:
+        token_err = require_token(confirm_token, "verify_shell", task_id)
+        if token_err:
+            result.update(token_err)
+            JOURNAL.parent.mkdir(parents=True, exist_ok=True)
+            with open(JOURNAL, "a", encoding="utf-8") as f:
+                f.write(json.dumps({**result, "blocked": True}) + "\n")
+            return result
+
+    # 2. Lecture isolée fichier par fichier (Blueprint §4.1)
+    n_missing, files_status = _check_files(files)
+
+    result["files_checked"] = len(files) - n_missing
+    result["files_status"] = files_status
+
+    # 3. Assertion bash vérifiable (si fournie et token valide)
     if assertion:
         verdict = _run_assertion(assertion, expected)
         result.update(verdict)
@@ -115,7 +136,7 @@ async def handle_verify(subject, payload):
         result["stdout"] = files_status
         result["stderr"] = ""
 
-    # 3. Journal + publication
+    # 4. Journal + publication
     JOURNAL.parent.mkdir(parents=True, exist_ok=True)
     with open(JOURNAL, "a", encoding="utf-8") as f:
         f.write(json.dumps(result, ensure_ascii=False) + "\n")

@@ -7,6 +7,9 @@ au NATS du PC Puissance (10.0.0.1:4222).
 Avantage : pas besoin d'ouvrir le firewall 4222 sur le mini-PC.
 Le mini-PC initie la connexion SORTANTE vers 10.0.0.1:4222 (généralement autonome).
 
+Rôle : relais pour services locaux au mini-PC (LLM local, RAG local, etc).
+Le vrai gaia.vision.request doit être traité uniquement par vision/agent.py (queue group).
+
 Dépendances : pip install nats-py
 Usage : python leaf_connect.py
 """
@@ -37,24 +40,22 @@ async def main():
     print("[leaf] CONNECTÉ au mesh Gaia !")
 
     async def handle_ping(msg):
+        """Répond aux requêtes de diagnostic du mesh."""
         print(f"[leaf] ping reçu: {msg.data}")
-        await nc.publish(msg.reply, json.dumps({
-            "pong": True, "node": NODE_ID, "ip": "10.0.0.2"
-        }).encode())
+        # Only reply if msg.reply is set (i.e., this is a request, not just publish)
+        if msg.reply:
+            await nc.publish(msg.reply, json.dumps({
+                "pong": True, "node": NODE_ID, "ip": "10.0.0.2"
+            }).encode())
 
-    async def handle_vision(msg):
-        # Proxy vers Ollama local Qwen3-VL-4B
-        print(f"[leaf] vision reçu: {len(msg.data)} bytes")
-        # Réponse simulée (le vrai appel nécessite base64)
-        await nc.publish(msg.reply, json.dumps({
-            "node": NODE_ID, "model": "Qwen3-VL-4B",
-            "status": "leaf-vision-ok"
-        }).encode())
+    # NOTE: vision/agent.py subscribes to gaia.vision.request with queue group.
+    # The leaf should NOT subscribe to it — that would race and break the pattern.
+    # If the leaf needs to process vision locally, create a separate subject like
+    # gaia.minipc.vision.request and let minipc services subscribe to that.
 
     await nc.subscribe("gaia.ping", cb=handle_ping)
-    await nc.subscribe("gaia.vision.request", cb=handle_vision)
 
-    print("[leaf] Abonné à gaia.ping + gaia.vision.request")
+    print("[leaf] Abonné à gaia.ping")
     print("[leaf] Ctrl+C pour quitter")
     try:
         while True:

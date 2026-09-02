@@ -4,28 +4,37 @@
 Payload JSON : {"wav_path": "..."}
 Réponse JSON : {"ok": true, "text": "..."} ou {"ok": false, "error": "..."}.
 
-Moteur : faster-whisper local via voice/stt.py de gaia-stack (venv gaia-stack :
-C:/Users/sangoku/gaia-stack/venv). Ce squelette tourne dans bus-venv sans
-faster-whisper : il délègue au module si importable, sinon répond une erreur
-claire. Le wiring complet vers le venv GPU est la suite prévue.
+Moteur : faster-whisper local via voice/stt.py de gaia-stack (venv gaia-stack).
+Ce squelette tourne dans bus-venv sans faster-whisper : il délègue au module si
+importable, sinon répond une erreur claire. Le wiring complet vers le venv GPU
+est la suite prévue.
+
+Handlers run in thread pool to avoid blocking NATS asyncio loop.
 """
+import asyncio
 import json
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
+sys.path.insert(0, os.path.join(HERE, "..", "core"))
 from bus.client import GaiaBus  # noqa: E402
+from gaia_common import GAIA_BASE
 
-STT_REF = r"C:\Users\sangoku\gaia-stack\voice\stt.py"
-VENV_PY = r"C:\Users\sangoku\gaia-stack\venv\Scripts\python.exe"
+# Use config, fallback to GAIA_BASE parent/gaia-stack
+GAIA_STACK_BASE = os.environ.get("GAIA_STACK_BASE",
+                                 str(Path(GAIA_BASE).parent / "gaia-stack"))
+STT_REF = os.path.join(GAIA_STACK_BASE, "voice", "stt.py")
+VENV_PY = os.path.join(GAIA_STACK_BASE, "venv", "Scripts", "python.exe")
 
 
 def transcribe(wav_path: str) -> str:
     """Délègue à stt.py du venv GPU (sous-processus, isolé des deps bus)."""
     code = (
-        "import sys; sys.path.insert(0, r'C:\\Users\\sangoku\\gaia-stack\\voice');"
+        f"import sys; sys.path.insert(0, {GAIA_STACK_BASE!r}/voice);"
         "from stt import transcribe; print(transcribe(sys.argv[1]))"
     )
     r = subprocess.run([VENV_PY, "-c", code, wav_path],
@@ -35,17 +44,17 @@ def transcribe(wav_path: str) -> str:
     return r.stdout.decode(errors="replace").strip()
 
 
-def handler(subject: str, payload) -> dict:
+async def handler(subject: str, payload) -> dict:
+    """Async handler: run blocking transcribe in thread pool."""
     try:
-        text = transcribe(payload["wav_path"])
+        loop = asyncio.get_event_loop()
+        text = await loop.run_in_executor(None, transcribe, payload["wav_path"])
         return {"ok": True, "text": text}
     except Exception as e:
         return {"ok": False, "error": f"{e.__class__.__name__}: {e}"}
 
 
 def main():
-    import asyncio
-
     async def _run():
         bus = GaiaBus()
         await bus.connect()

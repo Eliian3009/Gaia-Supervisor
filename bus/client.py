@@ -64,8 +64,12 @@ class GaiaBus:
     async def publish(self, subject: str, payload) -> None:
         await self.nc.publish(subject, self._encode(payload))
 
-    async def subscribe(self, subject: str, handler) -> None:
-        """handler(subject, payload_decoded) -> réponse (encodée automatiquement)."""
+    async def subscribe(self, subject: str, handler, queue: str = None) -> None:
+        """handler(subject, payload_decoded) -> réponse (encodée automatiquement).
+        
+        queue: optional queue group name. When set, only one subscriber in the group
+               receives each message (load balancing). Used to prevent duplicate handling.
+        """
         import nats.errors  # noqa: F401
 
         async def _cb(msg):
@@ -78,7 +82,7 @@ class GaiaBus:
             if msg.reply and result is not None:
                 await self.nc.publish(msg.reply, self._encode(result))
 
-        sub = await self.nc.subscribe(subject, cb=_cb)
+        sub = await self.nc.subscribe(subject, cb=_cb, queue=queue)
         self._subs.append(sub)
         return sub
 

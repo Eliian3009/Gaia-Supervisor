@@ -13,20 +13,31 @@ import os
 import sys
 import urllib.request
 import json as _json
+from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "core"))
 
-BASE = r"C:\Users\sangoku\gaia-stack\rag"
-DB_PATH = os.path.join(BASE, "db")
+from gaia_common import cfg, GAIA_BASE
+
+# Config from gaia.json or env override
 OLLAMA_EMBED_URL = os.environ.get("GAIA_OLLAMA_EMBED_URL",
-                                  "http://10.0.0.2:11434/api/embeddings")
+                                  cfg("ollama_base", "http://127.0.0.1:11434") + "/api/embeddings")
 MODEL_NAME = os.environ.get("GAIA_EMBED_MODEL",
                             "hf.co/Qwen/Qwen3-Embedding-0.6B-GGUF:Q8_0")
+
+# RAG storage location from config, fallback to gaia-stack in GAIA_BASE parent
+GAIA_STACK_BASE = os.environ.get("GAIA_STACK_BASE",
+                                 str(Path(GAIA_BASE).parent / "gaia-stack"))
+BASE = os.path.join(GAIA_STACK_BASE, "rag")
+DB_PATH = os.path.join(BASE, "db")
+
 E5_DIM = 384  # intfloat/multilingual-e5-small
 
-SOURCES = [
-    r"C:\Users\sangoku\AppData\Local\hermes\memories",
-    r"C:\Users\sangoku\Documents\Obsidian Vault",
+# Sources: use config if available, else default to gaia-stack locations
+SOURCES = os.environ.get("GAIA_EMBED_SOURCES", "").split(";") if os.environ.get("GAIA_EMBED_SOURCES") else [
+    os.path.join(GAIA_STACK_BASE, "memories"),
+    os.path.join(str(Path.home()), "Documents", "Obsidian Vault"),
 ]
 CHUNK_SIZE = 500
 OVERLAP = 50
@@ -101,13 +112,21 @@ def main():
                          "text": ch, "vector": emb})
         print(f"  indexé {rel}: {len(chunks)} chunks", flush=True)
 
+    if not rows:
+        print("[embeddings] ❌ ERREUR: aucun chunk collecté — sources manquantes ou vides")
+        print(f"   Sources configurées: {SOURCES}")
+        sys.exit(1)
+
     import lancedb
     db = lancedb.connect(DB_PATH)
+    
+    # Drop old table ONLY if we have valid rows to replace it
     if "notes_qwen" in db.table_names():
         db.drop_table("notes_qwen")
+    
     tbl = db.create_table("notes_qwen", data=rows, mode="create")
     print(f"[embeddings] OK — {len(rows)} chunks / {len(files)} fichiers "
-          f"-> table 'notes_qwen' ({DB_PATH}), dim={tbl.to_arrow().num_rows and dim_test}")
+          f"-> table 'notes_qwen' ({DB_PATH}), dim={dim_test}")
 
 
 if __name__ == "__main__":

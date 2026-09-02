@@ -6,6 +6,11 @@ Classification par mots-clés FR, puis republication sur :
   vision -> gaia.vision.request | voice -> gaia.voice.asr
   coder  -> gaia.coder.request  | llm   -> gaia.llm.request
 Réponse JSON : {"target_subject": ..., "intent": ...}.
+
+NOTE: This router uses publish (fire-and-forget), not request/reply.
+If the original message has msg.reply set, it will be forwarded by the
+underlying handler. Handlers should use request() on downstream services
+if they need responses.
 """
 import os
 import sys
