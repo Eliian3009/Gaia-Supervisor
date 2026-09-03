@@ -5,6 +5,7 @@ import {
   IndustrialFrame,
   CRTPanel,
   ModuleCockpitLayout,
+  ModuleInfoRail,
 } from '../../components/industrial';
 
 export interface SkillsStageProps {
@@ -48,18 +49,29 @@ export function SkillsStage({ onAuditLogUpdated }: SkillsStageProps) {
         <ModuleCockpitLayout
           testId="skills-stage-cockpit"
           ariaLabel="Cockpit Skills"
-          leftRail={<aside className="knowledge-list-panel" />}
+          leftRail={
+            <ModuleInfoRail
+              testId="skills-info-rail"
+              title="REGISTRE SKILLS"
+              status={busy ? 'LECTURE…' : skills ? 'À JOUR' : 'EN ATTENTE'}
+              summary="Inventaire local des compétences embarquées. Aucun skill n'est exécuté depuis cet écran."
+              facts={[
+                { label: 'MODE', value: 'LECTURE SEULE' },
+                { label: 'ENTRÉES', value: skills ? String(skills.length) : '—' },
+              ]}
+            />
+          }
           centerCockpit={
             <CRTPanel testId="skills-crt-panel" title="SKILLS EMBARQUÉS">
               {error && (
-                <p className="mono" role="alert" data-testid="skills-error" style={{ color: '#ff6b5e' }}>
+                <p className="mono" role="alert" data-testid="skills-error">
                   🚫 {error}
                 </p>
               )}
               {!error && skills && skills.length === 0 && (
                 <p className="mono text-dim">AUCUN SKILL DÉTECTÉ</p>
               )}
-              <ul data-testid="skills-list" style={{ listStyle: 'none', padding: 0 }}>
+              <ul data-testid="skills-list" className="module-record-list">
                 {(skills ?? []).map(s => (
                   <li key={s.path} className="mono" data-testid={`skill-${s.name}`}>
                     <strong>{s.name}</strong>

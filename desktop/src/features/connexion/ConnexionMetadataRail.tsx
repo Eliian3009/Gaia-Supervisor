@@ -19,7 +19,7 @@ export function ConnexionMetadataRail({
   fields,
   statusLabel,
   statusVariant = 'active',
-  localOnlyLabel = 'ADAPTER CAPABILITY · READ-ONLY DISCOVERY',
+  localOnlyLabel = 'CAPACITÉS ADAPTATEUR · DÉCOUVERTE EN LECTURE SEULE',
   trust0Enabled = false,
 }: ConnexionMetadataRailProps) {
   return (

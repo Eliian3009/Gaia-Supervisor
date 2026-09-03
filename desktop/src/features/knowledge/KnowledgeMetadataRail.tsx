@@ -18,13 +18,13 @@ export function KnowledgeMetadataRail({
   fields,
   statusLabel,
   statusVariant = 'active',
-  localOnlyLabel = 'LOCAL WORKSPACE · OFFLINE ONLY',
+  localOnlyLabel = 'ESPACE LOCAL · HORS LIGNE UNIQUEMENT',
 }: KnowledgeMetadataRailProps) {
   return (
     <aside
       className="knowledge-metadata-rail"
       data-testid={testId}
-      aria-label={`${title} metadata and audit`}
+      aria-label={`${title} métadonnées et audit`}
     >
       <div className="knowledge-rail-header">
         <span className="knowledge-rail-title">{title}</span>
@@ -32,7 +32,7 @@ export function KnowledgeMetadataRail({
       </div>
 
       <div className="knowledge-rail-section">
-        <span className="knowledge-rail-section-label">METADATA</span>
+        <span className="knowledge-rail-section-label">MÉTADONNÉES</span>
         <dl className="knowledge-metadata-list">
           {fields.map((field) => (
             <div key={field.label} className="knowledge-metadata-row">
@@ -47,7 +47,7 @@ export function KnowledgeMetadataRail({
         <span className="knowledge-rail-section-label">AUDIT</span>
         <p className="knowledge-audit-note mono">{localOnlyLabel}</p>
         <p className="knowledge-audit-note mono text-dim">
-          No raw content logged to Trust audit rail.
+          Aucun contenu brut dans le journal Trust.
         </p>
       </div>
     </aside>

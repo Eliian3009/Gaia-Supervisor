@@ -18,7 +18,7 @@ export function SystemMetadataRail({
   fields,
   statusLabel,
   statusVariant = 'active',
-  localOnlyLabel = 'LOCAL TELEMETRY · READ-ONLY',
+  localOnlyLabel = 'TÉLÉMÉTRIE LOCALE · LECTURE SEULE',
 }: SystemMetadataRailProps) {
   return (
     <aside

@@ -9,6 +9,7 @@ import {
   InstrumentStrip,
   AnalogGauge,
   ModuleCockpitLayout,
+  OperationNotice,
 } from '../../components/industrial';
 
 export interface SanteStageProps {
@@ -22,13 +23,17 @@ export function SanteStage({ onAuditLogUpdated }: SanteStageProps) {
   const [diagnostic, setDiagnostic] = useState<HealthDiagnostic | null>(null);
   const [selectedFilter, setSelectedFilter] = useState<SanteFilter>('all');
   const [isRunning, setIsRunning] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const runDiagnostic = useCallback(async () => {
     setIsRunning(true);
+    setError(null);
     try {
       const diag = await backend.runLocalDiagnostic();
       setDiagnostic(diag);
       onAuditLogUpdated?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setIsRunning(false);
     }
@@ -174,6 +179,13 @@ export function SanteStage({ onAuditLogUpdated }: SanteStageProps) {
                   status={isRunning ? 'DIAGNOSTIC EN COURS…' : `ÉTAT : ${currentStatus.toUpperCase()}`}
                   variant={currentStatus === 'critical' ? 'amber' : 'copper'}
                 >
+                  {error && (
+                    <OperationNotice
+                      testId="sante-error"
+                      message={`Diagnostic indisponible : ${error}`}
+                      onRetry={runDiagnostic}
+                    />
+                  )}
                   <div className="industrial-module-editor-wrap">
                     {/* Diagnostic Source and Timestamp Header Banner */}
                     <div className="crt-telemetry-header">
@@ -314,16 +326,16 @@ export function SanteStage({ onAuditLogUpdated }: SanteStageProps) {
             <div className="industrial-inspector-zone" data-testid="sante-diagnostic-inspector">
               <SanteMetadataRail
                 testId="sante-status-rail"
-                title="HEALTH AUDIT"
+                title="AUDIT SANTÉ"
                 statusLabel={currentStatus.toUpperCase()}
                 statusVariant={statusVariantMap[currentStatus]}
                 fields={[
-                  { label: 'STATUS', value: currentStatus.toUpperCase() },
-                  { label: 'EVALUATED AT', value: diagnostic?.evaluated_at ?? 'N/A' },
-                  { label: 'SOURCE', value: diagnostic?.source ?? 'N/A' },
-                  { label: 'TOTAL ISSUES', value: String(issues.length) },
-                  { label: 'GUIDANCES', value: String(guidance.length) },
-                  { label: 'POLICY', value: 'READ-ONLY (NO REPAIR)' },
+                  { label: 'ÉTAT', value: currentStatus.toUpperCase() },
+                  { label: 'ÉVALUÉ LE', value: diagnostic?.evaluated_at ?? 'N/D' },
+                  { label: 'SOURCE', value: diagnostic?.source ?? 'N/D' },
+                  { label: 'ANOMALIES', value: String(issues.length) },
+                  { label: 'CONSEILS', value: String(guidance.length) },
+                  { label: 'POLITIQUE', value: 'LECTURE SEULE (SANS RÉPARATION)' },
                 ]}
               />
               <div className="industrial-gauge-sidebar">

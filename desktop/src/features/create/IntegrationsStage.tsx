@@ -5,6 +5,8 @@ import {
   IndustrialFrame,
   CRTPanel,
   ModuleCockpitLayout,
+  ModuleInfoRail,
+  OperationNotice,
 } from '../../components/industrial';
 
 export interface IntegrationsStageProps {
@@ -17,14 +19,17 @@ export function IntegrationsStage({ onAuditLogUpdated }: IntegrationsStageProps)
   const [repo, setRepo] = useState<GitRepoStatus | null>(null);
   const [mail, setMail] = useState<MailConfigStatus | null>(null);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const loadMail = useCallback(async () => {
     try {
+      setError(null);
       const m = await backend.mailConfigStatus();
       setMail(m);
       onAuditLogUpdated?.();
     } catch (err) {
       console.warn('Mail config indisponible:', err);
+      setError(err instanceof Error ? err.message : String(err));
     }
   }, [backend, onAuditLogUpdated]);
 
@@ -35,10 +40,13 @@ export function IntegrationsStage({ onAuditLogUpdated }: IntegrationsStageProps)
   const checkRepo = async () => {
     if (!repoPath.trim()) return;
     setBusy(true);
+    setError(null);
     try {
       const r = await backend.githubRepoStatus(repoPath.trim());
       setRepo(r);
       onAuditLogUpdated?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(false);
     }
@@ -57,9 +65,28 @@ export function IntegrationsStage({ onAuditLogUpdated }: IntegrationsStageProps)
         <ModuleCockpitLayout
           testId="integrations-stage-cockpit"
           ariaLabel="Cockpit Intégrations"
-          leftRail={<aside className="knowledge-list-panel" />}
+          leftRail={
+            <ModuleInfoRail
+              testId="integrations-info-rail"
+              title="INTÉGRATIONS"
+              status={busy ? 'LECTURE…' : 'LOCAL'}
+              summary="Contrôles en lecture seule pour les outils locaux. Aucun secret ni envoi automatique."
+              facts={[
+                { label: 'GITHUB', value: repo ? (repo.is_repo ? 'DÉTECTÉ' : 'INCONNU') : 'NON TESTÉ' },
+                { label: 'MAIL', value: mail?.config_found ? 'CONFIGURÉ' : 'NON DISPONIBLE' },
+              ]}
+            />
+          }
           centerCockpit={
             <CRTPanel testId="integrations-crt-panel" title="ÉTAT DES INTÉGRATIONS LOCALES">
+
+              {error && (
+                <OperationNotice
+                  testId="integrations-error"
+                  message={`Lecture impossible : ${error}`}
+                  onRetry={repoPath.trim() ? checkRepo : loadMail}
+                />
+              )}
 
               <section data-testid="github-section" aria-label="Dépôt GitHub local">
                 <h3 className="section-title mono">GITHUB — DÉPÔT LOCAL</h3>
@@ -71,16 +98,15 @@ export function IntegrationsStage({ onAuditLogUpdated }: IntegrationsStageProps)
                     value={repoPath}
                     onChange={(e) => setRepoPath(e.target.value)}
                     placeholder="C:/Users/.../mon-depot"
-                    style={{ width: '60%' }}
+                    className="copper-input integration-repo-input"
                   />
                 </label>
                 <button
                   type="button"
-                  className="btn-action"
+                  className="btn-action integration-repo-check"
                   data-testid="repo-check-button"
                   onClick={checkRepo}
                   disabled={busy || !repoPath.trim()}
-                  style={{ display: 'block', margin: '0.5rem 0' }}
                 >
                   LIRE L'ÉTAT GIT (LECTURE SEULE)
                 </button>

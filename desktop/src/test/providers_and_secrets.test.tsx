@@ -64,9 +64,9 @@ describe('Providers Rail & Zero-Secret Leak Invariants', () => {
     const appHtml = document.body.innerHTML;
     expect(appHtml).not.toContain(secretKey);
 
-    // Provider status updates to "Configured"
+    // Provider status updates to the localized configured state.
     await waitFor(() => {
-      expect(screen.getByTestId('provider-status-openrouter')).toHaveTextContent(/configured/i);
+      expect(screen.getByTestId('provider-status-openrouter')).toHaveTextContent(/configuré/i);
     });
   });
 
@@ -81,7 +81,7 @@ describe('Providers Rail & Zero-Secret Leak Invariants', () => {
     fireEvent.click(deleteKeyBtn);
 
     await waitFor(() => {
-      expect(screen.getByTestId('provider-status-openrouter')).toHaveTextContent(/no key/i);
+      expect(screen.getByTestId('provider-status-openrouter')).toHaveTextContent(/aucune clé/i);
     });
   });
 });

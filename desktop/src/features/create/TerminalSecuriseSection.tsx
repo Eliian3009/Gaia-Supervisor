@@ -50,7 +50,7 @@ export function TerminalSecuriseSection() {
         Seules les commandes en lecture seule listées sont exécutées.
         Aucun shell intermédiaire : injection impossible par construction.
       </p>
-      <div className="mono" style={{ display: 'grid', gap: '0.4rem' }}>
+      <div className="mono stage-form-grid">
         <label>
           <span className="dim">PROGRAMME :</span>{' '}
           <input
@@ -59,7 +59,7 @@ export function TerminalSecuriseSection() {
             value={program}
             onChange={(e) => setProgram(e.target.value)}
             placeholder="ipconfig, route, netsh, ping..."
-            style={{ width: '50%' }}
+            className="stage-half-input"
           />
         </label>
         <label>
@@ -70,7 +70,7 @@ export function TerminalSecuriseSection() {
             value={args}
             onChange={(e) => setArgs(e.target.value)}
             placeholder="/all — séparés par espaces"
-            style={{ width: '50%' }}
+            className="stage-half-input"
           />
         </label>
         <button
@@ -84,12 +84,11 @@ export function TerminalSecuriseSection() {
         </button>
       </div>
       <pre
-        className="mono"
         data-testid="terminal-output"
-        style={{ maxHeight: 240, overflow: 'auto', whiteSpace: 'pre-wrap' }}
+        className="mono stage-terminal-output"
       >
         {lines.map((l, i) => (
-          <div key={i} style={{ color: l.kind === 'refus' ? '#ff6b5e' : undefined }}>
+          <div key={i} className={l.kind === 'refus' ? 'stage-alert' : undefined}>
             {l.kind === 'refus' ? `🚫 ${l.text}` : l.text}
           </div>
         ))}

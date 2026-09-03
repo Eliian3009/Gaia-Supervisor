@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Contact } from '../../types';
 import { getTauriBackend } from '../../services/tauri';
 import { ProductivityMetadataRail } from './ProductivityMetadataRail';
@@ -9,7 +9,9 @@ import {
   InstrumentStrip,
   AnalogGauge,
   ModuleCockpitLayout,
+  OperationNotice,
 } from '../../components/industrial';
+import { downloadJson, readJsonFile } from '../../utils/local-data-transfer';
 
 export interface ContactsStageProps {
   onAuditLogUpdated?: () => void;
@@ -28,16 +30,20 @@ export function ContactsStage({ onAuditLogUpdated }: ContactsStageProps) {
     company: '',
     notes: '',
   });
+  const [error, setError] = useState<string | null>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
 
   const selectedContact = contacts.find((c) => c.id === selectedId) ?? null;
 
   const loadContacts = useCallback(async () => {
-    const items = searchQuery.trim()
-      ? await backend.searchContacts(searchQuery.trim(), showArchived)
-      : await backend.listContacts(showArchived);
-    setContacts(items);
-    if (selectedId && !items.find((c) => c.id === selectedId)) {
-      setSelectedId(items[0]?.id ?? null);
+    try {
+      const items = searchQuery.trim()
+        ? await backend.searchContacts(searchQuery.trim(), showArchived)
+        : await backend.listContacts(showArchived);
+      setContacts(items);
+      if (selectedId && !items.find((c) => c.id === selectedId)) setSelectedId(items[0]?.id ?? null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     }
   }, [backend, searchQuery, showArchived, selectedId]);
 
@@ -60,34 +66,71 @@ export function ContactsStage({ onAuditLogUpdated }: ContactsStageProps) {
   }, [selectedContact?.id]);
 
   const handleCreate = async () => {
-    const created = await backend.createContact({ name: 'New Contact' });
-    await loadContacts();
-    setSelectedId(created.id);
-    await onAuditLogUpdated?.();
+    try {
+      setError(null);
+      const created = await backend.createContact({ name: 'New Contact' });
+      await loadContacts();
+      setSelectedId(created.id);
+      await onAuditLogUpdated?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
   };
 
   const handleSave = async () => {
     if (!selectedContact) return;
-    await backend.updateContact(selectedContact.id, {
-      name: draft.name,
-      email: draft.email || null,
-      phone: draft.phone || null,
-      company: draft.company || null,
-      notes: draft.notes || null,
-    });
-    await loadContacts();
-    await onAuditLogUpdated?.();
+    try {
+      setError(null);
+      await backend.updateContact(selectedContact.id, { name: draft.name, email: draft.email || null, phone: draft.phone || null, company: draft.company || null, notes: draft.notes || null });
+      await loadContacts();
+      await onAuditLogUpdated?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
   };
 
   const handleArchiveToggle = async () => {
     if (!selectedContact) return;
-    if (selectedContact.archived) {
-      await backend.unarchiveContact(selectedContact.id);
-    } else {
-      await backend.archiveContact(selectedContact.id);
+    try {
+      setError(null);
+      if (selectedContact.archived) await backend.unarchiveContact(selectedContact.id);
+      else await backend.archiveContact(selectedContact.id);
+      await loadContacts();
+      await onAuditLogUpdated?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     }
-    await loadContacts();
-    await onAuditLogUpdated?.();
+  };
+
+  const handleImport = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      setError(null);
+      const payload = await readJsonFile(file);
+      if (!Array.isArray(payload)) throw new Error('Le fichier doit contenir une liste de contacts.');
+      const imported = payload.filter(
+        (item): item is { name: string; email?: string | null; phone?: string | null; company?: string | null; notes?: string | null; tags?: string[] } =>
+          typeof item === 'object' && item !== null && typeof item.name === 'string' &&
+          (item.tags === undefined || (Array.isArray(item.tags) && item.tags.every((tag: unknown) => typeof tag === 'string')))
+      );
+      if (imported.length !== payload.length) throw new Error('Un ou plusieurs contacts sont invalides (nom requis).');
+      for (const contact of imported) {
+        await backend.createContact({
+          name: contact.name,
+          email: contact.email,
+          phone: contact.phone,
+          company: contact.company,
+          notes: contact.notes,
+          tags: contact.tags,
+        });
+      }
+      await loadContacts();
+      await onAuditLogUpdated?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      if (importInputRef.current) importInputRef.current.value = '';
+    }
   };
 
   const controlRailItems = contacts.map((contact, index) => ({
@@ -126,23 +169,49 @@ export function ContactsStage({ onAuditLogUpdated }: ContactsStageProps) {
                 title="REGISTRE CONTACTS"
                 items={controlRailItems}
                 headerAction={
-                  <button
-                    type="button"
-                    className="btn-copper-primary btn-sm"
-                    onClick={handleCreate}
-                    aria-label="Create contact"
-                  >
-                    + NEW
-                  </button>
+                  <div className="productivity-transfer-actions">
+                    <button
+                      type="button"
+                      className="btn-copper-primary btn-sm"
+                      onClick={handleCreate}
+                      aria-label="Create contact"
+                    >
+                      + NEW
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-copper-secondary btn-sm"
+                      data-testid="contacts-export-btn"
+                      onClick={() => downloadJson('gaia-contacts.json', contacts)}
+                    >
+                      EXPORT
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-copper-secondary btn-sm"
+                      data-testid="contacts-import-btn"
+                      onClick={() => importInputRef.current?.click()}
+                    >
+                      IMPORT
+                    </button>
+                    <input
+                      ref={importInputRef}
+                      type="file"
+                      accept="application/json,.json"
+                      className="sr-only"
+                      data-testid="contacts-import-input"
+                      onChange={(event) => void handleImport(event.target.files?.[0])}
+                    />
+                  </div>
                 }
                 searchBar={
                   <input
                     type="search"
                     className="copper-input productivity-search"
-                    placeholder="Search contacts..."
+                    placeholder="Rechercher un contact…"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    aria-label="Search contacts"
+                    aria-label="Rechercher des contacts"
                   />
                 }
                 filterSection={
@@ -153,10 +222,10 @@ export function ContactsStage({ onAuditLogUpdated }: ContactsStageProps) {
                       checked={showArchived}
                       onChange={(e) => setShowArchived(e.target.checked)}
                     />
-                    <span>Show archived</span>
+                    <span>Afficher les archives</span>
                   </label>
                 }
-                emptyStateText="No contacts available"
+                emptyStateText="Aucun contact disponible"
                 ariaLabel="Liste des contacts"
               />
             </aside>
@@ -203,6 +272,7 @@ export function ContactsStage({ onAuditLogUpdated }: ContactsStageProps) {
                     )
                   }
                 >
+                  {error && <OperationNotice testId="contacts-error" message={`Opération impossible : ${error}`} onRetry={loadContacts} />}
                   {selectedContact ? (
                     <div className="productivity-form-grid industrial-editor-form">
                       <label className="form-group">
@@ -310,7 +380,7 @@ export function ContactsStage({ onAuditLogUpdated }: ContactsStageProps) {
                         { label: 'UPDATED', value: selectedContact.updated_at },
                         { label: 'TAGS', value: selectedContact.tags.join(', ') || '—' },
                       ]
-                    : [{ label: 'STATUS', value: 'No contact selected' }]
+                    : [{ label: 'ÉTAT', value: 'Aucun contact sélectionné' }]
                 }
               />
               <div className="industrial-gauge-sidebar">

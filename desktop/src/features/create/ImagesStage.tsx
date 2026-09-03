@@ -11,6 +11,7 @@ import {
   ControlRail,
   CRTPanel,
   ModuleCockpitLayout,
+  OperationNotice,
 } from '../../components/industrial';
 
 export interface ImagesStageProps {
@@ -27,13 +28,17 @@ export function ImagesStage({ onAuditLogUpdated }: ImagesStageProps) {
   const [prompt, setPrompt] = useState('');
   const [result, setResult] = useState<ImageGenerationResult | null>(null);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const loadServices = useCallback(async () => {
     setBusy(true);
+    setError(null);
     try {
       const s = await backend.probeCreateServices();
       setServices(s);
       onAuditLogUpdated?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(false);
     }
@@ -44,21 +49,28 @@ export function ImagesStage({ onAuditLogUpdated }: ImagesStageProps) {
   }, [loadServices]);
 
   const loadVoice = useCallback(async () => {
+    setError(null);
     try {
       const v = await backend.probeVoice();
       setVoice(v);
       onAuditLogUpdated?.();
-    } catch {
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
       setVoice({ tts_available: false, stt_available: false, detail: 'NON DISPONIBLE' });
     }
   }, [backend, onAuditLogUpdated]);
 
   const addDream = useCallback(async () => {
     if (!dreamPrompt.trim()) return;
-    const d = await backend.dreamSeed(dreamPrompt.trim());
-    setDreams(prev => [d, ...prev].slice(0, 20));
-    setDreamPrompt('');
-    onAuditLogUpdated?.();
+    setError(null);
+    try {
+      const d = await backend.dreamSeed(dreamPrompt.trim());
+      setDreams(prev => [d, ...prev].slice(0, 20));
+      setDreamPrompt('');
+      onAuditLogUpdated?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
   }, [backend, dreamPrompt, onAuditLogUpdated]);
 
   const comfyAvailable = services?.some(s => s.kind === 'comfy_ui' && s.available) ?? false;
@@ -67,6 +79,7 @@ export function ImagesStage({ onAuditLogUpdated }: ImagesStageProps) {
     setResult(null);
     if (!prompt.trim()) return;
     setBusy(true);
+    setError(null);
     try {
       const r = await backend.generateImageViaComfyui({
         prompt: prompt.trim(),
@@ -76,6 +89,8 @@ export function ImagesStage({ onAuditLogUpdated }: ImagesStageProps) {
       });
       setResult(r);
       onAuditLogUpdated?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(false);
     }
@@ -119,6 +134,7 @@ export function ImagesStage({ onAuditLogUpdated }: ImagesStageProps) {
       label: '3D / UNREAL',
       status: 'NON MIGRÉ',
       active: false,
+      disabled: true,
     },
   ];
 
@@ -142,6 +158,13 @@ export function ImagesStage({ onAuditLogUpdated }: ImagesStageProps) {
           }
           centerCockpit={
             <CRTPanel testId="images-crt-panel" title="GÉNÉRATION D'IMAGES LOCALE">
+              {error && (
+                <OperationNotice
+                  testId="images-error"
+                  message={`Opération impossible : ${error}`}
+                  onRetry={studio === 'voix' ? loadVoice : loadServices}
+                />
+              )}
               {studio === 'images' && (
               <>
               <section data-testid="images-service-section" aria-label="État du service ComfyUI">
@@ -149,7 +172,7 @@ export function ImagesStage({ onAuditLogUpdated }: ImagesStageProps) {
                   <div key={s.kind + s.endpoint} className="mono">
                     {s.kind === 'comfy_ui' ? 'COMFYUI' : s.kind.toUpperCase()} @ {s.endpoint} :{' '}
                     {s.available ? (
-                      <span style={{ color: '#7fd48f' }}>DISPONIBLE</span>
+                      <span className="status-success">DISPONIBLE</span>
                     ) : (
                       <strong data-testid="comfyui-unavailable">NON DISPONIBLE{s.detail ? ` — ${s.detail}` : ''}</strong>
                     )}
@@ -157,7 +180,7 @@ export function ImagesStage({ onAuditLogUpdated }: ImagesStageProps) {
                 ))}
               </section>
 
-              <section aria-label="Formulaire de génération" style={{ marginTop: '1rem' }}>
+              <section aria-label="Formulaire de génération" className="stage-form-section">
                 <label className="mono">
                   <span className="dim">PROMPT :</span>{' '}
                   <input
@@ -167,28 +190,27 @@ export function ImagesStage({ onAuditLogUpdated }: ImagesStageProps) {
                     onChange={(e) => setPrompt(e.target.value)}
                     placeholder="Décris l'image à générer localement..."
                     disabled={!comfyAvailable || busy}
-                    style={{ width: '70%' }}
+                    className="stage-wide-input"
                   />
                 </label>
                 <button
                   type="button"
-                  className="btn-action"
+                  className="btn-action stage-block-action"
                   data-testid="image-generate-button"
                   onClick={doGenerate}
                   disabled={!comfyAvailable || busy || !prompt.trim()}
-                  style={{ display: 'block', marginTop: '0.6rem' }}
                 >
                   GÉNÉRER VIA COMFYUI LOCAL
                 </button>
               </section>
 
               {result && !result.success && result.refusal_reason && (
-                <div className="mono" role="alert" data-testid="image-refusal-banner" style={{ color: '#ff6b5e', marginTop: '0.8rem' }}>
+                <div className="mono stage-alert" role="alert" data-testid="image-refusal-banner">
                   🚫 {result.refusal_reason}
                 </div>
               )}
               {result?.success && result.job_id && (
-                <div className="mono" role="status" data-testid="image-job-banner" style={{ marginTop: '0.8rem' }}>
+                <div className="mono stage-status" role="status" data-testid="image-job-banner">
                   ✔ FILE D'ATTENTE COMFYUI : job {result.job_id} — l'image apparaîtra dans la sortie ComfyUI.
                 </div>
               )}
@@ -212,11 +234,10 @@ export function ImagesStage({ onAuditLogUpdated }: ImagesStageProps) {
                   </label>
                   <button
                     type="button"
-                    className="btn-action"
+                    className="btn-action stage-block-action"
                     data-testid="dream-seed-button"
                     onClick={addDream}
                     disabled={!dreamPrompt.trim()}
-                    style={{ display: 'block', margin: '0.5rem 0' }}
                   >
                     RÊVER
                   </button>

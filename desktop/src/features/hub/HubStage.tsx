@@ -3,6 +3,7 @@ import { ModuleMetadata, ProviderStatus, LocalTelemetry } from '../../types';
 import { CRTScreenWidget } from '../../components/copper-console/CRTScreenWidget';
 import { AnalogGauge } from '../../components/industrial/AnalogGauge';
 import { getTauriBackend } from '../../services/tauri';
+import { NAVIGATION_ITEMS } from '../../config/navigation';
 
 export interface HubStageProps {
   modules: ModuleMetadata[];
@@ -214,6 +215,12 @@ export function HubStage({
     },
   ];
 
+  // Keep the primary ten-row console readable while exposing every route from
+  // the Hub, including the modules that are not part of the legacy core rail.
+  const secondaryModules = NAVIGATION_ITEMS.filter(
+    (item) => !controlRows.some((row) => row.targetModule === item.route)
+  );
+
   const handleRowClick = (row: ControlRow) => {
     if (row.disabled) return;
     setActiveRowId(row.id);
@@ -298,6 +305,27 @@ export function HubStage({
               + NOUVEAU CHAT TRUST=0
             </button>
           </div>
+
+          {secondaryModules.length > 0 && (
+            <div className="hub-nav-secondary" aria-label="Modules complémentaires">
+              <div className="hub-nav-secondary-title">MODULES COMPLÉMENTAIRES</div>
+              <div className="hub-nav-secondary-list">
+                {secondaryModules.map((item) => (
+                  <button
+                    key={item.route}
+                    type="button"
+                    className="hub-nav-secondary-row"
+                    onClick={() => onSelectModule(item.route)}
+                    data-testid={`hub-nav-secondary-${item.route}`}
+                  >
+                    <span aria-hidden="true">{item.icon}</span>
+                    <span>{item.label}</span>
+                    <span className="mono">OUVRIR</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </nav>
 
         {/* ================= CENTER COLUMN: DOMINANT CRT + LOWER INSTRUMENT STRIP ================= */}

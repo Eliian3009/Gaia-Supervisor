@@ -8,6 +8,7 @@ import {
   AuditEntry,
 } from '../../types';
 import { getTauriBackend } from '../../services/tauri';
+import { DEFAULT_LOCAL_MODEL } from '../../config/models';
 import { sha256Hex } from '../../utils/crypto';
 import { Trust0ConfirmationModal } from '../../components/copper-console/Trust0ConfirmationModal';
 import { ProviderRailSection } from '../providers/ProviderRailSection';
@@ -133,7 +134,7 @@ export function ChatStage({
     if (!activeConversationId || !currentConversation) return;
     const defaultModel =
       newProvider === 'ollama'
-        ? 'qwen2.5:3b'
+        ? DEFAULT_LOCAL_MODEL
         : newProvider === 'openrouter'
         ? 'anthropic/claude-3-haiku'
         : 'gpt-4o';
@@ -312,8 +313,7 @@ export function ChatStage({
                   activeConversationId && onDeleteConversation ? (
                     <button
                       type="button"
-                      className="btn-copper-danger btn-sm"
-                      style={{ width: '100%' }}
+                      className="btn-copper-danger btn-sm full-width-action"
                       onClick={() => onDeleteConversation(activeConversationId)}
                       aria-label="Fermer la conversation active"
                     >
@@ -356,7 +356,7 @@ export function ChatStage({
                         type="text"
                         data-testid="model-input"
                         className="copper-input-sm"
-                        value={currentConversation?.model || 'qwen2.5:3b'}
+                        value={currentConversation?.model || DEFAULT_LOCAL_MODEL}
                         onChange={(e) => handleModelChange(e.target.value)}
                         disabled={!activeConversationId || isStreaming}
                         aria-label="Nom du modèle"

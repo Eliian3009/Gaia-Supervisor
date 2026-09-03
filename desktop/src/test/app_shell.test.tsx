@@ -77,6 +77,21 @@ describe('Gaia-OS Shell Layout & Industrial Hub Navigation', () => {
     });
   });
 
+  it('exposes secondary modules directly from the Hub', async () => {
+    render(<App />);
+
+    for (const route of ['images', 'skills', 'integrations', 'ops']) {
+      expect(screen.getByTestId(`hub-nav-secondary-${route}`)).toBeInTheDocument();
+    }
+
+    fireEvent.click(screen.getByTestId('hub-nav-secondary-ops'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('ops-stage')).toBeInTheDocument();
+      expect(screen.queryByTestId('hub-stage')).not.toBeInTheDocument();
+    });
+  });
+
   it('toggles right rail collapse on productivity routes where external rail is mounted', async () => {
     render(<App />);
 

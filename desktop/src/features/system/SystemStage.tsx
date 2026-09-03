@@ -9,6 +9,7 @@ import {
   InstrumentStrip,
   AnalogGauge,
   ModuleCockpitLayout,
+  OperationNotice,
 } from '../../components/industrial';
 
 export interface SystemStageProps {
@@ -22,13 +23,17 @@ export function SystemStage({ onAuditLogUpdated }: SystemStageProps) {
   const [snapshot, setSnapshot] = useState<SystemSnapshot | null>(null);
   const [selectedView, setSelectedView] = useState<SubsystemView>('all');
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const loadSnapshot = useCallback(async () => {
     setIsLoading(true);
+    setError(null);
     try {
       const snap = await backend.getSystemSnapshot();
       setSnapshot(snap);
       onAuditLogUpdated?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setIsLoading(false);
     }
@@ -145,6 +150,13 @@ export function SystemStage({ onAuditLogUpdated }: SystemStageProps) {
                   title="TABLEAU DE TÉLÉMÉTRIE SYSTÈME"
                   status={isLoading ? 'LECTURE DES CAPTEURS…' : 'DONNÉES LOCALES À JOUR'}
                 >
+                  {error && (
+                    <OperationNotice
+                      testId="system-error"
+                      message={`Télémétrie indisponible : ${error}`}
+                      onRetry={loadSnapshot}
+                    />
+                  )}
                   <div className="industrial-module-editor-wrap">
                     {/* Source and Collection Timestamp Header Banner */}
                     <div className="crt-telemetry-header">

@@ -89,7 +89,7 @@ export function DecryptAutoriseSection({ onAuditLogUpdated }: DecryptAutoriseSec
         Aucun cracking, aucune récupération de mot de passe.
       </p>
 
-      <div className="mono" style={{ display: 'grid', gap: '0.4rem', margin: '0.6rem 0' }}>
+      <div className="mono stage-form-grid stage-form-grid-spaced">
         <label>
           <span className="dim">FICHIER CHIFFRÉ :</span>{' '}
           <input
@@ -98,7 +98,7 @@ export function DecryptAutoriseSection({ onAuditLogUpdated }: DecryptAutoriseSec
             value={filePath}
             onChange={(e) => setFilePath(e.target.value)}
             placeholder="C:/chemin/vers/fichier.age"
-            style={{ width: '60%' }}
+            className="stage-wide-input stage-input-60"
           />
         </label>
         <label>
@@ -109,7 +109,7 @@ export function DecryptAutoriseSection({ onAuditLogUpdated }: DecryptAutoriseSec
             value={destPath}
             onChange={(e) => setDestPath(e.target.value)}
             placeholder="C:/chemin/vers/sortie.dec"
-            style={{ width: '60%' }}
+            className="stage-wide-input stage-input-60"
           />
         </label>
         <button
@@ -135,7 +135,7 @@ export function DecryptAutoriseSection({ onAuditLogUpdated }: DecryptAutoriseSec
       )}
 
       {preview && !preview.is_confirmable && (
-        <div className="mono" role="alert" data-testid="decrypt-refusal-banner" style={{ color: '#ff6b5e' }}>
+        <div className="mono stage-alert" role="alert" data-testid="decrypt-refusal-banner">
           🚫 REFUS : {preview.refusal_reason ?? 'Action non confirmable'}
         </div>
       )}
@@ -175,7 +175,7 @@ export function DecryptAutoriseSection({ onAuditLogUpdated }: DecryptAutoriseSec
         </div>
       )}
       {result && !result.success && (
-        <div className="mono" role="alert" data-testid="decrypt-failure-banner" style={{ color: '#ff6b5e' }}>
+        <div className="mono stage-alert" role="alert" data-testid="decrypt-failure-banner">
           🚫 {result.refusal_reason ?? 'Échec du déchiffrement'}
         </div>
       )}

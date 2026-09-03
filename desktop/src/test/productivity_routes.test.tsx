@@ -110,6 +110,36 @@ describe('Productivity Routes (Notes, Contacts, Agenda)', () => {
     });
   });
 
+  it('exposes local transfer controls for Notes and Contacts', async () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByTestId('hub-nav-row-notes'));
+    await waitFor(() => expect(screen.getByTestId('notes-stage')).toBeInTheDocument());
+    expect(screen.getByTestId('notes-export-btn')).toBeInTheDocument();
+    expect(screen.getByTestId('notes-import-btn')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('nav-btn-contacts'));
+    await waitFor(() => expect(screen.getByTestId('contacts-stage')).toBeInTheDocument());
+    expect(screen.getByTestId('contacts-export-btn')).toBeInTheDocument();
+    expect(screen.getByTestId('contacts-import-btn')).toBeInTheDocument();
+  });
+
+  it('offers a local reminder for a future agenda event', async () => {
+    await backend.createEvent({
+      title: 'Future event',
+      start_time: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+    });
+    render(<App />);
+
+    fireEvent.click(screen.getByTestId('hub-nav-row-agenda'));
+    await waitFor(() => expect(screen.getAllByText('Future event').length).toBeGreaterThan(0));
+    fireEvent.click(screen.getAllByText('Future event')[0]);
+    fireEvent.click(screen.getByTestId('agenda-reminder-btn'));
+
+    expect(screen.getByTestId('agenda-reminder-notice')).toHaveTextContent('15 min');
+    expect(screen.getByText('RAPPEL ON')).toBeInTheDocument();
+  });
+
   it('does not expose cloud sync controls in productivity modules', async () => {
     render(<App />);
 

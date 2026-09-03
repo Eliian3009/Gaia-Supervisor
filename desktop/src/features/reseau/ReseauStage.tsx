@@ -9,6 +9,7 @@ import {
   InstrumentStrip,
   AnalogGauge,
   ModuleCockpitLayout,
+  OperationNotice,
 } from '../../components/industrial';
 
 export interface ReseauStageProps {
@@ -31,13 +32,17 @@ export function ReseauStage({ onAuditLogUpdated }: ReseauStageProps) {
   const [deepReport, setDeepReport] = useState<DeepDiagnosticReport | null>(null);
   const [selectedView, setSelectedView] = useState<ReseauView>('all');
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const loadSnapshot = useCallback(async () => {
     setIsLoading(true);
+    setError(null);
     try {
       const snap = await backend.getNetworkSnapshot();
       setSnapshot(snap);
       onAuditLogUpdated?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setIsLoading(false);
     }
@@ -45,6 +50,7 @@ export function ReseauStage({ onAuditLogUpdated }: ReseauStageProps) {
 
   const loadDeepDiagnostic = useCallback(async () => {
     setIsLoading(true);
+    setError(null);
     try {
       const report = await backend.runDeepDiagnostic();
       setDeepReport(report);
@@ -52,6 +58,7 @@ export function ReseauStage({ onAuditLogUpdated }: ReseauStageProps) {
     } catch (err) {
       // Truthful failure: keep previous report, surface NON DISPONIBLE in view.
       console.warn('Diagnostic profond indisponible:', err);
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setIsLoading(false);
     }
@@ -163,6 +170,13 @@ export function ReseauStage({ onAuditLogUpdated }: ReseauStageProps) {
                   title="TABLEAU DE DÉCOUVERTE RÉSEAU"
                   status={isLoading ? 'LECTURE DES INTERFACES…' : 'DONNÉES LOCALES À JOUR'}
                 >
+                  {error && (
+                    <OperationNotice
+                      testId="reseau-error"
+                      message={`Lecture réseau impossible : ${error}`}
+                      onRetry={selectedView === 'deep' ? loadDeepDiagnostic : loadSnapshot}
+                    />
+                  )}
                   <div className="industrial-module-editor-wrap">
                     {/* Source and Collection Timestamp Header Banner */}
                     <div className="crt-telemetry-header">
@@ -442,7 +456,7 @@ export function ReseauStage({ onAuditLogUpdated }: ReseauStageProps) {
                 fields={[
                   { label: 'SOURCE', value: snapshot?.source ?? 'N/A' },
                   { label: 'TIMESTAMP', value: snapshot?.collected_at ?? 'N/A' },
-                  { label: 'STATUS', value: snapshot?.connectivity.status ?? 'N/A' },
+                  { label: 'ÉTAT', value: snapshot?.connectivity.status ?? 'N/D' },
                   { label: 'GATEWAY', value: snapshot?.connectivity.default_gateway ?? 'N/A' },
                   { label: 'DNS', value: snapshot?.connectivity.dns_servers?.join(', ') || 'N/A' },
                   { label: 'INTERFACES', value: String(snapshot?.interfaces.length ?? 0) },
