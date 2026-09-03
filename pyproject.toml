@@ -48,6 +48,9 @@ dependencies = [
     "cadquery>=23,<26",
 ]
 
+[project.optional-dependencies]
+mcp = ["mcp>=1,<2"]
+
 [project.urls]
 Homepage = "https://github.com/Eliian3009/Gaia-Supervisor"
 Repository = "https://github.com/Eliian3009/Gaia-Supervisor"

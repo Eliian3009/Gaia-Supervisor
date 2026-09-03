@@ -13,7 +13,10 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-import gaia_common as gc
+try:
+    import gaia_common as gc
+except ModuleNotFoundError:
+    from core import gaia_common as gc
 
 # Tools locaux via imports tolérants
 try:
@@ -36,6 +39,21 @@ try:
 except Exception:
     auto_eval = None
     AUTO_EVAL_OK = False
+
+try:
+    from core import skills as skills_registry
+    SKILLS_REGISTRY_OK = True
+except Exception:
+    skills_registry = None
+    SKILLS_REGISTRY_OK = False
+
+DEVELOPMENT_SKILLS = (
+    "implement",
+    "tdd",
+    "code_review",
+    "code-review-graph",
+    "rag-query",
+)
 
 # FastMCP est optionnel — ne jamais faire planter l'import du module
 FastMCP = None
@@ -93,11 +111,100 @@ def info() -> dict:
         memory_ok=MEMORY_OK,
         face_ok=FACE_OK,
         auto_eval_ok=AUTO_EVAL_OK,
+        skills_registry_ok=SKILLS_REGISTRY_OK,
     )
 
 
 def status() -> dict:
     return info()
+
+
+@mcp.tool()
+def gaia_skills_list(query: str = "", limit: int = 20) -> dict:
+    """Expose le catalogue des skills Gaia, sans exécuter leur contenu."""
+    if not SKILLS_REGISTRY_OK or skills_registry is None:
+        return {"error": "registre skills indisponible", "skills": []}
+    try:
+        result = skills_registry.match_skills(query, limit=limit) if query.strip() else skills_registry.list_skills()
+        return {
+            "ok": True,
+            "query": query,
+            "count": result.get("count", 0),
+            "skills": result.get("hits" if query.strip() else "skills", [])[: max(1, min(limit, 100))],
+        }
+    except Exception as e:
+        return {"ok": False, "error": str(e), "skills": []}
+
+
+@mcp.tool()
+def gaia_skill_get(name: str, max_chars: int = 16000) -> dict:
+    """Charge le texte d'une skill Gaia pour contextualiser un assistant."""
+    if not SKILLS_REGISTRY_OK or skills_registry is None:
+        return {"ok": False, "error": "registre skills indisponible"}
+    try:
+        result = skills_registry.get_skill(name)
+        if not result.get("ok"):
+            return result
+        body = result.get("body") or ""
+        return {**result, "body": body[: max(1000, min(max_chars, 50000))], "truncated": len(body) > max_chars}
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+
+@mcp.tool()
+def gaia_agents_list() -> dict:
+    """Expose les agents UI et leurs domaines, sans lancer de tâche."""
+    try:
+        from core.agents import list_agents
+        return {"ok": True, "agents": list_agents()}
+    except Exception as e:
+        return {"ok": False, "error": str(e), "agents": []}
+
+
+@mcp.tool()
+def gaia_tools_list(query: str = "", category: str = "", limit: int = 50) -> dict:
+    """Expose les métadonnées d'outils Gaia, sans appeler les outils."""
+    try:
+        from kernel.tool import get_tool_registry
+        registry = get_tool_registry()
+        tools = registry.find(query=query.strip(), category=category.strip() or None)
+        safe_limit = max(1, min(limit, 200))
+        return {
+            "ok": True,
+            "query": query,
+            "category": category,
+            "count": len(tools),
+            "tools": [tool.to_dict() for tool in tools[:safe_limit]],
+        }
+    except Exception as e:
+        return {"ok": False, "error": str(e), "tools": []}
+
+
+@mcp.tool()
+def gaia_development_context(query: str = "", max_chars: int = 30000) -> dict:
+    """Construit le contexte de développement Gaia avec les skills approuvés."""
+    if not SKILLS_REGISTRY_OK or skills_registry is None:
+        return {"ok": False, "error": "registre skills indisponible", "skills": []}
+    try:
+        names = list(DEVELOPMENT_SKILLS)
+        if query.strip():
+            matched = skills_registry.match_skills(query, limit=5).get("hits", [])
+            names = list(dict.fromkeys([item["name"] for item in matched] + names))
+        remaining = max(1000, min(max_chars, 100000))
+        selected = []
+        for name in names:
+            result = skills_registry.get_skill(name)
+            if not result.get("ok"):
+                continue
+            body = result.get("body") or ""
+            body = body[:remaining]
+            remaining -= len(body)
+            selected.append({"name": name, "description": result.get("description", ""), "body": body})
+            if remaining <= 0:
+                break
+        return {"ok": True, "query": query, "skills": selected, "agents": gaia_agents_list().get("agents", [])}
+    except Exception as e:
+        return {"ok": False, "error": str(e), "skills": []}
 
 
 @mcp.tool()
@@ -209,4 +316,8 @@ if __name__ == "__main__":
         print(f"MCP non installé: {MCP_IMPORT_ERROR}")
         print("Installe avec: pip install mcp")
         sys.exit(1)
-    mcp.run(transport="sse", host="0.0.0.0", port=int(gc.cfg("server_port", 8001)))
+    mcp.run(
+        transport="sse",
+        host=str(gc.cfg("mcp_host", "127.0.0.1")),
+        port=int(gc.cfg("server_port", 8001)),
+    )

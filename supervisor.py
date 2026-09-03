@@ -325,10 +325,13 @@ except Exception as _em:
     EMAIL_OK = False
     print(f"[WARN] email_client indisponible: {_em}")
 
-OLLAMA_BASE = gc.cfg("ollama_base", "http://127.0.0.1:11434")  # NORME: unique source (mini-PC -> 10.0.0.1)
+OLLAMA_BASE = gc.cfg("ollama_base", gc.OLLAMA_BASE_DEFAULT)  # NORME: unique source de config
 OLLAMA_CHAT = f"{OLLAMA_BASE}/v1/chat/completions"  # NORME: derive de OLLAMA_BASE
 # --- M3 : modeles LLM de reponse vocale (par ordre de preference, tous installes) ---
-VOICE_LLM_MODELS = ["qwen2.5:14b-instruct-q4_K_M", "nemotron-nano:9b", "qwen2.5:3b"]
+VOICE_LLM_MODELS = list(dict.fromkeys([
+    gc.cfg("voice_model", gc.VOICE_MODEL_DEFAULT),
+    gc.VOICE_MODEL_DEFAULT,
+]))
 VOICE_SYSTEM = ("Tu es Gaia, un compagnon local francophone et serviable. "
                 "Reponds de facon concise et naturelle en francais.")
 VOICE_MAX_TOKENS = 200
@@ -2231,7 +2234,7 @@ def api_chat(payload: dict):
     if not msg:
         return JSONResponse({"error": "message vide"}, status_code=400)
     cfg = load_gaia_cfg()
-    chat_model = cfg.get("chat_model", "nemotron-nano:9b")
+    chat_model = cfg.get("chat_model", gc.CHAT_MODEL_DEFAULT)
     try:
         import requests as _r
         from core.function_calling import fc_system_prompt, run_function_calling
@@ -2254,7 +2257,7 @@ def api_chat(payload: dict):
             reply = _ollama_reply(chat_model, h)
         except Exception:
             # fallback modele basique
-            chat_model = "qwen2.5:3b"
+            chat_model = gc.cfg("chat_model", gc.CHAT_MODEL_DEFAULT)
             reply = _ollama_reply(chat_model, h)
         # function-calling : parse + execute les appels outils eventuels
         clean_reply, tool_calls = run_function_calling(reply)
