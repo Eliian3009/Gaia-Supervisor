@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { App } from '../App';
 import { MockTauriBackend, setTauriBackend } from '../services/tauri';
@@ -148,7 +148,33 @@ describe('Knowledge Routes (Fichiers, Savoir)', () => {
 
     const rail = await screen.findByTestId('fichiers-index-rail');
     expect(within(rail).queryByText(secretContent)).not.toBeInTheDocument();
-    expect(within(rail).getByText(/no raw content logged/i)).toBeInTheDocument();
+    expect(within(rail).getByText(/aucun contenu brut/i)).toBeInTheDocument();
+  });
+
+  it('previews the selected indexed file and reindexes it individually', async () => {
+    const ws = await backend.registerWorkspace('/tmp/gaia-preview', 'Preview');
+    const seeded = await backend.seedIndexedFile(ws.id, 'guide.md', '# Guide local\n\nContenu de démonstration.');
+    const getIndexedFileSpy = vi.spyOn(backend, 'getIndexedFile');
+    const indexWorkspaceFileSpy = vi.spyOn(backend, 'indexWorkspaceFile');
+
+    render(<App />);
+    fireEvent.click(screen.getByTestId('hub-nav-row-fichiers'));
+    fireEvent.click(await screen.findByText('Preview'));
+
+    const fileButton = await screen.findByRole('button', { name: /guide\.md/i });
+    fireEvent.click(fileButton);
+
+    await waitFor(() => {
+      expect(getIndexedFileSpy).toHaveBeenCalledWith(ws.id, seeded.id);
+      expect(screen.getByTestId('fichiers-file-preview')).toHaveTextContent('Contenu de démonstration.');
+    });
+
+    fireEvent.click(screen.getByTestId('fichiers-reindex-file-btn'));
+
+    await waitFor(() => {
+      expect(indexWorkspaceFileSpy).toHaveBeenCalledWith(ws.id, 'guide.md');
+      expect(screen.getByTestId('fichiers-file-preview')).toHaveTextContent(/guide\.md/i);
+    });
   });
 
   it('preserves Hub, Chat, and Trust=0 shell when viewing knowledge modules', async () => {
