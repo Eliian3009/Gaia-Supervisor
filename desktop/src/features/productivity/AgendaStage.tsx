@@ -231,7 +231,7 @@ export function AgendaStage({ onAuditLogUpdated }: AgendaStageProps) {
                     type="button"
                     className="btn-copper-primary btn-sm"
                     onClick={handleCreate}
-                    aria-label="Create event"
+                    aria-label="Créer un événement"
                   >
                     + EVENT
                   </button>
@@ -242,7 +242,7 @@ export function AgendaStage({ onAuditLogUpdated }: AgendaStageProps) {
                       type="button"
                       className="btn-copper-secondary btn-sm"
                       onClick={() => shiftMonth(-1)}
-                      aria-label="Previous month"
+                      aria-label="Mois précédent"
                     >
                       ◀
                     </button>
@@ -251,7 +251,7 @@ export function AgendaStage({ onAuditLogUpdated }: AgendaStageProps) {
                       type="button"
                       className="btn-copper-secondary btn-sm"
                       onClick={() => shiftMonth(1)}
-                      aria-label="Next month"
+                      aria-label="Mois suivant"
                     >
                       ▶
                     </button>
@@ -268,7 +268,7 @@ export function AgendaStage({ onAuditLogUpdated }: AgendaStageProps) {
                       />
                       <span>Afficher les archives</span>
                     </label>
-                    <div className="agenda-calendar-grid" role="grid" aria-label="Calendar days">
+                    <div className="agenda-calendar-grid" role="grid" aria-label="Jours du calendrier">
                       {Array.from({ length: calendarDays.firstWeekday }).map((_, i) => (
                         <span key={`pad-${i}`} className="agenda-day-pad" />
                       ))}
@@ -321,7 +321,7 @@ export function AgendaStage({ onAuditLogUpdated }: AgendaStageProps) {
                             type="button"
                             className="btn-copper-secondary btn-sm"
                             data-testid="agenda-unarchive-btn"
-                            aria-label="Unarchive event"
+                            aria-label="Désarchiver l'événement"
                             onClick={handleArchiveToggle}
                           >
                             UNARCHIVE
@@ -331,7 +331,7 @@ export function AgendaStage({ onAuditLogUpdated }: AgendaStageProps) {
                             type="button"
                             className="btn-copper-secondary btn-sm"
                             data-testid="agenda-archive-btn"
-                            aria-label="Archive event"
+                            aria-label="Archiver l'événement"
                             onClick={handleArchiveToggle}
                           >
                             ARCHIVE

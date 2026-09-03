@@ -59,3 +59,10 @@ Issues = "https://github.com/Eliian3009/Gaia-Supervisor/issues"
 
 [tool.setuptools.packages.find]
 include = ["core*", "kernel*", "modules*", "ui*", "apps*"]
+
+[tool.pytest.ini_options]
+# Test unitaires du runtime legacy (noyau Rust = cargo test).
+# Les tests d'intégration mesh (bus/, verifier/) nécessitent un serveur NATS
+# live + nats-py ; ils sont lancés manuellement (python bus/test_mesh.py).
+testpaths = ["tests"]
+norecursedirs = ["bus", "verifier", "node_modules", ".git"]

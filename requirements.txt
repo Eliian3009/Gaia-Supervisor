@@ -27,3 +27,6 @@ opencv-contrib-python==4.9.0.80
 
 # Build (développeur uniquement — ignoré si -SkipBuildTools)
 # pyinstaller>=6.0
+
+# Mesh multi-nœuds (bus/ leaf_connect.py verifier/) — optionnel, import lazy dans bus/client.py
+# nats-py>=2.6.0,<3

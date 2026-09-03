@@ -174,7 +174,7 @@ export function ContactsStage({ onAuditLogUpdated }: ContactsStageProps) {
                       type="button"
                       className="btn-copper-primary btn-sm"
                       onClick={handleCreate}
-                      aria-label="Create contact"
+                      aria-label="Créer un contact"
                     >
                       + NEW
                     </button>
@@ -252,7 +252,7 @@ export function ContactsStage({ onAuditLogUpdated }: ContactsStageProps) {
                             type="button"
                             className="btn-copper-secondary btn-sm"
                             data-testid="contacts-unarchive-btn"
-                            aria-label="Unarchive contact"
+                            aria-label="Désarchiver le contact"
                             onClick={handleArchiveToggle}
                           >
                             UNARCHIVE
@@ -262,7 +262,7 @@ export function ContactsStage({ onAuditLogUpdated }: ContactsStageProps) {
                             type="button"
                             className="btn-copper-secondary btn-sm"
                             data-testid="contacts-archive-btn"
-                            aria-label="Archive contact"
+                            aria-label="Archiver le contact"
                             onClick={handleArchiveToggle}
                           >
                             ARCHIVE

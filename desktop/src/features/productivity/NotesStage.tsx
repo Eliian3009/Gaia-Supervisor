@@ -164,7 +164,7 @@ export function NotesStage({ onAuditLogUpdated }: NotesStageProps) {
                       className="btn-copper-primary btn-sm"
                       data-testid="notes-new-btn"
                       onClick={handleCreate}
-                      aria-label="Create note"
+                      aria-label="Créer une note"
                     >
                       + NEW
                     </button>
@@ -242,7 +242,7 @@ export function NotesStage({ onAuditLogUpdated }: NotesStageProps) {
                             type="button"
                             className="btn-copper-secondary btn-sm"
                             data-testid="notes-unarchive-btn"
-                            aria-label="Unarchive note"
+                            aria-label="Désarchiver la note"
                             onClick={handleArchiveToggle}
                           >
                             UNARCHIVE
@@ -252,7 +252,7 @@ export function NotesStage({ onAuditLogUpdated }: NotesStageProps) {
                             type="button"
                             className="btn-copper-secondary btn-sm"
                             data-testid="notes-archive-btn"
-                            aria-label="Archive note"
+                            aria-label="Archiver la note"
                             onClick={handleArchiveToggle}
                           >
                             ARCHIVE
@@ -270,13 +270,13 @@ export function NotesStage({ onAuditLogUpdated }: NotesStageProps) {
                         className="copper-input productivity-title-input"
                         value={draftTitle}
                         onChange={(e) => setDraftTitle(e.target.value)}
-                        aria-label="Note title"
+                        aria-label="Titre de la note"
                       />
                       <textarea
                         className="copper-input productivity-content-input"
                         value={draftContent}
                         onChange={(e) => setDraftContent(e.target.value)}
-                        aria-label="Note content"
+                        aria-label="Contenu de la note"
                       />
                     </div>
                   ) : (
