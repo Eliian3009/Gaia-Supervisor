@@ -68,16 +68,15 @@ pub fn git_repo_status(path: &str) -> GitRepoStatus {
             &format!("origin/{b}...HEAD"),
         ])
     });
-    let (ahead, behind) = counts.and_then(|c| {
-        let mut it = c.split_whitespace();
-        match (it.next(), it.next()) {
-            (Some(b), Some(a)) => Some((
-                a.parse::<u32>().ok(),
-                b.parse::<u32>().ok(),
-            )),
-            _ => None,
-        }
-    }).unwrap_or((None, None));
+    let (ahead, behind) = counts
+        .and_then(|c| {
+            let mut it = c.split_whitespace();
+            match (it.next(), it.next()) {
+                (Some(b), Some(a)) => Some((a.parse::<u32>().ok(), b.parse::<u32>().ok())),
+                _ => None,
+            }
+        })
+        .unwrap_or((None, None));
 
     GitRepoStatus {
         path: path.to_string(),
@@ -103,7 +102,9 @@ pub fn detect_mail_config() -> MailConfigStatus {
             let imap_host = content.lines().find_map(|l| {
                 let l = l.trim();
                 if l.starts_with("imap.host") || l.starts_with("host") && l.contains("imap") {
-                    l.split('=').nth(1).map(|v| v.trim().trim_matches('"').to_string())
+                    l.split('=')
+                        .nth(1)
+                        .map(|v| v.trim().trim_matches('"').to_string())
                 } else {
                     None
                 }
@@ -111,7 +112,9 @@ pub fn detect_mail_config() -> MailConfigStatus {
             let smtp_host = content.lines().find_map(|l| {
                 let l = l.trim();
                 if l.contains("smtp") && l.contains("host") {
-                    l.split('=').nth(1).map(|v| v.trim().trim_matches('"').to_string())
+                    l.split('=')
+                        .nth(1)
+                        .map(|v| v.trim().trim_matches('"').to_string())
                 } else {
                     None
                 }

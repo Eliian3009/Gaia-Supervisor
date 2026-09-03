@@ -15,20 +15,20 @@ async fn test_draft_confirmation_token_binds_provider_conversation_and_digest() 
         description: "Send prompt to OpenRouter".to_string(),
     };
 
-    let draft = authority.issue_draft(draft_req).expect("should issue draft");
+    let draft = authority
+        .issue_draft(draft_req)
+        .expect("should issue draft");
     assert!(!draft.token.is_empty());
     assert_eq!(draft.conversation_id, "conv-123");
     assert_eq!(draft.provider, "openrouter");
     assert_eq!(draft.message_digest, digest);
 
     // Valid confirmation succeeds
-    let confirmed = authority.confirm_token(
-        &draft.token,
-        "conv-123",
-        "openrouter",
-        &digest,
+    let confirmed = authority.confirm_token(&draft.token, "conv-123", "openrouter", &digest);
+    assert!(
+        confirmed.is_ok(),
+        "Confirmation with exact match should succeed"
     );
-    assert!(confirmed.is_ok(), "Confirmation with exact match should succeed");
 }
 
 #[tokio::test]
@@ -36,12 +36,14 @@ async fn test_rejects_provider_mismatch() {
     let authority = ConfirmationAuthority::new(Duration::from_secs(60));
     let digest = compute_message_digest("test message");
 
-    let draft = authority.issue_draft(ConfirmationDraftRequest {
-        conversation_id: "conv-123".to_string(),
-        provider: "openrouter".to_string(),
-        message_digest: digest.clone(),
-        description: "Send to OpenRouter".to_string(),
-    }).expect("draft issue");
+    let draft = authority
+        .issue_draft(ConfirmationDraftRequest {
+            conversation_id: "conv-123".to_string(),
+            provider: "openrouter".to_string(),
+            message_digest: digest.clone(),
+            description: "Send to OpenRouter".to_string(),
+        })
+        .expect("draft issue");
 
     let result = authority.confirm_token(
         &draft.token,
@@ -58,12 +60,14 @@ async fn test_rejects_conversation_mismatch() {
     let authority = ConfirmationAuthority::new(Duration::from_secs(60));
     let digest = compute_message_digest("test message");
 
-    let draft = authority.issue_draft(ConfirmationDraftRequest {
-        conversation_id: "conv-123".to_string(),
-        provider: "openrouter".to_string(),
-        message_digest: digest.clone(),
-        description: "Send to OpenRouter".to_string(),
-    }).expect("draft issue");
+    let draft = authority
+        .issue_draft(ConfirmationDraftRequest {
+            conversation_id: "conv-123".to_string(),
+            provider: "openrouter".to_string(),
+            message_digest: digest.clone(),
+            description: "Send to OpenRouter".to_string(),
+        })
+        .expect("draft issue");
 
     let result = authority.confirm_token(
         &draft.token,
@@ -72,7 +76,10 @@ async fn test_rejects_conversation_mismatch() {
         &digest,
     );
 
-    assert!(matches!(result, Err(TrustError::ConversationMismatch { .. })));
+    assert!(matches!(
+        result,
+        Err(TrustError::ConversationMismatch { .. })
+    ));
 }
 
 #[tokio::test]
@@ -81,12 +88,14 @@ async fn test_rejects_message_digest_tampering() {
     let original_digest = compute_message_digest("original prompt");
     let tampered_digest = compute_message_digest("tampered prompt with exfiltration");
 
-    let draft = authority.issue_draft(ConfirmationDraftRequest {
-        conversation_id: "conv-123".to_string(),
-        provider: "openrouter".to_string(),
-        message_digest: original_digest,
-        description: "Send to OpenRouter".to_string(),
-    }).expect("draft issue");
+    let draft = authority
+        .issue_draft(ConfirmationDraftRequest {
+            conversation_id: "conv-123".to_string(),
+            provider: "openrouter".to_string(),
+            message_digest: original_digest,
+            description: "Send to OpenRouter".to_string(),
+        })
+        .expect("draft issue");
 
     let result = authority.confirm_token(
         &draft.token,
@@ -103,12 +112,14 @@ async fn test_single_use_token_rejection() {
     let authority = ConfirmationAuthority::new(Duration::from_secs(60));
     let digest = compute_message_digest("prompt");
 
-    let draft = authority.issue_draft(ConfirmationDraftRequest {
-        conversation_id: "conv-123".to_string(),
-        provider: "openrouter".to_string(),
-        message_digest: digest.clone(),
-        description: "Send to OpenRouter".to_string(),
-    }).expect("draft issue");
+    let draft = authority
+        .issue_draft(ConfirmationDraftRequest {
+            conversation_id: "conv-123".to_string(),
+            provider: "openrouter".to_string(),
+            message_digest: digest.clone(),
+            description: "Send to OpenRouter".to_string(),
+        })
+        .expect("draft issue");
 
     // First use: success
     let first = authority.confirm_token(&draft.token, "conv-123", "openrouter", &digest);
@@ -125,12 +136,14 @@ async fn test_token_expiry() {
     let authority = ConfirmationAuthority::new(Duration::from_millis(50));
     let digest = compute_message_digest("prompt");
 
-    let draft = authority.issue_draft(ConfirmationDraftRequest {
-        conversation_id: "conv-123".to_string(),
-        provider: "openrouter".to_string(),
-        message_digest: digest.clone(),
-        description: "Send to OpenRouter".to_string(),
-    }).expect("draft issue");
+    let draft = authority
+        .issue_draft(ConfirmationDraftRequest {
+            conversation_id: "conv-123".to_string(),
+            provider: "openrouter".to_string(),
+            message_digest: digest.clone(),
+            description: "Send to OpenRouter".to_string(),
+        })
+        .expect("draft issue");
 
     // Sleep past TTL
     tokio::time::sleep(Duration::from_millis(80)).await;

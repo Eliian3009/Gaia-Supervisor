@@ -51,7 +51,10 @@ pub fn scan_build_artifacts(target_dir: &std::path::Path) -> Vec<BuildArtifact> 
                 continue;
             }
             // Exclure les artefacts intermédiaires (deps, build scripts)
-            let name = p.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+            let name = p
+                .file_name()
+                .map(|s| s.to_string_lossy().to_string())
+                .unwrap_or_default();
             if name.contains("build_script") || name.starts_with('{') {
                 continue;
             }
@@ -61,9 +64,9 @@ pub fn scan_build_artifacts(target_dir: &std::path::Path) -> Vec<BuildArtifact> 
                 path: p.to_string_lossy().to_string(),
                 size_mb: meta.as_ref().map(|m| m.len() as f64 / 1_048_576.0),
                 built_at: meta.and_then(|m| {
-                    m.modified().ok().map(|t| {
-                        chrono::DateTime::<chrono::Utc>::from(t).to_rfc3339()
-                    })
+                    m.modified()
+                        .ok()
+                        .map(|t| chrono::DateTime::<chrono::Utc>::from(t).to_rfc3339())
                 }),
             });
         }
@@ -82,7 +85,12 @@ pub fn scan_fleet_targets(config_path: &std::path::Path) -> Vec<FleetTarget> {
         .lines()
         .filter_map(|l| {
             let l = l.trim();
-            let rest = l.strip_prefix("fleet")?.trim().strip_prefix('=')?.trim().to_string();
+            let rest = l
+                .strip_prefix("fleet")?
+                .trim()
+                .strip_prefix('=')?
+                .trim()
+                .to_string();
             let (name, host) = rest.split_once('@')?;
             Some(FleetTarget {
                 name: name.trim().to_string(),

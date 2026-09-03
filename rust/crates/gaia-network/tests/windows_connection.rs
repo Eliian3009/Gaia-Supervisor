@@ -79,7 +79,10 @@ fn windows_capabilities_are_internally_consistent() {
         caps.unavailable_reason.as_deref(),
     ) {
         (false, false, _, Some(reason)) => {
-            assert!(!reason.is_empty(), "a fully unsupported platform must explain why");
+            assert!(
+                !reason.is_empty(),
+                "a fully unsupported platform must explain why"
+            );
         }
         (false, false, _, None) => {
             panic!("fully unsupported platform must provide an unavailable_reason");
@@ -103,7 +106,8 @@ fn windows_wifi_permission_matches_capability() {
     let adapter = WindowsNetworkConnectionAdapter::detect();
     let caps = adapter.get_capabilities();
 
-    let perm_connect = adapter.check_permission(NetworkConnectionAction::WifiConnect, &wifi_target());
+    let perm_connect =
+        adapter.check_permission(NetworkConnectionAction::WifiConnect, &wifi_target());
     let perm_disconnect =
         adapter.check_permission(NetworkConnectionAction::WifiDisconnect, &wifi_target());
 
@@ -111,8 +115,13 @@ fn windows_wifi_permission_matches_capability() {
     assert_eq!(perm_disconnect.granted, caps.wifi_disconnect);
 
     if !caps.wifi_connect {
-        assert!(perm_connect.detail.is_some(), "refusal must carry a truthful reason");
-        assert!(adapter.execute(NetworkConnectionAction::WifiConnect, &wifi_target()).is_err());
+        assert!(
+            perm_connect.detail.is_some(),
+            "refusal must carry a truthful reason"
+        );
+        assert!(adapter
+            .execute(NetworkConnectionAction::WifiConnect, &wifi_target())
+            .is_err());
     }
 }
 
@@ -125,6 +134,8 @@ fn windows_ethernet_permission_requires_elevation_truthfully() {
     assert_eq!(perm.granted, caps.ethernet_connect);
     if !perm.granted {
         assert!(perm.detail.is_some());
-        assert!(adapter.execute(NetworkConnectionAction::EthernetConnect, &eth_target()).is_err());
+        assert!(adapter
+            .execute(NetworkConnectionAction::EthernetConnect, &eth_target())
+            .is_err());
     }
 }

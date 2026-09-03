@@ -160,12 +160,10 @@ impl ChatOrchestrator {
         // 5. Route to appropriate provider adapter
         let stream_result = match provider_kind {
             ProviderKind::Ollama => {
-                let adapter = self
-                    .ollama
-                    .lock()
-                    .unwrap()
-                    .clone()
-                    .unwrap_or_else(|| OllamaAdapter::new("http://127.0.0.1:11434", &conv.model));
+                let adapter =
+                    self.ollama.lock().unwrap().clone().unwrap_or_else(|| {
+                        OllamaAdapter::new("http://127.0.0.1:11434", &conv.model)
+                    });
 
                 // Log audit for local send
                 let entry = AuditEntry::new_now(
@@ -181,12 +179,9 @@ impl ChatOrchestrator {
                 adapter.stream_chat(request, cancel_token, on_event).await
             }
             ProviderKind::Openrouter => {
-                let adapter = self
-                    .openrouter
-                    .lock()
-                    .unwrap()
-                    .clone()
-                    .ok_or_else(|| ChatError::ProviderDisabled("OpenRouter adapter not initialized".to_string()))?;
+                let adapter = self.openrouter.lock().unwrap().clone().ok_or_else(|| {
+                    ChatError::ProviderDisabled("OpenRouter adapter not initialized".to_string())
+                })?;
 
                 adapter
                     .stream_chat_with_trust(request, cancel_token, &self.authority, on_event)
@@ -198,7 +193,11 @@ impl ChatOrchestrator {
                     .lock()
                     .unwrap()
                     .clone()
-                    .ok_or_else(|| ChatError::ProviderDisabled("Compatible cloud adapter not initialized".to_string()))?;
+                    .ok_or_else(|| {
+                        ChatError::ProviderDisabled(
+                            "Compatible cloud adapter not initialized".to_string(),
+                        )
+                    })?;
 
                 adapter
                     .stream_chat_with_trust(request, cancel_token, &self.authority, on_event)

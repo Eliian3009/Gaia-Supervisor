@@ -2,8 +2,8 @@
 //! needed for listing), lsblk. Nothing here mutates state.
 
 use super::deep_diagnostic::{
-    DeepDiagnosticCollector, DeepDiagnosticReport, DiskDeepInfo, DnsConfig,
-    PermissionPosture, RouteEntry, ServicesSummary,
+    DeepDiagnosticCollector, DeepDiagnosticReport, DiskDeepInfo, DnsConfig, PermissionPosture,
+    RouteEntry, ServicesSummary,
 };
 use std::process::Command;
 
@@ -15,7 +15,9 @@ impl LinuxDeepCollector {
     }
 
     fn run(cmd: &mut Command) -> Option<String> {
-        cmd.output().ok().map(|o| String::from_utf8_lossy(&o.stdout).to_string())
+        cmd.output()
+            .ok()
+            .map(|o| String::from_utf8_lossy(&o.stdout).to_string())
     }
 }
 
@@ -38,8 +40,14 @@ fn parse_routes_linux(out: &str) -> Vec<RouteEntry> {
                     metric: None,
                 })
             } else if cols.first() == Some(&"default") {
-                let gw = cols.iter().position(|c| *c == "via").and_then(|i| cols.get(i + 1));
-                let iface = cols.iter().position(|c| *c == "dev").and_then(|i| cols.get(i + 1));
+                let gw = cols
+                    .iter()
+                    .position(|c| *c == "via")
+                    .and_then(|i| cols.get(i + 1));
+                let iface = cols
+                    .iter()
+                    .position(|c| *c == "dev")
+                    .and_then(|i| cols.get(i + 1));
                 Some(RouteEntry {
                     destination: "default".to_string(),
                     gateway: gw.map(|s| s.to_string()),
@@ -78,10 +86,13 @@ impl DeepDiagnosticCollector for LinuxDeepCollector {
             })
             .unwrap_or_default();
 
-        let running_named = Self::run(
-            Command::new("systemctl")
-                .args(["list-units", "--type=service", "--state=running", "--no-legend", "--plain"]),
-        )
+        let running_named = Self::run(Command::new("systemctl").args([
+            "list-units",
+            "--type=service",
+            "--state=running",
+            "--no-legend",
+            "--plain",
+        ]))
         .map(|out| {
             out.lines()
                 .filter_map(|l| l.split_whitespace().next())
@@ -101,7 +112,12 @@ impl DeepDiagnosticCollector for LinuxDeepCollector {
 
         let mut tools = Vec::new();
         for t in ["ip", "nmcli", "bluetoothctl", "systemctl"] {
-            if Command::new("which").arg(t).output().map(|o| o.status.success()).unwrap_or(false) {
+            if Command::new("which")
+                .arg(t)
+                .output()
+                .map(|o| o.status.success())
+                .unwrap_or(false)
+            {
                 tools.push(t.to_string());
             }
         }
@@ -133,8 +149,11 @@ impl DeepDiagnosticCollector for LinuxDeepCollector {
             disks,
             permissions: PermissionPosture {
                 elevated,
-                firewall_state: Self::run(Command::new("sh").args(["-c", "command -v ufw >/dev/null && sudo -n ufw status || true"]))
-                    .map(|_| "ufw présent".to_string()),
+                firewall_state: Self::run(Command::new("sh").args([
+                    "-c",
+                    "command -v ufw >/dev/null && sudo -n ufw status || true",
+                ]))
+                .map(|_| "ufw présent".to_string()),
                 tools_present: tools,
             },
         })

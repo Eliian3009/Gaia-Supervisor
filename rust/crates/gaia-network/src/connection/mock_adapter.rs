@@ -52,7 +52,10 @@ impl MockNetworkConnectionAdapter {
         Self { config }
     }
 
-    fn all_supported_caps(platform: &str, level: PlatformSupportLevel) -> NetworkConnectionCapabilities {
+    fn all_supported_caps(
+        platform: &str,
+        level: PlatformSupportLevel,
+    ) -> NetworkConnectionCapabilities {
         NetworkConnectionCapabilities {
             platform: platform.to_string(),
             support_level: level,

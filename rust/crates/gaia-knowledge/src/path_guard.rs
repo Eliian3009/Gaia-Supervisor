@@ -23,9 +23,9 @@ pub fn canonicalize_directory(path: &str) -> Result<PathBuf, KnowledgeError> {
 }
 
 pub fn resolve_within_root(root: &Path, relative: &str) -> Result<PathBuf, KnowledgeError> {
-    let root_canonical = root.canonicalize().map_err(|e| {
-        KnowledgeError::Io(format!("Cannot canonicalize workspace root: {e}"))
-    })?;
+    let root_canonical = root
+        .canonicalize()
+        .map_err(|e| KnowledgeError::Io(format!("Cannot canonicalize workspace root: {e}")))?;
 
     let rel = Path::new(relative.trim());
     if relative.trim().is_empty() {

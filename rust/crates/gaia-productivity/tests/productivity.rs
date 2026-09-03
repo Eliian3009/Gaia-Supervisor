@@ -34,7 +34,11 @@ fn test_notes_crud_search_and_reversible_archive() {
             UpdateNoteInput {
                 title: Some("Gaia Architecture Specification".to_string()),
                 content: None,
-                tags: Some(vec!["rust".to_string(), "tauri".to_string(), "v2".to_string()]),
+                tags: Some(vec![
+                    "rust".to_string(),
+                    "tauri".to_string(),
+                    "v2".to_string(),
+                ]),
             },
         )
         .expect("update note");
@@ -43,7 +47,9 @@ fn test_notes_crud_search_and_reversible_archive() {
     assert_eq!(updated.tags, vec!["rust", "tauri", "v2"]);
 
     // 4. Search Notes
-    let search_results = db.search_notes("copper console", false).expect("search notes");
+    let search_results = db
+        .search_notes("copper console", false)
+        .expect("search notes");
     assert_eq!(search_results.len(), 1);
     assert_eq!(search_results[0].id, note.id);
 
@@ -61,7 +67,9 @@ fn test_notes_crud_search_and_reversible_archive() {
     assert!(all_notes[0].archived);
 
     // Search without include_archived should not find it
-    let search_active = db.search_notes("copper console", false).expect("search active");
+    let search_active = db
+        .search_notes("copper console", false)
+        .expect("search active");
     assert_eq!(search_active.len(), 0);
 
     // Search with include_archived should find it
@@ -75,11 +83,19 @@ fn test_notes_crud_search_and_reversible_archive() {
     assert_eq!(active_after_restore.len(), 1);
 
     // 7. Audit log check - Ensure no raw note content in audit details
-    let audit_entries = audit_logger.query(&Default::default()).expect("query audit");
+    let audit_entries = audit_logger
+        .query(&Default::default())
+        .expect("query audit");
     assert!(!audit_entries.is_empty());
     for entry in &audit_entries {
-        assert_ne!(entry.details.get("title"), Some("Gaia Architecture Specification"));
-        assert_ne!(entry.details.get("content"), Some("Offline-first copper console architecture with SQLite storage."));
+        assert_ne!(
+            entry.details.get("title"),
+            Some("Gaia Architecture Specification")
+        );
+        assert_ne!(
+            entry.details.get("content"),
+            Some("Offline-first copper console architecture with SQLite storage.")
+        );
     }
 }
 
@@ -98,13 +114,18 @@ fn test_search_audit_does_not_leak_raw_query_text() {
     let _ = db.search_contacts(raw_secret_contact_query, false);
     let _ = db.search_events(raw_secret_event_query, false);
 
-    let audit_entries = audit_logger.query(&Default::default()).expect("query audit");
+    let audit_entries = audit_logger
+        .query(&Default::default())
+        .expect("query audit");
     assert_eq!(audit_entries.len(), 3);
 
     for entry in &audit_entries {
         // Assert that raw queries are NOT in entity_id or details
         assert_ne!(entry.details.get("entity_id"), Some(raw_secret_note_query));
-        assert_ne!(entry.details.get("entity_id"), Some(raw_secret_contact_query));
+        assert_ne!(
+            entry.details.get("entity_id"),
+            Some(raw_secret_contact_query)
+        );
         assert_ne!(entry.details.get("entity_id"), Some(raw_secret_event_query));
 
         if let Some(entity_id) = entry.details.get("entity_id") {
@@ -150,7 +171,10 @@ fn test_update_event_rejects_empty_or_whitespace_start_time() {
             ..Default::default()
         },
     );
-    assert!(res_whitespace.is_err(), "whitespace start_time must fail validation");
+    assert!(
+        res_whitespace.is_err(),
+        "whitespace start_time must fail validation"
+    );
 }
 
 #[test]
@@ -163,50 +187,68 @@ fn test_search_escapes_wildcards_and_escape_char_literally() {
         title: "Progress 100% complete".to_string(),
         content: "Detailed metrics for 100% completion".to_string(),
         tags: None,
-    }).expect("create note");
+    })
+    .expect("create note");
     db.create_note(CreateNoteInput {
         title: "Progress 1000 items processed".to_string(),
         content: "Detailed metrics for 1000 items".to_string(),
         tags: None,
-    }).expect("create note");
+    })
+    .expect("create note");
 
     // _ test
     db.create_note(CreateNoteInput {
         title: "Test_File_v1".to_string(),
         content: "Underscore naming test".to_string(),
         tags: None,
-    }).expect("create note");
+    })
+    .expect("create note");
     db.create_note(CreateNoteInput {
         title: "TestXFileXv1".to_string(),
         content: "Non underscore naming test".to_string(),
         tags: None,
-    }).expect("create note");
+    })
+    .expect("create note");
 
     // \ test
     db.create_note(CreateNoteInput {
         title: "Path C:\\gaia\\notes".to_string(),
         content: "Windows style path with backslash".to_string(),
         tags: None,
-    }).expect("create note");
+    })
+    .expect("create note");
     db.create_note(CreateNoteInput {
         title: "Path C:gaianotes".to_string(),
         content: "Without backslash".to_string(),
         tags: None,
-    }).expect("create note");
+    })
+    .expect("create note");
 
     // Literal search for "100%" should only match the one with literal '%'
     let percent_results = db.search_notes("100%", false).expect("search %");
-    assert_eq!(percent_results.len(), 1, "search for '100%' should only match literal '%'");
+    assert_eq!(
+        percent_results.len(),
+        1,
+        "search for '100%' should only match literal '%'"
+    );
     assert_eq!(percent_results[0].title, "Progress 100% complete");
 
     // Literal search for "Test_File" should only match literal '_'
     let underscore_results = db.search_notes("Test_File", false).expect("search _");
-    assert_eq!(underscore_results.len(), 1, "search for 'Test_File' should only match literal '_'");
+    assert_eq!(
+        underscore_results.len(),
+        1,
+        "search for 'Test_File' should only match literal '_'"
+    );
     assert_eq!(underscore_results[0].title, "Test_File_v1");
 
     // Literal search for "C:\gaia" should only match literal '\'
     let backslash_results = db.search_notes("C:\\gaia", false).expect("search \\");
-    assert_eq!(backslash_results.len(), 1, "search for 'C:\\gaia' should match literal backslash");
+    assert_eq!(
+        backslash_results.len(),
+        1,
+        "search for 'C:\\gaia' should match literal backslash"
+    );
     assert_eq!(backslash_results[0].title, "Path C:\\gaia\\notes");
 
     // Contacts wildcard testing
@@ -217,7 +259,8 @@ fn test_search_escapes_wildcards_and_escape_char_literally() {
         company: Some("100% Secure Ltd".to_string()),
         notes: None,
         tags: None,
-    }).expect("create contact");
+    })
+    .expect("create contact");
     db.create_contact(CreateContactInput {
         name: "UserXOne".to_string(),
         email: Some("userXone@example.com".to_string()),
@@ -225,13 +268,16 @@ fn test_search_escapes_wildcards_and_escape_char_literally() {
         company: Some("1000 Secure Ltd".to_string()),
         notes: None,
         tags: None,
-    }).expect("create contact");
+    })
+    .expect("create contact");
 
     let contact_percent = db.search_contacts("100%", false).expect("search contact %");
     assert_eq!(contact_percent.len(), 1);
     assert_eq!(contact_percent[0].name, "User_One");
 
-    let contact_underscore = db.search_contacts("User_One", false).expect("search contact _");
+    let contact_underscore = db
+        .search_contacts("User_One", false)
+        .expect("search contact _");
     assert_eq!(contact_underscore.len(), 1);
     assert_eq!(contact_underscore[0].name, "User_One");
 
@@ -244,7 +290,8 @@ fn test_search_escapes_wildcards_and_escape_char_literally() {
         end_time: None,
         all_day: None,
         tags: None,
-    }).expect("create event");
+    })
+    .expect("create event");
     db.create_event(CreateEventInput {
         title: "SprintXPlanningXv1".to_string(),
         description: Some("Discussion on 500 target".to_string()),
@@ -253,9 +300,12 @@ fn test_search_escapes_wildcards_and_escape_char_literally() {
         end_time: None,
         all_day: None,
         tags: None,
-    }).expect("create event");
+    })
+    .expect("create event");
 
-    let event_underscore = db.search_events("Sprint_Planning", false).expect("search event _");
+    let event_underscore = db
+        .search_events("Sprint_Planning", false)
+        .expect("search event _");
     assert_eq!(event_underscore.len(), 1);
     assert_eq!(event_underscore[0].title, "Sprint_Planning_v1");
 
@@ -288,7 +338,10 @@ fn test_contacts_crud_search_and_reversible_archive() {
     assert!(!contact.archived);
 
     // 2. Read Contact
-    let fetched = db.get_contact(&contact.id).expect("get contact").expect("found");
+    let fetched = db
+        .get_contact(&contact.id)
+        .expect("get contact")
+        .expect("found");
     assert_eq!(fetched.id, contact.id);
 
     // 3. Update Contact
@@ -310,7 +363,9 @@ fn test_contacts_crud_search_and_reversible_archive() {
     assert_eq!(updated.company.as_deref(), Some("Analytical Mechanics"));
 
     // 4. Search Contacts
-    let search_results = db.search_contacts("Analytical", false).expect("search contacts");
+    let search_results = db
+        .search_contacts("Analytical", false)
+        .expect("search contacts");
     assert_eq!(search_results.len(), 1);
     assert_eq!(search_results[0].id, contact.id);
 
@@ -321,7 +376,9 @@ fn test_contacts_crud_search_and_reversible_archive() {
     let active_contacts = db.list_contacts(false).expect("list active");
     assert_eq!(active_contacts.len(), 0);
 
-    let restored = db.unarchive_contact(&contact.id).expect("unarchive contact");
+    let restored = db
+        .unarchive_contact(&contact.id)
+        .expect("unarchive contact");
     assert!(!restored.archived);
     assert_eq!(db.list_contacts(false).expect("list").len(), 1);
 }
@@ -374,7 +431,9 @@ fn test_events_crud_search_and_reversible_archive() {
     assert_eq!(updated.location.as_deref(), Some("Control Console Deck"));
 
     // 4. Search Events
-    let search_results = db.search_events("Architecture", false).expect("search events");
+    let search_results = db
+        .search_events("Architecture", false)
+        .expect("search events");
     assert_eq!(search_results.len(), 1);
     assert_eq!(search_results[0].id, event.id);
 

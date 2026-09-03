@@ -39,7 +39,9 @@ fn find_uprojects(dir: &Path, depth: u32, out: &mut Vec<UprojectEntry>) {
     if depth > 2 || !dir.is_dir() {
         return;
     }
-    let Ok(entries) = fs::read_dir(dir) else { return };
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
     for e in entries.flatten() {
         let p = e.path();
         if p.is_dir() {
@@ -60,7 +62,9 @@ fn find_mesh_exports(dir: &Path, depth: u32, out: &mut Vec<MeshExport>) {
     if depth > 2 || !dir.is_dir() {
         return;
     }
-    let Ok(entries) = fs::read_dir(dir) else { return };
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
     for e in entries.flatten() {
         let p = e.path();
         if p.is_dir() {
@@ -81,7 +85,9 @@ fn find_mesh_exports(dir: &Path, depth: u32, out: &mut Vec<MeshExport>) {
 
 /// Scanne les emplacements standards Windows pour projets Unreal et exports.
 pub fn scan_studio3d() -> Studio3DReport {
-    let home = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")).unwrap_or_default();
+    let home = std::env::var("USERPROFILE")
+        .or_else(|_| std::env::var("HOME"))
+        .unwrap_or_default();
     let mut locations = Vec::new();
     let mut uprojects = Vec::new();
     let mut mesh_exports = Vec::new();

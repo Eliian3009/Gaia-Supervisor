@@ -173,7 +173,10 @@ impl AuditLogger {
     }
 
     fn init_schema(&self) -> Result<(), AuditError> {
-        let conn = self.conn.lock().map_err(|e| AuditError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| AuditError::Lock(e.to_string()))?;
         conn.execute_batch(
             r#"
             PRAGMA journal_mode = WAL;
@@ -196,7 +199,10 @@ impl AuditLogger {
     }
 
     pub fn record(&self, entry: &AuditEntry) -> Result<(), AuditError> {
-        let conn = self.conn.lock().map_err(|e| AuditError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| AuditError::Lock(e.to_string()))?;
         let action_str = serde_json::to_string(&entry.action)?
             .trim_matches('"')
             .to_string();
@@ -226,7 +232,10 @@ impl AuditLogger {
     }
 
     pub fn query(&self, filter: &AuditFilter) -> Result<Vec<AuditEntry>, AuditError> {
-        let conn = self.conn.lock().map_err(|e| AuditError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| AuditError::Lock(e.to_string()))?;
         let mut query = String::from(
             "SELECT id, timestamp, conversation_id, provider, action, outcome, message_digest, details_json FROM audit_logs WHERE 1=1"
         );
@@ -241,12 +250,16 @@ impl AuditLogger {
             params_vec.push(Box::new(prov.clone()));
         }
         if let Some(action) = filter.action {
-            let act_str = serde_json::to_string(&action)?.trim_matches('"').to_string();
+            let act_str = serde_json::to_string(&action)?
+                .trim_matches('"')
+                .to_string();
             query.push_str(" AND action = ?");
             params_vec.push(Box::new(act_str));
         }
         if let Some(outcome) = filter.outcome {
-            let out_str = serde_json::to_string(&outcome)?.trim_matches('"').to_string();
+            let out_str = serde_json::to_string(&outcome)?
+                .trim_matches('"')
+                .to_string();
             query.push_str(" AND outcome = ?");
             params_vec.push(Box::new(out_str));
         }
@@ -298,12 +311,29 @@ impl AuditLogger {
                 details_json,
             ) = r?;
 
-            let action: AuditAction = serde_json::from_str(&format!("\"{action_str}\""))
-                .map_err(|e| rusqlite::Error::FromSqlConversionFailure(4, rusqlite::types::Type::Text, Box::new(e)))?;
+            let action: AuditAction =
+                serde_json::from_str(&format!("\"{action_str}\"")).map_err(|e| {
+                    rusqlite::Error::FromSqlConversionFailure(
+                        4,
+                        rusqlite::types::Type::Text,
+                        Box::new(e),
+                    )
+                })?;
             let outcome: AuditOutcome = serde_json::from_str(&format!("\"{outcome_str}\""))
-                .map_err(|e| rusqlite::Error::FromSqlConversionFailure(5, rusqlite::types::Type::Text, Box::new(e)))?;
-            let details: RedactedDetails = serde_json::from_str(&details_json)
-                .map_err(|e| rusqlite::Error::FromSqlConversionFailure(7, rusqlite::types::Type::Text, Box::new(e)))?;
+                .map_err(|e| {
+                    rusqlite::Error::FromSqlConversionFailure(
+                        5,
+                        rusqlite::types::Type::Text,
+                        Box::new(e),
+                    )
+                })?;
+            let details: RedactedDetails = serde_json::from_str(&details_json).map_err(|e| {
+                rusqlite::Error::FromSqlConversionFailure(
+                    7,
+                    rusqlite::types::Type::Text,
+                    Box::new(e),
+                )
+            })?;
 
             entries.push(AuditEntry {
                 id,

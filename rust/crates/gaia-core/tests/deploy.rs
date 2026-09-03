@@ -36,7 +36,10 @@ fn parses_fleet_targets_and_ignores_garbage() {
     assert_eq!(targets.len(), 1);
     assert_eq!(targets[0].name, "mini-pc1");
     assert_eq!(targets[0].host, "192.168.1.50");
-    assert!(targets[0].reachable_hint.is_none(), "jamais de ping automatique");
+    assert!(
+        targets[0].reachable_hint.is_none(),
+        "jamais de ping automatique"
+    );
 }
 
 #[test]

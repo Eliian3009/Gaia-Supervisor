@@ -34,18 +34,16 @@ pub fn scan_symbols(root: &Path) -> Result<Vec<CodeSymbol>, CodeGraphError> {
     Ok(out)
 }
 
-fn scan_dir(
-    root: &Path,
-    dir: &Path,
-    out: &mut Vec<CodeSymbol>,
-) -> Result<(), CodeGraphError> {
-    let entries =
-        fs::read_dir(dir).map_err(|e| CodeGraphError::Io(e.to_string()))?;
+fn scan_dir(root: &Path, dir: &Path, out: &mut Vec<CodeSymbol>) -> Result<(), CodeGraphError> {
+    let entries = fs::read_dir(dir).map_err(|e| CodeGraphError::Io(e.to_string()))?;
     for e in entries.flatten() {
         let p = e.path();
         if p.is_dir() {
             // Ignorer dossiers générés / dépendances
-            let n = p.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+            let n = p
+                .file_name()
+                .map(|s| s.to_string_lossy().to_string())
+                .unwrap_or_default();
             if matches!(n.as_str(), "target" | "node_modules" | ".git" | "dist") {
                 continue;
             }
@@ -67,7 +65,9 @@ fn scan_dir(
 use std::fs;
 
 fn extract_symbols(root: &Path, file: &Path, out: &mut Vec<CodeSymbol>) {
-    let Ok(content) = fs::read_to_string(file) else { return };
+    let Ok(content) = fs::read_to_string(file) else {
+        return;
+    };
     let rel = file
         .strip_prefix(root)
         .unwrap_or(file)
@@ -87,11 +87,24 @@ fn extract_symbols(root: &Path, file: &Path, out: &mut Vec<CodeSymbol>) {
         let line_no = idx as u32 + 1;
 
         // Rust
-        for (kw, kind) in [("fn ", "fn"), ("struct ", "struct"), ("enum ", "enum"), ("trait ", "trait")] {
+        for (kw, kind) in [
+            ("fn ", "fn"),
+            ("struct ", "struct"),
+            ("enum ", "enum"),
+            ("trait ", "trait"),
+        ] {
             if let Some(rest) = t.strip_prefix(kw) {
-                if let Some(name) = rest.split(|c: char| !c.is_alphanumeric() && c != '_').next() {
+                if let Some(name) = rest
+                    .split(|c: char| !c.is_alphanumeric() && c != '_')
+                    .next()
+                {
                     if !name.is_empty() {
-                        out.push(CodeSymbol { kind: kind.to_string(), name: name.to_string(), file: rel.clone(), line: line_no });
+                        out.push(CodeSymbol {
+                            kind: kind.to_string(),
+                            name: name.to_string(),
+                            file: rel.clone(),
+                            line: line_no,
+                        });
                     }
                 }
                 break;
@@ -102,13 +115,26 @@ fn extract_symbols(root: &Path, file: &Path, out: &mut Vec<CodeSymbol>) {
         if let Some(rest) = t.strip_prefix("export function ") {
             if let Some(name) = rest.split(|c: char| c == '(' || c == '<').next() {
                 if !name.is_empty() {
-                    out.push(CodeSymbol { kind: "ts_function".to_string(), name: name.to_string(), file: rel.clone(), line: line_no });
+                    out.push(CodeSymbol {
+                        kind: "ts_function".to_string(),
+                        name: name.to_string(),
+                        file: rel.clone(),
+                        line: line_no,
+                    });
                 }
             }
         } else if let Some(rest) = t.strip_prefix("export interface ") {
-            if let Some(name) = rest.split(|c: char| !c.is_alphanumeric() && c != '_').next() {
+            if let Some(name) = rest
+                .split(|c: char| !c.is_alphanumeric() && c != '_')
+                .next()
+            {
                 if !name.is_empty() {
-                    out.push(CodeSymbol { kind: "ts_interface".to_string(), name: name.to_string(), file: rel.clone(), line: line_no });
+                    out.push(CodeSymbol {
+                        kind: "ts_interface".to_string(),
+                        name: name.to_string(),
+                        file: rel.clone(),
+                        line: line_no,
+                    });
                 }
             }
         }

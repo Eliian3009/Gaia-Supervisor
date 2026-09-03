@@ -93,7 +93,9 @@ impl ChatProvider for OllamaAdapter {
         F: Fn(ChatStreamEvent) + Send + Sync + 'static,
     {
         if !self.enabled {
-            return Err(ChatError::ProviderDisabled("Ollama is disabled".to_string()));
+            return Err(ChatError::ProviderDisabled(
+                "Ollama is disabled".to_string(),
+            ));
         }
 
         let url = format!("{}/api/chat", self.base_url.trim_end_matches('/'));

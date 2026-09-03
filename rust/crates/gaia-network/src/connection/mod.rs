@@ -11,5 +11,7 @@ pub use adapter::{AdapterError, NetworkConnectionAdapter};
 pub use authority::{ConnectionAuthorityError, NetworkConnectionAuthority};
 pub use digest::compute_action_digest;
 pub use mock_adapter::{MockAdapterConfig, MockNetworkConnectionAdapter};
-pub use service::{create_platform_connection_adapter, ConnectionServiceError, NetworkConnectionService};
+pub use service::{
+    create_platform_connection_adapter, ConnectionServiceError, NetworkConnectionService,
+};
 pub use types::*;

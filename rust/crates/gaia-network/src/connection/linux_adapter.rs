@@ -164,16 +164,14 @@ impl NetworkConnectionAdapter for LinuxNetworkConnectionAdapter {
         let perm = self.check_permission(action, target);
         if !perm.granted {
             return Err(AdapterError::PermissionDenied(
-                perm.detail.unwrap_or_else(|| "Permission refusée".to_string()),
+                perm.detail
+                    .unwrap_or_else(|| "Permission refusée".to_string()),
             ));
         }
 
         match action {
             NetworkConnectionAction::WifiConnect => {
-                let iface = target
-                    .interface_name
-                    .as_deref()
-                    .unwrap_or("wlan0");
+                let iface = target.interface_name.as_deref().unwrap_or("wlan0");
                 let status = Command::new("nmcli")
                     .args(["device", "connect", iface])
                     .status()
@@ -187,10 +185,7 @@ impl NetworkConnectionAdapter for LinuxNetworkConnectionAdapter {
                 }
             }
             NetworkConnectionAction::WifiDisconnect => {
-                let iface = target
-                    .interface_name
-                    .as_deref()
-                    .unwrap_or("wlan0");
+                let iface = target.interface_name.as_deref().unwrap_or("wlan0");
                 let status = Command::new("nmcli")
                     .args(["device", "disconnect", iface])
                     .status()
@@ -203,11 +198,9 @@ impl NetworkConnectionAdapter for LinuxNetworkConnectionAdapter {
                     )))
                 }
             }
-            NetworkConnectionAction::EthernetConnect | NetworkConnectionAction::EthernetDisconnect => {
-                let iface = target
-                    .interface_name
-                    .as_deref()
-                    .unwrap_or("eth0");
+            NetworkConnectionAction::EthernetConnect
+            | NetworkConnectionAction::EthernetDisconnect => {
+                let iface = target.interface_name.as_deref().unwrap_or("eth0");
                 let sub = if action == NetworkConnectionAction::EthernetConnect {
                     "connect"
                 } else {
@@ -236,7 +229,9 @@ impl NetworkConnectionAdapter for LinuxNetworkConnectionAdapter {
                 if status.success() {
                     Ok(())
                 } else {
-                    Err(AdapterError::Execution(format!("bluetoothctl pair {mac} a échoué")))
+                    Err(AdapterError::Execution(format!(
+                        "bluetoothctl pair {mac} a échoué"
+                    )))
                 }
             }
             NetworkConnectionAction::BluetoothUnpair => {
@@ -250,7 +245,9 @@ impl NetworkConnectionAdapter for LinuxNetworkConnectionAdapter {
                 if status.success() {
                     Ok(())
                 } else {
-                    Err(AdapterError::Execution(format!("bluetoothctl remove {mac} a échoué")))
+                    Err(AdapterError::Execution(format!(
+                        "bluetoothctl remove {mac} a échoué"
+                    )))
                 }
             }
             NetworkConnectionAction::BluetoothConnect => {

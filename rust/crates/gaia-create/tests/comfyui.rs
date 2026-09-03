@@ -33,7 +33,12 @@ async fn unavailable_comfyui_reports_truthful_refusal() {
 async fn empty_prompt_is_invalid_before_any_call() {
     let result = generate_image(
         "http://127.0.0.1:59998",
-        &ImageGenerationRequest { prompt: "  ".into(), width: 64, height: 64, steps: 4 },
+        &ImageGenerationRequest {
+            prompt: "  ".into(),
+            width: 64,
+            height: 64,
+            steps: 4,
+        },
     )
     .await;
     assert!(matches!(result, Err(gaia_create::CreateError::Invalid(_))));
@@ -72,7 +77,12 @@ async fn successful_submission_returns_prompt_id() {
 
     let result = generate_image(
         &server.uri(),
-        &ImageGenerationRequest { prompt: "un chat cuivre".into(), width: 256, height: 256, steps: 8 },
+        &ImageGenerationRequest {
+            prompt: "un chat cuivre".into(),
+            width: 256,
+            height: 256,
+            steps: 8,
+        },
     )
     .await
     .expect("should succeed against mock");

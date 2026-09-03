@@ -9,10 +9,18 @@ fn parses_frontmatter_and_sorts_by_name() {
     let root = tmp.path();
 
     fs::create_dir_all(root.join("zeta")).unwrap();
-    fs::write(root.join("zeta/SKILL.md"), "---\nname: zeta\ndescription: Dernier\ncategory: test\n---\n# Zeta").unwrap();
+    fs::write(
+        root.join("zeta/SKILL.md"),
+        "---\nname: zeta\ndescription: Dernier\ncategory: test\n---\n# Zeta",
+    )
+    .unwrap();
 
     fs::create_dir_all(root.join("alpha")).unwrap();
-    fs::write(root.join("alpha/SKILL.md"), "---\nname: alpha\ndescription: Premier\n---\n# Alpha").unwrap();
+    fs::write(
+        root.join("alpha/SKILL.md"),
+        "---\nname: alpha\ndescription: Premier\n---\n# Alpha",
+    )
+    .unwrap();
 
     // Dossier sans SKILL.md : ignoré
     fs::create_dir_all(root.join("vide")).unwrap();

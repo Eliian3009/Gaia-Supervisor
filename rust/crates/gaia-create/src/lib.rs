@@ -88,7 +88,9 @@ pub async fn generate_image(
     let status = probe_comfyui(endpoint).await;
     if !status.available {
         return Err(CreateError::Unavailable(
-            status.detail.unwrap_or_else(|| "ComfyUI injoignable".to_string()),
+            status
+                .detail
+                .unwrap_or_else(|| "ComfyUI injoignable".to_string()),
         ));
     }
 
@@ -140,7 +142,11 @@ pub async fn generate_image(
 
     let job_id = resp["prompt_id"].as_str().map(|s| s.to_string());
     if let Some(id) = job_id {
-        Ok(ImageGenerationResult { success: true, job_id: Some(id), refusal_reason: None })
+        Ok(ImageGenerationResult {
+            success: true,
+            job_id: Some(id),
+            refusal_reason: None,
+        })
     } else {
         let err = resp["error"]
             .as_str()
@@ -177,8 +183,14 @@ pub struct DreamEntry {
 /// (local, sans IA distante — le rêve est composé par des règles locales).
 pub fn dream_seed(prompt: &str) -> DreamEntry {
     let motifs = [
-        "cuivre patiné", "brume lente", "racines de bronze", "aube terreuse",
-        "mousses électriques", "sable magnétique", "pluie tiède", "lichens lumineux",
+        "cuivre patiné",
+        "brume lente",
+        "racines de bronze",
+        "aube terreuse",
+        "mousses électriques",
+        "sable magnétique",
+        "pluie tiède",
+        "lichens lumineux",
     ];
     let mut acc: u64 = 7;
     for b in prompt.bytes() {
@@ -205,8 +217,14 @@ pub struct VoiceStatus {
 }
 
 pub async fn probe_voice(tts_endpoint: &str, stt_endpoint: &str) -> VoiceStatus {
-    let tts = reqwest::get(tts_endpoint).await.map(|r| r.status().is_success()).unwrap_or(false);
-    let stt = reqwest::get(stt_endpoint).await.map(|r| r.status().is_success()).unwrap_or(false);
+    let tts = reqwest::get(tts_endpoint)
+        .await
+        .map(|r| r.status().is_success())
+        .unwrap_or(false);
+    let stt = reqwest::get(stt_endpoint)
+        .await
+        .map(|r| r.status().is_success())
+        .unwrap_or(false);
     VoiceStatus {
         tts_available: tts,
         stt_available: stt,
@@ -217,4 +235,3 @@ pub async fn probe_voice(tts_endpoint: &str, stt_endpoint: &str) -> VoiceStatus 
         },
     }
 }
-

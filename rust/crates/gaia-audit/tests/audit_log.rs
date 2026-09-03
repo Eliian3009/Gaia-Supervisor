@@ -1,4 +1,6 @@
-use gaia_audit::{AuditAction, AuditEntry, AuditFilter, AuditLogger, AuditOutcome, RedactedDetails};
+use gaia_audit::{
+    AuditAction, AuditEntry, AuditFilter, AuditLogger, AuditOutcome, RedactedDetails,
+};
 use gaia_core::compute_message_digest;
 
 #[tokio::test]
@@ -59,9 +61,18 @@ async fn test_audit_log_redaction_keeps_secrets_and_raw_prompts_out() {
     let records = logger.query(&AuditFilter::default()).expect("query audit");
     let serialized = serde_json::to_string(&records).expect("serialize");
 
-    assert!(!serialized.contains(raw_secret), "Audit must not contain secrets");
-    assert!(!serialized.contains("secret123"), "Audit must not contain raw prompt tokens");
-    assert!(!serialized.contains("Hello my private password"), "Audit must not contain raw prompt");
+    assert!(
+        !serialized.contains(raw_secret),
+        "Audit must not contain secrets"
+    );
+    assert!(
+        !serialized.contains("secret123"),
+        "Audit must not contain raw prompt tokens"
+    );
+    assert!(
+        !serialized.contains("Hello my private password"),
+        "Audit must not contain raw prompt"
+    );
 }
 
 #[tokio::test]
@@ -72,10 +83,22 @@ async fn test_audit_query_filter_by_conversation_and_outcome() {
         let entry = AuditEntry {
             id: format!("evt-{i}"),
             timestamp: format!("2026-08-20T23:3{i}:00Z"),
-            conversation_id: Some(if i % 2 == 0 { "conv-even".to_string() } else { "conv-odd".to_string() }),
-            provider: if i <= 3 { "openrouter".to_string() } else { "compatible_cloud".to_string() },
+            conversation_id: Some(if i % 2 == 0 {
+                "conv-even".to_string()
+            } else {
+                "conv-odd".to_string()
+            }),
+            provider: if i <= 3 {
+                "openrouter".to_string()
+            } else {
+                "compatible_cloud".to_string()
+            },
             action: AuditAction::ConfirmSend,
-            outcome: if i == 3 { AuditOutcome::Denied } else { AuditOutcome::Allowed },
+            outcome: if i == 3 {
+                AuditOutcome::Denied
+            } else {
+                AuditOutcome::Allowed
+            },
             message_digest: Some(compute_message_digest(&format!("msg-{i}"))),
             details: RedactedDetails::new(),
         };

@@ -45,7 +45,11 @@ impl AuthorizedDecryptService {
         let path = std::path::Path::new(&req.file_path);
         let file_exists = path.is_file();
         let file_size = std::fs::metadata(path).ok().map(|m| m.len());
-        let algorithm = if file_exists { DecryptAlgorithm::detect(path) } else { None };
+        let algorithm = if file_exists {
+            DecryptAlgorithm::detect(path)
+        } else {
+            None
+        };
         let key_ref = Self::key_ref_for(&req.file_path);
         let key_present = self.vault.has_key(&key_ref);
 
@@ -54,7 +58,10 @@ impl AuthorizedDecryptService {
         } else if algorithm.is_none() {
             Some("Format non reconnu (age ou openssl attendu) — NON DISPONIBLE".to_string())
         } else if !key_present {
-            Some("AUCUNE CLÉ AUTORISÉE dans le coffre pour ce fichier — déchiffrement refusé".to_string())
+            Some(
+                "AUCUNE CLÉ AUTORISÉE dans le coffre pour ce fichier — déchiffrement refusé"
+                    .to_string(),
+            )
         } else {
             None
         };
@@ -63,7 +70,10 @@ impl AuthorizedDecryptService {
 
         let mut details = RedactedDetails::new();
         details.insert_safe("action_type", "authorized_decrypt_preview");
-        details.insert_safe("algorithm", algorithm.map(|a| a.as_str()).unwrap_or("unknown"));
+        details.insert_safe(
+            "algorithm",
+            algorithm.map(|a| a.as_str()).unwrap_or("unknown"),
+        );
         details.insert_safe("confirmable", is_confirmable.to_string());
         self.record(AuditEntry::new_now(
             None,
@@ -86,7 +96,10 @@ impl AuthorizedDecryptService {
     }
 
     fn digest_for(req: &DecryptPreviewRequest, algorithm: &str) -> String {
-        format!("decrypt:{}:{}:{}", algorithm, req.file_path, req.destination_path)
+        format!(
+            "decrypt:{}:{}:{}",
+            algorithm, req.file_path, req.destination_path
+        )
     }
 
     /// Step 2 — issue single-use draft bound to file+algo+destination.
@@ -97,7 +110,9 @@ impl AuthorizedDecryptService {
     ) -> Result<gaia_trust::ConfirmationDraft, String> {
         let preview = self.preview(req);
         if !preview.is_confirmable {
-            return Err(preview.refusal_reason.unwrap_or_else(|| "Action non confirmable".to_string()));
+            return Err(preview
+                .refusal_reason
+                .unwrap_or_else(|| "Action non confirmable".to_string()));
         }
         let algo = preview.algorithm.unwrap_or_default();
         let digest = Self::digest_for(req, &algo);
@@ -152,13 +167,21 @@ impl AuthorizedDecryptService {
         // Key must still exist at execution time.
         let key_ref = Self::key_ref_for(&req.file_path);
         let Some(key_material) = self.vault.get_key(&key_ref) else {
-            return self.refused(decision, req, "Clé retirée du coffre entre aperçu et confirmation");
+            return self.refused(
+                decision,
+                req,
+                "Clé retirée du coffre entre aperçu et confirmation",
+            );
         };
 
         // Destination safety: refuse writing outside an explicit destination.
         let dest = std::path::Path::new(&req.destination_path);
         if dest.exists() {
-            return self.refused(decision, req, "Destination déjà existante — refus d'écraser");
+            return self.refused(
+                decision,
+                req,
+                "Destination déjà existante — refus d'écraser",
+            );
         }
 
         let result = match algorithm {
@@ -189,7 +212,12 @@ impl AuthorizedDecryptService {
         }
     }
 
-    fn refused(&self, decision: ConfirmationDecision, req: &DecryptPreviewRequest, reason: &str) -> DecryptResult {
+    fn refused(
+        &self,
+        decision: ConfirmationDecision,
+        req: &DecryptPreviewRequest,
+        reason: &str,
+    ) -> DecryptResult {
         let mut details = RedactedDetails::new();
         details.insert_safe("action_type", "authorized_decrypt_refused");
         details.insert_safe("reason", reason);
@@ -209,7 +237,12 @@ impl AuthorizedDecryptService {
         }
     }
 
-    fn decrypt_age(&self, src: &std::path::Path, dst: &std::path::Path, key: &[u8]) -> Result<(), String> {
+    fn decrypt_age(
+        &self,
+        src: &std::path::Path,
+        dst: &std::path::Path,
+        key: &[u8],
+    ) -> Result<(), String> {
         // Key material is passed via stdin; never on argv.
         use std::io::Write;
         let tmp_key = std::env::temp_dir().join(format!("gaia-key-{}.tmp", std::process::id()));
@@ -227,14 +260,20 @@ impl AuthorizedDecryptService {
         out
     }
 
-    fn decrypt_openssl(&self, src: &std::path::Path, dst: &std::path::Path, key: &[u8]) -> Result<(), String> {
+    fn decrypt_openssl(
+        &self,
+        src: &std::path::Path,
+        dst: &std::path::Path,
+        key: &[u8],
+    ) -> Result<(), String> {
         use std::io::Write;
         use std::process::{Command, Stdio};
 
         let mut child = Command::new("openssl")
             .args(["enc", "-d", "-aes-256-cbc", "-pbkdf2", "-in"])
             .arg(src)
-            .args(["-out"]).arg(dst)
+            .args(["-out"])
+            .arg(dst)
             .args(["-pass", "stdin"])
             .stdin(Stdio::piped())
             .stdout(Stdio::null())
@@ -249,7 +288,11 @@ impl AuthorizedDecryptService {
         if out.status.success() {
             Ok(())
         } else {
-            Err(String::from_utf8_lossy(&out.stderr).lines().next().unwrap_or("échec openssl").to_string())
+            Err(String::from_utf8_lossy(&out.stderr)
+                .lines()
+                .next()
+                .unwrap_or("échec openssl")
+                .to_string())
         }
     }
 }
@@ -267,7 +310,8 @@ impl<'a> CommandAge<'a> {
         let status = Command::new("age")
             .args(["-d", "-i"])
             .arg(self.key_file)
-            .args(["-o"]).arg(self.dst)
+            .args(["-o"])
+            .arg(self.dst)
             .arg(self.src)
             .status()
             .map_err(|e| format!("age indisponible : {e}"))?;

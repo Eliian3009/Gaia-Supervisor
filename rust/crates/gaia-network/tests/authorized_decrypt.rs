@@ -21,12 +21,16 @@ struct FakeVault {
 
 impl FakeVault {
     fn empty() -> Self {
-        Self { keys: Mutex::new(std::collections::HashSet::new()) }
+        Self {
+            keys: Mutex::new(std::collections::HashSet::new()),
+        }
     }
     fn with_key(key_ref: &str) -> Self {
         let mut set = std::collections::HashSet::new();
         set.insert(key_ref.to_string());
-        Self { keys: Mutex::new(set) }
+        Self {
+            keys: Mutex::new(set),
+        }
     }
     fn remove(&self, key_ref: &str) {
         self.keys.lock().unwrap().remove(key_ref);
@@ -48,7 +52,11 @@ impl VaultKeySource for FakeVault {
 
 fn make_age_file(dir: &std::path::Path, name: &str) -> String {
     let p = dir.join(name);
-    std::fs::write(&p, b"age-encryption.org/v1\n-> X25519 fake\npayload\n---\nfake").unwrap();
+    std::fs::write(
+        &p,
+        b"age-encryption.org/v1\n-> X25519 fake\npayload\n---\nfake",
+    )
+    .unwrap();
     p.to_string_lossy().to_string()
 }
 
@@ -81,7 +89,11 @@ fn no_key_means_not_confirmable_and_no_draft() {
 
     let preview = service.preview(&req);
     assert!(!preview.is_confirmable);
-    assert!(preview.refusal_reason.as_deref().unwrap().contains("AUCUNE CLÉ AUTORISÉE"));
+    assert!(preview
+        .refusal_reason
+        .as_deref()
+        .unwrap()
+        .contains("AUCUNE CLÉ AUTORISÉE"));
 
     // Draft issuance must fail closed too.
     let err = service.request_draft("conv", &req);
@@ -96,12 +108,19 @@ fn unknown_format_is_truthfully_unavailable() {
 
     let service = AuthorizedDecryptService::new(
         Arc::new(ConfirmationAuthority::new(Duration::from_secs(60))),
-        Arc::new(FakeVault::with_key(&format!("file:{}", file.to_string_lossy()))),
+        Arc::new(FakeVault::with_key(&format!(
+            "file:{}",
+            file.to_string_lossy()
+        ))),
     );
     let req = req_for(file.to_string_lossy().as_ref(), tmp.path());
     let preview = service.preview(&req);
     assert!(!preview.is_confirmable);
-    assert!(preview.refusal_reason.as_deref().unwrap().contains("NON DISPONIBLE"));
+    assert!(preview
+        .refusal_reason
+        .as_deref()
+        .unwrap()
+        .contains("NON DISPONIBLE"));
 }
 
 fn full_service(vault: FakeVault) -> (AuthorizedDecryptService, Arc<ConfirmationAuthority>) {
@@ -122,7 +141,11 @@ fn missing_file_refuses() {
     };
     let preview = service.preview(&req);
     assert!(!preview.is_confirmable);
-    assert!(preview.refusal_reason.as_deref().unwrap().contains("introuvable"));
+    assert!(preview
+        .refusal_reason
+        .as_deref()
+        .unwrap()
+        .contains("introuvable"));
 }
 
 #[test]
@@ -132,8 +155,7 @@ fn existing_destination_refuses_overwrite() {
     let dest = tmp.path().join("out.dec");
     std::fs::write(&dest, b"already-here").unwrap();
 
-    let (service, _auth) =
-        full_service(FakeVault::with_key(&format!("file:{file}")));
+    let (service, _auth) = full_service(FakeVault::with_key(&format!("file:{file}")));
     let req = req_for(&file, tmp.path());
     let draft = service.request_draft("conv", &req).expect("draft ok");
 
@@ -165,10 +187,7 @@ fn key_removed_between_draft_and_confirm_refuses_at_execution() {
 
     // Any confirmation now fails (digest/token mismatch is the outer guard;
     // the inner key check would also refuse). Assert refusal without output.
-    let result = service.confirm_and_decrypt(
-        decision_for("nonexistent-token", "conv"),
-        &req,
-    );
+    let result = service.confirm_and_decrypt(decision_for("nonexistent-token", "conv"), &req);
     assert!(!result.success);
     assert!(result.output_path.is_none());
 }
@@ -185,5 +204,8 @@ fn audit_trail_stays_metadata_only() {
     let req = req_for(&file, tmp.path());
     let preview = service.preview(&req);
     // Preview carries no key material field at all.
-    assert!(!serde_json::to_string(&preview).unwrap().to_lowercase().contains("key_material"));
+    assert!(!serde_json::to_string(&preview)
+        .unwrap()
+        .to_lowercase()
+        .contains("key_material"));
 }

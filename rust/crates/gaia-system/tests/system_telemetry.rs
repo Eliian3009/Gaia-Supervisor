@@ -139,9 +139,18 @@ fn test_system_snapshot_degraded_state_high_cpu_memory_disk() {
 
     let diagnostic = evaluate_health(&mock_data);
     assert_eq!(diagnostic.status, HealthStatus::Critical);
-    assert!(diagnostic.issues.iter().any(|i| i.subsystem == SubsystemKind::Cpu && i.severity == HealthStatus::Critical));
-    assert!(diagnostic.issues.iter().any(|i| i.subsystem == SubsystemKind::Memory && i.severity == HealthStatus::Critical));
-    assert!(diagnostic.issues.iter().any(|i| i.subsystem == SubsystemKind::Disk && i.severity == HealthStatus::Critical));
+    assert!(diagnostic
+        .issues
+        .iter()
+        .any(|i| i.subsystem == SubsystemKind::Cpu && i.severity == HealthStatus::Critical));
+    assert!(diagnostic
+        .issues
+        .iter()
+        .any(|i| i.subsystem == SubsystemKind::Memory && i.severity == HealthStatus::Critical));
+    assert!(diagnostic
+        .issues
+        .iter()
+        .any(|i| i.subsystem == SubsystemKind::Disk && i.severity == HealthStatus::Critical));
 
     // Remediation must be safe text guidance only (no action triggers or commands to run)
     assert!(!diagnostic.remediation_guidance.is_empty());
@@ -192,11 +201,20 @@ fn test_system_snapshot_unavailable_fields_truthful_representation() {
 
     let diagnostic = evaluate_health(&mock_data);
     assert_eq!(diagnostic.status, HealthStatus::Degraded);
-    assert!(diagnostic.issues.iter().any(|i| i.subsystem == SubsystemKind::Collector && i.severity == HealthStatus::Degraded));
+    assert!(diagnostic
+        .issues
+        .iter()
+        .any(|i| i.subsystem == SubsystemKind::Collector && i.severity == HealthStatus::Degraded));
 
-    let cpu_issue = diagnostic.issues.iter().find(|i| i.subsystem == SubsystemKind::Cpu);
+    let cpu_issue = diagnostic
+        .issues
+        .iter()
+        .find(|i| i.subsystem == SubsystemKind::Cpu);
     assert!(cpu_issue.is_some());
-    assert_eq!(cpu_issue.unwrap().message, "Télémétrie processeur indisponible");
+    assert_eq!(
+        cpu_issue.unwrap().message,
+        "Télémétrie processeur indisponible"
+    );
 }
 
 #[test]
@@ -224,10 +242,18 @@ fn test_audit_logging_on_system_reads() {
     let _ = service.get_snapshot().expect("snapshot");
     let _ = service.run_diagnostic().expect("diagnostic");
 
-    let entries = audit_logger.query(&gaia_audit::AuditFilter::default()).expect("query audit");
+    let entries = audit_logger
+        .query(&gaia_audit::AuditFilter::default())
+        .expect("query audit");
     assert_eq!(entries.len(), 2);
-    assert_eq!(entries[0].action, gaia_audit::AuditAction::SystemDiagnosticRun);
-    assert_eq!(entries[1].action, gaia_audit::AuditAction::SystemSnapshotRead);
+    assert_eq!(
+        entries[0].action,
+        gaia_audit::AuditAction::SystemDiagnosticRun
+    );
+    assert_eq!(
+        entries[1].action,
+        gaia_audit::AuditAction::SystemSnapshotRead
+    );
 
     // Ensure audit entries contain metadata only and no forbidden process details or raw file paths
     for entry in entries {
