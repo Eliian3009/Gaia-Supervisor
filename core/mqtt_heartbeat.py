@@ -1,0 +1,120 @@
+"""Heartbeat MQTT optionnel pour l’état non sensible des appareils Gaia.
+
+TRUST=0 : le service est désactivé par défaut, ne publie aucun secret et utilise
+uniquement l’hôte, le port et le préfixe de sujet fournis par ``gaia_common``.
+L’import de ``paho-mqtt`` reste paresseux afin de préserver le mode offline.
+"""
+from __future__ import annotations
+
+import json
+import threading
+import time
+from typing import Any
+
+from core import gaia_common as gc
+
+_stop_event = threading.Event()
+_thread: threading.Thread | None = None
+
+
+def build_payload(now: float | None = None) -> dict[str, Any]:
+    """Construit le statut public minimal d’un appareil Gaia."""
+    return {
+        "name": str(gc.cfg("self_name", "gaia-device")),
+        "role": str(gc.cfg("self_role", "unknown")),
+        "profile": str(gc.cfg("device_profile", "auto")),
+        "kind": str(gc.cfg("node_kind", "client")),
+        "status": "online",
+        "ts": float(time.time() if now is None else now),
+    }
+
+
+def _publish(host: str, port: int, topic: str, payload: dict[str, Any]) -> None:
+    """Publie une fois avec paho-mqtt, chargé seulement après activation."""
+    try:
+        from paho.mqtt.publish import single
+    except ImportError as exc:
+        raise RuntimeError("paho-mqtt indisponible") from exc
+
+    single(
+        topic,
+        payload=json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+        hostname=host,
+        port=port,
+        qos=0,
+        retain=False,
+    )
+
+
+def publish_once(now: float | None = None) -> dict[str, Any]:
+    """Publie un heartbeat si l’option est activée, sinon retourne un no-op sûr."""
+    if not bool(gc.cfg("mqtt_enabled", False)):
+        return gc.ok(enabled=False, published=False)
+
+    host = str(gc.cfg("mqtt_host", "127.0.0.1")).strip()
+    port = int(gc.cfg("mqtt_port", 1883))
+    prefix = str(gc.cfg("mqtt_topic_prefix", "gaia/heartbeat")).strip("/")
+    payload = build_payload(now=now)
+    topic = f"{prefix}/{payload['name']}"
+
+    if not host or not 1 <= port <= 65535 or not prefix:
+        return gc.err("configuration MQTT invalide", code="mqtt_config")
+
+    try:
+        _publish(host, port, topic, payload)
+    except Exception as exc:
+        gc.log_event("mqtt_heartbeat", f"publication indisponible : {exc}", "warning")
+        return gc.err(
+            "heartbeat MQTT indisponible",
+            code="mqtt_unavailable",
+            enabled=True,
+            published=False,
+        )
+
+    return gc.ok(enabled=True, published=True, topic=topic)
+
+
+def _run() -> None:
+    """Boucle interne bornée par un événement d’arrêt."""
+    while not _stop_event.is_set():
+        publish_once()
+        try:
+            interval = max(0.01, float(gc.cfg("mqtt_interval", 30.0)))
+        except (TypeError, ValueError):
+            interval = 30.0
+        _stop_event.wait(interval)
+
+
+def start() -> dict[str, Any]:
+    """Démarre le heartbeat périodique si MQTT est explicitement activé."""
+    global _thread
+    if not bool(gc.cfg("mqtt_enabled", False)):
+        return gc.ok(enabled=False, running=False)
+    if _thread is not None and _thread.is_alive():
+        return gc.ok(enabled=True, running=True, already=True)
+
+    _stop_event.clear()
+    _thread = threading.Thread(target=_run, name="gaia-mqtt-heartbeat", daemon=True)
+    _thread.start()
+    return gc.ok(enabled=True, running=True)
+
+
+def stop(timeout: float = 3.0) -> dict[str, Any]:
+    """Demande l’arrêt et attend le thread pendant un délai borné."""
+    global _thread
+    _stop_event.set()
+    current = _thread
+    if current is not None:
+        current.join(timeout=max(0.0, float(timeout)))
+    running = bool(current is not None and current.is_alive())
+    if not running:
+        _thread = None
+    return gc.ok(running=running)
+
+
+def status() -> dict[str, Any]:
+    """Retourne l’état local sans connexion réseau."""
+    return gc.ok(
+        enabled=bool(gc.cfg("mqtt_enabled", False)),
+        running=bool(_thread is not None and _thread.is_alive()),
+    )

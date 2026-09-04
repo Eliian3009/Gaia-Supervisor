@@ -1,0 +1,20 @@
+{
+  "device_profile": "windows",
+  "node_kind": "canonical",
+  "register_as_node": true,
+  "self_name": "pc-puissance",
+  "self_role": "compute",
+  "self_ip": "10.0.0.1",
+  "peer_name": "mini-pc",
+  "peer_role": "head",
+  "peer_ip": "10.0.0.2",
+  "ui_mode": "novice",
+  "server_host": "127.0.0.1",
+  "mobile_allowed": true,
+  "ollama_base": "http://127.0.0.1:11434",
+  "mqtt_enabled": false,
+  "mqtt_host": "127.0.0.1",
+  "mqtt_port": 1883,
+  "mqtt_topic_prefix": "gaia/heartbeat",
+  "mqtt_interval": 30.0
+}

@@ -158,7 +158,11 @@ def ensure_syspath(root: Optional[Path] = None) -> None:
             logger.debug("Ajouté au sys.path: %s", d)
 
 
-def boot_os(root: Optional[str] = None, discover: bool = True) -> Dict[str, Any]:
+def boot_os(
+    root: Optional[str] = None,
+    discover: bool = True,
+    profile: str = "auto",
+) -> Dict[str, Any]:
     """Point d'entrée unique pour démarrer Gaia-OS.
     
     Ordre d'init explicite (Volume 1) :
@@ -175,11 +179,16 @@ def boot_os(root: Optional[str] = None, discover: bool = True) -> Dict[str, Any]
     Args:
         root: Racine du projet (None = auto-détection depuis ce fichier).
         discover: Si True, découverte automatique des services.
-    
+        profile: Profil de déploiement (`auto`, `windows`, `minipc`, `tablet`,
+            `mobile` ou `omarchy`). Les clients ne sont jamais inscrits comme
+            nœuds canoniques.
+
     Returns:
-        Dict avec clés: kernel, audit, root, success, error, degraded, boot_log.
+        Dict avec clés: kernel, audit, root, profile, success, error, degraded,
+        boot_log.
     """
     proj = Path(root) if root else HERE.parent
+    resolved_profile = str(profile or "auto")
     # Volume 8 : logging unifié (JSON rotatif + console) — idempotent,
     # l'appel unique de os.py suffit, celui-ci couvre les autres entrées.
     try:
@@ -200,6 +209,28 @@ def boot_os(root: Optional[str] = None, discover: bool = True) -> Dict[str, Any]
         _boot_log("Config chargée (gaia_common)")
     except Exception as e:
         _boot_log(f"Config indisponible ({e}) — défauts utilisés", level="WARN")
+
+    # Le profil est une vue runtime : aucun fichier n'est réécrit au boot et les
+    # clients/tablettes/Omarchy ne deviennent jamais des nœuds canoniques.
+    try:
+        from core.device_profiles import profile_overrides, resolve_profile
+        from core.gaia_common import update_runtime_config
+
+        resolved_profile = resolve_profile(profile)
+        update_runtime_config(profile_overrides(resolved_profile))
+        _boot_log(f"Profil appareil appliqué : {resolved_profile}")
+    except Exception as e:
+        _boot_log(f"Profil appareil invalide ({e})", level="ERROR")
+        return {
+            "kernel": None,
+            "audit": {"clean": False, "failures": 1, "warnings": 0},
+            "root": str(proj),
+            "profile": resolved_profile,
+            "success": False,
+            "error": f"Device profile failed: {e}",
+            "degraded": False,
+            "boot_log": str(_boot_log_path(proj)),
+        }
 
     # ── Volume 9 : validation de la config au boot (warnings/errors loggés) ──
     try:
@@ -223,6 +254,7 @@ def boot_os(root: Optional[str] = None, discover: bool = True) -> Dict[str, Any]
             "kernel": None,
             "audit": {"clean": False, "failures": 1, "warnings": 0},
             "root": str(proj),
+            "profile": resolved_profile,
             "success": False,
             "error": f"ImportError: {e}",
             "degraded": False,
@@ -277,6 +309,7 @@ def boot_os(root: Optional[str] = None, discover: bool = True) -> Dict[str, Any]
             "kernel": kernel,
             "audit": audit_report,
             "root": str(proj),
+            "profile": resolved_profile,
             "success": False,
             "error": f"Kernel boot failed: {e}",
             "degraded": False,
@@ -306,6 +339,7 @@ def boot_os(root: Optional[str] = None, discover: bool = True) -> Dict[str, Any]
         "kernel": kernel,
         "audit": audit_report,
         "root": str(proj),
+        "profile": resolved_profile,
         "success": True,
         "error": None,
         "degraded": degraded,

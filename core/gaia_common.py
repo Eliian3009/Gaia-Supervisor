@@ -118,6 +118,17 @@ DEFAULTS = {
     "server_port": 8001,
     "server_host": "127.0.0.1",
     "mobile_allowed": True,
+    # Profils de déploiement : les clients ne deviennent jamais des nœuds canoniques.
+    "device_profile": "auto",
+    "node_kind": "canonical",
+    "register_as_node": True,
+    "tablet_ip": "",
+    # Heartbeat MQTT privé, explicitement désactivé par défaut (TRUST=0).
+    "mqtt_enabled": False,
+    "mqtt_host": "127.0.0.1",
+    "mqtt_port": 1883,
+    "mqtt_topic_prefix": "gaia/heartbeat",
+    "mqtt_interval": 30.0,
     "ollama_base": OLLAMA_BASE_DEFAULT,   # permet au mini-PC de pointer sur le noeud puissance
     "ollama_num_ctx": 4096,               # contexte Ollama adapté au modèle local principal
     "ollama_timeout": 90,                 # V21: timeout appel Ollama (s), configurable
@@ -268,7 +279,7 @@ REQUIRED_KEYS = [
 
 # Clés dont la valeur doit être un port entier valide (1..65535)
 PORT_KEYS = [
-    "server_port", "peer_port", "transport_port",
+    "server_port", "peer_port", "transport_port", "mqtt_port",
     "smtp_port", "imap_port", "ollama_port", "unreal_remote_control_port",
 ]
 

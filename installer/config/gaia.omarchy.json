@@ -1,0 +1,16 @@
+{
+  "device_profile": "omarchy",
+  "node_kind": "isolated",
+  "register_as_node": false,
+  "self_name": "omarchy-environment",
+  "self_role": "service",
+  "ui_mode": "expert",
+  "server_host": "127.0.0.1",
+  "mobile_allowed": false,
+  "ollama_base": "http://127.0.0.1:11434",
+  "mqtt_enabled": false,
+  "mqtt_host": "127.0.0.1",
+  "mqtt_port": 1883,
+  "mqtt_topic_prefix": "gaia/heartbeat",
+  "mqtt_interval": 30.0
+}
