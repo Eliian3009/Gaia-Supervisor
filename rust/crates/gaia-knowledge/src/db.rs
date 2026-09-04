@@ -72,6 +72,14 @@ impl KnowledgeDb {
         Self::new(conn)
     }
 
+    pub fn open<P: AsRef<Path>>(path: P) -> Result<Self, KnowledgeError> {
+        if let Some(parent) = path.as_ref().parent() {
+            std::fs::create_dir_all(parent).map_err(|e| KnowledgeError::Db(e.to_string()))?;
+        }
+        let conn = Connection::open(path).map_err(|e| KnowledgeError::Db(e.to_string()))?;
+        Self::new(conn)
+    }
+
     pub fn with_audit_logger(mut self, logger: AuditLogger) -> Self {
         self.audit_logger = Some(logger);
         self
@@ -135,14 +143,8 @@ impl KnowledgeDb {
             details.insert_safe("entity_type", entity_type);
             details.insert_safe("entity_id", entity_id);
 
-            let entry = AuditEntry::new_now(
-                None,
-                "local_knowledge",
-                action,
-                outcome,
-                None,
-                details,
-            );
+            let entry =
+                AuditEntry::new_now(None, "local_knowledge", action, outcome, None, details);
             logger.record(&entry).ok();
         }
     }
@@ -193,7 +195,9 @@ impl KnowledgeDb {
             .and_then(OsStr::to_str)
             .map(|ext| {
                 let lower = ext.to_ascii_lowercase();
-                APPROVED_EXTENSIONS.iter().any(|approved| *approved == lower)
+                APPROVED_EXTENSIONS
+                    .iter()
+                    .any(|approved| *approved == lower)
             })
             .unwrap_or(false)
     }
@@ -229,9 +233,8 @@ impl KnowledgeDb {
             ));
         }
 
-        String::from_utf8(bytes).map_err(|_| {
-            KnowledgeError::Validation("File must be valid UTF-8 text".to_string())
-        })
+        String::from_utf8(bytes)
+            .map_err(|_| KnowledgeError::Validation("File must be valid UTF-8 text".to_string()))
     }
 
     fn upsert_indexed_file(
@@ -403,8 +406,9 @@ impl KnowledgeDb {
             .conn
             .lock()
             .map_err(|e| KnowledgeError::Lock(e.to_string()))?;
-        let mut stmt =
-            conn.prepare("SELECT id, root_path, label, registered_at FROM workspaces ORDER BY registered_at ASC")?;
+        let mut stmt = conn.prepare(
+            "SELECT id, root_path, label, registered_at FROM workspaces ORDER BY registered_at ASC",
+        )?;
         let rows = stmt.query_map([], |row| {
             Ok(Workspace {
                 id: row.get(0)?,
@@ -447,9 +451,9 @@ impl KnowledgeDb {
         workspace_id: &str,
         relative_path: &str,
     ) -> Result<IndexedFileContent, KnowledgeError> {
-        let workspace = self
-            .get_workspace(workspace_id)?
-            .ok_or_else(|| KnowledgeError::NotFound(format!("Workspace {workspace_id} not found")))?;
+        let workspace = self.get_workspace(workspace_id)?.ok_or_else(|| {
+            KnowledgeError::NotFound(format!("Workspace {workspace_id} not found"))
+        })?;
 
         let root = PathBuf::from(&workspace.root_path);
         let resolved = resolve_within_root(&root, relative_path)?;
@@ -457,9 +461,9 @@ impl KnowledgeDb {
     }
 
     pub fn index_workspace(&self, workspace_id: &str) -> Result<IndexSummary, KnowledgeError> {
-        let workspace = self
-            .get_workspace(workspace_id)?
-            .ok_or_else(|| KnowledgeError::NotFound(format!("Workspace {workspace_id} not found")))?;
+        let workspace = self.get_workspace(workspace_id)?.ok_or_else(|| {
+            KnowledgeError::NotFound(format!("Workspace {workspace_id} not found"))
+        })?;
 
         let root = PathBuf::from(&workspace.root_path);
         let mut files_indexed = 0u32;

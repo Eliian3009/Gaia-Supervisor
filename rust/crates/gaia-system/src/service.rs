@@ -60,7 +60,9 @@ impl SystemService {
                 None,
                 details,
             );
-            logger.record(&entry).map_err(|e| SystemError::Audit(e.to_string()))?;
+            logger
+                .record(&entry)
+                .map_err(|e| SystemError::Audit(e.to_string()))?;
         }
 
         Ok(snapshot)
@@ -89,7 +91,9 @@ impl SystemService {
                 None,
                 details,
             );
-            logger.record(&entry).map_err(|e| SystemError::Audit(e.to_string()))?;
+            logger
+                .record(&entry)
+                .map_err(|e| SystemError::Audit(e.to_string()))?;
         }
 
         Ok(diagnostic)
@@ -107,7 +111,10 @@ impl SystemService {
         let used_mem = snapshot.memory.used_mb.unwrap_or(0);
         let total_mem = snapshot.memory.total_mb.unwrap_or(0);
         let mem_usage = snapshot.memory.usage_percent.unwrap_or(0.0);
-        let host_name = snapshot.os.host_name.unwrap_or_else(|| "localhost".to_string());
+        let host_name = snapshot
+            .os
+            .host_name
+            .unwrap_or_else(|| "localhost".to_string());
         let os_name = snapshot.os.name.unwrap_or_else(|| "Gaia-OS".to_string());
         let uptime_seconds = snapshot.os.uptime_seconds.unwrap_or(0);
 
@@ -123,7 +130,9 @@ impl SystemService {
                 None,
                 details,
             );
-            logger.record(&entry).map_err(|e| SystemError::Audit(e.to_string()))?;
+            logger
+                .record(&entry)
+                .map_err(|e| SystemError::Audit(e.to_string()))?;
         }
 
         Ok(SystemTelemetrySummary {

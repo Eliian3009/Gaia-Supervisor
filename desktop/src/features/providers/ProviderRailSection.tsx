@@ -18,7 +18,7 @@ export function ProviderRailSection({
   return (
     <div className="provider-rail-section" data-testid="provider-rail-section">
       <div className="section-title-wrap">
-        <h3 className="section-title">Providers &amp; Vault</h3>
+        <h3 className="section-title">FOURNISSEURS &amp; COFFRE</h3>
       </div>
 
       <div className="provider-list">
@@ -37,19 +37,19 @@ export function ProviderRailSection({
 
             <div className="provider-meta">
               <div className="meta-row">
-                <span className="meta-label">State:</span>
+                  <span className="meta-label">État :</span>
                 <span className="meta-val">
                   {p.id === 'ollama'
-                    ? 'Ready (Local)'
+                    ? 'Prêt (local)'
                     : p.has_key
-                    ? 'Configured (Active)'
-                    : 'No Key (Disabled)'}
+                    ? 'Configuré (actif)'
+                    : 'Aucune clé (désactivé)'}
                 </span>
               </div>
               <div className="meta-row">
-                <span className="meta-label">Consent:</span>
+                  <span className="meta-label">Consentement :</span>
                 <span className="meta-val">
-                  {p.requires_confirmation ? 'Per-message token' : 'Automatic'}
+                  {p.requires_confirmation ? 'Jeton par message' : 'Automatique'}
                 </span>
               </div>
             </div>
@@ -62,7 +62,7 @@ export function ProviderRailSection({
                   data-testid={`configure-key-btn-${p.id}`}
                   onClick={() => setConfiguringProvider(p)}
                 >
-                  {p.has_key ? 'Update Key' : 'Set Key'}
+                  {p.has_key ? 'Modifier la clé' : 'Définir la clé'}
                 </button>
 
                 {p.has_key && (
@@ -72,7 +72,7 @@ export function ProviderRailSection({
                     data-testid={`delete-key-btn-${p.id}`}
                     onClick={() => onDeleteCredential(p.id)}
                   >
-                    Remove
+                    Supprimer
                   </button>
                 )}
               </div>

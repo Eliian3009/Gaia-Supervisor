@@ -81,7 +81,10 @@ fn test_network_snapshot_normal_state() {
     assert_eq!(snapshot.interfaces[0].name, "eth0");
     assert_eq!(snapshot.interfaces[0].is_up, true);
     assert_eq!(snapshot.connectivity.status, ConnectivityKind::Online);
-    assert_eq!(snapshot.connectivity.default_gateway.as_deref(), Some("192.168.1.1"));
+    assert_eq!(
+        snapshot.connectivity.default_gateway.as_deref(),
+        Some("192.168.1.1")
+    );
     assert_eq!(snapshot.wifi.state, AdapterState::Available);
     assert_eq!(snapshot.wifi.ssid.as_deref(), Some("Gaia-Mesh-Secure"));
     assert_eq!(snapshot.bluetooth.state, AdapterState::Available);
@@ -175,9 +178,21 @@ fn test_network_snapshot_degraded_and_offline_states() {
     assert_eq!(diagnostic.status, NetworkHealthStatus::Critical);
 
     // Verify issues detected
-    assert!(diagnostic.issues.iter().any(|i| i.subsystem == NetworkSubsystemKind::Connectivity && i.severity == NetworkHealthStatus::Critical));
-    assert!(diagnostic.issues.iter().any(|i| i.subsystem == NetworkSubsystemKind::Interface && i.severity == NetworkHealthStatus::Degraded));
-    assert!(diagnostic.issues.iter().any(|i| i.subsystem == NetworkSubsystemKind::Dns && i.severity == NetworkHealthStatus::Degraded));
+    assert!(diagnostic
+        .issues
+        .iter()
+        .any(|i| i.subsystem == NetworkSubsystemKind::Connectivity
+            && i.severity == NetworkHealthStatus::Critical));
+    assert!(diagnostic
+        .issues
+        .iter()
+        .any(|i| i.subsystem == NetworkSubsystemKind::Interface
+            && i.severity == NetworkHealthStatus::Degraded));
+    assert!(diagnostic
+        .issues
+        .iter()
+        .any(|i| i.subsystem == NetworkSubsystemKind::Dns
+            && i.severity == NetworkHealthStatus::Degraded));
 
     // Verify safe read-only guidance
     assert!(!diagnostic.remediation_guidance.is_empty());
@@ -210,7 +225,9 @@ fn test_truthful_unavailable_wifi_bluetooth_states() {
             signal_strength_percent: None,
             security_type: None,
             is_hardware_enabled: None,
-            unavailable_reason: Some("Interface Wi-Fi non supportée sur cet environnement".to_string()),
+            unavailable_reason: Some(
+                "Interface Wi-Fi non supportée sur cet environnement".to_string(),
+            ),
         },
         bluetooth: BluetoothAdapterStatus {
             is_available: false,
@@ -218,13 +235,19 @@ fn test_truthful_unavailable_wifi_bluetooth_states() {
             adapter_name: None,
             is_powered: None,
             paired_devices_count: None,
-            unavailable_reason: Some("Contrôleur Bluetooth non supporté sur cet environnement".to_string()),
+            unavailable_reason: Some(
+                "Contrôleur Bluetooth non supporté sur cet environnement".to_string(),
+            ),
         },
     };
 
     let diagnostic = evaluate_network_health(&mock_snapshot);
     assert_eq!(diagnostic.status, NetworkHealthStatus::Degraded);
-    assert!(diagnostic.issues.iter().any(|i| i.subsystem == NetworkSubsystemKind::Collector && i.severity == NetworkHealthStatus::Degraded));
+    assert!(diagnostic
+        .issues
+        .iter()
+        .any(|i| i.subsystem == NetworkSubsystemKind::Collector
+            && i.severity == NetworkHealthStatus::Degraded));
 
     // Ensure unavailable states are truthful (no fabricated fake SSIDs or device lists)
     assert_eq!(mock_snapshot.wifi.state, AdapterState::NotSupported);
@@ -250,7 +273,10 @@ fn test_no_mutation_security_invariants() {
     // Hostile check: guidance must ALWAYS have is_safe_read_only = true
     let diag = diagnostic.unwrap();
     for item in &diag.remediation_guidance {
-        assert!(item.is_safe_read_only, "All network remediation guidance must be strictly read-only");
+        assert!(
+            item.is_safe_read_only,
+            "All network remediation guidance must be strictly read-only"
+        );
     }
 }
 
@@ -264,11 +290,22 @@ fn test_audit_logging_on_network_reads() {
     let _ = service.run_diagnostic().expect("diagnostic");
     let _ = service.get_telemetry().expect("telemetry");
 
-    let entries = audit_logger.query(&gaia_audit::AuditFilter::default()).expect("query audit");
+    let entries = audit_logger
+        .query(&gaia_audit::AuditFilter::default())
+        .expect("query audit");
     assert_eq!(entries.len(), 3);
-    assert_eq!(entries[0].action, gaia_audit::AuditAction::NetworkTelemetryRead);
-    assert_eq!(entries[1].action, gaia_audit::AuditAction::NetworkDiagnosticRun);
-    assert_eq!(entries[2].action, gaia_audit::AuditAction::NetworkSnapshotRead);
+    assert_eq!(
+        entries[0].action,
+        gaia_audit::AuditAction::NetworkTelemetryRead
+    );
+    assert_eq!(
+        entries[1].action,
+        gaia_audit::AuditAction::NetworkDiagnosticRun
+    );
+    assert_eq!(
+        entries[2].action,
+        gaia_audit::AuditAction::NetworkSnapshotRead
+    );
 
     for entry in entries {
         assert_eq!(entry.outcome, gaia_audit::AuditOutcome::Allowed);

@@ -55,14 +55,23 @@ async fn test_local_ollama_streaming_success_without_token() {
         })
         .await;
 
-    assert!(result.is_ok(), "Local Ollama streaming should succeed without token");
+    assert!(
+        result.is_ok(),
+        "Local Ollama streaming should succeed without token"
+    );
     let full_content = result.unwrap();
     assert_eq!(full_content, "Hello from Ollama!");
 
     let recorded = events.lock().unwrap().clone();
-    assert!(recorded.iter().any(|e| matches!(e, ChatStreamEvent::Delta { delta, .. } if delta == "Hello ")));
-    assert!(recorded.iter().any(|e| matches!(e, ChatStreamEvent::Delta { delta, .. } if delta == "from Ollama!")));
-    assert!(recorded.iter().any(|e| matches!(e, ChatStreamEvent::Done { .. })));
+    assert!(recorded
+        .iter()
+        .any(|e| matches!(e, ChatStreamEvent::Delta { delta, .. } if delta == "Hello ")));
+    assert!(recorded
+        .iter()
+        .any(|e| matches!(e, ChatStreamEvent::Delta { delta, .. } if delta == "from Ollama!")));
+    assert!(recorded
+        .iter()
+        .any(|e| matches!(e, ChatStreamEvent::Done { .. })));
 }
 
 #[tokio::test]
@@ -70,9 +79,16 @@ async fn test_openrouter_disabled_by_default_and_requires_confirmation() {
     let creds = Arc::new(InMemoryCredentialStore::new());
     let _authority = ConfirmationAuthority::new(Duration::from_secs(60));
 
-    let adapter = OpenRouterAdapter::new("https://openrouter.ai/api/v1".to_string(), "anthropic/claude-3".to_string(), creds.clone());
+    let adapter = OpenRouterAdapter::new(
+        "https://openrouter.ai/api/v1".to_string(),
+        "anthropic/claude-3".to_string(),
+        creds.clone(),
+    );
     assert_eq!(adapter.kind(), ProviderKind::Openrouter);
-    assert!(!adapter.is_enabled(), "OpenRouter should be disabled by default");
+    assert!(
+        !adapter.is_enabled(),
+        "OpenRouter should be disabled by default"
+    );
     assert!(adapter.requires_confirmation());
 
     // 1. Attempt to stream while disabled
@@ -86,16 +102,28 @@ async fn test_openrouter_disabled_by_default_and_requires_confirmation() {
     };
 
     let cancel_token = CancellationToken::new();
-    let res = adapter.stream_chat(req.clone(), cancel_token.clone(), |_| {}).await;
-    assert!(matches!(res, Err(ChatError::ProviderDisabled(_))), "Disabled provider must fail closed");
+    let res = adapter
+        .stream_chat(req.clone(), cancel_token.clone(), |_| {})
+        .await;
+    assert!(
+        matches!(res, Err(ChatError::ProviderDisabled(_))),
+        "Disabled provider must fail closed"
+    );
 
     // 2. Enable provider but missing confirmation token
     let mut enabled_adapter = adapter.clone();
     enabled_adapter.set_enabled(true);
-    creds.set_credential("openrouter_api_key", "sk-or-v1-fake-secret-key-12345").unwrap();
+    creds
+        .set_credential("openrouter_api_key", "sk-or-v1-fake-secret-key-12345")
+        .unwrap();
 
-    let res_no_token = enabled_adapter.stream_chat(req.clone(), cancel_token.clone(), |_| {}).await;
-    assert!(matches!(res_no_token, Err(ChatError::ConfirmationRequired(_))), "External provider without token must fail closed");
+    let res_no_token = enabled_adapter
+        .stream_chat(req.clone(), cancel_token.clone(), |_| {})
+        .await;
+    assert!(
+        matches!(res_no_token, Err(ChatError::ConfirmationRequired(_))),
+        "External provider without token must fail closed"
+    );
 }
 
 #[tokio::test]
@@ -106,19 +134,29 @@ async fn test_confirmed_openrouter_send_with_mock_http_server() {
 
     Mock::given(method("POST"))
         .and(path("/chat/completions"))
-        .and(header("Authorization", "Bearer sk-or-v1-fake-secret-key-12345"))
+        .and(header(
+            "Authorization",
+            "Bearer sk-or-v1-fake-secret-key-12345",
+        ))
         .respond_with(ResponseTemplate::new(200).set_body_raw(sse_body, "text/event-stream"))
         .expect(1)
         .mount(&mock_server)
         .await;
 
     let creds = Arc::new(InMemoryCredentialStore::new());
-    creds.set_credential("openrouter_api_key", "sk-or-v1-fake-secret-key-12345").unwrap();
+    creds
+        .set_credential("openrouter_api_key", "sk-or-v1-fake-secret-key-12345")
+        .unwrap();
 
     let audit = AuditLogger::in_memory().unwrap();
-    let authority = ConfirmationAuthority::new(Duration::from_secs(60)).with_audit_logger(audit.clone());
+    let authority =
+        ConfirmationAuthority::new(Duration::from_secs(60)).with_audit_logger(audit.clone());
 
-    let mut adapter = OpenRouterAdapter::new(mock_server.uri(), "mistral/mistral-large".to_string(), creds);
+    let mut adapter = OpenRouterAdapter::new(
+        mock_server.uri(),
+        "mistral/mistral-large".to_string(),
+        creds,
+    );
     adapter.set_enabled(true);
 
     let prompt = "Classified analysis prompt";
@@ -172,7 +210,10 @@ async fn test_confirmed_openrouter_send_with_mock_http_server() {
         .stream_chat_with_trust(replay_req, CancellationToken::new(), &authority, |_| {})
         .await;
 
-    assert!(matches!(replay_result, Err(ChatError::ConfirmationFailed(_))), "Replay token must fail closed");
+    assert!(
+        matches!(replay_result, Err(ChatError::ConfirmationFailed(_))),
+        "Replay token must fail closed"
+    );
 }
 
 #[tokio::test]
@@ -193,12 +234,19 @@ async fn test_compatible_cloud_adapter_streaming_and_redacted_errors() {
         .await;
 
     let creds = Arc::new(InMemoryCredentialStore::new());
-    creds.set_credential("compatible_cloud_api_key", "sk-cloud-secret-token-9999").unwrap();
+    creds
+        .set_credential("compatible_cloud_api_key", "sk-cloud-secret-token-9999")
+        .unwrap();
 
     let audit = AuditLogger::in_memory().unwrap();
-    let authority = ConfirmationAuthority::new(Duration::from_secs(60)).with_audit_logger(audit.clone());
+    let authority =
+        ConfirmationAuthority::new(Duration::from_secs(60)).with_audit_logger(audit.clone());
 
-    let mut adapter = CompatibleCloudAdapter::new(format!("{}/v1", mock_server.uri()), "gpt-4o".to_string(), creds);
+    let mut adapter = CompatibleCloudAdapter::new(
+        format!("{}/v1", mock_server.uri()),
+        "gpt-4o".to_string(),
+        creds,
+    );
     adapter.set_enabled(true);
 
     let prompt = "Secret corporate forecast";
@@ -228,7 +276,10 @@ async fn test_compatible_cloud_adapter_streaming_and_redacted_errors() {
 
     assert!(matches!(res, Err(ChatError::AuthFailed(_))));
     let err_msg = format!("{:?}", res.unwrap_err());
-    assert!(!err_msg.contains("sk-cloud-secret-token-9999"), "Error message must redact/never leak API secrets");
+    assert!(
+        !err_msg.contains("sk-cloud-secret-token-9999"),
+        "Error message must redact/never leak API secrets"
+    );
 }
 
 #[tokio::test]
@@ -241,7 +292,10 @@ async fn test_chat_stream_cancellation() {
         .respond_with(
             ResponseTemplate::new(200)
                 .set_delay(Duration::from_millis(500))
-                .set_body_raw("{\"message\":{\"content\":\"delayed response\"},\"done\":true}\n", "application/x-ndjson"),
+                .set_body_raw(
+                    "{\"message\":{\"content\":\"delayed response\"},\"done\":true}\n",
+                    "application/x-ndjson",
+                ),
         )
         .mount(&mock_server)
         .await;
@@ -266,7 +320,10 @@ async fn test_chat_stream_cancellation() {
     });
 
     let res = adapter.stream_chat(req, cancel_token, |_| {}).await;
-    assert!(matches!(res, Err(ChatError::Cancelled)), "Stream must abort promptly when cancellation token is triggered");
+    assert!(
+        matches!(res, Err(ChatError::Cancelled)),
+        "Stream must abort promptly when cancellation token is triggered"
+    );
 }
 
 #[tokio::test]
@@ -289,7 +346,11 @@ async fn test_sqlite_conversation_and_message_persistence() {
     assert!(user_msg.message_digest.is_some());
 
     let assistant_msg = db
-        .append_message(&conv.id, MessageRole::Assistant, "Node 1 is operating normally.")
+        .append_message(
+            &conv.id,
+            MessageRole::Assistant,
+            "Node 1 is operating normally.",
+        )
         .expect("append assistant message");
     assert_eq!(assistant_msg.role, MessageRole::Assistant);
 
@@ -305,7 +366,8 @@ async fn test_sqlite_conversation_and_message_persistence() {
     assert_eq!(convs[0].id, conv.id);
 
     // 5. Delete conversation cascades
-    db.delete_conversation(&conv.id).expect("delete conversation");
+    db.delete_conversation(&conv.id)
+        .expect("delete conversation");
     let after_delete_convs = db.list_conversations().expect("list");
     assert!(after_delete_convs.is_empty());
     let after_delete_msgs = db.list_messages(&conv.id).expect("list messages");
@@ -327,33 +389,40 @@ async fn test_orchestrator_end_to_end_chat_workflow() {
     let db = Arc::new(ChatDb::in_memory().unwrap());
     let creds = Arc::new(InMemoryCredentialStore::new());
     let audit = AuditLogger::in_memory().unwrap();
-    let authority = ConfirmationAuthority::new(Duration::from_secs(60)).with_audit_logger(audit.clone());
+    let authority =
+        ConfirmationAuthority::new(Duration::from_secs(60)).with_audit_logger(audit.clone());
 
     let ollama = OllamaAdapter::new(mock_server.uri(), "qwen2.5:3b".to_string());
-    let openrouter = OpenRouterAdapter::new("https://openrouter.ai/api/v1".to_string(), "anthropic/claude".to_string(), creds.clone());
-    let cloud = CompatibleCloudAdapter::new("https://api.openai.com/v1".to_string(), "gpt-4o".to_string(), creds.clone());
+    let openrouter = OpenRouterAdapter::new(
+        "https://openrouter.ai/api/v1".to_string(),
+        "anthropic/claude".to_string(),
+        creds.clone(),
+    );
+    let cloud = CompatibleCloudAdapter::new(
+        "https://api.openai.com/v1".to_string(),
+        "gpt-4o".to_string(),
+        creds.clone(),
+    );
 
-    let orchestrator = ChatOrchestrator::new(db.clone(), creds.clone(), authority.clone(), audit.clone())
-        .with_ollama(ollama)
-        .with_openrouter(openrouter)
-        .with_compatible_cloud(cloud);
+    let orchestrator =
+        ChatOrchestrator::new(db.clone(), creds.clone(), authority.clone(), audit.clone())
+            .with_ollama(ollama)
+            .with_openrouter(openrouter)
+            .with_compatible_cloud(cloud);
 
     // Create conversation
-    let conv = db.create_conversation("Command Station", "ollama", "qwen2.5:3b").unwrap();
+    let conv = db
+        .create_conversation("Command Station", "ollama", "qwen2.5:3b")
+        .unwrap();
 
     let events = Arc::new(Mutex::new(Vec::new()));
     let events_clone = events.clone();
 
     // Send chat message
     let response = orchestrator
-        .send_message(
-            &conv.id,
-            "System status check",
-            None,
-            move |ev| {
-                events_clone.lock().unwrap().push(ev);
-            },
-        )
+        .send_message(&conv.id, "System status check", None, move |ev| {
+            events_clone.lock().unwrap().push(ev);
+        })
         .await
         .expect("orchestrator send message");
 
@@ -369,5 +438,7 @@ async fn test_orchestrator_end_to_end_chat_workflow() {
 
     // Verify audit log recorded
     let logs = audit.query(&Default::default()).unwrap();
-    assert!(logs.iter().any(|l| l.action == gaia_audit::AuditAction::LocalSend));
+    assert!(logs
+        .iter()
+        .any(|l| l.action == gaia_audit::AuditAction::LocalSend));
 }

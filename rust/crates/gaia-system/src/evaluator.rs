@@ -59,7 +59,9 @@ pub fn evaluate_health(snapshot: &SystemSnapshot) -> HealthDiagnostic {
             });
             guidance.push(RemediationGuidance {
                 subsystem: SubsystemKind::Memory,
-                suggestion: "Fermer les applications inutilisées pour libérer la mémoire vive locale.".to_string(),
+                suggestion:
+                    "Fermer les applications inutilisées pour libérer la mémoire vive locale."
+                        .to_string(),
                 is_safe_read_only: true,
             });
         } else if mem_usage >= 80.0 {
@@ -72,7 +74,8 @@ pub fn evaluate_health(snapshot: &SystemSnapshot) -> HealthDiagnostic {
             });
             guidance.push(RemediationGuidance {
                 subsystem: SubsystemKind::Memory,
-                suggestion: "Vérifier la consommation des modules locaux dans l'inspecteur.".to_string(),
+                suggestion: "Vérifier la consommation des modules locaux dans l'inspecteur."
+                    .to_string(),
                 is_safe_read_only: true,
             });
         }

@@ -23,8 +23,10 @@ fn extracts_rust_and_ts_symbols_with_lines() {
 
     let symbols = scan_symbols(tmp.path()).expect("scan ok");
 
-    let names: Vec<(&str, &str)> =
-        symbols.iter().map(|s| (s.kind.as_str(), s.name.as_str())).collect();
+    let names: Vec<(&str, &str)> = symbols
+        .iter()
+        .map(|s| (s.kind.as_str(), s.name.as_str()))
+        .collect();
     assert!(names.contains(&("struct", "Gaia")));
     assert!(names.contains(&("fn", "compute")));
     assert!(names.contains(&("ts_function", "App")));

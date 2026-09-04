@@ -56,7 +56,9 @@ impl std::str::FromStr for MessageRole {
             "system" => Ok(MessageRole::System),
             "user" => Ok(MessageRole::User),
             "assistant" => Ok(MessageRole::Assistant),
-            other => Err(ChatError::InvalidMessage(format!("Invalid message role: {other}"))),
+            other => Err(ChatError::InvalidMessage(format!(
+                "Invalid message role: {other}"
+            ))),
         }
     }
 }

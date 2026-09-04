@@ -140,7 +140,9 @@ impl ModuleRegistry {
     }
 
     pub fn get_by_slug(&self, slug: &str) -> Option<&ModuleMetadata> {
-        self.modules.iter().find(|m| m.route == slug || m.id.as_str() == slug)
+        self.modules
+            .iter()
+            .find(|m| m.route == slug || m.id.as_str() == slug)
     }
 
     pub fn is_enabled(&self, slug: &str) -> bool {

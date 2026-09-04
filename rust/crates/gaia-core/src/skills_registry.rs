@@ -57,7 +57,9 @@ fn parse_frontmatter(content: &str) -> (Option<String>, Option<String>, Option<S
 /// Liste tous les skills valides sous `skills_dir`.
 pub fn list_skills(skills_dir: &Path) -> Result<Vec<SkillSummary>, SkillsError> {
     if !skills_dir.is_dir() {
-        return Err(SkillsError::NotFound(skills_dir.to_string_lossy().to_string()));
+        return Err(SkillsError::NotFound(
+            skills_dir.to_string_lossy().to_string(),
+        ));
     }
 
     let mut out = Vec::new();

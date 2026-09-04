@@ -9,6 +9,7 @@ import {
   InstrumentStrip,
   AnalogGauge,
   ModuleCockpitLayout,
+  OperationNotice,
 } from '../../components/industrial';
 
 export interface AgendaStageProps {
@@ -16,7 +17,7 @@ export interface AgendaStageProps {
 }
 
 function formatMonthYear(date: Date): string {
-  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  return date.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
 }
 
 function toDateKey(iso: string): string {
@@ -38,20 +39,62 @@ export function AgendaStage({ onAuditLogUpdated }: AgendaStageProps) {
     end_time: '',
     all_day: false,
   });
+  const [error, setError] = useState<string | null>(null);
+  const [reminders, setReminders] = useState<{ eventId: string; minutes: number }[]>(() => {
+    try {
+      const stored = localStorage.getItem('gaia.agenda.reminders');
+      const parsed: unknown = stored ? JSON.parse(stored) : [];
+      return Array.isArray(parsed)
+        ? parsed.filter(
+            (item): item is { eventId: string; minutes: number } =>
+              typeof item === 'object' && item !== null &&
+              typeof item.eventId === 'string' && typeof item.minutes === 'number'
+          )
+        : [];
+    } catch {
+      return [];
+    }
+  });
+  const [reminderNotice, setReminderNotice] = useState<string | null>(null);
 
   const selectedEvent = events.find((e) => e.id === selectedId) ?? null;
 
   const loadEvents = useCallback(async () => {
-    const items = await backend.listEvents(showArchived);
-    setEvents(items);
-    if (selectedId && !items.find((e) => e.id === selectedId)) {
-      setSelectedId(items[0]?.id ?? null);
+    try {
+      const items = await backend.listEvents(showArchived);
+      setEvents(items);
+      if (selectedId && !items.find((e) => e.id === selectedId)) setSelectedId(items[0]?.id ?? null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     }
   }, [backend, showArchived, selectedId]);
 
   useEffect(() => {
     loadEvents();
   }, [loadEvents]);
+
+  useEffect(() => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem('gaia.agenda.reminders', JSON.stringify(reminders));
+      }
+    } catch {
+      // Storage can be unavailable in a restricted webview or test environment.
+    }
+  }, [reminders]);
+
+  useEffect(() => {
+    const timers = reminders.flatMap((reminder) => {
+      const event = events.find((item) => item.id === reminder.eventId);
+      if (!event) return [];
+      const delay = Date.parse(event.start_time) - Date.now() - reminder.minutes * 60_000;
+      if (delay <= 0 || delay > 2_147_483_647) return [];
+      return [window.setTimeout(() => {
+        setReminderNotice(`Rappel : « ${event.title} » commence dans ${reminder.minutes} min.`);
+      }, delay)];
+    });
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [events, reminders]);
 
   useEffect(() => {
     if (selectedEvent) {
@@ -90,39 +133,57 @@ export function AgendaStage({ onAuditLogUpdated }: AgendaStageProps) {
   }, [viewDate, events]);
 
   const handleCreate = async () => {
-    const start = `${selectedDay}T09:00:00.000Z`;
-    const created = await backend.createEvent({
-      title: 'New Event',
-      start_time: start,
-    });
-    await loadEvents();
-    setSelectedId(created.id);
-    await onAuditLogUpdated?.();
+    try {
+      setError(null);
+      const created = await backend.createEvent({ title: 'New Event', start_time: `${selectedDay}T09:00:00.000Z` });
+      await loadEvents();
+      setSelectedId(created.id);
+      await onAuditLogUpdated?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
   };
 
   const handleSave = async () => {
     if (!selectedEvent) return;
-    await backend.updateEvent(selectedEvent.id, {
-      title: draft.title,
-      description: draft.description || null,
-      location: draft.location || null,
-      start_time: draft.start_time,
-      end_time: draft.end_time || null,
-      all_day: draft.all_day,
-    });
-    await loadEvents();
-    await onAuditLogUpdated?.();
+    try {
+      setError(null);
+      await backend.updateEvent(selectedEvent.id, { title: draft.title, description: draft.description || null, location: draft.location || null, start_time: draft.start_time, end_time: draft.end_time || null, all_day: draft.all_day });
+      await loadEvents();
+      await onAuditLogUpdated?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
   };
 
   const handleArchiveToggle = async () => {
     if (!selectedEvent) return;
-    if (selectedEvent.archived) {
-      await backend.unarchiveEvent(selectedEvent.id);
-    } else {
-      await backend.archiveEvent(selectedEvent.id);
+    try {
+      setError(null);
+      if (selectedEvent.archived) await backend.unarchiveEvent(selectedEvent.id);
+      else await backend.archiveEvent(selectedEvent.id);
+      await loadEvents();
+      await onAuditLogUpdated?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     }
-    await loadEvents();
-    await onAuditLogUpdated?.();
+  };
+
+  const handleReminderToggle = () => {
+    if (!selectedEvent) return;
+    const existing = reminders.find((reminder) => reminder.eventId === selectedEvent.id);
+    if (existing) {
+      setReminders((current) => current.filter((reminder) => reminder.eventId !== selectedEvent.id));
+      setReminderNotice('Rappel local désactivé.');
+      return;
+    }
+    const start = Date.parse(selectedEvent.start_time);
+    if (!Number.isFinite(start) || start <= Date.now()) {
+      setError('Un rappel doit être placé sur un événement futur.');
+      return;
+    }
+    setReminders((current) => [...current, { eventId: selectedEvent.id, minutes: 15 }]);
+    setReminderNotice('Rappel local programmé 15 min avant l’événement.');
   };
 
   const shiftMonth = (delta: number) => {
@@ -170,7 +231,7 @@ export function AgendaStage({ onAuditLogUpdated }: AgendaStageProps) {
                     type="button"
                     className="btn-copper-primary btn-sm"
                     onClick={handleCreate}
-                    aria-label="Create event"
+                    aria-label="Créer un événement"
                   >
                     + EVENT
                   </button>
@@ -181,7 +242,7 @@ export function AgendaStage({ onAuditLogUpdated }: AgendaStageProps) {
                       type="button"
                       className="btn-copper-secondary btn-sm"
                       onClick={() => shiftMonth(-1)}
-                      aria-label="Previous month"
+                      aria-label="Mois précédent"
                     >
                       ◀
                     </button>
@@ -190,7 +251,7 @@ export function AgendaStage({ onAuditLogUpdated }: AgendaStageProps) {
                       type="button"
                       className="btn-copper-secondary btn-sm"
                       onClick={() => shiftMonth(1)}
-                      aria-label="Next month"
+                      aria-label="Mois suivant"
                     >
                       ▶
                     </button>
@@ -205,9 +266,9 @@ export function AgendaStage({ onAuditLogUpdated }: AgendaStageProps) {
                         checked={showArchived}
                         onChange={(e) => setShowArchived(e.target.checked)}
                       />
-                      <span>Show archived</span>
+                      <span>Afficher les archives</span>
                     </label>
-                    <div className="agenda-calendar-grid" role="grid" aria-label="Calendar days">
+                    <div className="agenda-calendar-grid" role="grid" aria-label="Jours du calendrier">
                       {Array.from({ length: calendarDays.firstWeekday }).map((_, i) => (
                         <span key={`pad-${i}`} className="agenda-day-pad" />
                       ))}
@@ -225,7 +286,7 @@ export function AgendaStage({ onAuditLogUpdated }: AgendaStageProps) {
                     </div>
                   </>
                 }
-                emptyStateText="No events for this selection"
+                emptyStateText="Aucun événement pour cette sélection"
                 ariaLabel="Liste et calendrier des événements"
               />
             </aside>
@@ -247,12 +308,20 @@ export function AgendaStage({ onAuditLogUpdated }: AgendaStageProps) {
                         >
                           SAVE
                         </button>
+                        <button
+                          type="button"
+                          className="btn-copper-secondary btn-sm"
+                          data-testid="agenda-reminder-btn"
+                          onClick={handleReminderToggle}
+                        >
+                          {reminders.some((reminder) => reminder.eventId === selectedEvent.id) ? 'RAPPEL ON' : 'RAPPEL 15 MIN'}
+                        </button>
                         {selectedEvent.archived ? (
                           <button
                             type="button"
                             className="btn-copper-secondary btn-sm"
                             data-testid="agenda-unarchive-btn"
-                            aria-label="Unarchive event"
+                            aria-label="Désarchiver l'événement"
                             onClick={handleArchiveToggle}
                           >
                             UNARCHIVE
@@ -262,7 +331,7 @@ export function AgendaStage({ onAuditLogUpdated }: AgendaStageProps) {
                             type="button"
                             className="btn-copper-secondary btn-sm"
                             data-testid="agenda-archive-btn"
-                            aria-label="Archive event"
+                            aria-label="Archiver l'événement"
                             onClick={handleArchiveToggle}
                           >
                             ARCHIVE
@@ -272,6 +341,14 @@ export function AgendaStage({ onAuditLogUpdated }: AgendaStageProps) {
                     )
                   }
                 >
+                  {error && <OperationNotice testId="agenda-error" message={`Opération impossible : ${error}`} onRetry={loadEvents} />}
+                  {reminderNotice && (
+                    <OperationNotice
+                      testId="agenda-reminder-notice"
+                      kind="info"
+                      message={`${reminderNotice} Actif tant que Gaia reste ouverte.`}
+                    />
+                  )}
                   <div className="industrial-module-editor-wrap">
                     <ul className="agenda-event-list">
                       {dayEvents.map((event) => (
@@ -288,7 +365,7 @@ export function AgendaStage({ onAuditLogUpdated }: AgendaStageProps) {
                         </li>
                       ))}
                       {dayEvents.length === 0 && (
-                        <li className="productivity-empty-state inline">No events for this day</li>
+                        <li className="productivity-empty-state inline">Aucun événement pour ce jour</li>
                       )}
                     </ul>
 
@@ -397,9 +474,10 @@ export function AgendaStage({ onAuditLogUpdated }: AgendaStageProps) {
                         { label: 'START', value: selectedEvent.start_time },
                         { label: 'END', value: selectedEvent.end_time ?? '—' },
                         { label: 'ALL DAY', value: selectedEvent.all_day ? 'YES' : 'NO' },
+                        { label: 'RAPPEL LOCAL', value: reminders.some((reminder) => reminder.eventId === selectedEvent.id) ? '15 MIN AVANT' : 'DÉSACTIVÉ' },
                         { label: 'TAGS', value: selectedEvent.tags.join(', ') || '—' },
                       ]
-                    : [{ label: 'STATUS', value: 'No event selected' }]
+                    : [{ label: 'ÉTAT', value: 'Aucun événement sélectionné' }]
                 }
               />
               <div className="industrial-gauge-sidebar">

@@ -79,7 +79,8 @@ impl SystemCollector for SysinfoCollector {
     fn collect(&mut self) -> Result<SystemSnapshot, SystemError> {
         self.system.refresh_cpu_all();
         self.system.refresh_memory();
-        self.system.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+        self.system
+            .refresh_processes(sysinfo::ProcessesToUpdate::All, true);
         self.disks.refresh(true);
 
         let cpus = self.system.cpus();
@@ -101,7 +102,10 @@ impl SystemCollector for SysinfoCollector {
             System::physical_core_count()
         };
 
-        let brand = cpus.first().map(|c| c.brand().to_string()).filter(|s| !s.is_empty());
+        let brand = cpus
+            .first()
+            .map(|c| c.brand().to_string())
+            .filter(|s| !s.is_empty());
         let frequency_mhz = cpus.first().map(|c| c.frequency()).filter(|&f| f > 0);
 
         let total_mem_bytes = self.system.total_memory();
@@ -112,7 +116,8 @@ impl SystemCollector for SysinfoCollector {
             let total_mb = total_mem_bytes / (1024 * 1024);
             let used_mb = used_mem_bytes / (1024 * 1024);
             let free_mb = free_mem_bytes / (1024 * 1024);
-            let usage_percent = ((used_mem_bytes as f32 / total_mem_bytes as f32) * 1000.0).round() / 10.0;
+            let usage_percent =
+                ((used_mem_bytes as f32 / total_mem_bytes as f32) * 1000.0).round() / 10.0;
             MemoryTelemetry {
                 total_mb: Some(total_mb),
                 used_mb: Some(used_mb),
@@ -128,7 +133,8 @@ impl SystemCollector for SysinfoCollector {
         let swap = if total_swap_bytes > 0 {
             let total_mb = total_swap_bytes / (1024 * 1024);
             let used_mb = used_swap_bytes / (1024 * 1024);
-            let usage_percent = ((used_swap_bytes as f32 / total_swap_bytes as f32) * 1000.0).round() / 10.0;
+            let usage_percent =
+                ((used_swap_bytes as f32 / total_swap_bytes as f32) * 1000.0).round() / 10.0;
             SwapTelemetry {
                 total_mb: Some(total_mb),
                 used_mb: Some(used_mb),
@@ -190,7 +196,11 @@ impl SystemCollector for SysinfoCollector {
             .collect();
 
         // Sort for top CPU (descending)
-        process_list.sort_by(|a, b| b.cpu_usage_percent.partial_cmp(&a.cpu_usage_percent).unwrap_or(std::cmp::Ordering::Equal));
+        process_list.sort_by(|a, b| {
+            b.cpu_usage_percent
+                .partial_cmp(&a.cpu_usage_percent)
+                .unwrap_or(std::cmp::Ordering::Equal)
+        });
         let top_cpu_processes: Vec<ProcessInfo> = process_list.iter().take(5).cloned().collect();
 
         // Sort for top memory (descending)

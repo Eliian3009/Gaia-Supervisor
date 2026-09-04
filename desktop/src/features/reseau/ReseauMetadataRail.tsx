@@ -18,7 +18,7 @@ export function ReseauMetadataRail({
   fields,
   statusLabel,
   statusVariant = 'active',
-  localOnlyLabel = 'LOCAL NETWORK DISCOVERY · READ-ONLY',
+  localOnlyLabel = 'DÉCOUVERTE RÉSEAU LOCALE · LECTURE SEULE',
 }: ReseauMetadataRailProps) {
   return (
     <aside

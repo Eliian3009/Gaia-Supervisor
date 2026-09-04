@@ -25,6 +25,10 @@ fn mail_config_absent_reports_non_disponible() {
     // cohérent : si pas trouvé, detail contient NON DISPONIBLE.
     let status = detect_mail_config();
     if !status.config_found {
-        assert!(status.detail.as_deref().unwrap_or("").contains("NON DISPONIBLE"));
+        assert!(status
+            .detail
+            .as_deref()
+            .unwrap_or("")
+            .contains("NON DISPONIBLE"));
     }
 }

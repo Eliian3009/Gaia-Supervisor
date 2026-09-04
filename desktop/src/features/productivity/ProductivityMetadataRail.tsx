@@ -27,7 +27,7 @@ export function ProductivityMetadataRail({
       <div className="productivity-rail-header">
         <span className="productivity-rail-title">{title}</span>
         <span className={`productivity-status-pill ${archived ? 'archived' : 'active'}`}>
-          {archived ? 'ARCHIVED' : 'ACTIVE'}
+          {archived ? 'ARCHIVÉ' : 'ACTIF'}
         </span>
       </div>
 
@@ -49,7 +49,7 @@ export function ProductivityMetadataRail({
           {localOnlyLabel}
         </p>
         <p className="productivity-audit-note mono text-dim">
-          No raw content logged to Trust audit rail.
+          Aucun contenu brut dans le journal Trust.
         </p>
       </div>
     </aside>

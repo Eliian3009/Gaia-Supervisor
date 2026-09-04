@@ -32,7 +32,10 @@ fn test_register_workspace_canonicalizes_root() {
         )
         .expect("register workspace");
 
-    assert!(registered.root_path.ends_with("/workspace/docs") || registered.root_path.ends_with("\\workspace\\docs"));
+    assert!(
+        registered.root_path.ends_with("/workspace/docs")
+            || registered.root_path.ends_with("\\workspace\\docs")
+    );
     assert_eq!(registered.label.as_deref(), Some("Docs Root"));
 
     let listed = db.list_workspaces().expect("list workspaces");
@@ -68,8 +71,10 @@ fn test_index_approved_text_and_search() {
         .search_knowledge("copper console", Some(&ws.id))
         .expect("search");
     assert!(!results.is_empty());
-    assert!(results[0].snippet.to_lowercase().contains("copper")
-        || results[0].relative_path.contains("readme"));
+    assert!(
+        results[0].snippet.to_lowercase().contains("copper")
+            || results[0].relative_path.contains("readme")
+    );
 }
 
 #[test]
@@ -93,10 +98,7 @@ fn test_path_traversal_is_rejected() {
     }
 
     let absolute = db.index_workspace_file(&ws.id, "/etc/passwd");
-    assert!(matches!(
-        absolute,
-        Err(KnowledgeError::PathTraversal(_))
-    ));
+    assert!(matches!(absolute, Err(KnowledgeError::PathTraversal(_))));
 }
 
 #[cfg(unix)]
@@ -108,11 +110,13 @@ fn test_symlink_escape_outside_root_is_blocked() {
     let workspace = setup_workspace_tree(temp.path());
     let outside = temp.path().join("outside");
     std::fs::create_dir_all(&outside).expect("outside dir");
-    std::fs::write(outside.join("secret.txt"), "outside secret via symlink")
-        .expect("outside file");
+    std::fs::write(outside.join("secret.txt"), "outside secret via symlink").expect("outside file");
 
-    symlink(outside.join("secret.txt"), workspace.join("escape-link.txt"))
-        .expect("symlink");
+    symlink(
+        outside.join("secret.txt"),
+        workspace.join("escape-link.txt"),
+    )
+    .expect("symlink");
 
     let db = KnowledgeDb::in_memory().expect("db");
     let ws = db
@@ -172,7 +176,9 @@ fn test_search_audit_does_not_leak_raw_query_text() {
     let raw_query = "super_confidential_knowledge_query_98765";
     let _ = db.search_knowledge(raw_query, Some(&ws.id));
 
-    let entries = audit_logger.query(&Default::default()).expect("audit query");
+    let entries = audit_logger
+        .query(&Default::default())
+        .expect("audit query");
     let search_entries: Vec<_> = entries
         .iter()
         .filter(|e| e.action == gaia_audit::AuditAction::KnowledgeSearch)
@@ -204,7 +210,9 @@ fn test_index_audit_does_not_store_raw_file_content() {
         .index_workspace_file(&ws.id, "notes.txt")
         .expect("index file");
 
-    let entries = audit_logger.query(&Default::default()).expect("audit query");
+    let entries = audit_logger
+        .query(&Default::default())
+        .expect("audit query");
     let index_entries: Vec<_> = entries
         .iter()
         .filter(|e| e.action == gaia_audit::AuditAction::KnowledgeIndex)

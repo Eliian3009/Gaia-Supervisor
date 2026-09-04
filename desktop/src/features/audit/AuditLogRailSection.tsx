@@ -16,13 +16,13 @@ export function AuditLogRailSection({ entries, onRefresh }: AuditLogRailSectionP
   return (
     <div className="audit-log-rail-section" data-testid="audit-log-rail-section">
       <div className="section-title-wrap">
-        <h3 className="section-title">Security &amp; Audit Trail</h3>
+        <h3 className="section-title">SÉCURITÉ &amp; JOURNAL D'AUDIT</h3>
         {onRefresh && (
           <button
             type="button"
             className="btn-link-refresh"
             onClick={onRefresh}
-            aria-label="Refresh Audit Log"
+            aria-label="Actualiser le journal d'audit"
           >
             ↻
           </button>
@@ -31,7 +31,7 @@ export function AuditLogRailSection({ entries, onRefresh }: AuditLogRailSectionP
 
       <div className="audit-entries-list">
         {entries.length === 0 ? (
-          <div className="audit-empty-state">No audit records logged yet.</div>
+          <div className="audit-empty-state">Aucun événement d'audit enregistré.</div>
         ) : (
           entries.map((entry) => (
             <div
@@ -50,12 +50,12 @@ export function AuditLogRailSection({ entries, onRefresh }: AuditLogRailSectionP
 
               <div className="audit-item-body">
                 <div className="audit-row">
-                  <span className="audit-key">Provider:</span>
+                  <span className="audit-key">Fournisseur :</span>
                   <span className="audit-val mono">{entry.provider}</span>
                 </div>
                 {entry.message_digest && (
                   <div className="audit-row">
-                    <span className="audit-key">Digest:</span>
+                    <span className="audit-key">Empreinte :</span>
                     <span className="audit-val mono text-xs" title={entry.message_digest}>
                       {entry.message_digest.substring(0, 8)}...
                     </span>

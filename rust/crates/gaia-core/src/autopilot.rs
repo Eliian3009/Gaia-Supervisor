@@ -65,30 +65,39 @@ pub fn plan(goal: &str) -> Result<AutopilotPlan, String> {
     );
 
     if lower.contains("réseau") || lower.contains("reseau") || lower.contains("network") {
-        push(StepKind::LocalSearch, "Diagnostic profond réseau (lecture seule)".to_string());
+        push(
+            StepKind::LocalSearch,
+            "Diagnostic profond réseau (lecture seule)".to_string(),
+        );
     }
     if lower.contains("note") {
-        push(StepKind::LocalSearch, "Rechercher dans les notes locales".to_string());
+        push(
+            StepKind::LocalSearch,
+            "Rechercher dans les notes locales".to_string(),
+        );
     }
     if lower.contains("image") || lower.contains("dessin") || lower.contains("génère") {
         push(
             StepKind::NeedsConfirmation,
-            "Générer une image via ComfyUI (confirmation requise si service externe)"
-                .to_string(),
+            "Générer une image via ComfyUI (confirmation requise si service externe)".to_string(),
         );
     }
-    if lower.contains("envoi") || lower.contains("mail") || lower.contains("push")
+    if lower.contains("envoi")
+        || lower.contains("mail")
+        || lower.contains("push")
         || lower.contains("deploy")
     {
         push(
             StepKind::NeedsConfirmation,
-            "Action externe détectée : exigera un jeton Trust=0 lié à la cible"
-                .to_string(),
+            "Action externe détectée : exigera un jeton Trust=0 lié à la cible".to_string(),
         );
     }
 
     // Toujours terminer par un compte-rendu local.
-    push(StepKind::LocalSearch, "Rédiger le rapport d'exécution local".to_string());
+    push(
+        StepKind::LocalSearch,
+        "Rédiger le rapport d'exécution local".to_string(),
+    );
 
     let needs_confirmation_count = steps
         .iter()

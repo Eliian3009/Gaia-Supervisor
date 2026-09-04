@@ -82,12 +82,16 @@ impl CompatibleCloudAdapter {
         F: Fn(ChatStreamEvent) + Send + Sync + 'static,
     {
         if !self.enabled {
-            return Err(ChatError::ProviderDisabled("Compatible cloud provider is disabled".to_string()));
+            return Err(ChatError::ProviderDisabled(
+                "Compatible cloud provider is disabled".to_string(),
+            ));
         }
 
         // Trust=0 Confirmation check
         let token = request.confirmation_token.as_ref().ok_or_else(|| {
-            ChatError::ConfirmationRequired("Confirmation token required for Compatible Cloud send".to_string())
+            ChatError::ConfirmationRequired(
+                "Confirmation token required for Compatible Cloud send".to_string(),
+            )
         })?;
 
         let user_msg = request
@@ -103,7 +107,8 @@ impl CompatibleCloudAdapter {
             .map_err(|e| ChatError::ConfirmationFailed(e.to_string()))?;
 
         // Exec request
-        self.stream_chat_internal(request, cancel_token, on_event).await
+        self.stream_chat_internal(request, cancel_token, on_event)
+            .await
     }
 
     async fn stream_chat_internal<F>(
@@ -118,7 +123,11 @@ impl CompatibleCloudAdapter {
         let api_key = self
             .credentials
             .get_credential("compatible_cloud_api_key")?
-            .ok_or_else(|| ChatError::Credential("Compatible Cloud API key not configured in OS credential store".to_string()))?;
+            .ok_or_else(|| {
+                ChatError::Credential(
+                    "Compatible Cloud API key not configured in OS credential store".to_string(),
+                )
+            })?;
 
         let url = format!("{}/chat/completions", self.base_url.trim_end_matches('/'));
 
@@ -168,7 +177,9 @@ impl CompatibleCloudAdapter {
             // Sanitize text error - never leak api_key
             let sanitized = text.replace(&api_key, "[REDACTED_API_KEY]");
             if status == 401 || status == 403 {
-                return Err(ChatError::AuthFailed(format!("Compatible Cloud authentication error: {sanitized}")));
+                return Err(ChatError::AuthFailed(format!(
+                    "Compatible Cloud authentication error: {sanitized}"
+                )));
             }
             return Err(ChatError::HttpError {
                 status,
@@ -291,7 +302,9 @@ impl ChatProvider for CompatibleCloudAdapter {
         F: Fn(ChatStreamEvent) + Send + Sync + 'static,
     {
         if !self.enabled {
-            return Err(ChatError::ProviderDisabled("Compatible cloud provider is disabled".to_string()));
+            return Err(ChatError::ProviderDisabled(
+                "Compatible cloud provider is disabled".to_string(),
+            ));
         }
 
         if request.confirmation_token.is_none() {
@@ -300,6 +313,7 @@ impl ChatProvider for CompatibleCloudAdapter {
             ));
         }
 
-        self.stream_chat_internal(request, cancel_token, on_event).await
+        self.stream_chat_internal(request, cancel_token, on_event)
+            .await
     }
 }

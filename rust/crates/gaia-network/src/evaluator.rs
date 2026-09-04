@@ -34,7 +34,8 @@ pub fn evaluate_network_health(snapshot: &NetworkSnapshot) -> NetworkHealthDiagn
             });
             guidance.push(NetworkRemediationGuidance {
                 subsystem: NetworkSubsystemKind::Connectivity,
-                suggestion: "Vérifier la configuration de la passerelle réseau par défaut.".to_string(),
+                suggestion: "Vérifier la configuration de la passerelle réseau par défaut."
+                    .to_string(),
                 is_safe_read_only: true,
             });
         }
@@ -61,16 +62,23 @@ pub fn evaluate_network_health(snapshot: &NetworkSnapshot) -> NetworkHealthDiagn
         });
         guidance.push(NetworkRemediationGuidance {
             subsystem: NetworkSubsystemKind::Interface,
-            suggestion: "Vérifier les pilotes réseau ou les permissions de détection matérielle de l'hôte.".to_string(),
+            suggestion:
+                "Vérifier les pilotes réseau ou les permissions de détection matérielle de l'hôte."
+                    .to_string(),
             is_safe_read_only: true,
         });
     } else {
-        let active_count = snapshot.interfaces.iter().filter(|i| i.is_up && !i.is_loopback).count();
+        let active_count = snapshot
+            .interfaces
+            .iter()
+            .filter(|i| i.is_up && !i.is_loopback)
+            .count();
         if active_count == 0 {
             issues.push(NetworkHealthIssue {
                 subsystem: NetworkSubsystemKind::Interface,
                 severity: NetworkHealthStatus::Degraded,
-                message: "Aucune interface réseau physique ou active (hors boucle locale)".to_string(),
+                message: "Aucune interface réseau physique ou active (hors boucle locale)"
+                    .to_string(),
                 metric_value: Some("0 actives".to_string()),
                 threshold: Some(">= 1 interface active".to_string()),
             });
@@ -91,7 +99,10 @@ pub fn evaluate_network_health(snapshot: &NetworkSnapshot) -> NetworkHealthDiagn
                         "Erreurs de paquets détectées sur {} (RX: {}, TX: {})",
                         iface.name, iface.errors_on_receive, iface.errors_on_transmit
                     ),
-                    metric_value: Some(format!("RX:{}/TX:{}", iface.errors_on_receive, iface.errors_on_transmit)),
+                    metric_value: Some(format!(
+                        "RX:{}/TX:{}",
+                        iface.errors_on_receive, iface.errors_on_transmit
+                    )),
                     threshold: Some("0 erreurs attendues".to_string()),
                 });
             }
@@ -99,7 +110,10 @@ pub fn evaluate_network_health(snapshot: &NetworkSnapshot) -> NetworkHealthDiagn
     }
 
     // 3. Check DNS
-    if (matches!(snapshot.connectivity.status, ConnectivityKind::Online) || matches!(snapshot.connectivity.status, ConnectivityKind::Offline)) && snapshot.connectivity.dns_servers.is_empty() {
+    if (matches!(snapshot.connectivity.status, ConnectivityKind::Online)
+        || matches!(snapshot.connectivity.status, ConnectivityKind::Offline))
+        && snapshot.connectivity.dns_servers.is_empty()
+    {
         issues.push(NetworkHealthIssue {
             subsystem: NetworkSubsystemKind::Dns,
             severity: NetworkHealthStatus::Degraded,
@@ -109,7 +123,9 @@ pub fn evaluate_network_health(snapshot: &NetworkSnapshot) -> NetworkHealthDiagn
         });
         guidance.push(NetworkRemediationGuidance {
             subsystem: NetworkSubsystemKind::Dns,
-            suggestion: "Vérifier la configuration du résolveur DNS dans les paramètres réseau de l'hôte.".to_string(),
+            suggestion:
+                "Vérifier la configuration du résolveur DNS dans les paramètres réseau de l'hôte."
+                    .to_string(),
             is_safe_read_only: true,
         });
     }
@@ -126,9 +142,15 @@ pub fn evaluate_network_health(snapshot: &NetworkSnapshot) -> NetworkHealthDiagn
     }
 
     // Overall Status
-    let overall_status = if issues.iter().any(|i| i.severity == NetworkHealthStatus::Critical) {
+    let overall_status = if issues
+        .iter()
+        .any(|i| i.severity == NetworkHealthStatus::Critical)
+    {
         NetworkHealthStatus::Critical
-    } else if issues.iter().any(|i| i.severity == NetworkHealthStatus::Degraded) {
+    } else if issues
+        .iter()
+        .any(|i| i.severity == NetworkHealthStatus::Degraded)
+    {
         NetworkHealthStatus::Degraded
     } else {
         NetworkHealthStatus::Normal

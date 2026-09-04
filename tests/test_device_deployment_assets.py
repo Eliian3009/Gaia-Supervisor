@@ -26,6 +26,37 @@ def test_nobara_script_has_safe_plan_mode():
     assert "pip install heroic" not in result.stdout.lower()
 
 
+def test_ollama_rj45_firewall_plan_is_source_restricted():
+    script = ROOT / "scripts" / "security" / "configure_ollama_rj45.ps1"
+    powershell = Path(r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe")
+    result = subprocess.run(
+        [
+            str(powershell),
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(script),
+            "-Plan",
+        ],
+        capture_output=True,
+        text=False,
+        timeout=20,
+        check=False,
+    )
+
+    stdout = result.stdout.decode("utf-8", errors="replace")
+    stderr = result.stderr.decode("utf-8", errors="replace")
+    assert result.returncode == 0, stderr
+    output = stdout.lower()
+    assert "ollama_host=10.0.0.1:11434" in output
+    assert "localaddress=10.0.0.1" in output
+    assert "remoteaddress=10.0.0.2" in output
+    assert "interfacetype=wired" in output
+    assert "profile=private" in output
+    assert "disable broad allow rules" in output
+
+
 def test_common_template_exposes_device_profile_and_private_mqtt():
     data = json.loads(
         (ROOT / "installer" / "config" / "gaia.json.template").read_text(encoding="utf-8")

@@ -9,6 +9,7 @@ import {
   InstrumentStrip,
   AnalogGauge,
   ModuleCockpitLayout,
+  OperationNotice,
 } from '../../components/industrial';
 
 export interface SavoirStageProps {
@@ -23,12 +24,18 @@ export function SavoirStage({ onAuditLogUpdated }: SavoirStageProps) {
   const [results, setResults] = useState<SearchResult[]>([]);
   const [selectedResultId, setSelectedResultId] = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const selectedResult = results.find((r) => r.file_id === selectedResultId) ?? null;
 
   const loadWorkspaces = useCallback(async () => {
-    const items = await backend.listWorkspaces();
-    setWorkspaces(items);
+    try {
+      setError(null);
+      const items = await backend.listWorkspaces();
+      setWorkspaces(items);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
   }, [backend]);
 
   useEffect(() => {
@@ -38,14 +45,19 @@ export function SavoirStage({ onAuditLogUpdated }: SavoirStageProps) {
   const handleSearch = async () => {
     const query = searchQuery.trim();
     if (!query) return;
-    const hits = await backend.searchKnowledge(
-      query,
-      filterWorkspaceId || null
-    );
-    setResults(hits);
-    setHasSearched(true);
-    setSelectedResultId(hits[0]?.file_id ?? null);
-    await onAuditLogUpdated?.();
+    try {
+      setError(null);
+      const hits = await backend.searchKnowledge(
+        query,
+        filterWorkspaceId || null
+      );
+      setResults(hits);
+      setHasSearched(true);
+      setSelectedResultId(hits[0]?.file_id ?? null);
+      await onAuditLogUpdated?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
   };
 
   const displayName = (ws: Workspace) => ws.label || ws.root_path;
@@ -113,7 +125,7 @@ export function SavoirStage({ onAuditLogUpdated }: SavoirStageProps) {
                     </select>
                   </div>
                 }
-                emptyStateText="No sources available"
+                emptyStateText="Aucune source disponible"
                 ariaLabel="Filtres de sources de savoir"
               />
             </aside>
@@ -127,13 +139,20 @@ export function SavoirStage({ onAuditLogUpdated }: SavoirStageProps) {
                   status={hasSearched ? (results.length > 0 ? 'CORRESPONDANCES TROUVÉES' : 'AUCUN RÉSULTAT') : 'PRÊT POUR RECHERCHE'}
                   headerAction={null}
                 >
+                  {error && (
+                    <OperationNotice
+                      testId="savoir-error"
+                      message={`Recherche impossible : ${error}`}
+                      onRetry={handleSearch}
+                    />
+                  )}
                   <div className="industrial-module-editor-wrap">
                     <div className="knowledge-search-bar">
                       <input
                         type="search"
                         className="copper-input knowledge-search-input"
                         data-testid="savoir-search-input"
-                        placeholder="Search indexed knowledge..."
+                        placeholder="Rechercher dans le savoir indexé…"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         onKeyDown={(e) => {
@@ -158,7 +177,7 @@ export function SavoirStage({ onAuditLogUpdated }: SavoirStageProps) {
                       {!hasSearched ? (
                         <li className="knowledge-empty-state inline">Enter a query to search local index.</li>
                       ) : results.length === 0 ? (
-                        <li className="knowledge-empty-state inline">No matches in local index.</li>
+                        <li className="knowledge-empty-state inline">Aucun résultat dans l’index local.</li>
                       ) : (
                         results.map((result) => (
                           <li key={`${result.workspace_id}-${result.file_id}`}>
@@ -237,7 +256,7 @@ export function SavoirStage({ onAuditLogUpdated }: SavoirStageProps) {
                         { label: 'RANK', value: selectedResult.rank.toFixed(2) },
                         { label: 'SNIPPET', value: selectedResult.snippet },
                       ]
-                    : [{ label: 'STATUS', value: hasSearched ? 'No result selected' : 'Awaiting search' }]
+                    : [{ label: 'ÉTAT', value: hasSearched ? 'Aucun résultat sélectionné' : 'En attente de recherche' }]
                 }
               />
               <div className="industrial-gauge-sidebar">

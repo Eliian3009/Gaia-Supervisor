@@ -22,6 +22,7 @@ license = "MIT OR Apache-2.0"
 chrono = { version = "0.4", features = ["serde"] }
 async-trait = "0.1"
 futures-util = "0.3"
+keyring = { version = "4.2", features = ["v1"] }
 rand = "0.8"
 reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
 rusqlite = { version = "0.32", features = ["bundled"] }
@@ -36,4 +37,3 @@ uuid = { version = "1.11", features = ["v4", "serde"] }
 wiremock = "0.6"
 tauri = { version = "2.2" }
 tauri-build = { version = "2.0" }
-

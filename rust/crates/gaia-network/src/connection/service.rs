@@ -51,7 +51,9 @@ impl NetworkConnectionService {
         self
     }
 
-    pub fn get_capabilities(&self) -> Result<NetworkConnectionCapabilities, ConnectionServiceError> {
+    pub fn get_capabilities(
+        &self,
+    ) -> Result<NetworkConnectionCapabilities, ConnectionServiceError> {
         let adapter = self
             .adapter
             .lock()

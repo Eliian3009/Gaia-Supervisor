@@ -202,35 +202,33 @@ class NodeRegistry:
         Puissance ; sur le Mini-PC, gaia.json définit self_* / peer_*).
         L'état runtime persisté (state/nodes.json) est rechargé ensuite.
         """
-        self_ip = str(self._cfg("self_ip", "10.0.0.1"))
-        peer_ip = str(self._cfg("peer_ip", "10.0.0.2"))
-        self_role = str(self._cfg("self_role", "compute"))
-        peer_role = str(self._cfg(
-            "peer_role",
-            "head" if self_role == "compute" else "compute"))
-        self_name = str(self._cfg("self_name", "pc-puissance"))
-        peer_name = str(self._cfg("peer_name", "mini-pc"))
-        # Passerelle du cluster = le nœud compute (Puissance), RJ45 direct
-        gateway = self_ip if self_role == "compute" else peer_ip
+        # La topologie est indépendante du profil local. Les clés ``self_*``
+        # décrivent le processus courant (PC, client, tablette ou Omarchy) et ne
+        # doivent jamais renommer les deux nœuds physiques canoniques.
+        compute_ip = str(self._cfg("node_pc_ip", "10.0.0.1"))
+        head_ip = str(self._cfg("node_minipc_ip", "10.0.0.2"))
+        compute_name = "pc-puissance"
+        head_name = "mini-pc"
+        gateway = compute_ip
 
         with self._lock:
             self._nodes.clear()
-            self._nodes[self_name] = Node(
-                name=self_name,
-                ip=self_ip,
-                role=self._role_of(self_role),
+            self._nodes[compute_name] = Node(
+                name=compute_name,
+                ip=compute_ip,
+                role=NodeRole.COMPUTE,
                 gateway=gateway,
                 link=self.LINK_POLICY,
-                capabilities=self._capabilities_for(self_role),
+                capabilities=self._capabilities_for("compute"),
                 metadata={"adapter": "RJ45 lien direct"},
             )
-            self._nodes[peer_name] = Node(
-                name=peer_name,
-                ip=peer_ip,
-                role=self._role_of(peer_role),
+            self._nodes[head_name] = Node(
+                name=head_name,
+                ip=head_ip,
+                role=NodeRole.HEAD,
                 gateway=gateway,
                 link=self.LINK_POLICY,
-                capabilities=self._capabilities_for(peer_role),
+                capabilities=self._capabilities_for("head"),
                 metadata={"adapter": "RJ45 lien direct"},
             )
         self._load_persisted()

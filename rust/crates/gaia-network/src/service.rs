@@ -62,7 +62,9 @@ impl NetworkService {
                 None,
                 details,
             );
-            logger.record(&entry).map_err(|e| NetworkError::Audit(e.to_string()))?;
+            logger
+                .record(&entry)
+                .map_err(|e| NetworkError::Audit(e.to_string()))?;
         }
 
         Ok(snapshot)
@@ -91,7 +93,9 @@ impl NetworkService {
                 None,
                 details,
             );
-            logger.record(&entry).map_err(|e| NetworkError::Audit(e.to_string()))?;
+            logger
+                .record(&entry)
+                .map_err(|e| NetworkError::Audit(e.to_string()))?;
         }
 
         Ok(diagnostic)
@@ -107,11 +111,7 @@ impl NetworkService {
         };
 
         let interfaces_count = snapshot.interfaces.len();
-        let active_interfaces_count = snapshot
-            .interfaces
-            .iter()
-            .filter(|i| i.is_up)
-            .count();
+        let active_interfaces_count = snapshot.interfaces.iter().filter(|i| i.is_up).count();
 
         let primary_ip = snapshot
             .interfaces
@@ -127,7 +127,11 @@ impl NetworkService {
             });
 
         let total_rx_bytes: u64 = snapshot.interfaces.iter().map(|i| i.received_bytes).sum();
-        let total_tx_bytes: u64 = snapshot.interfaces.iter().map(|i| i.transmitted_bytes).sum();
+        let total_tx_bytes: u64 = snapshot
+            .interfaces
+            .iter()
+            .map(|i| i.transmitted_bytes)
+            .sum();
 
         if let Some(ref logger) = self.audit_logger {
             let mut details = RedactedDetails::new();
@@ -141,7 +145,9 @@ impl NetworkService {
                 None,
                 details,
             );
-            logger.record(&entry).map_err(|e| NetworkError::Audit(e.to_string()))?;
+            logger
+                .record(&entry)
+                .map_err(|e| NetworkError::Audit(e.to_string()))?;
         }
 
         Ok(NetworkTelemetrySummary {

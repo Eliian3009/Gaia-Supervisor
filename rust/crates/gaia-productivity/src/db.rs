@@ -53,7 +53,8 @@ impl ProductivityDb {
     }
 
     pub fn in_memory() -> Result<Self, ProductivityError> {
-        let conn = Connection::open_in_memory().map_err(|e| ProductivityError::Db(e.to_string()))?;
+        let conn =
+            Connection::open_in_memory().map_err(|e| ProductivityError::Db(e.to_string()))?;
         Self::new(conn)
     }
 
@@ -71,7 +72,10 @@ impl ProductivityDb {
     }
 
     fn init_schema(&self) -> Result<(), ProductivityError> {
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         conn.execute_batch(
             r#"
             PRAGMA foreign_keys = ON;
@@ -139,14 +143,8 @@ impl ProductivityDb {
             details.insert_safe("entity_type", entity_type);
             details.insert_safe("entity_id", entity_id);
 
-            let entry = AuditEntry::new_now(
-                None,
-                "local_productivity",
-                action,
-                outcome,
-                None,
-                details,
-            );
+            let entry =
+                AuditEntry::new_now(None, "local_productivity", action, outcome, None, details);
             logger.record(&entry).ok();
         }
     }
@@ -194,7 +192,9 @@ impl ProductivityDb {
     pub fn create_note(&self, input: CreateNoteInput) -> Result<Note, ProductivityError> {
         let title = input.title.trim();
         if title.is_empty() {
-            return Err(ProductivityError::Validation("Note title cannot be empty".to_string()));
+            return Err(ProductivityError::Validation(
+                "Note title cannot be empty".to_string(),
+            ));
         }
 
         let id = Uuid::new_v4().to_string();
@@ -202,7 +202,10 @@ impl ProductivityDb {
         let tags = input.tags.unwrap_or_default();
         let tags_json = serde_json::to_string(&tags)?;
 
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         conn.execute(
             r#"
             INSERT INTO notes (id, title, content, tags_json, archived, created_at, updated_at)
@@ -233,24 +236,29 @@ impl ProductivityDb {
     }
 
     pub fn get_note(&self, id: &str) -> Result<Option<Note>, ProductivityError> {
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         let mut stmt = conn.prepare(
             "SELECT id, title, content, tags_json, archived, created_at, updated_at FROM notes WHERE id = ?1",
         )?;
 
-        let res = stmt.query_row(params![id], |row| {
-            let tags_str: String = row.get(3)?;
-            let archived_int: i64 = row.get(4)?;
-            Ok((
-                row.get::<_, String>(0)?,
-                row.get::<_, String>(1)?,
-                row.get::<_, String>(2)?,
-                tags_str,
-                archived_int != 0,
-                row.get::<_, String>(5)?,
-                row.get::<_, String>(6)?,
-            ))
-        }).optional()?;
+        let res = stmt
+            .query_row(params![id], |row| {
+                let tags_str: String = row.get(3)?;
+                let archived_int: i64 = row.get(4)?;
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, String>(2)?,
+                    tags_str,
+                    archived_int != 0,
+                    row.get::<_, String>(5)?,
+                    row.get::<_, String>(6)?,
+                ))
+            })
+            .optional()?;
 
         match res {
             Some((nid, title, content, tags_str, archived, created_at, updated_at)) => {
@@ -270,14 +278,17 @@ impl ProductivityDb {
     }
 
     pub fn update_note(&self, id: &str, input: UpdateNoteInput) -> Result<Note, ProductivityError> {
-        let current = self.get_note(id)?
+        let current = self
+            .get_note(id)?
             .ok_or_else(|| ProductivityError::NotFound(format!("Note {id} not found")))?;
 
         let new_title = match input.title {
             Some(t) => {
                 let trimmed = t.trim().to_string();
                 if trimmed.is_empty() {
-                    return Err(ProductivityError::Validation("Note title cannot be empty".to_string()));
+                    return Err(ProductivityError::Validation(
+                        "Note title cannot be empty".to_string(),
+                    ));
                 }
                 trimmed
             }
@@ -289,7 +300,10 @@ impl ProductivityDb {
         let tags_json = serde_json::to_string(&new_tags)?;
         let now = Utc::now().to_rfc3339();
 
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         conn.execute(
             r#"
             UPDATE notes
@@ -321,11 +335,15 @@ impl ProductivityDb {
     }
 
     pub fn archive_note(&self, id: &str) -> Result<Note, ProductivityError> {
-        let current = self.get_note(id)?
+        let current = self
+            .get_note(id)?
             .ok_or_else(|| ProductivityError::NotFound(format!("Note {id} not found")))?;
 
         let now = Utc::now().to_rfc3339();
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         conn.execute(
             "UPDATE notes SET archived = 1, updated_at = ?1 WHERE id = ?2",
             params![now, id],
@@ -349,11 +367,15 @@ impl ProductivityDb {
     }
 
     pub fn unarchive_note(&self, id: &str) -> Result<Note, ProductivityError> {
-        let current = self.get_note(id)?
+        let current = self
+            .get_note(id)?
             .ok_or_else(|| ProductivityError::NotFound(format!("Note {id} not found")))?;
 
         let now = Utc::now().to_rfc3339();
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         conn.execute(
             "UPDATE notes SET archived = 0, updated_at = ?1 WHERE id = ?2",
             params![now, id],
@@ -377,7 +399,10 @@ impl ProductivityDb {
     }
 
     pub fn list_notes(&self, include_archived: bool) -> Result<Vec<Note>, ProductivityError> {
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         let query = if include_archived {
             "SELECT id, title, content, tags_json, archived, created_at, updated_at FROM notes ORDER BY updated_at DESC"
         } else {
@@ -406,8 +431,15 @@ impl ProductivityDb {
         Ok(notes)
     }
 
-    pub fn search_notes(&self, query: &str, include_archived: bool) -> Result<Vec<Note>, ProductivityError> {
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+    pub fn search_notes(
+        &self,
+        query: &str,
+        include_archived: bool,
+    ) -> Result<Vec<Note>, ProductivityError> {
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         let pattern = Self::escape_like_pattern(query);
 
         let sql = if include_archived {
@@ -460,7 +492,9 @@ impl ProductivityDb {
     pub fn create_contact(&self, input: CreateContactInput) -> Result<Contact, ProductivityError> {
         let name = input.name.trim();
         if name.is_empty() {
-            return Err(ProductivityError::Validation("Contact name cannot be empty".to_string()));
+            return Err(ProductivityError::Validation(
+                "Contact name cannot be empty".to_string(),
+            ));
         }
 
         let id = Uuid::new_v4().to_string();
@@ -468,7 +502,10 @@ impl ProductivityDb {
         let tags = input.tags.unwrap_or_default();
         let tags_json = serde_json::to_string(&tags)?;
 
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         conn.execute(
             r#"
             INSERT INTO contacts (id, name, email, phone, company, notes, tags_json, archived, created_at, updated_at)
@@ -512,40 +549,52 @@ impl ProductivityDb {
     }
 
     pub fn get_contact(&self, id: &str) -> Result<Option<Contact>, ProductivityError> {
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         let mut stmt = conn.prepare(
             "SELECT id, name, email, phone, company, notes, tags_json, archived, created_at, updated_at FROM contacts WHERE id = ?1",
         )?;
 
-        let res = stmt.query_row(params![id], |row| {
-            let tags_str: String = row.get(6)?;
-            let archived_int: i64 = row.get(7)?;
-            Ok(Contact {
-                id: row.get(0)?,
-                name: row.get(1)?,
-                email: row.get(2)?,
-                phone: row.get(3)?,
-                company: row.get(4)?,
-                notes: row.get(5)?,
-                tags: serde_json::from_str(&tags_str).unwrap_or_default(),
-                archived: archived_int != 0,
-                created_at: row.get(8)?,
-                updated_at: row.get(9)?,
+        let res = stmt
+            .query_row(params![id], |row| {
+                let tags_str: String = row.get(6)?;
+                let archived_int: i64 = row.get(7)?;
+                Ok(Contact {
+                    id: row.get(0)?,
+                    name: row.get(1)?,
+                    email: row.get(2)?,
+                    phone: row.get(3)?,
+                    company: row.get(4)?,
+                    notes: row.get(5)?,
+                    tags: serde_json::from_str(&tags_str).unwrap_or_default(),
+                    archived: archived_int != 0,
+                    created_at: row.get(8)?,
+                    updated_at: row.get(9)?,
+                })
             })
-        }).optional()?;
+            .optional()?;
 
         Ok(res)
     }
 
-    pub fn update_contact(&self, id: &str, input: UpdateContactInput) -> Result<Contact, ProductivityError> {
-        let current = self.get_contact(id)?
+    pub fn update_contact(
+        &self,
+        id: &str,
+        input: UpdateContactInput,
+    ) -> Result<Contact, ProductivityError> {
+        let current = self
+            .get_contact(id)?
             .ok_or_else(|| ProductivityError::NotFound(format!("Contact {id} not found")))?;
 
         let new_name = match input.name {
             Some(n) => {
                 let trimmed = n.trim().to_string();
                 if trimmed.is_empty() {
-                    return Err(ProductivityError::Validation("Contact name cannot be empty".to_string()));
+                    return Err(ProductivityError::Validation(
+                        "Contact name cannot be empty".to_string(),
+                    ));
                 }
                 trimmed
             }
@@ -560,7 +609,10 @@ impl ProductivityDb {
         let tags_json = serde_json::to_string(&new_tags)?;
         let now = Utc::now().to_rfc3339();
 
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         conn.execute(
             r#"
             UPDATE contacts
@@ -604,11 +656,15 @@ impl ProductivityDb {
     }
 
     pub fn archive_contact(&self, id: &str) -> Result<Contact, ProductivityError> {
-        let current = self.get_contact(id)?
+        let current = self
+            .get_contact(id)?
             .ok_or_else(|| ProductivityError::NotFound(format!("Contact {id} not found")))?;
 
         let now = Utc::now().to_rfc3339();
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         conn.execute(
             "UPDATE contacts SET archived = 1, updated_at = ?1 WHERE id = ?2",
             params![now, id],
@@ -632,11 +688,15 @@ impl ProductivityDb {
     }
 
     pub fn unarchive_contact(&self, id: &str) -> Result<Contact, ProductivityError> {
-        let current = self.get_contact(id)?
+        let current = self
+            .get_contact(id)?
             .ok_or_else(|| ProductivityError::NotFound(format!("Contact {id} not found")))?;
 
         let now = Utc::now().to_rfc3339();
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         conn.execute(
             "UPDATE contacts SET archived = 0, updated_at = ?1 WHERE id = ?2",
             params![now, id],
@@ -660,7 +720,10 @@ impl ProductivityDb {
     }
 
     pub fn list_contacts(&self, include_archived: bool) -> Result<Vec<Contact>, ProductivityError> {
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         let query = if include_archived {
             "SELECT id, name, email, phone, company, notes, tags_json, archived, created_at, updated_at FROM contacts ORDER BY name ASC"
         } else {
@@ -692,8 +755,15 @@ impl ProductivityDb {
         Ok(contacts)
     }
 
-    pub fn search_contacts(&self, query: &str, include_archived: bool) -> Result<Vec<Contact>, ProductivityError> {
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+    pub fn search_contacts(
+        &self,
+        query: &str,
+        include_archived: bool,
+    ) -> Result<Vec<Contact>, ProductivityError> {
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         let pattern = Self::escape_like_pattern(query);
 
         let sql = if include_archived {
@@ -749,10 +819,14 @@ impl ProductivityDb {
     pub fn create_event(&self, input: CreateEventInput) -> Result<Event, ProductivityError> {
         let title = input.title.trim();
         if title.is_empty() {
-            return Err(ProductivityError::Validation("Event title cannot be empty".to_string()));
+            return Err(ProductivityError::Validation(
+                "Event title cannot be empty".to_string(),
+            ));
         }
         if input.start_time.trim().is_empty() {
-            return Err(ProductivityError::Validation("Event start_time cannot be empty".to_string()));
+            return Err(ProductivityError::Validation(
+                "Event start_time cannot be empty".to_string(),
+            ));
         }
 
         let id = Uuid::new_v4().to_string();
@@ -761,7 +835,10 @@ impl ProductivityDb {
         let tags_json = serde_json::to_string(&tags)?;
         let all_day = input.all_day.unwrap_or(false);
 
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         conn.execute(
             r#"
             INSERT INTO events (id, title, description, location, start_time, end_time, all_day, tags_json, archived, created_at, updated_at)
@@ -807,42 +884,54 @@ impl ProductivityDb {
     }
 
     pub fn get_event(&self, id: &str) -> Result<Option<Event>, ProductivityError> {
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         let mut stmt = conn.prepare(
             "SELECT id, title, description, location, start_time, end_time, all_day, tags_json, archived, created_at, updated_at FROM events WHERE id = ?1",
         )?;
 
-        let res = stmt.query_row(params![id], |row| {
-            let all_day_int: i64 = row.get(6)?;
-            let tags_str: String = row.get(7)?;
-            let archived_int: i64 = row.get(8)?;
-            Ok(Event {
-                id: row.get(0)?,
-                title: row.get(1)?,
-                description: row.get(2)?,
-                location: row.get(3)?,
-                start_time: row.get(4)?,
-                end_time: row.get(5)?,
-                all_day: all_day_int != 0,
-                tags: serde_json::from_str(&tags_str).unwrap_or_default(),
-                archived: archived_int != 0,
-                created_at: row.get(9)?,
-                updated_at: row.get(10)?,
+        let res = stmt
+            .query_row(params![id], |row| {
+                let all_day_int: i64 = row.get(6)?;
+                let tags_str: String = row.get(7)?;
+                let archived_int: i64 = row.get(8)?;
+                Ok(Event {
+                    id: row.get(0)?,
+                    title: row.get(1)?,
+                    description: row.get(2)?,
+                    location: row.get(3)?,
+                    start_time: row.get(4)?,
+                    end_time: row.get(5)?,
+                    all_day: all_day_int != 0,
+                    tags: serde_json::from_str(&tags_str).unwrap_or_default(),
+                    archived: archived_int != 0,
+                    created_at: row.get(9)?,
+                    updated_at: row.get(10)?,
+                })
             })
-        }).optional()?;
+            .optional()?;
 
         Ok(res)
     }
 
-    pub fn update_event(&self, id: &str, input: UpdateEventInput) -> Result<Event, ProductivityError> {
-        let current = self.get_event(id)?
+    pub fn update_event(
+        &self,
+        id: &str,
+        input: UpdateEventInput,
+    ) -> Result<Event, ProductivityError> {
+        let current = self
+            .get_event(id)?
             .ok_or_else(|| ProductivityError::NotFound(format!("Event {id} not found")))?;
 
         let new_title = match input.title {
             Some(t) => {
                 let trimmed = t.trim().to_string();
                 if trimmed.is_empty() {
-                    return Err(ProductivityError::Validation("Event title cannot be empty".to_string()));
+                    return Err(ProductivityError::Validation(
+                        "Event title cannot be empty".to_string(),
+                    ));
                 }
                 trimmed
             }
@@ -855,7 +944,9 @@ impl ProductivityDb {
             Some(st) => {
                 let trimmed = st.trim().to_string();
                 if trimmed.is_empty() {
-                    return Err(ProductivityError::Validation("Event start_time cannot be empty".to_string()));
+                    return Err(ProductivityError::Validation(
+                        "Event start_time cannot be empty".to_string(),
+                    ));
                 }
                 trimmed
             }
@@ -867,7 +958,10 @@ impl ProductivityDb {
         let tags_json = serde_json::to_string(&new_tags)?;
         let now = Utc::now().to_rfc3339();
 
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         conn.execute(
             r#"
             UPDATE events
@@ -913,11 +1007,15 @@ impl ProductivityDb {
     }
 
     pub fn archive_event(&self, id: &str) -> Result<Event, ProductivityError> {
-        let current = self.get_event(id)?
+        let current = self
+            .get_event(id)?
             .ok_or_else(|| ProductivityError::NotFound(format!("Event {id} not found")))?;
 
         let now = Utc::now().to_rfc3339();
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         conn.execute(
             "UPDATE events SET archived = 1, updated_at = ?1 WHERE id = ?2",
             params![now, id],
@@ -941,11 +1039,15 @@ impl ProductivityDb {
     }
 
     pub fn unarchive_event(&self, id: &str) -> Result<Event, ProductivityError> {
-        let current = self.get_event(id)?
+        let current = self
+            .get_event(id)?
             .ok_or_else(|| ProductivityError::NotFound(format!("Event {id} not found")))?;
 
         let now = Utc::now().to_rfc3339();
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         conn.execute(
             "UPDATE events SET archived = 0, updated_at = ?1 WHERE id = ?2",
             params![now, id],
@@ -969,7 +1071,10 @@ impl ProductivityDb {
     }
 
     pub fn list_events(&self, include_archived: bool) -> Result<Vec<Event>, ProductivityError> {
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         let query = if include_archived {
             "SELECT id, title, description, location, start_time, end_time, all_day, tags_json, archived, created_at, updated_at FROM events ORDER BY start_time ASC"
         } else {
@@ -1003,8 +1108,15 @@ impl ProductivityDb {
         Ok(events)
     }
 
-    pub fn search_events(&self, query: &str, include_archived: bool) -> Result<Vec<Event>, ProductivityError> {
-        let conn = self.conn.lock().map_err(|e| ProductivityError::Lock(e.to_string()))?;
+    pub fn search_events(
+        &self,
+        query: &str,
+        include_archived: bool,
+    ) -> Result<Vec<Event>, ProductivityError> {
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| ProductivityError::Lock(e.to_string()))?;
         let pattern = Self::escape_like_pattern(query);
 
         let sql = if include_archived {

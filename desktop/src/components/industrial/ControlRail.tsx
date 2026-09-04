@@ -7,6 +7,7 @@ export interface ControlRailItem {
   label: string;
   status?: string;
   archived?: boolean;
+  disabled?: boolean;
   active?: boolean;
   onClick?: () => void;
   badge?: string;
@@ -62,9 +63,10 @@ export function ControlRail({
             <button
               key={item.id}
               type="button"
-              className={`control-rail-item ${item.active ? 'active' : ''} ${item.archived ? 'archived' : ''}`}
+              className={`control-rail-item ${item.active ? 'active' : ''} ${item.archived ? 'archived' : ''} ${item.disabled ? 'disabled' : ''}`}
               data-testid={`control-rail-item-${item.id}`}
               onClick={item.onClick}
+              disabled={item.disabled || !item.onClick}
               aria-label={`${item.index} ${item.label}${item.status ? ` - ${item.status}` : ''}`}
             >
               <div className="control-rail-item-left">

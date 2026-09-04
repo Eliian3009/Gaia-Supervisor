@@ -109,10 +109,15 @@ impl ConfirmationAuthority {
         format!("trust0_{hex}")
     }
 
-    pub fn issue_draft(&self, req: ConfirmationDraftRequest) -> Result<ConfirmationDraft, TrustError> {
+    pub fn issue_draft(
+        &self,
+        req: ConfirmationDraftRequest,
+    ) -> Result<ConfirmationDraft, TrustError> {
         let token = Self::generate_secure_token();
         let now = Utc::now();
-        let expires_at = now + chrono::Duration::from_std(self.default_ttl).unwrap_or_else(|_| chrono::Duration::seconds(60));
+        let expires_at = now
+            + chrono::Duration::from_std(self.default_ttl)
+                .unwrap_or_else(|_| chrono::Duration::seconds(60));
 
         let stored = StoredToken {
             token: token.clone(),
@@ -127,7 +132,10 @@ impl ConfirmationAuthority {
         };
 
         {
-            let mut map = self.tokens.lock().map_err(|e| TrustError::Lock(e.to_string()))?;
+            let mut map = self
+                .tokens
+                .lock()
+                .map_err(|e| TrustError::Lock(e.to_string()))?;
             // Purge expired tokens while we hold the lock
             map.retain(|_, v| v.created_at_instant.elapsed() <= v.ttl);
             map.insert(token.clone(), stored);
@@ -145,7 +153,9 @@ impl ConfirmationAuthority {
                 Some(req.message_digest.clone()),
                 details,
             );
-            logger.record(&entry).map_err(|e| TrustError::Audit(e.to_string()))?;
+            logger
+                .record(&entry)
+                .map_err(|e| TrustError::Audit(e.to_string()))?;
         }
 
         Ok(ConfirmationDraft {
@@ -167,7 +177,10 @@ impl ConfirmationAuthority {
         message_digest: &str,
     ) -> Result<ConfirmationDraft, TrustError> {
         let stored = {
-            let mut map = self.tokens.lock().map_err(|e| TrustError::Lock(e.to_string()))?;
+            let mut map = self
+                .tokens
+                .lock()
+                .map_err(|e| TrustError::Lock(e.to_string()))?;
             // Single use: remove token on verification attempt
             map.remove(token)
         };
@@ -185,7 +198,9 @@ impl ConfirmationAuthority {
                         Some(message_digest.to_string()),
                         RedactedDetails::new().with_field("reason", "token_not_found_or_consumed"),
                     );
-                    logger.record(&entry).map_err(|e| TrustError::Audit(e.to_string()))?;
+                    logger
+                        .record(&entry)
+                        .map_err(|e| TrustError::Audit(e.to_string()))?;
                 }
                 return Err(TrustError::TokenNotFoundOrConsumed);
             }
@@ -202,7 +217,9 @@ impl ConfirmationAuthority {
                     Some(stored.message_digest.clone()),
                     RedactedDetails::new().with_field("reason", "token_expired"),
                 );
-                logger.record(&entry).map_err(|e| TrustError::Audit(e.to_string()))?;
+                logger
+                    .record(&entry)
+                    .map_err(|e| TrustError::Audit(e.to_string()))?;
             }
             return Err(TrustError::TokenExpired);
         }
@@ -220,7 +237,9 @@ impl ConfirmationAuthority {
                         .with_field("expected_provider", &stored.provider)
                         .with_field("actual_provider", provider),
                 );
-                logger.record(&entry).map_err(|e| TrustError::Audit(e.to_string()))?;
+                logger
+                    .record(&entry)
+                    .map_err(|e| TrustError::Audit(e.to_string()))?;
             }
             return Err(TrustError::ProviderMismatch {
                 expected: stored.provider,
@@ -241,7 +260,9 @@ impl ConfirmationAuthority {
                         .with_field("expected_conversation", &stored.conversation_id)
                         .with_field("actual_conversation", conversation_id),
                 );
-                logger.record(&entry).map_err(|e| TrustError::Audit(e.to_string()))?;
+                logger
+                    .record(&entry)
+                    .map_err(|e| TrustError::Audit(e.to_string()))?;
             }
             return Err(TrustError::ConversationMismatch {
                 expected: stored.conversation_id,
@@ -260,7 +281,9 @@ impl ConfirmationAuthority {
                     Some(message_digest.to_string()),
                     RedactedDetails::new().with_field("reason", "digest_mismatch"),
                 );
-                logger.record(&entry).map_err(|e| TrustError::Audit(e.to_string()))?;
+                logger
+                    .record(&entry)
+                    .map_err(|e| TrustError::Audit(e.to_string()))?;
             }
             return Err(TrustError::DigestMismatch {
                 expected: stored.message_digest,
@@ -278,7 +301,9 @@ impl ConfirmationAuthority {
                 Some(stored.message_digest.clone()),
                 RedactedDetails::new().with_field("status", "confirmed_valid"),
             );
-            logger.record(&entry).map_err(|e| TrustError::Audit(e.to_string()))?;
+            logger
+                .record(&entry)
+                .map_err(|e| TrustError::Audit(e.to_string()))?;
         }
 
         Ok(ConfirmationDraft {
@@ -294,7 +319,10 @@ impl ConfirmationAuthority {
 
     pub fn deny_token(&self, token: &str) -> Result<(), TrustError> {
         let stored = {
-            let mut map = self.tokens.lock().map_err(|e| TrustError::Lock(e.to_string()))?;
+            let mut map = self
+                .tokens
+                .lock()
+                .map_err(|e| TrustError::Lock(e.to_string()))?;
             map.remove(token)
         };
 
@@ -308,7 +336,9 @@ impl ConfirmationAuthority {
                     Some(stored.message_digest),
                     RedactedDetails::new().with_field("reason", "user_denied"),
                 );
-                logger.record(&entry).map_err(|e| TrustError::Audit(e.to_string()))?;
+                logger
+                    .record(&entry)
+                    .map_err(|e| TrustError::Audit(e.to_string()))?;
             }
         }
 

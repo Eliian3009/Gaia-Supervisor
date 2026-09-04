@@ -2081,10 +2081,37 @@ export class RealTauriBackend implements TauriBackend {
 }
 
 // Global active backend singleton
+// Mode par défaut hors-Tauri : MESH (Ollama réel sur le LAN) pour le chat,
+// mock pour tout ce qui nécessite le runtime Rust natif (SQLite isolé etc.).
+import { MeshOllamaBackend } from './mesh';
+
+/** Adapter générique : mesh pour les méthodes branchées, mock pour le reste. */
+function makeMeshAdapter(): TauriBackend {
+  const mesh = new MeshOllamaBackend();
+  const mock = new MockTauriBackend();
+  const meshMethods = new Set([
+    'getAppInfo', 'getLocalTelemetry', 'getSystemTelemetry',
+    'listProvidersStatus', 'sendChatMessage',
+  ]);
+  return new Proxy(mock, {
+    get(target, prop: string) {
+      if (meshMethods.has(prop)) {
+        return (...args: unknown[]) => {
+          const fn = (mesh as unknown as Record<string, (...a: unknown[]) => Promise<unknown>>)[prop];
+          if (typeof fn === 'function') return fn.apply(mesh, args);
+          return Promise.reject(new Error(`mesh: ${prop} non branchée`));
+        };
+      }
+      const v = (target as unknown as Record<string, unknown>)[prop];
+      return typeof v === 'function' ? v.bind(target) : v;
+    },
+  }) as TauriBackend;
+}
+
 let activeBackend: TauriBackend =
   typeof window !== 'undefined' && (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__
     ? new RealTauriBackend()
-    : new MockTauriBackend();
+    : makeMeshAdapter();
 
 export function setTauriBackend(backend: TauriBackend): void {
   activeBackend = backend;
@@ -2098,5 +2125,5 @@ export function resetTauriBackend(): void {
   activeBackend =
     typeof window !== 'undefined' && (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__
       ? new RealTauriBackend()
-      : new MockTauriBackend();
+      : makeMeshAdapter();
 }

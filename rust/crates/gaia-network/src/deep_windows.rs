@@ -52,7 +52,11 @@ fn parse_routes_windows(out: &str) -> Vec<RouteEntry> {
         if cols.len() >= 5 && cols[0].contains('.') {
             routes.push(RouteEntry {
                 destination: cols[0].to_string(),
-                gateway: if cols[2] == "On-link" { None } else { Some(cols[2].to_string()) },
+                gateway: if cols[2] == "On-link" {
+                    None
+                } else {
+                    Some(cols[2].to_string())
+                },
                 netmask: Some(cols[1].to_string()),
                 interface: Some(cols[3].to_string()),
                 metric: cols[4].parse().ok(),
@@ -123,14 +127,21 @@ impl DeepDiagnosticCollector for WindowsDeepCollector {
         let firewall_state = Self::run(&["netsh", "advfirewall", "show", "allprofiles", "state"])
             .and_then(|out| {
                 out.lines()
-                    .find(|l| l.to_lowercase().contains("state") || l.to_lowercase().contains("état"))
+                    .find(|l| {
+                        l.to_lowercase().contains("state") || l.to_lowercase().contains("état")
+                    })
                     .and_then(|l| l.split(':').nth(1))
                     .map(|s| s.trim().to_string())
             });
 
         let mut tools = Vec::new();
         for t in ["netsh", "ipconfig", "route"] {
-            if Command::new("where").arg(t).output().map(|o| o.status.success()).unwrap_or(false) {
+            if Command::new("where")
+                .arg(t)
+                .output()
+                .map(|o| o.status.success())
+                .unwrap_or(false)
+            {
                 tools.push(t.to_string());
             }
         }

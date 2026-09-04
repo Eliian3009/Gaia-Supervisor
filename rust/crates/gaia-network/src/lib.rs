@@ -10,13 +10,15 @@ pub mod secure_terminal;
 pub mod service;
 pub mod types;
 
-pub use collector::{MockNetworkCollector, NetworkCollector, NetworkError, SysinfoNetworkCollector};
+pub use collector::{
+    MockNetworkCollector, NetworkCollector, NetworkError, SysinfoNetworkCollector,
+};
 pub use connection::{
     compute_action_digest, create_platform_connection_adapter, ConnectionServiceError,
     NetworkConnectionAction, NetworkConnectionCapabilities, NetworkConnectionDecision,
     NetworkConnectionDraft, NetworkConnectionDraftRequest, NetworkConnectionPreview,
-    NetworkConnectionResult, NetworkConnectionService, NetworkConnectionTarget,
-    NetworkTargetKind, PlatformSupportLevel,
+    NetworkConnectionResult, NetworkConnectionService, NetworkConnectionTarget, NetworkTargetKind,
+    PlatformSupportLevel,
 };
 pub use deep_diagnostic::{
     DeepDiagnosticCollector, DeepDiagnosticReport, DiskDeepInfo, DnsConfig, InterfaceDeepInfo,

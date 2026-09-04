@@ -75,6 +75,8 @@ GAIA_BASE = _detect_gaia_base()
 CONFIG_PATH = GAIA_BASE / "config" / "gaia.json"
 OLLAMA_BASE_DEFAULT = "http://127.0.0.1:11434"
 OLLAMA_CHAT = f"{OLLAMA_BASE_DEFAULT}/v1/chat/completions"
+LOCAL_MODEL_DEFAULT = "hf.co/JonathanColetti/Qwen3.8-27B-Uncensored-GGUF:Q4_K_M"
+VOICE_MODEL_DEFAULT = "qwen3:8b"
 NEMOTRON = "nemotron-nano:9b"  # alias historique modules code/legacy
 
 # --- Fallback OpenRouter (Volume 25) ---
@@ -104,10 +106,10 @@ PATHS = {
 # schema de config autorise (toute cle hors schema est ignoree)
 DEFAULTS = {
     "gaia_version": __version__,
-    "chat_model": "qwen3:14b",
+    "chat_model": LOCAL_MODEL_DEFAULT,
     "code_model": "qwen2.5-coder:14b",
     "fast_model": "qwen3:8b",
-    "voice_model": "qwen2.5:14b-instruct-q4_K_M",
+    "voice_model": VOICE_MODEL_DEFAULT,
     "vision_model": "gemma4:12b",
     "embedding_model": "nomic-embed-text:latest",
     "rag_top_k": 4,
@@ -128,7 +130,7 @@ DEFAULTS = {
     "mqtt_topic_prefix": "gaia/heartbeat",
     "mqtt_interval": 30.0,
     "ollama_base": OLLAMA_BASE_DEFAULT,   # permet au mini-PC de pointer sur le noeud puissance
-    "ollama_num_ctx": 4096,               # P1: contexte Ollama (4096 recommande pour qwen3:14b sur 12 Go VRAM)
+    "ollama_num_ctx": 4096,               # contexte Ollama adapté au modèle local principal
     "ollama_timeout": 90,                 # V21: timeout appel Ollama (s), configurable
     "ollama_retries": 2,                  # V21: retries appel Ollama avant echec
     "mesh_nodes": [],                      # liste de noeuds connus pour gaia_mesh

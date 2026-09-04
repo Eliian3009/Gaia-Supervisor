@@ -77,7 +77,10 @@ impl NetworkCollector for SysinfoNetworkCollector {
 
         for (name, data) in &self.networks {
             let is_loopback = name.starts_with("lo") || name.contains("loopback");
-            let is_wifi = name.starts_with("wl") || name.starts_with("wlan") || name.contains("wifi") || name.contains("wi-fi");
+            let is_wifi = name.starts_with("wl")
+                || name.starts_with("wlan")
+                || name.contains("wifi")
+                || name.contains("wi-fi");
             let is_eth = name.starts_with("en") || name.starts_with("eth");
             let is_bridge = name.starts_with("br") || name.starts_with("docker");
 
@@ -184,7 +187,9 @@ impl NetworkCollector for SysinfoNetworkCollector {
                 signal_strength_percent: None,
                 security_type: None,
                 is_hardware_enabled: None,
-                unavailable_reason: Some("Aucune interface Wi-Fi matérielle détectée par le système".to_string()),
+                unavailable_reason: Some(
+                    "Aucune interface Wi-Fi matérielle détectée par le système".to_string(),
+                ),
             }
         };
 
@@ -195,7 +200,10 @@ impl NetworkCollector for SysinfoNetworkCollector {
             adapter_name: None,
             is_powered: None,
             paired_devices_count: None,
-            unavailable_reason: Some("Contrôleur Bluetooth indisponible ou non exposé via l'adaptateur local".to_string()),
+            unavailable_reason: Some(
+                "Contrôleur Bluetooth indisponible ou non exposé via l'adaptateur local"
+                    .to_string(),
+            ),
         };
 
         Ok(NetworkSnapshot {

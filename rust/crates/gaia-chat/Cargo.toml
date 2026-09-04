@@ -12,6 +12,7 @@ gaia-trust = { path = "../gaia-trust" }
 async-trait.workspace = true
 chrono.workspace = true
 futures-util.workspace = true
+keyring.workspace = true
 rand.workspace = true
 reqwest.workspace = true
 rusqlite.workspace = true

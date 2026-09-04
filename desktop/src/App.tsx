@@ -23,6 +23,8 @@ import {
   AppRoute,
 } from './types';
 import { getTauriBackend } from './services/tauri';
+import { DEFAULT_LOCAL_MODEL, DEFAULT_LOCAL_PROVIDER } from './config/models';
+import { NAVIGATION_ITEMS } from './config/navigation';
 
 export type ActiveRoute = AppRoute;
 
@@ -36,10 +38,12 @@ export function App() {
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [auditLogs, setAuditLogs] = useState<AuditEntry[]>([]);
   const [isRightRailCollapsed, setIsRightRailCollapsed] = useState(false);
+  const [shellError, setShellError] = useState<string | null>(null);
 
   // Load initial backend state
   const loadInitialData = async () => {
     try {
+      setShellError(null);
       const [mods, provs, convs, audits] = await Promise.all([
         backend.listModules(),
         backend.listProvidersStatus(),
@@ -56,6 +60,11 @@ export function App() {
       }
     } catch (err) {
       console.error('Failed to load initial backend state:', err);
+      setShellError(
+        err instanceof Error
+          ? `Impossible de charger l’état local : ${err.message}`
+          : 'Impossible de charger l’état local.'
+      );
     }
   };
 
@@ -80,7 +89,11 @@ export function App() {
 
   const handleCreateNewConversation = async () => {
     const title = `Conversation ${conversations.length + 1}`;
-    const newConv = await backend.createConversation(title, 'ollama', 'qwen2.5:3b');
+    const newConv = await backend.createConversation(
+      title,
+      DEFAULT_LOCAL_PROVIDER,
+      DEFAULT_LOCAL_MODEL
+    );
     await refreshConversations();
     setActiveConversationId(newConv.id);
     setActiveRoute('chat');
@@ -147,6 +160,15 @@ export function App() {
         </div>
       </header>
 
+      {shellError && (
+        <div className="shell-error-banner" role="alert" data-testid="shell-error-banner">
+          <span>{shellError}</span>
+          <button type="button" className="btn-copper-secondary btn-xs" onClick={loadInitialData}>
+            RÉESSAYER
+          </button>
+        </div>
+      )}
+
       {/* 3-Zone Workspace Body */}
       <div className={`app-main ${activeRoute === 'hub' ? 'hub-active-workspace' : ''}`}>
         {/* Zone 1: Left Navigation & Context Rail (Hidden on Hub where HubStage provides the sole global navigation) */}
@@ -157,170 +179,20 @@ export function App() {
             aria-label="Module navigation"
           >
             <div className="nav-modules-group">
-              <button
-                type="button"
-                className="nav-button"
-                data-testid="nav-btn-hub"
-                onClick={() => setActiveRoute('hub')}
-                aria-label="Hub"
-              >
-                <span className="nav-icon">⬡</span>
-                <span>HUB</span>
-              </button>
-
-              <button
-                type="button"
-                className={`nav-button ${activeRoute === 'chat' ? 'active' : ''}`}
-                data-testid="nav-btn-chat"
-                onClick={() => setActiveRoute('chat')}
-                aria-label="Chat"
-              >
-                <span className="nav-icon">💬</span>
-                <span>CHAT</span>
-              </button>
-
-              <button
-                type="button"
-                className={`nav-button ${activeRoute === 'notes' ? 'active' : ''}`}
-                data-testid="nav-btn-notes"
-                onClick={() => setActiveRoute('notes')}
-                aria-label="Notes"
-              >
-                <span className="nav-icon">📝</span>
-                <span>NOTES</span>
-              </button>
-
-              <button
-                type="button"
-                className={`nav-button ${activeRoute === 'contacts' ? 'active' : ''}`}
-                data-testid="nav-btn-contacts"
-                onClick={() => setActiveRoute('contacts')}
-                aria-label="Contacts"
-              >
-                <span className="nav-icon">👥</span>
-                <span>CONTACTS</span>
-              </button>
-
-              <button
-                type="button"
-                className={`nav-button ${activeRoute === 'agenda' ? 'active' : ''}`}
-                data-testid="nav-btn-agenda"
-                onClick={() => setActiveRoute('agenda')}
-                aria-label="Agenda"
-              >
-                <span className="nav-icon">📅</span>
-                <span>AGENDA</span>
-              </button>
-
-              <button
-                type="button"
-                className={`nav-button ${activeRoute === 'fichiers' ? 'active' : ''}`}
-                data-testid="nav-btn-fichiers"
-                onClick={() => setActiveRoute('fichiers')}
-                aria-label="Fichiers"
-              >
-                <span className="nav-icon">📁</span>
-                <span>FICHIERS</span>
-              </button>
-
-              <button
-                type="button"
-                className={`nav-button ${activeRoute === 'savoir' ? 'active' : ''}`}
-                data-testid="nav-btn-savoir"
-                onClick={() => setActiveRoute('savoir')}
-                aria-label="Savoir"
-              >
-                <span className="nav-icon">🧠</span>
-                <span>SAVOIR</span>
-              </button>
-
-              <button
-                type="button"
-                className={`nav-button ${activeRoute === 'system' ? 'active' : ''}`}
-                data-testid="nav-btn-system"
-                onClick={() => setActiveRoute('system')}
-                aria-label="System"
-              >
-                <span className="nav-icon">⚙️</span>
-                <span>SYSTÈME</span>
-              </button>
-
-              <button
-                type="button"
-                className={`nav-button ${activeRoute === 'sante' ? 'active' : ''}`}
-                data-testid="nav-btn-sante"
-                onClick={() => setActiveRoute('sante')}
-                aria-label="Santé"
-              >
-                <span className="nav-icon">🩺</span>
-                <span>SANTÉ</span>
-              </button>
-
-              <button
-                type="button"
-                className={`nav-button ${activeRoute === 'reseau' ? 'active' : ''}`}
-                data-testid="nav-btn-reseau"
-                onClick={() => setActiveRoute('reseau')}
-                aria-label="Réseau"
-              >
-                <span className="nav-icon">🌐</span>
-                <span>RÉSEAU</span>
-              </button>
-
-              <button
-                type="button"
-                className={`nav-button ${activeRoute === 'connexion' ? 'active' : ''}`}
-                data-testid="nav-btn-connexion"
-                onClick={() => setActiveRoute('connexion')}
-                aria-label="Connexion"
-              >
-                <span className="nav-icon">📶</span>
-                <span>CONNEXION</span>
-              </button>
-
-              <button
-                type="button"
-                className={`nav-button ${activeRoute === 'images' ? 'active' : ''}`}
-                data-testid="nav-btn-images"
-                onClick={() => setActiveRoute('images')}
-                aria-label="Images"
-              >
-                <span className="nav-icon">🖼</span>
-                <span>IMAGES</span>
-              </button>
-
-              <button
-                type="button"
-                className={`nav-button ${activeRoute === 'skills' ? 'active' : ''}`}
-                data-testid="nav-btn-skills"
-                onClick={() => setActiveRoute('skills')}
-                aria-label="Skills"
-              >
-                <span className="nav-icon">🧩</span>
-                <span>SKILLS</span>
-              </button>
-
-              <button
-                type="button"
-                className={`nav-button ${activeRoute === 'integrations' ? 'active' : ''}`}
-                data-testid="nav-btn-integrations"
-                onClick={() => setActiveRoute('integrations')}
-                aria-label="Intégrations"
-              >
-                <span className="nav-icon">🔗</span>
-                <span>INTÉGR.</span>
-              </button>
-
-              <button
-                type="button"
-                className={`nav-button ${activeRoute === 'ops' ? 'active' : ''}`}
-                data-testid="nav-btn-ops"
-                onClick={() => setActiveRoute('ops')}
-                aria-label="Orchestration"
-              >
-                <span className="nav-icon">🎛</span>
-                <span>OPS</span>
-              </button>
+              {NAVIGATION_ITEMS.map((item) => (
+                <button
+                  key={item.route}
+                  type="button"
+                  className={`nav-button ${activeRoute === item.route ? 'active' : ''}`}
+                  data-testid={item.testId}
+                  onClick={() => setActiveRoute(item.route)}
+                  aria-label={item.label}
+                  aria-current={activeRoute === item.route ? 'page' : undefined}
+                >
+                  <span className="nav-icon" aria-hidden="true">{item.icon}</span>
+                  <span>{item.label}</span>
+                </button>
+              ))}
             </div>
 
             {activeRoute === 'chat' && (
@@ -346,6 +218,13 @@ export function App() {
                       onClick={() => setActiveConversationId(c.id)}
                       role="button"
                       tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setActiveConversationId(c.id);
+                        }
+                      }}
+                      aria-pressed={c.id === activeConversationId}
                     >
                       <span className="conv-title" title={c.title}>
                         {c.title}
@@ -379,17 +258,8 @@ export function App() {
               modules={modules}
               providers={providers}
               onSelectModule={(slug) => {
-                if (slug === 'chat') setActiveRoute('chat');
-                else if (slug === 'hub') setActiveRoute('hub');
-                else if (slug === 'notes') setActiveRoute('notes');
-                else if (slug === 'contacts') setActiveRoute('contacts');
-                else if (slug === 'agenda') setActiveRoute('agenda');
-                else if (slug === 'fichiers') setActiveRoute('fichiers');
-                else if (slug === 'savoir') setActiveRoute('savoir');
-                else if (slug === 'system') setActiveRoute('system');
-                else if (slug === 'sante') setActiveRoute('sante');
-                else if (slug === 'reseau') setActiveRoute('reseau');
-                else if (slug === 'connexion') setActiveRoute('connexion');
+                const item = NAVIGATION_ITEMS.find((entry) => entry.route === slug);
+                if (item) setActiveRoute(item.route);
               }}
               onNewChat={handleCreateNewConversation}
             />

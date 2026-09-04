@@ -26,6 +26,28 @@ def test_profile_overrides_preserve_two_node_topology():
     assert tablet["register_as_node"] is False
 
 
+def test_node_registry_is_canonical_for_every_device_profile(monkeypatch):
+    import core.gaia_common as gc
+    import kernel.node as node
+    from core.device_profiles import PROFILES, profile_overrides
+
+    original = dict(getattr(gc, "_runtime_override", {}))
+    try:
+        for profile in PROFILES:
+            gc._runtime_override.clear()
+            gc.update_runtime_config(profile_overrides(profile))
+            monkeypatch.setattr(node, "_gc", gc)
+            registry = node.NodeRegistry()
+            registry.configure_defaults()
+
+            assert set(registry.all()) == {"pc-puissance", "mini-pc"}, profile
+            assert registry.get("pc-puissance").role.value == "compute"
+            assert registry.get("mini-pc").role.value == "head"
+    finally:
+        gc._runtime_override.clear()
+        gc._runtime_override.update(original)
+
+
 def test_boot_accepts_profile_without_changing_existing_arguments(monkeypatch):
     import core.gaia_common as gc
     import kernel.boot as boot

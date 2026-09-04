@@ -76,17 +76,24 @@ impl NetworkConnectionAdapter for WindowsNetworkConnectionAdapter {
         let eth = self.ethernet_supported();
 
         let any = wifi || eth;
-        let level = if any { PlatformSupportLevel::Partial } else { PlatformSupportLevel::NotSupported };
+        let level = if any {
+            PlatformSupportLevel::Partial
+        } else {
+            PlatformSupportLevel::NotSupported
+        };
 
         let mut reasons: Vec<String> = Vec::new();
         if !self.has_netsh {
             reasons.push("netsh introuvable".to_string());
         }
         if self.has_netsh && !self.has_wlan_service {
-            reasons.push("service WLAN AutoConfig indisponible ou pas de carte sans fil".to_string());
+            reasons
+                .push("service WLAN AutoConfig indisponible ou pas de carte sans fil".to_string());
         }
         if !self.is_elevated {
-            reasons.push("privilèges administrateur requis pour l'Ethernet (netsh interface)".to_string());
+            reasons.push(
+                "privilèges administrateur requis pour l'Ethernet (netsh interface)".to_string(),
+            );
         }
         reasons.push(
             "Bluetooth non supporté : Windows n'expose pas d'appairage scriptable fiable hors WinRT interactif — aucun succès simulé"
@@ -189,7 +196,8 @@ impl NetworkConnectionAdapter for WindowsNetworkConnectionAdapter {
         let perm = self.check_permission(action, target);
         if !perm.granted {
             return Err(AdapterError::PermissionDenied(
-                perm.detail.unwrap_or_else(|| "Permission refusée".to_string()),
+                perm.detail
+                    .unwrap_or_else(|| "Permission refusée".to_string()),
             ));
         }
 
@@ -202,7 +210,9 @@ impl NetworkConnectionAdapter for WindowsNetworkConnectionAdapter {
                 if let Some(iface) = target.interface_name.as_deref() {
                     cmd.arg(&format!("interface={iface}"));
                 }
-                let out = cmd.output().map_err(|e| AdapterError::Execution(e.to_string()))?;
+                let out = cmd
+                    .output()
+                    .map_err(|e| AdapterError::Execution(e.to_string()))?;
                 if out.status.success() {
                     Ok(())
                 } else {
@@ -227,7 +237,10 @@ impl NetworkConnectionAdapter for WindowsNetworkConnectionAdapter {
             }
             NetworkConnectionAction::EthernetConnect
             | NetworkConnectionAction::EthernetDisconnect => {
-                let iface = target.interface_name.as_deref().unwrap_or(&target.display_name);
+                let iface = target
+                    .interface_name
+                    .as_deref()
+                    .unwrap_or(&target.display_name);
                 let state = if action == NetworkConnectionAction::EthernetConnect {
                     "enable"
                 } else {

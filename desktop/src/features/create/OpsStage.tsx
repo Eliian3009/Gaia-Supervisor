@@ -11,6 +11,7 @@ import {
   ControlRail,
   CRTPanel,
   ModuleCockpitLayout,
+  OperationNotice,
 } from '../../components/industrial';
 
 export interface OpsStageProps {
@@ -38,10 +39,12 @@ export function OpsStage({ onAuditLogUpdated }: OpsStageProps) {
     tools: string[]; category_label?: string;
   }[] | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [operationError, setOperationError] = useState<string | null>(null);
 
   const loadFor = useCallback(
     async (v: OpsView) => {
       setIsLoading(true);
+      setOperationError(null);
       try {
         if (v === 'sensors' && !sensors) setSensors(await backend.collectSensorsReport());
         if (v === 'deploy' && !deploy) setDeploy(await backend.deployInventory());
@@ -62,6 +65,8 @@ export function OpsStage({ onAuditLogUpdated }: OpsStageProps) {
           }
         }
         onAuditLogUpdated?.();
+      } catch (e) {
+        setOperationError(e instanceof Error ? e.message : String(e));
       } finally {
         setIsLoading(false);
       }
@@ -77,9 +82,12 @@ export function OpsStage({ onAuditLogUpdated }: OpsStageProps) {
   const runAutopilot = async () => {
     if (!goal.trim()) return;
     setIsLoading(true);
+    setOperationError(null);
     try {
       setPlan(await backend.autopilotPlan(goal.trim()));
       onAuditLogUpdated?.();
+    } catch (e) {
+      setOperationError(e instanceof Error ? e.message : String(e));
     } finally {
       setIsLoading(false);
     }
@@ -114,6 +122,14 @@ export function OpsStage({ onAuditLogUpdated }: OpsStageProps) {
           }
           centerCockpit={
             <CRTPanel testId="ops-crt-panel" title={view.toUpperCase()}>
+
+              {operationError && (
+                <OperationNotice
+                  testId="ops-error"
+                  message={`Lecture impossible : ${operationError}`}
+                  onRetry={() => loadFor(view)}
+                />
+              )}
 
               {view === 'sensors' && (
                 <section data-testid="ops-sensors-section" className="mono">
@@ -167,16 +183,15 @@ export function OpsStage({ onAuditLogUpdated }: OpsStageProps) {
                       value={goal}
                       onChange={(e) => setGoal(e.target.value)}
                       placeholder="ex: vérifier l'état réseau"
-                      style={{ width: '60%' }}
+                      className="stage-wide-input"
                     />
                   </label>
                   <button
                     type="button"
-                    className="btn-action"
+                    className="btn-action stage-block-action"
                     data-testid="autopilot-plan-button"
                     onClick={runAutopilot}
                     disabled={isLoading || !goal.trim()}
-                    style={{ display: 'block', margin: '0.5rem 0' }}
                   >
                     PLANIFIER (N'EXÉCUTE RIEN)
                   </button>
@@ -195,7 +210,7 @@ export function OpsStage({ onAuditLogUpdated }: OpsStageProps) {
 
               {view === 'codegraph' && (
                 <section data-testid="ops-codegraph-section" className="mono">
-                  {codeGraphError && <p role="alert" style={{ color: '#ff6b5e' }}>🚫 {codeGraphError}</p>}
+                  {codeGraphError && <p role="alert">🚫 {codeGraphError}</p>}
                   {!codeGraphError && !symbols && <p className="text-dim">SCAN...</p>}
                   {symbols && <p>{symbols.length} symboles détectés (20 premiers) :</p>}
                   {(symbols ?? []).slice(0, 20).map(s => (

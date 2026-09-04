@@ -1,10 +1,10 @@
 use gaia_audit::{AuditAction, AuditFilter, AuditLogger, AuditOutcome};
+use gaia_network::connection::mock_adapter::MockAdapterConfig;
 use gaia_network::connection::{
     compute_action_digest, MockNetworkConnectionAdapter, NetworkConnectionAction,
     NetworkConnectionDecision, NetworkConnectionDraftRequest, NetworkConnectionService,
     NetworkConnectionTarget, NetworkTargetKind, PlatformSupportLevel,
 };
-use gaia_network::connection::mock_adapter::MockAdapterConfig;
 
 fn wifi_target(id: &str, name: &str) -> NetworkConnectionTarget {
     NetworkConnectionTarget {
@@ -66,10 +66,12 @@ fn test_mock_adapter_successful_wifi_connect_with_trust0_flow() {
     assert_eq!(result.action, NetworkConnectionAction::WifiConnect);
 
     let entries = audit.query(&AuditFilter::default()).expect("audit query");
-    assert!(entries.iter().any(|e| e.action == AuditAction::NetworkConnectionExecuted));
-    assert!(entries.iter().all(|e| {
-        e.details.get("password").is_none() && e.details.get("secret").is_none()
-    }));
+    assert!(entries
+        .iter()
+        .any(|e| e.action == AuditAction::NetworkConnectionExecuted));
+    assert!(entries
+        .iter()
+        .all(|e| { e.details.get("password").is_none() && e.details.get("secret").is_none() }));
 }
 
 #[test]
@@ -121,8 +123,7 @@ fn test_wrong_target_rejected_on_confirm() {
 fn test_expired_token_rejected() {
     let audit = AuditLogger::in_memory().expect("audit");
     let adapter = MockNetworkConnectionAdapter::new(MockAdapterConfig::success_all());
-    let service =
-        NetworkConnectionService::new(Box::new(adapter)).with_audit_logger(audit.clone());
+    let service = NetworkConnectionService::new(Box::new(adapter)).with_audit_logger(audit.clone());
 
     let target = wifi_target("wifi-expire", "Expire-Net");
     let preview = service
@@ -152,15 +153,16 @@ fn test_expired_token_rejected() {
     assert!(err.to_string().to_lowercase().contains("expir"));
 
     let entries = audit.query(&AuditFilter::default()).expect("audit");
-    assert!(entries.iter().any(|e| e.action == AuditAction::NetworkConnectionTokenExpired));
+    assert!(entries
+        .iter()
+        .any(|e| e.action == AuditAction::NetworkConnectionTokenExpired));
 }
 
 #[test]
 fn test_replay_token_rejected() {
     let audit = AuditLogger::in_memory().expect("audit");
     let adapter = MockNetworkConnectionAdapter::new(MockAdapterConfig::success_all());
-    let service =
-        NetworkConnectionService::new(Box::new(adapter)).with_audit_logger(audit.clone());
+    let service = NetworkConnectionService::new(Box::new(adapter)).with_audit_logger(audit.clone());
 
     let target = bt_target("bt-headset", "Gaia Headset");
     let preview = service
@@ -183,11 +185,11 @@ fn test_replay_token_rejected() {
         confirmed: true,
     };
 
-    service.confirm_and_execute(decision.clone()).expect("first use");
+    service
+        .confirm_and_execute(decision.clone())
+        .expect("first use");
 
-    let err = service
-        .confirm_and_execute(decision)
-        .expect_err("replay");
+    let err = service.confirm_and_execute(decision).expect_err("replay");
 
     assert!(err.to_string().contains("consumed") || err.to_string().contains("replay"));
 
@@ -212,7 +214,9 @@ fn test_permission_denied_on_preview() {
     assert!(!preview.is_confirmable);
 
     let entries = audit.query(&AuditFilter::default()).expect("audit");
-    assert!(entries.iter().any(|e| e.action == AuditAction::NetworkConnectionPermissionDenied));
+    assert!(entries
+        .iter()
+        .any(|e| e.action == AuditAction::NetworkConnectionPermissionDenied));
 }
 
 #[test]
@@ -244,7 +248,9 @@ fn test_unsupported_platform_truthful() {
     assert!(err.to_string().to_lowercase().contains("support"));
 
     let entries = audit.query(&AuditFilter::default()).expect("audit");
-    assert!(entries.iter().any(|e| e.action == AuditAction::NetworkConnectionUnsupported));
+    assert!(entries
+        .iter()
+        .any(|e| e.action == AuditAction::NetworkConnectionUnsupported));
 }
 
 #[test]
@@ -301,8 +307,7 @@ fn test_secret_redaction_in_audit_and_preview() {
 fn test_action_mismatch_rejected_on_confirm() {
     let audit = AuditLogger::in_memory().expect("audit");
     let adapter = MockNetworkConnectionAdapter::new(MockAdapterConfig::success_all());
-    let service =
-        NetworkConnectionService::new(Box::new(adapter)).with_audit_logger(audit.clone());
+    let service = NetworkConnectionService::new(Box::new(adapter)).with_audit_logger(audit.clone());
 
     let target = wifi_target("wifi-action", "Action-Net");
     let preview = service

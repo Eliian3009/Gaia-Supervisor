@@ -1,9 +1,7 @@
 //! Deep diagnostic tests: parser correctness, read-only guarantees,
 //! truthful unavailability. No test here executes a mutating command.
 
-use gaia_network::deep_diagnostic::{
-    DeepDiagnosticCollector, DeepDiagnosticReport,
-};
+use gaia_network::deep_diagnostic::{DeepDiagnosticCollector, DeepDiagnosticReport};
 
 // The Windows parsers are private to the module; we exercise them through the
 // collector on Windows and validate structural invariants everywhere.
@@ -12,7 +10,14 @@ fn assert_report_is_metadata_only(report: &DeepDiagnosticReport) {
     // No secret material: report must not contain password-like fields.
     let json = serde_json::to_string(report).expect("serializable");
     let lower = json.to_lowercase();
-    for banned in ["password", "passwd", "psk", "apikey", "api_key", "secret\","] {
+    for banned in [
+        "password",
+        "passwd",
+        "psk",
+        "apikey",
+        "api_key",
+        "secret\",",
+    ] {
         assert!(
             !lower.contains(banned),
             "deep diagnostic must never contain '{banned}'"

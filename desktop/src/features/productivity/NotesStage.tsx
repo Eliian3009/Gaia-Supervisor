@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Note } from '../../types';
 import { getTauriBackend } from '../../services/tauri';
 import { ProductivityMetadataRail } from './ProductivityMetadataRail';
@@ -9,7 +9,9 @@ import {
   InstrumentStrip,
   AnalogGauge,
   ModuleCockpitLayout,
+  OperationNotice,
 } from '../../components/industrial';
+import { downloadJson, readJsonFile } from '../../utils/local-data-transfer';
 
 export interface NotesStageProps {
   onAuditLogUpdated?: () => void;
@@ -23,16 +25,20 @@ export function NotesStage({ onAuditLogUpdated }: NotesStageProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [draftTitle, setDraftTitle] = useState('');
   const [draftContent, setDraftContent] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
 
   const selectedNote = notes.find((n) => n.id === selectedId) ?? null;
 
   const loadNotes = useCallback(async () => {
-    const items = searchQuery.trim()
-      ? await backend.searchNotes(searchQuery.trim(), showArchived)
-      : await backend.listNotes(showArchived);
-    setNotes(items);
-    if (selectedId && !items.find((n) => n.id === selectedId)) {
-      setSelectedId(items[0]?.id ?? null);
+    try {
+      const items = searchQuery.trim()
+        ? await backend.searchNotes(searchQuery.trim(), showArchived)
+        : await backend.listNotes(showArchived);
+      setNotes(items);
+      if (selectedId && !items.find((n) => n.id === selectedId)) setSelectedId(items[0]?.id ?? null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     }
   }, [backend, searchQuery, showArchived, selectedId]);
 
@@ -51,34 +57,67 @@ export function NotesStage({ onAuditLogUpdated }: NotesStageProps) {
   }, [selectedNote?.id, selectedNote?.title, selectedNote?.content]);
 
   const handleCreate = async () => {
-    const created = await backend.createNote({
-      title: 'Untitled Note',
-      content: '',
-    });
-    await loadNotes();
-    setSelectedId(created.id);
-    await onAuditLogUpdated?.();
+    try {
+      setError(null);
+      const created = await backend.createNote({ title: 'Untitled Note', content: '' });
+      await loadNotes();
+      setSelectedId(created.id);
+      await onAuditLogUpdated?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
   };
 
   const handleSave = async () => {
     if (!selectedNote) return;
-    await backend.updateNote(selectedNote.id, {
-      title: draftTitle,
-      content: draftContent,
-    });
-    await loadNotes();
-    await onAuditLogUpdated?.();
+    try {
+      setError(null);
+      await backend.updateNote(selectedNote.id, { title: draftTitle, content: draftContent });
+      await loadNotes();
+      await onAuditLogUpdated?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
   };
 
   const handleArchiveToggle = async () => {
     if (!selectedNote) return;
-    if (selectedNote.archived) {
-      await backend.unarchiveNote(selectedNote.id);
-    } else {
-      await backend.archiveNote(selectedNote.id);
+    try {
+      setError(null);
+      if (selectedNote.archived) await backend.unarchiveNote(selectedNote.id);
+      else await backend.archiveNote(selectedNote.id);
+      await loadNotes();
+      await onAuditLogUpdated?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     }
-    await loadNotes();
-    await onAuditLogUpdated?.();
+  };
+
+  const handleImport = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      setError(null);
+      const payload = await readJsonFile(file);
+      if (!Array.isArray(payload)) throw new Error('Le fichier doit contenir une liste de notes.');
+      const imported = payload.filter(
+        (item): item is { title: string; content: string; tags?: string[] } =>
+          typeof item === 'object' && item !== null &&
+          typeof item.title === 'string' && typeof item.content === 'string' &&
+          (item.tags === undefined || (Array.isArray(item.tags) && item.tags.every((tag: unknown) => typeof tag === 'string')))
+      );
+      if (imported.length !== payload.length) {
+        throw new Error('Une ou plusieurs notes sont invalides (titre et contenu requis).');
+      }
+      for (const note of imported) {
+        await backend.createNote({ title: note.title, content: note.content, tags: note.tags });
+      }
+      await loadNotes();
+      await onAuditLogUpdated?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      if (importInputRef.current) importInputRef.current.value = '';
+    }
   };
 
   // Build items for ControlRail
@@ -119,24 +158,50 @@ export function NotesStage({ onAuditLogUpdated }: NotesStageProps) {
                 title="REGISTRE NOTES"
                 items={controlRailItems}
                 headerAction={
-                  <button
-                    type="button"
-                    className="btn-copper-primary btn-sm"
-                    data-testid="notes-new-btn"
-                    onClick={handleCreate}
-                    aria-label="Create note"
-                  >
-                    + NEW
-                  </button>
+                  <div className="productivity-transfer-actions">
+                    <button
+                      type="button"
+                      className="btn-copper-primary btn-sm"
+                      data-testid="notes-new-btn"
+                      onClick={handleCreate}
+                      aria-label="Créer une note"
+                    >
+                      + NEW
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-copper-secondary btn-sm"
+                      data-testid="notes-export-btn"
+                      onClick={() => downloadJson('gaia-notes.json', notes)}
+                    >
+                      EXPORT
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-copper-secondary btn-sm"
+                      data-testid="notes-import-btn"
+                      onClick={() => importInputRef.current?.click()}
+                    >
+                      IMPORT
+                    </button>
+                    <input
+                      ref={importInputRef}
+                      type="file"
+                      accept="application/json,.json"
+                      className="sr-only"
+                      data-testid="notes-import-input"
+                      onChange={(event) => void handleImport(event.target.files?.[0])}
+                    />
+                  </div>
                 }
                 searchBar={
                   <input
                     type="search"
                     className="copper-input productivity-search"
-                    placeholder="Search notes..."
+                    placeholder="Rechercher une note…"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    aria-label="Search notes"
+                    aria-label="Rechercher des notes"
                   />
                 }
                 filterSection={
@@ -147,10 +212,10 @@ export function NotesStage({ onAuditLogUpdated }: NotesStageProps) {
                       checked={showArchived}
                       onChange={(e) => setShowArchived(e.target.checked)}
                     />
-                    <span>Show archived</span>
+                    <span>Afficher les archives</span>
                   </label>
                 }
-                emptyStateText="No notes available"
+                emptyStateText="Aucune note disponible"
                 ariaLabel="Liste des notes"
               />
             </aside>
@@ -177,7 +242,7 @@ export function NotesStage({ onAuditLogUpdated }: NotesStageProps) {
                             type="button"
                             className="btn-copper-secondary btn-sm"
                             data-testid="notes-unarchive-btn"
-                            aria-label="Unarchive note"
+                            aria-label="Désarchiver la note"
                             onClick={handleArchiveToggle}
                           >
                             UNARCHIVE
@@ -187,7 +252,7 @@ export function NotesStage({ onAuditLogUpdated }: NotesStageProps) {
                             type="button"
                             className="btn-copper-secondary btn-sm"
                             data-testid="notes-archive-btn"
-                            aria-label="Archive note"
+                            aria-label="Archiver la note"
                             onClick={handleArchiveToggle}
                           >
                             ARCHIVE
@@ -197,6 +262,7 @@ export function NotesStage({ onAuditLogUpdated }: NotesStageProps) {
                     )
                   }
                 >
+                  {error && <OperationNotice testId="notes-error" message={`Opération impossible : ${error}`} onRetry={loadNotes} />}
                   {selectedNote ? (
                     <div className="industrial-module-editor-wrap">
                       <input
@@ -204,13 +270,13 @@ export function NotesStage({ onAuditLogUpdated }: NotesStageProps) {
                         className="copper-input productivity-title-input"
                         value={draftTitle}
                         onChange={(e) => setDraftTitle(e.target.value)}
-                        aria-label="Note title"
+                        aria-label="Titre de la note"
                       />
                       <textarea
                         className="copper-input productivity-content-input"
                         value={draftContent}
                         onChange={(e) => setDraftContent(e.target.value)}
-                        aria-label="Note content"
+                        aria-label="Contenu de la note"
                       />
                     </div>
                   ) : (
@@ -277,7 +343,7 @@ export function NotesStage({ onAuditLogUpdated }: NotesStageProps) {
                         { label: 'UPDATED', value: selectedNote.updated_at },
                         { label: 'TAGS', value: selectedNote.tags.join(', ') || '—' },
                       ]
-                    : [{ label: 'STATUS', value: 'No note selected' }]
+                    : [{ label: 'ÉTAT', value: 'Aucune note sélectionnée' }]
                 }
               />
               <div className="industrial-gauge-sidebar">
