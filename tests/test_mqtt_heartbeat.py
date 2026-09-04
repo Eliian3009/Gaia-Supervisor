@@ -78,6 +78,72 @@ def test_enabled_publish_uses_configured_private_route(monkeypatch):
     assert seen["payload"]["ts"] == 42.0
 
 
+def test_string_false_is_rejected_without_publish(monkeypatch):
+    import core.gaia_common as gc
+    from core import mqtt_heartbeat
+
+    monkeypatch.setattr(
+        gc,
+        "cfg",
+        lambda key, default=None: "false" if key == "mqtt_enabled" else default,
+    )
+    monkeypatch.setattr(
+        mqtt_heartbeat,
+        "_publish",
+        lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError("publication interdite")),
+    )
+
+    result = mqtt_heartbeat.publish_once()
+
+    assert result["ok"] is False
+    assert result["code"] == "mqtt_config"
+    assert result["published"] is False
+
+
+def test_invalid_mqtt_values_fail_closed_without_exception(monkeypatch):
+    import core.gaia_common as gc
+    from core import mqtt_heartbeat
+
+    cases = [
+        {"mqtt_port": "abc"},
+        {"mqtt_port": 0},
+        {"mqtt_port": 65536},
+        {"mqtt_host": "https://broker.example"},
+        {"mqtt_host": "8.8.8.8"},
+        {"mqtt_host": "host\nname"},
+        {"mqtt_topic_prefix": "gaia/+/heartbeat"},
+        {"mqtt_topic_prefix": "gaia/#"},
+        {"self_name": "mini-pc/bad"},
+        {"mqtt_interval": 0},
+    ]
+
+    base = {
+        "mqtt_enabled": True,
+        "mqtt_host": "10.0.0.1",
+        "mqtt_port": 1883,
+        "mqtt_topic_prefix": "gaia/heartbeat",
+        "mqtt_interval": 30.0,
+        "device_profile": "minipc",
+        "self_name": "mini-pc",
+        "self_role": "head",
+        "node_kind": "canonical",
+    }
+    for override in cases:
+        values = {**base, **override}
+        monkeypatch.setattr(gc, "cfg", lambda key, default=None, values=values: values.get(key, default))
+        monkeypatch.setattr(
+            mqtt_heartbeat,
+            "_publish",
+            lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError("publication interdite")),
+        )
+
+        result = mqtt_heartbeat.publish_once()
+
+        assert result["ok"] is False, override
+        assert result["code"] == "mqtt_config", override
+        assert result["published"] is False, override
+
+
 def test_start_is_noop_when_disabled(monkeypatch):
     import core.gaia_common as gc
     from core import mqtt_heartbeat

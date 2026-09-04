@@ -153,8 +153,38 @@ Aucun `omarchy.iso` n’est inventé.
 5. installation/lancement de Try Omarchy sur PC-Puissance ;
 6. accès iPhone via Tailscale et passerelle Gaia authentifiée.
 
+## Revue indépendante et corrections P1
+
+Une revue indépendante en lecture seule du commit `c6283af` a relevé 0 P0, 3 P1
+et 3 améliorations P2. Les trois P1 ont été reproduits puis corrigés par TDD.
+
+| Réserve | Cause confirmée | Correction | Preuve fraîche |
+|---|---|---|---|
+| P1-TOPO-01 | les profils clients pouvaient renommer les entrées du `NodeRegistry` | topologie construite uniquement depuis `node_pc_ip`/`node_minipc_ip`, noms et rôles canoniques immuables | profils `windows/minipc/tablet/mobile/omarchy` → exactement `pc-puissance` + `mini-pc` |
+| P1-MQTT-01 | `bool("false")` activait MQTT, port invalide levait hors garde, hôte/sujet non validés | booléen strict, port et intervalle bornés, hôte privé/loopback seulement, sujets sans joker/contrôle, démarrage fail-closed | tests négatifs chaîne false, ports, hôtes publics/URL/contrôles, sujets `+/#` |
+| P1-NET-01 | aucune règle bornait Ollama au RJ45 | script `scripts/security/configure_ollama_rj45.ps1` : bind `10.0.0.1`, source `10.0.0.2`, interface Wired, profil Private, anciennes règles Allow larges désactivées | exécution `-Plan` code 0, aucune modification système pendant le test |
+
+Résultats après correction :
+
+```text
+16 passed in 0.43s            # profils + MQTT + déploiement
+24 passed, 9 warnings         # chaîne élargie avec boot et plan existant
+POWERSHELL PLAN:
+  OLLAMA_HOST=10.0.0.1:11434
+  LocalAddress=10.0.0.1
+  RemoteAddress=10.0.0.2
+  InterfaceType=Wired
+  Profile=Private
+  PLAN_ONLY: aucun changement applique
+```
+
+Les P2 restent des améliorations non bloquantes : verrou de concurrence MQTT,
+vérificateur automatique des artefacts USB et manifeste de versions Nobara/Steam.
+
 ## Verdict
 
-Le jalon logiciel est **implémenté et vérifié**. Le projet ne prétend pas que les
-installations matérielles sont terminées : elles restent explicitement en validation
-terrain. Le seul blocage de compilation connu est Device Guard sur le build-script Tauri.
+Le jalon logiciel est **implémenté, revu et vérifié après correction des trois P1**.
+Le projet ne prétend pas que les installations matérielles sont terminées : elles
+restent explicitement en validation terrain. Le script pare-feu a été validé en mode
+`-Plan` ; son application réelle requiert une session administrateur sur PC-Puissance.
+Le seul blocage de compilation connu reste Device Guard sur le build-script Tauri.
