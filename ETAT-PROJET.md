@@ -2,6 +2,24 @@
 
 *Dernière MAJ : 2026-08-15 — **v1.0_Final** · 32 apps · 509 outils ToolRegistry · EXE `Gaia-Opal-1.0_Final.exe`*
 
+## Jalon appareils — PC, mini-PC, tablette, iPhone et Omarchy
+
+| Composant | État | Preuve |
+|---|---|---|
+| Profils runtime | ✅ Implémenté | `core/device_profiles.py` + `boot_os(profile="auto")` |
+| Topologie canonique | ✅ Préservée | `NodeRegistry` = `pc-puissance` + `mini-pc`, aucun nœud client fantôme |
+| Heartbeat MQTT | ✅ Optionnel | `core/mqtt_heartbeat.py` + `boot/mqtt_heartbeat.py`, désactivé par défaut |
+| Mini-PC Nobara | ✅ Script préparé | `scripts/steam-setup.sh --plan`, Steam/MangoHud/Heroic via DNF/Flatpak |
+| Tablette | ✅ Profil client préparé | `installer/config/gaia.tablet.json`, OS matériel à valider avant flash |
+| iPhone | ✅ Profil client préparé | `installer/config/gaia.mobile.json` + passerelle mobile existante |
+| Try Omarchy | ✅ Profil isolé préparé | `installer/config/gaia.omarchy.json`, bundle officiel non-ISO |
+| USB Ventoy | ✅ Manifeste préparé | `installer/usb/ventoy-manifest.json`, ISO Windows/Nobara + bundle Omarchy |
+| Déploiement matériel | ⏳ À exécuter | nécessite mini-PC, tablette et support USB physiques |
+
+Références : `docs/ARCHITECTURE-DEVICES.md`, `docs/PLAN-CONFIGURATION-3-DEVICES.md`,
+`docs/TABLETTE-DEPLOIEMENT.md`. Les preuves de validation sont consignées dans
+`VALIDATION-RESULT.md`.
+
 ## Architecture
 | Couche | Rôle | Entry |
 |--------|------|-------|

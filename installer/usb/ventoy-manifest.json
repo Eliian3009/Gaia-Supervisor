@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "purpose": "Support multiboot et recuperation Gaia",
+  "notes": [
+    "Ventoy demarre uniquement les images ISO prises en charge.",
+    "Try Omarchy est un bundle Windows portable et non une ISO Ventoy.",
+    "Verifier chaque empreinte SHA-256 avant execution ou installation."
+  ],
+  "artifacts": [
+    {
+      "name": "Windows-11.iso",
+      "kind": "boot_iso",
+      "status": "required",
+      "source": "https://www.microsoft.com/software-download/windows11",
+      "sha256": null
+    },
+    {
+      "name": "Nobara.iso",
+      "kind": "boot_iso",
+      "status": "required",
+      "source": "https://nobaraproject.org/download-nobara/",
+      "sha256": null
+    },
+    {
+      "name": "TryOmarchy.exe",
+      "kind": "windows_bundle",
+      "status": "required",
+      "source": "https://github.com/omacom/try-omarchy-windows/releases/download/v0.0.11-preview/TryOmarchy.exe",
+      "sha256": "7ff32ffb7068c5ffdc936f581613645b06493e6c663e4ffddd4ee248b31cec83"
+    },
+    {
+      "name": "rootfs.ext4.zst",
+      "kind": "try_omarchy_guest",
+      "status": "required",
+      "source": "https://github.com/omacom/try-omarchy-windows/releases/download/v0.0.11-preview/rootfs.ext4.zst",
+      "sha256": "9651cf30f403ef3e130293d6ffd3b68dabdc07143044d2894067af5e4f21365e"
+    },
+    {
+      "name": "vmlinuz-linux",
+      "kind": "try_omarchy_guest",
+      "status": "required",
+      "source": "https://github.com/omacom/try-omarchy-windows/releases/download/v0.0.11-preview/vmlinuz-linux",
+      "sha256": "3006fd2b850825f7d3174e9d7dd7d714dbd830ac07dc2643d4541e4953857fac"
+    },
+    {
+      "name": "initramfs-linux.img",
+      "kind": "try_omarchy_guest",
+      "status": "required",
+      "source": "https://github.com/omacom/try-omarchy-windows/releases/download/v0.0.11-preview/initramfs-linux.img",
+      "sha256": "d732a79ae5ee29af59ccf57dd4e953a815930d95193cbb5d1a590b5e85c75bfd"
+    },
+    {
+      "name": "SHA256SUMS",
+      "kind": "integrity",
+      "status": "required",
+      "source": "https://github.com/omacom/try-omarchy-windows/releases/download/v0.0.11-preview/SHA256SUMS",
+      "sha256": "dbbffa758eb5164fb2b4f41ccc6de5ddbc03d2560515ab54b5115460fcc3d1d4"
+    },
+    {
+      "name": "winq-emu-alpha10-portable.zip",
+      "kind": "try_omarchy_runtime",
+      "status": "optional",
+      "source": "https://github.com/omacom/try-omarchy-windows/releases/download/v0.0.11-preview/winq-emu-alpha10-portable.zip",
+      "sha256": "e8d0bef993f27bc4caad507ee9da4f310073c14a92baac56ceb6ef111d801e3c"
+    }
+  ]
+}

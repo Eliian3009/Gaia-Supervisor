@@ -1,0 +1,15 @@
+{
+  "device_profile": "mobile",
+  "node_kind": "client",
+  "register_as_node": false,
+  "self_name": "mobile-client",
+  "self_role": "client",
+  "ui_mode": "novice",
+  "server_host": "127.0.0.1",
+  "mobile_allowed": true,
+  "mqtt_enabled": false,
+  "mqtt_host": "127.0.0.1",
+  "mqtt_port": 1883,
+  "mqtt_topic_prefix": "gaia/heartbeat",
+  "mqtt_interval": 30.0
+}

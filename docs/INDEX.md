@@ -19,7 +19,7 @@
 | [`ARBORESCENCE-FONCTIONNELLE.md`](../ARBORESCENCE-FONCTIONNELLE.md) | Arborescence fonctionnelle (apps/kernel/modules/core) |
 
 ### 🏗️ Architecture & Core
-`docs/ARCHITECTURE.md` · `docs/ENTRYPOINTS.md` · `docs/CONFIG.md` · `docs/INTEGRATIONS.md` · `docs/LEGACY.md` · `docs/LOCALAI-BACKEND.md` · `docs/GAIA-OS-SPACES-STACK.md` · `docs/HF-SPACES-AGENTS.md`
+`docs/ARCHITECTURE.md` · **[`ARCHITECTURE-DEVICES.md`](ARCHITECTURE-DEVICES.md)** · **[`PLAN-CONFIGURATION-3-DEVICES.md`](PLAN-CONFIGURATION-3-DEVICES.md)** · `docs/ENTRYPOINTS.md` · `docs/CONFIG.md` · `docs/INTEGRATIONS.md` · `docs/LEGACY.md` · `docs/LOCALAI-BACKEND.md` · `docs/GAIA-OS-SPACES-STACK.md` · `docs/HF-SPACES-AGENTS.md`
 
 ### 📱 Apps & Agents
 `docs/APPS.md` · `docs/AGENTS-SPECIALISES.md` · `docs/AGENT-STACK.md` · `docs/EQUIPE-AGENTS.md` · `docs/AGENT-MEMORY-LAYERS.md` · `docs/AGENT-TRACES-DATASETS.md` · `docs/agents/` · `docs/agent-book/`
