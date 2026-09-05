@@ -1,5 +1,0 @@
-[autorun]
-open=startup.bat
-label=Gaia-Lien-MiniPC
-icon=gaia.ico
-action=Configurer le lien RJ45 avec la machine puissance

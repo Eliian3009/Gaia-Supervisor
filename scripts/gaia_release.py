@@ -6,13 +6,15 @@ import argparse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION_FILE = ROOT / "VERSION"
+VERSION_MANIFEST = ROOT / "VERSION_MANIFEST.json"
 
 
 def read_version() -> str:
-    if not VERSION_FILE.is_file():
-        raise SystemExit(f"VERSION introuvable : {VERSION_FILE}")
-    return VERSION_FILE.read_text(encoding="utf-8").strip()
+    if not VERSION_MANIFEST.is_file():
+        raise SystemExit(f"VERSION_MANIFEST.json introuvable : {VERSION_MANIFEST}")
+    import json
+    data = json.loads(VERSION_MANIFEST.read_text(encoding="utf-8"))
+    return data["_gaia_meta"]["gaia_version"]
 
 
 def dist_stamp(version: str | None = None) -> str:

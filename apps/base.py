@@ -733,3 +733,6 @@ def selected_text(list_widget) -> str:
     item = list_widget.currentItem()
     return item.text() if item else ""
 
+
+# Compatibilité — anciens imports utilisent le nom GaiaAppShell pour le panneau de base
+GaiaAppShell = BaseAppPanel

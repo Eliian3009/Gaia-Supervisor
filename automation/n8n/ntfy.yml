@@ -1,6 +1,0 @@
-# ntfy.yml — config minimale ntfy local (offline)
-base-url: "http://10.0.0.1:8080"
-cache-file: "/var/lib/ntfy/cache.db"
-cache-duration: "12h"
-attachment-cache-dir: "/var/lib/ntfy/attachments"
-listen-http: ":80"

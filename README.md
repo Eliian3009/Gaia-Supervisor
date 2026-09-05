@@ -26,7 +26,48 @@ Checklist publication : [`docs/PUBLICATION.md`](docs/PUBLICATION.md)
 
 ---
 
-## En bref (ce qui existe vraiment)
+## Structure du dépôt (état actuel)## Structure du dépôt (état actuel)
+
+```
+Gaia-Supervisor/
+├──📦 apps/                     # Applications Gaia (32 panneaux PyQt6)
+├──📦 boot/                     # Boot system
+├──📦 bus/                      # Bus NATS (client.py, test_mesh.py)
+├──📁 config/                   # Configuration JSON/YAML
+├──📦 core/                     # Noyau GA-IA (120+ fichiers)
+├──📁 data/                     # Données métiers
+├──📁 desktop/                  # Tauri 2 + React/TS
+│   ├── src/                    # Frontend React/TS
+│   └── src-tauri/              # Backend Rust (Cargo.toml, main.rs, tauri.conf.json)
+├──📁 docs/                     # Documentation (135+ fichiers .md)
+├──📦 edge/                     # Edge AI (4 modules)
+├──📁 installer/                # Installation Windows
+├──📦 kernel/                   # Kernel GA-OS (30+ fichiers)
+├──📁 logs/                     # Logs
+├──📁 memory/                   # Mémoire persistante
+├──📦 modules/                  # Modules GA-IA (50+ fichiers)
+├──📁 registry/                 # Registre
+├──📦 scripts/                  # Scripts divers (60+ fichiers)
+├──📁 skills/                   # Skills Hermes Agent (19 skills)
+├──📦 ui/                       # Interface PyQt6 (40+ fichiers)
+├──📦 voice/                    # Services vocaux (ASR/TTS)
+│
+├──📄 os.py                     # Boot kernel Gaia-OS
+├──📄 gaia_opal_run.py          # Lanceur principal Gaia-Opal
+├──📄 GaiaLauncher.pyw          # Lanceur Windows (pyw)
+├──📄 supervisor.py             # Superviseur web legacy (FastAPI/UVicorn)
+├──📄 leaf_connect.py           # Client de connexion minimal
+├──📄 VERSION_MANIFEST.json     # Version 1.0_Final
+├──📄 gaia_common.cfg           # Configuration commune
+├──📄 requirements.txt          # Dépendances Python
+├──📄 pyproject.toml            # Configuration Python
+├──📄 SKELETTE.md               # Structure détaillée du dépôt
+├──📄 README.md                 # Ce fichier
+├──📄 SECURITY.md               # Politique sécurité TRUST=0
+└──🗄 _archive/                 # Archivé (legacy, tests, outils, modules_transition...)
+```
+
+En bref (ce qui existe vraiment)
 
 | Élément | Réalité vérifiée |
 |---------|------------------|
