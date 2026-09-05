@@ -232,6 +232,7 @@ print(f"[Gaia-Opal] demarre {TS} | base={_base} | python={sys.executable}")
 print(f"[Gaia-Opal] log={LOG_PATH} | crash={CRASH_LOG} | pyqt6={_has_pyqt}")
 
 sys.path.insert(0, str(HERE))
+PROCESSES = []  # initialisé au niveau module pour PyInstaller
 _boot_ok = False
 try:
     import runpy
@@ -241,8 +242,23 @@ try:
     except Exception:
         pass
     print("[Gaia-Opal] boot os.py native ...")
-    sys.argv = [str(HERE / "os.py"), "native"]
-    runpy.run_path(str(HERE / "os.py"), run_name="__main__")
+    # Sous PyInstaller, runpy.run_path échoue (namespace __main__ gelé).
+    # On utilise subprocess : lance os.py comme processus enfant dans le même venv.
+    # C'est équivalent à ce que fait os.py lui-même pour _start_native().
+    import subprocess
+    _child_env = dict(os.environ)
+    _pp = _child_env.get("PYTHONPATH", "")
+    _extra = [str(HERE), str(HERE / "core"), str(HERE / "modules")]
+    _pp_parts = [p for p in _pp.split(os.pathsep) if p] + _extra
+    _child_env["PYTHONPATH"] = os.pathsep.join(dict.fromkeys(_pp_parts))
+    _proc = subprocess.Popen(
+        [sys.executable, str(HERE / "os.py"), "native"],
+        cwd=str(HERE),
+        env=_child_env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    PROCESSES.append(("native", _proc))
     _boot_ok = True
 except SystemExit:
     _boot_ok = True

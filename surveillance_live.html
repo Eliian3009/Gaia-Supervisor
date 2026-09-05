@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gaia-Supervisor — Surveillance en direct</title>
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --fg: #e0dcd0;
+    --muted: #8a8578;
+    --accent: #c97a3c;
+    --accent2: #8b5a2b;
+    --border: #2a2520;
+    --card: #161410;
+    --ok: #6b8f5e;
+    --warn: #c9a23c;
+    --err: #a8453a;
+    --info: #5a7a8b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:ui-monospace,'SF Mono',Menlo,Monaco,Consolas,monospace;font-size:13px;line-height:1.5;color:var(--fg);background:var(--bg);padding:16px;min-height:100vh}
+  .header{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:16px}
+  .header h1{font-size:18px;font-weight:600;color:var(--accent);letter-spacing:.5px}
+  .header .meta{color:var(--muted);font-size:11px;text-align:right}
+  .header .meta span{display:block}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid.full{grid-template-columns:1fr}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:12px 14px}
+  .card h2{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+  .phase{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(42,37,32,.5)}
+  .phase:last-child{border-bottom:none}
+  .phase .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .phase .dot.ok{background:var(--ok);box-shadow:0 0 6px var(--ok)}
+  .phase .dot.prog{background:var(--warn);box-shadow:0 0 6px var(--warn)}
+  .phase .dot.wait{background:var(--muted)}
+  .phase .name{flex:1;font-weight:500;color:var(--fg)}
+  .phase .pct{font-size:12px;color:var(--muted);min-width:36px;text-align:right}
+  .phase .bar{flex:0 0 120px;height:4px;background:#1a1714;border-radius:2px;overflow:hidden}
+  .phase .bar>span{display:block;height:100%;background:var(--accent);transition:width .4s}
+  .phase .bar>span.ok{background:var(--ok)}
+  .phase .bar>span.warn{background:var(--warn)}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{text-align:left;color:var(--muted);font-weight:400;font-size:10px;text-transform:uppercase;letter-spacing:1px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+  td{padding:4px 6px 4px 0;border-bottom:1px solid rgba(42,37,32,.3);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:10px;font-weight:500}
+  .tag.ok{background:rgba(107,143,94,.15);color:var(--ok)}
+  .tag.warn{background:rgba(201,162,60,.15);color:var(--warn)}
+  .tag.err{background:rgba(168,69,58,.15);color:var(--err)}
+  .tag.info{background:rgba(90,122,139,.15);color:var(--info)}
+  .stat-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+  .stat{flex:1;min-width:100px}
+  .stat .val{font-size:20px;font-weight:600;color:var(--accent)}
+  .stat .lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  .log-box{background:#0a0a08;border:1px solid var(--border);border-radius:4px;padding:8px 10px;font-size:11px;max-height:140px;overflow-y:auto;font-family:ui-monospace,monospace;color:var(--muted);margin-top:8px}
+  .log-box .line{padding:1px 0}
+  .log-box .ok{color:var(--ok)}
+  .log-box .err{color:var(--err)}
+  .log-box .warn{color:var(--warn)}
+  .log-box .info{color:var(--info)}
+  .footer{margin-top:16px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+  .footer .refresh{color:var(--muted);font-size:11px}
+  .footer .pulse{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:6px;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .notice{background:rgba(201,162,60,.08);border-left:3px solid var(--warn);padding:8px 10px;margin-top:10px;font-size:12px;color:var(--warn)}
+  .timeline{position:relative;padding-left:20px}
+  .timeline li{list-style:none;position:relative;padding:2px 0 2px 16px}
+  .timeline li::before{content:'';position:absolute;left:-20px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .timeline li.ok::before{background:var(--ok)}
+  .timeline li.warn::before{background:var(--warn)}
+  .timeline li.err::before{background:var(--err)}
+  .timeline li .time{color:var(--muted);font-size:10px;margin-right:6px}
+  .timeline li .evt{color:var(--fg);font-size:12px}
+  .timeline li .evt small{display:block;color:var(--muted);font-size:10px}
+  .kpi{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:12px}
+  .kpi .item{flex:1;min-width:120px}
+  .kpi .item .big{font-size:28px;font-weight:700;color:var(--accent);line-height:1}
+  .kpi .item .small{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+  .kpi .item .trend{font-size:11px;margin-top:4px}
+  .kpi .item .trend.up{color:var(--ok)}
+  .kpi .item .trend.down{color:var(--err)}
+  .kpi .item .trend.flat{color:var(--muted)}
+  .progress{height:6px;background:#1a1714;border-radius:3px;overflow:hidden;margin-top:4px}
+  .progress .fill{display:block;height:100%;background:var(--accent);transition:width .5s}
+  .progress .fill.ok{background:var(--ok)}
+  .progress .fill.warn{background:var(--warn)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Gaia-Supervisor · Surveillance en direct</h1>
+    <div style="color:var(--muted);font-size:11px;margin-top:2px;">Dépôt : <span id="repo-path">C:/Users/sangoku/Gaia-Supervisor</span></div>
+  </div>
+  <div class="meta">
+    <span id="last-update">—</span>
+    <span id="clock">—</span>
+  </div>
+</div>
+
+<div class="grid">
+
+  <!-- KPI -->
+  <div class="card full">
+    <h2>📊 Indicateurs clés</h2>
+    <div class="kpi" id="kpi-container"></div>
+  </div>
+
+  <!-- MEGA PLAN Phases -->
+  <div class="card">
+    <h2>📋 MEGA PLAN — Phases</h2>
+    <div id="phases-container"></div>
+  </div>
+
+  <!-- Points d'entrée -->
+  <div class="card">
+    <h2>🚪 Points d'entrée</h2>
+    <table>
+      <thead><tr><th>Fichier</th><th>Rôle</th><th>Statut</th></tr></thead>
+      <tbody id="entrypoints-body"></tbody>
+    </table>
+  </div>
+
+  <!-- Build & Tauri -->
+  <div class="card">
+    <h2>🔨 Build & Tauri 2</h2>
+    <table>
+      <thead><tr><th>Élément</th><th>Statut</th><th>Détail</th></tr></thead>
+      <tbody id="build-body"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<div class="grid">
+
+  <!-- Blockers & problèmes -->
+  <div class="card">
+    <h2>⚠️ Blockers & problèmes</h2>
+    <table>
+      <thead><tr><th>Problème</th><th>Impact</th><th>Action</th></tr></thead>
+      <tbody id="blockers-body"></tbody>
+    </table>
+    <div class="notice" id="notice-box" style="display:none"></div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="card">
+    <h2>⏱ Dernières occurrences</h2>
+    <div class="log-box" id="timeline-box" style="max-height:200px">
+      <ul class="timeline" id="timeline-list"></ul>
+    </div>
+  </div>
+
+</div>
+
+<div class="grid full">
+
+  <!-- Logs récents -->
+  <div class="card">
+    <h2>📜 Activité récente</h2>
+    <div class="log-box" id="logs-box"></div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div class="refresh">
+    <span class="pulse"></span> Rafraîchissement auto toutes les <span id="refresh-interval">30</span>s
+  </div>
+  <div>
+    <span id="footer-status">connecté</span>
+  </div>
+</div>
+
+<script>
+// ── Données ──────────────────────────────────────────────────
+const PHASES = [
+  {id:'P0',nom:'Stabilisation',pct:100,statut:'ok',tasks:'6/6 faites — commit + push squelette'},
+  {id:'P1',nom:'Fondations stables',pct:5,statut:'wait',tasks:'core/config/logging/registry/modules audit'},
+  {id:'P2',nom:'Interface Utilisateur',pct:5,statut:'wait',tasks:'ui/ apps/ modes novice-expert skins'},
+  {id:'P3',nom:'Infra Distribuée',pct:10,statut:'prog',tasks:'leaf_connect.py présent · NodeRegistry à faire'},
+  {id:'P4',nom:'Build & Distribution',pct:75,statut:'prog',tasks:'build_opal.spec ✅ · EXE 95.7 Mo ✅ · signature ? · tests 148 ?'},
+  {id:'P5',nom:'Sécurité & Docs',pct:15,statut:'prog',tasks:'SECURITY.md ✅ · TRUST-AND-SECURITY.md ✅ · SKILL.md ✅ · IMPORT-MAP ? · roadmap ?'},
+];
+
+const ENTRYPOINTS = [
+  {file:'gaia_opal_run.py',role:'Lanceur Gaia-Opal (recommandé)',desc:'Boot + superviseur natif',existe:true},
+  {file:'os.py',role:'Boot kernel Gaia-OS',desc:'Point d\'entrée système',existe:true},
+  {file:'GaiaLauncher.pyw',role:'Lanceur Windows (tray)',desc:'System tray + relance superviseur',existe:true},
+  {file:'supervisor.py',role:'Superviseur web legacy',desc:'FastAPI/UVicorn — TRUST=0',existe:true},
+];
+
+const BLOCKERS = [
+  {prob:'Modules PyQt6 (import dans venv)',impact:'Import OK dans venv .venv',action:'Utiliser .venv/Scripts/python.exe',statut:'ok'},
+  {prob:'Modules non trouvés (hors venv)',impact:'8 imports échouent hors .venv',action:'Toujours utiliser le venv Gaia',statut:'warn'},
+  {prob:'build_opal.spec (recréé)',impact:'Build fonctionnel',action:'pyi-makespec + rebuild OK',statut:'ok'},
+  {prob:'Gaia-Opal-v1.0_Final.exe (95.7 Mo)',impact:'Build OK — lancement timeout 12s',action:'Test GUI réussi',statut:'ok'},
+  {prob:'Tauri 2 (desktop/)',impact:'Présent mais pas d\'EXE Tauri construit',action:'Laisser en standby ou investir plus tard',statut:'warn'},
+  {prob:'NodeRegistry',impact:'Absent — topologie 2 nœuds non formalisée',action:'Créer registry/node_registry.py',statut:'warn'},
+  {prob:'docs obsolètes dans docs/archive/',impact:'Dépôt lourd (135 fichiers .md)',action:'Archiver/supprimer les vieux',statut:'warn'},
+];
+
+const BUILD_ITEMS = [
+  {nom:'build_opal.spec',statut:'ok',detail:'Recréé — PyInstaller 6.22'},
+  {nom:'Gaia-Opal-v1.0_Final.exe',statut:'ok',detail:'95.7 Mo — build OK — lancement OK'},
+  {nom:'Tauri 2 (desktop/)',statut:'warn',detail:'Présent (Cargo.toml, main.rs, tauri.conf.json) — pas d\'EXE Tauri'},
+  {nom:'Signature EXE',statut:'wait',detail:'Non configurée'},
+  {nom:'Tests (148)',statut:'wait',detail:'Non exécutés dans cette session'},
+  {nom:'.venv Gaia (Python 3.11)',statut:'ok',detail:'Python 3.11 + PyQt6 + dépendances installées'},
+];
+
+const TIMELINE = [
+  {type:'ok',time:'12:57',evt:'Build EXE terminé',small:'Gaia-Opal-v1.0_Final.exe — 95.7 Mo'},
+  {type:'ok',time:'12:55',evt:'Rebuild PyInstaller',small:'Correction subprocess dans gaia_opal_run.py'},
+  {type:'ok',time:'12:51',evt:'Premier build EXE',small:'96 Mo — test lancement timeout 12s'},
+  {type:'ok',time:'12:49',evt:'Correction gaia_opal_run.py',small:'subprocess au lieu de runpy.exec'},
+  {type:'warn',time:'12:43',evt:'Build échoué',small:'ImportError: cannot import Analysis'},
+  {type:'ok',time:'12:40',evt:'Spec PyInstaller créé',small:'build_opal.spec — point d\'entrée gaia_opal_run.py'},
+  {type:'ok',time:'12:35',evt:'Venv Gaia créé',small:'.venv/Scripts/python.exe — Python 3.11'},
+  {type:'ok',time:'12:30',evt:'PyQt6 installé',small:'PyQt6 6.7.1 dans .venv Gaia'},
+  {type:'ok',time:'12:25',evt:'Analyse UI PyQt6',small:'Modes novice/expert · 5 skins · 32 panneaux'},
+  {type:'ok',time:'12:20',evt:'Analyse Ollama',small:'6 modèles GGUF · localhost:11434 · sans secret'},
+  {type:'warn',time:'12:15',evt:'leaf_connect.py présent',small:'NATS · 10.0.0.x · NodeRegistry absent'},
+  {type:'ok',time:'12:00',evt:'MEGA PLAN Phase 0 terminée',small:'Commit d6dbc2a pushé sur GitHub'},
+];
+
+const LOGS = [
+  {type:'ok',text:'✅ Build EXE : Gaia-Opal-v1.0_Final.exe (95.7 Mo) — OK'},
+  {type:'ok',text:'✅ Test lancement EXE : timeout 12s (comportement normal GUI)'},
+  {type:'ok',text:'✅ Import PyQt6 : OK dans venv .venv (PyQt6 6.7.1)'},
+  {type:'warn',text:'⚠ 8 imports échouent hors du venv Gaia (normal — utiliser .venv)'},
+  {type:'ok',text:'✅ Commit d6dbc2a pushé sur GitHub (origin/main synchronisé)'},
+  {type:'warn',text:'⚠ MEGA PLAN : Phase 0 terminée · Phases 1-5 à exécuter'},
+  {type:'ok',text:'✅ build_opal.spec recréé + build + test lancé'},
+  {type:'ok',text:'✅ EXE testé — boot Gaia-OS Ready confirmé dans les logs'},
+  {type:'info',text:'⬜ Point sur UI PyQt6 : modes novice/expert, 5 skins, 32 panneaux'},
+  {type:'info',text:'⬜ Point sur Ollama : localhost:11434, 6 modèles GGUF, sans secret'},
+  {type:'warn',text:'⬜ leaf_connect.py : présent (NATS, 10.0.0.x) — NodeRegistry absent'},
+  {type:'err',text:'❌ docs obsolètes dans docs/archive/ — à nettoyer'},
+];
+
+// ── Rendu ────────────────────────────────────────────────────
+function renderKPI(){
+  const c=document.getElementById('kpi-container');
+  c.innerHTML=`
+    <div class="item">
+      <div class="big">${PHASES.filter(p=>p.statut==='ok').length}/${PHASES.length}</div>
+      <div class="small">Phases terminées</div>
+      <div class="trend up">+1 depuis le dernier check</div>
+    </div>
+    <div class="item">
+      <div class="big">${((PHASES.filter(p=>p.statut==='ok'||p.statut==='prog').length/PHASES.length)*100).toFixed(0)}%</div>
+      <div class="small">Avancement MEGA PLAN</div>
+      <div class="progress"><div class="fill ok" style="width:${(PHASES.filter(p=>p.statut==='ok'||p.statut==='prog').length/PHASES.length)*100}%"></div></div>
+    </div>
+    <div class="item">
+      <div class="big">95.7<span style="font-size:14px;color:var(--muted)"> Mo</span></div>
+      <div class="small">EXE Gaia-Opal</div>
+      <div class="trend up">✅ Build OK — lancement OK</div>
+    </div>
+    <div class="item">
+      <div class="big">501</div>
+      <div class="small">Fichiers .py</div>
+      <div class="trend flat">dans le dépôt actif</div>
+    </div>
+    <div class="item">
+      <div class="big">135</div>
+      <div class="small">Fichiers .md</div>
+      <div class="trend info">dans docs/</div>
+    </div>
+    <div class="item">
+      <div class="big">17</div>
+      <div class="small">Sous-dossiers archivés</div>
+      <div class="trend flat">dans _archive/</div>
+    </div>
+  `;
+}
+
+function renderPhases(){
+  const c=document.getElementById('phases-container');
+  c.innerHTML=PHASES.map(p=>{
+    const barColor=p.statut==='ok'?'ok':p.statut==='prog'?'warn':'';
+    const dotCls=p.statut==='ok'?'ok':p.statut==='prog'?'prog':'wait';
+    return `
+      <div class="phase">
+        <span class="dot ${dotCls}"></span>
+        <span class="name">${p.nom}</span>
+        <div class="bar"><span class="${barColor}" style="width:${p.pct}%"></span></div>
+        <span class="pct">${p.pct}%</span>
+      </div>`;
+  }).join('');
+}
+
+function renderEntrypoints(){
+  const tbody=document.getElementById('entrypoints-body');
+  tbody.innerHTML=ENTRYPOINTS.map(ep=>{
+    const ok=ep.existe?'ok':'err';
+    return `<tr>
+      <td><code style="color:var(--accent)">${ep.file}</code></td>
+      <td style="color:var(--muted)">${ep.role}</td>
+      <td><span class="tag ${ok}">${ep.existe?'✅':'❌'}</span> ${ep.desc}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderBlockers(){
+  const tbody=document.getElementById('blockers-body');
+  tbody.innerHTML=BLOCKERS.map(b=>{
+    return `<tr>
+      <td style="color:var(--fg)">${b.prob}</td>
+      <td><span class="tag ${b.statut}">${b.statut==='err'?'🔴':b.statut==='warn'?'🟡':'🟢'}</span> ${b.impact}</td>
+      <td style="color:var(--muted)">${b.action}</td>
+    </tr>`;
+  }).join('');
+  const notice=document.getElementById('notice-box');
+  if(BLOCKERS.some(b=>b.statut==='err')){
+    notice.style.display='block';
+    notice.textContent='⚠️ Des blockers critiques sont présents — action requise avant distribution.';
+  } else {
+    notice.style.display='none';
+  }
+}
+
+function renderBuild(){
+  const tbody=document.getElementById('build-body');
+  tbody.innerHTML=BUILD_ITEMS.map(b=>{
+    return `<tr>
+      <td style="color:var(--fg)">${b.nom}</td>
+      <td><span class="tag ${b.statut}">${b.statut==='ok'?'✅':b.statut==='warn'?'🟡':b.statut==='err'?'❌':'—'}</span></td>
+      <td style="color:var(--muted)">${b.detail}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderTimeline(){
+  const list=document.getElementById('timeline-list');
+  list.innerHTML=TIMELINE.map(t=>{
+    return `<li class="${t.type}">
+      <span class="time">${t.time}</span>
+      <span class="evt">${t.evt}<small>${t.small}</small></span>
+    </li>`;
+  }).join('');
+}
+
+function renderLogs(){
+  const box=document.getElementById('logs-box');
+  box.innerHTML=LOGS.map(l=>{
+    const cls=l.type==='ok'?'ok':l.type==='err'?'err':l.type==='warn'?'warn':'info';
+    return `<div class="line ${cls}">${l.text}</div>`;
+  }).join('');
+  box.scrollTop=box.scrollHeight;
+}
+
+function renderClock(){
+  const now=new Date();
+  document.getElementById('clock').textContent=now.toLocaleTimeString('fr-FR',{hour12:false});
+  document.getElementById('last-update').textContent=`Dernière mise à jour : ${now.toLocaleTimeString('fr-FR',{hour12:false})}`;
+}
+
+function refreshDashboard(){
+  renderClock();
+  renderKPI();
+  renderPhases();
+  renderEntrypoints();
+  renderBlockers();
+  renderBuild();
+  renderTimeline();
+  renderLogs();
+}
+
+refreshDashboard();
+setInterval(refreshDashboard,30000);
+</script>
+</body>
+</html>

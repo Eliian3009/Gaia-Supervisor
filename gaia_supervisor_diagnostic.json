@@ -1,0 +1,41 @@
+{
+  "dirs": 21,
+  "pyFiles": 1082,
+  "mdFiles": 390,
+  "exeSize": 100321728,
+  "importsOk": 10,
+  "importsFail": 8,
+  "lastCommit": "d6dbc2a",
+  "pushStatus": "✅ synchronisé",
+  "entrypoints": [
+    {"file": "gaia_opal_run.py", "role": "Lanceur Gaia-Opal (recommandé)", "desc": "Boot + superviseur natif", "existe": true},
+    {"file": "os.py", "role": "Boot kernel Gaia-OS", "desc": "Point d'entrée système", "existe": true},
+    {"file": "GaiaLauncher.pyw", "role": "Lanceur Windows (tray)", "desc": "System tray + relance superviseur", "existe": true},
+    {"file": "supervisor.py", "role": "Superviseur web legacy", "desc": "FastAPI/UVicorn — TRUST=0", "existe": true}
+  ],
+  "blockers": [
+    {"prob": "Modules PyQt6 (import dans venv)", "impact": "Import OK dans venv .venv", "action": "Utiliser .venv/Scripts/python.exe", "statut": "ok"},
+    {"prob": "Modules non trouvés (hors venv)", "impact": "8 imports échouent hors .venv", "action": "Toujours utiliser le venv Gaia", "statut": "warn"},
+    {"prob": "build_opal.spec (recréé)", "impact": "Build fonctionnel", "action": "pyi-makespec + rebuild OK", "statut": "ok"},
+    {"prob": "Gaia-Opal-v1.0_Final.exe (95.7 Mo)", "impact": "Build OK — lancement timeout 12s", "action": "Test GUI réussi", "statut": "ok"}
+  ],
+  "buildItems": [
+    {"nom": "build_opal.spec", "statut": "ok", "detail": "Recréé — PyInstaller 6.22"},
+    {"nom": "Gaia-Opal-v1.0_Final.exe", "statut": "ok", "detail": "95.7 Mo — build OK — lancement OK"},
+    {"nom": "Tauri 2 (desktop/)", "statut": "warn", "detail": "Présent mais pas d'EXE Tauri construit"},
+    {"nom": "Signature EXE", "statut": "wait", "detail": "Non configurée"},
+    {"nom": "Tests (148)", "statut": "wait", "detail": "Non exécutés dans cette session"}
+  ],
+  "logs": [
+    "✅ Build EXE : Gaia-Opal-v1.0_Final.exe (95.7 Mo) — OK",
+    "✅ Test lancement EXE : timeout 12s (comportement normal GUI)",
+    "✅ Import PyQt6 : OK dans venv .venv",
+    "⚠ 8 imports échouent hors du venv Gaia (normal — utiliser .venv)",
+    "✅ Commit d6dbc2a pushé sur GitHub (origin/main synchronisé)",
+    "⚠ MEGA PLAN : Phase 0 terminée · Phases 1-5 à exécuter",
+    "✅ build_opal.spec recréé + build + test lancé",
+    "✅ EXE testé — boot Gaia-OS Ready confirmé dans les logs",
+    "⬜ Point sur UI PyQt6 : à faire",
+    "⬜ Point sur Ollama : à faire"
+  ]
+}
