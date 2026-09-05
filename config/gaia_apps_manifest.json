@@ -290,7 +290,7 @@
       "title": "Cube",
       "description": "Accueil Ga-ia — interface minimaliste",
       "icon": "🧊",
-      "factory_path": "ui_cube",
+      "factory_path": "ui.ui_cube",
       "class_name": "CubeHome",
       "status": "ok",
       "local_modules": [

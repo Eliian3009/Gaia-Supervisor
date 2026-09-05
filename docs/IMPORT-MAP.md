@@ -1,594 +1,179 @@
-# IMPORT-MAP — Cartographie des imports Gaia-OS
+# IMPORT-MAP — Cartographie des dépendances Gaia-OS
 
-**Généré automatiquement** — scan de tous les fichiers `.py` actifs (hors archives/backups/cache).
-
-📊 **479 fichiers `.py` actifs** — **465 fichiers avec imports** — **3524 imports total**
-
----
-
-## 1. Packages et leurs imports internes
-
-| Package | Fichiers l'utilisant | Imports internes depuis ce package |
-|---------|----------------------|------------------------------------|
-| `apps` | 68 | apps.agenda.calendar_format, apps.agenda.calendar_widget, apps.agenda.event_dialog, apps.base, apps.connection_hub.panel, apps.contacts.panel, apps.creation_hub.panel, apps.gaia_hub.panel, apps.imagegen.panel, apps.knowledge.panel, apps.notes.panel, apps.registry, apps.settings.panel, apps.terminal.panel |
-| `boot` | 1 | boot |
-| `bus` | 3 | bus.client |
-| `core` | 267 | core, core.action_log, core.agents, core.agents.bridge, core.agents.coverage, core.agents.nav, core.agents.routing, core.agents.team, core.agents.types, core.audit_trail, core.autopilot, core.companion_vibes, core.confirm_tokens, core.creations_bus, core.defect_log, core.device_profiles, core.env_guard, core.episodic_memory, core.error_log, core.eval_models, core.exceptions, core.friendly_reply, core.function_calling, core.gaia_apps_manifest, core.gaia_backup, core.gaia_chat, core.gaia_common, core.gaia_real_env, core.gaia_secrets, core.integrations_registry, core.intent_router, core.interaction_observer, core.knowledge, core.logger, core.mail_unread_state, core.memory_store, core.models_config, core.module_ergonomics, core.monitoring, core.network_backend_pref, core.nl_intents, core.observability, core.phase_correction_agents, core.plugin_loader, core.routers, core.skills, core.state_store, core.ui_mode, core.ui_skin, core.user_profiles, core.version_meta |
-| `edge` | 6 | edge.edge_llm, edge.gaia_service, edge.llm_streamer, edge.node_agent |
-| `kernel` | 70 | kernel, kernel.audit, kernel.boot, kernel.budget, kernel.eventbus, kernel.frigate_bridge, kernel.gaia, kernel.kernel, kernel.mesh_recovery, kernel.node, kernel.orchestrator, kernel.router, kernel.service, kernel.supervisor_agent, kernel.sysapi, kernel.tool, kernel.transport |
-| `modules` | 75 | modules, modules.agent_loop, modules.auto_eval, modules.bluetooth_devices, modules.code_review_graph_bridge, modules.code_reviewer, modules.creations_bus, modules.dashboard_families, modules.email_client, modules.face_engine, modules.face_uniface, modules.frigate_bridge, modules.gaia_offload, modules.health_dash, modules.image_perf, modules.image_quality, modules.mobile_app, modules.multi_llm_orchestrator, modules.multi_model_router, modules.network_devices, modules.network_force_recovery, modules.oauth_graph, modules.oauth_qr, modules.omniroute_local, modules.openship_deploy, modules.rag_docs, modules.registry_v300, modules.ruview_bridge, modules.unreal_bridge, modules.vector_store, modules.vision_engine, modules.worldmonitor_feed |
-| `registry` | 1 | registry |
-| `scripts` | 2 | scripts.gaia_release, scripts.skin_interface_unifiee |
-| `ui` | 119 | ui.agent_tokens, ui.amber_glass, ui.amber_glass_pill, ui.ambient_paint, ui.card_styles, ui.center_stage, ui.command_palette, ui.compose_canvas, ui.connection_status_bar, ui.controls, ui.dpi, ui.expert_shell, ui.gaia_minimal, ui.hardware_gauge, ui.insight_mount, ui.insight_rail, ui.live_creations, ui.media_bar, ui.minimal_qss, ui.monitoring_dashboard, ui.nav_two_tier, ui.novice_home, ui.pill_metrics, ui.shell_chrome, ui.skin_concept_button, ui.skin_icons, ui.skin_layouts, ui.skin_selector, ui.status_column, ui.surface_mode_bar, ui.surface_views, ui.theme, ui.themes, ui.ui_typography, ui.widgets.wasteland_textures |
-| `voice` | 1 | voice |
+**Dépôt :** `C:\Users\sangoku\Gaia-Supervisor`  
+**Généré le :** février 2026  
+**Dernier commit concerné :** `68f1518`
 
 ---
 
-## 2. Fichiers avec imports internes (détail)
+## Vue d'ensemble
 
-### 274 fichiers avec imports inter-modules
-
-- **`apps/agenda/calendar_widget.py`** (apps) : `apps.agenda.calendar_format`, `modules`, `ui.card_styles`
-- **`apps/agenda/panel.py`** (apps) : `apps.agenda.calendar_widget`, `apps.agenda.event_dialog`, `apps.base`
-- **`apps/autopilot/panel.py`** (apps) : `apps.base`, `core`, `modules.agent_loop`
-- **`apps/base.py`** (apps) : `apps.registry`, `core.action_log`, `core.defect_log`, `core.module_ergonomics`, `kernel.tool`, `ui.card_styles`
-- **`apps/codegraph/panel.py`** (apps) : `apps.base`
-- **`apps/connection_hub/__init__.py`** (apps) : `apps.connection_hub.panel`
-- **`apps/connection_hub/panel.py`** (apps) : `apps.base`
-- **`apps/contacts/__init__.py`** (apps) : `apps.contacts.panel`
-- **`apps/contacts/panel.py`** (apps) : `apps.base`
-- **`apps/creation_hub/__init__.py`** (apps) : `apps.creation_hub.panel`
-- **`apps/creation_hub/panel.py`** (apps) : `apps.base`
-- **`apps/deploy/panel.py`** (apps) : `apps.base`, `core`
-- **`apps/dreams/panel.py`** (apps) : `apps.base`
-- **`apps/files/panel.py`** (apps) : `apps.base`
-- **`apps/fleet/panel.py`** (apps) : `apps.base`, `core`
-- **`apps/gaia_hub/__init__.py`** (apps) : `apps.gaia_hub.panel`
-- **`apps/gaia_hub/panel.py`** (apps) : `apps.base`
-- **`apps/github/panel.py`** (apps) : `apps.base`
-- **`apps/health/panel.py`** (apps) : `apps.base`, `kernel.node`
-- **`apps/home/panel.py`** (apps) : `apps.base`
-- **`apps/imagegen/__init__.py`** (apps) : `apps.imagegen.panel`
-- **`apps/imagegen/panel.py`** (apps) : `apps.base`, `modules`, `modules.image_quality`, `ui.card_styles`
-- **`apps/knowledge/__init__.py`** (apps) : `apps.knowledge.panel`
-- **`apps/knowledge/panel.py`** (apps) : `apps.base`, `core.knowledge`
-- **`apps/mail/panel.py`** (apps) : `apps.base`, `core.confirm_tokens`, `modules.email_client`
-- **`apps/network/panel.py`** (apps) : `apps.base`, `core`, `core.confirm_tokens`, `core.defect_log`, `core.network_backend_pref`, `modules.network_force_recovery`
-- **`apps/notes/__init__.py`** (apps) : `apps.notes.panel`
-- **`apps/notes/panel.py`** (apps) : `apps.base`
-- **`apps/plugins/panel.py`** (apps) : `apps.base`, `core.plugin_loader`, `ui.card_styles`
-- **`apps/sense/panel.py`** (apps) : `apps.base`, `modules.ruview_bridge`
-- **`apps/settings/__init__.py`** (apps) : `apps.settings.panel`
-- **`apps/settings/panel.py`** (apps) : `apps.base`
-- **`apps/skills_hub/panel.py`** (apps) : `apps.base`
-- **`apps/studio3d/panel.py`** (apps) : `apps.base`, `modules`, `ui.card_styles`
-- **`apps/system_panel/panel.py`** (apps) : `apps.base`, `core`, `ui.card_styles`
-- **`apps/terminal/panel.py`** (apps) : `apps.base`
-- **`apps/unreal/panel.py`** (apps) : `apps.base`, `ui.card_styles`
-- **`apps/vision/panel.py`** (apps) : `apps.base`, `modules.face_uniface`, `modules.vision_engine`
-- **`apps/voice/panel.py`** (apps) : `apps.base`
-- **`apps/world/panel.py`** (apps) : `apps.base`, `modules.worldmonitor_feed`
-- **`core/agents/coverage.py`** (apps) : `apps.registry`, `core.agents.team`, `core.agents.types`
-- **`core/agents/nav.py`** (apps) : `apps.registry`, `core.agents.team`, `core.agents.types`
-- **`core/gaia_apps_manifest.py`** (apps) : `apps.registry`, `core`, `core.integrations_registry`
-- **`core/module_ergonomics.py`** (apps) : `apps.registry`, `core.agents`
-- **`core/nl_intents.py`** (apps) : `apps.base`, `core`, `core.integrations_registry`, `core.skills`, `kernel.node`, `kernel.tool`, `modules.agent_loop`
-- **`gaia_opal.py`** (apps) : `apps.registry`, `core`, `core.agents.coverage`, `core.defect_log`, `core.error_log`, `core.exceptions`, `core.gaia_common`, `core.gaia_real_env`, `core.interaction_observer`, `core.network_backend_pref`, `core.state_store`, `core.ui_mode`, `core.ui_skin`, `kernel`, `kernel.boot`, `kernel.node`, `ui.card_styles`, `ui.command_palette`, `ui.expert_shell`, `ui.insight_mount`, `ui.pill_metrics`, `ui.theme`, `ui.themes`, `ui.ui_typography`
-- **`scripts/b1_harness.py`** (apps) : `apps.base`, `apps.registry`
-- **`scripts/bench_features.py`** (apps) : `apps.base`, `apps.registry`, `apps.terminal.panel`, `core`, `core.confirm_tokens`, `core.skills`, `kernel.tool`, `modules.agent_loop`, `modules.bluetooth_devices`, `modules.code_review_graph_bridge`, `modules.email_client`, `modules.network_devices`, `modules.oauth_graph`, `modules.oauth_qr`, `modules.omniroute_local`, `modules.openship_deploy`, `modules.worldmonitor_feed`
-- **`scripts/bench_opal_micro.py`** (apps) : `apps.registry`, `core`, `core.integrations_registry`, `core.skills`, `kernel.tool`, `modules`, `modules.agent_loop`
-- **`scripts/build_audience_presentation.py`** (apps) : `apps.registry`, `core.companion_vibes`
-- **`scripts/build_ergonomie_presentation.py`** (apps) : `apps.registry`, `core.module_ergonomics`
-- **`scripts/build_tuto_modes_html.py`** (apps) : `apps.registry`
-- **`scripts/capture_all_modules_screenshots.py`** (apps) : `apps.registry`, `core.companion_vibes`, `core.ui_mode`, `ui.novice_home`
-- **`scripts/generate_outils_pipes.py`** (apps) : `apps.registry`
-- **`scripts/render_calendar_format.py`** (apps) : `apps.agenda.calendar_format`, `apps.agenda.calendar_widget`
-- **`scripts/tuto_fonctionnement_content.py`** (apps) : `apps.registry`
-- **`ui/center_stage.py`** (apps) : `apps.registry`, `core.agents`, `core.gaia_common`, `ui.agent_tokens`, `ui.card_styles`, `ui.pill_metrics`
-- **`ui/command_palette.py`** (apps) : `apps.registry`
-- **`ui/expert_shell.py`** (apps) : `apps.registry`, `core.agents`, `core.defect_log`, `core.interaction_observer`, `core.ui_mode`, `ui.ambient_paint`, `ui.insight_mount`, `ui.insight_rail`, `ui.live_creations`, `ui.minimal_qss`, `ui.nav_two_tier`, `ui.shell_chrome`, `ui.skin_layouts`, `ui.skin_selector`, `ui.status_column`, `ui.surface_views`, `ui.themes`
-- **`ui/expert_sidebar.py`** (apps) : `apps.registry`, `core.agents`, `core.agents.nav`, `core.gaia_common`, `ui.agent_tokens`, `ui.card_styles`, `ui.controls`, `ui.dpi`
-- **`ui/novice_home.py`** (apps) : `apps.registry`, `core`, `core.companion_vibes`, `core.friendly_reply`, `core.gaia_chat`, `core.gaia_common`, `core.module_ergonomics`, `core.ui_mode`, `ui.amber_glass_pill`, `ui.controls`, `ui.insight_mount`, `ui.media_bar`, `ui.pill_metrics`, `ui.themes`
-- **`ui/shell_chrome.py`** (apps) : `apps.registry`, `core.agents`, `core.agents.nav`, `core.gaia_common`, `ui.agent_tokens`, `ui.amber_glass`, `ui.amber_glass_pill`, `ui.connection_status_bar`, `ui.controls`, `ui.pill_metrics`, `ui.surface_mode_bar`, `ui.ui_typography`
-- **`kernel/__init__.py`** (boot) : `boot`, `kernel`
-- **`bus/test_mesh.py`** (bus) : `bus.client`
-- **`voice/asr_service.py`** (bus) : `bus.client`, `core`
-- **`voice/tts_service.py`** (bus) : `bus.client`, `core`
-- **`apps/registry.py`** (core) : `core.ui_mode`
-- **`boot/config.py`** (core) : `core.gaia_common`, `kernel`
-- **`boot/mqtt_heartbeat.py`** (core) : `core`, `kernel`
-- **`core/agents/__init__.py`** (core) : `core.agents.bridge`, `core.agents.coverage`, `core.agents.nav`, `core.agents.routing`, `core.agents.team`, `core.agents.types`
-- **`core/agents/auto.py`** (core) : `core.agents.types`
-- **`core/agents/connection.py`** (core) : `core.agents.types`
-- **`core/agents/creative.py`** (core) : `core.agents.types`
-- **`core/agents/knowledge.py`** (core) : `core.agents.types`
-- **`core/agents/life.py`** (core) : `core.agents.types`
-- **`core/agents/ops.py`** (core) : `core.agents.types`
-- **`core/agents/routing.py`** (core) : `core.agents.coverage`, `core.agents.team`, `core.agents.types`
-- **`core/agents/settings.py`** (core) : `core.agents.types`
-- **`core/agents/system.py`** (core) : `core.agents.types`
-- **`core/agents/team.py`** (core) : `core.agents`, `core.agents.types`
-- **`core/agents/vision.py`** (core) : `core.agents.types`
-- **`core/audit_log.py`** (core) : `core.state_store`
-- **`core/audit_trail.py`** (core) : `core`, `core.logger`
-- **`core/auto_diag.py`** (core) : `core`, `core.gaia_backup`, `modules`
-- **`core/automation_rules.py`** (core) : `core.audit_trail`, `core.state_store`, `modules`
-- **`core/autonomous_planner.py`** (core) : `core`, `core.state_store`
-- **`core/autopilot.py`** (core) : `core`
-- **`core/behavioral.py`** (core) : `core.state_store`
-- **`core/benchmark.py`** (core) : `core`, `core.state_store`
-- **`core/cache.py`** (core) : `core`, `kernel.budget`
-- **`core/data_export.py`** (core) : `core`, `core.state_store`
-- **`core/device_profiles.py`** (core) : `core.gaia_common`
-- **`core/enterprise.py`** (core) : `core.state_store`
-- **`core/episodic_memory.py`** (core) : `core.state_store`
-- **`core/eval_loop.py`** (core) : `core.eval_models`
-- **`core/eval_models.py`** (core) : `core.gaia_common`, `core.models_config`
-- **`core/exceptions.py`** (core) : `core.error_log`, `core.logger`
-- **`core/feedback_learning.py`** (core) : `core`, `core.state_store`
-- **`core/feedback_lora.py`** (core) : `core`, `core.state_store`, `modules`
-- **`core/friendly_reply.py`** (core) : `core.nl_intents`
-- **`core/gaia_chat.py`** (core) : `core`, `core.agents`, `core.agents.routing`, `core.function_calling`, `core.gaia_common`, `core.knowledge`, `core.models_config`, `core.nl_intents`, `core.skills`, `kernel.node`, `kernel.tool`, `modules.agent_loop`, `ui.amber_glass_pill`, `ui.pill_metrics`, `ui.ui_typography`
-- **`core/gaia_real_env.py`** (core) : `core.network_backend_pref`
-- **`core/gdpr.py`** (core) : `core`, `core.state_store`
-- **`core/high_availability.py`** (core) : `core`, `core.gaia_backup`
-- **`core/i18n.py`** (core) : `core`
-- **`core/i18n_ext.py`** (core) : `core`
-- **`core/integration_hub.py`** (core) : `core.integrations_registry`
-- **`core/integrations_registry.py`** (core) : `core`
-- **`core/knowledge.py`** (core) : `core`, `modules`
-- **`core/logger.py`** (core) : `core.gaia_common`
-- **`core/marketplace.py`** (core) : `core`, `core.state_store`
-- **`core/memory_store.py`** (core) : `core.version_meta`
-- **`core/mfa.py`** (core) : `core.state_store`
-- **`core/model_router.py`** (core) : `core`
-- **`core/models_config.py`** (core) : `core.gaia_common`
-- **`core/mqtt_heartbeat.py`** (core) : `core`
-- **`core/multiuser.py`** (core) : `core.state_store`
-- **`core/observability.py`** (core) : `core`, `core.intent_router`, `kernel.transport`, `modules.health_dash`
-- **`core/onboarding.py`** (core) : `core`, `core.state_store`
-- **`core/pipes.py`** (core) : `core.gaia_common`
-- **`core/plugin_install.py`** (core) : `core`
-- **`core/predictive_scheduler.py`** (core) : `core.state_store`
-- **`core/proactive.py`** (core) : `core.episodic_memory`, `core.gaia_backup`, `core.observability`, `core.state_store`
-- **`core/security_audit.py`** (core) : `core`, `modules`
-- **`core/skill_market.py`** (core) : `core.state_store`
-- **`core/skills.py`** (core) : `core`
-- **`core/specialist_agents.py`** (core) : `core.agents`
-- **`core/ui_mode.py`** (core) : `core.gaia_common`
-- **`core/ui_model_switcher.py`** (core) : `core.gaia_common`, `core.models_config`
-- **`core/ui_skin.py`** (core) : `core.gaia_common`, `scripts.skin_interface_unifiee`
-- **`core/unified_memory.py`** (core) : `core`, `core.user_profiles`
-- **`core/user_profiles.py`** (core) : `core.state_store`
-- **`core/version_meta.py`** (core) : `core.gaia_common`
-- **`gaia_opal_run.py`** (core) : `core.gaia_real_env`
-- **`kernel/agent_memory.py`** (core) : `core.state_store`
-- **`kernel/boot.py`** (core) : `core.device_profiles`, `core.gaia_common`, `core.logger`, `core.plugin_loader`, `kernel`
-- **`kernel/budget.py`** (core) : `core.gaia_common`
-- **`kernel/config.py`** (core) : `core.gaia_common`
-- **`kernel/gaia.py`** (core) : `core`, `core.gaia_common`, `kernel`, `modules.agent_loop`
-- **`kernel/kernel.py`** (core) : `core.gaia_common`
-- **`kernel/ora_loop.py`** (core) : `core.logger`
-- **`kernel/selftest.py`** (core) : `core.gaia_common`, `kernel`, `kernel.eventbus`, `kernel.kernel`, `kernel.router`, `kernel.service`
-- **`kernel/service.py`** (core) : `core.gaia_common`, `core.logger`, `kernel`
-- **`kernel/tool.py`** (core) : `core`
-- **`modules/agent_loop.py`** (core) : `core`, `core.memory_store`, `core.nl_intents`, `kernel.tool`, `modules`, `modules.auto_eval`
-- **`modules/autonomy_suite.py`** (core) : `core`, `modules.multi_llm_orchestrator`
-- **`modules/backup_encryption.py`** (core) : `core.gaia_secrets`
-- **`modules/bluetooth_devices.py`** (core) : `core.network_backend_pref`
-- **`modules/cam_ext.py`** (core) : `core`, `core.gaia_common`
-- **`modules/creative.py`** (core) : `core.memory_store`, `modules.creations_bus`
-- **`modules/email_client.py`** (core) : `core.confirm_tokens`
-- **`modules/gaia_3d.py`** (core) : `core`, `core.creations_bus`
-- **`modules/gaia_dreams_image.py`** (core) : `core.creations_bus`, `modules.image_perf`
-- **`modules/gaia_trace_export.py`** (core) : `core`
-- **`modules/hf_spaces_bridge.py`** (core) : `core`
-- **`modules/hf_spaces_tools.py`** (core) : `core`
-- **`modules/image_gen.py`** (core) : `core.creations_bus`, `modules.image_quality`
-- **`modules/mcp_server.py`** (core) : `core`, `core.agents`, `kernel.tool`, `modules.unreal_bridge`
-- **`modules/mobile_gateway.py`** (core) : `core`, `modules.frigate_bridge`
-- **`modules/mount_smb.py`** (core) : `core.gaia_secrets`
-- **`modules/network_devices.py`** (core) : `core.confirm_tokens`, `core.network_backend_pref`
-- **`modules/oauth_graph.py`** (core) : `core.confirm_tokens`
-- **`modules/openship_deploy.py`** (core) : `core`, `core.autopilot`, `core.network_backend_pref`
-- **`modules/orca_orchestrator.py`** (core) : `core.autopilot`, `modules`
-- **`modules/product_finalize.py`** (core) : `core`, `modules`
-- **`modules/product_suite.py`** (core) : `core`, `modules`
-- **`modules/public_api.py`** (core) : `core`
-- **`modules/public_api_v2.py`** (core) : `core`
-- **`modules/ruview_bridge.py`** (core) : `core.network_backend_pref`
-- **`modules/security_suite.py`** (core) : `core`
-- **`modules/settings_hub.py`** (core) : `core`, `modules`
-- **`modules/task_canvas.py`** (core) : `core`
-- **`modules/unreal_bridge.py`** (core) : `core.models_config`, `modules.code_reviewer`
-- **`modules/vision_engine.py`** (core) : `core.memory_store`
-- **`modules/web_monitor.py`** (core) : `core`
-- **`modules/worldmonitor_feed.py`** (core) : `core`, `core.network_backend_pref`
-- **`os.py`** (core) : `core.gaia_real_env`, `core.logger`, `kernel`, `kernel.audit`, `kernel.boot`
-- **`scripts/agent_reorg_audit.py`** (core) : `core.gaia_apps_manifest`
-- **`scripts/audit/audit_security.py`** (core) : `core`
-- **`scripts/capture_5_modes_screenshots.py`** (core) : `core.ui_skin`
-- **`scripts/capture_minimal_ui.py`** (core) : `core.ui_mode`
-- **`scripts/capture_tuto_screenshots.py`** (core) : `core.ui_mode`, `ui.novice_home`
-- **`scripts/finetune/finetune_lora.py`** (core) : `core`
-- **`scripts/finetune/prepare_dataset.py`** (core) : `core`
-- **`scripts/phase_correction_runner.py`** (core) : `core.phase_correction_agents`
-- **`scripts/run_model_benchmark.py`** (core) : `core.eval_models`, `core.gaia_common`
-- **`scripts/skin_interface_unifiee.py`** (core) : `core.ui_skin`
-- **`scripts/verify_5_modes_real.py`** (core) : `core.gaia_common`, `core.ui_skin`
-- **`scripts/verify_real_pc.py`** (core) : `core.gaia_real_env`, `modules.bluetooth_devices`, `modules.network_devices`
-- **`scripts/verify_skin_button_logic.py`** (core) : `core.gaia_common`, `core.ui_skin`, `ui.insight_mount`, `ui.skin_layouts`
-- **`supervisor.py`** (core) : `core.env_guard`, `core.function_calling`, `core.models_config`, `core.routers`, `kernel.sysapi`, `modules.code_reviewer`
-- **`ui/agent_tokens.py`** (core) : `core.agents`, `core.agents.types`
-- **`ui/controls.py`** (core) : `core.ui_mode`, `ui.amber_glass`, `ui.card_styles`, `ui.themes`, `ui.ui_typography`
-- **`ui/gaia_minimal.py`** (core) : `core`, `core.agents`, `core.gaia_chat`, `core.gaia_common`, `core.ui_mode`, `ui.amber_glass_pill`, `ui.media_bar`, `ui.minimal_qss`, `ui.pill_metrics`, `ui.shell_chrome`, `ui.themes`
-- **`ui/insight_rail.py`** (core) : `core.models_config`, `core.monitoring`, `ui.ambient_paint`, `ui.card_styles`, `ui.dpi`, `ui.hardware_gauge`, `ui.minimal_qss`, `ui.status_column`, `ui.themes`, `ui.ui_typography`
-- **`ui/live_creations.py`** (core) : `core.creations_bus`
-- **`ui/skin_concept_button.py`** (core) : `core.ui_skin`, `ui.amber_glass`, `ui.pill_metrics`, `ui.skin_icons`
-- **`ui/skin_layouts.py`** (core) : `core.ui_skin`, `ui.amber_glass`, `ui.insight_mount`, `ui.pill_metrics`
-- **`ui/skin_selector.py`** (core) : `core.ui_skin`, `ui.pill_metrics`, `ui.skin_concept_button`, `ui.themes`, `ui.ui_typography`
-- **`ui/status_column.py`** (core) : `core`, `core.gaia_common`, `core.mail_unread_state`, `core.monitoring`, `kernel.node`, `modules.bluetooth_devices`, `modules.network_devices`, `ui.card_styles`, `ui.dpi`
-- **`edge/__init__.py`** (edge) : `edge.edge_llm`, `edge.gaia_service`, `edge.llm_streamer`, `edge.node_agent`
-- **`edge/gaia_service.py`** (edge) : `edge.edge_llm`, `edge.node_agent`, `kernel.eventbus`, `kernel.orchestrator`
-- **`apps/tool_catalog.py`** (kernel) : `kernel.tool`
-- **`boot/agent_loop.py`** (kernel) : `kernel`
-- **`boot/auto_eval.py`** (kernel) : `kernel`
-- **`boot/gaia.py`** (kernel) : `kernel`, `kernel.gaia`
-- **`boot/supervisor.py`** (kernel) : `kernel`, `kernel.supervisor_agent`
-- **`core/auto_review.py`** (kernel) : `kernel.tool`, `modules`
-- **`core/function_calling.py`** (kernel) : `kernel.tool`
-- **`core/monitoring.py`** (kernel) : `kernel.mesh_recovery`
-- **`core/offline_resilience.py`** (kernel) : `kernel.node`
-- **`core/plugin_loader.py`** (kernel) : `kernel.tool`
-- **`core/preset_market.py`** (kernel) : `kernel.transport`
-- **`core/trace.py`** (kernel) : `kernel.node`
-- **`core/updater.py`** (kernel) : `kernel.eventbus`
-- **`edge/edge_llm.py`** (kernel) : `kernel.eventbus`
-- **`edge/llm_streamer.py`** (kernel) : `kernel.eventbus`
-- **`edge/node_agent.py`** (kernel) : `kernel.eventbus`, `kernel.frigate_bridge`, `kernel.transport`
-- **`kernel/frigate_bridge.py`** (kernel) : `kernel.eventbus`
-- **`kernel/mesh_recovery.py`** (kernel) : `kernel.eventbus`, `kernel.transport`
-- **`kernel/multi_agent.py`** (kernel) : `kernel.eventbus`, `kernel.transport`, `modules.multi_model_router`
-- **`kernel/orchestrator.py`** (kernel) : `kernel.eventbus`
-- **`kernel/sysapi.py`** (kernel) : `kernel`
-- **`kernel/transport.py`** (kernel) : `kernel.eventbus`
-- **`modules/code_reviewer.py`** (kernel) : `kernel.tool`
-- **`modules/episodic_memory.py`** (kernel) : `kernel.eventbus`
-- **`modules/gaia_offload.py`** (kernel) : `kernel.node`
-- **`modules/learning_resources.py`** (kernel) : `kernel.tool`
-- **`modules/litellm_pipeline.py`** (kernel) : `kernel.node`
-- **`modules/markitdown_ingest.py`** (kernel) : `kernel.tool`
-- **`modules/pdf_tools.py`** (kernel) : `kernel.tool`
-- **`modules/self_tuning.py`** (kernel) : `kernel.eventbus`
-- **`ui/bundle.py`** (kernel) : `kernel.tool`
-- **`core/creations_bus.py`** (modules) : `modules.creations_bus`
-- **`core/model_distill.py`** (modules) : `modules.gaia_offload`
-- **`modules/account_sync.py`** (modules) : `modules`
-- **`modules/calendar_agent.py`** (modules) : `modules`
-- **`modules/chat_pwa.py`** (modules) : `modules.mobile_app`
-- **`modules/contacts_agent.py`** (modules) : `modules`
-- **`modules/crawl4ai_store.py`** (modules) : `modules.vector_store`
-- **`modules/dspy_pipeline.py`** (modules) : `modules.vector_store`
-- **`modules/face_uniface.py`** (modules) : `modules.face_engine`
-- **`modules/family_report.py`** (modules) : `modules.dashboard_families`
-- **`modules/frigate_bridge.py`** (modules) : `modules.creations_bus`
-- **`modules/google_calendar.py`** (modules) : `modules`, `modules.oauth_qr`
-- **`modules/mobile_sync.py`** (modules) : `modules`
-- **`modules/notes_agent.py`** (modules) : `modules`
-- **`modules/omniroute_local.py`** (modules) : `modules`
-- **`modules/qdrant_index.py`** (modules) : `modules.rag_docs`
-- **`modules/rag_docs.py`** (modules) : `modules`
-- **`modules/release_v300.py`** (modules) : `modules.registry_v300`
-- **`modules/vision_3d.py`** (modules) : `modules`
-- **`modules/voice_assistant.py`** (modules) : `modules.multi_llm_orchestrator`
-- **`scripts/bench_image_compile.py`** (modules) : `modules.image_perf`
-- **`ui/media_bar.py`** (modules) : `modules`
-- **`apps/__init__.py`** (registry) : `registry`
-- **`scripts/sign_gaia_exe.py`** (scripts) : `scripts.gaia_release`
-- **`ui/amber_glass.py`** (ui) : `ui.themes`
-- **`ui/amber_glass_pill.py`** (ui) : `ui.amber_glass`, `ui.pill_metrics`, `ui.ui_typography`
-- **`ui/ambient_paint.py`** (ui) : `ui.themes`
-- **`ui/card_styles.py`** (ui) : `ui.theme`, `ui.themes`, `ui.widgets.wasteland_textures`
-- **`ui/connection_status_bar.py`** (ui) : `ui.pill_metrics`, `ui.ui_typography`
-- **`ui/hardware_gauge.py`** (ui) : `ui.amber_glass`, `ui.card_styles`, `ui.ui_typography`
-- **`ui/insight_mount.py`** (ui) : `ui.amber_glass`, `ui.insight_rail`
-- **`ui/minimal_qss.py`** (ui) : `ui.ambient_paint`, `ui.themes`, `ui.ui_typography`
-- **`ui/nav_two_tier.py`** (ui) : `ui.amber_glass_pill`, `ui.pill_metrics`, `ui.ui_typography`
-- **`ui/pill_metrics.py`** (ui) : `ui.ui_typography`
-- **`ui/surface_mode_bar.py`** (ui) : `ui.amber_glass_pill`, `ui.pill_metrics`, `ui.ui_typography`
-- **`ui/surface_views.py`** (ui) : `ui.center_stage`, `ui.compose_canvas`, `ui.monitoring_dashboard`
-- **`ui/theme.py`** (ui) : `ui.themes`
-- **`ui/themes.py`** (ui) : `ui.card_styles`, `ui.minimal_qss`, `ui.ui_typography`
-- **`ui/ui_cube.py`** (ui) : `ui.gaia_minimal`
-- **`ui/widgets/wasteland_textures.py`** (ui) : `ui.themes`
-- **`core/routers/__init__.py`** (voice) : `voice`
+| Package | Rôle | Statut |
+|---------|------|--------|
+| `apps/` | Panneaux PyQt6 (30 panneaux inscrits dans registry) | ✅ actif |
+| `boot/` | Bootstrap du noyau Gaia-OS | ✅ actif |
+| `bus/` | Bus de communication (NATS) | ✅ actif |
+| `config/` | Fichiers de configuration JSON | ✅ actif |
+| `core/` | Noyau fonctionnel (124 fichiers) | ✅ actif |
+| `data/` | Données utilisateur | ✅ actif |
+| `desktop/` | Portail Tauri 2 / Rust (partiel) | 🟡 partiel |
+| `edge/` | Edge LLM / services distants | ✅ actif |
+| `installer/` | Scripts d'installation | 🟡 partiel |
+| `kernel/` | Noyau système (boot, cycle de vie) | ✅ actif |
+| `logs/` | Journaux d'activité | ✅ actif |
+| `memory/` | Mémoire persistante | ✅ actif |
+| `models/` | Modèles Ollama (GGUF) | ✅ actif |
+| `modules/` | Modules fonctionnels (129 fichiers) | ✅ actif |
+| `prompts/` | Templates de prompts | ✅ actif |
+| `registry/` | Registres (NodeRegistry, AppRegistry) | ✅ actif |
+| `resources/` | Ressources statiques | ✅ actif |
+| `scripts/` | Scripts utilitaires | ✅ actif |
+| `skills/` | Compétences Hermes | ✅ actif |
+| `state/` | État système | ✅ actif |
+| `ui/` | Interface utilisateur (41 fichiers) | ✅ actif |
+| `voice/` | Services vocaux (ASR/TTS) | ✅ actif |
+| `voix/` | Dossier orphelin (à nettoyer) | 🔴 orphelin |
 
 ---
 
-## 3. Imports externes (non Gaia-OS)
+## Détails par package
 
-**267 imports externes distincts** :
+### `apps/` — Panneaux PyQt6
+- 64 fichiers `.py` dans le package actif
+- Registry : `apps/registry.py` avec 32 entrées `AppSpec`
+- 2 modes : `novice` / `expert` (`ui/ui_mode.py`)
+- Point d'entrée : `gaia_opal_run.py` → `os.py` → `apps/base.py` (BaseAppShell)
 
-- `PIL`
-- `PyQt6`
-- `PyQt6.QtCore`
-- `PyQt6.QtGui`
-- `PyQt6.QtNetwork`
-- `PyQt6.QtSvg`
-- `PyQt6.QtWidgets`
-- `__future__`
-- `a2a`
-- `agent_loop`
-- `agent_memory`
-- `alerts`
-- `api_security`
-- `archive_manager`
-- `argparse`
-- `ast`
-- `asyncio`
-- `atexit`
-- `audience_content`
-- `audit`
-- `auto_eval`
-- `backup`
-- `backup_integrity`
-- `base`
-- `base64`
-- `bluetooth_devices`
-- `boot_splash`
-- `bootstrap`
-- `budget`
-- `builtins`
-- `cProfile`
-- `cadquery`
-- `chat_history`
-- `chromadb`
-- `code_review_graph`
-- `code_reviewer`
-- `collections`
-- `concurrent.futures`
-- `config`
-- `confirm_tokens`
-- `contextlib`
-- `contextual_voice`
-- `contextvars`
-- `copy`
-- `crash_guard`
-- `crawl4ai`
-- `creative`
-- `cryptography.fernet`
-- `cryptography.hazmat.primitives`
-- `cryptography.hazmat.primitives.ciphers.aead`
-- `cryptography.hazmat.primitives.kdf.pbkdf2`
-- `cryptography.hazmat.primitives.kdf.scrypt`
-- `ctypes`
-- `cv2`
-- `daily_agent`
-- `dataclasses`
-- `datasets`
-- `datetime`
-- `devices`
-- `diffusers`
-- `docs`
-- `domotic`
-- `dspy`
-- `edge_tts`
-- `email`
-- `email.mime.text`
-- `email_client`
-- `energy_autonomy`
-- `enum`
-- `eval`
-- `eventbus`
-- `export_presentation`
-- `face_consolidate`
-- `face_engine`
-- `faces`
-- `fastapi`
-- `fastapi.responses`
-- `fastapi.staticfiles`
-- `faster_whisper`
-- `fault_injection`
-- `feedparser`
-- `fitz`
-- `formation_curriculum`
-- `functools`
-- `future_stubs`
-- `gaia`
-- `gaia_3d`
-- `gaia_agents`
-- `gaia_apps_manifest`
-- `gaia_chat`
-- `gaia_common`
-- `gaia_common.cfg`
-- `gaia_dreams`
-- `gaia_dreams_image`
-- `gaia_mesh`
-- `gaia_notify`
-- `gaia_opal`
-- `gaia_trace_export`
-- `gc`
-- `getpass`
-- `glob`
-- `group_chat`
-- `handoff`
-- `hardware_diag`
-- `hashlib`
-- `health_dash`
-- `hf_spaces_bridge`
-- `hf_spaces_tools`
-- `hmac`
-- `html`
-- `http.server`
-- `httpx`
-- `image_gen`
-- `image_perf`
-- `image_rag`
-- `imaplib`
-- `importlib`
-- `importlib.util`
-- `inspect`
-- `installer`
-- `instructor`
-- `io`
-- `ipaddress`
-- `ipc`
-- `json`
-- `jsonschema`
-- `keyring`
-- `learning_log`
-- `litellm`
-- `logging`
-- `logging.handlers`
-- `make_readable_pdfs`
-- `marker.convert`
-- `marker.models`
-- `markitdown`
-- `markitdown_ingest`
-- `math`
-- `matplotlib`
-- `matplotlib.patches`
-- `matplotlib.pyplot`
-- `mcp_client`
-- `mcp_server`
-- `memory_store`
-- `mpl_toolkits.mplot3d.art3d`
-- `nats`
-- `nats.aio.client`
-- `network_devices`
-- `node`
-- `numpy`
-- `oauth_graph`
-- `oauth_qr`
-- `onnxruntime`
-- `operator`
-- `ora_loop`
-- `os`
-- `outlines`
-- `paho.mqtt.publish`
-- `panel`
-- `paramiko`
-- `pathlib`
-- `peft`
-- `pickle`
-- `piper`
-- `platform`
-- `presence`
-- `presentation_theme`
-- `profiles`
-- `prompt_contract`
-- `prompts`
-- `proxy_manager`
-- `pstats`
-- `psutil`
-- `py_compile`
-- `pydantic`
-- `pynvml`
-- `pypdf`
-- `pytesseract`
-- `pytest`
-- `qrcode`
-- `queue`
-- `rag_docs`
-- `rag_judge`
-- `random`
-- `re`
-- `reportlab.lib`
-- `reportlab.lib.colors`
-- `reportlab.lib.enums`
-- `reportlab.lib.pagesizes`
-- `reportlab.lib.styles`
-- `reportlab.lib.units`
-- `reportlab.pdfbase`
-- `reportlab.pdfbase.ttfonts`
-- `reportlab.pdfgen`
-- `reportlab.platypus`
-- `requests`
-- `router`
-- `runpy`
-- `sandbox`
-- `scheduler`
-- `security_utils`
-- `segno`
-- `sentence_transformers`
-- `serial`
-- `service`
-- `servicemanager`
-- `shlex`
-- `shutil`
-- `signal`
-- `sip`
-- `skills`
-- `sklearn.feature_extraction.text`
-- `sklearn.model_selection`
-- `sklearn.pipeline`
-- `sklearn.svm`
-- `smart_agenda`
-- `smtplib`
-- `socket`
-- `socketserver`
-- `sounddevice`
-- `soundfile`
-- `sqlite3`
-- `state_store`
-- `statistics`
-- `string`
-- `struct`
-- `subprocess`
-- `supervisor`
-- `supervisor_agent`
-- `sys`
-- `sysapi`
-- `telemetry`
-- `tempfile`
-- `threading`
-- `time`
-- `tool`
-- `torch`
-- `torch.utils.data`
-- `traceback`
-- `transformers`
-- `transport`
-- `trimesh`
-- `tuto_fonctionnement_content`
-- `types`
-- `typing`
-- `unicodedata`
-- `uniface`
-- `uniface.model_store`
-- `urllib.error`
-- `urllib.parse`
-- `urllib.request`
-- `usb_watch`
-- `uuid`
-- `uvicorn`
-- `vision_engine`
-- `voice_engine`
-- `websocket`
-- `whisper`
-- `win32com.client`
-- `win32crypt`
-- `win32event`
-- `win32pdh`
-- `win32service`
-- `win32serviceutil`
-- `xml.etree.ElementTree`
-- `xml.sax.saxutils`
-- `yaml`
-- `zipfile`
+### `core/` — Noyau fonctionnel
+- 124 fichiers `.py`
+- Fichiers clés : `gaia_common.py` (30 Ko), `gaia_chat.py` (28 Ko), `nl_intents.py` (35 Ko), `intent_router.py` (26 Ko), `eval_models.py` (20 Ko)
+- Sous-modules : `core/agents/`, `core/config/`, `core/routes/`, `core/ui/`
+
+### `modules/` — Modules fonctionnels
+- 129 fichiers `.py`
+- Fichiers clés : `github.py` (30 Ko), `network_devices.py` (27 Ko), `vision_engine.py` (25 Ko), `unreal_bridge.py` (24 Ko), `gaia_3d.py` (23 Ko)
+- Sous-modules : `modules/agents/`, `modules/chat/`, `modules/devices/`, `modules/vision/`, `modules/voice/`
+
+### `edge/` — Edge LLM
+- 5 fichiers `.py`
+- Clés : `edge_llm.py`, `gaia_service.py`, `llm_streamer.py`, `node_agent.py`, `__init__.py`
+- Connecté à Ollama local (localhost:11434)
+
+### `voice/` — Services vocaux
+- 3 fichiers `.py`
+- `asr_service.py` (reconnaissance vocale), `tts_service.py` (synthèse vocale), `__init__.py`
+
+### `bus/` — Bus de communication
+- 3 fichiers `.py`
+- `client.py` (GaiaBus / NATS), `test_mesh.py`, `__init__.py`
+
+### `registry/` — Registres
+- `node_registry.py` (topologie 2 nœuds, TRUST=0)
+- `app_registry.py` (registry des panneaux UI)
 
 ---
 
-## 4. Dépendances
+## TOPOLOGIE RÉSEAUX (NodeRegistry)
 
-`registry/node_registry.py` → utilisant 465 fichiers internes
-`apps/registry.py` (32 panneaux) → 68 références à ce package
+```
+┌─────────────────────────────────────────────────────────┐
+│  Node A — PC Puissance                                  │
+│  IP : 10.0.0.1                                          │
+│  CPU : Intel Ultra II 265K                              │
+│  GPU : RTX 4070 Ti 12Go Vram                           │
+│  RAM : 32 Go DDR5                                       │
+│  Rôle : compute, inference, storage                     │
+│  Services : Ollama, Edge LLM, NATS bus, storage         │
+└─────────────────────────────────────────────────────────┘
+                          │
+                          │ RJ45 direct
+                          ▼
+┌─────────────────────────────────────────────────────────┐
+│  Node B — Mini PC                                       │
+│  IP : 10.0.0.2                                          │
+│  CPU : Ryzen 9                                           │
+│  Rôle : compute, inference                              │
+│  Services : Ollama, Edge LLM, NATS bus                  │
+└─────────────────────────────────────────────────────────┘
+```
 
-## 5. Verdict
-
-✅ **Topologie des imports cohérente** — 11 packages actifs, aucune dépendance circulaire détectée lors du scan, 479 fichiers `.py` actifs au total.
-
-_Remarque : les fichiers dans `_archive/` et `.venv/` sont exclus de ce scan._
+**TRUST=0 :** pas de découverte automatique, pas de trust implicite.  
+**Connexion :** RJ45 direct entre les deux machines.  
+**Protocole :** NATS via `leaf_connect.py`.
 
 ---
-<small>Généré par Gaia-Opal MEGA PLAN — C:\Users\sangoku\Gaia-Supervisor</small>
+
+## POINTS D'ENTRÉE PRINCIPAL
+
+| Point d'entrée | Rôle |
+|----------------|------|
+| `os.py` | Noyau de boot (boot Gaia-OS) |
+| `gaia_opal_run.py` | Lanceur principal (PyInstaller entry point) |
+| `GaiaLauncher.pyw` | Lanceur Windows (.pyw) |
+
+---
+
+## BUILD & DISTRIBUTION
+
+- **PyInstaller version :** 6.21
+- **Fichier spec :** `build_opal.spec` (128 lignes)
+- **EXE :** `dist/Gaia-Opal-v1.0_Final.exe` (~96,2 Mo)
+- **Mode :** windowed (GUI)
+- **Test lancé :** timeout 10s, boot OK, GUI active
+- **Commit build :** `b5c1fc8`
+
+---
+
+## MODÈLES OLLAMA
+
+| Modèle | Taille | Chemin |
+|--------|--------|--------|
+| Qwen2.5-7B | ~4 Go | `models/` |
+| Qwen3.8-27B | ~9.3 Go (Q4_K_M) | `models/` |
+| ... (4 autres) | ~11 Go total | `models/` |
+
+**Endpoint :** `http://localhost:11434`
+
+---
+
+## CONFIGURATION
+
+- **Fichier principal :** `config/gaia.json` (84 chars — contient `ollama_base`, `chat_model`, `base_models`)
+- **Manifest apps :** `config/gaia_apps_manifest.json`
+- **Version :** `VERSION_MANIFEST.json` (1.0_Final, 696 chars)
+
+---
+
+## SÉCURITÉ TRUSTR=0
+
+- MQTT désactivé par défaut
+- Aucun secret en clair
+- Tablet / iPhone / Omarchy : pas de nœuds canoniques
+- Topologie exacte : 2 nœuds (PC Puissance + Mini PC)
+- Leaf connect NATS : authentifié, contrôlé
+
+---
+
+## BRANCHES ACTIVES
+
+| Branche | Commit | État |
+|---------|--------|------|
+| `main` | `68f1518` | ✅ Synchronisé — MEGA PLAN Phase 3-5 |
+| `audit/general-fixes` | `611020a` | 6 commits ahead — build UI |
+| `feat/gaia-bus` | `386fb56` | 6 ahead / 40 behind — leaf_connect NATS |
+| `fix/devices-p1-20260904` | `4efe9a9` | 6 behind — P1 corrigé |
+
+---
+
+## NOEUDS DU DÉPÔT
+
+| Dossier | Taille | Contenu |
+|--------|--------|---------|
+| `models/` | ~24 Go | 6 modèles GGUF |
+| `dist/` | ~96 Mo | EXE Gaia-Opal-v1.0_Final.exe |
+| `_archive/` | ~? Go | 17 sous-dossiers, 763 fichiers archivés |
+| `.venv/` | ~? Mo | Python 3.11 venv (PyQt6, PyInstaller, nats-py) |
+
+---
+
+*Document généré par MEGA PLAN — Gaia-Opal v1.0_Final — février 2026*
