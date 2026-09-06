@@ -1,10 +1,9 @@
-"""conftest.py — Isolation pytest partagée pour les tests de volume V10x-V14x + protection réseau.
+"""conftest.py — Isolation pytest partagée pour les tests Gaia-Supervisor.
 
 Problème résolu :
   - Les tests de volume écrasent sys.modules['gaia_common'] avec un stub _FakeGC
     AU COLLECT (pour importer leur module cible sans le vrai gaia_common).
-  - Sans restauration, les tests suivants (v2, wasteland...) reçoivent
-    ce stub cassé -> AttributeError.
+  - Sans restauration, les tests suivants reçoivent ce stub cassé -> AttributeError.
   - Certains tests réseau exécutent des commandes `netsh`/`ipconfig` RÉELLES
     qui coupent le WiFi de la machine hôte -> TRUST=0 NON RESPECTÉ.
 
@@ -26,8 +25,8 @@ import sys
 
 import pytest
 
-# --- Bootstrap sys.path (récursif depuis _archive/tests/ vers racine repo) ---
-_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# --- Bootstrap sys.path (depuis tests/ vers racine repo) ---
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for _d in ("", "core", "modules", "ui", "tools", "apps"):
     _p = os.path.join(_ROOT, _d) if _d else _ROOT
     if os.path.isdir(_p) and _p not in sys.path:
