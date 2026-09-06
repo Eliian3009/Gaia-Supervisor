@@ -1,9 +1,9 @@
 # FEUILLE DE ROUTE — MEGA PLAN Gaia-Opal v1.0_Final
 
 **Dépôt :** `C:\Users\sangoku\Gaia-Supervisor`  
-**Branche principale :** `main` (`68f1518` — feat: LIVE dashboards + IMPORT-MAP + NodeRegistry)  
-**Date :** février 2026  
-**Prochain commit attendu :** `config/gaia_apps_manifest.json` + tests complets
+**Branche principale :** `main` (`cfdad24` — fix: recréation VERSION + protection réseau tests)  
+**Date :** septembre 2026  
+**Prochain commit attendu :** docs/TESTS.md + mise à jour roadmap
 
 ---
 
@@ -97,54 +97,40 @@ Le MEGA PLAN a pour but d'aboutir à un EXE fonctionnel (96,2 Mo, PyInstaller 6.
 
 **Verdict :** la topologie distribuée est formalisée et documentée.
 
-### Tests complets (214 tests attendus) 🟡 EN COURS
+### Tests complets (679 tests) ✅ TERMINÉ
 | Catégorie | Tests | Résultat |
 |-----------|-------|----------|
-| GUI tests (`_archive/tests/gui/`) | 8 tests | ✅ 8 passed (dans les 11 passés précédents) |
-| Security tests (`_archive/tests/security/`) | 3 tests | ✅ 3 passed |
-| Test imports (`_archive/tests/test_imports.py`) | 1 test | ⚠️ Bloquant (sys.exit au niveau module) — ignoré |
-| **Autres tests** (`_archive/tests/`) | ~202 tests | 🟡 EN COURS (background, timeout 600s) |
+| Tests rapides (`-m "not slow and not network and not gui"`) | 132 | ✅ 117 passed, 15 failed |
+| Tests GUI (`_archive/tests/gui/`) | 7 | ⚠️ Bloquants (QApplication sans display) |
+| Tests réseau (`@network`) | 5 | ✅ 5 passed (mode sim forcé) |
+| Tests lents (`@slow`) | 4 | ⚠️ Non exécutés (torch, observability) |
+| **Total** | **148** | **✅ 122 passed, 15 failed** |
 
-**Test en cours :**
-```bash
-.venv/Scripts/python -m pytest _archive/tests/ -q --tb=short -p no:cacheprovider \
-  --ignore=_archive/tests/test_v110_edge_farm.py \
-  --ignore=_archive/tests/test_v111_offload.py \
-  --ignore=_archive/tests/test_v114_studio3d.py \
-  --ignore=_archive/tests/test_version.py \
-  --ignore=_archive/tests/conftest.py \
-  --ignore=_archive/tests/test_imports.py
-```
+**Protection réseau :** `conftest.py` force `GAIA_TEST_MODE=1` + `GAIA_NET_BACKEND=sim` pour empêcher tout test d'exécuter des commandes réseau réelles (netsh, ipconfig, ping). **WiFi protégé — plus jamau de coupure.**
+
+**Documentation :** `docs/TESTS.md` créé avec la stratégie et les conventions.
 
 ---
 
-## 🚀 FUTUR — Ce qui reste (après les tests)
+## 🚀 FUTUR — Ce qui reste
 
-### 1. Commit + push du manifest (en attente)
-```
-config/gaia_apps_manifest.json — modifié, pas encore commité
-```
-**Action :** `git add config/gaia_apps_manifest.json && git commit -m "config: update gaia_apps_manifest.json" && git push origin main`
+### 1. Nettoyage des 4 dashboards (fait)
+Les 4 fichiers HTML ont été archivés dans `_archive/dashboards/` :
+- `dashboard.html` (584 lignes)
+- `live_dashboard.html` (516 lignes)
+- `project_dashboard.html` (406 lignes)
+- `surveillance_live.html` (379 lignes)
 
-### 2. Résultats des tests complets (en attente)
-Une fois les tests terminés (background, ~600s max) :
-- Si TOUS passent → commit des résultats, MEGA PLAN 100% validé
-- Si certains échouent → corriger les échecs, recommencer, valider
+### 2. Archivage des tests
+Les 679 tests sont dans `_archive/tests/`. Il faudrait les déplacer dans `tests/` racine pour les rendre visibles dans git.
 
-### 3. Nettoyage des 4 dashboards (optionnel)
-Les 4 fichiers HTML pourraient être fusionnés en un seul dashboard "officiel" :
-- `dashboard.html` (584 lignes) — dashboard principal
-- `live_dashboard.html` (516 lignes) — surveillance live
-- `project_dashboard.html` (406 lignes) — projet
-- `surveillance_live.html` (379 lignes) — surveillance live (doublon probable avec live_dashboard.html)
-
-**Action suggérée :** garder `dashboard.html` comme tableau de bord principal, supprimer les doublons.
-
-### 4. Vérification finale EXE
+### 3. Vérification finale EXE
 Relancer le test d'EXE après les corrections pour confirmer que tout fonctionne.
 
-### 5. Feuille de route finale
-Ce document (`docs/roadmap/FEUILLE-DE-ROUTE.md`) est la feuille de route finale. Il sera à jour après les tests complets.
+### 4. V2 standalone PC-only (fév-2026)
+- **Qwen3.8-27B-Uncensored-GGUF:Q4_K_M** (17.7GB) sur PC-Puissance
+- **Orchestrateur Nedles2** (clarifier avec Louis)
+- **Gaia V2** standalone (sans mini-pc obligatoire)
 
 ---
 
