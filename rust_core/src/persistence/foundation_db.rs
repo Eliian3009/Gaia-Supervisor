@@ -1,77 +1,114 @@
-use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::Mutex;
 
-#[derive(Debug, Serialize, Deserialize)]
-pub struct Transaction {
-    pub operations: Vec<Operation>,
-    pub status: String,
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-pub struct Operation {
-    pub op: String,
-    pub key: String,
-    pub status: String,
-}
-
 pub struct FoundationDb {
-    data: Mutex<HashMap<String, Vec<u8>>>,
+    store: Mutex<HashMap<String, Vec<u8>>>,
 }
 
 impl FoundationDb {
     pub fn new() -> Self {
         Self {
-            data: Mutex::new(HashMap::new()),
+            store: Mutex::new(HashMap::new()),
         }
-    }
-
-    pub fn get(&self, key: &str) -> Option<Vec<u8>> {
-        self.data.lock().unwrap().get(key).cloned()
     }
 
     pub fn set(&self, key: &str, value: Vec<u8>) {
-        self.data.lock().unwrap().insert(key.to_string(), value);
+        let mut store = self.store.lock().unwrap();
+        store.insert(key.to_string(), value);
     }
 
-    pub fn delete(&self, key: &str) {
-        self.data.lock().unwrap().remove(key);
+    pub fn get(&self, key: &str) -> Option<Vec<u8>> {
+        let store = self.store.lock().unwrap();
+        store.get(key).cloned()
     }
 
-    pub fn transaction(&self, operations: Vec<(String, String, Option<Vec<u8>>)>) -> Transaction {
-        let mut txn = Transaction {
-            operations: Vec::new(),
-            status: "pending".to_string(),
-        };
+    pub fn delete(&self, key: &str) -> bool {
+        let mut store = self.store.lock().unwrap();
+        store.remove(key).is_some()
+    }
 
-        for (op, key, value) in operations {
-            match op.as_str() {
-                "set" => {
-                    if let Some(v) = value {
-                        self.set(&key, v);
-                        txn.operations.push(Operation {
-                            op: op,
-                            key: key,
-                            status: "ok".to_string(),
-                        });
-                    }
-                }
-                "delete" => {
-                    self.delete(&key);
-                    txn.operations.push(Operation {
-                        op: op,
-                        key: key,
-                        status: "ok".to_string(),
-                    });
-                }
-                _ => {
-                    txn.status = "aborted".to_string();
-                    return txn;
-                }
-            }
-        }
+    pub fn count(&self) -> usize {
+        let store = self.store.lock().unwrap();
+        store.len()
+    }
 
-        txn.status = "committed".to_string();
-        txn
+    pub fn clear(&self) {
+        let mut store = self.store.lock().unwrap();
+        store.clear();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_db_new() {
+        let db = FoundationDb::new();
+        assert_eq!(db.count(), 0);
+    }
+
+    #[test]
+    fn test_db_set_and_get() {
+        let db = FoundationDb::new();
+        db.set("key1", b"value1".to_vec());
+        let result = db.get("key1");
+        assert!(result.is_some());
+        assert_eq!(result.unwrap(), b"value1");
+    }
+
+    #[test]
+    fn test_db_get_nonexistent() {
+        let db = FoundationDb::new();
+        let result = db.get("nonexistent");
+        assert!(result.is_none());
+    }
+
+    #[test]
+    fn test_db_delete() {
+        let db = FoundationDb::new();
+        db.set("key1", b"value1".to_vec());
+        assert!(db.delete("key1"));
+        assert!(db.get("key1").is_none());
+    }
+
+    #[test]
+    fn test_db_delete_nonexistent() {
+        let db = FoundationDb::new();
+        assert!(!db.delete("nonexistent"));
+    }
+
+    #[test]
+    fn test_db_count() {
+        let db = FoundationDb::new();
+        db.set("key1", b"value1".to_vec());
+        db.set("key2", b"value2".to_vec());
+        assert_eq!(db.count(), 2);
+    }
+
+    #[test]
+    fn test_db_clear() {
+        let db = FoundationDb::new();
+        db.set("key1", b"value1".to_vec());
+        db.set("key2", b"value2".to_vec());
+        db.clear();
+        assert_eq!(db.count(), 0);
+    }
+
+    #[test]
+    fn test_db_overwrite() {
+        let db = FoundationDb::new();
+        db.set("key1", b"value1".to_vec());
+        db.set("key1", b"value2".to_vec());
+        assert_eq!(db.get("key1").unwrap(), b"value2");
+        assert_eq!(db.count(), 1);
+    }
+
+    #[test]
+    fn test_db_binary_data() {
+        let db = FoundationDb::new();
+        let binary_data: Vec<u8> = (0..255).collect();
+        db.set("binary", binary_data.clone());
+        assert_eq!(db.get("binary").unwrap(), binary_data);
     }
 }
