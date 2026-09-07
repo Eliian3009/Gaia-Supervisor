@@ -1,11 +1,13 @@
 use clap::Parser;
 use gaia_rust_core::cli::Args;
+use gaia_rust_core::security::middleware::{auth_middleware, AuthState};
 use axum::{
+    extract::ws::WebSocketUpgrade,
     extract::State,
     http::StatusCode,
     response::Json,
     routing::{get, post},
-    Router,
+    Router, middleware,
 };
 use gaia_rust_core::mesh::discovery::{Discovery, DeviceInfo};
 use gaia_rust_core::network::ping::{Ping, PingRequest};
@@ -67,6 +69,11 @@ async fn main() {
         discovery: Discovery::new(),
     };
 
+    let auth_state = AuthState {
+        auth: Auth::new(),
+        secret: Arc::new(b"gaia-secret-key".to_vec()),
+    };
+
     let app = Router::new()
         .route("/health", get(health))
         .route("/mesh/devices", get(list_devices))
@@ -76,7 +83,14 @@ async fn main() {
         .route("/security/token", post(generate_token))
         .route("/persistence/get", get(get_value))
         .route("/persistence/set", post(set_value))
+        .route("/ws", get(ws_handler))
         .with_state(state);
+
+    let app = app
+        .layer(middleware::from_fn_with_state(
+            auth_state.clone(),
+            auth_middleware,
+        ));
 
     let addr = args.addr();
     let listener = tokio::net::TcpListener::bind(&addr)
@@ -86,6 +100,19 @@ async fn main() {
     tracing::info!("Gaia-Opal Rust Core v{} listening on {}", env!("CARGO_PKG_VERSION"), addr);
     tracing::info!("Role: {:?} | Log: {}", args.role, args.log_level);
     axum::serve(listener, app).await.unwrap();
+}
+
+async fn ws_handler(
+    ws: WebSocketUpgrade,
+    State(_state): State<AppState>,
+) -> Result<Json<serde_json::Value>, StatusCode> {
+    // TODO: Upgrade WebSocket
+    // Pour le moment, retourne un JSON indiquant que le WS est disponible
+    Ok(Json(serde_json::json!({
+        "status": "ok",
+        "message": "WebSocket endpoint available at /ws",
+        "protocol": "wss"
+    })))
 }
 
 async fn health() -> Json<HealthResponse> {

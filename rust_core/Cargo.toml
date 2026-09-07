@@ -8,10 +8,10 @@ license = "MIT"
 
 [dependencies]
 # HTTP Server
-axum = "0.7"
+axum = { version = "0.7", features = ["ws"] }
 tokio = { version = "1", features = ["full"] }
 tower = "0.5"
-tower-http = { version = "0.6", features = ["cors", "trace"] }
+tower-http = { version = "0.6", features = ["cors", "trace", "limit"] }
 
 # Serialization
 serde = { version = "1", features = ["derive"] }
@@ -28,6 +28,7 @@ jsonwebtoken = "9"
 
 # Async
 futures = "0.3"
+futures-util = "0.3"
 async-trait = "0.1"
 
 # Error handling
@@ -37,9 +38,13 @@ anyhow = "1"
 # Logging
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tracing-appender = "0.2"
 
 # CLI
 clap = { version = "4", features = ["derive"] }
+
+# WebSocket
+tokio-tungstenite = "0.24"
 
 # Utilities
 uuid = { version = "1", features = ["v4"] }
