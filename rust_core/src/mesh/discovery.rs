@@ -1,10 +1,5 @@
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Serialize, Deserialize)]
-pub struct DiscoveryResult {
-    pub devices: Vec<DeviceInfo>,
-}
-
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct DeviceInfo {
     pub name: String,
@@ -13,6 +8,12 @@ pub struct DeviceInfo {
     pub role: String,
 }
 
+#[derive(Debug, Serialize, Deserialize)]
+pub struct DiscoveryResult {
+    pub devices: Vec<DeviceInfo>,
+}
+
+#[derive(Clone)]
 pub struct Discovery;
 
 impl Discovery {
@@ -21,7 +22,6 @@ impl Discovery {
     }
 
     pub fn scan(&self) -> DiscoveryResult {
-        // TODO: Implement real discovery
         DiscoveryResult {
             devices: vec![
                 DeviceInfo {

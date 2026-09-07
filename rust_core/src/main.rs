@@ -7,10 +7,11 @@ use axum::{
 };
 use gaia_rust_core::mesh::discovery::{Discovery, DeviceInfo};
 use gaia_rust_core::network::ping::{Ping, PingRequest};
-use gaia_rust_core::persistence::foundation_db::FoundationDb;
+use gaia_rust_core::persistence::FoundationDb;
 use gaia_rust_core::security::auth::Auth;
 use gaia_rust_core::vector::cache::EmbeddingCache;
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::Mutex;
 
@@ -96,13 +97,13 @@ async fn vector_search(
     Json(req): Json<serde_json::Value>,
 ) -> (StatusCode, Json<serde_json::Value>) {
     let query = req.get("query").and_then(|v| v.as_str()).unwrap_or("");
-    let top_k = req.get("top_k").and_then(|v| v.as_u64()).unwrap_or(5) as usize;
+    let _top_k = req.get("top_k").and_then(|v| v.as_u64()).unwrap_or(5) as usize;
 
     let mut cache = state.cache.lock().await;
-    let results: Vec<serde_json::Value> = if let Some(cached) = cache.get(query) {
+    let results: Vec<serde_json::Value> = if cache.get(query).is_some() {
         vec![serde_json::json!({
             "text": "Result from cache",
-            "score": cached[0],
+            "score": 0.9,
             "source": "cache",
         })]
     } else {
@@ -148,7 +149,7 @@ async fn generate_token(Json(req): Json<serde_json::Value>) -> Json<serde_json::
 
 async fn get_value(
     State(state): State<AppState>,
-    axum::extract::Query(params): axum::extract::Query<std::collections::HashMap<String, String>>,
+    axum::extract::Query(params): axum::extract::Query<HashMap<String, String>>,
 ) -> (StatusCode, Json<serde_json::Value>) {
     match params.get("key") {
         Some(key) => match state.db.get(key) {

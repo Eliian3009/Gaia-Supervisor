@@ -1,4 +1,3 @@
-//! NATS Client for Gaia-Opal mesh networking.
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -17,17 +16,17 @@ impl NatsClient {
         Self { url: url.to_string() }
     }
 
-    pub async fn connect(&self) -> Result<(), String> {
+    pub fn connect(&self) -> Result<(), String> {
         // TODO: Implement NATS connection
         Ok(())
     }
 
-    pub async fn publish(&self, subject: &str, message: &MeshMessage) -> Result<(), String> {
+    pub fn publish(&self, subject: &str, message: &MeshMessage) -> Result<(), String> {
         // TODO: Implement publish
         Ok(())
     }
 
-    pub async fn subscribe(&self, subject: &str) -> Result<(), String> {
+    pub fn subscribe(&self, subject: &str) -> Result<(), String> {
         // TODO: Implement subscribe
         Ok(())
     }

@@ -1,6 +1,7 @@
-pub use foundation_db::FoundationDb;
-pub use transactions::TransactionManager;
+pub struct TransactionManager;
 
-pub fn init_db() -> FoundationDb {
-    FoundationDb::new()
+impl TransactionManager {
+    pub fn new() -> Self {
+        Self
+    }
 }

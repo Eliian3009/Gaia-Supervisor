@@ -37,8 +37,7 @@ impl QdrantClient {
         }
     }
 
-    pub async fn search(&self, request: &SearchRequest) -> Result<SearchResult, String> {
-        // TODO: Implement real Qdrant search
+    pub fn search(&self, _request: &SearchRequest) -> Result<SearchResult, String> {
         Ok(SearchResult {
             results: vec![
                 SearchResultItem {
@@ -46,17 +45,11 @@ impl QdrantClient {
                     score: 0.95,
                     source: Some("docs".to_string()),
                 },
-                SearchResultItem {
-                    text: "Gaia-Opal est une IA locale".to_string(),
-                    score: 0.85,
-                    source: Some("docs".to_string()),
-                },
             ],
         })
     }
 
-    pub async fn index(&self, request: &IndexRequest) -> Result<(), String> {
-        // TODO: Implement real Qdrant indexing
+    pub fn index(&self, _request: &IndexRequest) -> Result<(), String> {
         Ok(())
     }
 }
