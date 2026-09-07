@@ -8,6 +8,7 @@
 //! - Network utilities (ping, TCP, UDP)
 //! - System monitoring (CPU, RAM, disk)
 
+pub mod cli;
 pub mod mesh;
 pub mod vector;
 pub mod security;

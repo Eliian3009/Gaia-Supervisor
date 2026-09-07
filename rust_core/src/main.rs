@@ -1,3 +1,5 @@
+use clap::Parser;
+use gaia_rust_core::cli::Args;
 use axum::{
     extract::State,
     http::StatusCode,
@@ -36,9 +38,27 @@ pub struct DeviceResponse {
 
 #[tokio::main]
 async fn main() {
+    let args = Args::parse();
+
+    let filter = tracing_subscriber::EnvFilter::try_from_default_env()
+        .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new(&args.log_level));
     tracing_subscriber::fmt()
-        .with_env_filter("info")
+        .with_env_filter(filter)
         .init();
+
+    if args.show_config {
+        println!("Gaia-Opal Rust Core — Configuration");
+        println!("===================================");
+        println!("Host:      {}", args.host);
+        println!("Port:      {}", args.port);
+        println!("Role:      {:?}", args.role);
+        println!("Log level: {}", args.log_level);
+        match &args.config {
+            Some(path) => println!("Config:    {}", path),
+            None => println!("Config:    (aucun)"),
+        }
+        return;
+    }
 
     let state = AppState {
         db: Arc::new(FoundationDb::new()),
@@ -58,11 +78,13 @@ async fn main() {
         .route("/persistence/set", post(set_value))
         .with_state(state);
 
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:8080")
+    let addr = args.addr();
+    let listener = tokio::net::TcpListener::bind(&addr)
         .await
         .unwrap();
 
-    tracing::info!("Gaia-Opal Rust Core listening on :8080");
+    tracing::info!("Gaia-Opal Rust Core v{} listening on {}", env!("CARGO_PKG_VERSION"), addr);
+    tracing::info!("Role: {:?} | Log: {}", args.role, args.log_level);
     axum::serve(listener, app).await.unwrap();
 }
 
