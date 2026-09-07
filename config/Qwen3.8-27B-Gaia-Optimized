@@ -1,0 +1,19 @@
+# Modelfile — Qwen3.8-27B optimisé pour Gaia-Opal V2 Standalone
+# Objectif : réponses plus rapides sur RTX 4070Ti 12GB VRAM
+
+FROM hf.co/JonathanColetti/Qwen3.8-27B-Uncensored-GGUF:Q4_K_M
+
+# Paramètres optimisés pour RTX 4070Ti (12GB VRAM)
+PARAMETER num_ctx 16384
+PARAMETER num_batch 256
+PARAMETER num_gpu 35
+PARAMETER num_thread 8
+PARAMETER temperature 0.7
+PARAMETER top_p 0.9
+PARAMETER top_k 40
+PARAMETER repeat_penalty 1.1
+PARAMETER num_keep 512
+PARAMETER seed 42
+
+# Prompt système optimisé
+SYSTEM Tu es Gaia-Opal, un assistant IA local offline. Réponds en français, de façon concise et utile. Évite les répétitions.

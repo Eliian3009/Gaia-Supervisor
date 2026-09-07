@@ -103,7 +103,8 @@ os.environ.setdefault("PYTHONIOENCODING", "utf-8")
 if os.environ.get("GAIA_STANDALONE", "0") == "1":
     os.environ["GAIA_MESH_DISABLED"] = "1"
     os.environ["GAIA_OLLAMA_HOST"] = "127.0.0.1"
-    print("[Gaia-Opal] MODE STANDALONE V2 activé (localhost uniquement)")
+    os.environ["GAIA_OLLAMA_MODEL"] = "qwen3.8-27b-gaia"
+    print("[Gaia-Opal] MODE STANDALONE V2 activé (localhost, modèle optimisé)")
 
 # --- 2) Re-exec dans le venv officiel si PyQt6 manque ---
 if sys.platform == "win32":
