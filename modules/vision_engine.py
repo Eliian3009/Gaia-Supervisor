@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import base64
 import logging
+import tempfile
 from pathlib import Path
 from typing import Optional
 
@@ -74,7 +75,7 @@ def describe_image(
 def capture_and_describe(
     camera_id: int = 0,
     prompt: str = "Décris ce que tu vois en français.",
-    output_path: str = "/tmp/gaia_capture.jpg",
+    output_path: str = None,
 ) -> dict:
     """Capturer une image via caméra USB et la décrire.
     
@@ -88,6 +89,9 @@ def capture_and_describe(
     """
     try:
         import cv2
+        
+        if output_path is None:
+            output_path = str(Path(tempfile.gettempdir()) / "gaia_capture.jpg")
         
         cap = cv2.VideoCapture(camera_id)
         if not cap.isOpened():
@@ -112,15 +116,7 @@ def ocr_image(
     image_path: str | Path,
     model: str = DEFAULT_MODEL,
 ) -> dict:
-    """Extraire le texte d'une image (OCR).
-    
-    Args:
-        image_path: Chemin vers le fichier image
-        model: Modèle Ollama à utiliser
-    
-    Returns:
-        {"ok": bool, "text": str, "error": str}
-    """
+    """Extraire le texte d'une image (OCR)."""
     return describe_image(
         image_path,
         prompt="Extrait tout le texte de cette image. Réponds uniquement avec le texte trouvé.",

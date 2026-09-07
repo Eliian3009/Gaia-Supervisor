@@ -45,3 +45,12 @@ models/
 # Archives du nettoyage (ne pas commiter)
 _archive/
 modules/__pycache__/
+
+# Fichiers temporaires tests
+.tmp_test_gaia/
+test_qr.png
+
+# Fichiers orphelins
+*.tmp
+*.bak
+nul

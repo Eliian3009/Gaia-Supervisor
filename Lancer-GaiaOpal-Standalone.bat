@@ -20,6 +20,14 @@ echo.
 
 cd /d "%~dp0"
 
+REM Vérifier le venv
+IF NOT EXIST ".venv\Scripts\python.exe" (
+    echo [ERREUR] Venv introuvable.
+    echo [ACTION] Lancer: python -m venv .venv
+    pause
+    exit /b 1
+)
+
 REM Vérifier Ollama
 ollama --version >nul 2>&1
 if errorlevel 1 (
@@ -29,11 +37,11 @@ if errorlevel 1 (
     exit /b 1
 )
 
-REM Vérifier le modèle Qwen3.8-27B
-ollama list | findstr /i "qwen3.8-27b" >nul 2>&1
+REM Vérifier le modèle optimisé
+ollama list | findstr /i "qwen3.8-27b-gaia" >nul 2>&1
 if errorlevel 1 (
-    echo [ATTENTION] Modele Qwen3.8-27B non trouve
-    echo [ACTION] Lancer: ollama pull qwen3.8-27b-uncensored-q4_k_m.gguf
+    echo [ATTENTION] Modele qwen3.8-27b-gaia non trouve
+    echo [ACTION] Lancer: ollama create qwen3.8-27b-gaia -f config/Qwen3.8-27B-Gaia-Optimized
     pause
     exit /b 1
 )
