@@ -83,8 +83,6 @@ class ShellHeader(QFrame):
         ):
             if expert:
                 continue
-            if not expert and key in ("status", "creations"):
-                continue
             btn = AmberGlassIconButton(icon, size=ICON_BTN_SIZE, radius=10, relief=ICON_BTN_RELIEF)
             btn.setObjectName("header_tool_btn")
             btn.setToolTip(tip)

@@ -112,7 +112,8 @@ def paint_amber_glass(
     relief: float = 1.0,
     clip_rect: QRectF | None = None,
 ) -> None:
-    """Capsule verre ambre — ombres contenues dans clip_rect."""
+    """Capsule verre ambre — ombres contenues dans clip_rect.
+    Utilise `accent` (thème courant) au lieu de couleurs hardcodées."""
     rel = max(0.5, min(1.5, relief))
     if clip_rect is not None:
         painter.setClipRect(clip_rect)
@@ -124,7 +125,7 @@ def paint_amber_glass(
 
     glow_strength = max(glow, 0.18 if hover and not checked else 0.0)
     if glow_strength > 0.02 and checked:
-        halo = blend(accent, AMBER_GLOW, 0.35)
+        halo = blend(accent, accent.lighter(140), 0.35)
         halo.setAlpha(int(28 + 24 * glow_strength))
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(halo)
@@ -170,15 +171,15 @@ def paint_amber_glass(
 
     radial = QRadialGradient(cx - w * 0.12, cy - h * 0.28, max(w, h) * 1.05)
     if checked:
-        radial.setColorAt(0.0, blend(AMBER_LIGHT, accent.lighter(128), 0.62))
-        radial.setColorAt(0.35, blend(AMBER_CORE, accent, 0.48))
-        radial.setColorAt(1.0, blend(AMBER_DEEP, accent.darker(130), 0.72))
+        radial.setColorAt(0.0, blend(QColor(255, 242, 210), accent.lighter(128), 0.62))
+        radial.setColorAt(0.35, blend(QColor(210, 138, 58), accent, 0.48))
+        radial.setColorAt(1.0, blend(QColor(58, 28, 6), accent.darker(130), 0.72))
     else:
-        top = blend(AMBER_LIGHT, accent.lighter(135), 0.22)
+        top = accent.lighter(135)
         top.setAlpha(95 if hover else 78)
-        mid = blend(AMBER_CORE, accent, 0.16)
+        mid = accent
         mid.setAlpha(58 if hover else 46)
-        deep = blend(AMBER_DEEP, accent.darker(118), 0.28)
+        deep = accent.darker(118)
         deep.setAlpha(100)
         radial.setColorAt(0.0, top)
         radial.setColorAt(0.45, mid)
@@ -209,15 +210,15 @@ def paint_amber_glass(
     painter.drawPath(glint)
 
     painter.setBrush(Qt.BrushStyle.NoBrush)
-    painter.setPen(QPen(AMBER_RIM, 1.0))
+    painter.setPen(QPen(QColor(255, 248, 228), 1.0))
     painter.drawPath(body)
-    dark = blend(accent.darker(145), AMBER_DEEP, 0.5)
+    dark = blend(accent.darker(145), QColor(58, 28, 6), 0.5)
     dark.setAlpha(185 if checked else 140)
     painter.setPen(QPen(dark, 1.8))
     painter.drawPath(body)
 
     if checked:
-        rim_hi = blend(AMBER_LIGHT, accent.lighter(120), 0.4)
+        rim_hi = accent.lighter(120)
         rim_hi.setAlpha(90)
         painter.setPen(QPen(rim_hi, 0.9))
         painter.drawPath(body)

@@ -278,6 +278,7 @@ class GaiaExpertShell(QFrame):
 
     def _on_drawer_toggle(self, key: str, on: bool) -> None:
         mapping = {
+            "media": self._media if hasattr(self, "_media") else None,
             "status": self.status_column,
             "creations": self.live_creations,
         }
@@ -287,7 +288,7 @@ class GaiaExpertShell(QFrame):
         # Un seul tiroir ouvert à droite (sauf média géré ailleurs)
         if on:
             for k, w in mapping.items():
-                if k != key:
+                if k != key and w is not None:
                     w.setVisible(False)
                     w.setFixedWidth(0)
                     btn = getattr(self.header, f"btn_{k}", None)

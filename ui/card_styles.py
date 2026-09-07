@@ -118,6 +118,15 @@ def _rebuild_card_qss() -> None:
     global CARD_QSS
     radius = THEME["radius"]
     hdr_radius = THEME["radius_lg"]
+    _tex_master = None
+    try:
+        from ui.widgets.wasteland_textures import ensure_textures
+        from ui.themes import get_t
+        t = get_t()
+        if t.get("wasteland") or t.get("leather"):
+            _tex_master = ensure_textures(t).get("master")
+    except Exception:
+        pass
     if _wasteland_mode and _tex_master:
         card_bg = f"background: {glass_layer('card')};"
         header_bg = f"background: {glass_layer('header')};"
