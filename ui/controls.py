@@ -43,7 +43,6 @@ def novice_interactive_qss() -> str:
         line_soft = line
 
     radius = "6px" if wasteland else "20px"
-    send_radius = "8px" if wasteland else "18px"
     border = f"2px inset {line}" if wasteland else f"1px solid {line}"
 
     bubble_agent = glass_layer("bubble") if wasteland else "#2a1808"
@@ -80,21 +79,6 @@ def novice_interactive_qss() -> str:
         QLineEdit:focus {{
             border-color: {accent};
         }}
-        QPushButton#send_btn {{
-            background: qlineargradient(x1:0,y1:0,x2:1,y2:1,
-                stop:0 {accent}, stop:1 {t.get('red', accent2)});
-            color: {on_accent};
-            border: {border};
-            border-radius: {send_radius};
-            padding: 8px 18px;
-            font-size: 13px;
-            font-weight: 700;
-        }}
-        QPushButton#send_btn:hover {{
-            background: qlineargradient(x1:0,y1:0,x2:1,y2:1,
-                stop:0 {accent2}, stop:1 {accent});
-        }}
-        QPushButton#send_btn:pressed {{ padding-top: 9px; padding-bottom: 7px; }}
         QPushButton#send_btn:disabled {{
             background: {chip_bg};
             color: {muted};

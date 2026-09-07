@@ -21,7 +21,7 @@ from core.gaia_chat import GaiaAgent
 from core.companion_vibes import COMPANION_VIBES, CompanionVibe, default_vibe
 from core.gaia_common import GAIA_VERSION
 from core.ui_mode import MODE_EXPERT, MODE_NOVICE
-from ui.amber_glass_pill import AmberGlassPillButton
+from ui.amber_glass_pill import AmberGlassPillButton, make_send_button
 from ui.insight_mount import attach_insight_rail
 from ui.pill_metrics import SUGGESTION_ROW_H, TAB_RELIEF, TAB_SPACING
 from ui.controls import ModeSwitch, ToggleSwitch, novice_interactive_qss
@@ -231,9 +231,7 @@ class NoviceHome(QWidget):
         self._input.returnPressed.connect(self._send_message)
         self._input.setMinimumHeight(36)
         il.addWidget(self._input, 1)
-        self._send_btn = AmberGlassPillButton("➤  Envoyer", relief=TAB_RELIEF)
-        self._send_btn.setCheckable(False)
-        self._send_btn.setObjectName("send_btn")
+        self._send_btn = make_send_button(size=40)
         self._send_btn.clicked.connect(self._send_message)
         il.addWidget(self._send_btn)
         chat_lay.addWidget(input_bar)

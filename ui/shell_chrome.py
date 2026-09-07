@@ -81,6 +81,8 @@ class ShellHeader(QFrame):
             ("status", "⚡", "État système"),
             ("creations", "🎨", "Galerie créations"),
         ):
+            if expert:
+                continue
             if not expert and key in ("status", "creations"):
                 continue
             btn = AmberGlassIconButton(icon, size=ICON_BTN_SIZE, radius=10, relief=ICON_BTN_RELIEF)
