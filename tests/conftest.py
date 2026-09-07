@@ -38,6 +38,7 @@ for _d in ("", "core", "modules", "ui", "tools", "apps"):
 os.environ["GAIA_TEST_MODE"] = "1"
 os.environ["GAIA_NET_BACKEND"] = "sim"
 os.environ["GAIA_BT_BACKEND"] = "sim"
+os.environ["GAIA_STANDALONE"] = "1"  # Mode standalone pour les tests
 
 # S'assurer que GAIA_BASE pointe vers la racine du repo (pas un chemin dur)
 if "GAIA_BASE" in os.environ:

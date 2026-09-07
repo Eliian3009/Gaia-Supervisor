@@ -98,6 +98,13 @@ os.environ.setdefault("QT_SCALE_FACTOR_ROUNDING_POLICY", "PassThrough")
 os.environ.setdefault("PYTHONUTF8", "1")
 os.environ.setdefault("PYTHONIOENCODING", "utf-8")
 
+# --- 1quater) Mode Standalone V2 ---
+# Si GAIA_STANDALONE=1, on désactive le mesh et on force localhost
+if os.environ.get("GAIA_STANDALONE", "0") == "1":
+    os.environ["GAIA_MESH_DISABLED"] = "1"
+    os.environ["GAIA_OLLAMA_HOST"] = "127.0.0.1"
+    print("[Gaia-Opal] MODE STANDALONE V2 activé (localhost uniquement)")
+
 # --- 2) Re-exec dans le venv officiel si PyQt6 manque ---
 if sys.platform == "win32":
     _venv_py = Path(_base) / ".venv" / "Scripts" / "python.exe"

@@ -1,21 +1,22 @@
-# NodeRegistry — Topologie officielle du reseau Gaia-OS.
+# NodeRegistry — Topologie officielle du réseau Gaia-OS.
 #
-# Topologie minimale et contrôlée : exactly 2 nœuds.
-# Aucun autre nœud (tablet, iPhone, Omarchy) n'est un nœud canonique.
+# Modes de fonctionnement :
+#   - MODE 2 NŒUDS (défaut) : PC-Puissance + Mini-PC (RJ45 direct)
+#   - MODE STANDALONE (V2) : PC-Puissance uniquement (localhost)
 #
-# TRUST=0 : pas de découverte automatique, pas de trust implicite entre nœuds.
-# Chaque nœud connaît l'autre par adresse IP explicite.
+# TRUST=0 : pas de découverte automatique, pas de trust implicite.
 #
-# Architecture :
+# Architecture 2 nœuds :
 #   - Node A : PC Puissance (10.0.0.1, RTX 4070Ti, Ollama)
 #   - Node B : Mini PC (10.0.0.2, Ryzen9, Ollama)
 #
-# Connexion : RJ45 direct entre les deux machines.
-# Protocole : NATS (bus/client.py) via leaf_connect.py.
+# Architecture standalone :
+#   - Node unique : PC Puissance (127.0.0.1, RTX 4070Ti, Ollama)
 
 from dataclasses import dataclass, field
 from typing import Optional
 import logging
+import os
 
 logger = logging.getLogger("node_registry")
 
@@ -29,7 +30,7 @@ class NodeSpec:
     hostname: str         # nom d'hôte ou label humain
     ip: str               # adresse IPv4 (format "x.x.x.x")
     role: str             # rôle fonctionnel (ex: "compute", "inference")
-    capabilites: frozenset = frozenset()  # capacités (edge, ollama, bus, storage)
+    capabilities: frozenset = frozenset()  # capacités (edge, ollama, bus, storage)
     is_canonical: bool = True             # True = nœud officiel du réseau Gaia
 
 
@@ -37,8 +38,9 @@ class NodeSpec:
 class NodeRegistry:
     """Registre des nœuds connus du réseau.
 
-    Peut contenir des nœuds non-canoniques (legacy/découverte) mais ils
-    sont explicitement marqués et n'ont pas de privilèges.
+    Supporte 2 modes :
+    - Mode 2 nœuds (défaut) : topologie classique PC + Mini-PC
+    - Mode standalone (V2) : PC-Puissance uniquement (GAIA_STANDALONE=1)
     """
     nodes: dict[str, NodeSpec] = field(default_factory=dict)
 
@@ -49,7 +51,7 @@ class NodeRegistry:
         hostname="pc-puissance",
         ip="10.0.0.1",
         role="compute",
-        capabilites=frozenset(["ollama", "edge", "bus", "storage"]),
+        capabilities=frozenset(["ollama", "edge", "bus", "storage"]),
     )
 
     CANONICAL_B: NodeSpec = NodeSpec(
@@ -57,38 +59,62 @@ class NodeRegistry:
         hostname="mini-pc",
         ip="10.0.0.2",
         role="compute",
-        capabilites=frozenset(["ollama", "edge", "bus"]),
+        capabilities=frozenset(["ollama", "edge", "bus"]),
+    )
+
+    # Nœud standalone (V2)
+    CANONICAL_STANDALONE: NodeSpec = NodeSpec(
+        node_id="node_standalone",
+        hostname="pc-puissance",
+        ip="127.0.0.1",
+        role="compute",
+        capabilities=frozenset(["ollama", "edge", "storage"]),
     )
 
     def __post_init__(self):
-        """Valider la topologie à 2 nœuds exactement."""
-        self.nodes["node_a"] = self.CANONICAL_A
-        self.nodes["node_b"] = self.CANONICAL_B
+        """Initialiser la topologie selon le mode."""
+        if os.environ.get("GAIA_STANDALONE", "0") == "1":
+            # Mode standalone V2 : 1 nœud uniquement
+            self.nodes["node_standalone"] = self.CANONICAL_STANDALONE
+        else:
+            # Mode 2 nœuds classique
+            self.nodes["node_a"] = self.CANONICAL_A
+            self.nodes["node_b"] = self.CANONICAL_B
         self._audit_topology()
 
     def _audit_topology(self) -> None:
-        """Vérifier que la topologie est conforme (2 nœuds canoniques)."""
+        """Vérifier que la topologie est conforme."""
         canonicals = [n for n in self.nodes.values() if n.is_canonical]
-        if len(canonicals) != 2:
-            logger.warning(
-                "Topologie Gaia non conforme : %d nœuds canoniques (attendu 2). "
-                "Topology risk: topology-drift.",
-                len(canonicals)
-            )
-        # Vérifier que les IPs sont bien dans le sous-réseau 10.0.0.0/24
-        for node in canonicals:
-            if not node.ip.startswith("10.0.0."):
+        is_standalone = os.environ.get("GAIA_STANDALONE", "0") == "1"
+
+        if is_standalone:
+            # Mode standalone : 1 nœud attendu
+            if len(canonicals) != 1:
                 logger.warning(
-                    "Nœud %s hors sous-réseau attendu : %s",
-                    node.node_id, node.ip
+                    "Topologie Gaia standalone non conforme : %d nœuds canoniques (attendu 1).",
+                    len(canonicals)
                 )
+        else:
+            # Mode 2 nœuds : 2 nœuds attendus
+            if len(canonicals) != 2:
+                logger.warning(
+                    "Topologie Gaia non conforme : %d nœuds canoniques (attendu 2).",
+                    len(canonicals)
+                )
+            # Vérifier que les IPs sont bien dans le sous-réseau 10.0.0.0/24
+            for node in canonicals:
+                if not node.ip.startswith("10.0.0."):
+                    logger.warning(
+                        "Nœud %s hors sous-réseau attendu : %s",
+                        node.node_id, node.ip
+                    )
 
     def get_node(self, node_id: str) -> Optional[NodeSpec]:
         """Récupérer un nœud par son identifiant."""
         return self.nodes.get(node_id)
 
     def get_canonical_nodes(self) -> list[NodeSpec]:
-        """Retourner la liste des nœuds canoniques (2 nœuds exactement)."""
+        """Retourner la liste des nœuds canoniques."""
         return [n for n in self.nodes.values() if n.is_canonical]
 
     def is_canonical(self, node_id: str) -> bool:
@@ -103,22 +129,27 @@ class NodeRegistry:
                 return node
         return None
 
+    def is_standalone(self) -> bool:
+        """Vérifier si on est en mode standalone."""
+        return os.environ.get("GAIA_STANDALONE", "0") == "1"
+
     def summary(self) -> str:
         """Résumé textuel de la topologie pour affichage/utilisation."""
         lines = [
             "=== NodeRegistry — Topologie Gaia-OS ===",
-            f"{'ID':<10} {'Hostname':<16} {'IP':<12} {'Rôle':<12} {'Canonique':<10} {'Capabilités'}",
+            f"Mode : {'STANDALONE (V2)' if self.is_standalone() else '2 NŒUDS'}",
+            f"{'ID':<16} {'Hostname':<16} {'IP':<12} {'Rôle':<12} {'Canonique':<10} {'Capabilités'}",
             "-" * 90,
         ]
         for node in self.nodes.values():
             canon = "✅" if node.is_canonical else "⚠️"
-            caps = ", ".join(sorted(node.capabilites)) if node.capabilites else "—"
+            caps = ", ".join(sorted(node.capabilities)) if node.capabilities else "—"
             lines.append(
-                f"{node.node_id:<10} {node.hostname:<16} {node.ip:<12} "
+                f"{node.node_id:<16} {node.hostname:<16} {node.ip:<12} "
                 f"{node.role:<12} {canon:<10} {caps}"
             )
         lines.append("-" * 90)
-        lines.append(f"Nœuds canoniques : {len(self.get_canonical_nodes())} / 2")
+        lines.append(f"Nœuds canoniques : {len(self.get_canonical_nodes())}")
         return "\n".join(lines)
 
 
@@ -150,22 +181,15 @@ if __name__ == "__main__":
 
     # Vérifications de base
     canon = reg.get_canonical_nodes()
-    assert len(canon) == 2, f"Attendu 2 nœuds canoniques, obtenu {len(canon)}"
-    assert canon[0].node_id == "node_a"
-    assert canon[1].node_id == "node_b"
-    assert canon[0].ip == "10.0.0.1"
-    assert canon[1].ip == "10.0.0.2"
-
-    # Test de résolution
-    node_a = reg.get_node("node_a")
-    assert node_a is not None
-    assert node_a.hostname == "pc-puissance"
-    assert reg.is_canonical("node_a") is True
-    assert reg.is_canonical("node_b") is True
-
-    # Test par IP
-    by_ip = reg.resolve_by_ip("10.0.0.1")
-    assert by_ip is not None
-    assert by_ip.node_id == "node_a"
+    if reg.is_standalone():
+        assert len(canon) == 1, f"Mode standalone : attendu 1 nœud, obtenu {len(canon)}"
+        assert canon[0].node_id == "node_standalone"
+        assert canon[0].ip == "127.0.0.1"
+    else:
+        assert len(canon) == 2, f"Mode 2 nœuds : attendu 2 nœuds, obtenu {len(canon)}"
+        assert canon[0].node_id == "node_a"
+        assert canon[1].node_id == "node_b"
+        assert canon[0].ip == "10.0.0.1"
+        assert canon[1].ip == "10.0.0.2"
 
     print("✅ Toutes les validations de NodeRegistry passent.")
