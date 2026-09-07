@@ -34,8 +34,6 @@
 cd deploy/mini-pc
 chmod +x deploy.sh
 ./deploy.sh
-docker compose up -d
-python rag_server.py
 ```
 
 ### PC-Puissance (Windows)
@@ -71,20 +69,21 @@ open GaiaApp.xcodeproj
 
 ```
 deploy/
+├── README.md                # Ce fichier
 ├── pc-puissance/
-│   ├── README.md          # Préconfiguration complète
-│   └── deploy.sh          # Script d'installation
+│   ├── README.md            # Préconfiguration complète
+│   └── deploy.sh            # Script d'installation
 ├── mini-pc/
-│   ├── README.md          # Préconfiguration complète
-│   ├── deploy.sh          # Script d'installation
-│   ├── docker-compose.yml # Qdrant + RAG Server
-│   └── rag_server.py      # Serveur FastAPI
+│   ├── README.md            # Préconfiguration complète
+│   ├── deploy.sh            # Script d'installation
+│   ├── gaia-rust.service    # Service systemd (Rust Core)
+│   └── rust_core/           # Binaire Rust (5 Mo Linux x86_64)
 ├── tablette/
-│   ├── README.md          # Préconfiguration complète
-│   └── deploy.sh          # Script d'installation
+│   ├── README.md            # Préconfiguration complète
+│   └── deploy.sh            # Script d'installation
 └── iphone/
-    ├── README.md          # Préconfiguration complète
-    └── GaiaApp/           # Projet Xcode
+    ├── README.md            # Préconfiguration complète
+    └── GaiaApp/             # Projet Xcode
 ```
 
 ---
@@ -98,17 +97,62 @@ deploy/
 | **Mini-PC** | 6333 | Qdrant |
 | **Mini-PC** | 8000 | RAG Server |
 | **Mini-PC** | 11434 | Ollama (embeddings) |
+| **Mini-PC** | 8080 | Rust Core |
 | **Tablette** | 8080 | Gaia-OS UI |
 | **iPhone** | 443 | Gaia App |
 
 ---
 
-## 📈 Commits pushés (session complète)
+## 🦀 Rust Core (mini-PC)
 
-| Commit | Description |
-|--------|-------------|
-| `52e90dd` | feat: préconfigurations déploiement (4 devices) |
+Le **Rust Core** est un serveur HTTP haute performance (Axum + CLI clap) qui fournit :
+- **Auth JWT** — Bearer token pour les routes protégées
+- **WebSocket** — Temps réel pour notifications push
+- **Health Monitor** — CPU/RAM/Disk/Network métriques
+- **Persistence** — KV Store (Foundation DB)
+- **Mesh** — Découverte 4 devices
+
+### Commandes CLI
+
+```bash
+# Démarrage basique
+gaia-rust-core
+
+# Avec port et rôle
+gaia-rust-core --port 8000 --role rag
+
+# Avec config et logs debug
+gaia-rust-core --port 8080 --role compute --config gaia.json --log-level debug
+
+# Mode systemd
+gaia-rust-core --no-interactive --port 8080
+```
+
+### Endpoints HTTP
+
+| Endpoint | Méthode | Auth | Description |
+|----------|---------|------|-------------|
+| `/health` | GET | ❌ | Santé du service |
+| `/mesh/devices` | GET | ❌ | Liste des 4 devices |
+| `/mesh/ping` | POST | ❌ | Ping TCP |
+| `/vector/search` | POST | ✅ JWT | Recherche RAG |
+| `/vector/index` | POST | ✅ JWT | Indexation |
+| `/security/token` | POST | ❌ | JWT Auth |
+| `/persistence/get` | GET | ✅ JWT | Lecture KV |
+| `/persistence/set` | POST | ✅ JWT | Écriture KV |
+| `/ws` | WS | ❌ | WebSocket temps réel |
 
 ---
 
-*Préconfigurations générées le 2026-09-06 — Robartalito*
+## 📈 Commits pushés
+
+| Commit | Description |
+|--------|-------------|
+| `38bfff3` | deploy: Phase B préparée — Binaire Linux + systemd + scripts |
+| `52e90dd` | feat: préconfigurations déploiement (4 devices) |
+| `63e940e` | feat: Auth middleware + WebSocket + Health Monitor |
+
+---
+
+*Préconfigurations générées le 2026-09-07 — Robartalito*
+*Dernière mise à jour : 2026-09-07*

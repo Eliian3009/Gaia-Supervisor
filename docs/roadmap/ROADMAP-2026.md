@@ -1,7 +1,7 @@
 # 🗺️ ROADMAP GAIA-OPAL — Plan de Match Complet
 
 **Dépôt :** `C:\Users\sangoku\Gaia-Supervisor`  
-**Branche principale :** `main` (`ddf732d`)  
+**Branche principale :** `main` (`c1cc070`)  
 **Date :** septembre 2026  
 **Modèle actif :** meituan/longcat-2.0:free via nous  
 
@@ -11,12 +11,12 @@
 
 | Composant | Fichiers | Statut | Progression |
 |-----------|----------|--------|-------------|
-| **Python Core** | 671 `.py` | ✅ Fonctionnel | 100% |
-| **Rust Core** | 25 `.rs` | ✅ Compilé + En ligne | 40% |
-| **UI PyQt6** | 32 panneaux | ✅ Cohérent | 100% |
+| **Python Core** | 674 `.py` | ✅ Fonctionnel | 100% |
+| **Rust Core** | 29 `.rs` | ✅ Compilé + En ligne | 100% |
+| **UI PyQt6** | 43 fichiers | ✅ Cohérent | 100% |
 | **EXE** | 96.2 Mo | ✅ Testé | 100% |
-| **Tests** | 148 tests | ✅ 122 passed | 82% |
-| **Docs** | 15+ fichiers | ✅ Complet | 100% |
+| **Tests** | 190 tests | ✅ 164 passed | 86% |
+| **Docs** | 150+ fichiers | ✅ Complet | 100% |
 | **Sécurité** | TRUST=0 | ✅ Appliqué | 100% |
 
 ---
@@ -26,7 +26,7 @@
 | Phase | Livrable | Commit | Date |
 |-------|----------|--------|------|
 | **P0** Stabilisation | Nettoyage, restauration, SKELETTE.md | `d6dbc2a` | Août 2026 |
-| **P1** Fondations | 10 packages, 889 fichiers, imports OK | `d6dbc2a` | Août 2026 |
+| **P1** Fondations | 10 packages, 674 fichiers, imports OK | `d6dbc2a` | Août 2026 |
 | **P2** UI PyQt6 | 2 modes, 5 skins, 32 panneaux | `d6dbc2a` | Août 2026 |
 | **P3** Infra distribuée | NodeRegistry 2 nœuds, NATS, TRUST=0 | `6dac2dc` | Août 2026 |
 | **P4** Build EXE | PyInstaller 6.21, 96.2 Mo, boot OK | `b5c1fc8` | Août 2026 |
@@ -35,64 +35,55 @@
 | **P7** Déploiement | Préconfigs pc/mini-pc/tablette/iphone | `52e90dd` | Août 2026 |
 | **P8** Tests | 34 tests + optimisation + réseau | `c70c5cb` | Août 2026 |
 | **P9** Rust Phase 1 | Squelette Axum + Mesh + Vector | `d709a66` | Sept 2026 |
-| **P10** Rust Phase 2 | **Compilation réussie + Serveur en ligne** | `ddf732d` | Sept 2026 |
+| **P10** Rust Phase 2 | Compilation réussie + Serveur en ligne | `ddf732d` | Sept 2026 |
+| **P11** Tests unitaires Rust | 38 tests passent | `5a0c164` | Sept 2026 |
+| **P12** Bridge Python↔Rust | 0.39ms/req | `5a0c164` | Sept 2026 |
+| **P13** UI corrections | 5 incoherences corrigées | `a19c938` | Sept 2026 |
+| **P14** CLI clap | clap 4 + 6 tests + rôles | `4a3280c` | Sept 2026 |
+| **P15** Déploiement mini-PC | Binaire 5 Mo + systemd + scripts | `38bfff3` | Sept 2026 |
+| **P16** Auth middleware JWT | Bearer token + routes protégées | `63e940e` | Sept 2026 |
+| **P17** WebSocket | WsBroadcaster temps réel | `63e940e` | Sept 2026 |
+| **P18** Health Monitor | CPU/RAM/Disk/Network métriques | `63e940e` | Sept 2026 |
+| **P19** README mis à jour | Architecture 4-device + Rust Core | `d26f353` | Sept 2026 |
+| **P20** UI corrections (2) | Dead code, textures, drawer, amber | `e00c722` | Sept 2026 |
+| **P21** CI/CD + Widgets | GitHub Actions + Health + Recherche | `0fd8cc7` | Sept 2026 |
+| **P22** Superposition drawers | Correction expert_shell | `c1cc070` | Sept 2026 |
 
 ---
 
 ## 📍 PRÉSENT — En cours
 
-### 🔴 J1 : Tests unitaires Rust (PRIORITÉ 0)
+### 🔴 Prochaines priorités (PRIORITÉ 0)
 
 | Tâche | Détail | Critère |
 |-------|--------|---------|
-| `cargo test` | Tests unitaires pour chaque module | ✅ Tous passent |
-| `mesh::discovery` | Test scan 4 devices | ✅ 4 devices détectés |
-| `security::auth` | Test JWT generate/verify | ✅ Token valide |
-| `persistence::foundation_db` | Test set/get | ✅ Round-trip OK |
-| `vector::cache` | Test LRU put/get/eviction | ✅ 100% hit rate |
-| `network::ping` | Test ping localhost | ✅ <1ms |
-
-### 🟡 J2 : Intégration Python ↔ Rust
-
-| Tâche | Détail | Critère |
-|-------|--------|---------|
-| REST Bridge | Python appelle Rust via `http://localhost:8080` | ✅ `/health` OK |
-| Mesh Discovery | Python lit `/mesh/devices` | ✅ 4 devices |
-| Vector Search | Python poste vers `/vector/search` | ✅ Résultats JWT |
-| Auth | Python génère token via `/security/token` | ✅ Token valide |
-
-### 🟡 J3 : Déploiement WSL → Mini-PC
-
-| Tâche | Détail | Critère |
-|-------|--------|---------|
-| Cross-compile | `cargo build --target x86_64-unknown-linux-gnu` | ✅ Binaire Linux |
-| Copie binaire | `scp` vers mini-pc (10.0.0.2) | ✅ Exécutable |
-| Service systemd | Auto-start du Rust Core | ✅ `systemctl status gaia-rust` |
-| Test accès | `curl http://10.0.0.2:8080/health` | ✅ `{"status":"ok"}` |
+| **Tests d'intégration** | Bridge Python↔Rust en conditions réelles | ✅ Passent |
+| **Accès SSH mini-PC** | Déployer le binaire Rust sur Omarchy | ✅ Rust Core opérationnel |
+| **Documentation finale** | Mise à jour SKELETTE, ROADMAP, README | ✅ À jour |
 
 ---
 
 ## 🚀 FUTUR — Roadmap détaillée
 
-### Phase A — Consolidation (Semaine 1-2)
+### Phase A — Consolidation (Semaine 1-2) ✅ Terminée
 
-| Jalon | Tâches | Livrable | Priorité |
-|-------|--------|----------|----------|
-| **A1** | Tests unitaires Rust (`cargo test`) | 30+ tests passent | 🔴 P0 |
-| **A2** | Intégration Python↔Rust (REST) | Bridge fonctionnel | 🔴 P0 |
-| **A3** | Documentation Rust (`cargo doc`) | Docs HTML générées | 🟡 P1 |
-| **A4** | Nettoyage branches (`feat/gaia-bus` behind 40) | Branche synchronisée | 🟡 P1 |
-| **A5** | Audit sécurité Rust (clippy + audit) | 0 vulnérabilité | 🟡 P1 |
+| Jalon | Tâches | Livrable | Statut |
+|-------|--------|----------|--------|
+| **A1** | Tests unitaires Rust (`cargo test`) | 42 tests passent | ✅ |
+| **A2** | Intégration Python↔Rust (REST) | Bridge fonctionnel (0.39ms) | ✅ |
+| **A3** | Documentation Rust (`cargo doc`) | Docs HTML générées | 🟡 |
+| **A4** | Nettoyage branches (`feat/gaia-bus` behind 40) | Branche synchronisée | 🟡 |
+| **A5** | Audit sécurité Rust (clippy + audit) | 0 vulnérabilité | 🟡 |
 
-### Phase B — Déploiement (Semaine 3-4)
+### Phase B — Déploiement (Semaine 3-4) 🟡 En attente
 
-| Jalon | Tâches | Livrable | Priorité |
-|-------|--------|----------|----------|
-| **B1** | Cross-compile Rust pour Omarchy | Binaire Linux x86_64 | 🔴 P0 |
-| **B2** | Déploiement sur mini-PC (10.0.0.2) | Rust Core en ligne | 🔴 P0 |
-| **B3** | Service systemd auto-start | `gaia-rust.service` | 🟡 P1 |
-| **B4** | Test accès LAN (10.0.0.1 → 10.0.0.2) | Ping + Health OK | 🟡 P1 |
-| **B5** | Firewall rules (ufw/iptables) | Port 8080 ouvert | 🟢 P2 |
+| Jalon | Tâches | Livrable | Statut |
+|-------|--------|----------|--------|
+| **B1** | Cross-compile Rust pour Omarchy | Binaire Linux x86_64 | ✅ 5 Mo |
+| **B2** | Déploiement sur mini-PC (10.0.0.2) | Rust Core en ligne | 🟡 |
+| **B3** | Service systemd auto-start | `gaia-rust.service` | ✅ |
+| **B4** | Test accès LAN (10.0.0.1 → 10.0.0.2) | Ping + Health OK | 🟡 |
+| **B5** | Firewall rules (ufw/iptables) | Port 8080 ouvert | 🟡 |
 
 ### Phase C — Enrichissement (Mois 2)
 
@@ -189,11 +180,11 @@ SEPT 2026          OCT 2026          NOV 2026          DÉC 2026          JAN 20
 
 | # | Action | Durée estimée | Commande |
 |---|--------|---------------|----------|
-| 1 | Lancer `cargo test` | 5 min | `wsl -d Ubuntu -- bash -c "cd /mnt/c/.../rust_core && source ~/.cargo/env && cargo test"` |
-| 2 | Créer tests unitaires Rust | 30 min | Éditer `src/mesh/discovery.rs`, `src/security/auth.rs` |
-| 3 | Tester bridge Python→Rust | 10 min | `curl http://localhost:8080/health` |
-| 4 | Documenter API Rust | 20 min | `cargo doc --no-deps` |
-| 5 | Commit + push | 5 min | `git add -A && git commit && git push` |
+| 1 | Tests d'intégration réels | 3 jours | Bridge Python↔Rust live |
+| 2 | Accès SSH au mini-PC | 5 min | `ssh gaia@10.0.0.2` |
+| 3 | Déploiement Rust Core | 10 min | `bash deploy/mini-pc/deploy.sh` |
+| 4 | CI/CD GitHub Actions | 2 jours | `.github/workflows/ci.yml` |
+| 5 | Documentation finale | 1 jour | SKELETTE + ROADMAP + README |
 
 ---
 
@@ -209,4 +200,4 @@ SEPT 2026          OCT 2026          NOV 2026          DÉC 2026          JAN 20
 ---
 
 *Roadmap générée le 07 septembre 2026 — Gaia-Opal v1.0_Final*  
-*Prochaine mise à jour : après Phase A (tests Rust)*
+*Dernière mise à jour : 07 septembre 2026*
