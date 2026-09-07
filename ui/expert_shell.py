@@ -89,15 +89,14 @@ class GaiaExpertShell(QFrame):
         self.header.surface_mode_changed.connect(self.surface_stack.set_mode)
         self.header.surface_mode_changed.connect(self.surface_mode_changed.emit)
 
-        # StatusColumn / LiveCreations : conserves comme attributs (compat
-        # gaia_opal + tiroirs) mais RETIRES du layout — ils ne sont affiches
-        # QUE via _on_drawer_toggle (tiroir), pas empiles en permanence.
+        # StatusColumn / LiveCreations : dans le layout _body pour eviter superposition
         self.status_column = StatusColumn(ping_fn=ping_fn)
         self.status_column.setVisible(False)
-        self.status_column.setFixedWidth(0)
+        self._body.addWidget(self.status_column)
+
         self.live_creations = LiveCreations()
         self.live_creations.setVisible(False)
-        self.live_creations.setFixedWidth(0)
+        self._body.addWidget(self.live_creations)
 
         self.insight_rail = InsightRail()
         ensure_insight_visible(self.insight_rail)
@@ -285,23 +284,23 @@ class GaiaExpertShell(QFrame):
         widget = mapping.get(key)
         if widget is None:
             return
-        # Un seul tiroir ouvert à droite (sauf média géré ailleurs)
         if on:
+            # Masquer les autres tiroirs
             for k, w in mapping.items():
-                if k != key and w is not None:
+                if k != key and w is not None and w.isVisible():
                     w.setVisible(False)
                     w.setFixedWidth(0)
                     btn = getattr(self.header, f"btn_{k}", None)
                     if btn:
                         btn.setChecked(False)
-        if on:
+            # Afficher ce tiroir
             widget.setVisible(True)
             widget.setFixedWidth(self._drawer_width)
             if key == "status" and hasattr(widget, "refresh_stats"):
                 widget.refresh_stats()
         else:
-            widget.setFixedWidth(0)
             widget.setVisible(False)
+            widget.setFixedWidth(0)
         ensure_insight_visible(getattr(self, "insight_rail", None))
 
     def _close_drawer(self, key: str) -> None:
