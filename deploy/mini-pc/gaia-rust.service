@@ -1,0 +1,22 @@
+[Unit]
+Description=Gaia-Opal Rust Core
+After=network.target
+
+[Service]
+Type=simple
+User=gaia
+ExecStart=/opt/gaia-rust-core/gaia-rust-core
+Restart=on-failure
+RestartSec=5
+Environment="RUST_LOG=info"
+Environment="GAIA_NODE_ROLE=rag"
+Environment="GAIA_NODE_IP=10.0.0.2"
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=true
+ReadWritePaths=/opt/gaia-rust-core/data
+
+[Install]
+WantedBy=multi-user.target

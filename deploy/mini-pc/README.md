@@ -1,247 +1,77 @@
-# 🖥️ Mini-PC — Gaia-Opal IA Centrale
+# Déploiement mini-PC (Omarchy) — Gaia-Opal Rust Core
 
-**Device** : Mini-PC (Omarchy/Arch Linux)  
-**IP** : 10.0.0.2  
-**Rôle** : IA Centrale (Gaia-OS) + RAG Server + Qdrant  
-**OS** : Omarchy (Arch Linux)
-
----
-
-## 📋 Spécifications
-
-| Ressource | Valeur |
-|-----------|--------|
-| **CPU** | Ryzen9 |
-| **GPU** | Intégré |
-| **RAM** | 32 Go |
-| **Stockage** | SSD 500 Go |
-| **Réseau** | RJ45 (1 Gbps) + WiFi |
-| **Rôle** | IA Centrale + RAG + Qdrant |
+**Binaire prêt :** `target/x86_64-unknown-linux-gnu/release/gaia-rust-core` (5.0 Mo)  
+**Service :** `gaia-rust.service` (systemd)  
+**Script :** `deploy.sh`
 
 ---
 
-## 🛠️ Software requis
-
-| Logiciel | Version | Usage |
-|----------|---------|-------|
-| **Omarchy** | Latest | OS principal (Arch Linux) |
-| **Ollama** | 0.33.3+ | Embeddings (nomic-embed-text) |
-| **Qdrant** | 1.11+ | Base vectorielle RAG |
-| **FastAPI** | 0.115+ | Serveur RAG |
-| **Uvicorn** | 0.32+ | Serveur ASGI |
-| **Docker** | 27+ | Conteneurs (optionnel) |
-
----
-
-## 🚀 Installation
-
-### 1. Installer Omarchy
+## Prérequis (à faire UNE FOIS sur le mini-PC)
 
 ```bash
-# Omarchy est un installateur Arch Linux
-# Télécharger depuis https://omarchy.org
-# Ou suivre les instructions du projet
+# 1. Activer SSH
+sudo systemctl enable sshd
+sudo systemctl start sshd
+
+# 2. Créer l'utilisateur gaia
+sudo useradd -m -s /bin/bash gaia
+sudo passwd gaia
+sudo usermod -aG wheel gaia  # ou sudo selon la distro
+
+# 3. Ouvrir le port 8080 dans le firewall
+sudo ufw allow 8080/tcp
+# ou
+sudo iptables -A INPUT -p tcp --dport 8080 -j ACCEPT
 ```
 
-### 2. Configurer l'IP fixe
+## Déploiement
+
+Depuis WSL (PC-Puissance) :
+```bash
+cd deploy/mini-pc
+bash deploy.sh
+```
+
+Manuellement (si pas de SSH automatisé) :
 
 ```bash
-# /etc/systemd/network/20-wired.network
-[Match]
-Name=eth0
+# Copier le binaire
+scp rust_core/target/x86_64-unknown-linux-gnu/release/gaia-rust-core gaia@10.0.0.2:/tmp/
 
-[Network]
-Address=10.0.0.2/24
-Gateway=10.0.0.1
-DNS=10.0.0.1
-DNS=8.8.8.8
+# Sur le mini-PC
+sudo mkdir -p /opt/gaia-rust-core
+sudo mv /tmp/gaia-rust-core /opt/gaia-rust-core/
+sudo chmod +x /opt/gaia-rust-core/gaia-rust-core
 
-# Appliquer
-sudo systemctl restart systemd-networkd
+# Installer le service
+sudo cp gaia-rust.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable gaia-rust
+sudo systemctl start gaia-rust
+
+# Vérifier
+curl http://10.0.0.2:8080/health
 ```
 
-### 3. Installer Ollama
+## Vérification post-déploiement
 
 ```bash
-# Via le site officiel
-curl -fsSL https://ollama.ai/install.sh | sh
-
-# Ou via AUR (Arch)
-yay -S ollama
-```
-
-### 4. Télécharger les modèles
-
-```bash
-# Embeddings (pour RAG)
-ollama pull nomic-embed-text:latest
-
-# Optionnel : LLM léger pour tests
-ollama pull qwen3:8b
-```
-
-### 5. Installer Qdrant
-
-```bash
-# Via Docker
-docker pull qdrant/qdrant:latest
-
-# Ou via AUR
-yay -S qdrant
-```
-
-### 6. Déployer le RAG Server
-
-```bash
-# Cloner le projet
-git clone https://github.com/Eliian3009/Gaia-Supervisor.git
-cd Gaia-Supervisor
-
-# Créer le venv
-python -m venv .venv
-source .venv/bin/activate
-
-# Installer les dépendances
-pip install fastapi uvicorn qdrant-client httpx
-
-# Lancer le RAG Server
-python -m rag_server
-```
-
-### 7. Configurer gaia.json
-
-```json
-{
-  "ollama_host": "127.0.0.1:11434",
-  "qdrant_url": "http://127.0.0.1:6333",
-  "rag_server_url": "http://127.0.0.1:8000",
-  "node_ip": "10.0.0.2",
-  "peer_ip": "10.0.0.1",
-  "gaia_version": "3.0",
-  "device_profile": "minipc"
-}
-```
-
----
-
-## 🔌 Ports utilisés
-
-| Port | Service | Direction |
-|------|---------|-----------|
-| 11434 | Ollama | Entrée/Sortie |
-| 6333 | Qdrant | Entrée |
-| 8000 | RAG Server (FastAPI) | Entrée |
-| 22 | SSH | Entrée |
-
----
-
-## 🔥 Firewall Linux (iptables/nftables)
-
-```bash
-# Autoriser Qdrant
-sudo iptables -A INPUT -p tcp --dport 6333 -s 10.0.0.0/24 -j ACCEPT
-
-# Autoriser RAG Server
-sudo iptables -A INPUT -p tcp --dport 8000 -s 10.0.0.0/24 -j ACCEPT
-
-# Autoriser Ollama
-sudo iptables -A INPUT -p tcp --dport 11434 -s 10.0.0.0/24 -j ACCEPT
-
-# Bloquer le reste
-sudo iptables -A INPUT -s 10.0.0.0/24 -j DROP
-```
-
----
-
-## 📁 Structure locale
-
-```
-Gaia-Supervisor/
-├── .venv/                  # Virtual env Python
-├── config/
-│   └── gaia.json           # Configuration mini-pc
-├── rag_server/
-│   ├── __init__.py
-│   ├── main.py             # FastAPI app
-│   ├── qdrant_client.py    # Client Qdrant
-│   └── embeddings.py       # Ollama embeddings
-├── deploy/
-│   └── mini-pc/            # Ce dossier
-└── docker-compose.yml      # Qdrant + RAG Server
-```
-
----
-
-## 🐳 Docker Compose (optionnel)
-
-```yaml
-# docker-compose.yml
-version: "3.8"
-
-services:
-  qdrant:
-    image: qdrant/qdrant:latest
-    container_name: gaia-qdrant
-    ports:
-      - "6333:6333"
-    volumes:
-      - qdrant_data:/qdrant/storage
-    restart: unless-stopped
-
-  rag_server:
-    build: ./rag_server
-    container_name: gaia-rag
-    ports:
-      - "8000:8000"
-    environment:
-      - QDRANT_URL=http://qdrant:6333
-      - OLLAMA_URL=http://host.docker.internal:11434
-    depends_on:
-      - qdrant
-    restart: unless-stopped
-
-volumes:
-  qdrant_data:
-```
-
----
-
-## 🔧 Maintenance
-
-```bash
-# Mise à jour
-git pull origin main
-pip install -r requirements.txt
-
-# Redémarrer les services
-docker compose down && docker compose up -d
+# Statut service
+sudo systemctl status gaia-rust
 
 # Logs
-docker compose logs -f
+sudo journalctl -u gaia-rust -f
 
-# Nettoyage Qdrant
-curl -X DELETE http://127.0.0.1:6333/collections/gaia_rag
+# Test depuis PC-Puissance
+curl http://10.0.0.2:8080/health
+curl http://10.0.0.2:8080/mesh/devices
 ```
 
----
+## Dépannage
 
-## 📊 Commandes Qdrant utiles
-
-```bash
-# Lister les collections
-curl http://127.0.0.1:6333/collections
-
-# Créer la collection RAG
-curl -X PUT http://127.0.0.1:6333/collections/gaia_rag \
-  -H "Content-Type: application/json" \
-  -d '{"vectors": {"size": 768, "distance": "Cosine"}}'
-
-# Rechercher
-curl -X POST http://127.0.0.1:6333/collections/gaia_rag/points/search \
-  -H "Content-Type: application/json" \
-  -d '{"vector": [...], "limit": 5}'
-```
-
----
-
-*Préconfiguration générée le 2026-09-06 — Robartalito*
+| Problème | Solution |
+|----------|----------|
+| SSH timeout | Vérifier `sshd` actif + firewall |
+| Permission denied | Vérifier `chmod +x` + propriétaire |
+| Port 8080 fermé | `sudo ufw allow 8080` |
+| Service crash | `journalctl -u gaia-rust -n 50` |

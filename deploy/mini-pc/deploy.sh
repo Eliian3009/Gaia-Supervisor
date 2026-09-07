@@ -1,74 +1,57 @@
 #!/bin/bash
-# 🚀 Script de déploiement Mini-PC (Omarchy)
-# Usage: ./deploy.sh
+# Déploiement de Gaia-Opal Rust Core sur le mini-PC (Omarchy)
+# À exécuter DEPUIS WSL ou un terminal Linux connecté au mini-PC
 
 set -e
 
-echo "============================================"
-echo "  Gaia-Opal — Déploiement Mini-PC"
-echo "============================================"
-echo
+MINI_PC_IP="10.0.0.2"
+MINI_PC_USER="gaia"
+BINARY_PATH="/mnt/c/Users/sangoku/Gaia-Supervisor/rust_core/target/x86_64-unknown-linux-gnu/release/gaia-rust-core"
+REMOTE_PATH="/opt/gaia-rust-core"
 
-# Vérifier qu'on est sur Omarchy/Arch
-if ! command -v pacman &> /dev/null; then
-    echo "❌ Ce script doit être exécuté sur Omarchy (Arch Linux)"
+echo "============================================"
+echo "🚀 Déploiement Gaia-Opal Rust Core"
+echo "============================================"
+
+# Étape 1 : Vérifier que le binaire existe
+if [ ! -f "$BINARY_PATH" ]; then
+    echo "❌ Binaire introuvable : $BINARY_PATH"
+    echo "   Lancez d'abord : cargo build --release --target x86_64-unknown-linux-gnu"
     exit 1
 fi
 
-# 1. Mise à jour système
-echo "[1/7] Mise à jour système..."
-sudo pacman -Syu --noconfirm
+echo "✅ Binaire prêt : $(ls -lh $BINARY_PATH | awk '{print $5}')"
 
-# 2. Installer les dépendances
-echo "[2/7] Installation des dépendances..."
-sudo pacman -S --noconfirm python python-pip python-virtualenv git docker docker-compose
+# Étape 2 : Copie vers le mini-PC
+echo ""
+echo "📦 Copie vers ${MINI_PC_USER}@${MINI_PC_IP}:${REMOTE_PATH}..."
 
-# 3. Cloner le projet
-echo "[3/7] Clonage du projet..."
-if [ ! -d "Gaia-Supervisor" ]; then
-    git clone https://github.com/Eliian3009/Gaia-Supervisor.git
-fi
-cd Gaia-Supervisor
+ssh ${MINI_PC_USER}@${MINI_PC_IP} "sudo mkdir -p ${REMOTE_PATH} && sudo chown ${MINI_PC_USER}:${MINI_PC_USER} ${REMOTE_PATH}"
+scp "$BINARY_PATH" ${MINI_PC_USER}@${MINI_PC_IP}:${REMOTE_PATH}/gaia-rust-core
+scp gaia-rust.service ${MINI_PC_USER}@${MINI_PC_IP}:/tmp/gaia-rust.service
 
-# 4. Configurer l'IP fixe
-echo "[4/7] Configuration IP fixe..."
-sudo bash -c 'cat > /etc/systemd/network/20-wired.network << EOF
-[Match]
-Name=eth0
+# Étape 3 : Installation du service systemd
+echo ""
+echo "🔧 Installation du service systemd..."
 
-[Network]
-Address=10.0.0.2/24
-Gateway=10.0.0.1
-DNS=10.0.0.1
-DNS=8.8.8.8
-EOF'
-sudo systemctl restart systemd-networkd
+ssh ${MINI_PC_USER}@${MINI_PC_IP} << 'EOF'
+sudo mv /tmp/gaia-rust.service /etc/systemd/system/gaia-rust.service
+sudo systemctl daemon-reload
+sudo systemctl enable gaia-rust.service
+sudo systemctl start gaia-rust.service
+sleep 2
+sudo systemctl status gaia-rust.service --no-pager
+EOF
 
-# 5. Installer Ollama
-echo "[5/7] Installation d'Ollama..."
-if ! command -v ollama &> /dev/null; then
-    curl -fsSL https://ollama.ai/install.sh | sh
-fi
+# Étape 4 : Vérification
+echo ""
+echo "🏥 Vérification de santé..."
 
-# 6. Télécharger les modèles
-echo "[6/7] Téléchargement des modèles..."
-ollama pull nomic-embed-text:latest
-ollama pull qwen3:8b
+ssh ${MINI_PC_USER}@${MINI_PC_IP} "curl -s http://localhost:8080/health" && echo "✅ Rust Core opérationnel sur le mini-PC !" || echo "❌ Échec de la vérification"
 
-# 7. Démarrer Docker
-echo "[7/7] Démarrage de Docker..."
-sudo systemctl enable docker
-sudo systemctl start docker
-sudo usermod -aG docker $USER
-
-echo
+echo ""
 echo "============================================"
-echo "  ✅ Mini-PC déployé avec succès !"
+echo "✅ Déploiement terminé !"
+echo "   IP : http://${MINI_PC_IP}:8080"
+echo "   Service : sudo systemctl {start|stop|restart|status} gaia-rust"
 echo "============================================"
-echo
-echo "Prochaines étapes :"
-echo "  1. Déployer Qdrant : cd deploy/mini-pc && docker compose up -d"
-echo "  2. Lancer le RAG Server : python rag_server.py"
-echo "  3. Vérifier : curl http://10.0.0.2:6333/collections"
-echo
-echo "Pour le PC-Puissance, voir deploy/pc-puissance/"
