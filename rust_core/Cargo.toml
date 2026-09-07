@@ -1,0 +1,65 @@
+[package]
+name = "gaia-rust-core"
+version = "0.1.0"
+edition = "2021"
+description = "Gaia-Opal Rust Core - Mesh, Vector, Security, Persistence"
+authors = ["Robartalito"]
+license = "MIT"
+
+[dependencies]
+# HTTP Server
+axum = "0.7"
+tokio = { version = "1", features = ["full"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# HTTP Client
+reqwest = { version = "0.12", features = ["json"] }
+
+# TLS/Security
+rustls = "0.23"
+tokio-rustls = "0.26"
+ring = "0.17"
+jsonwebtoken = "9"
+
+# Async
+futures = "0.3"
+async-trait = "0.1"
+
+# Error handling
+thiserror = "2"
+anyhow = "1"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Utilities
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", features = ["serde"] }
+bytes = "1"
+
+# Network
+socket2 = "0.5"
+
+# Cache
+lru = "0.12"
+
+# Persistence
+sled = "0.34"
+
+[dev-dependencies]
+tokio-test = "0.4"
+criterion = { version = "0.5", features = ["html_reports"] }
+
+[[bin]]
+name = "gaia-rust-core"
+path = "src/main.rs"
+
+[lib]
+name = "gaia_rust_core"
+path = "src/lib.rs"
