@@ -52,7 +52,7 @@
   "rag_top_k": 4,
   "health_threshold": 50,
   "log_level": "INFO",
-  "qdrant_enabled": false,
+  "qdrant_enabled": true,
   "qdrant_url": "http://127.0.0.1:6333",
   "hf_spaces_enabled": false,
   "litellm_enabled": false,

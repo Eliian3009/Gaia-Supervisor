@@ -87,7 +87,7 @@ def complete(prompt: str, model: Optional[str] = None, **kwargs) -> str:
 def chat_on(node_name: str, messages: list, model: Optional[str] = None, **kwargs) -> str:
     """Route la requête vers l'Ollama du nœud cible (IP via node registry).
 
-    Permet au Mini-PC d'appeler le PC Puissance (10.0.0.1) ou Qdrant (10.0.0.4)
+    Permet au Mini-PC d'appeler le PC Puissance (10.0.0.1) ou Qdrant (10.0.0.2)
     sans hardcoder : on résout l'IP via kernel.node.
     """
     try:

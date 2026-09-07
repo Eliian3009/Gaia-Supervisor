@@ -1,7 +1,7 @@
 """
 vector_store.py - Client Qdrant RAG pour Gaia-OS (100% offline).
 
-Nœud prévu : qdrant (ROLE_VECTOR, IP 10.0.0.4, port 6333).
+Nœud prévu : qdrant (ROLE_VECTOR, IP 10.0.0.2, port 6333).
 Embeddings : Ollama local (cfg("embedding_model") = nomic-embed-text:latest).
 
 API utilisée (REST, sans SDK lourd) :
@@ -78,7 +78,7 @@ def _ollama_embed(text: str, model: Optional[str] = None) -> tuple:
 
 class QdrantStore:
     def __init__(self, url: Optional[str] = None, collection: str = "gaia_rag"):
-        self.url = url or cfg("qdrant_url", "http://10.0.0.4:6333")
+        self.url = url or cfg("qdrant_url", "http://10.0.0.2:6333")
         self.collection = collection
         self._ensured = False
 
