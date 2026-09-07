@@ -1,5 +1,12 @@
 # NodeRegistry — Topologie officielle du réseau Gaia-OS.
 #
+# Architecture finale Gaia-Opal V3 :
+#
+#   PC-Puissance (10.0.0.1)  → Windows 11 Pro → Interface Web Gaia
+#   Mini-PC (10.0.0.2)       → Omarchy (Arch) → IA Centrale (Gaia-OS)
+#   Tablette (10.0.0.10)     → Omarchy (Arch) → Gaia-OS (Calendrier, Météo)
+#   iPhone (10.0.0.11)       → iOS 26          → Accès distant IA
+#
 # Modes de fonctionnement :
 #   - MODE 2 NŒUDS (défaut) : PC-Puissance + Mini-PC (RJ45 direct)
 #   - MODE STANDALONE (V2) : PC-Puissance uniquement (localhost)
@@ -71,6 +78,25 @@ class NodeRegistry:
         capabilities=frozenset(["ollama", "edge", "storage"]),
     )
 
+    # Nœuds non-canoniques (clients)
+    CLIENT_TABLETTE: NodeSpec = NodeSpec(
+        node_id="client_tablette",
+        hostname="tablette",
+        ip="10.0.0.10",
+        role="client",
+        capabilities=frozenset(["display"]),
+        is_canonical=False,
+    )
+
+    CLIENT_IPHONE: NodeSpec = NodeSpec(
+        node_id="client_iphone",
+        hostname="iphone",
+        ip="10.0.0.11",
+        role="client",
+        capabilities=frozenset(["display", "mobile"]),
+        is_canonical=False,
+    )
+
     def __post_init__(self):
         """Initialiser la topologie selon le mode."""
         if os.environ.get("GAIA_STANDALONE", "0") == "1":
@@ -80,6 +106,9 @@ class NodeRegistry:
             # Mode 2 nœuds classique
             self.nodes["node_a"] = self.CANONICAL_A
             self.nodes["node_b"] = self.CANONICAL_B
+            # Clients non-canoniques
+            self.nodes["client_tablette"] = self.CLIENT_TABLETTE
+            self.nodes["client_iphone"] = self.CLIENT_IPHONE
         self._audit_topology()
 
     def _audit_topology(self) -> None:
