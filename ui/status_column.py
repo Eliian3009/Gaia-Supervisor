@@ -27,6 +27,7 @@ from ui.metric_row import MetricRow
 from ui.dpi import fluid_bounds
 from ui.status_card_widget import StatusCard
 from ui.status_column_handlers import StatusColumnHandlers
+from ui.status_column_polls import StatusColumnPolls
 from ui.status_collectors import (
     collect_resources, format_nodes, format_devices, format_network,
     format_usb, format_mail, fetch_monitoring, socket_ok,
@@ -62,6 +63,7 @@ class StatusColumn(QFrame):
         self._ping = ping_fn or self._default_ping
         self._stopped = False
         self._handlers = StatusColumnHandlers(self)
+        self._polls = StatusColumnPolls(self._ping, MONITOR_HOST, MONITOR_PORT)
 
         self._build_ui()
         self._start_timers()
@@ -283,69 +285,47 @@ class StatusColumn(QFrame):
         threading.Thread(target=guarded, daemon=True).start()
 
     def _poll_autopilot(self) -> None:
-        def work():
-            on = False
-            try:
-                from core import autopilot as ap
-                on = bool(ap.is_enabled())
-            except Exception:
-                pass
-            self._gui_apply("_apply_autopilot", on)
-        self._run_bg(work)
+        self._run_bg(lambda: self._polls.poll_autopilot(self._gui_apply))
 
     def _poll_resources(self) -> None:
-        def work():
-            self._gui_apply("_apply_resources", collect_resources())
-        self._run_bg(work)
+        self._run_bg(lambda: self._polls.poll_resources(self._gui_apply))
 
     def _poll_nodes(self) -> None:
-        def work():
-            self._gui_apply("_apply_nodes", format_nodes(self._ping, socket_ok))
-        self._run_bg(work)
+        self._run_bg(lambda: self._polls.poll_nodes(self._gui_apply))
 
     def _poll_devices_network(self) -> None:
-        def work():
-            self._gui_apply("_apply_devices", format_devices())
-            self._gui_apply("_apply_network", format_network())
-        self._run_bg(work)
+        self._run_bg(lambda: self._polls.poll_devices_network(self._gui_apply))
 
     def _poll_usb(self) -> None:
-        def work():
-            self._gui_apply("_apply_usb", format_usb())
-        self._run_bg(work)
+        self._run_bg(lambda: self._polls.poll_usb(self._gui_apply))
 
     def _poll_mail(self) -> None:
-        def work():
-            self._gui_apply("_apply_mail", format_mail())
-        self._run_bg(work)
+        self._run_bg(lambda: self._polls.poll_mail(self._gui_apply))
 
     def _poll_monitoring(self) -> None:
-        def work():
-            health = fetch_monitoring(MONITOR_HOST, MONITOR_PORT)
-            self._gui_apply("_apply_monitoring", health)
-        self._run_bg(work)
+        self._run_bg(lambda: self._polls.poll_monitoring(self._gui_apply))
 
     # --- Handlers délégués ---
-    def _apply_autopilot(self, on: bool) -> None:
+    def apply_autopilot(self, on: bool) -> None:
         self._handlers.apply_autopilot(on)
 
-    def _apply_monitoring(self, health: dict) -> None:
+    def apply_monitoring(self, health: dict) -> None:
         self._handlers.apply_monitoring(health)
 
-    def _apply_resources(self, data: dict) -> None:
+    def apply_resources(self, data: dict) -> None:
         self._handlers.apply_resources(data)
 
-    def _apply_nodes(self, text: str) -> None:
+    def apply_nodes(self, text: str) -> None:
         self._handlers.apply_nodes(text)
 
-    def _apply_network(self, text: str) -> None:
+    def apply_network(self, text: str) -> None:
         self._handlers.apply_network(text)
 
-    def _apply_devices(self, text: str) -> None:
+    def apply_devices(self, text: str) -> None:
         self._handlers.apply_devices(text)
 
-    def _apply_usb(self, text: str) -> None:
+    def apply_usb(self, text: str) -> None:
         self._handlers.apply_usb(text)
 
-    def _apply_mail(self, text: str) -> None:
+    def apply_mail(self, text: str) -> None:
         self._handlers.apply_mail(text)
