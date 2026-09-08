@@ -16,41 +16,20 @@ from typing import Any, Callable, Optional
 
 from PyQt6.QtCore import Qt, QTimer, QMetaObject, Q_ARG, pyqtSignal
 from PyQt6.QtWidgets import (
-    QFrame,
-    QHBoxLayout,
-    QLabel,
-    QPushButton,
-    QScrollArea,
-    QTextEdit,
-    QVBoxLayout,
-    QWidget,
+    QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QTextEdit, QVBoxLayout, QWidget,
 )
 
 import gaia_common as gc
 from core.gaia_common import GAIA_VERSION
-
-from ui.card_styles import (
-    sync_from_theme,
-    shell_qss,
-    chip_badge_style,
-    status_dot_style,
-)
-from ui.color_constants import (
-    C_ACCENT, C_ACCENT_DIM, C_ERR, C_INK, C_LINE, C_MUTED,
-    C_OK, C_PANEL, C_PANEL2, C_WARN,
-)
+from ui.card_styles import sync_from_theme, shell_qss, chip_badge_style, status_dot_style
+from ui.color_constants import C_ACCENT, C_ERR, C_INK, C_LINE, C_MUTED, C_OK, C_PANEL, C_PANEL2, C_WARN
 from ui.metric_row import MetricRow
 from ui.dpi import fluid_bounds
 from ui.status_card_widget import StatusCard
+from ui.status_column_handlers import StatusColumnHandlers
 from ui.status_collectors import (
-    collect_resources,
-    format_nodes,
-    format_devices,
-    format_network,
-    format_usb,
-    format_mail,
-    fetch_monitoring,
-    socket_ok,
+    collect_resources, format_nodes, format_devices, format_network,
+    format_usb, format_mail, fetch_monitoring, socket_ok,
 )
 
 try:
@@ -82,6 +61,7 @@ class StatusColumn(QFrame):
         self.setMaximumWidth(max_w)
         self._ping = ping_fn or self._default_ping
         self._stopped = False
+        self._handlers = StatusColumnHandlers(self)
 
         self._build_ui()
         self._start_timers()
@@ -345,81 +325,27 @@ class StatusColumn(QFrame):
             self._gui_apply("_apply_monitoring", health)
         self._run_bg(work)
 
+    # --- Handlers délégués ---
     def _apply_autopilot(self, on: bool) -> None:
-        if on:
-            self._auto_chip.setText("Autopilot · ON")
-            self._auto_chip.setStyleSheet(chip_badge_style(on=True))
-        else:
-            self._auto_chip.setText("Autopilot · OFF")
-            self._auto_chip.setStyleSheet(chip_badge_style())
+        self._handlers.apply_autopilot(on)
 
     def _apply_monitoring(self, health: dict) -> None:
-        ok = health.get("ok", False)
-        mesh = health.get("mesh_nodes", 0)
-        status_text = "OK" if ok else "Down"
-        status_color = C_OK if ok else C_ERR
-        self._mon_status_lbl.setText(f"État : {status_text}")
-        self._mon_status_lbl.setStyleSheet(f"color:{status_color}; font-size:10px; font-weight:600;")
-        mesh_color = C_OK if mesh >= 2 else (C_WARN if mesh >= 1 else C_ERR)
-        self._mon_mesh_lbl.setText(f"Mesh : {mesh}/2 nodes")
-        self._mon_mesh_lbl.setStyleSheet(f"color:{mesh_color}; font-size:10px;")
-        self._card_mon.set_status("ok" if ok and mesh >= 1 else "warn")
+        self._handlers.apply_monitoring(health)
 
     def _apply_resources(self, data: dict) -> None:
-        self._cpu_row.set_value(data.get("cpu"))
-        self._ram_row.set_value(data.get("ram"))
-        gpu = data.get("gpu")
-        self._gpu_row.set_value(gpu, extra="N/A" if gpu is None else "")
-        disk = data.get("disk_text", "—")
-        self._disk_lbl.setText(f"💾 {disk}")
-        worst = max(
-            (x for x in (data.get("cpu"), data.get("ram"), data.get("gpu")) if x is not None),
-            default=0,
-        )
-        if worst >= 85:
-            self._card_res.set_status("warn")
-        elif data.get("cpu") is not None or data.get("ram") is not None:
-            self._card_res.set_status("ok")
-        else:
-            self._card_res.set_status("idle")
+        self._handlers.apply_resources(data)
 
     def _apply_nodes(self, text: str) -> None:
-        self._card_nodes.set_summary(text)
-        if "en ligne" in text and "hors ligne" not in text.split("\n")[0]:
-            self._card_nodes.set_status("ok")
-        elif "en ligne" in text:
-            self._card_nodes.set_status("warn")
-        else:
-            self._card_nodes.set_status("err")
+        self._handlers.apply_nodes(text)
 
     def _apply_network(self, text: str) -> None:
-        self._card_net.set_summary(text)
-        low = text.lower()
-        if "connecté" in low or "connecte" in low:
-            self._card_net.set_status("ok")
-        elif "non connecté" in low or "sim" in low:
-            self._card_net.set_status("warn")
-        else:
-            self._card_net.set_status("idle")
+        self._handlers.apply_network(text)
 
     def _apply_devices(self, text: str) -> None:
-        self._card_dev.set_summary(text)
-        if "✓" in text or "détectée" in text.lower():
-            self._card_dev.set_status("ok")
-        elif "aucune" in text.lower() or "erreur" in text.lower():
-            self._card_dev.set_status("warn")
-        else:
-            self._card_dev.set_status("idle")
+        self._handlers.apply_devices(text)
 
     def _apply_usb(self, text: str) -> None:
-        self._card_usb.set_summary(text)
-        self._card_usb.set_status("ok" if "PnP" in text else "idle")
+        self._handlers.apply_usb(text)
 
     def _apply_mail(self, text: str) -> None:
-        self._card_mail.set_summary(text)
-        if "non connecté" in text.lower() or "non connecte" in text.lower():
-            self._card_mail.set_status("idle")
-        elif "🔴" in text:
-            self._card_mail.set_status("warn")
-        else:
-            self._card_mail.set_status("ok")
+        self._handlers.apply_mail(text)
