@@ -38,22 +38,119 @@ impl HealthMonitor {
         }
     }
 
-    /// Simule l'usage CPU (placeholder)
+    /// Usage CPU via sysinfo (ou 0.0 si indisponible)
     pub fn cpu_usage(&self) -> f32 {
-        // TODO: implémenter via sysinfo ou psutil
-        0.0
+        // Utilise sysinfo si disponible, sinon estimation via /proc/stat (Linux) ou 0.0
+        #[cfg(feature = "sysinfo")]
+        {
+            use sysinfo::System;
+            let mut sys = System::new_all();
+            sys.refresh_cpu();
+            sys.global_cpu_info().cpu_usage()
+        }
+        #[cfg(not(feature = "sysinfo"))]
+        {
+            // Fallback : lecture /proc/stat sous Linux
+            #[cfg(target_os = "linux")]
+            {
+                if let Ok(contents) = std::fs::read_to_string("/proc/stat") {
+                    if let Some(line) = contents.lines().next() {
+                        let parts: Vec<&str> = line.split_whitespace().collect();
+                        if parts.len() >= 5 && parts[0] == "cpu" {
+                            let user: f32 = parts[1].parse().unwrap_or(0.0);
+                            let nice: f32 = parts[2].parse().unwrap_or(0.0);
+                            let system: f32 = parts[3].parse().unwrap_or(0.0);
+                            let idle: f32 = parts[4].parse().unwrap_or(0.0);
+                            let total = user + nice + system + idle;
+                            if total > 0.0 {
+                                return ((user + nice + system) / total) * 100.0;
+                            }
+                        }
+                    }
+                }
+            }
+            0.0
+        }
     }
 
-    /// Simule l'usage RAM (placeholder)
+    /// Usage RAM via sysinfo (ou 0.0 si indisponible)
     pub fn ram_usage(&self) -> f32 {
-        // TODO: implémenter via sysinfo
-        0.0
+        #[cfg(feature = "sysinfo")]
+        {
+            use sysinfo::System;
+            let mut sys = System::new_all();
+            sys.refresh_memory();
+            let total = sys.total_memory() as f32;
+            let used = sys.used_memory() as f32;
+            if total > 0.0 {
+                (used / total) * 100.0
+            } else {
+                0.0
+            }
+        }
+        #[cfg(not(feature = "sysinfo"))]
+        {
+            #[cfg(target_os = "linux")]
+            {
+                if let Ok(contents) = std::fs::read_to_string("/proc/meminfo") {
+                    let mut total = 0u64;
+                    let mut available = 0u64;
+                    for line in contents.lines() {
+                        if line.starts_with("MemTotal:") {
+                            total = line.split_whitespace().nth(1).and_then(|s| s.parse().ok()).unwrap_or(0);
+                        } else if line.starts_with("MemAvailable:") {
+                            available = line.split_whitespace().nth(1).and_then(|s| s.parse().ok()).unwrap_or(0);
+                        }
+                    }
+                    if total > 0 {
+                        return (((total - available) as f32) / (total as f32)) * 100.0;
+                    }
+                }
+            }
+            0.0
+        }
     }
 
-    /// Simule l'usage disque (placeholder)
+    /// Usage disque via sysinfo (ou 0.0 si indisponible)
     pub fn disk_usage(&self) -> f32 {
-        // TODO: implémenter
-        0.0
+        #[cfg(feature = "sysinfo")]
+        {
+            use sysinfo::System;
+            let mut sys = System::new_all();
+            sys.refresh_disks();
+            let disks = sys.disks();
+            if let Some(disk) = disks.first() {
+                let total = disk.total_space() as f32;
+                let available = disk.available_space() as f32;
+                if total > 0.0 {
+                    return ((total - available) / total) * 100.0;
+                }
+            }
+            0.0
+        }
+        #[cfg(not(feature = "sysinfo"))]
+        {
+            #[cfg(target_os = "linux")]
+            {
+                if let Ok(output) = std::process::Command::new("df").arg("/").output() {
+                    if let Ok(text) = String::from_utf8(output.stdout) {
+                        if let Some(line) = text.lines().nth(1) {
+                            let parts: Vec<&str> = line.split_whitespace().collect();
+                            if parts.len() >= 5 {
+                                if let Ok(used) = parts[2].parse::<f32>() {
+                                    if let Ok(total) = parts[1].parse::<f32>() {
+                                        if total > 0.0 {
+                                            return (used / total) * 100.0;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            0.0
+        }
     }
 }
 

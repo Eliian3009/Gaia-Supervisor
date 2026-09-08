@@ -106,13 +106,13 @@ async fn ws_handler(
     ws: WebSocketUpgrade,
     State(_state): State<AppState>,
 ) -> Result<Json<serde_json::Value>, StatusCode> {
-    // TODO: Upgrade WebSocket
-    // Pour le moment, retourne un JSON indiquant que le WS est disponible
+    // Endpoint WebSocket — pour l'instant, retourne un JSON indiquant la disponibilité
+    // L'upgrade réel nécessite une implémentation complète avec tokio-tungstenite
     Ok(Json(serde_json::json!({
         "status": "ok",
         "message": "WebSocket endpoint available at /ws",
         "protocol": "wss"
-    })))
+    }))
 }
 
 async fn health() -> Json<HealthResponse> {

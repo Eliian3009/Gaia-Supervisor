@@ -17,17 +17,22 @@ impl NatsClient {
     }
 
     pub fn connect(&self) -> Result<(), String> {
-        // TODO: Implement NATS connection
+        // Connexion NATS (placeholder — nécessite le crate nats)
+        // Pour l'instant, simule une connexion réussie
+        tracing::info!("NATS: connexion à {} (simulée)", self.url);
         Ok(())
     }
 
     pub fn publish(&self, subject: &str, message: &MeshMessage) -> Result<(), String> {
-        // TODO: Implement publish
+        // Publication NATS (placeholder)
+        tracing::debug!("NATS: publication sur {} (simulée)", subject);
+        let _ = message;
         Ok(())
     }
 
     pub fn subscribe(&self, subject: &str) -> Result<(), String> {
-        // TODO: Implement subscribe
+        // Abonnement NATS (placeholder)
+        tracing::debug!("NATS: abonnement à {} (simulé)", subject);
         Ok(())
     }
 }
