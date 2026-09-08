@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gaia-Opal Desktop — Preview Thème Premium</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════════════════
+   GAIA-OPAL PREMIUM — Desktop Preview
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    background: #080808;
+    color: #f0f0f0;
+    min-height: 100vh;
+    padding: 40px;
+}
+
+.preview-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.preview-title {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #f0f0f0 0%, #d4956a 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.preview-subtitle {
+    font-size: 16px;
+    color: #a0a0a0;
+    margin-bottom: 40px;
+}
+
+.section-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #a0a0a0;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin: 32px 0 16px;
+}
+
+/* Cards */
+.card {
+    background: #161616;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 16px;
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.card-accent {
+    background: linear-gradient(135deg, #161616 0%, rgba(212, 149, 106, 0.1) 100%);
+    border: 1px solid rgba(212, 149, 106, 0.3);
+}
+
+/* Buttons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #161616;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 8px;
+    padding: 12px 24px;
+    color: #f0f0f0;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-right: 12px;
+    margin-bottom: 12px;
+}
+
+.btn:hover {
+    background: #1c1c1c;
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.btn-accent {
+    background: linear-gradient(135deg, #c87533 0%, #d4956a 100%);
+    border: none;
+    color: white;
+    font-weight: 600;
+}
+
+.btn-accent:hover {
+    background: linear-gradient(135deg, #d4956a 0%, #e0a87c 100%);
+}
+
+/* Inputs */
+.input {
+    width: 100%;
+    max-width: 400px;
+    background: #111111;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: #f0f0f0;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.input:focus {
+    border-color: #d4956a;
+}
+
+.input::placeholder {
+    color: #666666;
+}
+
+/* Metrics */
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.metric {
+    background: #111111;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    padding: 20px;
+    transition: all 0.3s ease;
+}
+
+.metric:hover {
+    border-color: rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+}
+
+.metric-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.metric-icon.cpu { background: rgba(52, 211, 153, 0.1); }
+.metric-icon.ram { background: rgba(251, 191, 36, 0.1); }
+.metric-icon.gpu { background: rgba(248, 113, 113, 0.1); }
+.metric-icon.disk { background: rgba(96, 165, 250, 0.1); }
+
+.metric-value {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+}
+
+.metric-bar {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.metric-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.8s ease;
+}
+
+.metric-bar-fill.ok { background: #34d399; }
+.metric-bar-fill.warn { background: #fbbf24; }
+.metric-bar-fill.err { background: #f87171; }
+
+/* Badges */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-right: 8px;
+    margin-bottom: 8px;
+}
+
+.badge-accent {
+    background: rgba(212, 149, 106, 0.1);
+    color: #d4956a;
+}
+
+.badge-ok {
+    background: rgba(52, 211, 153, 0.1);
+    color: #34d399;
+}
+
+.badge-warn {
+    background: rgba(251, 191, 36, 0.1);
+    color: #fbbf24;
+}
+
+/* Progress */
+.progress {
+    height: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 8px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #c87533 0%, #d4956a 100%);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+
+/* Slider */
+.slider {
+    -webkit-appearance: none;
+    width: 100%;
+    max-width: 300px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 2px;
+    outline: none;
+}
+
+.slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    background: #d4956a;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+/* Tabs */
+.tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.06);
+    margin-bottom: 24px;
+}
+
+.tab {
+    padding: 12px 24px;
+    color: #666666;
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s ease;
+}
+
+.tab:hover {
+    color: #a0a0a0;
+}
+
+.tab.active {
+    color: #d4956a;
+    border-bottom-color: #d4956a;
+}
+
+/* Layout mockup */
+.layout-mockup {
+    display: grid;
+    grid-template-columns: 240px 1fr 300px;
+    gap: 16px;
+    height: 500px;
+}
+
+.sidebar {
+    background: #111111;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    padding: 16px;
+}
+
+.main {
+    background: #161616;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    padding: 24px;
+}
+
+.right-panel {
+    background: #111111;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    padding: 16px;
+}
+
+.sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    color: #a0a0a0;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 4px;
+}
+
+.sidebar-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #f0f0f0;
+}
+
+.sidebar-item.active {
+    background: rgba(212, 149, 106, 0.1);
+    color: #d4956a;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    body { padding: 20px; }
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    .layout-mockup { grid-template-columns: 1fr; height: auto; }
+}
+</style>
+</head>
+<body>
+
+<div class="preview-container">
+    <h1 class="preview-title">Gaia-Opal Premium</h1>
+    <p class="preview-subtitle">Thème cuivre/noir avec glassmorphism et animations</p>
+
+    <!-- Layout Mockup -->
+    <div class="section-title">Layout Desktop</div>
+    <div class="layout-mockup">
+        <div class="sidebar">
+            <div class="sidebar-item active">🏠 Accueil</div>
+            <div class="sidebar-item">💬 Chat</div>
+            <div class="sidebar-item">💻 Système</div>
+            <div class="sidebar-item">📶 Réseau</div>
+            <div class="sidebar-item">🎤 Vision</div>
+            <div class="sidebar-item">🔒 Sécurité</div>
+            <div class="sidebar-item">⚙️ Config</div>
+        </div>
+        <div class="main">
+            <div style="font-size: 18px; font-weight: 600; margin-bottom: 16px;">Bienvenue 👋</div>
+            <p style="color: #a0a0a0; margin-bottom: 24px;">Votre assistant IA local est prêt.</p>
+            
+            <div class="metrics-grid">
+                <div class="metric">
+                    <div class="metric-icon cpu">⚡</div>
+                    <div class="metric-value">23%</div>
+                    <div class="metric-bar"><div class="metric-bar-fill ok" style="width: 23%"></div></div>
+                </div>
+                <div class="metric">
+                    <div class="metric-icon ram">🧠</div>
+                    <div class="metric-value">45%</div>
+                    <div class="metric-bar"><div class="metric-bar-fill ok" style="width: 45%"></div></div>
+                </div>
+                <div class="metric">
+                    <div class="metric-icon gpu">🎮</div>
+                    <div class="metric-value">12%</div>
+                    <div class="metric-bar"><div class="metric-bar-fill ok" style="width: 12%"></div></div>
+                </div>
+                <div class="metric">
+                    <div class="metric-icon disk">💾</div>
+                    <div class="metric-value">67%</div>
+                    <div class="metric-bar"><div class="metric-bar-fill warn" style="width: 67%"></div></div>
+                </div>
+            </div>
+        </div>
+        <div class="right-panel">
+            <div style="font-size: 12px; color: #a0a0a0; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px;">État Live</div>
+            <div class="badge badge-ok">● En ligne</div>
+            <div style="margin-top: 16px; font-size: 13px; color: #a0a0a0;">
+                <div style="margin-bottom: 8px;">CPU: 23%</div>
+                <div style="margin-bottom: 8px;">RAM: 45%</div>
+                <div style="margin-bottom: 8px;">GPU: 12%</div>
+                <div>Disque: 67%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="section-title">Boutons</div>
+    <button class="btn">Bouton par défaut</button>
+    <button class="btn btn-accent">Bouton accent</button>
+    <button class="btn">🔍 Rechercher</button>
+    <button class="btn btn-accent">💾 Sauvegarder</button>
+
+    <!-- Inputs -->
+    <div class="section-title">Inputs</div>
+    <input type="text" class="input" placeholder="Tapez quelque chose..." style="margin-bottom: 16px; display: block;">
+
+    <!-- Badges -->
+    <div class="section-title">Badges</div>
+    <div style="margin-bottom: 16px;">
+        <span class="badge badge-accent">● Premium</span>
+        <span class="badge badge-ok">● En ligne</span>
+        <span class="badge badge-warn">● Attention</span>
+    </div>
+
+    <!-- Progress -->
+    <div class="section-title">Barres de progression</div>
+    <div style="max-width: 400px;">
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #a0a0a0; margin-bottom: 4px;">
+            <span>CPU</span>
+            <span>23%</span>
+        </div>
+        <div class="progress"><div class="progress-fill" style="width: 23%"></div></div>
+        
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #a0a0a0; margin-bottom: 4px; margin-top: 12px;">
+            <span>RAM</span>
+            <span>45%</span>
+        </div>
+        <div class="progress"><div class="progress-fill" style="width: 45%"></div></div>
+        
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #a0a0a0; margin-bottom: 4px; margin-top: 12px;">
+            <span>Disque</span>
+            <span>67%</span>
+        </div>
+        <div class="progress"><div class="progress-fill" style="width: 67%"></div></div>
+    </div>
+
+    <!-- Slider -->
+    <div class="section-title">Slider</div>
+    <input type="range" class="slider" min="0" max="100" value="50">
+
+    <!-- Tabs -->
+    <div class="section-title">Tabs</div>
+    <div class="tabs">
+        <div class="tab active">Chat</div>
+        <div class="tab">Système</div>
+        <div class="tab">Modèles</div>
+        <div class="tab">Config</div>
+    </div>
+
+    <!-- Cards -->
+    <div class="section-title">Cards</div>
+    <div class="card">
+        <div style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">Card par défaut</div>
+        <p style="color: #a0a0a0; font-size: 14px;">Contenu de la carte avec du texte et des éléments.</p>
+    </div>
+    <div class="card card-accent">
+        <div style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">Card accent</div>
+        <p style="color: #a0a0a0; font-size: 14px;">Carte avec dégradé cuivre pour mettre en valeur.</p>
+    </div>
+
+</div>
+
+</body>
+</html>
