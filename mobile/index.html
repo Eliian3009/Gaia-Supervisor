@@ -2,30 +2,45 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#1a1a1a">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Gaia-Opal">
-<meta name="description" content="Gaia-Opal Mobile — Contrôle IA local">
+<meta name="apple-mobile-web-app-title" content="Gaia">
+<meta name="description" content="Gaia-Opal — Console IA locale">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Gaia-Opal Mobile</title>
+<title>Gaia-Opal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #0d0d0d;
-  --panel: #1a1a1a;
-  --panel2: #222;
-  --ink: #e8e8e8;
-  --muted: #888;
-  --accent: #c87533;
-  --accent2: #d4956a;
-  --ok: #4caf50;
-  --warn: #ff9800;
-  --err: #f44336;
-  --line: #333;
-  --radius: 12px;
-  --shadow: 0 4px 20px rgba(0,0,0,0.4);
+  --bg: #080808;
+  --bg-elevated: #111111;
+  --panel: #161616;
+  --panel-hover: #1c1c1c;
+  --ink: #f0f0f0;
+  --ink-secondary: #a0a0a0;
+  --muted: #666666;
+  --accent: #d4956a;
+  --accent-glow: rgba(212, 149, 106, 0.3);
+  --accent-subtle: rgba(212, 149, 106, 0.1);
+  --ok: #34d399;
+  --ok-subtle: rgba(52, 211, 153, 0.1);
+  --warn: #fbbf24;
+  --warn-subtle: rgba(251, 191, 36, 0.1);
+  --err: #f87171;
+  --err-subtle: rgba(248, 113, 113, 0.1);
+  --border: rgba(255, 255, 255, 0.06);
+  --border-accent: rgba(212, 149, 106, 0.3);
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  --shadow-glow: 0 0 40px var(--accent-glow);
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 * {
@@ -33,87 +48,242 @@
   padding: 0;
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   background: var(--bg);
   color: var(--ink);
   min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: hidden;
-  padding-bottom: 80px;
+  padding-bottom: calc(70px + var(--safe-bottom));
+  line-height: 1.5;
 }
+
+/* Background ambiant */
+body::before {
+  content: '';
+  position: fixed;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: 
+    radial-gradient(ellipse at 20% 20%, rgba(212, 149, 106, 0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(212, 149, 106, 0.02) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 
 /* Header */
 .header {
-  background: linear-gradient(135deg, var(--panel) 0%, #2a1f1a 100%);
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
   z-index: 100;
+  background: rgba(8, 8, 8, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 20px;
+  padding-top: calc(16px + env(safe-area-inset-top, 0px));
 }
 
-.header h1 {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--accent2);
+.header-content {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
 }
 
-.header .status {
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-icon {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, var(--accent) 0%, #c87533 100%);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 4px 12px var(--accent-glow);
+}
+
+.header-text h1 {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+.header-text span {
   font-size: 11px;
   color: var(--muted);
-  margin-top: 4px;
+  font-weight: 400;
 }
 
-.header .status .dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
+.header-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--ok-subtle);
+  border: 1px solid rgba(52, 211, 153, 0.2);
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ok);
+}
+
+.header-status .dot {
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--ok);
-  margin-right: 4px;
-  animation: pulse 2s infinite;
+  animation: pulse 2s ease-in-out infinite;
 }
 
 @keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
 }
 
 /* Container */
 .container {
-  padding: 16px;
+  padding: 20px 16px;
   max-width: 600px;
   margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* Section headers */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding: 0 4px;
+}
+
+.section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.section-action {
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.section-action:hover {
+  color: var(--accent);
+  opacity: 0.8;
 }
 
 /* Cards */
 .card {
   background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 16px;
-  margin-bottom: 12px;
-  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
 }
 
-.card-title {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--accent2);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 12px;
+.card:hover {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.card-accent {
+  background: linear-gradient(135deg, var(--panel) 0%, var(--accent-subtle) 100%);
+  border-color: var(--border-accent);
+}
+
+/* Hero card */
+.hero-card {
+  background: linear-gradient(135deg, #1a1510 0%, var(--panel) 100%);
+  border: 1px solid var(--border-accent);
+  border-radius: var(--radius-xl);
+  padding: 28px 24px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -30%;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+  opacity: 0.5;
+}
+
+.hero-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, var(--ink) 0%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-subtitle {
+  font-size: 14px;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.hero-stats {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  gap: 24px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
 }
 
-/* Metrics Grid */
+.hero-stat {
+  text-align: left;
+}
+
+.hero-stat-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.hero-stat-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Metrics */
 .metrics-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -121,37 +291,64 @@ body {
 }
 
 .metric {
-  background: var(--panel2);
-  border-radius: 8px;
-  padding: 12px;
-  text-align: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  transition: var(--transition);
 }
+
+.metric:hover {
+  border-color: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+.metric-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.metric-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.metric-icon.cpu { background: rgba(52, 211, 153, 0.1); }
+.metric-icon.ram { background: rgba(251, 191, 36, 0.1); }
+.metric-icon.gpu { background: rgba(248, 113, 113, 0.1); }
+.metric-icon.disk { background: rgba(96, 165, 250, 0.1); }
 
 .metric-value {
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-secondary);
 }
 
-.metric-label {
-  font-size: 10px;
-  color: var(--muted);
-  margin-top: 4px;
-  text-transform: uppercase;
+.metric-number {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  margin-bottom: 8px;
 }
 
 .metric-bar {
   height: 4px;
-  background: var(--line);
+  background: var(--border);
   border-radius: 2px;
-  margin-top: 8px;
   overflow: hidden;
 }
 
 .metric-bar-fill {
   height: 100%;
   border-radius: 2px;
-  transition: width 0.5s ease;
+  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .metric-bar-fill.ok { background: var(--ok); }
@@ -159,44 +356,64 @@ body {
 .metric-bar-fill.err { background: var(--err); }
 
 /* Chat */
-.chat-container {
-  height: 300px;
+.chat-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.chat-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chat-header-icon {
+  width: 28px;
+  height: 28px;
+  background: var(--accent-subtle);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.chat-header-text {
+  flex: 1;
+}
+
+.chat-header-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chat-header-subtitle {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.chat-messages {
+  height: 280px;
   overflow-y: auto;
-  padding: 12px;
-  background: var(--panel2);
-  border-radius: 8px;
-  margin-bottom: 12px;
+  padding: 16px 20px;
   scroll-behavior: smooth;
 }
 
 .chat-msg {
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   display: flex;
-  gap: 8px;
+  gap: 10px;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .chat-msg.user { flex-direction: row-reverse; }
-
-.chat-bubble {
-  max-width: 80%;
-  padding: 10px 14px;
-  border-radius: 16px;
-  font-size: 14px;
-  line-height: 1.4;
-  word-wrap: break-word;
-}
-
-.chat-msg.ai .chat-bubble {
-  background: var(--accent);
-  color: white;
-  border-bottom-left-radius: 4px;
-}
-
-.chat-msg.user .chat-bubble {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-bottom-right-radius: 4px;
-}
 
 .chat-avatar {
   width: 28px;
@@ -205,77 +422,318 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: 12px;
   flex-shrink: 0;
 }
 
-.chat-msg.ai .chat-avatar { background: var(--accent); }
-.chat-msg.user .chat-avatar { background: var(--panel2); }
+.chat-msg.ai .chat-avatar { 
+  background: linear-gradient(135deg, var(--accent) 0%, #c87533 100%);
+}
+.chat-msg.user .chat-avatar { background: var(--bg-elevated); }
+
+.chat-bubble {
+  max-width: 75%;
+  padding: 12px 16px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  word-wrap: break-word;
+}
+
+.chat-msg.ai .chat-bubble {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 6px;
+}
+
+.chat-msg.user .chat-bubble {
+  background: linear-gradient(135deg, var(--accent) 0%, #c87533 100%);
+  color: white;
+  border-bottom-right-radius: 6px;
+}
+
+.chat-input-container {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
 
 .chat-input-row {
   display: flex;
-  gap: 8px;
+  gap: 10px;
+  align-items: center;
 }
 
 .chat-input {
   flex: 1;
-  background: var(--panel2);
-  border: 1px solid var(--line);
+  background: var(--panel);
+  border: 1px solid var(--border);
   border-radius: 24px;
-  padding: 12px 16px;
+  padding: 12px 18px;
   color: var(--ink);
   font-size: 14px;
   outline: none;
+  transition: var(--transition);
 }
 
-.chat-input:focus { border-color: var(--accent); }
+.chat-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-subtle);
+}
+
+.chat-input::placeholder {
+  color: var(--muted);
+}
 
 .chat-send {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent) 0%, #c87533 100%);
   border: none;
   color: white;
-  font-size: 18px;
+  font-size: 16px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: var(--transition);
+  box-shadow: 0 4px 12px var(--accent-glow);
 }
 
-.chat-send:active { transform: scale(0.95); }
+.chat-send:hover {
+  transform: scale(1.05);
+}
 
-/* Quick Actions */
+.chat-send:active {
+  transform: scale(0.95);
+}
+
+/* Quick actions */
 .quick-actions {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  gap: 10px;
 }
 
 .quick-btn {
-  background: var(--panel2);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 12px 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 8px;
   text-align: center;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: var(--transition);
+}
+
+.quick-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+  transform: translateY(-2px);
 }
 
 .quick-btn:active {
-  background: var(--accent);
   transform: scale(0.95);
 }
 
 .quick-btn-icon {
-  font-size: 20px;
-  margin-bottom: 4px;
+  font-size: 22px;
+  margin-bottom: 6px;
 }
 
 .quick-btn-label {
   font-size: 10px;
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+
+/* Info list */
+.info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: var(--transition);
+}
+
+.info-item:hover {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.info-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  background: var(--accent-subtle);
+}
+
+.info-content {
+  flex: 1;
+}
+
+.info-title {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.info-subtitle {
+  font-size: 11px;
   color: var(--muted);
+  margin-top: 2px;
+}
+
+.info-badge {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.info-badge.ok {
+  background: var(--ok-subtle);
+  color: var(--ok);
+}
+
+.info-badge.warn {
+  background: var(--warn-subtle);
+  color: var(--warn);
+}
+
+/* Models list */
+.model-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.model-item:hover {
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+}
+
+.model-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--accent) 0%, #c87533 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: white;
+}
+
+.model-info {
+  flex: 1;
+}
+
+.model-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.model-size {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.model-badge {
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 500;
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+
+/* Settings */
+.setting-item {
+  margin-bottom: 20px;
+}
+
+.setting-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  margin-bottom: 8px;
+  display: block;
+}
+
+.setting-input {
+  width: 100%;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  color: var(--ink);
+  font-size: 14px;
+  outline: none;
+  transition: var(--transition);
+}
+
+.setting-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-subtle);
+}
+
+.setting-select {
+  width: 100%;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  color: var(--ink);
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+}
+
+.btn-primary {
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent) 0%, #c87533 100%);
+  border: none;
+  border-radius: var(--radius);
+  padding: 16px;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: 0 4px 16px var(--accent-glow);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px var(--accent-glow);
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
 }
 
 /* Bottom Nav */
@@ -284,11 +742,14 @@ body {
   bottom: 0;
   left: 0;
   right: 0;
-  background: var(--panel);
-  border-top: 1px solid var(--line);
+  background: rgba(8, 8, 8, 0.9);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
   display: flex;
   justify-content: space-around;
   padding: 8px 0;
+  padding-bottom: calc(8px + var(--safe-bottom));
   z-index: 100;
 }
 
@@ -301,61 +762,139 @@ body {
   color: var(--muted);
   text-decoration: none;
   font-size: 10px;
+  font-weight: 500;
   cursor: pointer;
+  transition: var(--transition);
+  border-radius: var(--radius-sm);
 }
 
-.nav-item.active { color: var(--accent2); }
+.nav-item:hover {
+  color: var(--ink-secondary);
+}
 
-.nav-icon { font-size: 20px; }
+.nav-item.active {
+  color: var(--accent);
+}
+
+.nav-item.active .nav-icon {
+  transform: scale(1.1);
+}
+
+.nav-icon {
+  font-size: 20px;
+  transition: var(--transition);
+}
 
 /* Pages */
-.page { display: none; }
+.page { 
+  display: none; 
+  animation: fadeIn 0.3s ease;
+}
 .page.active { display: block; }
 
 /* Loading */
-.loading {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--line);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+.loading-dots {
+  display: flex;
+  gap: 4px;
+  padding: 4px 0;
 }
 
-@keyframes spin { to { transform: rotate(360deg); } }
+.loading-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: bounce 1.4s ease-in-out infinite;
+}
+
+.loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+.loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes bounce {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+  40% { transform: scale(1); opacity: 1; }
+}
 
 /* Toast */
 .toast {
   position: fixed;
-  bottom: 100px;
+  bottom: calc(90px + var(--safe-bottom));
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(-50%) translateY(20px);
   background: var(--panel);
   border: 1px solid var(--accent);
-  padding: 12px 24px;
+  padding: 14px 24px;
   border-radius: 24px;
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 500;
   z-index: 200;
   opacity: 0;
-  transition: opacity 0.3s;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: var(--shadow);
 }
 
-.toast.show { opacity: 1; }
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--muted);
+}
+
+.empty-state-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.empty-state-text {
+  font-size: 14px;
+}
 
 /* Responsive */
 @media (min-width: 768px) {
   .metrics-grid { grid-template-columns: repeat(4, 1fr); }
-  .chat-container { height: 400px; }
+  .chat-messages { height: 350px; }
+  .hero-card { padding: 36px 32px; }
+  .hero-title { font-size: 32px; }
 }
+
+/* Animations */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+  animation: slideUp 0.4s ease backwards;
+}
+
+.card:nth-child(1) { animation-delay: 0.1s; }
+.card:nth-child(2) { animation-delay: 0.2s; }
+.card:nth-child(3) { animation-delay: 0.3s; }
 </style>
 </head>
 <body>
 
 <!-- Header -->
 <div class="header">
-  <h1>🔥 Gaia-Opal</h1>
-  <div class="status"><span class="dot"></span> <span id="status-text">Connecté</span></div>
+  <div class="header-content">
+    <div class="header-title">
+      <div class="header-icon">🔥</div>
+      <div class="header-text">
+        <h1>Gaia-Opal</h1>
+        <span>Console IA locale</span>
+      </div>
+    </div>
+    <div class="header-status">
+      <span class="dot"></span>
+      En ligne
+    </div>
+  </div>
 </div>
 
 <!-- Pages -->
@@ -363,119 +902,225 @@ body {
 
   <!-- Page Chat -->
   <div class="page active" id="page-chat">
-    <div class="card">
-      <div class="card-title">💬 Chat IA</div>
-      <div class="chat-container" id="chat-container">
-        <div class="chat-msg ai">
-          <div class="chat-avatar">🤖</div>
-          <div class="chat-bubble">Bonjour ! Je suis Gaia-Opal, votre assistant IA local. Comment puis-je vous aider ?</div>
+    
+    <!-- Hero -->
+    <div class="hero-card">
+      <div class="hero-title">Bonjour 👋</div>
+      <div class="hero-subtitle">Votre assistant IA local est prêt. Posez une question ou explorez vos données.</div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-value" id="stat-models">13</div>
+          <div class="hero-stat-label">Modèles</div>
         </div>
-      </div>
-      <div class="chat-input-row">
-        <input type="text" class="chat-input" id="chat-input" placeholder="Tapez votre message...">
-        <button class="chat-send" id="chat-send">➤</button>
+        <div class="hero-stat">
+          <div class="hero-stat-value" id="stat-cpu">--%</div>
+          <div class="hero-stat-label">CPU</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value" id="stat-ram">--%</div>
+          <div class="hero-stat-label">RAM</div>
+        </div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">⚡ Actions rapides</div>
-      <div class="quick-actions">
-        <div class="quick-btn" onclick="sendQuick('État du système')">
-          <div class="quick-btn-icon">📊</div>
-          <div class="quick-btn-label">État</div>
+    <!-- Chat -->
+    <div class="card chat-card">
+      <div class="chat-header">
+        <div class="chat-header-icon">🤖</div>
+        <div class="chat-header-text">
+          <div class="chat-header-title">Assistant IA</div>
+          <div class="chat-header-subtitle" id="chat-status">Modèle: Qwen3 4B</div>
         </div>
-        <div class="quick-btn" onclick="sendQuick('Ressources CPU/RAM')">
-          <div class="quick-btn-icon">💻</div>
-          <div class="quick-btn-label">Ressources</div>
+      </div>
+      <div class="chat-messages" id="chat-container">
+        <div class="chat-msg ai">
+          <div class="chat-avatar">🤖</div>
+          <div class="chat-bubble">Bonjour ! Je suis Gaia-Opal, votre assistant IA local. Comment puis-je vous aider aujourd'hui ?</div>
         </div>
-        <div class="quick-btn" onclick="sendQuick('Réseau et connexions')">
-          <div class="quick-btn-icon">📶</div>
-          <div class="quick-btn-label">Réseau</div>
-        </div>
-        <div class="quick-btn" onclick="sendQuick('Aide et commandes')">
-          <div class="quick-btn-icon">❓</div>
-          <div class="quick-btn-label">Aide</div>
+      </div>
+      <div class="chat-input-container">
+        <div class="chat-input-row">
+          <input type="text" class="chat-input" id="chat-input" placeholder="Tapez votre message...">
+          <button class="chat-send" id="chat-send">➤</button>
         </div>
       </div>
     </div>
+
+    <!-- Quick Actions -->
+    <div class="section-header">
+      <span class="section-title">Actions rapides</span>
+    </div>
+    <div class="quick-actions">
+      <div class="quick-btn" onclick="sendQuick('📊 État du système')">
+        <div class="quick-btn-icon">📊</div>
+        <div class="quick-btn-label">État</div>
+      </div>
+      <div class="quick-btn" onclick="sendQuick('💻 Ressources CPU/RAM')">
+        <div class="quick-btn-icon">💻</div>
+        <div class="quick-btn-label">Ressources</div>
+      </div>
+      <div class="quick-btn" onclick="sendQuick('📶 Réseau et connexions')">
+        <div class="quick-btn-icon">📶</div>
+        <div class="quick-btn-label">Réseau</div>
+      </div>
+      <div class="quick-btn" onclick="sendQuick('❓ Aide et commandes')">
+        <div class="quick-btn-icon">❓</div>
+        <div class="quick-btn-label">Aide</div>
+      </div>
+    </div>
+
   </div>
 
   <!-- Page Système -->
   <div class="page" id="page-system">
-    <div class="card">
-      <div class="card-title">💻 Ressources</div>
-      <div class="metrics-grid">
-        <div class="metric">
+    
+    <div class="section-header">
+      <span class="section-title">Ressources</span>
+      <span class="section-action" onclick="refreshSystemInfo()">↻</span>
+    </div>
+    
+    <div class="metrics-grid">
+      <div class="metric">
+        <div class="metric-header">
+          <div class="metric-icon cpu">⚡</div>
           <div class="metric-value" id="cpu-value">--</div>
-          <div class="metric-label">CPU</div>
-          <div class="metric-bar"><div class="metric-bar-fill ok" id="cpu-bar" style="width:0%"></div></div>
         </div>
-        <div class="metric">
+        <div class="metric-number" id="cpu-number">--%</div>
+        <div class="metric-bar"><div class="metric-bar-fill ok" id="cpu-bar" style="width:0%"></div></div>
+      </div>
+      <div class="metric">
+        <div class="metric-header">
+          <div class="metric-icon ram">🧠</div>
           <div class="metric-value" id="ram-value">--</div>
-          <div class="metric-label">RAM</div>
-          <div class="metric-bar"><div class="metric-bar-fill ok" id="ram-bar" style="width:0%"></div></div>
         </div>
-        <div class="metric">
+        <div class="metric-number" id="ram-number">--%</div>
+        <div class="metric-bar"><div class="metric-bar-fill ok" id="ram-bar" style="width:0%"></div></div>
+      </div>
+      <div class="metric">
+        <div class="metric-header">
+          <div class="metric-icon gpu">🎮</div>
           <div class="metric-value" id="gpu-value">--</div>
-          <div class="metric-label">GPU</div>
-          <div class="metric-bar"><div class="metric-bar-fill ok" id="gpu-bar" style="width:0%"></div></div>
         </div>
-        <div class="metric">
+        <div class="metric-number" id="gpu-number">--%</div>
+        <div class="metric-bar"><div class="metric-bar-fill ok" id="gpu-bar" style="width:0%"></div></div>
+      </div>
+      <div class="metric">
+        <div class="metric-header">
+          <div class="metric-icon disk">💾</div>
           <div class="metric-value" id="disk-value">--</div>
-          <div class="metric-label">Disque</div>
-          <div class="metric-bar"><div class="metric-bar-fill ok" id="disk-bar" style="width:0%"></div></div>
+        </div>
+        <div class="metric-number" id="disk-number">--%</div>
+        <div class="metric-bar"><div class="metric-bar-fill ok" id="disk-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="section-header" style="margin-top: 24px;">
+      <span class="section-title">Réseau</span>
+    </div>
+    
+    <div class="card" style="padding: 4px 16px;">
+      <div class="info-list">
+        <div class="info-item">
+          <div class="info-icon">📡</div>
+          <div class="info-content">
+            <div class="info-title">WiFi</div>
+            <div class="info-subtitle">Connecté</div>
+          </div>
+          <div class="info-badge ok">Actif</div>
+        </div>
+        <div class="info-item">
+          <div class="info-icon">🌐</div>
+          <div class="info-content">
+            <div class="info-title">Adresse IP</div>
+            <div class="info-subtitle">10.0.0.1</div>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-icon">🔗</div>
+          <div class="info-content">
+            <div class="info-title">Ollama</div>
+            <div class="info-subtitle">Port 11434</div>
+          </div>
+          <div class="info-badge ok">En ligne</div>
+        </div>
+        <div class="info-item">
+          <div class="info-icon">🗄️</div>
+          <div class="info-content">
+            <div class="info-title">Qdrant</div>
+            <div class="info-subtitle">Port 6333</div>
+          </div>
+          <div class="info-badge ok">Actif</div>
         </div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">📶 Réseau</div>
-      <div id="network-info">Chargement...</div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">🔌 USB</div>
-      <div id="usb-info">Chargement...</div>
-    </div>
   </div>
 
   <!-- Page Modèles -->
   <div class="page" id="page-models">
-    <div class="card">
-      <div class="card-title">🧠 Modèles IA</div>
-      <div id="models-list">Chargement...</div>
+    
+    <div class="section-header">
+      <span class="section-title">Modèles IA</span>
+      <span class="section-action" onclick="refreshModels()">↻</span>
     </div>
+    
+    <div id="models-list">
+      <div class="empty-state">
+        <div class="empty-state-icon">⏳</div>
+        <div class="empty-state-text">Chargement...</div>
+      </div>
+    </div>
+
   </div>
 
   <!-- Page Paramètres -->
   <div class="page" id="page-settings">
+    
+    <div class="section-header">
+      <span class="section-title">Paramètres</span>
+    </div>
+    
     <div class="card">
-      <div class="card-title">⚙️ Paramètres</div>
-      <div style="margin-bottom:12px;">
-        <label style="font-size:12px;color:var(--muted);">Hôte Ollama</label>
-        <input type="text" class="chat-input" id="ollama-host" value="http://10.0.0.1:11434" style="width:100%;border-radius:8px;margin-top:4px;">
+      <div class="setting-item">
+        <label class="setting-label">Hôte Ollama</label>
+        <input type="text" class="setting-input" id="ollama-host" value="http://10.0.0.1:11434">
       </div>
-      <div style="margin-bottom:12px;">
-        <label style="font-size:12px;color:var(--muted);">Modèle par défaut</label>
-        <select class="chat-input" id="default-model" style="width:100%;border-radius:8px;margin-top:4px;">
-          <option value="qwen3:4b">Qwen3 4B (rapide)</option>
-          <option value="qwen3:8b">Qwen3 8B</option>
-          <option value="qwen3:14b">Qwen3 14B</option>
-          <option value="qwen3.8-27b-gaia:latest">Qwen3.8 27B (précis)</option>
+      <div class="setting-item">
+        <label class="setting-label">Modèle par défaut</label>
+        <select class="setting-select" id="default-model">
+          <option value="qwen3:4b">Qwen3 4B — Rapide</option>
+          <option value="qwen3:8b">Qwen3 8B — Équilibré</option>
+          <option value="qwen3:14b">Qwen3 14B — Puissant</option>
+          <option value="qwen3.8-27b-gaia:latest">Qwen3.8 27B — Maximum</option>
         </select>
       </div>
-      <button class="chat-send" onclick="saveSettings()" style="width:100%;border-radius:8px;height:44px;">💾 Sauvegarder</button>
+      <button class="btn-primary" onclick="saveSettings()">💾 Sauvegarder</button>
     </div>
 
-    <div class="card">
-      <div class="card-title">📱 Info</div>
-      <div style="font-size:12px;color:var(--muted);line-height:1.6;">
-        <div>Version : Gaia-Opal Mobile 1.0</div>
-        <div>IA : Ollama local</div>
-        <div>Thème : Cuivre/Noir</div>
-        <div>Trust : 0 (local uniquement)</div>
+    <div class="card" style="margin-top: 16px;">
+      <div class="section-header">
+        <span class="section-title">À propos</span>
+      </div>
+      <div style="font-size: 13px; color: var(--ink-secondary); line-height: 1.8;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+          <span>Version</span>
+          <span style="color:var(--accent);">1.0.0</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+          <span>IA</span>
+          <span>Ollama</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+          <span>Thème</span>
+          <span>Cuivre / Noir</span>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span>Sécurité</span>
+          <span style="color:var(--ok);">Trust = 0</span>
+        </div>
       </div>
     </div>
+
   </div>
 
 </div>
@@ -551,14 +1196,10 @@ function sendQuick(text) {
 }
 
 function sendMessage(text) {
-  // Ajouter message utilisateur
   addMessage('user', text);
-  
-  // Afficher loading
   const loadingId = 'loading-' + Date.now();
   addLoading(loadingId);
   
-  // Appel Ollama
   fetch(OLLAMA_HOST + '/api/generate', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -596,7 +1237,7 @@ function addLoading(id) {
   div.id = id;
   div.innerHTML = `
     <div class="chat-avatar">🤖</div>
-    <div class="chat-bubble"><span class="loading"></span></div>
+    <div class="chat-bubble"><div class="loading-dots"><span></span><span></span><span></span></div></div>
   `;
   chatContainer.appendChild(div);
   chatContainer.scrollTop = chatContainer.scrollHeight;
@@ -609,40 +1250,23 @@ function removeLoading(id) {
 
 // Système
 function refreshSystemInfo() {
-  // CPU/RAM simulés (à remplacer par vraie API)
   const cpu = Math.floor(Math.random() * 30 + 10);
   const ram = Math.floor(Math.random() * 40 + 30);
   const gpu = Math.floor(Math.random() * 20 + 5);
   const disk = Math.floor(Math.random() * 10 + 60);
   
-  document.getElementById('cpu-value').textContent = cpu + '%';
-  document.getElementById('ram-value').textContent = ram + '%';
-  document.getElementById('gpu-value').textContent = gpu + '%';
-  document.getElementById('disk-value').textContent = disk + '%';
+  document.getElementById('cpu-number').textContent = cpu + '%';
+  document.getElementById('ram-number').textContent = ram + '%';
+  document.getElementById('gpu-number').textContent = gpu + '%';
+  document.getElementById('disk-number').textContent = disk + '%';
+  
+  document.getElementById('stat-cpu').textContent = cpu + '%';
+  document.getElementById('stat-ram').textContent = ram + '%';
   
   updateBar('cpu-bar', cpu);
   updateBar('ram-bar', ram);
   updateBar('gpu-bar', gpu);
   updateBar('disk-bar', disk);
-  
-  // Réseau
-  document.getElementById('network-info').innerHTML = `
-    <div style="font-size:12px;color:var(--muted);line-height:1.8;">
-      <div>📡 WiFi : Connecté</div>
-      <div>🌐 IP : 10.0.0.1</div>
-      <div>🔗 Ollama : <span style="color:var(--ok)">●</span> Accessible</div>
-      <div>🗄️ Qdrant : <span style="color:var(--ok)">●</span> Actif</div>
-    </div>
-  `;
-  
-  // USB
-  document.getElementById('usb-info').innerHTML = `
-    <div style="font-size:12px;color:var(--muted);line-height:1.8;">
-      <div>🔌 Webcam : UVC HD Camera</div>
-      <div>🎤 Micro : Intégré</div>
-      <div>💾 Stockage : SSD NVMe</div>
-    </div>
-  `;
 }
 
 function updateBar(id, value) {
@@ -657,19 +1281,21 @@ function refreshModels() {
     .then(r => r.json())
     .then(data => {
       const models = data.models || [];
+      document.getElementById('stat-models').textContent = models.length;
       const html = models.map(m => `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);">
-          <div>
-            <div style="font-size:13px;font-weight:500;">${m.name}</div>
-            <div style="font-size:10px;color:var(--muted);">${(m.size / 1e9).toFixed(1)} GB</div>
+        <div class="model-item">
+          <div class="model-icon">🧠</div>
+          <div class="model-info">
+            <div class="model-name">${m.name}</div>
+            <div class="model-size">${(m.size / 1e9).toFixed(1)} GB</div>
           </div>
-          <div style="font-size:10px;color:var(--accent2);">${m.details?.parameter_size || '?'}</div>
+          <div class="model-badge">${m.details?.parameter_size || '?'}</div>
         </div>
       `).join('');
-      document.getElementById('models-list').innerHTML = html || '<div style="color:var(--muted);">Aucun modèle</div>';
+      document.getElementById('models-list').innerHTML = html || '<div class="empty-state"><div class="empty-state-icon">📭</div><div class="empty-state-text">Aucun modèle</div></div>';
     })
     .catch(() => {
-      document.getElementById('models-list').innerHTML = '<div style="color:var(--err);">❌ Impossible de charger les modèles</div>';
+      document.getElementById('models-list').innerHTML = '<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-text">Erreur de connexion</div></div>';
     });
 }
 
@@ -679,6 +1305,7 @@ function saveSettings() {
   DEFAULT_MODEL = document.getElementById('default-model').value;
   localStorage.setItem('ollama_host', OLLAMA_HOST);
   localStorage.setItem('default_model', DEFAULT_MODEL);
+  document.getElementById('chat-status').textContent = 'Modèle: ' + DEFAULT_MODEL.split(':')[0];
   showToast('✅ Paramètres sauvegardés');
 }
 
@@ -689,7 +1316,7 @@ function showToast(text) {
   setTimeout(() => toast.classList.remove('show'), 2000);
 }
 
-// Service Worker (PWA)
+// Service Worker
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
