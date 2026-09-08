@@ -28,12 +28,17 @@
 
 ## 🚀 Démarrage rapide
 
-### Mini-PC (Omarchy)
+### Mini-PC (Omarchy) — Configuration automatique depuis GitHub
 
 ```bash
-cd deploy/mini-pc
-chmod +x deploy.sh
-./deploy.sh
+# Option 1 : Télécharger et exécuter le script de configuration
+curl -sSL https://raw.githubusercontent.com/Eliian3009/Gaia-Supervisor/main/deploy/mini-pc/setup.sh | bash
+
+# Option 2 : Cloner le dépôt et exécuter le script
+git clone https://github.com/Eliian3009/Gaia-Supervisor.git
+cd Gaia-Supervisor/deploy/mini-pc
+chmod +x setup.sh
+./setup.sh
 ```
 
 ### PC-Puissance (Windows)
@@ -75,9 +80,11 @@ deploy/
 │   └── deploy.sh            # Script d'installation
 ├── mini-pc/
 │   ├── README.md            # Préconfiguration complète
-│   ├── deploy.sh            # Script d'installation
+│   ├── setup.sh             # ⚡ Configuration automatique depuis GitHub
+│   ├── deploy.sh            # Script d'installation manuel
 │   ├── gaia-rust.service    # Service systemd (Rust Core)
-│   └── rust_core/           # Binaire Rust (5 Mo Linux x86_64)
+│   ├── docker-compose.yml   # Qdrant + RAG Server
+│   └── rag_server.py        # Serveur FastAPI
 ├── tablette/
 │   ├── README.md            # Préconfiguration complète
 │   └── deploy.sh            # Script d'installation
