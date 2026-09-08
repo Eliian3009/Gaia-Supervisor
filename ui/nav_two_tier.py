@@ -30,6 +30,7 @@ _MAIN_TABS = ["Accueil", "Médias", "Quotidien", "Fichiers", "Réseau", "Outils"
 # detail est transmis au panneau cible (set_sub_tab) si la méthode existe.
 _SUBTABS = {
     "Accueil": [
+        ("Accueil", "cube", None),
         ("Ga-ia", "gaia_hub", None),
         ("Chat", "chat", None),
         ("Autopilot", "autopilot", None),
