@@ -51,6 +51,7 @@ from ui.card_styles import (
     status_dot_style,
     sync_from_theme,
 )
+from ui.metric_row import MetricRow
 from ui.dpi import fluid_bounds
 
 # V900.2 — import config monitoring centralisé
@@ -67,58 +68,6 @@ def _safe_call(fn: Callable[..., Any], default: Any = None) -> Any:
         return fn()
     except Exception:
         return default
-
-
-def _pct_bar_color(pct: Optional[int]) -> str:
-    if pct is None:
-        return C_MUTED
-    if pct >= 90:
-        return C_ERR
-    if pct >= 75:
-        return C_WARN
-    return C_ACCENT
-
-
-class MetricRow(QWidget):
-    """Barre de charge CPU / RAM / GPU."""
-
-    def __init__(self, icon: str, label: str, parent=None):
-        super().__init__(parent)
-        lay = QHBoxLayout(self)
-        lay.setContentsMargins(0, 0, 0, 0)
-        lay.setSpacing(6)
-        self._icon = QLabel(icon)
-        self._icon.setFixedWidth(18)
-        self._lbl = QLabel(label)
-        self._lbl.setStyleSheet(f"color:{C_MUTED}; font-size:10px; min-width:52px;")
-        self._bar = QProgressBar()
-        self._bar.setRange(0, 100)
-        self._bar.setValue(0)
-        self._bar.setTextVisible(False)
-        self._bar.setFixedHeight(6)
-        self._pct = QLabel("—")
-        self._pct.setFixedWidth(34)
-        self._pct.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-        self._pct.setStyleSheet(f"color:{C_MUTED}; font-size:9px;")
-        lay.addWidget(self._icon)
-        lay.addWidget(self._lbl)
-        lay.addWidget(self._bar, 1)
-        lay.addWidget(self._pct)
-
-    def set_value(self, pct: Optional[int], extra: str = "") -> None:
-        if pct is None:
-            self._bar.setValue(0)
-            self._pct.setText(extra or "—")
-            self._pct.setStyleSheet(f"color:{C_MUTED}; font-size:9px;")
-            return
-        v = max(0, min(100, int(pct)))
-        self._bar.setValue(v)
-        color = _pct_bar_color(v)
-        self._bar.setStyleSheet(
-            f"QProgressBar::chunk {{ background: {color}; border-radius: 4px; }}"
-        )
-        self._pct.setText(f"{v}%")
-        self._pct.setStyleSheet(f"color:{color}; font-size:9px; font-weight:600;")
 
 
 class StatusCard(QFrame):
@@ -220,8 +169,6 @@ class StatusColumn(QFrame):
     def __init__(self, ping_fn: Optional[Callable[[str, float], bool]] = None, parent=None):
         super().__init__(parent)
         self.setObjectName("status_column")
-        # Volume 38 — largeur fluide : bornes proportionnelles au lieu d'un
-        # pixel dur ; le splitter garde la main (stretch factors 4/1/1).
         min_w, max_w = fluid_bounds(self.WIDTH)
         self.setMinimumWidth(min_w)
         self.setMaximumWidth(max_w)
@@ -233,21 +180,14 @@ class StatusColumn(QFrame):
         QTimer.singleShot(150, self.refresh_all)
 
     def _gui_apply(self, method: str, value: Any) -> None:
-        """Applique un update UI depuis un thread worker (QueuedConnection).
-
-        Ignore silencieusement si le widget a déjà été détruit (deleteLater),
-        ce qui arrive quand un poll résiduel se termine après la fermeture.
-        """
         try:
             import sip
-
             if sip.isdeleted(self):
                 return
             QMetaObject.invokeMethod(
                 self, method, Qt.ConnectionType.QueuedConnection, Q_ARG(type(value), value)
             )
         except Exception:
-            # widget détruit entre le check et l'appel, ou C++ object gone
             pass
 
     def _default_ping(self, ip: str, timeout: float = 0.5) -> bool:
@@ -255,11 +195,9 @@ class StatusColumn(QFrame):
             return False
         try:
             from kernel.node import portable_ping
-
             return portable_ping(ip, timeout=timeout)
         except Exception:
             import platform
-
             system = platform.system().lower()
             try:
                 if system == "windows":
@@ -278,7 +216,6 @@ class StatusColumn(QFrame):
         outer.setContentsMargins(10, 10, 10, 10)
         outer.setSpacing(8)
 
-        # En-tête
         head = QHBoxLayout()
         brand = QLabel("ÉTAT LIVE")
         brand.setObjectName("section_title")
@@ -306,7 +243,6 @@ class StatusColumn(QFrame):
         self._cards_layout.setContentsMargins(0, 0, 0, 0)
         self._cards_layout.setSpacing(8)
 
-        # ── Ressources (V900.1 monitoring.py intégré) ──
         self._card_res = StatusCard("💻", "Ressources", "health", show_summary=False)
         self._card_res.open_requested.connect(lambda: self.module_requested.emit("health"))
         res_lay = self._card_res.body_layout()
@@ -320,7 +256,6 @@ class StatusColumn(QFrame):
         self._disk_lbl.setStyleSheet(f"color:{C_MUTED}; font-size:10px;")
         res_lay.addWidget(self._disk_lbl)
 
-        # V900.2 — Carte monitoring HTTP en temps réel (10s poll)
         self._card_mon = StatusCard("📊", "Monitoring Live", show_summary=False)
         mon_lay = self._card_mon.body_layout()
         self._mon_status_lbl = QLabel("État : …")
@@ -331,27 +266,22 @@ class StatusColumn(QFrame):
         mon_lay.addWidget(self._mon_mesh_lbl)
         self._cards_layout.addWidget(self._card_mon)
 
-        # ── Cluster ──
         self._card_nodes = StatusCard("🖧", "Cluster RJ45", "health")
         self._card_nodes.open_requested.connect(lambda: self.module_requested.emit("health"))
         self._cards_layout.addWidget(self._card_nodes)
 
-        # ── Réseau ──
         self._card_net = StatusCard("📶", "Réseau", "network")
         self._card_net.open_requested.connect(lambda: self.module_requested.emit("network"))
         self._cards_layout.addWidget(self._card_net)
 
-        # ── Périphériques ──
         self._card_dev = StatusCard("🎤", "Périphériques", "vision")
         self._card_dev.open_requested.connect(lambda: self.module_requested.emit("vision"))
         self._cards_layout.addWidget(self._card_dev)
 
-        # ── USB ──
         self._card_usb = StatusCard("🔌", "USB", "terminal")
         self._card_usb.open_requested.connect(lambda: self.module_requested.emit("terminal"))
         self._cards_layout.addWidget(self._card_usb)
 
-        # ── Courriel ──
         self._card_mail = StatusCard("✉", "Courriel", "mail")
         self._card_mail.open_requested.connect(lambda: self.module_requested.emit("mail"))
         self._cards_layout.addWidget(self._card_mail)
@@ -360,7 +290,6 @@ class StatusColumn(QFrame):
         scroll.setWidget(body)
         outer.addWidget(scroll, 1)
 
-        # ── Aperçu module ──
         preview_head = QHBoxLayout()
         self._preview_title = QLabel("🔍 Aperçu module")
         self._preview_title.setStyleSheet(f"color:{C_ACCENT}; font-size:11px; font-weight:600;")
@@ -387,7 +316,6 @@ class StatusColumn(QFrame):
         outer.addWidget(self._last_refresh)
 
     def apply_theme(self, panel: str, line: str) -> None:
-        """Fusionne le thème global avec les styles des cartes."""
         sync_from_theme()
         self.setStyleSheet(shell_qss(panel, line, border_side="left"))
 
@@ -422,10 +350,9 @@ class StatusColumn(QFrame):
         self._t_auto.start(3000)
         self._poll_autopilot()
 
-        # V900.2 — poll HTTP monitoring (kernel.monitoring V901)
         self._t_mon = QTimer(self)
         self._t_mon.timeout.connect(self._poll_monitoring)
-        self._t_mon.start(10000)  # 10s
+        self._t_mon.start(10000)
         self._poll_monitoring()
 
     def stop_timers(self) -> None:
@@ -453,13 +380,11 @@ class StatusColumn(QFrame):
         self._poll_mail()
         self._poll_autopilot()
         from datetime import datetime
-
         self._last_refresh.setText(f"Mise à jour : {datetime.now().strftime('%H:%M:%S')}")
 
     def _run_bg(self, work: Callable[[], None]) -> None:
         if self._stopped:
             return
-
         def guarded() -> None:
             if self._stopped:
                 return
@@ -467,57 +392,46 @@ class StatusColumn(QFrame):
                 work()
             except Exception:
                 pass
-
         threading.Thread(target=guarded, daemon=True).start()
-
-    # ── Polls ──
 
     def _poll_autopilot(self) -> None:
         def work():
             on = False
             try:
                 from core import autopilot as ap
-
                 on = bool(ap.is_enabled())
             except Exception:
                 pass
             self._gui_apply("_apply_autopilot", on)
-
         self._run_bg(work)
 
     def _poll_resources(self) -> None:
         def work():
             self._gui_apply("_apply_resources", self._collect_resources())
-
         self._run_bg(work)
 
     def _poll_nodes(self) -> None:
         def work():
             self._gui_apply("_apply_nodes", self._format_nodes())
-
         self._run_bg(work)
 
     def _poll_devices_network(self) -> None:
         def work():
             self._gui_apply("_apply_devices", self._format_devices())
             self._gui_apply("_apply_network", self._format_network())
-
         self._run_bg(work)
 
     def _poll_usb(self) -> None:
         def work():
             self._gui_apply("_apply_usb", self._format_usb())
-
         self._run_bg(work)
 
     def _poll_mail(self) -> None:
         def work():
             self._gui_apply("_apply_mail", self._format_mail())
-
         self._run_bg(work)
 
     def _poll_monitoring(self) -> None:
-        """V900.2 — poll HTTP /health (kernel.monitoring V901)."""
         def work():
             try:
                 import urllib.request
@@ -526,10 +440,7 @@ class StatusColumn(QFrame):
             except Exception:
                 health = {"ok": False, "mesh_nodes": 0, "gpu_available": False}
             self._gui_apply("_apply_monitoring", health)
-
         self._run_bg(work)
-
-    # ── Apply UI ──
 
     def _apply_autopilot(self, on: bool) -> None:
         if on:
@@ -540,7 +451,6 @@ class StatusColumn(QFrame):
             self._auto_chip.setStyleSheet(chip_badge_style())
 
     def _apply_monitoring(self, health: dict) -> None:
-        """Mets à jour la carte Monitoring Live depuis /health HTTP."""
         ok = health.get("ok", False)
         mesh = health.get("mesh_nodes", 0)
         gpu = health.get("gpu_available", False)
@@ -612,8 +522,6 @@ class StatusColumn(QFrame):
         else:
             self._card_mail.set_status("ok")
 
-    # ── Collectors ──
-
     def _collect_resources(self) -> dict:
         cpu_pct = ram_pct = gpu_pct = None
         disk_text = "Disque : —"
@@ -644,11 +552,7 @@ class StatusColumn(QFrame):
         try:
             out = subprocess.run(
                 ["nvidia-smi", "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits"],
-                capture_output=True,
-                encoding="utf-8",
-                errors="replace",
-                text=True,
-                timeout=2,
+                capture_output=True, encoding="utf-8", errors="replace", text=True, timeout=2,
             )
             if out.returncode == 0 and out.stdout.strip():
                 first = out.stdout.strip().split("\n")[0].strip()
@@ -673,7 +577,6 @@ class StatusColumn(QFrame):
     def _cpu_fallback(self) -> Optional[int]:
         try:
             import os
-
             load = os.getloadavg()[0]
             cores = os.cpu_count() or 1
             return min(100, int(100 * load / cores))
@@ -710,7 +613,6 @@ class StatusColumn(QFrame):
 
     def _socket_ok(self, host: str, port: int, timeout: float = 0.4) -> bool:
         import socket
-
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         s.settimeout(timeout)
         try:
@@ -725,14 +627,12 @@ class StatusColumn(QFrame):
         lines: list[str] = []
         try:
             from devices import list_audio_devices, list_cameras
-
             cams = list_cameras()
             for c in cams[:3]:
                 name = (c.get("name") if isinstance(c, dict) else str(c))[:30]
                 lines.append(f"📷 {name} ✓")
             if not cams:
                 lines.append("📷 Aucune caméra")
-
             audio = list_audio_devices()
             if isinstance(audio, dict) and not audio.get("error"):
                 for m in (audio.get("mics") or [])[:2]:
@@ -767,13 +667,11 @@ class StatusColumn(QFrame):
                     lines.append(f"📶 {str(st.get('error', 'indisponible'))[:42]}")
         except Exception as exc:
             lines.append(f"📶 {exc}")
-
         try:
             try:
                 from bluetooth_devices import bt_status
             except Exception:
                 from modules.bluetooth_devices import bt_status
-
             bt = bt_status()
             if isinstance(bt, dict):
                 data = bt.get("result") if isinstance(bt.get("result"), dict) else bt
@@ -790,13 +688,11 @@ class StatusColumn(QFrame):
                     lines.append(f"📡 BT : {str(bt.get('error', '—'))[:36]}")
         except Exception:
             lines.append("📡 BT : module local")
-
         return "\n".join(lines) if lines else "Réseau local — scannez depuis le module Réseau"
 
     def _format_usb(self) -> str:
         try:
             from usb_watch import scan
-
             data = scan()
             if not isinstance(data, dict):
                 return "Scan USB indisponible"
@@ -813,7 +709,6 @@ class StatusColumn(QFrame):
         try:
             from oauth_graph import graph_enabled, unread_count
             from oauth_qr import has_token
-
             if not graph_enabled() or not has_token("microsoft"):
                 return "Microsoft Graph : non connecté\nConfigurez l'onglet Courriel → OAuth"
             res = unread_count(folder="INBOX")
@@ -823,13 +718,11 @@ class StatusColumn(QFrame):
             total = int(res.get("total") or 0)
             try:
                 from core.mail_unread_state import should_notify, update_unread
-
                 update_unread(unread)
                 if should_notify(unread):
                     try:
                         from gaia_notify import mail_unread_event
                         from oauth_graph import profile
-
                         prof = profile()
                         mailbox = prof.get("mail") or prof.get("user_principal_name") or ""
                         mail_unread_event(unread, mailbox)
