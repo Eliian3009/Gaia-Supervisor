@@ -28,6 +28,13 @@
 
 ## 🚀 Démarrage rapide
 
+### PC-Puissance (Windows 11) — Configuration automatique depuis GitHub
+
+```powershell
+# Exécuter en tant qu'administrateur dans PowerShell
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Eliian3009/Gaia-Supervisor/main/deploy/pc-puissance/setup.ps1" -OutFile "$env:TEMP\setup.ps1"; powershell -ExecutionPolicy Bypass -File "$env:TEMP\setup.ps1"
+```
+
 ### Mini-PC (Omarchy) — Configuration automatique depuis GitHub
 
 ```bash
@@ -54,15 +61,6 @@ chmod +x setup.sh
 ./setup.sh
 ```
 
-### PC-Puissance (Windows)
-
-```bash
-cd deploy/pc-puissance
-./deploy.sh
-set GAIA_STANDALONE=0
-.venv\Scripts\python.exe gaia_opal_run.py
-```
-
 ### iPhone (iOS 26)
 
 ```bash
@@ -80,17 +78,17 @@ deploy/
 ├── README.md                # Ce fichier
 ├── pc-puissance/
 │   ├── README.md            # Préconfiguration complète
-│   └── deploy.sh            # Script d'installation
+│   └── setup.ps1            # ⚡ Configuration automatique (PowerShell)
 ├── mini-pc/
 │   ├── README.md            # Préconfiguration complète
-│   ├── setup.sh             # ⚡ Configuration automatique depuis GitHub
+│   ├── setup.sh             # ⚡ Configuration automatique
 │   ├── deploy.sh            # Script d'installation manuel
 │   ├── gaia-rust.service    # Service systemd (Rust Core)
 │   ├── docker-compose.yml   # Qdrant + RAG Server
 │   └── rag_server.py        # Serveur FastAPI
 ├── tablette/
 │   ├── README.md            # Préconfiguration complète
-│   └── setup.sh             # ⚡ Configuration automatique depuis GitHub
+│   └── setup.sh             # ⚡ Configuration automatique
 └── iphone/
     ├── README.md            # Préconfiguration complète
     └── GaiaApp/             # Projet Xcode
@@ -181,6 +179,7 @@ sudo systemctl restart gaia-tablette
 
 | Commit | Description |
 |--------|-------------|
+| `2ebc92c` | deploy: Configuration automatique tablette (Omarchy) |
 | `e961969` | deploy: Script setup.sh pour configuration automatique mini-PC |
 | `38bfff3` | deploy: Phase B préparée — Binaire Linux + systemd + scripts |
 | `52e90dd` | feat: préconfigurations déploiement (4 devices) |
