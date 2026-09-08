@@ -31,12 +31,25 @@
 ### Mini-PC (Omarchy) — Configuration automatique depuis GitHub
 
 ```bash
-# Option 1 : Télécharger et exécuter le script de configuration
+# Option 1 : Une seule commande
 curl -sSL https://raw.githubusercontent.com/Eliian3009/Gaia-Supervisor/main/deploy/mini-pc/setup.sh | bash
 
-# Option 2 : Cloner le dépôt et exécuter le script
+# Option 2 : Cloner puis exécuter
 git clone https://github.com/Eliian3009/Gaia-Supervisor.git
 cd Gaia-Supervisor/deploy/mini-pc
+chmod +x setup.sh
+./setup.sh
+```
+
+### Tablette (Omarchy) — Configuration automatique depuis GitHub
+
+```bash
+# Option 1 : Une seule commande
+curl -sSL https://raw.githubusercontent.com/Eliian3009/Gaia-Supervisor/main/deploy/tablette/setup.sh | bash
+
+# Option 2 : Cloner puis exécuter
+git clone https://github.com/Eliian3009/Gaia-Supervisor.git
+cd Gaia-Supervisor/deploy/tablette
 chmod +x setup.sh
 ./setup.sh
 ```
@@ -48,16 +61,6 @@ cd deploy/pc-puissance
 ./deploy.sh
 set GAIA_STANDALONE=0
 .venv\Scripts\python.exe gaia_opal_run.py
-```
-
-### Tablette (Omarchy)
-
-```bash
-cd deploy/tablette
-chmod +x deploy.sh
-./deploy.sh
-set GAIA_TABLET_MODE=1
-.venv/bin/python gaia_tablet.py
 ```
 
 ### iPhone (iOS 26)
@@ -87,7 +90,7 @@ deploy/
 │   └── rag_server.py        # Serveur FastAPI
 ├── tablette/
 │   ├── README.md            # Préconfiguration complète
-│   └── deploy.sh            # Script d'installation
+│   └── setup.sh             # ⚡ Configuration automatique depuis GitHub
 └── iphone/
     ├── README.md            # Préconfiguration complète
     └── GaiaApp/             # Projet Xcode
@@ -151,10 +154,34 @@ gaia-rust-core --no-interactive --port 8080
 
 ---
 
+## 📱 Gaia-OS Tablette
+
+L'interface tablette affiche :
+- **Calendrier** — Événements et rappels
+- **Météo** — Prévisions locales
+- **Nouvelles** — Actualités
+- **Créations** — Galerie des créations IA
+
+### Configuration
+
+```bash
+# Vérifier le statut
+sudo systemctl status gaia-tablette
+
+# Voir les logs
+sudo journalctl -u gaia-tablette -f
+
+# Redémarrer
+sudo systemctl restart gaia-tablette
+```
+
+---
+
 ## 📈 Commits pushés
 
 | Commit | Description |
 |--------|-------------|
+| `e961969` | deploy: Script setup.sh pour configuration automatique mini-PC |
 | `38bfff3` | deploy: Phase B préparée — Binaire Linux + systemd + scripts |
 | `52e90dd` | feat: préconfigurations déploiement (4 devices) |
 | `63e940e` | feat: Auth middleware + WebSocket + Health Monitor |
