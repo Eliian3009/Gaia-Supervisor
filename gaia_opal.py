@@ -32,6 +32,7 @@ from apps.registry import (
 )
 from core.ui_mode import MODE_EXPERT, MODE_NOVICE, get_ui_mode, set_ui_mode
 from core.gaia_common import GAIA_BASE, GAIA_VERSION, cfg
+from core.logger import setup_logging, get_logger
 # V39 — anti-crash UI : hooks globaux + helpers (import sûrs, PyQt6 paresseux)
 from core.exceptions import install as install_anti_crash
 from core.exceptions import report_exception, run_async, safe_reload
@@ -618,7 +619,8 @@ class GaiaOpalWindow(QMainWindow):
         app_id = self._panel_ids[index] if index < len(self._panel_ids) else "?"
         self._sync_chat_chrome(app_id)
         flag = " [!] >=100 ms" if dt_ms >= 100.0 else ""
-        print(f"[Gaia-Opal] switch {app_id}: {dt_ms:.1f} ms{flag}")
+        _logger = get_logger("gaia_opal")
+        _logger.debug("switch %s: %.1f ms%s", app_id, dt_ms, flag)
         panel_switch(app_id, index=index, ms=dt_ms, ok=True)
 
     def _sync_chat_chrome(self, app_id: str) -> None:
@@ -772,7 +774,8 @@ class GaiaOpalWindow(QMainWindow):
                 version=1,
             )
         except Exception as e:
-            print(f"[Gaia-Opal] layout non persisté: {e}")
+            _logger = get_logger("gaia_opal")
+            _logger.warning("layout non persisté: %s", e)
 
     def _load_layout_state(self) -> None:
         """Applique le layout persisté (ordre + apps dynamiques) — tolérant."""
@@ -794,7 +797,8 @@ class GaiaOpalWindow(QMainWindow):
             if ensure_registry_apps_in_layout():
                 self._layout_migrated = True
         except Exception as e:
-            print(f"[Gaia-Opal] layout ignoré: {e}")
+            _logger = get_logger("gaia_opal")
+            _logger.warning("layout ignoré: %s", e)
 
     def _cycle_theme(self):
         """Passe au thème suivant."""
@@ -871,7 +875,8 @@ class GaiaOpalWindow(QMainWindow):
         try:
             overlay = access_qss()
         except Exception as e:
-            print(f"[Gaia-Opal] overlay accessibilité ignoré: {e}")
+            _logger = get_logger("gaia_opal")
+            _logger.warning("overlay accessibilité ignoré: %s", e)
             overlay = ""
         self._app.setStyleSheet((getattr(self, "_base_qss", "") or "") + overlay)
 
@@ -1074,7 +1079,8 @@ def _boot_kernel() -> dict:
     except Exception as exc:
         status["error"] = f"{type(exc).__name__}: {exc}"
         status["kernel"] = None
-        print(f"[Gaia-Opal] Boot kernel partiel: {exc}")
+        _logger = get_logger("gaia_opal")
+        _logger.error("Boot kernel partiel: %s", exc)
     return status
 
 
@@ -1104,6 +1110,12 @@ def main():
     except Exception:
         pass
 
+    # Initialisation du logger structuré (fichier JSON + console)
+    try:
+        setup_logging()
+    except Exception:
+        pass
+
     # V39 — anti-crash UI : excepthook + unraisablehook + thread hook
     # (dialog QMessageBox si UI visible, log structuré, l'app ne quitte PAS)
     try:
@@ -1122,12 +1134,13 @@ def main():
             pass
 
     kernel_status = _boot_kernel()
+    _logger = get_logger("gaia_opal")
     if kernel_status.get("kernel") is None:
-        print(f"[Gaia-Opal] Mode dégradé — UI seule. Erreur kernel: {kernel_status.get('error')}")
+        _logger.warning("Mode dégradé — UI seule. Erreur kernel: %s", kernel_status.get("error"))
     elif kernel_status.get("degraded"):
-        print("[Gaia-Opal] Kernel démarré en mode dégradé — UI avec bannière.")
+        _logger.warning("Kernel démarré en mode dégradé — UI avec bannière.")
     else:
-        print("[Gaia-Opal] Kernel prêt — démarrage UI.")
+        _logger.info("Kernel prêt — démarrage UI.")
 
     app = QApplication(sys.argv)
     app.setApplicationName("Gaia-Opal")
