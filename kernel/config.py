@@ -29,9 +29,12 @@ def reload() -> None:
             import core.gaia_common as gaia_common
             importlib.reload(gaia_common)
         except Exception:
-            # Ne pas planter le noyau pour un problème de config, mais ne pas avaler silencieusement en prod
-            # TODO: brancher sur un logger quand dispo
-            pass
+            # Logger structuré disponible via core.logger
+            try:
+                from core.logger import get_logger
+                get_logger(__name__).warning("Rechargement config gaia_common: %s", e)
+            except Exception:
+                pass
         # Réappliquer tous les overrides runtime
         if _runtime_overrides:
             try:
