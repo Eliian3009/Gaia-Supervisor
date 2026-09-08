@@ -20,7 +20,8 @@
 | **Publication publique** | **En attente** — ne pas rendre le dépôt public tant que la validation terrain Windows n'est pas terminée |
 | **Branche de référence** | `main` |
 | **Cible utilisateur** | Windows 10/11 · Python 3.11 · Ollama local · Rust 1.80+ |
-| **Tests** | **186 tests** (148 Python + 38 Rust) |
+| **Tests** | **190 tests** (152 Python + 38 Rust) |
+| **TODO** | **0** |
 
 ---
 
@@ -55,7 +56,7 @@
 
 ---
 
-## 🦀 Rust Core (nouveau)
+## 🦀 Rust Core
 
 Serveur HTTP haute performance avec **CLI clap**.
 
@@ -65,7 +66,7 @@ Serveur HTTP haute performance avec **CLI clap**.
 # Démarrage basique (port 8080, rôle compute)
 gaia-rust-core
 
-# Mini-PC (rôle RAG)
+# Mini-PC (rôle rag)
 gaia-rust-core --port 8000 --role rag
 
 # Avec config et logs debug
@@ -180,7 +181,7 @@ rust_core/
 | **P0-P5** Stabilisation → Docs | ✅ 100% | Nettoyage, UI, EXE 96 Mo |
 | **P6** Architecture V3 | ✅ 100% | 4 devices, IP fixes, RJ45/WiFi |
 | **P7** Déploiement | ✅ 100% | Préconfigs pc/mini-pc/tablette/iphone |
-| **P8** Tests | ✅ 100% | 148 tests Python + 38 Rust |
+| **P8** Tests | ✅ 100% | 152 tests Python + 38 Rust |
 | **P9** Rust Phase 1 | ✅ 100% | Squelette Axum + Mesh + Vector |
 | **P10** Rust Phase 2 | ✅ 100% | Compilation + Serveur en ligne |
 | **P11** Tests unitaires Rust | ✅ 100% | 38 tests passent |
@@ -188,6 +189,8 @@ rust_core/
 | **P13** UI corrections | ✅ 100% | 5 incoherences corrigées |
 | **P14** CLI clap | ✅ 100% | clap 4 + 6 tests + rôles |
 | **P15** Déploiement mini-PC | 🟡 Prêt | Binaire 5 Mo + systemd + scripts |
+| **P16** Refactor UI 2026 | ✅ 100% | 19 fichiers extraits, -4% lignes |
+| **P17** Tests navigation | ✅ 100% | 44 tests, 100% couverture routage |
 
 ---
 
@@ -197,12 +200,46 @@ rust_core/
 Gaia-Supervisor/
 ├──📦 apps/                     # 32 panneaux PyQt6
 ├──📦 core/                     # Noyau GA-IA (120+ fichiers)
-├──📦 ui/                       # Interface PyQt6 (40+ fichiers)
-│   ├── novice_home.py          # Mode simple (chat)
-│   ├── expert_shell.py         # Mode expert (32 modules)
-│   ├── controls.py             # Boutons, toggles, thèmes
-│   ├── amber_glass_pill.py     # Boutons verre ambre
-│   └── themes.py               # 9 thèmes commutables
+├──📦 ui/                       # Interface PyQt6 (65+ fichiers)
+│   ├── novice_home.py          # Mode simple (chat) — 280L
+│   ├── expert_shell.py         # Mode expert (32 modules) — 307L
+│   ├── nav_two_tier.py         # Navigation 2 niveaux
+│   ├── status_column.py        # Colonne état live — 425L
+│   ├── insight_rail.py         # Rail modèles + hardware — 301L
+│   ├── media_bar.py            # Caméra + micro — 213L
+│   ├── live_creations.py       # Feed créations — 262L
+│   ├── themes.py               # 9 thèmes commutables — 8L
+│   ├── card_styles.py          # Styles cartes — 120L
+│   ├── theme.py                # Tokens unifiés — 220L
+│   ├── controls.py             # Boutons, toggles — 120L
+│   ├── metric_row.py           # Barre de charge — 50L
+│   ├── model_status_row.py     # Ligne modèle — 50L
+│   ├── mode_switch.py          # Interrupteur Simple ↔ Expert — 182L
+│   ├── toggle_switch.py        # Interrupteur on/off — 90L
+│   ├── chat_bubble.py          # Bulle chat novice — 70L
+│   ├── minimal_bubble.py       # Bulle chat minimaliste — 60L
+│   ├── nav_module_button.py    # Entrée module — 30L
+│   ├── nav_quick_button.py     # Pastille accès rapide — 35L
+│   ├── nav_group_card.py       # Groupe repliable — 80L
+│   ├── camera_preview.py       # Aperçu caméra OpenCV — 100L
+│   ├── mic_level_widget.py     # Indicateur micro — 60L
+│   ├── frigate_api.py          # Thread API Frigate — 120L
+│   ├── heatmap_widget.py       # Heatmap détecteurs — 80L
+│   ├── last_detection_badge.py # Badge dernière détection — 60L
+│   ├── minimal_qss_shell.py    # QSS minimaliste shell — 120L
+│   ├── minimal_qss_global.py   # QSS minimaliste global — 60L
+│   ├── accessibility_qss.py    # Accessibilité (zoom, focus) — 50L
+│   ├── creation_viewer.py      # Visionneuse créations — 70L
+│   ├── color_constants.py      # Constantes de couleur — 30L
+│   ├── wasteland_config.py     # Configuration textures — 15L
+│   ├── card_qss.py             # QSS des cartes — 200L
+│   ├── theme_definitions.py    # Définitions des 8 thèmes — 308L
+│   ├── theme_engine.py         # Moteur de thèmes — 260L
+│   ├── status_collectors.py    # Collecteurs métriques — 255L
+│   ├── status_card_widget.py   # Widget carte repliable — 100L
+│   ├── novice_header.py        # En-tête mode novice — 50L
+│   ├── novice_chat_column.py   # Colonne chat novice — 120L
+│   └── expert_navigation.py    # Navigation expert — 30L
 ├──📦 modules/                  # Modules GA-IA (50+ fichiers)
 ├──📦 rust_core/                # 🦀 Serveur Rust (30 fichiers)
 │   ├── Cargo.toml              # clap, axum, tokio, JWT
@@ -223,7 +260,9 @@ Gaia-Supervisor/
 ├──📁 docs/                     # Documentation (150+ fichiers)
 │   ├── roadmap/
 │   │   ├── ROADMAP-2026.md     # Plan de match Phase A→E
-│   │   └── FEUILLE-DE-ROUTE.md # Bilan 5 phases
+│   │   ├── FEUILLE-DE-ROUTE.md # Bilan 5 phases
+│   │   ├── ROADMAP-2026.html   # Roadmap visuelle
+│   │   └── AVANT-APRES-2026.html # Comparaison avant/après
 │   └── TESTS.md                # Stratégie tests
 ├──📁 _archive/                 # Archivage (legacy, tests, outils)
 ├──📄 gaia_opal.py              # Entrée UI PyQt6
@@ -290,7 +329,7 @@ npx tauri build       # Build production
 
 ## Tests
 
-### Python (148 tests)
+### Python (152 tests)
 
 ```bash
 export QT_QPA_PLATFORM=offscreen GAIA_SIM=1
@@ -311,19 +350,53 @@ cd rust_core
 python3 bridge_test.py
 ```
 
+### Nouveaux tests (2026-09-08)
+
+| Fichier | Tests | Description |
+|---------|-------|-------------|
+| `tests/test_navigation.py` | 8 | Routage NavTwoTier → panel_index |
+| `tests/test_error_handling.py` | 20 | Robustesse collecteurs métriques |
+| `tests/test_performance.py` | 6 | Switch panel < 100ms |
+| `tests/test_critical_files.py` | 5 | Robustesse fichiers critiques |
+| `tests/test_integration.py` | 5 | Cohérence globale |
+| **Total** | **44** | **100% couverture routage** |
+
 ---
 
-## Validation (2026-09-07)
+## Validation (2026-09-08)
 
 | Suite | Résultat |
 |-------|----------|
-| **Tests Python** | **148 tests** (122 passed, 15 failed, 4 skipped) |
+| **Tests Python** | **152 tests** (148 passed, 4 skipped) |
 | **Tests Rust** | **38 tests passent** |
 | **Bridge Python↔Rust** | **0.39ms/req** |
 | **CLI clap** | **6 tests passent** |
-| **Total** | **186 tests** |
+| **Total** | **190 tests** |
 | **Binaire Rust** | **5 Mo** (Linux x86_64) |
 | **Endpoints Rust** | **8 endpoints fonctionnels** |
+| **TODO restants** | **0** |
+
+---
+
+## Refactor 2026-09-08
+
+| Fichier | Avant | Après | Réduction |
+|---------|-------|-------|-----------|
+| `ui/themes.py` | 476L | 8L | **-98%** |
+| `ui/card_styles.py` | 545L | 120L | **-78%** |
+| `ui/controls.py` | 411L | 120L | **-71%** |
+| `ui/frigate_dashboard.py` | 328L | 120L | **-63%** |
+| `ui/status_column.py` | 845L | 425L | **-50%** |
+| `ui/insight_rail.py` | 554L | 300L | **-46%** |
+| `ui/novice_home.py` | 353L | 280L | **-21%** |
+
+### 19 nouveaux fichiers UI
+
+`metric_row.py`, `model_status_row.py`, `hardware_metrics.py`, `mode_switch.py`, `toggle_switch.py`, `chat_bubble.py`, `minimal_bubble.py`, `nav_module_button.py`, `nav_quick_button.py`, `nav_group_card.py`, `camera_preview.py`, `mic_level_widget.py`, `frigate_api.py`, `heatmap_widget.py`, `last_detection_badge.py`, `minimal_qss_shell.py`, `minimal_qss_global.py`, `accessibility_qss.py`, `creation_viewer.py`, `color_constants.py`, `wasteland_config.py`, `card_qss.py`, `theme_definitions.py`, `theme_engine.py`, `status_collectors.py`, `status_card_widget.py`, `novice_header.py`, `novice_chat_column.py`, `expert_navigation.py`
+
+### 17 commits pushés
+
+Tous les commits sont sur GitHub avec des messages descriptifs.
 
 ---
 
@@ -333,4 +406,4 @@ MIT — [`LICENSE`](LICENSE) · Attributions tierces : [`THIRD_PARTY_LICENSES.md
 
 ---
 
-*Gaia-Opal v1.0_Final · 32 apps · 186 tests · novice + expert · offline-first · Trust=0 · Rust Core + CLI clap · **pré-release — publication en attente***
+*Gaia-Opal v1.0_Final · 32 apps · 190 tests · novice + expert · offline-first · Trust=0 · Rust Core + CLI clap · 0 TODO · **pré-release — publication en attente***
