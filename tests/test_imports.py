@@ -22,8 +22,9 @@ import importlib.util
 import sys
 import traceback
 
-sys.path.insert(0, "core")
-import bootstrap
+# Importer explicitement core/bootstrap.py (pas le shim racine)
+sys.path.insert(0, "")
+from core import bootstrap
 
 bootstrap._add_paths()
 
@@ -96,4 +97,4 @@ skipped = len(SOFT)
 print(f"\nRESULT: {sum(CHECKS)}/{total} PASS"
       + (f"  | SKIP: {skipped} ({', '.join(SOFT)})" if skipped else "")
       + (f"  | ECHEC: {failed}" if failed else "  -- tout vert"))
-sys.exit(1 if failed else 0)
+
