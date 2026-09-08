@@ -6,7 +6,7 @@ import logging
 import urllib.request
 from typing import Optional
 
-from PyQt6.QtCore import QTimer, QThread, pyqtSlot
+from PyQt6.QtCore import QTimer, QThread, pyqtSlot, pyqtSignal
 from PyQt6.QtGui import QImage
 from PyQt6.QtNetwork import QNetworkAccessManager, QNetworkRequest, QNetworkReply
 

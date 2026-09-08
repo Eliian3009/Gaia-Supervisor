@@ -21,7 +21,9 @@ def test_canvas_has_texture_url_only_once():
 
 
 def test_cards_use_glass_without_texture():
-    from ui.card_styles import CARD_QSS, sync_from_theme
+    from ui.card_qss import _rebuild_card_qss as sync_card_qss
+    from ui.color_constants import CARD_QSS
+    CARD_QSS = sync_card_qss()
     from ui.themes import THEMES, set_theme
 
     set_theme("Orange Rouille")

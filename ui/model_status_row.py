@@ -4,7 +4,7 @@ from __future__ import annotations
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout
 
-from ui.card_styles import C_ERR, C_MUTED, C_OK
+from ui.color_constants import C_ERR, C_MUTED, C_OK
 
 
 class ModelStatusRow(QFrame):

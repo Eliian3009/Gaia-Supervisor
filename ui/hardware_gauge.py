@@ -8,7 +8,8 @@ from PyQt6.QtGui import QColor, QFont, QPainter, QPen
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from ui.amber_glass import theme_accent
-from ui.card_styles import C_INK, C_LINE, C_MUTED, C_PANEL2, sync_from_theme
+from ui.color_constants import C_INK, C_LINE, C_MUTED, C_PANEL2
+from ui.card_styles import sync_from_theme
 from ui.ui_typography import chrome_font
 
 

@@ -21,7 +21,7 @@ from apps.agenda.calendar_format import CalendarCell, CalendarMonthTable, build_
 from modules import calendar_store
 
 try:
-    from ui.card_styles import C_ACCENT, C_INK, C_LINE, C_MUTED, C_PANEL2
+    from ui.color_constants import C_ACCENT, C_INK, C_LINE, C_MUTED, C_PANEL2
 except Exception:
     C_ACCENT = "#5b8def"
     C_INK = "#e8e8ec"

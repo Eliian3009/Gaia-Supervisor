@@ -14,7 +14,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from apps.base import BaseAppPanel
-from ui.card_styles import C_ACCENT, C_ERR, C_MUTED, C_OK
+from ui.color_constants import C_ACCENT, C_ERR, C_MUTED, C_OK
 
 
 class SystemPanel(BaseAppPanel):

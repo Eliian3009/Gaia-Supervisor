@@ -24,7 +24,7 @@ from PyQt6.QtWidgets import (
 )
 
 from apps.base import BaseAppPanel
-from ui.card_styles import C_MUTED
+from ui.color_constants import C_MUTED
 
 # Garde-fous temporels (s) — daemon CAD froid + LLM peuvent être lents.
 _WATCHDOG_GENERATE_S = 300  # LLM (180) + daemon CAD (60+60) + marge

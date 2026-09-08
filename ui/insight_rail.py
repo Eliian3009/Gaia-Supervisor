@@ -11,7 +11,8 @@ from PyQt6.QtGui import QFont, QPainter
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from core.models_config import HERMES_MODEL, list_profile_status, model_is_available
-from ui.card_styles import C_MUTED, shell_qss, sync_from_theme
+from ui.color_constants import C_MUTED
+from ui.card_styles import shell_qss, sync_from_theme
 from ui.dpi import fluid_bounds
 from ui.hardware_metrics import (
     _collect_gpu_metrics,

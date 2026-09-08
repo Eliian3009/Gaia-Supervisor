@@ -19,7 +19,11 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from ui.card_styles import CARD_QSS, C_ACCENT, C_LINE, C_MUTED, C_PANEL2, status_dot_style
+from ui.card_qss import _rebuild_card_qss as sync_card_qss
+from ui.color_constants import C_ACCENT, C_LINE, C_MUTED, C_PANEL2
+from ui.card_styles import status_dot_style
+
+CARD_QSS = ""  # Sera mis à jour via sync_card_qss()
 
 try:
     from PyQt6.QtWidgets import QPlainTextEdit

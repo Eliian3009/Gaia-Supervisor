@@ -32,7 +32,7 @@ from PyQt6.QtWidgets import (
 )
 
 from apps.base import BaseAppPanel, json_dumps
-from ui.card_styles import C_ACCENT, C_MUTED
+from ui.color_constants import C_ACCENT, C_MUTED
 
 
 class UnrealPanel(BaseAppPanel):

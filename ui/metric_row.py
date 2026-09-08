@@ -4,7 +4,7 @@ from __future__ import annotations
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QProgressBar, QWidget
 
-from ui.card_styles import C_ACCENT, C_ERR, C_MUTED, C_WARN
+from ui.color_constants import C_ACCENT, C_ERR, C_MUTED, C_WARN
 
 
 def _pct_bar_color(pct: int | None) -> str:

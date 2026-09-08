@@ -850,7 +850,8 @@ class GaiaOpalWindow(QMainWindow):
         w = self.panels.currentWidget()
         if w is not None and hasattr(w, "setStyleSheet"):
             try:
-                from ui.card_styles import CARD_QSS
+                from ui.card_qss import _rebuild_card_qss as CARD_QSS_func
+                CARD_QSS = CARD_QSS_func()
 
                 w.setStyleSheet(CARD_QSS + access_qss())
             except Exception:
