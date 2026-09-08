@@ -1,0 +1,292 @@
+{
+  "audit_date": "2025-06-17",
+  "project": "Gaia-Opal",
+  "repository": "C:\\Users\\sangoku\\Gaia-Supervisor",
+  "scope": "ui/*.py + apps/*/panel.py + gaia_opal.py",
+  "summary": {
+    "total_ui_files": 43,
+    "total_panel_files": 30,
+    "total_lines_audited": "~12000+",
+    "critical_issues": 5,
+    "warnings": 10,
+    "info": 5
+  },
+  "architecture": {
+    "main_entry": "gaia_opal.py (GaiaOpalWindow)",
+    "shells": {
+      "novice": "ui/novice_home.py (NoviceHome) — chat + MediaBar + InsightRail",
+      "expert": "ui/expert_shell.py (GaiaExpertShell) — chrome + SurfaceStack + tiroirs"
+    },
+    "navigation": "ui/nav_two_tier.py (NavTwoTier) — 2 niveaux (5 main tabs + subtabs)",
+    "stages": "ui/center_stage.py (CenterStage) — topbar + QStackedWidget panels",
+    "surfaces": "ui/surface_views.py (SurfaceStack) — chat/monitor/operate/compose",
+    "rails": "ui/insight_rail.py (InsightRail) — modèles + hardware monitoring",
+    "status": "ui/status_column.py (StatusColumn) — état système + aperçu module",
+    "themes": {
+      "source_unique": "ui/themes.py (THEMES dict, 8 palettes)",
+      "tokens": "ui/theme.py (THEME dict, Volume 32)",
+      "qss_shared": "ui/card_styles.py (CARD_QSS)",
+      "qss_minimal": "ui/minimal_qss.py (minimal_shell_qss, minimal_global_qss)"
+    }
+  },
+  "issues": [
+    {
+      "id": "UI-001",
+      "severity": "critical",
+      "category": "superposition",
+      "file": "ui/expert_shell.py",
+      "lines": "62-67",
+      "description": "AgentRail et ModuleChipBar sont instancies mais immediatement caches (hide()). Ils sont remplaces par NavTwoTier mais restent en memoire avec leurs signaux connectes, causant un double-layer invisible.",
+      "impact": "Signaux agent_selected et module_requested connectes mais widgets caches. Le combo agent du header appelle set_agent sur le rail cache (ligne 254). Aucun clic possible mais l'état interne est maintenu.",
+      "recommendation": "Supprimer self.agent_rail et self.module_bar de GaiaExpertShell.__init__ ou les detruire explicitement. Mettre a jour les refs dans set_active_panel, _on_agent_selected, _open_primary_module."
+    },
+    {
+      "id": "UI-002",
+      "severity": "critical",
+      "category": "superposition",
+      "file": "ui/expert_shell.py + ui/center_stage.py",
+      "lines": "expert_shell:47-51, center_stage:35-70",
+      "description": "Double chrome visible : ShellHeader (agent_combo, theme_btn, auto_toggle, mode_switch, surface_mode_bar) ET CenterStage._topbar (_crumb, _module_title, _agent_badge, _module_hint, _version_badge) sont affiches simultanement quand le shell est visible.",
+      "impact": "Redondance d'information : version affichee 2x, module title 2x, agent badge 2x. Le topbar du CenterStage est masque uniquement pour CHAT_STAGE_APPS (ligne 109 de center_stage.py).",
+      "recommendation": "Masquer systematiquement CenterStage._topbar quand le shell expert est visible (shell_visible = not novice and not chat_like). Deja partiellement implemente dans _sync_chat_chrome mais incomplet."
+    },
+    {
+      "id": "UI-003",
+      "severity": "critical",
+      "category": "layout",
+      "file": "ui/expert_shell.py",
+      "lines": "77-107",
+      "description": "Le layout _body aligne horizontalement surface_stack (stretch 1), status_column (hidden), live_creations (hidden), insight_rail (visible). Les widgets caches occupent de l'espace et le splitter ne peut pas les ignorer.",
+      "impact": "Quand status_column ou live_creations sont montes via _on_drawer_toggle, leur largeur fixe (300/280px) est reservee. Le surface_stack se reduit mais les widgets caches restent en memoire.",
+      "recommendation": "Utiliser un QSplitter avec stretch factors, ou retirer les widgets du layout quand ils sont caches (setParent(None) + re-add on toggle)."
+    },
+    {
+      "id": "UI-004",
+      "severity": "critical",
+      "category": "layout",
+      "file": "ui/expert_shell.py",
+      "lines": "278-304",
+      "description": "Le mapping _on_drawer_toggle reference self._media (ligne 280) mais ce attribut n'est jamais cree. Les boutons media/status/creations du header n'existent qu'en mode non-expert (shell_chrome.py lignes 84-91).",
+      "impact": "En mode expert, cliquer sur les boutons de tiroir (si existants) ne fait rien car _media est None. Le mapping retourne None et la fonction sort sans action.",
+      "recommendation": "Soit creer un MediaBar pour le shell expert, soit retirer les boutons media du header expert. Corriger le mapping pour ne referencer que status_column et live_creations."
+    },
+    {
+      "id": "UI-005",
+      "severity": "critical",
+      "category": "incoherence",
+      "file": "ui/nav_two_tier.py + apps/registry.py",
+      "lines": "nav_two_tier:33-64, registry:68-76",
+      "description": "Le mapping _SUBTABS fixe de NavTwoTier ne correspond pas a EXPERT_NAV_GROUPS du registry. 15+ apps sont absents des subtabs (skills, plugins, codegraph, deploy, sense, world, fleet, files, knowledge, terminal, network, mail, studio3d, unreal, dreams, imagegen, health, system, github, vision, voice, home).",
+      "impact": "Ces apps ne sont pas accessibles via la navigation 2 niveaux. L'utilisateur doit passer par la command palette (Ctrl+K) ou les suggestions du mode novice.",
+      "recommendation": "Etendre _SUBTABS pour couvrir toutes les apps du registry, ou generer dynamiquement depuis EXPERT_NAV_GROUPS."
+    },
+    {
+      "id": "UI-006",
+      "severity": "warning",
+      "category": "doublon",
+      "file": "ui/status_column.py + ui/insight_rail.py",
+      "lines": "status_column:313-318, insight_rail:125-134",
+      "description": "StatusColumn et InsightRail collectent et affichent les memes metriques (CPU, RAM, GPU) independamment, avec des timers separes (5s chacun) et des methodes de collecte differentes.",
+      "impact": "2 threads daemon paralleles pour nvidia-smi/psutil. Affichage des valeurs differentes possible entre les 2 widgets a un instant T.",
+      "recommendation": "Centraliser la collecte dans un singleton MetricsCollector avec signaux Qt, ou faire de StatusColumn le consommateur des donnees d'InsightRail."
+    },
+    {
+      "id": "UI-007",
+      "severity": "warning",
+      "category": "qss",
+      "file": "ui/minimal_qss.py + ui/card_styles.py",
+      "lines": "minimal_qss:184-188, card_styles:261-263",
+      "description": "Conflit QSS : minimal_qss.py definit QFrame#center_stage avec background: {panel}, card_styles.py avec background: transparent. L'ordre d'application determine le gagnant.",
+      "impact": "Comportement visuel non-deterministe selon l'ordre de chargement des modules. Le theme minimal peut ecraser card_styles ou vice-versa.",
+      "recommendation": "Fusionner les regles QSS conflictuelles dans un seul fichier, ou utiliser des objectNames distincts (ex: #center_stage vs #center_stage_inner)."
+    },
+    {
+      "id": "UI-008",
+      "severity": "warning",
+      "category": "layout",
+      "file": "gaia_opal.py",
+      "lines": "167-189, 106-165, 96-104",
+      "description": "PreviewPane, ClusterIndicator, SidebarButton sont definis dans gaia_opal.py mais jamais instancies. PreviewPane n'est pas utilise (preview pointe vers status_column ligne 323).",
+      "impact": "Code mort (~100 lignes). Maintenance difficile car ces classes semblent etre des API publiques.",
+      "recommendation": "Supprimer les classes non-utilisees ou les deplacer dans un module widgets/ si elles sont destinees a etre reutilisees."
+    },
+    {
+      "id": "UI-009",
+      "severity": "warning",
+      "category": "incoherence",
+      "file": "gaia_opal.py + ui/expert_shell.py",
+      "lines": "gaia_opal:302-303, expert_shell:85",
+      "description": "CenterStage est reference 2 fois : self.center_stage = self.surface_stack.view('chat') (gaia_opal:302) et instancie dans SurfaceStack.__init__ (surface_views:85). La reference est dupliquee.",
+      "impact": "Aucun bug direct, mais confusion dans la chain de propriete. center_stage._apps est modifie dans _sync_center_entries (gaia_opal:425).",
+      "recommendation": "Garders une seule reference (celle de surface_stack) et supprimer self.center_stage dans GaiaOpalWindow."
+    },
+    {
+      "id": "UI-010",
+      "severity": "warning",
+      "category": "timer",
+      "file": "gaia_opal.py + ui/status_column.py",
+      "lines": "gaia_opal:355-357, status_column:399-429",
+      "description": "GaiaOpalWindow demarre _st_timer (8s) pour _update_status qui fait ping + met a jour statusBar. StatusColumn a ses propres timers (5s, 8s, 15s, 30s, 45s, 3s, 10s).",
+      "impact": "7+ timers Qt paralleles + threads daemon. Le _update_status de gaia_opal fait un ping independant de celui de StatusColumn._poll_nodes.",
+      "recommendation": "Fusionner _update_status dans StatusColumn ou utiliser un timer centralise avec des callbacks enregistres."
+    },
+    {
+      "id": "UI-011",
+      "severity": "warning",
+      "category": "navigation",
+      "file": "ui/nav_two_tier.py",
+      "lines": "33-64",
+      "description": "Le mapping _SUBTABS est statique et ne reflete pas l'ordre dynamique du registry (V33 panel_order). Les apps ajoutes a chaud (dynamic_apps) n'apparaitront jamais dans la nav 2 niveaux.",
+      "impact": "Incoherence entre la navigation et le layout reel. Les apps dynamiques sont invisibles dans NavTwoTier.",
+      "recommendation": "Generer _SUBTABS dynamiquement depuis apps.registry.panel_order() et EXPERT_NAV_GROUPS."
+    },
+    {
+      "id": "UI-012",
+      "severity": "warning",
+      "category": "layout",
+      "file": "ui/expert_shell.py",
+      "lines": "93-99",
+      "description": "StatusColumn et LiveCreations sont ajoutes au layout _body avec setVisible(False). Qt reserve l'espace pour les widgets caches dans un QHBoxLayout.",
+      "impact": "Quand le drawer est ouvert, le widget devient visible mais sa position dans le layout est fixe. Pas de transition fluide.",
+      "recommendation": "Utiliser QStackedWidget pour les tiroirs, ou retirer du layout quand cache (widget.setParent(None))."
+    },
+    {
+      "id": "UI-013",
+      "severity": "warning",
+      "category": "api",
+      "file": "apps/base.py",
+      "lines": "308-320",
+      "description": "BaseAppPanel._build_shell cree un QFrame#module_shell avec header (icon, title, status, refresh_btn) et body_wrap. GaiaHubPanel._hide_module_chrome tente de le masquer dynamiquement (lignes 19-31).",
+      "impact": "Le shell module est masque pour gaia_hub mais reste pour toutes les autres apps. Comportement inconsistent : certaines apps ont 2 niveaux de chrome (shell + module_header), d'autres 1.",
+      "recommendation": "Standardiser : soit toujours masquer le module_header quand le shell expert est visible, soit toujours l'afficher."
+    },
+    {
+      "id": "UI-014",
+      "severity": "warning",
+      "category": "signal",
+      "file": "ui/expert_shell.py",
+      "lines": "63-66",
+      "description": "Les signaux agent_selected (AgentRail) et module_requested (ModuleChipBar) sont connectes mais les widgets sont caches. Les appels a set_agent (ligne 254) modifient l'etat du widget cache sans effet visible.",
+      "impact": "Aucun bug visible, mais l'etat interne du widget cache peut diverger de l'affichage reel (NavTwoTier).",
+      "recommendation": "Deconnecter les signaux ou supprimer les widgets caches (voir UI-001)."
+    },
+    {
+      "id": "UI-015",
+      "severity": "info",
+      "category": "compat",
+      "file": "gaia_opal.py",
+      "lines": "278-284",
+      "description": "Alias de compatibilite : self.expert_sidebar = self.expert_shell, self.sidebar = self.expert_shell, self.inspector = self.expert_shell, self.cluster_indicator = None, self.auto_badge = None.",
+      "impact": "Code legacy pour les tests/scripts. Aucun impact fonctionnel.",
+      "recommendation": "Nettoyer les alias si les tests sont mis a jour."
+    },
+    {
+      "id": "UI-016",
+      "severity": "info",
+      "category": "theme",
+      "file": "ui/themes.py + ui/theme.py",
+      "lines": "themes:18-319, theme:20-52",
+      "description": "Double source de theme : THEMES dict (8 palettes) dans themes.py et THEME dict (tokens canoniques) dans theme.py. Les deux doivent etres synchronises via sync().",
+      "impact": "Coherence maintenue par sync_from_theme() et sync(). Risque de desync si appele dans le mauvais ordre.",
+      "recommendation": "Conserver tel quel (architecture assumee) mais ajouter un test d'integrite que THEME est synchronise apres chargement."
+    },
+    {
+      "id": "UI-017",
+      "severity": "info",
+      "category": "layout",
+      "file": "ui/shell_chrome.py",
+      "lines": "257-278",
+      "description": "ChromeStack.paintEvent dessine les separateurs entre les enfants visibles. Si AgentRail/ModuleChipBar sont caches, ils ne sont pas dessines mais leur espace est reserve dans le layout.",
+      "impact": "Separateurs manquants entre header et nav_two_tier si les widgets caches sont retires du layout.",
+      "recommendation": "S'assurer que seuls les widgets visibles sont dans le layout (retirer les caches)."
+    },
+    {
+      "id": "UI-018",
+      "severity": "info",
+      "category": "navigation",
+      "file": "ui/nav_two_tier.py",
+      "lines": "131-145",
+      "description": "Le bouton Auto dans _SUBTABS a app_id='__auto__' (ligne 37). Le signal sub_tab_selected emet ('__auto__', None) qui est filtre dans _on_nav_sub_tab (expert_shell:219-243).",
+      "impact": "Le routage detecte '__auto__' et appelle _on_nav_auto a la place. Fonctionnel mais fragile.",
+      "recommendation": "Utiliser un signal dedie pour Auto (deja fait partiellement via auto_toggled)."
+    },
+    {
+      "id": "UI-019",
+      "severity": "info",
+      "category": "performance",
+      "file": "ui/insight_rail.py",
+      "lines": "298-309",
+      "description": "InsightRail._collect_metrics appelle _collect_from_monitoring (HTTP) puis _collect_local_metrics (psutil/nvidia-smi) et merge. Double collecte systeme.",
+      "Impact": "Appels systemes redondants toutes les 5s. Impact mineur sur CPU/RAM.",
+      "recommendation": "Utiliser un cache partage avec StatusColumn (voir UI-006)."
+    }
+  ],
+  "files_audited": [
+    "gaia_opal.py",
+    "ui/novice_home.py",
+    "ui/expert_shell.py",
+    "ui/shell_chrome.py",
+    "ui/center_stage.py",
+    "ui/insight_rail.py",
+    "ui/insight_mount.py",
+    "ui/status_column.py",
+    "ui/media_bar.py",
+    "ui/nav_two_tier.py",
+    "ui/surface_views.py",
+    "ui/surface_mode_bar.py",
+    "ui/live_creations.py",
+    "ui/controls.py",
+    "ui/bundle.py",
+    "ui/themes.py",
+    "ui/theme.py",
+    "ui/minimal_qss.py",
+    "ui/card_styles.py",
+    "apps/base.py",
+    "apps/registry.py",
+    "apps/home/panel.py",
+    "apps/gaia_hub/panel.py",
+    "apps/settings/panel.py",
+    "apps/health/panel.py",
+    "apps/creation_hub/panel.py",
+    "apps/connection_hub/panel.py",
+    "apps/autopilot/panel.py",
+    "apps/agenda/panel.py",
+    "apps/imagegen/panel.py",
+    "apps/notes/panel.py",
+    "apps/contacts/panel.py"
+  ],
+  "recommendations": [
+    {
+      "priority": 1,
+      "action": "Supprimer AgentRail et ModuleChipBar de expert_shell.py (remplaces par NavTwoTier)"
+    },
+    {
+      "priority": 2,
+      "action": "Corriger _on_drawer_toggle : retirer la reference a self._media inexistant"
+    },
+    {
+      "priority": 3,
+      "action": "Masquer CenterStage._topbar quand le shell expert est visible (eviter double chrome)"
+    },
+    {
+      "priority": 4,
+      "action": "Etendre _SUBTABS de NavTwoTier pour couvrir toutes les apps du registry"
+    },
+    {
+      "priority": 5,
+      "action": "Centraliser la collecte metriques (StatusColumn + InsightRail) pour eviter les doublons"
+    },
+    {
+      "priority": 6,
+      "action": "Fusionner les timers de gaia_opal.py et status_column.py"
+    },
+    {
+      "priority": 7,
+      "action": "Supprimer les classes non-utilisees de gaia_opal.py (PreviewPane, ClusterIndicator, SidebarButton)"
+    },
+    {
+      "priority": 8,
+      "action": "Resoudre les conflits QSS entre minimal_qss.py et card_styles.py"
+    }
+  ]
+}

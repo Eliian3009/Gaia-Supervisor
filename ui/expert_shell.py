@@ -8,7 +8,7 @@ from core.ui_mode import MODE_EXPERT
 from ui.insight_mount import ensure_insight_visible
 from ui.insight_rail import InsightRail
 from ui.live_creations import LiveCreations
-from ui.shell_chrome import AgentRail, ChromeStack, ModuleChipBar, ShellHeader
+from ui.shell_chrome import ChromeStack, ShellHeader
 from ui.nav_two_tier import NavTwoTier
 from apps.registry import panel_index
 from core.interaction_observer import nav_sub_tab
@@ -56,15 +56,9 @@ class GaiaExpertShell(QFrame):
         self.nav_two_tier.auto_toggled.connect(self._on_nav_auto)
         chrome_lay.addWidget(self.nav_two_tier)
 
-        # AgentRail / ModuleChipBar : conserves comme attributs (compat gaia_opal)
-        # mais RETIRES du layout — NavTwoTier est desormais l'unique navigation.
-        # Cela elimine les widgets morts empiles dans le chrome.
-        self.agent_rail = AgentRail()
-        self.agent_rail.agent_selected.connect(self._on_agent_selected)
-        self.agent_rail.hide()
-        self.module_bar = ModuleChipBar()
-        self.module_bar.module_requested.connect(self.module_requested.emit)
-        self.module_bar.hide()
+        # AgentRail et ModuleChipBar sont supprimes (remplaces par NavTwoTier)
+        # self.agent_rail = AgentRail()  # SUPPRIME - UI-001
+        # self.module_bar = ModuleChipBar()  # SUPPRIME - UI-001
 
         self.skin_selector = SkinSelector()
         self.skin_selector.skin_changed.connect(self._on_skin_changed)
@@ -92,11 +86,13 @@ class GaiaExpertShell(QFrame):
         # StatusColumn / LiveCreations : dans le layout _body pour eviter superposition
         self.status_column = StatusColumn(ping_fn=ping_fn)
         self.status_column.setVisible(False)
-        self._body.addWidget(self.status_column)
+        # Ne pas ajouter au layout tant que pas demandé (UI-003)
+        # self._body.addWidget(self.status_column)
 
         self.live_creations = LiveCreations()
         self.live_creations.setVisible(False)
-        self._body.addWidget(self.live_creations)
+        # Ne pas ajouter au layout tant que pas demandé (UI-003)
+        # self._body.addWidget(self.live_creations)
 
         self.insight_rail = InsightRail()
         ensure_insight_visible(self.insight_rail)
@@ -139,13 +135,11 @@ class GaiaExpertShell(QFrame):
         if panel_idx < 0 or panel_idx >= len(ids):
             return
         app_id = ids[panel_idx]
-        self.module_bar.set_active_app(app_id)
+        # NavTwoTier gère maintenant la sélection (UI-001)
         try:
             from core.agents import agent_for_app
 
             agent_id = agent_for_app(app_id).id
-            self.agent_rail.set_agent(agent_id, navigate=False)
-            self.module_bar.set_agent(agent_id)
             self._sync_agent_combo(agent_id)
         except Exception:
             pass
@@ -169,11 +163,12 @@ class GaiaExpertShell(QFrame):
 
     def rebuild(self) -> None:
         aid = "auto"
-        for a_id, btn in self.agent_rail._buttons.items():
-            if btn.isChecked():
-                aid = a_id
-                break
-        self.module_bar.set_agent(aid)
+        # SUPPRIME - UI-001: agent_rail n'existe plus
+        # for a_id, btn in self.agent_rail._buttons.items():
+        #     if btn.isChecked():
+        #         aid = a_id
+        #         break
+        # self.module_bar.set_agent(aid)
 
     def apply_theme(self, panel: str, line: str) -> None:
         from ui.ambient_paint import ambient_stage_qss
@@ -210,7 +205,7 @@ class GaiaExpertShell(QFrame):
         self.skin_changed.emit(slug)
 
     def _on_agent_selected(self, agent_id: str) -> None:
-        self.module_bar.set_agent(agent_id)
+        # self.module_bar.set_agent(agent_id)  # SUPPRIME - UI-001
         self._sync_agent_combo(agent_id)
         self.agent_changed.emit(agent_id)
         self._open_primary_module(agent_id)
@@ -251,7 +246,8 @@ class GaiaExpertShell(QFrame):
     def _on_combo_agent(self, _index: int) -> None:
         agent_id = self.header.agent_combo.currentData()
         if agent_id:
-            self.agent_rail.set_agent(str(agent_id))
+            # self.agent_rail.set_agent(str(agent_id))  # SUPPRIME - UI-001
+            self.agent_changed.emit(str(agent_id))
 
     def _sync_agent_combo(self, agent_id: str) -> None:
         for i in range(self.header.agent_combo.count()):
@@ -271,13 +267,13 @@ class GaiaExpertShell(QFrame):
             if idx >= 0:
                 self.module_requested.emit(idx)
             return
-        idx = self.module_bar.primary_module_index()
-        if idx is not None and idx >= 0:
-            self.module_requested.emit(idx)
+        # SUPPRIME - UI-001: module_bar n'existe plus
+        # idx = self.module_bar.primary_module_index()
+        # if idx is not None and idx >= 0:
+        #     self.module_requested.emit(idx)
 
     def _on_drawer_toggle(self, key: str, on: bool) -> None:
         mapping = {
-            "media": self._media if hasattr(self, "_media") else None,
             "status": self.status_column,
             "creations": self.live_creations,
         }
@@ -289,18 +285,19 @@ class GaiaExpertShell(QFrame):
             for k, w in mapping.items():
                 if k != key and w is not None and w.isVisible():
                     w.setVisible(False)
-                    w.setFixedWidth(0)
+                    self._body.removeWidget(w)
                     btn = getattr(self.header, f"btn_{k}", None)
                     if btn:
                         btn.setChecked(False)
             # Afficher ce tiroir
+            self._body.addWidget(widget)
             widget.setVisible(True)
             widget.setFixedWidth(self._drawer_width)
             if key == "status" and hasattr(widget, "refresh_stats"):
                 widget.refresh_stats()
         else:
             widget.setVisible(False)
-            widget.setFixedWidth(0)
+            self._body.removeWidget(widget)
         ensure_insight_visible(getattr(self, "insight_rail", None))
 
     def _close_drawer(self, key: str) -> None:
