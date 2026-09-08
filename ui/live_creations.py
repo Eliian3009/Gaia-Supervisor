@@ -16,11 +16,10 @@ Offline / Trust=0 : aucune action réseau, simple lecture de fichiers locaux.
 from __future__ import annotations
 
 import os
-import time
 from pathlib import Path
 
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QPixmap, QImage, QColor
+from PyQt6.QtGui import QPixmap, QImage
 from PyQt6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -30,8 +29,9 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QVBoxLayout,
     QWidget,
-    QDialog,
 )
+
+from ui.creation_viewer import CreationViewer
 
 try:
     import gaia_common as gc
@@ -43,47 +43,6 @@ except Exception:
 DEFAULT_WATCH = [_MEMORY / "generations", _MEMORY / "creations", _MEMORY / "dreams"]
 
 _KIND_LABEL = {"image": "Images", "3d": "3D", "text": "Preuves"}
-
-
-class _Viewer(QDialog):
-    """Visionneuse plein écran d'une création (image ou texte)."""
-
-    def __init__(self, path: str, kind: str, parent=None):
-        super().__init__(parent)
-        self.setWindowTitle(Path(path).name)
-        self.setMinimumSize(640, 480)
-        root = QVBoxLayout(self)
-        root.setContentsMargins(8, 8, 8, 8)
-        if kind == "image":
-            lbl = QLabel()
-            lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            pix = QPixmap(path)
-            if not pix.isNull():
-                lbl.setPixmap(pix.scaled(self.size(), Qt.AspectRatioMode.KeepAspectRatio,
-                                          Qt.TransformationMode.SmoothTransformation))
-            else:
-                lbl.setText("(aperçu indisponible)")
-            root.addWidget(lbl)
-        else:
-            from PyQt6.QtWidgets import QTextEdit
-            te = QTextEdit()
-            te.setReadOnly(True)
-            try:
-                te.setPlainText(Path(path).read_text(encoding="utf-8", errors="replace"))
-            except Exception:
-                te.setPlainText("(lecture impossible)")
-            root.addWidget(te)
-        close = QPushButton("Fermer")
-        close.setToolTip("Fermer la visionneuse")
-        close.clicked.connect(self.accept)
-        root.addWidget(close)
-
-    def resizeEvent(self, ev):
-        super().resizeEvent(ev)
-        lbl = self.findChild(QLabel)
-        if lbl is not None and not lbl.pixmap().isNull():
-            lbl.setPixmap(lbl.pixmap().scaled(self.size(), Qt.AspectRatioMode.KeepAspectRatio,
-                                              Qt.TransformationMode.SmoothTransformation))
 
 
 class LiveCreations(QFrame):
@@ -130,7 +89,6 @@ class LiveCreations(QFrame):
         top.addWidget(self.count)
         root.addLayout(top)
 
-        # Filtres par type
         filt = QHBoxLayout()
         self._filt_btns = {}
         for key, label in (("all", "Tous"), ("image", "Images"), ("3d", "3D"), ("text", "Preuves")):
@@ -162,7 +120,6 @@ class LiveCreations(QFrame):
         self.status.setWordWrap(True)
         root.addWidget(self.status)
 
-    # --- filtres ---
     def _set_filter(self, key: str):
         self._filter = key
         for k, b in self._filt_btns.items():
@@ -188,7 +145,6 @@ class LiveCreations(QFrame):
                 continue
             item.setHidden(not self._passes(getattr(w, "_kind", "image")))
 
-    # --- réception ---
     def _on_creation(self, path: str, kind: str = "image"):
         self._add(path, kind)
 
@@ -278,7 +234,6 @@ class LiveCreations(QFrame):
         except Exception:
             return None
 
-    # --- ouverture / viewer ---
     def _open_selected(self, item):
         w = self.feed.itemWidget(item)
         if w is None:
@@ -287,9 +242,9 @@ class LiveCreations(QFrame):
         if not path or not Path(path).exists():
             return
         if kind == "image":
-            _Viewer(path, "image", self).exec()
+            CreationViewer(path, "image", self).exec()
         elif kind in ("3d", "text"):
-            _Viewer(path, kind, self).exec()
+            CreationViewer(path, kind, self).exec()
         else:
             try:
                 os.startfile(path)

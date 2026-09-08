@@ -1,0 +1,154 @@
+"""ui/theme_engine.py — Moteur de thèmes (application QSS + palette)."""
+from __future__ import annotations
+
+from PyQt6.QtWidgets import QApplication
+from PyQt6.QtGui import QPalette, QColor
+
+from ui.theme_definitions import THEMES, THEME_NAMES, THEME_DEFAULT
+from ui.card_styles import sync_from_theme
+
+_current_theme_name = THEME_DEFAULT
+
+
+def get_t():
+    """Retourne le dict de thème courant."""
+    return THEMES.get(_current_theme_name, THEMES[THEME_DEFAULT])
+
+
+def set_theme(name):
+    """Change le thème courant (si existe)."""
+    global _current_theme_name
+    if name in THEMES:
+        _current_theme_name = name
+
+
+def apply_theme_opal(app_or_widget, theme_name=None):
+    """Applique le thème (QSS + palette) à un QApplication ou QWidget."""
+    global _current_theme_name
+    if theme_name and theme_name in THEMES:
+        _current_theme_name = theme_name
+    t = get_t()
+
+    mono = t.get("mono", False)
+    wasteland = bool(t.get("wasteland") or t.get("leather"))
+    minimal = bool(t.get("minimal"))
+    from ui.ui_typography import organic_family_css
+
+    font_fam = "'Consolas','Courier New',monospace" if mono else organic_family_css()
+    if minimal:
+        border_style = "border:1px solid {line}; border-radius:12px;"
+        soft_border = "border:1px solid {line}; border-radius:10px;"
+    elif mono or wasteland:
+        border_style = "border:2px inset {line}; border-radius:3px;"
+        soft_border = "border:2px inset {line}; border-radius:3px;"
+    else:
+        border_style = "border:1px solid {line}; border-radius:6px;"
+        soft_border = "border:1px solid {line}; border-radius:6px;"
+    bs = border_style.format(line=t['line'])
+    sb = soft_border.format(line=t['line'])
+
+    canvas_bg = ""
+    if t.get("wasteland") or t.get("leather"):
+        try:
+            from ui.card_styles import canvas_background_qss
+            canvas_bg = canvas_background_qss(t)
+        except Exception:
+            canvas_bg = f"background:{t['bg']};"
+
+    qss = f"""
+    QMainWindow {{ background:{t['bg']}; }}
+    QDialog, QMessageBox {{ background:{t['bg']}; }}
+    QWidget {{ background:transparent; color:{t['ink']}; font-family:{font_fam}; font-size:12px; }}
+    QWidget#gaia_canvas {{ {canvas_bg or f"background:{t['bg']};"} }}
+    QStackedWidget#panels {{ background: transparent; }}
+    QSplitter {{ background: transparent; }}
+    QFrame, QSplitter::handle {{ background:transparent; }}
+    QFrame#monitorstack {{ background:{t['monitor_bg']}; border:2px inset {t['monitor_border']}; border-radius:6px; }}
+    QLabel {{ color:{t['ink']}; background:transparent; }}
+    QLabel#title {{ font-size:15px; font-weight:600; color:{t['ink']}; }}
+    QLabel#muted {{ color:{t['muted']}; font-size:12px; }}
+    QLabel#dim {{ color:{t['dim']}; font-size:11px; }}
+    QLabel#group_label {{ color:{t['muted']}; font-size:9px; font-weight:600; letter-spacing:1px; padding:2px 0; }}
+    QLabel#video_label {{ background:{t['bg']}; {sb} color:{t['muted']};
+                         font-family:'Consolas','Courier New',monospace; font-size:13px; }}
+    QLabel#live_ok {{ color:{t['green']}; font-weight:600; }}
+    QFrame#group_sep {{ color:{t['line']}; max-height:2px; }}
+    QPushButton {{ background:{t['panel2']}; color:{t['ink']}; {bs}
+                  padding:6px 12px; font-size:12px; text-align:left; }}
+    QPushButton:hover {{ background:{t['sel']}; border-color:{t['accent']}; }}
+    QPushButton:pressed {{ background:{t['sel']}; }}
+    QPushButton:checked {{ background:{t['sel']}; color:{t['accent']}; }}
+    QPushButton:disabled {{ color:{t['dim']}; background:{t['panel']}; border-color:{t['line']}; }}
+    QPushButton#bar_btn {{ background:transparent; {bs}
+                          padding:8px; font-size:16px; min-width:38px; min-height:38px; }}
+    QPushButton#bar_btn:hover {{ background:{t['sel']}; }}
+    QPushButton#bar_btn:checked {{ background:{t['sel']}; color:{t['accent']}; }}
+    QPushButton#primary {{ background:{t['accent']}; color:{t['on_accent']}; font-weight:600; border:none; }}
+    QPushButton#primary:hover {{ background:{t['accent2']}; }}
+    QPushButton#primary:disabled {{ background:{t['panel2']}; color:{t['dim']}; border:none; }}
+    QComboBox {{ background:{t['panel2']}; color:{t['ink']}; {bs} padding:5px 8px; font-size:12px; }}
+    QComboBox::drop-down {{ border:none; width:24px; }}
+    QComboBox QAbstractItemView {{ background:{t['panel2']}; color:{t['ink']};
+        {sb} selection-background-color:{t['sel']}; selection-color:{t['accent']}; }}
+    QCheckBox {{ color:{t['ink']}; spacing:6px; font-size:12px; background:transparent; }}
+    QCheckBox::indicator {{ width:16px; height:16px; {sb} background:{t['panel2']}; }}
+    QCheckBox::indicator:checked {{ background:{t['accent']}; border-color:{t['accent']}; }}
+    QListWidget {{ background:{t['panel2']}; {bs}
+                  outline:none; font-family:'Consolas','Courier New',monospace; font-size:12px; }}
+    QListWidget::item {{ background:transparent; color:{t['muted']}; padding:4px 8px; }}
+    QListWidget::item:hover {{ background:{t['sel']}; color:{t['ink']}; }}
+    QListWidget::item:selected {{ background:{t['sel']}; color:{t['accent']}; }}
+    QLineEdit {{ background:{t['panel2']}; color:{t['ink']}; {bs}
+                padding:6px 10px; font-size:12px; font-family:{font_fam}; }}
+    QTextEdit {{ background:{t['panel2']}; color:{t['ink']}; {bs} padding:6px;
+                font-family:'Consolas','Courier New',monospace; }}
+    QTextEdit#term_out {{ background:{t['bg']}; color:{t['green']}; {sb} padding:8px;
+                         font-family:'Consolas','Courier New',monospace; font-size:12px; }}
+    QProgressBar {{ border:1px solid {t['line']}; border-radius:6px;
+                    background:{t['panel2']}; color:{t['ink']}; font-size:10px; }}
+    QProgressBar::chunk {{ background:{t['accent']}; border-radius:5px; }}
+    QScrollArea {{ border:none; background:transparent; }}
+    QScrollBar:vertical {{ width:10px; background:{t['bar']}; }}
+    QScrollBar::handle:vertical {{ background:{t['line']}; border-radius:5px; min-height:24px; }}
+    QScrollBar:horizontal {{ height:10px; background:{t['bar']}; }}
+    QScrollBar::handle:horizontal {{ background:{t['line']}; border-radius:5px; min-width:24px; }}
+    QScrollBar::add-line, QScrollBar::sub-line {{ height:0; width:0; }}
+    QScrollBar::add-page, QScrollBar::sub-page {{ background:none; }}
+    QStatusBar {{ background:{t['panel']}; color:{t['dim']}; font-size:11px;
+                 border-top:2px inset {t['line']}; font-family:'Consolas',monospace; }}
+    QToolTip {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['accent']};
+               padding:4px 6px; font-size:11px; }}
+    QMenu {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['line']}; }}
+    QMenu::item:selected {{ background:{t['sel']}; color:{t['accent']}; }}
+    QSplitter::handle:horizontal {{ background:{t['line']}; width:2px; }}
+    """
+
+    if minimal:
+        try:
+            from ui.minimal_qss import minimal_global_qss, minimal_shell_qss
+            qss += minimal_global_qss(t) + minimal_shell_qss(t)
+        except Exception:
+            pass
+
+    if isinstance(app_or_widget, QApplication):
+        app_or_widget.setStyle("Fusion")
+        p = QPalette()
+        p.setColor(QPalette.ColorRole.Window, QColor(t['bg']))
+        p.setColor(QPalette.ColorRole.WindowText, QColor(t['ink']))
+        p.setColor(QPalette.ColorRole.Base, QColor(t['panel']))
+        p.setColor(QPalette.ColorRole.AlternateBase, QColor(t['panel2']))
+        p.setColor(QPalette.ColorRole.Text, QColor(t['ink']))
+        p.setColor(QPalette.ColorRole.Button, QColor(t['panel2']))
+        p.setColor(QPalette.ColorRole.ButtonText, QColor(t['ink']))
+        p.setColor(QPalette.ColorRole.Highlight, QColor(t['accent']))
+        p.setColor(QPalette.ColorRole.HighlightedText, QColor(t['on_accent']))
+        p.setColor(QPalette.ColorRole.Link, QColor(t['accent']))
+        p.setColor(QPalette.ColorRole.ToolTipBase, QColor(t['panel2']))
+        p.setColor(QPalette.ColorRole.ToolTipText, QColor(t['ink']))
+        app_or_widget.setPalette(p)
+    app_or_widget.setStyleSheet(qss)
+    try:
+        sync_from_theme(t)
+    except Exception:
+        pass
+    return t

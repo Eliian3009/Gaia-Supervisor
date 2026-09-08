@@ -14,50 +14,39 @@ from __future__ import annotations
 
 from typing import Any
 
-# ---------------------------------------------------------------------------
 # Tokens canoniques — valeurs par défaut = "Orange Rouille" (thème actif).
-# ---------------------------------------------------------------------------
 THEME: dict[str, Any] = {
-    # Surfaces
-    "bg":           "#0e0805",   # fond racine (#gaia_canvas)
-    "bg_alt":       "#181008",   # panneaux secondaires, champs (panel)
-    "surface":      "#261610",   # cartes, modules (panel2)
-    "border":       "#6b4428",   # bordures, séparateurs (line)
-    # Accents
-    "accent":       "#f09040",   # accent principal (focus, titres, rails)
-    "accent_hover": "#ffc070",   # accent clair : hover, checked
-    "accent_dim":   "#a07858",   # accent assombri : dégradés (dim)
-    # Texte
-    "fg":           "#faf0e4",   # texte principal (ink)
-    "fg_muted":     "#d4a882",   # texte secondaire (muted)
-    "fg_dim":       "#a07858",   # texte discret (dim)
-    "on_accent":    "#1a0c06",   # texte sur fond accent (contraste WCAG)
-    # États
-    "success":      "#d4b85a",   # ok / succès (green)
-    "warning":      "#f0b848",   # avertissement (gold)
-    "danger":       "#e85a30",   # erreur / danger (red)
-    "selection":    "#3d2414",   # sélection, hover boutons (sel)
-    # Hover calculés (accent alpha) — régénérés par sync()
+    "bg":           "#0e0805",
+    "bg_alt":       "#181008",
+    "surface":      "#261610",
+    "border":       "#6b4428",
+    "accent":       "#f09040",
+    "accent_hover": "#ffc070",
+    "accent_dim":   "#a07858",
+    "fg":           "#faf0e4",
+    "fg_muted":     "#d4a882",
+    "fg_dim":       "#a07858",
+    "on_accent":    "#1a0c06",
+    "success":      "#d4b85a",
+    "warning":      "#f0b848",
+    "danger":       "#e85a30",
+    "selection":    "#3d2414",
     "hover_rgba":   "rgba(240, 144, 64, 0.35)",
     "hover_soft":   "rgba(240, 144, 64, 0.08)",
-    # Rayons
-    "radius":       "10px",      # cartes, champs, boutons
-    "radius_lg":    "12px",      # en-têtes de module, grands conteneurs
-    # Typographie
+    "radius":       "10px",
+    "radius_lg":    "12px",
     "font_family":  "'Nunito','Quicksand','Segoe UI',sans-serif",
     "font_mono":    "'Consolas','Courier New',monospace",
     "font_size":    "12px",
     "font_size_sm": "10px",
-    "font_zoom":    1.0,   # V37 — zoom police global (clamp 0.8 → 1.6)
+    "font_zoom":    1.0,
 }
 
-# Clés canoniques exigées (contrat Volume 32)
 REQUIRED_KEYS = (
     "bg", "bg_alt", "fg", "fg_muted", "accent", "accent_hover",
     "border", "danger", "success", "radius", "font_family",
 )
 
-# Mapping tokens canoniques -> clés historiques ui.themes
 _THEMES_MAP = {
     "bg": "bg",
     "bg_alt": "panel",
@@ -76,26 +65,17 @@ _THEMES_MAP = {
     "selection": "sel",
 }
 
-# ---------------------------------------------------------------------------
-# V37 — Accessibilité : correctifs de contraste AA (WCAG 2.1, texte >= 4.5:1)
-# ---------------------------------------------------------------------------
-# Thèmes dont un couple texte/fond échoue le ratio AA — valeurs corrigées
-# appliquées par sync() (aucune modification de ui/themes.py). Les valeurs
-# « dim » servent aussi aux textes désactivés (exempts WCAG) : on les corrige
-# quand même pour les libellés discrets (QLabel#dim, QStatusBar).
 _AA_FIXES: dict[str, dict[str, str]] = {
     "Opal Light":    {"dim": "#4e5866", "gold": "#9f6006"},
     "Gaia Friendly": {"dim": "#5f6674", "green": "#13773a", "gold": "#9d5e05"},
     "Opal Pro":      {"dim": "#7d8795"},
 }
 
-# Bornes du zoom de police (V37)
 FONT_ZOOM_MIN = 0.8
 FONT_ZOOM_MAX = 1.6
 
 
 def _hover(hex_color: str, alpha: float) -> str:
-    """Convertit un hex en rgba() pour les surbrillances."""
     h = hex_color.lstrip("#")
     if len(h) == 3:
         h = "".join(c * 2 for c in h)
@@ -108,17 +88,14 @@ def sync(t: dict[str, Any] | None = None) -> dict[str, Any]:
     if t is None:
         try:
             from ui.themes import get_t
-
             t = get_t()
         except Exception:
             t = {}
     for key, src in _THEMES_MAP.items():
         if src in t:
             THEME[key] = t[src]
-    # V37 — contraste AA : corrige les couples texte/fond < 4.5:1 du thème actif
     try:
         from ui.themes import _current_theme_name
-
         fixes = _AA_FIXES.get(_current_theme_name, {})
     except Exception:
         fixes = {}
@@ -130,16 +107,8 @@ def sync(t: dict[str, Any] | None = None) -> dict[str, Any]:
     return THEME
 
 
-def missing_keys() -> list[str]:
-    """Clés obligatoires absentes de THEME (garde-fou Volume 32)."""
-    return [k for k in REQUIRED_KEYS if k not in THEME]
-
-
-# ---------------------------------------------------------------------------
-# V37 — Accessibilité : zoom police + contraste AA + focus visible
-# ---------------------------------------------------------------------------
 def set_font_zoom(zoom: float) -> float:
-    """Règle le zoom de police global (clamp 0.8 → 1.6). Retourne la valeur."""
+    """Règle le zoom de police global (clamp 0.8 → 1.6)."""
     try:
         z = float(zoom)
     except (TypeError, ValueError):
@@ -149,50 +118,22 @@ def set_font_zoom(zoom: float) -> float:
 
 
 def font_zoom() -> float:
-    """Zoom de police courant (1.0 = taille de base)."""
     return float(THEME.get("font_zoom", 1.0))
 
 
 def _fs(px: int, t: dict[str, Any] | None = None) -> str:
-    """Taille de police en px, multipliée par le zoom (plancher 8px)."""
     z = float((t or THEME).get("font_zoom", 1.0))
     return f"{max(8, round(px * z))}px"
 
 
-def contrast_ratio(hex_a: str, hex_b: str) -> float:
-    """Ratio de contraste WCAG 2.1 entre deux couleurs hex (1.0 → 21.0).
-
-    AA texte normal : >= 4.5 ; AA texte large / UI : >= 3.0.
-    """
-    def _lum(h: str) -> float:
-        h = h.lstrip("#")
-        if len(h) == 3:
-            h = "".join(c * 2 for c in h)
-        r, g, b = int(h[0:2], 16) / 255, int(h[2:4], 16) / 255, int(h[4:6], 16) / 255
-
-        def f(c: float) -> float:
-            return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
-
-        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
-
-    la, lb = _lum(hex_a), _lum(hex_b)
-    hi, lo = max(la, lb), min(la, lb)
-    return (hi + 0.05) / (lo + 0.05)
-
-
 def build_qss(t: dict[str, Any] | None = None) -> str:
-    """QSS global généré depuis les tokens THEME (base widgets).
-
-    Couvre les widgets racine (fenêtre, labels, boutons, champs, barres,
-    scrollbars, menus, tooltips). Les QSS spécifiques (cartes, shells)
-    vivent dans ui.card_styles et se superposent par objectName.
-    """
+    """QSS global généré depuis les tokens THEME."""
     if t is None:
         sync()
         t = THEME
     fam = t.get("font_family", THEME["font_family"])
     mono = t.get("font_mono", THEME["font_mono"])
-    fs = _fs  # V37 — tailles zoomées (font_zoom)
+    fs = _fs
     return f"""
 QMainWindow, QDialog, QMessageBox {{ background: {t['bg']}; }}
 QWidget {{ background: transparent; color: {t['fg']}; font-family: {fam}; font-size: {fs(12, t)}; }}
@@ -252,14 +193,8 @@ QSplitter::handle:horizontal {{ background: {t['border']}; width: 2px; }}
 
 
 def apply_theme(app, theme_name: str | None = None) -> dict[str, Any]:
-    """Point d'entrée unifié : applique le thème complet (QSS + palette).
-
-    Délègue au moteur existant ``ui.themes.apply_theme_opal`` (comportement
-    inchangé : textures Wasteland, palette, sync card_styles), puis
-    rafraîchit les tokens ``THEME``. Retourne ``THEME``.
-    """
+    """Point d'entrée unifié : applique le thème complet (QSS + palette)."""
     from ui.themes import apply_theme_opal
-
     apply_theme_opal(app, theme_name)
     return sync()
 
@@ -267,7 +202,6 @@ def apply_theme(app, theme_name: str | None = None) -> dict[str, Any]:
 def set_theme(name: str) -> None:
     """Bascule le thème courant (sans relancer)."""
     from ui.themes import set_theme as _set
-
     _set(name)
 
 
@@ -275,49 +209,12 @@ def get_t() -> dict[str, Any]:
     """Dict du thème actif (fallback : tokens THEME)."""
     try:
         from ui.themes import get_t as _get
-
         return _get()
     except Exception:
         return dict(THEME)
 
 
 def access_qss(t: dict[str, Any] | None = None) -> str:
-    """V37 — surcouche accessibilité : zoom police + focus visible (AA).
-
-    À concaténer APRÈS le QSS de ui.themes (dans Qt, la règle postérieure
-    gagne à spécificité égale) :
-        app.setStyleSheet(app.styleSheet() + access_qss())
-
-    - Zoom : reprend les sélecteurs font-size de ui.themes (mêmes tailles
-      de base) multipliés par ``font_zoom`` → le zoom s'applique partout.
-    - Focus visible : bordure accent sur :focus (boutons, champs, listes)
-      pour la navigation clavier — contraste AA garanti par l'accent.
-    """
-    if t is None:
-        sync()
-        t = THEME
-    accent = t["accent"]
-    focus = (
-        "QPushButton:focus, QComboBox:focus, QCheckBox:focus, QListWidget:focus, "
-        f"QLineEdit:focus, QTextEdit:focus {{ border: 2px solid {accent}; }}"
-        f"QPushButton:focus, QListWidget:focus {{ outline: 2px solid {accent}; outline-offset: 1px; }}"
-    )
-    return f"""
-QWidget {{ font-size: {_fs(12, t)}; }}
-QLabel#title {{ font-size: {_fs(15, t)}; }}
-QLabel#muted {{ font-size: {_fs(12, t)}; }}
-QLabel#dim {{ font-size: {_fs(11, t)}; }}
-QLabel#group_label {{ font-size: {_fs(9, t)}; }}
-QPushButton {{ font-size: {_fs(12, t)}; }}
-QPushButton#bar_btn {{ font-size: {_fs(16, t)}; }}
-QComboBox {{ font-size: {_fs(12, t)}; }}
-QCheckBox {{ font-size: {_fs(12, t)}; }}
-QListWidget {{ font-size: {_fs(12, t)}; }}
-QLineEdit {{ font-size: {_fs(12, t)}; }}
-QTextEdit {{ font-size: {_fs(12, t)}; }}
-QProgressBar {{ font-size: {_fs(10, t)}; }}
-QStatusBar {{ font-size: {_fs(11, t)}; }}
-QToolTip {{ font-size: {_fs(11, t)}; }}
-QMenu {{ font-size: {_fs(12, t)}; }}
-{focus}
-"""
+    """V37 — surcouche accessibilité : zoom police + focus visible (AA)."""
+    from ui.accessibility_qss import access_qss as _access_qss
+    return _access_qss(t)
