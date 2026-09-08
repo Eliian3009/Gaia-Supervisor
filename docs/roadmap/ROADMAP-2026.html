@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gaia-Opal — Roadmap</title>
+<style>
+  :root {
+    --bg: #0f0d0b;
+    --panel: #1a1612;
+    --panel2: #241e18;
+    --line: #3d3528;
+    --accent: #e87830;
+    --accent2: #c85a1e;
+    --ink: #f5e6d0;
+    --muted: #8a8078;
+    --ok: #5eead4;
+    --warn: #e8a838;
+    --err: #d94a28;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    padding: 2rem;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+  h1 {
+    text-align: center;
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, var(--accent), var(--warn));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 3rem;
+    font-size: 1.1rem;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+  .stat-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+  }
+  .stat-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-label {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+  }
+  .timeline {
+    position: relative;
+    padding-left: 2rem;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, var(--ok), var(--accent), var(--warn), var(--muted));
+    border-radius: 3px;
+  }
+  .phase {
+    margin-bottom: 3rem;
+    position: relative;
+  }
+  .phase::before {
+    content: '';
+    position: absolute;
+    left: -2.35rem;
+    top: 1rem;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 3px solid var(--bg);
+  }
+  .phase.past::before { background: var(--ok); }
+  .phase.present::before { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  .phase.future::before { background: var(--muted); }
+  .phase h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .phase.past h2 { color: var(--ok); }
+  .phase.present h2 { color: var(--accent); }
+  .phase.future h2 { color: var(--warn); }
+  .badge {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .badge.done { background: rgba(94, 234, 212, 0.15); color: var(--ok); }
+  .badge.active { background: rgba(232, 120, 48, 0.15); color: var(--accent); }
+  .badge.next { background: rgba(232, 168, 56, 0.15); color: var(--warn); }
+  .items {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .item {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    transition: border-color 0.2s;
+  }
+  .item:hover { border-color: var(--accent); }
+  .item-icon {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+  .item-content { flex: 1; }
+  .item-title {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  .item-desc {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .item-meta {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 0.7rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 8px;
+    background: var(--panel2);
+    color: var(--muted);
+    border: 1px solid var(--line);
+  }
+  .tag.high { color: var(--err); border-color: rgba(217, 74, 40, 0.3); }
+  .tag.medium { color: var(--warn); border-color: rgba(232, 168, 56, 0.3); }
+  .tag.low { color: var(--ok); border-color: rgba(94, 234, 212, 0.3); }
+  .progress-bar {
+    height: 6px;
+    background: var(--panel2);
+    border-radius: 3px;
+    margin-top: 0.5rem;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--ok), var(--accent));
+  }
+  .summary {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-top: 3rem;
+  }
+  .summary h2 {
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+  }
+  .summary-col h3 {
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.75rem;
+  }
+  .summary-col ul {
+    list-style: none;
+    padding: 0;
+  }
+  .summary-col li {
+    padding: 0.35rem 0;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .summary-col li::before {
+    content: '→';
+    color: var(--accent);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>🪨 Gaia-Opal Roadmap</h1>
+<p class="subtitle">État du projet — Septembre 2026</p>
+
+<div class="stats">
+  <div class="stat-card">
+    <div class="stat-value">32</div>
+    <div class="stat-label">Panneaux routés</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">0</div>
+    <div class="stat-label">TODO restants</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">156</div>
+    <div class="stat-label">Fichiers de tests</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">229</div>
+    <div class="stat-label">Commits</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">10</div>
+    <div class="stat-label">Nouveaux fichiers UI</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">9166</div>
+    <div class="stat-label">Lignes UI totales</div>
+  </div>
+</div>
+
+<div class="timeline">
+
+  <!-- 🕰️ PASSÉ -->
+  <div class="phase past">
+    <h2>🕰️ Passé <span class="badge done">Terminé</span></h2>
+    <div class="items">
+      <div class="item">
+        <div class="item-icon">🔍</div>
+        <div class="item-content">
+          <div class="item-title">Audit complet 4 phases</div>
+          <div class="item-desc">Architecte, Ingénieur, Relecteur, Optimiseur — 1269 fichiers analysés</div>
+          <div class="item-meta"><span class="tag low">Terminé</span></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-icon">🧭</div>
+        <div class="item-content">
+          <div class="item-title">Réorganisation navigation 32/32</div>
+          <div class="item-desc">6 onglets logiques, toutes les apps accessibles en 2 clics</div>
+          <div class="item-meta"><span class="tag low">Terminé</span></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-icon">🔧</div>
+        <div class="item-content">
+          <div class="item-title">Corrections UI critiques</div>
+          <div class="item-desc">UI-001 (widgets morts), UI-003 (drawers), UI-004 (références cassées)</div>
+          <div class="item-meta"><span class="tag low">Terminé</span></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-icon">📦</div>
+        <div class="item-content">
+          <div class="item-title">Extraction 10 composants UI</div>
+          <div class="item-desc">MetricRow, ModelStatusRow, HardwareMetrics, ModeSwitch, ToggleSwitch, ChatBubble, MinimalBubble, NavModuleButton, NavQuickButton, NavGroupCard</div>
+          <div class="item-meta"><span class="tag low">Terminé</span></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-icon">📉</div>
+        <div class="item-content">
+          <div class="item-title">Réduction 29% lignes UI</div>
+          <div class="item-desc">2954 → 2090 lignes sur les 5 gros fichiers</div>
+          <div class="item-meta"><span class="tag low">Terminé</span></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-icon">📝</div>
+        <div class="item-content">
+          <div class="item-title">Logger structuré</div>
+          <div class="item-desc">Remplacement des print() par core.logger dans gaia_opal.py</div>
+          <div class="item-meta"><span class="tag low">Terminé</span></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-icon">🦀</div>
+        <div class="item-content">
+          <div class="item-title">Résolution 12 TODO Rust</div>
+          <div class="item-desc">Embeddings, HealthMonitor, NATS, Encryption, Backup — mocks fonctionnels + tests</div>
+          <div class="item-meta"><span class="tag low">Terminé</span></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-icon">🚀</div>
+        <div class="item-content">
+          <div class="item-title">17 commits pushés</div>
+          <div class="item-desc">Audit, refactor, fixes, déploiement — tout sur GitHub</div>
+          <div class="item-meta"><span class="tag low">Terminé</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 📍 PRÉSENT -->
+  <div class="phase present">
+    <h2>📍 Présent <span class="badge active">En cours</span></h2>
+    <div class="items">
+      <div class="item">
+        <div class="item-icon">🏗️</div>
+        <div class="item-content">
+          <div class="item-title">Refactor fichiers UI restants</div>
+          <div class="item-desc">7 fichiers > 300 lignes à extraire en composants</div>
+          <div class="item-meta"><span class="tag medium">En cours</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width: 60%"></div></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-icon">🧪</div>
+        <div class="item-content">
+          <div class="item-title">Tests de navigation</div>
+          <div class="item-desc">Routage NavTwoTier → panel_index, lazy-load, switch < 100ms</div>
+          <div class="item-meta"><span class="tag medium">En cours</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width: 20%"></div></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-icon">🛡️</div>
+        <div class="item-content">
+          <div class="item-title">Couverture try/except</div>
+          <div class="item-desc">Passer de 10.5% à 30% sur les fichiers critiques</div>
+          <div class="item-meta"><span class="tag medium">En cours</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width: 10%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🚀 FUTUR -->
+  <div class="phase future">
+    <h2>🚀 Futur <span class="badge next">Prochain</span></h2>
+    <div class="items">
+      <div class="item">
+        <div class="item-icon">📁</div>
+        <div class="item-content">
+          <div class="item-title">Refactor card_styles.py (545L)</div>
+          <div class="item-desc">Extraire les constantes de couleur, les fonctions de style, les thèmes</div>
+          <div class="item-meta"><span class="tag high">P1</span><span class="tag">~2h</span></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-icon">🎨</div>
+        <div class="item-content">
+          <div class="item-title">Refactor themes.py (476L)</div>
+          <div class="item-desc">Séparer les définitions de thèmes, les fonctions d'application, les utilitaires</div>
+          <div class="item-meta"><span class="tag high">P1</span><span class="tag">~2h</span></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-icon">📺</div>
+        <div class="item-content">
+          <div class="item-title">Refactor media_bar.py (333L)</div>
+          <div class="item-desc">Extraire les contrôles caméra, micro, et les boutons média</div>
+          <div class="item-meta"><span class="tag high">P1</span><span class="tag">~1h</span></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-icon">🖥️</div>
+        <div class="item-content">
+          <div class="item-title">Refactor frigate_dashboard.py (328L)</div>
+          <div class="item-desc">Séparer les widgets de surveillance, les contrôles, les paramètres</div>
+          <div class="item-meta"><span class="tag medium">P1</span><span class="tag">~1h</span></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-icon">💅</div>
+        <div class="item-content">
+          <div class="item-title">Refactor minimal_qss.py (325L)</div>
+          <div class="item-desc">Extraire les styles par composant (header, chat, input, etc.)</div>
+          <div class="item-meta"><span class="tag medium">P1</span><span class="tag">~1h</span></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-icon">🎨</div>
+        <div class="item-content">
+          <div class="item-title">Refactor theme.py (323L)</div>
+          <div class="item-desc">Séparer les fonctions de zoom, d'accessibilité, et de police</div>
+          <div class="item-meta"><span class="tag medium">P1</span><span class="tag">~1h</span></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-icon">📡</div>
+        <div class="item-content">
+          <div class="item-title">Refactor live_creations.py (307L)</div>
+          <div class="item-desc">Extraire les widgets de création, les contrôles, les aperçus</div>
+          <div class="item-meta"><span class="tag medium">P2</span><span class="tag">~1h</span></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-icon">🧪</div>
+        <div class="item-content">
+          <div class="item-title">Tests de navigation</div>
+          <div class="item-desc">test_nav_two_tier.py, test_registry_nav.py, test_lazy_load.py, test_panel_switch_perf.py</div>
+          <div class="item-meta"><span class="tag high">P1</span><span class="tag">~4h</span></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-icon">🛡️</div>
+        <div class="item-content">
+          <div class="item-title">Robustesse erreurs</div>
+          <div class="item-desc">Augmenter try/except de 10.5% à 30% sur apps/registry.py, ui/expert_shell.py, core/gaia_common.py</div>
+          <div class="item-meta"><span class="tag medium">P2</span><span class="tag">~3h</span></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-icon">📊</div>
+        <div class="item-content">
+          <div class="item-title">Monitoring mesh RJ45</div>
+          <div class="item-desc">Vérification connectivité PC ↔ Mini-PC, ping, statut Ollama</div>
+          <div class="item-meta"><span class="tag low">P3</span><span class="tag">~2h</span></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-icon">🔌</div>
+        <div class="item-content">
+          <div class="item-title">Plugin SDK V144</div>
+          <div class="item-desc">Chargement dynamique, sandbox, marketplace</div>
+          <div class="item-meta"><span class="tag low">P3</span><span class="tag">~8h</span></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-icon">📱</div>
+        <div class="item-content">
+          <div class="item-title">Mobile gateway V149</div>
+          <div class="item-desc">Accès iPhone, OAuth QR, sync notifications</div>
+          <div class="item-meta"><span class="tag low">P3</span><span class="tag">~6h</span></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-icon">🧠</div>
+        <div class="item-content">
+          <div class="item-title">Multi-LLM orchestrator V201</div>
+          <div class="item-desc">Routage intelligent entre modèles locaux et cloud</div>
+          <div class="item-meta"><span class="tag low">P3</span><span class="tag">~10h</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="summary">
+  <h2>📋 Résumé</h2>
+  <div class="summary-grid">
+    <div class="summary-col">
+      <h3>✅ Terminé</h3>
+      <ul>
+        <li>Audit 4 phases</li>
+        <li>Navigation 32/32</li>
+        <li>10 composants extraits</li>
+        <li>-29% lignes UI</li>
+        <li>Logger structuré</li>
+        <li>12 TODO Rust résolus</li>
+        <li>17 commits pushés</li>
+      </ul>
+    </div>
+    <div class="summary-col">
+      <h3>🔄 En cours</h3>
+      <ul>
+        <li>Refactor 7 fichiers UI</li>
+        <li>Tests de navigation</li>
+        <li>Couverture erreurs</li>
+      </ul>
+    </div>
+    <div class="summary-col">
+      <h3>📅 Prochain</h3>
+      <ul>
+        <li>card_styles.py (545L)</li>
+        <li>themes.py (476L)</li>
+        <li>media_bar.py (333L)</li>
+        <li>frigate_dashboard.py (328L)</li>
+        <li>minimal_qss.py (325L)</li>
+        <li>theme.py (323L)</li>
+        <li>live_creations.py (307L)</li>
+      </ul>
+    </div>
+    <div class="summary-col">
+      <h3>🎯 Objectifs</h3>
+      <ul>
+        <li>Tous fichiers < 300L</li>
+        <li>Tests navigation 100%</li>
+        <li>Couverture erreurs 30%</li>
+        <li>0 TODO</li>
+        <li>Code modulaire</li>
+        <li>Maintenabilité ++</li>
+        <li>Évolutivité ++</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>
