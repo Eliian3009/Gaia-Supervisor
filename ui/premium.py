@@ -6,7 +6,7 @@ Inspiré du design mobile premium.
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QColor, QFont, QFontDatabase
+from PyQt6.QtGui import QColor, QFont, QPalette
 from PyQt6.QtWidgets import QApplication
 
 # ─── Palette Cuivre/Noir Premium ──────────────────────────────────────────────
