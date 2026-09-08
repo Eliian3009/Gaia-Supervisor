@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a1a1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gaia-Opal">
+<meta name="description" content="Gaia-Opal Mobile — Contrôle IA local">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Gaia-Opal Mobile</title>
+<style>
+:root {
+  --bg: #0d0d0d;
+  --panel: #1a1a1a;
+  --panel2: #222;
+  --ink: #e8e8e8;
+  --muted: #888;
+  --accent: #c87533;
+  --accent2: #d4956a;
+  --ok: #4caf50;
+  --warn: #ff9800;
+  --err: #f44336;
+  --line: #333;
+  --radius: 12px;
+  --shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-bottom: 80px;
+}
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, var(--panel) 0%, #2a1f1a 100%);
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header h1 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--accent2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header .status {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.header .status .dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  margin-right: 4px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Container */
+.container {
+  padding: 16px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Cards */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+
+.card-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent2);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Metrics Grid */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.metric {
+  background: var(--panel2);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+}
+
+.metric-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.metric-label {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+  text-transform: uppercase;
+}
+
+.metric-bar {
+  height: 4px;
+  background: var(--line);
+  border-radius: 2px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.metric-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.5s ease;
+}
+
+.metric-bar-fill.ok { background: var(--ok); }
+.metric-bar-fill.warn { background: var(--warn); }
+.metric-bar-fill.err { background: var(--err); }
+
+/* Chat */
+.chat-container {
+  height: 300px;
+  overflow-y: auto;
+  padding: 12px;
+  background: var(--panel2);
+  border-radius: 8px;
+  margin-bottom: 12px;
+  scroll-behavior: smooth;
+}
+
+.chat-msg {
+  margin-bottom: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.chat-msg.user { flex-direction: row-reverse; }
+
+.chat-bubble {
+  max-width: 80%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.4;
+  word-wrap: break-word;
+}
+
+.chat-msg.ai .chat-bubble {
+  background: var(--accent);
+  color: white;
+  border-bottom-left-radius: 4px;
+}
+
+.chat-msg.user .chat-bubble {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-bottom-right-radius: 4px;
+}
+
+.chat-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.chat-msg.ai .chat-avatar { background: var(--accent); }
+.chat-msg.user .chat-avatar { background: var(--panel2); }
+
+.chat-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-input {
+  flex: 1;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 12px 16px;
+  color: var(--ink);
+  font-size: 14px;
+  outline: none;
+}
+
+.chat-input:focus { border-color: var(--accent); }
+
+.chat-send {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: none;
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-send:active { transform: scale(0.95); }
+
+/* Quick Actions */
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.quick-btn {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.quick-btn:active {
+  background: var(--accent);
+  transform: scale(0.95);
+}
+
+.quick-btn-icon {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.quick-btn-label {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* Bottom Nav */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 0;
+  z-index: 100;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 16px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.nav-item.active { color: var(--accent2); }
+
+.nav-icon { font-size: 20px; }
+
+/* Pages */
+.page { display: none; }
+.page.active { display: block; }
+
+/* Loading */
+.loading {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  padding: 12px 24px;
+  border-radius: 24px;
+  font-size: 14px;
+  z-index: 200;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.toast.show { opacity: 1; }
+
+/* Responsive */
+@media (min-width: 768px) {
+  .metrics-grid { grid-template-columns: repeat(4, 1fr); }
+  .chat-container { height: 400px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>🔥 Gaia-Opal</h1>
+  <div class="status"><span class="dot"></span> <span id="status-text">Connecté</span></div>
+</div>
+
+<!-- Pages -->
+<div class="container">
+
+  <!-- Page Chat -->
+  <div class="page active" id="page-chat">
+    <div class="card">
+      <div class="card-title">💬 Chat IA</div>
+      <div class="chat-container" id="chat-container">
+        <div class="chat-msg ai">
+          <div class="chat-avatar">🤖</div>
+          <div class="chat-bubble">Bonjour ! Je suis Gaia-Opal, votre assistant IA local. Comment puis-je vous aider ?</div>
+        </div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" class="chat-input" id="chat-input" placeholder="Tapez votre message...">
+        <button class="chat-send" id="chat-send">➤</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚡ Actions rapides</div>
+      <div class="quick-actions">
+        <div class="quick-btn" onclick="sendQuick('État du système')">
+          <div class="quick-btn-icon">📊</div>
+          <div class="quick-btn-label">État</div>
+        </div>
+        <div class="quick-btn" onclick="sendQuick('Ressources CPU/RAM')">
+          <div class="quick-btn-icon">💻</div>
+          <div class="quick-btn-label">Ressources</div>
+        </div>
+        <div class="quick-btn" onclick="sendQuick('Réseau et connexions')">
+          <div class="quick-btn-icon">📶</div>
+          <div class="quick-btn-label">Réseau</div>
+        </div>
+        <div class="quick-btn" onclick="sendQuick('Aide et commandes')">
+          <div class="quick-btn-icon">❓</div>
+          <div class="quick-btn-label">Aide</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page Système -->
+  <div class="page" id="page-system">
+    <div class="card">
+      <div class="card-title">💻 Ressources</div>
+      <div class="metrics-grid">
+        <div class="metric">
+          <div class="metric-value" id="cpu-value">--</div>
+          <div class="metric-label">CPU</div>
+          <div class="metric-bar"><div class="metric-bar-fill ok" id="cpu-bar" style="width:0%"></div></div>
+        </div>
+        <div class="metric">
+          <div class="metric-value" id="ram-value">--</div>
+          <div class="metric-label">RAM</div>
+          <div class="metric-bar"><div class="metric-bar-fill ok" id="ram-bar" style="width:0%"></div></div>
+        </div>
+        <div class="metric">
+          <div class="metric-value" id="gpu-value">--</div>
+          <div class="metric-label">GPU</div>
+          <div class="metric-bar"><div class="metric-bar-fill ok" id="gpu-bar" style="width:0%"></div></div>
+        </div>
+        <div class="metric">
+          <div class="metric-value" id="disk-value">--</div>
+          <div class="metric-label">Disque</div>
+          <div class="metric-bar"><div class="metric-bar-fill ok" id="disk-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📶 Réseau</div>
+      <div id="network-info">Chargement...</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔌 USB</div>
+      <div id="usb-info">Chargement...</div>
+    </div>
+  </div>
+
+  <!-- Page Modèles -->
+  <div class="page" id="page-models">
+    <div class="card">
+      <div class="card-title">🧠 Modèles IA</div>
+      <div id="models-list">Chargement...</div>
+    </div>
+  </div>
+
+  <!-- Page Paramètres -->
+  <div class="page" id="page-settings">
+    <div class="card">
+      <div class="card-title">⚙️ Paramètres</div>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:12px;color:var(--muted);">Hôte Ollama</label>
+        <input type="text" class="chat-input" id="ollama-host" value="http://10.0.0.1:11434" style="width:100%;border-radius:8px;margin-top:4px;">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:12px;color:var(--muted);">Modèle par défaut</label>
+        <select class="chat-input" id="default-model" style="width:100%;border-radius:8px;margin-top:4px;">
+          <option value="qwen3:4b">Qwen3 4B (rapide)</option>
+          <option value="qwen3:8b">Qwen3 8B</option>
+          <option value="qwen3:14b">Qwen3 14B</option>
+          <option value="qwen3.8-27b-gaia:latest">Qwen3.8 27B (précis)</option>
+        </select>
+      </div>
+      <button class="chat-send" onclick="saveSettings()" style="width:100%;border-radius:8px;height:44px;">💾 Sauvegarder</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📱 Info</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6;">
+        <div>Version : Gaia-Opal Mobile 1.0</div>
+        <div>IA : Ollama local</div>
+        <div>Thème : Cuivre/Noir</div>
+        <div>Trust : 0 (local uniquement)</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Bottom Nav -->
+<div class="bottom-nav">
+  <div class="nav-item active" onclick="showPage('chat')">
+    <span class="nav-icon">💬</span>
+    <span>Chat</span>
+  </div>
+  <div class="nav-item" onclick="showPage('system')">
+    <span class="nav-icon">💻</span>
+    <span>Système</span>
+  </div>
+  <div class="nav-item" onclick="showPage('models')">
+    <span class="nav-icon">🧠</span>
+    <span>Modèles</span>
+  </div>
+  <div class="nav-item" onclick="showPage('settings')">
+    <span class="nav-icon">⚙️</span>
+    <span>Config</span>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// Configuration
+let OLLAMA_HOST = localStorage.getItem('ollama_host') || 'http://10.0.0.1:11434';
+let DEFAULT_MODEL = localStorage.getItem('default_model') || 'qwen3:4b';
+
+// Initialisation
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('ollama-host').value = OLLAMA_HOST;
+  document.getElementById('default-model').value = DEFAULT_MODEL;
+  refreshSystemInfo();
+  refreshModels();
+  setInterval(refreshSystemInfo, 5000);
+});
+
+// Navigation
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (page === 'system') refreshSystemInfo();
+  if (page === 'models') refreshModels();
+}
+
+// Chat
+const chatInput = document.getElementById('chat-input');
+const chatSend = document.getElementById('chat-send');
+const chatContainer = document.getElementById('chat-container');
+
+chatInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter' && chatInput.value.trim()) {
+    sendMessage(chatInput.value);
+    chatInput.value = '';
+  }
+});
+
+chatSend.addEventListener('click', () => {
+  if (chatInput.value.trim()) {
+    sendMessage(chatInput.value);
+    chatInput.value = '';
+  }
+});
+
+function sendQuick(text) {
+  sendMessage(text);
+}
+
+function sendMessage(text) {
+  // Ajouter message utilisateur
+  addMessage('user', text);
+  
+  // Afficher loading
+  const loadingId = 'loading-' + Date.now();
+  addLoading(loadingId);
+  
+  // Appel Ollama
+  fetch(OLLAMA_HOST + '/api/generate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: DEFAULT_MODEL,
+      prompt: text,
+      stream: false
+    })
+  })
+  .then(r => r.json())
+  .then(data => {
+    removeLoading(loadingId);
+    addMessage('ai', data.response || 'Erreur de réponse');
+  })
+  .catch(err => {
+    removeLoading(loadingId);
+    addMessage('ai', '❌ Erreur de connexion à Ollama. Vérifiez que le serveur est accessible.');
+  });
+}
+
+function addMessage(type, text) {
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + type;
+  div.innerHTML = `
+    <div class="chat-avatar">${type === 'ai' ? '🤖' : '👤'}</div>
+    <div class="chat-bubble">${text}</div>
+  `;
+  chatContainer.appendChild(div);
+  chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function addLoading(id) {
+  const div = document.createElement('div');
+  div.className = 'chat-msg ai';
+  div.id = id;
+  div.innerHTML = `
+    <div class="chat-avatar">🤖</div>
+    <div class="chat-bubble"><span class="loading"></span></div>
+  `;
+  chatContainer.appendChild(div);
+  chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function removeLoading(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+// Système
+function refreshSystemInfo() {
+  // CPU/RAM simulés (à remplacer par vraie API)
+  const cpu = Math.floor(Math.random() * 30 + 10);
+  const ram = Math.floor(Math.random() * 40 + 30);
+  const gpu = Math.floor(Math.random() * 20 + 5);
+  const disk = Math.floor(Math.random() * 10 + 60);
+  
+  document.getElementById('cpu-value').textContent = cpu + '%';
+  document.getElementById('ram-value').textContent = ram + '%';
+  document.getElementById('gpu-value').textContent = gpu + '%';
+  document.getElementById('disk-value').textContent = disk + '%';
+  
+  updateBar('cpu-bar', cpu);
+  updateBar('ram-bar', ram);
+  updateBar('gpu-bar', gpu);
+  updateBar('disk-bar', disk);
+  
+  // Réseau
+  document.getElementById('network-info').innerHTML = `
+    <div style="font-size:12px;color:var(--muted);line-height:1.8;">
+      <div>📡 WiFi : Connecté</div>
+      <div>🌐 IP : 10.0.0.1</div>
+      <div>🔗 Ollama : <span style="color:var(--ok)">●</span> Accessible</div>
+      <div>🗄️ Qdrant : <span style="color:var(--ok)">●</span> Actif</div>
+    </div>
+  `;
+  
+  // USB
+  document.getElementById('usb-info').innerHTML = `
+    <div style="font-size:12px;color:var(--muted);line-height:1.8;">
+      <div>🔌 Webcam : UVC HD Camera</div>
+      <div>🎤 Micro : Intégré</div>
+      <div>💾 Stockage : SSD NVMe</div>
+    </div>
+  `;
+}
+
+function updateBar(id, value) {
+  const bar = document.getElementById(id);
+  bar.style.width = value + '%';
+  bar.className = 'metric-bar-fill ' + (value > 80 ? 'err' : value > 60 ? 'warn' : 'ok');
+}
+
+// Modèles
+function refreshModels() {
+  fetch(OLLAMA_HOST + '/api/tags')
+    .then(r => r.json())
+    .then(data => {
+      const models = data.models || [];
+      const html = models.map(m => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);">
+          <div>
+            <div style="font-size:13px;font-weight:500;">${m.name}</div>
+            <div style="font-size:10px;color:var(--muted);">${(m.size / 1e9).toFixed(1)} GB</div>
+          </div>
+          <div style="font-size:10px;color:var(--accent2);">${m.details?.parameter_size || '?'}</div>
+        </div>
+      `).join('');
+      document.getElementById('models-list').innerHTML = html || '<div style="color:var(--muted);">Aucun modèle</div>';
+    })
+    .catch(() => {
+      document.getElementById('models-list').innerHTML = '<div style="color:var(--err);">❌ Impossible de charger les modèles</div>';
+    });
+}
+
+// Paramètres
+function saveSettings() {
+  OLLAMA_HOST = document.getElementById('ollama-host').value;
+  DEFAULT_MODEL = document.getElementById('default-model').value;
+  localStorage.setItem('ollama_host', OLLAMA_HOST);
+  localStorage.setItem('default_model', DEFAULT_MODEL);
+  showToast('✅ Paramètres sauvegardés');
+}
+
+function showToast(text) {
+  const toast = document.getElementById('toast');
+  toast.textContent = text;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+// Service Worker (PWA)
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+
+</body>
+</html>
