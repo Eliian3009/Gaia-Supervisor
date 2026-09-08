@@ -1,15 +1,13 @@
-"""ui/nav_two_tier.py - Navigation principale a 2 niveaux (refonte Ga-ia).
+"""ui/nav_two_tier.py — Navigation principale à 2 niveaux (refonte Ga-ia).
 
-LIGNE 1 (onglets fixes) : Ga-ia, Création, Connexion, Quotidien, Paramètres
-LIGNE 2 (sous-onglets)  : change selon l'onglet actif (voir _SUBTABS).
+LIGNE 1 (onglets principaux) : Accueil, Médias, Quotidien, Fichiers, Réseau, Outils
+LIGNE 2 (sous-onglets) : change selon l'onglet actif (voir _SUBTABS).
 
-Chaque sous-onglet emet sub_tab_selected(app_id, detail=None) ou, pour le
+Chaque sous-onglet émet sub_tab_selected(app_id, detail=None) ou, pour le
 toggle 'Auto', auto_toggled(bool). Les app_id pointent vers les panneaux
-REELS de apps/registry.py (panel_index) ; 'detail' designe la sous-section
-du hub cible (wifi/bt/usb pour connection_hub, video/editor/player pour
-creation_hub, format/skin/accounts/debug/benchmark pour settings).
+REELS de apps/registry.py (panel_index).
 
-Cree par le framework Superviseur Ga-ia (refonte UI). Ne touche pas au boot.
+Créé par le framework Superviseur Ga-ia (refonte UI). Ne touche pas au boot.
 """
 from __future__ import annotations
 
@@ -25,58 +23,76 @@ from ui.pill_metrics import (
 )
 from ui.ui_typography import chrome_font
 
-# --- Definition des onglets (LIGNE 1) ---
-_MAIN_TABS = ["Ga-ia", "Création", "Connexion", "Quotidien", "Paramètres"]
+# --- Définition des onglets (LIGNE 1) ---
+_MAIN_TABS = ["Accueil", "Médias", "Quotidien", "Fichiers", "Réseau", "Outils"]
 
-# --- Sous-onglets (LIGNE 2) : app_id reel + detail optionnel ---
-# detail est transmis au panneau cible (set_sub_tab) si la methode existe.
+# --- Sous-onglets (LIGNE 2) : app_id réel + detail optionnel ---
+# detail est transmis au panneau cible (set_sub_tab) si la méthode existe.
 _SUBTABS = {
-    "Ga-ia": [
-        ("Chat", "gaia_hub", None),
-        ("Modèles", "gaia_hub", "models"),
+    "Accueil": [
+        ("Ga-ia", "gaia_hub", None),
+        ("Chat", "chat", None),
+        ("Autopilot", "autopilot", None),
         ("Auto", "__auto__", None),  # toggle, pas un panneau
     ],
-    "Création": [
-        ("Image", "imagegen", None),
-        ("Vidéo", "creation_hub", "video"),
-        ("Son", "voice", None),
-        ("Modifier", "creation_hub", "editor"),
-        ("Lecture", "creation_hub", "player"),
-    ],
-    "Connexion": [
-        ("Wi-Fi", "connection_hub", "wifi"),
-        ("Bluetooth", "connection_hub", "bt"),
-        ("USB", "connection_hub", "usb"),
+    "Médias": [
+        ("Images", "imagegen", None),
+        ("Création", "creation_hub", None),
+        ("3D", "studio3d", None),
+        ("Rêves", "dreams", None),
+        ("Voix", "voice", None),
     ],
     "Quotidien": [
         ("Agenda", "agenda", None),
-        ("Calendrier", "agenda", "calendar"),
         ("Courriel", "mail", None),
-        ("Contact", "contacts", None),
+        ("Contacts", "contacts", None),
+        ("Notes", "notes", None),
     ],
-    "Paramètres": [
-        ("Format", "settings", "format"),
-        ("Skin", "settings", "skin"),
-        ("Comptes", "settings", "accounts"),
-        ("Debug", "settings", "debug"),
-        ("Benchmark", "settings", "benchmark"),
+    "Fichiers": [
+        ("Fichiers", "files", None),
+        ("Savoir", "knowledge", None),
+    ],
+    "Réseau": [
+        ("Connexion", "connection_hub", None),
+        ("Réseau", "network", None),
+        ("Vision", "vision", None),
+        ("Maison", "home", None),
+    ],
+    "Outils": [
+        ("Paramètres", "settings", None),
+        ("Plugins", "plugins", None),
+        ("Terminal", "terminal", None),
+        ("Déploiement", "deploy", None),
+        ("Santé", "health", None),
+        ("Système", "system", None),
+        ("GitHub", "github", None),
+        ("Code", "codegraph", None),
+        ("Skills", "skills", None),
+        ("Flotte", "fleet", None),
+        ("Sense", "sense", None),
+        ("Monde", "world", None),
+        ("Unreal", "unreal", None),
     ],
 }
 
 _ICONS = {
-    "Ga-ia": "✨", "Création": "🎨", "Connexion": "📶",
-    "Quotidien": "📅", "Paramètres": "⚙",
+    "Accueil": "🏠",
+    "Médias": "🎨",
+    "Quotidien": "📅",
+    "Fichiers": "📁",
+    "Réseau": "🌐",
+    "Outils": "⚙",
 }
 
 
 class NavTwoTier(QFrame):
-    """Barre de navigation principale a 2 niveaux."""
+    """Barre de navigation principale à 2 niveaux."""
 
     main_tab_changed = pyqtSignal(str)
     sub_tab_selected = pyqtSignal(str, object)  # app_id, detail|None
     auto_toggled = pyqtSignal(bool)
 
-    def __init__(self, parent=None, initial_main: str = "Ga-ia"):
+    def __init__(self, parent=None, initial_main: str = "Accueil"):
         super().__init__(parent)
         self.setObjectName("nav_two_tier")
         self._main = initial_main
