@@ -6,26 +6,22 @@ from PyQt6.QtWidgets import (
     QButtonGroup,
     QFrame,
     QHBoxLayout,
-    QLabel,
-    QLineEdit,
     QPushButton,
     QScrollArea,
-    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
 
 from core.gaia_chat import GaiaAgent
-from core.companion_vibes import COMPANION_VIBES, CompanionVibe, default_vibe
-from core.gaia_common import GAIA_VERSION
-from core.ui_mode import MODE_EXPERT, MODE_NOVICE
-from ui.amber_glass_pill import AmberGlassPillButton, make_send_button
+from core.companion_vibes import CompanionVibe, default_vibe
+from core.ui_mode import MODE_EXPERT
 from ui.insight_mount import attach_insight_rail
-from ui.pill_metrics import SUGGESTION_ROW_H, TAB_RELIEF, TAB_SPACING
-from ui.controls import ModeSwitch, ToggleSwitch, novice_interactive_qss
+from ui.controls import novice_interactive_qss
 from ui.chat_bubble import ChatBubble
 from ui.media_bar import MediaBar
 from ui.themes import get_t
+from ui.novice_header import NoviceHeader
+from ui.novice_chat_column import NoviceChatColumn
 
 SUGGESTIONS = list(default_vibe().suggestions)
 
@@ -59,46 +55,36 @@ class NoviceHome(QWidget):
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
 
-        # ── Colonne chat ──
-        chat_col = QWidget()
-        chat_col.setObjectName("novice_chat_col")
-        chat_lay = QVBoxLayout(chat_col)
-        chat_lay.setContentsMargins(0, 0, 0, 0)
-        chat_lay.setSpacing(0)
+        # Colonne chat
+        self._chat_col = NoviceChatColumn()
+        self._chat_col.message_sent.connect(self._send_text)
+        root.addWidget(self._chat_col, 3)
 
-        header = QFrame()
-        header.setObjectName("novice_header")
-        header.setFixedHeight(52)
-        hl = QHBoxLayout(header)
-        hl.setContentsMargins(16, 8, 16, 8)
-        brand = QLabel("🧊 Ga-ia")
-        brand.setStyleSheet("font-size:18px; font-weight:700; color:#5eead4;")
-        hl.addWidget(brand)
-        ver = QLabel(f"v{GAIA_VERSION}")
-        ver.setStyleSheet("color:#94a3b8; font-size:11px; font-weight:600; padding-bottom:2px;")
-        hl.addWidget(ver, 0, Qt.AlignmentFlag.AlignBottom)
-        hl.addStretch()
+        # Header (au-dessus du chat)
+        self._header = NoviceHeader()
+        self._header.auto_toggle.toggled.connect(self._on_autopilot_toggle)
+        self._header.mode_switch.mode_changed.connect(self._on_mode_switch)
 
-        auto_row = QHBoxLayout()
-        auto_row.setSpacing(8)
-        auto_lbl = QLabel("Autonome")
-        auto_lbl.setStyleSheet("color:#94a3b8; font-size:11px; font-weight:600;")
-        auto_lbl.setToolTip("Autopilot — exécute des objectifs pour vous")
-        auto_row.addWidget(auto_lbl)
-        self._auto_toggle = ToggleSwitch(False)
-        self._auto_toggle.toggled.connect(self._on_autopilot_toggle)
-        auto_row.addWidget(self._auto_toggle)
-        hl.addLayout(auto_row)
+        # Ambiances
+        self._build_vibe_selector()
 
-        self._mode_switch = ModeSwitch(MODE_NOVICE)
-        self._mode_switch.mode_changed.connect(self._on_mode_switch)
-        hl.addWidget(self._mode_switch)
-        chat_lay.addWidget(header)
+        # Accès rapide modules
+        self._build_quick_bar()
 
-        # ── Ambiances « compagnon vivant » ──
+        self.setStyleSheet(novice_interactive_qss())
+
+        self.insight_rail = attach_insight_rail(root)
+
+        # Colonne média
+        self._media = MediaBar()
+        self._media.setMinimumWidth(220)
+        self._media.setMaximumWidth(280)
+        root.addWidget(self._media, 1)
+
+    def _build_vibe_selector(self) -> None:
         vibe_scroll = QScrollArea()
         vibe_scroll.setObjectName("novice_vibe_scroll")
-        vibe_scroll.setFixedHeight(SUGGESTION_ROW_H)
+        vibe_scroll.setFixedHeight(40)
         vibe_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         vibe_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         vibe_scroll.setFrameShape(QFrame.Shape.NoFrame)
@@ -108,6 +94,7 @@ class NoviceHome(QWidget):
         vibe_row.setSpacing(4)
         self._vibe_group = QButtonGroup(self)
         self._vibe_group.setExclusive(True)
+        from core.companion_vibes import COMPANION_VIBES
         for vibe in COMPANION_VIBES:
             btn = QPushButton(f"{vibe.emoji} {vibe.label}")
             btn.setObjectName("vibe")
@@ -122,17 +109,15 @@ class NoviceHome(QWidget):
         vibe_row.addStretch()
         vibe_scroll.setWidget(vibe_host)
         vibe_scroll.setWidgetResizable(True)
-        chat_lay.addWidget(vibe_scroll)
 
-        # ── Accès rapide modules (5 groupes) ──
+    def _build_quick_bar(self) -> None:
         quick = QFrame()
         quick.setObjectName("novice_quick_bar")
-        quick.setFixedHeight(SUGGESTION_ROW_H)
+        quick.setFixedHeight(40)
         ql = QHBoxLayout(quick)
         ql.setContentsMargins(10, 3, 10, 3)
-        ql.setSpacing(TAB_SPACING)
+        ql.setSpacing(4)
         from core.module_ergonomics import nav_groups_simple
-
         for emoji, short, ids in nav_groups_simple():
             btn = QPushButton(f"{emoji} {short}")
             btn.setObjectName("quick_mod")
@@ -142,57 +127,11 @@ class NoviceHome(QWidget):
             btn.clicked.connect(lambda _=False, a=tip: self._open_module_quick(a))
             ql.addWidget(btn)
         ql.addStretch()
-        chat_lay.addWidget(quick)
-
-        self.setStyleSheet(novice_interactive_qss())
-
-        self._scroll = QScrollArea()
-        self._scroll.setWidgetResizable(True)
-        self._scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self._scroll.setFrameShape(QFrame.Shape.NoFrame)
-        self._msg_host = QWidget()
-        self._msg_layout = QVBoxLayout(self._msg_host)
-        self._msg_layout.setContentsMargins(12, 12, 12, 12)
-        self._msg_layout.addStretch()
-        self._scroll.setWidget(self._msg_host)
-        chat_lay.addWidget(self._scroll, 1)
-
-        self._chips_host = QWidget()
-        self._chips_layout = QHBoxLayout(self._chips_host)
-        self._chips_layout.setContentsMargins(12, 0, 12, 4)
-        self._chips_layout.setSpacing(4)
-        chat_lay.addWidget(self._chips_host)
-        self._rebuild_suggestion_chips()
-
-        input_bar = QFrame()
-        input_bar.setObjectName("novice_input")
-        input_bar.setFixedHeight(56)
-        il = QHBoxLayout(input_bar)
-        il.setContentsMargins(12, 8, 12, 8)
-        self._input = QLineEdit()
-        self._input.setPlaceholderText("Décrivez ce que vous voulez…")
-        self._input.returnPressed.connect(self._send_message)
-        self._input.setMinimumHeight(36)
-        il.addWidget(self._input, 1)
-        self._send_btn = make_send_button(size=40)
-        self._send_btn.clicked.connect(self._send_message)
-        il.addWidget(self._send_btn)
-        chat_lay.addWidget(input_bar)
-
-        root.addWidget(chat_col, 3)
-
-        self.insight_rail = attach_insight_rail(root)
-
-        # ── Colonne média (sous le rail insight) ──
-        self._media = MediaBar()
-        self._media.setMinimumWidth(220)
-        self._media.setMaximumWidth(280)
-        root.addWidget(self._media, 1)
 
     def _set_vibe(self, vibe: CompanionVibe) -> None:
         changed = vibe.id != self._current_vibe.id
         self._current_vibe = vibe
-        self._rebuild_suggestion_chips()
+        self._chat_col.rebuild_chips(self._current_vibe.suggestions)
         if changed:
             self._add_bubble(
                 "action",
@@ -200,42 +139,15 @@ class NoviceHome(QWidget):
                 "Essayez une suggestion ci-dessous.",
             )
 
-    def _rebuild_suggestion_chips(self) -> None:
-        while self._chips_layout.count():
-            item = self._chips_layout.takeAt(0)
-            if item.widget():
-                item.widget().deleteLater()
-        for s in self._current_vibe.suggestions[:4]:
-            b = AmberGlassPillButton(s, relief=TAB_RELIEF)
-            b.setCheckable(False)
-            b.setObjectName("chip")
-            b.clicked.connect(lambda _=False, t=s: self._send_text(t))
-            self._chips_layout.addWidget(b)
-        self._chips_layout.addStretch()
-
     def _add_bubble(self, role: str, text: str) -> None:
-        clean = text.replace("**", "")
-        self._msg_layout.insertWidget(self._msg_layout.count() - 1, ChatBubble(role, clean))
-        QTimer.singleShot(30, self._scroll_bottom)
-
-    def _scroll_bottom(self) -> None:
-        bar = self._scroll.verticalScrollBar()
-        bar.setValue(bar.maximum())
-
-    def _send_message(self) -> None:
-        text = self._input.text().strip()
-        if not text or self._busy:
-            return
-        self._input.clear()
-        self._send_text(text)
+        self._chat_col.add_bubble(role, text)
 
     def _send_text(self, text: str) -> None:
         if self._busy:
             return
         self._busy = True
-        self._send_btn.setEnabled(False)
+        self._chat_col.set_busy(True)
         self._add_bubble("user", text)
-
         self._handle_media_commands(text)
 
         from core.friendly_reply import describe_user_request, to_friendly
@@ -276,10 +188,10 @@ class NoviceHome(QWidget):
 
             low = text.lower().strip()
             if low in ("autopilot on", "active l'autopilot", "mode autonome", "active autopilot"):
-                self._auto_toggle.block_sync(True)
+                self._header.auto_toggle.block_sync(True)
                 reply = to_friendly(self._agent.process("autopilot on"))
             elif low in ("autopilot off", "arrête l'autopilot", "desactive autopilot"):
-                self._auto_toggle.block_sync(False)
+                self._header.auto_toggle.block_sync(False)
                 reply = to_friendly(self._agent.process("autopilot off"))
             else:
                 raw = self._agent.process(text)
@@ -292,7 +204,7 @@ class NoviceHome(QWidget):
             self._add_bubble("error", f"Une erreur s'est produite : {exc}")
         finally:
             self._busy = False
-            self._send_btn.setEnabled(True)
+            self._chat_col.set_busy(False)
             self._sync_autopilot_badge()
 
     def _on_autopilot_toggle(self, on: bool) -> None:
@@ -304,13 +216,13 @@ class NoviceHome(QWidget):
             self._add_bubble("action", msg)
         except Exception as exc:
             self._add_bubble("error", str(exc))
-            self._auto_toggle.block_sync(not on)
+            self._header.auto_toggle.block_sync(not on)
 
     def _refresh_autopilot_ui(self) -> None:
         try:
             from core import autopilot as ap
 
-            self._auto_toggle.block_sync(ap.is_enabled())
+            self._header.auto_toggle.block_sync(ap.is_enabled())
         except Exception:
             pass
 
@@ -322,27 +234,21 @@ class NoviceHome(QWidget):
             self.mode_change_requested.emit("expert")
 
     def sync_mode(self, mode: str) -> None:
-        """Synchronise le switch après bascule externe (ex. depuis la sidebar expert)."""
-        self._mode_switch.sync_mode(mode)
+        self._header.mode_switch.sync_mode(mode)
 
     def _open_module_quick(self, app_id: str) -> None:
-        """Ouvre un module en mode expert depuis la barre d'accès rapide."""
         from apps.registry import get_app
 
         app = get_app(app_id)
         label = app.title if app else app_id
         self._add_bubble("action", f"Ouverture « {label} » en mode expert…")
-        self._mode_switch.sync_mode(MODE_EXPERT)
+        self._header.mode_switch.sync_mode(MODE_EXPERT)
         self.mode_change_requested.emit("expert")
         self.open_app_requested.emit(app_id)
 
     def apply_theme(self) -> None:
-        """Rafraîchit les styles selon le thème actif."""
-        from ui.themes import get_t
-
         self.setStyleSheet(novice_interactive_qss())
-        if hasattr(self, "_mode_switch"):
-            self._mode_switch.apply_theme()
+        self._header.mode_switch.apply_theme()
         if hasattr(self, "insight_rail"):
             t = get_t()
             self.insight_rail.apply_theme(t["panel"], t["line"])
