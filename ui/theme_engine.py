@@ -62,35 +62,35 @@ def apply_theme_opal(app_or_widget, theme_name=None):
     qss = f"""
     QMainWindow {{ background:{t['bg']}; }}
     QDialog, QMessageBox {{ background:{t['bg']}; }}
-    QWidget {{ background:transparent; color:{t['ink']}; font-family:{font_fam}; font-size:12px; }}
+    QWidget {{ background:transparent; color:{t['ink']}; font-family:{font_fam}; font-size:13px; }}
     QWidget#gaia_canvas {{ {canvas_bg or f"background:{t['bg']};"} }}
     QStackedWidget#panels {{ background: transparent; }}
     QSplitter {{ background: transparent; }}
     QFrame, QSplitter::handle {{ background:transparent; }}
     QFrame#monitorstack {{ background:{t['monitor_bg']}; border:2px inset {t['monitor_border']}; border-radius:6px; }}
-    QLabel {{ color:{t['ink']}; background:transparent; }}
-    QLabel#title {{ font-size:15px; font-weight:600; color:{t['ink']}; }}
+    QLabel {{ color:{t['ink']}; background:transparent; font-size:13px; }}
+    QLabel#title {{ font-size:18px; font-weight:700; color:{t['ink']}; }}
     QLabel#muted {{ color:{t['muted']}; font-size:12px; }}
     QLabel#dim {{ color:{t['dim']}; font-size:11px; }}
-    QLabel#group_label {{ color:{t['muted']}; font-size:9px; font-weight:600; letter-spacing:1px; padding:2px 0; }}
+    QLabel#group_label {{ color:{t['muted']}; font-size:10px; font-weight:600; letter-spacing:1px; padding:2px 0; }}
     QLabel#video_label {{ background:{t['bg']}; {sb} color:{t['muted']};
-                         font-family:'Consolas','Courier New',monospace; font-size:13px; }}
+                         font-family:'Consolas','Courier New',monospace; font-size:12px; }}
     QLabel#live_ok {{ color:{t['green']}; font-weight:600; }}
     QFrame#group_sep {{ color:{t['line']}; max-height:2px; }}
     QPushButton {{ background:{t['panel2']}; color:{t['ink']}; {bs}
-                  padding:8px 16px; font-size:12px; text-align:left; font-weight:500; }}
+                  padding:10px 18px; font-size:13px; text-align:left; font-weight:500; border-radius:8px; }}
     QPushButton:hover {{ background:{t['sel']}; border-color:{t['accent']}; }}
     QPushButton:pressed {{ background:{t['sel']}; }}
     QPushButton:checked {{ background:{t['sel']}; color:{t['accent']}; }}
     QPushButton:disabled {{ color:{t['dim']}; background:{t['panel']}; border-color:{t['line']}; }}
     QPushButton#bar_btn {{ background:transparent; {bs}
-                          padding:8px; font-size:16px; min-width:38px; min-height:38px; }}
+                          padding:8px; font-size:16px; min-width:38px; min-height:38px; border-radius:8px; }}
     QPushButton#bar_btn:hover {{ background:{t['sel']}; }}
     QPushButton#bar_btn:checked {{ background:{t['sel']}; color:{t['accent']}; }}
-    QPushButton#primary {{ background:{t['accent']}; color:{t['on_accent']}; font-weight:600; border:none; }}
+    QPushButton#primary {{ background:{t['accent']}; color:{t['on_accent']}; font-weight:600; border:none; border-radius:8px; padding:10px 20px; }}
     QPushButton#primary:hover {{ background:{t['accent2']}; }}
     QPushButton#primary:disabled {{ background:{t['panel2']}; color:{t['dim']}; border:none; }}
-    QPushButton#accentButton {{ background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 {t['accent']},stop:1 {t['accent2']}); color:{t['on_accent']}; font-weight:600; border:none; padding:10px 20px; }}
+    QPushButton#accentButton {{ background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 {t['accent']},stop:1 {t['accent2']}); color:{t['on_accent']}; font-weight:600; border:none; border-radius:8px; padding:12px 22px; font-size:13px; }}
     QPushButton#accentButton:hover {{ background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 {t['accent2']},stop:1 {t['accent']}); }}
     QComboBox {{ background:{t['panel2']}; color:{t['ink']}; {bs} padding:8px 12px; font-size:12px; }}
     QComboBox::drop-down {{ border:none; width:24px; }}
@@ -105,9 +105,9 @@ def apply_theme_opal(app_or_widget, theme_name=None):
     QListWidget::item:hover {{ background:{t['sel']}; color:{t['ink']}; }}
     QListWidget::item:selected {{ background:{t['sel']}; color:{t['accent']}; }}
     QLineEdit {{ background:{t['panel2']}; color:{t['ink']}; {bs}
-                padding:8px 12px; font-size:12px; font-family:{font_fam}; }}
-    QTextEdit {{ background:{t['panel2']}; color:{t['ink']}; {bs} padding:8px;
-                font-family:'Consolas','Courier New',monospace; }}
+                padding:10px 14px; font-size:13px; font-family:{font_fam}; border-radius:8px; }}
+    QTextEdit {{ background:{t['panel2']}; color:{t['ink']}; {bs} padding:10px;
+                font-family:'Consolas','Courier New',monospace; font-size:13px; border-radius:8px; }}
     QTextEdit#term_out {{ background:{t['bg']}; color:{t['green']}; {sb} padding:8px;
                          font-family:'Consolas','Courier New',monospace; font-size:12px; }}
     QProgressBar {{ border:1px solid {t['line']}; border-radius:6px;

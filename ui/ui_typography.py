@@ -40,7 +40,7 @@ def organic_family() -> str:
 
 def organic_family_css() -> str:
     fam = organic_family()
-    return f"'{fam}', 'Nunito', 'Quicksand', 'Segoe UI', sans-serif"
+    return f"'{fam}', 'Segoe UI', 'Nunito', 'Quicksand', sans-serif"
 
 
 def chrome_px(base_px: int = 11) -> int:
