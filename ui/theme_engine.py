@@ -32,10 +32,14 @@ def apply_theme_opal(app_or_widget, theme_name=None):
     mono = t.get("mono", False)
     wasteland = bool(t.get("wasteland") or t.get("leather"))
     minimal = bool(t.get("minimal"))
+    glass = bool(t.get("glass"))
     from ui.ui_typography import organic_family_css
 
     font_fam = "'Consolas','Courier New',monospace" if mono else organic_family_css()
-    if minimal:
+    if glass:
+        border_style = "border:1px solid rgba(255,255,255,0.08); border-radius:16px;"
+        soft_border = "border:1px solid rgba(255,255,255,0.06); border-radius:12px;"
+    elif minimal:
         border_style = "border:1px solid {line}; border-radius:12px;"
         soft_border = "border:1px solid {line}; border-radius:10px;"
     elif mono or wasteland:
@@ -44,8 +48,8 @@ def apply_theme_opal(app_or_widget, theme_name=None):
     else:
         border_style = "border:1px solid {line}; border-radius:6px;"
         soft_border = "border:1px solid {line}; border-radius:6px;"
-    bs = border_style.format(line=t['line'])
-    sb = soft_border.format(line=t['line'])
+    bs = border_style.format(line=t['line']) if '{line}' in border_style else border_style
+    sb = soft_border.format(line=t['line']) if '{line}' in soft_border else soft_border
 
     canvas_bg = ""
     if t.get("wasteland") or t.get("leather"):
@@ -74,7 +78,7 @@ def apply_theme_opal(app_or_widget, theme_name=None):
     QLabel#live_ok {{ color:{t['green']}; font-weight:600; }}
     QFrame#group_sep {{ color:{t['line']}; max-height:2px; }}
     QPushButton {{ background:{t['panel2']}; color:{t['ink']}; {bs}
-                  padding:6px 12px; font-size:12px; text-align:left; }}
+                  padding:8px 16px; font-size:12px; text-align:left; font-weight:500; }}
     QPushButton:hover {{ background:{t['sel']}; border-color:{t['accent']}; }}
     QPushButton:pressed {{ background:{t['sel']}; }}
     QPushButton:checked {{ background:{t['sel']}; color:{t['accent']}; }}
@@ -86,7 +90,9 @@ def apply_theme_opal(app_or_widget, theme_name=None):
     QPushButton#primary {{ background:{t['accent']}; color:{t['on_accent']}; font-weight:600; border:none; }}
     QPushButton#primary:hover {{ background:{t['accent2']}; }}
     QPushButton#primary:disabled {{ background:{t['panel2']}; color:{t['dim']}; border:none; }}
-    QComboBox {{ background:{t['panel2']}; color:{t['ink']}; {bs} padding:5px 8px; font-size:12px; }}
+    QPushButton#accentButton {{ background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 {t['accent']},stop:1 {t['accent2']}); color:{t['on_accent']}; font-weight:600; border:none; padding:10px 20px; }}
+    QPushButton#accentButton:hover {{ background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 {t['accent2']},stop:1 {t['accent']}); }}
+    QComboBox {{ background:{t['panel2']}; color:{t['ink']}; {bs} padding:8px 12px; font-size:12px; }}
     QComboBox::drop-down {{ border:none; width:24px; }}
     QComboBox QAbstractItemView {{ background:{t['panel2']}; color:{t['ink']};
         {sb} selection-background-color:{t['sel']}; selection-color:{t['accent']}; }}
@@ -99,8 +105,8 @@ def apply_theme_opal(app_or_widget, theme_name=None):
     QListWidget::item:hover {{ background:{t['sel']}; color:{t['ink']}; }}
     QListWidget::item:selected {{ background:{t['sel']}; color:{t['accent']}; }}
     QLineEdit {{ background:{t['panel2']}; color:{t['ink']}; {bs}
-                padding:6px 10px; font-size:12px; font-family:{font_fam}; }}
-    QTextEdit {{ background:{t['panel2']}; color:{t['ink']}; {bs} padding:6px;
+                padding:8px 12px; font-size:12px; font-family:{font_fam}; }}
+    QTextEdit {{ background:{t['panel2']}; color:{t['ink']}; {bs} padding:8px;
                 font-family:'Consolas','Courier New',monospace; }}
     QTextEdit#term_out {{ background:{t['bg']}; color:{t['green']}; {sb} padding:8px;
                          font-family:'Consolas','Courier New',monospace; font-size:12px; }}
@@ -108,19 +114,19 @@ def apply_theme_opal(app_or_widget, theme_name=None):
                     background:{t['panel2']}; color:{t['ink']}; font-size:10px; }}
     QProgressBar::chunk {{ background:{t['accent']}; border-radius:5px; }}
     QScrollArea {{ border:none; background:transparent; }}
-    QScrollBar:vertical {{ width:10px; background:{t['bar']}; }}
-    QScrollBar::handle:vertical {{ background:{t['line']}; border-radius:5px; min-height:24px; }}
-    QScrollBar:horizontal {{ height:10px; background:{t['bar']}; }}
-    QScrollBar::handle:horizontal {{ background:{t['line']}; border-radius:5px; min-width:24px; }}
+    QScrollBar:vertical {{ width:6px; background:{t['bar']}; }}
+    QScrollBar::handle:vertical {{ background:{t['line']}; border-radius:3px; min-height:20px; }}
+    QScrollBar:horizontal {{ height:6px; background:{t['bar']}; }}
+    QScrollBar::handle:horizontal {{ background:{t['line']}; border-radius:3px; min-width:20px; }}
     QScrollBar::add-line, QScrollBar::sub-line {{ height:0; width:0; }}
     QScrollBar::add-page, QScrollBar::sub-page {{ background:none; }}
     QStatusBar {{ background:{t['panel']}; color:{t['dim']}; font-size:11px;
-                 border-top:2px inset {t['line']}; font-family:'Consolas',monospace; }}
+                 border-top:1px solid {t['line']}; font-family:'Consolas',monospace; }}
     QToolTip {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['accent']};
                padding:4px 6px; font-size:11px; }}
     QMenu {{ background:{t['panel2']}; color:{t['ink']}; border:1px solid {t['line']}; }}
     QMenu::item:selected {{ background:{t['sel']}; color:{t['accent']}; }}
-    QSplitter::handle:horizontal {{ background:{t['line']}; width:2px; }}
+    QSplitter::handle:horizontal {{ background:{t['line']}; width:1px; }}
     """
 
     if minimal:
