@@ -37,8 +37,8 @@ def apply_theme_opal(app_or_widget, theme_name=None):
 
     font_fam = "'Consolas','Courier New',monospace" if mono else organic_family_css()
     if glass:
-        border_style = "border:1px solid rgba(255,255,255,0.08); border-radius:16px;"
-        soft_border = "border:1px solid rgba(255,255,255,0.06); border-radius:12px;"
+        border_style = "border:1px solid #131315; border-radius:16px;"
+        soft_border = "border:1px solid #1e1e22; border-radius:12px;"
     elif minimal:
         border_style = "border:1px solid {line}; border-radius:12px;"
         soft_border = "border:1px solid {line}; border-radius:10px;"
