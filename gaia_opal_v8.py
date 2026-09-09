@@ -634,7 +634,22 @@ class ReseauPage(QWidget):
         self.usb_widget = self._create_network_widget("usb")
         tabs.addTab(self.usb_widget, "🔌 USB")
         
+        # Auto-scan quand on change d'onglet
+        tabs.currentChanged.connect(self._on_tab_changed)
+        
         layout.addWidget(tabs, 1)
+        
+        # Auto-scan initial de tous les onglets
+        QTimer.singleShot(2000, self._scan_all)
+    
+    def _on_tab_changed(self, index):
+        """Auto-scan quand on change d'onglet."""
+        if index == 0:
+            self._scan_device("wifi")
+        elif index == 1:
+            self._scan_device("bluetooth")
+        elif index == 2:
+            self._scan_device("usb")
     
     def _create_network_widget(self, device_type):
         """Crée un widget réseau avec tableau et actions par ligne."""
@@ -674,6 +689,9 @@ class ReseauPage(QWidget):
         else:
             self.usb_table = NetworkTable(["Nom", "Status", "ID"])
             wl.addWidget(self.usb_table)
+        
+        # Forcer la visibilité du tableau
+        wl.addStretch()
         
         # Boutons d'action
         btn_layout = QGridLayout()
@@ -729,7 +747,11 @@ class ReseauPage(QWidget):
         self._scan_device("usb")
     
     def _scan_device(self, device_type):
+        """Scanne un type de périphérique."""
+        # Rafraîchir le statut
         if device_type == "wifi":
+            self.wifi_status_label.setText("Scan en cours...")
+            self.wifi_status_dot.setStyleSheet("color: #fbbf24; font-size: 16px;")
             self.wifi_results.append("🔍 Scan WiFi en cours...")
             self.wifi_table.setRowCount(0)
             networks = wifi_scan()
@@ -743,28 +765,52 @@ class ReseauPage(QWidget):
                         net.get("bssid", "")
                     ])
                 self.wifi_results.append(f"✅ {len(networks)} réseau(x) trouvé(s)")
+                self.wifi_status_label.setText(f"{len(networks)} réseau(x)")
+                self.wifi_status_dot.setStyleSheet("color: #34d399; font-size: 16px;")
             else:
                 self.wifi_results.append("❌ Aucun réseau trouvé (admin requis)")
+                self.wifi_status_label.setText("Aucun")
+                self.wifi_status_dot.setStyleSheet("color: #f87171; font-size: 16px;")
         elif device_type == "bluetooth":
+            self.bt_status_label.setText("Scan en cours...")
+            self.bt_status_dot.setStyleSheet("color: #fbbf24; font-size: 16px;")
             self.bt_results.append("🔍 Scan Bluetooth en cours...")
             self.bt_table.setRowCount(0)
             devices = bluetooth_scan()
             if devices:
                 for dev in devices:
-                    self.bt_table.add_row([dev.get("name", ""), dev.get("status", ""), dev.get("id", "")[:50]])
+                    self.bt_table.add_row([
+                        dev.get("name", ""),
+                        dev.get("status", ""),
+                        (dev.get("id", "") or "")[:50]
+                    ])
                 self.bt_results.append(f"✅ {len(devices)} appareil(s) trouvé(s)")
+                self.bt_status_label.setText(f"{len(devices)} appareil(s)")
+                self.bt_status_dot.setStyleSheet("color: #34d399; font-size: 16px;")
             else:
                 self.bt_results.append("❌ Aucun appareil trouvé")
+                self.bt_status_label.setText("Aucun")
+                self.bt_status_dot.setStyleSheet("color: #f87171; font-size: 16px;")
         elif device_type == "usb":
+            self.usb_status_label.setText("Scan en cours...")
+            self.usb_status_dot.setStyleSheet("color: #fbbf24; font-size: 16px;")
             self.usb_results.append("🔍 Scan USB en cours...")
             self.usb_table.setRowCount(0)
             devices = usb_scan()
             if devices:
                 for dev in devices:
-                    self.usb_table.add_row([dev.get("name", ""), dev.get("status", ""), dev.get("id", "")[:50]])
+                    self.usb_table.add_row([
+                        dev.get("name", ""),
+                        dev.get("status", ""),
+                        (dev.get("id", "") or "")[:50]
+                    ])
                 self.usb_results.append(f"✅ {len(devices)} périphérique(s) trouvé(s)")
+                self.usb_status_label.setText(f"{len(devices)} périphérique(s)")
+                self.usb_status_dot.setStyleSheet("color: #34d399; font-size: 16px;")
             else:
                 self.usb_results.append("❌ Aucun périphérique trouvé")
+                self.usb_status_label.setText("Aucun")
+                self.usb_status_dot.setStyleSheet("color: #f87171; font-size: 16px;")
     
     def _get_selected_row(self, device_type):
         if device_type == "wifi":

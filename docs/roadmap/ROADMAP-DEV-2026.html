@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gaia-Opal — Roadmap Développement 2026</title>
+    <style>
+        :root {
+            --bg: #09090b;
+            --panel: #18181b;
+            --accent: #d4956a;
+            --ink: #fafafa;
+            --muted: #a1a1aa;
+            --green: #34d399;
+            --blue: #60a5fa;
+            --red: #f87171;
+            --gold: #fbbf24;
+            --purple: #a78bfa;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: var(--bg);
+            color: var(--ink);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            line-height: 1.6;
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 3rem 0;
+            border-bottom: 1px solid #333;
+            margin-bottom: 3rem;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            color: var(--muted);
+            font-size: 1.2rem;
+        }
+        
+        .phase {
+            background: var(--panel);
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .phase-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #333;
+        }
+        
+        .phase-number {
+            background: var(--accent);
+            color: #000;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .phase-title {
+            font-size: 1.5rem;
+            color: var(--ink);
+        }
+        
+        .phase-duration {
+            margin-left: auto;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+        
+        .module {
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: border-color 0.2s;
+        }
+        
+        .module:hover {
+            border-color: var(--accent);
+        }
+        
+        .module-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .module-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .module-desc {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        
+        .module-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.8rem;
+        }
+        
+        .meta-item {
+            background: #1a1a1a;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            color: var(--muted);
+        }
+        
+        .priority-p1 { color: var(--red); }
+        .priority-p2 { color: var(--gold); }
+        .priority-p3 { color: var(--green); }
+        .priority-p4 { color: var(--blue); }
+        .priority-p5 { color: var(--purple); }
+        
+        .summary {
+            background: var(--panel);
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .summary h2 {
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            text-align: center;
+        }
+        
+        .summary-item {
+            background: #111;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        
+        .summary-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+        
+        .summary-label {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            color: var(--muted);
+            border-top: 1px solid #333;
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🗺️ Roadmap Gaia-Opal</h1>
+            <p class="subtitle">Plan de développement structuré — 2026</p>
+        </header>
+        
+        <section class="phase">
+            <div class="phase-header">
+                <div class="phase-number">1</div>
+                <h2 class="phase-title">Fondations</h2>
+                <span class="phase-duration">Semaine 1-2</span>
+            </div>
+            <div class="module-grid">
+                <div class="module">
+                    <div class="module-icon">🎙️</div>
+                    <h3 class="module-name">Voix</h3>
+                    <p class="module-desc">TTS local (edge-tts) + STT (whisper/vosk). Parler à Gaia-Opal.</p>
+                    <div class="module-meta">
+                        <span class="meta-item priority-p1">P1</span>
+                        <span class="meta-item">8 jours</span>
+                    </div>
+                </div>
+                <div class="module">
+                    <div class="module-icon">📄</div>
+                    <h3 class="module-name">Documents/RAG</h3>
+                    <p class="module-desc">Qdrant local, recherche sémantique dans tous les fichiers.</p>
+                    <div class="module-meta">
+                        <span class="meta-item priority-p1">P1</span>
+                        <span class="meta-item">8 jours</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="phase">
+            <div class="phase-header">
+                <div class="phase-number">2</div>
+                <h2 class="phase-title">Contrôle distant</h2>
+                <span class="phase-duration">Semaine 3-4</span>
+            </div>
+            <div class="module-grid">
+                <div class="module">
+                    <div class="module-icon">🖥️</div>
+                    <h3 class="module-name">Terminal SSH</h3>
+                    <p class="module-desc">Contrôler le Mini-PC depuis l'interface. paramiko + terminal intégré.</p>
+                    <div class="module-meta">
+                        <span class="meta-item priority-p2">P2</span>
+                        <span class="meta-item">7 jours</span>
+                    </div>
+                </div>
+                <div class="module">
+                    <div class="module-icon">🔔</div>
+                    <h3 class="module-name">Notifications</h3>
+                    <p class="module-desc">Alertes système + push vers iPhone via ntfy.</p>
+                    <div class="module-meta">
+                        <span class="meta-item priority-p2">P2</span>
+                        <span class="meta-item">5 jours</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="phase">
+            <div class="phase-header">
+                <div class="phase-number">3</div>
+                <h2 class="phase-title">Productivité</h2>
+                <span class="phase-duration">Semaine 5-6</span>
+            </div>
+            <div class="module-grid">
+                <div class="module">
+                    <div class="module-icon">📋</div>
+                    <h3 class="module-name">Kanban</h3>
+                    <p class="module-desc">Gestion de projets visuelle. Drag & drop, tâches IA.</p>
+                    <div class="module-meta">
+                        <span class="meta-item priority-p3">P3</span>
+                        <span class="meta-item">7 jours</span>
+                    </div>
+                </div>
+                <div class="module">
+                    <div class="module-icon">📅</div>
+                    <h3 class="module-name">Agenda</h3>
+                    <p class="module-desc">Calendrier, rappels, synchronisation multi-devices.</p>
+                    <div class="module-meta">
+                        <span class="meta-item priority-p3">P3</span>
+                        <span class="meta-item">6 jours</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="phase">
+            <div class="phase-header">
+                <div class="phase-number">4</div>
+                <h2 class="phase-title">Multi-devices</h2>
+                <span class="phase-duration">Semaine 7-8</span>
+            </div>
+            <div class="module-grid">
+                <div class="module">
+                    <div class="module-icon">🗺️</div>
+                    <h3 class="module-name">Mesh</h3>
+                    <p class="module-desc">Topologie réseau visuelle. PC, Mini-PC, Tablette, iPhone.</p>
+                    <div class="module-meta">
+                        <span class="meta-item priority-p4">P4</span>
+                        <span class="meta-item">7 jours</span>
+                    </div>
+                </div>
+                <div class="module">
+                    <div class="module-icon">🔄</div>
+                    <h3 class="module-name">Sync</h3>
+                    <p class="module-desc">Synchronisation fichiers et données entre devices.</p>
+                    <div class="module-meta">
+                        <span class="meta-item priority-p4">P4</span>
+                        <span class="meta-item">6 jours</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="phase">
+            <div class="phase-header">
+                <div class="phase-number">5</div>
+                <h2 class="phase-title">Avancé</h2>
+                <span class="phase-duration">Semaine 9-12</span>
+            </div>
+            <div class="module-grid">
+                <div class="module">
+                    <div class="module-icon">📐</div>
+                    <h3 class="module-name">3D</h3>
+                    <p class="module-desc">Text-to-STL. Génération modèles 3D imprimables via CadQuery.</p>
+                    <div class="module-meta">
+                        <span class="meta-item priority-p5">P5</span>
+                        <span class="meta-item">6 jours</span>
+                    </div>
+                </div>
+                <div class="module">
+                    <div class="module-icon">🎨</div>
+                    <h3 class="module-name">Design UI</h3>
+                    <p class="module-desc">Prototypage rapide. Canvas vectoriel, export CSS/HTML.</p>
+                    <div class="module-meta">
+                        <span class="meta-item priority-p5">P5</span>
+                        <span class="meta-item">7 jours</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="phase">
+            <div class="phase-header">
+                <div class="phase-number">6</div>
+                <h2 class="phase-title">Intelligence</h2>
+                <span class="phase-duration">Semaine 13-16</span>
+            </div>
+            <div class="module-grid">
+                <div class="module">
+                    <div class="module-icon">🧠</div>
+                    <h3 class="module-name">Compagnon</h3>
+                    <p class="module-desc">Mode Jarvis. IA proactive, contextuelle, personnalisée.</p>
+                    <div class="module-meta">
+                        <span class="meta-item priority-p5">P5</span>
+                        <span class="meta-item">8 jours</span>
+                    </div>
+                </div>
+                <div class="module">
+                    <div class="module-icon">📊</div>
+                    <h3 class="module-name">Analytics</h3>
+                    <p class="module-desc">Métriques avancées, prédictions, visualisations.</p>
+                    <div class="module-meta">
+                        <span class="meta-item priority-p5">P5</span>
+                        <span class="meta-item">6 jours</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="summary">
+            <h2>📊 Résumé</h2>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="summary-value">12</div>
+                    <div class="summary-label">Modules</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-value">75j</div>
+                    <div class="summary-label">Durée totale</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-value">6</div>
+                    <div class="summary-label">Phases</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-value">250+</div>
+                    <div class="summary-label">Tests cible</div>
+                </div>
+            </div>
+        </section>
+        
+        <footer>
+            <p>Gaia-Opal Roadmap v1.0 · offline-first · Trust=0 · 100% FR</p>
+        </footer>
+    </div>
+</body>
+</html>
