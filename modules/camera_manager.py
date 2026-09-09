@@ -9,20 +9,12 @@ import threading
 import time
 from typing import Optional, Callable
 from dataclasses import dataclass
-from pathlib import Path
 
 try:
     import cv2
-    import numpy as np
     CV2_AVAILABLE = True
 except ImportError:
     CV2_AVAILABLE = False
-
-try:
-    from PIL import Image
-    PIL_AVAILABLE = True
-except ImportError:
-    PIL_AVAILABLE = False
 
 
 @dataclass
@@ -52,11 +44,8 @@ class CameraDevice:
         if not CV2_AVAILABLE:
             return False
         
-        # Essayer MSMF d'abord (Windows)
-        self.cap = cv2.VideoCapture(self.index, cv2.CAP_MSMF)
-        if not self.cap.isOpened():
-            # Fallback sur ANY
-            self.cap = cv2.VideoCapture(self.index, cv2.CAP_ANY)
+        # Essayer ANY d'abord (le plus compatible)
+        self.cap = cv2.VideoCapture(self.index, cv2.CAP_ANY)
         if self.cap.isOpened():
             self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
             self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
@@ -71,7 +60,7 @@ class CameraDevice:
             self.cap.release()
             self.cap = None
     
-    def get_frame(self) -> Optional[bytes]:
+    def get_frame(self):
         """Récupère une frame."""
         if not self.cap or not self.cap.isOpened():
             return None
@@ -145,11 +134,7 @@ class CameraManager:
         
         cameras = []
         for i in range(10):
-            # Essayer MSMF d'abord (fonctionne sur Windows)
-            cap = cv2.VideoCapture(i, cv2.CAP_MSMF)
-            if not cap.isOpened():
-                # Fallback sur ANY
-                cap = cv2.VideoCapture(i, cv2.CAP_ANY)
+            cap = cv2.VideoCapture(i, cv2.CAP_ANY)
             if cap.isOpened():
                 w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
                 h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
