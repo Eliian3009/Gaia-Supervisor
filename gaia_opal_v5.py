@@ -301,13 +301,15 @@ class NetworkControlWidget(QWidget):
     
     def _scan(self):
         """Scanne les périphériques/réseaux."""
-        from modules.network_control import wifi_scan, bluetooth_scan, usb_scan
-        
         self.table.setRowCount(0)
+        self.results_area.append(f"🔍 Scan {self.device_type} en cours...")
+        
+        # Debug
+        print(f"[DEBUG] Scan {self.device_type}...")
         
         if self.device_type == "wifi":
-            self.results_area.append("🔍 Scan WiFi en cours...")
             networks = wifi_scan()
+            print(f"[DEBUG] WiFi: {len(networks)} réseaux")
             if networks:
                 for net in networks:
                     self.table.add_row([
@@ -320,8 +322,8 @@ class NetworkControlWidget(QWidget):
             else:
                 self.results_area.append("❌ Aucun réseau trouvé (WiFi nécessite admin + localisation)")
         elif self.device_type == "bluetooth":
-            self.results_area.append("🔍 Scan Bluetooth en cours...")
             devices = bluetooth_scan()
+            print(f"[DEBUG] Bluetooth: {len(devices)} appareils")
             if devices:
                 for dev in devices:
                     self.table.add_row([
@@ -333,8 +335,8 @@ class NetworkControlWidget(QWidget):
             else:
                 self.results_area.append("❌ Aucun appareil trouvé")
         elif self.device_type == "usb":
-            self.results_area.append("🔍 Scan USB en cours...")
             devices = usb_scan()
+            print(f"[DEBUG] USB: {len(devices)} périphériques")
             if devices:
                 for dev in devices:
                     self.table.add_row([
