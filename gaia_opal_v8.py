@@ -56,7 +56,7 @@ class OllamaThread(QThread):
             response = requests.post(
                 "http://127.0.0.1:11434/api/generate",
                 json={"model": self.model, "prompt": self.prompt, "stream": False},
-                timeout=30
+                timeout=120
             )
             data = response.json()
             reply = data.get("response", "Pas de réponse")
