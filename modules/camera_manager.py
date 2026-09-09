@@ -51,9 +51,13 @@ class CameraDevice:
         """Ouvre la caméra."""
         if not CV2_AVAILABLE:
             return False
-        self.cap = cv2.VideoCapture(self.index, cv2.CAP_DSHOW)
+        
+        # Essayer MSMF d'abord (Windows)
+        self.cap = cv2.VideoCapture(self.index, cv2.CAP_MSMF)
+        if not self.cap.isOpened():
+            # Fallback sur ANY
+            self.cap = cv2.VideoCapture(self.index, cv2.CAP_ANY)
         if self.cap.isOpened():
-            # Configurer la résolution
             self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
             self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
             self.cap.set(cv2.CAP_PROP_FPS, 30)
@@ -140,8 +144,12 @@ class CameraManager:
             return []
         
         cameras = []
-        for i in range(10):  # Tester les indices 0-9
-            cap = cv2.VideoCapture(i, cv2.CAP_DSHOW)
+        for i in range(10):
+            # Essayer MSMF d'abord (fonctionne sur Windows)
+            cap = cv2.VideoCapture(i, cv2.CAP_MSMF)
+            if not cap.isOpened():
+                # Fallback sur ANY
+                cap = cv2.VideoCapture(i, cv2.CAP_ANY)
             if cap.isOpened():
                 w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
                 h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))

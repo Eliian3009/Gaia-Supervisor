@@ -21,6 +21,11 @@ from PyQt6.QtCore import Qt, QTimer, QThread, pyqtSignal, QSize
 from PyQt6.QtGui import QFont, QPalette, QColor, QIcon, QImage, QPixmap
 from ui.theme_engine import apply_theme_opal
 from modules.camera_manager import CameraManager, camera_manager
+from modules.network_control import (
+    wifi_scan, wifi_status, wifi_connect, wifi_disconnect, wifi_enable,
+    bluetooth_scan, bluetooth_status, bluetooth_enable, bluetooth_disable,
+    usb_scan, usb_status
+)
 
 
 class SidebarButton(QPushButton):
@@ -105,12 +110,13 @@ class OllamaThread(QThread):
 
 
 class NetworkControlWidget(QWidget):
-    """Widget de contrôle réseau (WiFi, Bluetooth, USB)."""
+    """Widget de contrôle réseau (WiFi, Bluetooth, USB) — commandes réelles."""
     
     def __init__(self, device_type="wifi", parent=None):
         super().__init__(parent)
         self.device_type = device_type
         self._build_ui()
+        self._refresh_status()
     
     def _build_ui(self):
         layout = QVBoxLayout(self)
@@ -122,7 +128,7 @@ class NetworkControlWidget(QWidget):
         self.status_dot = QLabel("●")
         self.status_dot.setStyleSheet("color: #fbbf24; font-size: 16px;")
         status_layout.addWidget(self.status_dot)
-        self.status_label = QLabel("Déconnecté")
+        self.status_label = QLabel("Vérification...")
         self.status_label.setStyleSheet("color: #fbbf24; font-weight: 600;")
         status_layout.addWidget(self.status_label)
         status_layout.addStretch()
@@ -154,45 +160,142 @@ class NetworkControlWidget(QWidget):
         # Résultats
         self.results_area = QTextEdit()
         self.results_area.setReadOnly(True)
-        self.results_area.setMaximumHeight(100)
+        self.results_area.setMaximumHeight(150)
         self.results_area.setPlaceholderText("Résultats...")
         layout.addWidget(self.results_area)
         
         layout.addStretch()
     
+    def _refresh_status(self):
+        """Rafraîchit l'état de la connexion."""
+        if self.device_type == "wifi":
+            status = wifi_status()
+            if status.get("connected"):
+                self.status_dot.setStyleSheet("color: #34d399; font-size: 16px;")
+                self.status_label.setText(f"Connecté ({status.get('ssid', '')})")
+                self.status_label.setStyleSheet("color: #34d399; font-weight: 600;")
+            else:
+                self.status_dot.setStyleSheet("color: #f87171; font-size: 16px;")
+                self.status_label.setText("Déconnecté")
+                self.status_label.setStyleSheet("color: #f87171; font-weight: 600;")
+        elif self.device_type == "bluetooth":
+            status = bluetooth_status()
+            if status.get("enabled"):
+                self.status_dot.setStyleSheet("color: #34d399; font-size: 16px;")
+                self.status_label.setText("Activé")
+                self.status_label.setStyleSheet("color: #34d399; font-weight: 600;")
+            else:
+                self.status_dot.setStyleSheet("color: #f87171; font-size: 16px;")
+                self.status_label.setText("Désactivé")
+                self.status_label.setStyleSheet("color: #f87171; font-weight: 600;")
+        elif self.device_type == "usb":
+            status = usb_status()
+            count = status.get("count", 0)
+            self.status_dot.setStyleSheet("color: #34d399; font-size: 16px;")
+            self.status_label.setText(f"{count} périphérique(s)")
+            self.status_label.setStyleSheet("color: #34d399; font-weight: 600;")
+    
     def _connect(self):
-        self.status_dot.setStyleSheet("color: #34d399; font-size: 16px;")
-        self.status_label.setText("Connecté")
-        self.status_label.setStyleSheet("color: #34d399; font-weight: 600;")
-        self.results_area.append(f"✅ {self.device_type.upper()} connecté")
+        """Connecte le périphérique."""
+        if self.device_type == "wifi":
+            self.results_area.append("🔗 Connexion WiFi...")
+            # Demander le SSID et mot de passe
+            ssid, ok = QInputDialog.getText(self, "WiFi", "Nom du réseau (SSID):")
+            if ok and ssid:
+                password, ok = QInputDialog.getText(self, "WiFi", "Mot de passe (laisser vide pour ouvert):")
+                if ok:
+                    ok, msg = wifi_connect(ssid, password)
+                    self.results_area.append(f"{'✅' if ok else '❌'} {msg}")
+        elif self.device_type == "bluetooth":
+            ok, msg = bluetooth_enable()
+            self.results_area.append(f"{'✅' if ok else '❌'} {msg}")
+        elif self.device_type == "usb":
+            self.results_area.append("🔌 USB connecté (détection automatique)")
+        self._refresh_status()
     
     def _disconnect(self):
-        self.status_dot.setStyleSheet("color: #f87171; font-size: 16px;")
-        self.status_label.setText("Déconnecté")
-        self.status_label.setStyleSheet("color: #f87171; font-weight: 600;")
-        self.results_area.append(f"❌ {self.device_type.upper()} déconnecté")
+        """Déconnecte le périphérique."""
+        if self.device_type == "wifi":
+            ok, msg = wifi_disconnect()
+            self.results_area.append(f"{'✅' if ok else '❌'} {msg}")
+        elif self.device_type == "bluetooth":
+            ok, msg = bluetooth_disable()
+            self.results_area.append(f"{'✅' if ok else '❌'} {msg}")
+        elif self.device_type == "usb":
+            self.results_area.append("❌ USB: utilisez le Gestionnaire de périphériques pour éjecter")
+        self._refresh_status()
     
     def _force(self):
-        self.status_dot.setStyleSheet("color: #fbbf24; font-size: 16px;")
-        self.status_label.setText("Forçage...")
-        self.status_label.setStyleSheet("color: #fbbf24; font-weight: 600;")
-        self.results_area.append(f"⚡ Forçage {self.device_type.upper()} en cours...")
-        # Simulation
-        QTimer.singleShot(2000, self._force_complete)
-    
-    def _force_complete(self):
-        self.status_dot.setStyleSheet("color: #34d399; font-size: 16px;")
-        self.status_label.setText("Connecté (forcé)")
-        self.status_label.setStyleSheet("color: #34d399; font-weight: 600;")
-        self.results_area.append(f"✅ {self.device_type.upper()} connecté (forcé)")
+        """Force la connexion."""
+        if self.device_type == "wifi":
+            self.results_area.append("⚡ Forçage WiFi...")
+            # Activer le WiFi d'abord
+            ok, msg = wifi_enable()
+            self.results_area.append(f"{'✅' if ok else '❌'} {msg}")
+            # Scanner et se connecter au premier réseau ouvert
+            import time
+            time.sleep(2)
+            networks = wifi_scan()
+            if networks:
+                for net in networks:
+                    if net.get("auth") == "Open":
+                        ok, msg = wifi_connect(net["ssid"], "")
+                        self.results_area.append(f"{'✅' if ok else '❌'} {msg}")
+                        break
+                else:
+                    self.results_area.append("⚠️ Aucun réseau ouvert trouvé")
+            else:
+                self.results_area.append("❌ Aucun réseau trouvé")
+        elif self.device_type == "bluetooth":
+            ok, msg = bluetooth_disable()
+            self.results_area.append(f"⚡ {msg}")
+            import time
+            time.sleep(1)
+            ok, msg = bluetooth_enable()
+            self.results_area.append(f"⚡ {msg}")
+        elif self.device_type == "usb":
+            self.results_area.append("⚡ USB: re-détection...")
+            devices = usb_scan()
+            self.results_area.append(f"📡 {len(devices)} périphérique(s) détecté(s)")
+        self._refresh_status()
     
     def _scan(self):
-        self.results_area.append(f"🔍 Scan {self.device_type.upper()}...")
-        # Simulation
-        QTimer.singleShot(1500, self._scan_complete)
-    
-    def _scan_complete(self):
-        self.results_area.append(f"📡 3 appareils trouvés")
+        """Scanne les périphériques/réseaux."""
+        if self.device_type == "wifi":
+            self.results_area.append("🔍 Scan WiFi en cours...")
+            networks = wifi_scan()
+            if networks:
+                self.results_area.append(f"📡 {len(networks)} réseau(x) trouvé(s):\n")
+                for net in networks:
+                    ssid = net.get("ssid", "Inconnu")
+                    signal = net.get("signal", "?")
+                    auth = net.get("auth", "?")
+                    self.results_area.append(f"  📶 {ssid} | Signal: {signal} | Auth: {auth}")
+            else:
+                self.results_area.append("❌ Aucun réseau trouvé (vérifiez que le WiFi est activé)")
+        elif self.device_type == "bluetooth":
+            self.results_area.append("🔍 Scan Bluetooth en cours...")
+            devices = bluetooth_scan()
+            if devices:
+                self.results_area.append(f"📡 {len(devices)} appareil(s) trouvé(s):\n")
+                for dev in devices:
+                    name = dev.get("name", "Inconnu")
+                    status = dev.get("status", "?")
+                    self.results_area.append(f"  🔵 {name} | Status: {status}")
+            else:
+                self.results_area.append("❌ Aucun appareil trouvé")
+        elif self.device_type == "usb":
+            self.results_area.append("🔍 Scan USB en cours...")
+            devices = usb_scan()
+            if devices:
+                self.results_area.append(f"📡 {len(devices)} périphérique(s) trouvé(s):\n")
+                for dev in devices:
+                    name = dev.get("name", "Inconnu")
+                    status = dev.get("status", "?")
+                    self.results_area.append(f"  🔌 {name} | Status: {status}")
+            else:
+                self.results_area.append("❌ Aucun périphérique trouvé")
+        self._refresh_status()
 
 
 class CameraControlWidget(QWidget):
