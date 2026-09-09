@@ -141,6 +141,7 @@ class GaiaOpalWindow(QMainWindow):
         
         # Page Accueil
         self.page_accueil = QWidget()
+        self.page_accueil.setStyleSheet("background: #0f1012;")
         accueil_layout = QVBoxLayout(self.page_accueil)
         accueil_layout.setContentsMargins(24, 24, 24, 24)
         accueil_layout.setSpacing(20)
@@ -205,6 +206,7 @@ class GaiaOpalWindow(QMainWindow):
         
         # Page Chat
         self.page_chat = QWidget()
+        self.page_chat.setStyleSheet("background: #101214;")
         chat_page_layout = QVBoxLayout(self.page_chat)
         chat_page_layout.setContentsMargins(24, 24, 24, 24)
         chat_header = QLabel("💬 Chat")
@@ -233,6 +235,7 @@ class GaiaOpalWindow(QMainWindow):
         
         # Page Système
         self.page_systeme = QWidget()
+        self.page_systeme.setStyleSheet("background: #121014;")
         sys_layout = QVBoxLayout(self.page_systeme)
         sys_layout.setContentsMargins(24, 24, 24, 24)
         sys_header = QLabel("💻 Système")
@@ -253,6 +256,7 @@ class GaiaOpalWindow(QMainWindow):
         
         # Page Réseau
         self.page_reseau = QWidget()
+        self.page_reseau.setStyleSheet("background: #141210;")
         net_layout = QVBoxLayout(self.page_reseau)
         net_layout.setContentsMargins(24, 24, 24, 24)
         net_header = QLabel("📶 Réseau")
@@ -282,6 +286,7 @@ class GaiaOpalWindow(QMainWindow):
         
         # Page Vision
         self.page_vision = QWidget()
+        self.page_vision.setStyleSheet("background: #101412;")
         vis_layout = QVBoxLayout(self.page_vision)
         vis_layout.setContentsMargins(24, 24, 24, 24)
         vis_header = QLabel("🎤 Vision")
@@ -295,6 +300,7 @@ class GaiaOpalWindow(QMainWindow):
         
         # Page Sécurité
         self.page_securite = QWidget()
+        self.page_securite.setStyleSheet("background: #141010;")
         sec_layout = QVBoxLayout(self.page_securite)
         sec_layout.setContentsMargins(24, 24, 24, 24)
         sec_header = QLabel("🔒 Sécurité")
@@ -395,28 +401,82 @@ class GaiaOpalWindow(QMainWindow):
         self.center_stack.setCurrentIndex(idx)
         self.statusBar().showMessage(f"Navigation: {label}")
     
-    def _send_chat_main(self):
-        """Envoie un message dans le chat (page Chat)."""
-        text = self.chat_input_main.text().strip()
-        if not text:
-            return
-        self.chat_area_main.append(f"<div style='color: #fafafa; margin-bottom: 8px;'><b>Vous:</b> {text}</div>")
-        self.chat_input_main.clear()
-        self.chat_area_main.append(f"<div style='color: #d4956a; margin-bottom: 16px;'><b>Gaia:</b> Je suis en mode démonstration. Le thème Glass Pro est actif ! 🔥</div>")
-        scrollbar = self.chat_area_main.verticalScrollBar()
-        scrollbar.setValue(scrollbar.maximum())
-    
     def _send_chat(self):
-        """Envoie un message dans le chat."""
+        """Envoie un message dans le chat (page Accueil) — connecté à Ollama."""
         text = self.chat_input.text().strip()
         if not text:
             return
         
         self.chat_area.append(f"<div style='color: #fafafa; margin-bottom: 8px;'><b>Vous:</b> {text}</div>")
         self.chat_input.clear()
-        self.chat_area.append(f"<div style='color: #d4956a; margin-bottom: 16px;'><b>Gaia:</b> Je suis en mode démonstration. Le thème Glass Pro est actif ! 🔥</div>")
+        self.chat_area.append(f"<div style='color: #d4956a; margin-bottom: 16px;'><b>Gaia:</b> <i>Chargement...</i></div>")
         
         scrollbar = self.chat_area.verticalScrollBar()
+        scrollbar.setValue(scrollbar.maximum())
+        
+        # Appel Ollama dans un thread
+        import threading
+        def call_ollama():
+            try:
+                import requests
+                response = requests.post(
+                    "http://127.0.0.1:11434/api/generate",
+                    json={"model": "qwen3:4b", "prompt": text, "stream": False},
+                    timeout=30
+                )
+                data = response.json()
+                reply = data.get("response", "Pas de réponse")
+            except Exception as e:
+                reply = f"Erreur: {e}"
+            
+            from PyQt6.QtCore import QTimer
+            QTimer.singleShot(0, lambda: self._update_chat_reply(reply))
+        
+        threading.Thread(target=call_ollama, daemon=True).start()
+    
+    def _update_chat_reply(self, reply):
+        """Met à jour la réponse du chat (page Accueil)."""
+        self.chat_area.setHtml(self.chat_area.toHtml().replace("<i>Chargement...</i>", reply))
+        scrollbar = self.chat_area.verticalScrollBar()
+        scrollbar.setValue(scrollbar.maximum())
+    
+    def _send_chat_main(self):
+        """Envoie un message dans le chat (page Chat) — connecté à Ollama."""
+        text = self.chat_input_main.text().strip()
+        if not text:
+            return
+        
+        self.chat_area_main.append(f"<div style='color: #fafafa; margin-bottom: 8px;'><b>Vous:</b> {text}</div>")
+        self.chat_input_main.clear()
+        self.chat_area_main.append(f"<div style='color: #d4956a; margin-bottom: 16px;'><b>Gaia:</b> <i>Chargement...</i></div>")
+        
+        scrollbar = self.chat_area_main.verticalScrollBar()
+        scrollbar.setValue(scrollbar.maximum())
+        
+        # Appel Ollama dans un thread
+        import threading
+        def call_ollama():
+            try:
+                import requests
+                response = requests.post(
+                    "http://127.0.0.1:11434/api/generate",
+                    json={"model": "qwen3:4b", "prompt": text, "stream": False},
+                    timeout=30
+                )
+                data = response.json()
+                reply = data.get("response", "Pas de réponse")
+            except Exception as e:
+                reply = f"Erreur: {e}"
+            
+            from PyQt6.QtCore import QTimer
+            QTimer.singleShot(0, lambda: self._update_chat_main_reply(reply))
+        
+        threading.Thread(target=call_ollama, daemon=True).start()
+    
+    def _update_chat_main_reply(self, reply):
+        """Met à jour la réponse du chat (page Chat)."""
+        self.chat_area_main.setHtml(self.chat_area_main.toHtml().replace("<i>Chargement...</i>", reply))
+        scrollbar = self.chat_area_main.verticalScrollBar()
         scrollbar.setValue(scrollbar.maximum())
 
 
