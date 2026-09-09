@@ -172,6 +172,32 @@ class SystemInfoThread(QThread):
         return devices
 
 
+class ImageGenerationThread(QThread):
+    """Thread pour générer une image sans bloquer l'UI."""
+    finished = pyqtSignal(str)
+    
+    def __init__(self, prompt: str, model: str, width: int, height: int):
+        super().__init__()
+        self.prompt = prompt
+        self.model = model
+        self.width = width
+        self.height = height
+    
+    def run(self):
+        try:
+            from modules.image_generator import image_generator
+            image_path = image_generator.generate(
+                prompt=self.prompt,
+                model_type="flux" if "flux" in self.model.lower() else "sdxl",
+                width=self.width,
+                height=self.height
+            )
+            self.finished.emit(image_path or "")
+        except Exception as e:
+            logger.error(f"Erreur génération: {e}")
+            self.finished.emit("")
+
+
 # ═══════════════════════════════════════════════════════════════════════════
 # WIDGETS
 # ═══════════════════════════════════════════════════════════════════════════
@@ -822,28 +848,68 @@ class ReseauPage(QWidget):
 
 
 class CreationPage(QWidget):
-    """Page Création: Génération d'images avec ComfyUI/SD."""
+    """Page Création: Génération d'images avec diffusers."""
     
     def __init__(self, main_window, parent=None):
         super().__init__(parent)
         self.main_window = main_window
         self._build_ui()
+        self._check_generator()
+    
+    def _check_generator(self):
+        """Vérifie la disponibilité du générateur."""
+        try:
+            from modules.image_generator import image_generator
+            if image_generator.is_available():
+                self.status_label.setText("✅ Générateur disponible")
+                self.status_label.setStyleSheet("color: #34d399;")
+                self.generate_btn.setEnabled(True)
+                # Charger les modèles
+                models = image_generator.get_available_models()
+                self.gen_model_combo.clear()
+                all_models = models["flux"] + models["sdxl"] + models["other"]
+                if all_models:
+                    for m in all_models:
+                        self.gen_model_combo.addItem(m)
+                else:
+                    self.gen_model_combo.addItem("Aucun modèle installé")
+            else:
+                self.status_label.setText("⚠️ diffusers/torch non installés")
+                self.status_label.setStyleSheet("color: #fbbf24;")
+                self.generate_btn.setEnabled(False)
+        except Exception as e:
+            self.status_label.setText(f"⚠️ Erreur: {e}")
+            self.status_label.setStyleSheet("color: #fbbf24;")
+            self.generate_btn.setEnabled(False)
     
     def _build_ui(self):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 24, 24, 24)
         layout.setSpacing(16)
         
+        # Header
         header = QHBoxLayout()
         title = QLabel("🎨 Création")
         title.setObjectName("title")
         header.addWidget(title)
         header.addStretch()
+        
+        refresh_btn = QPushButton("🔄 Rafraîchir")
+        refresh_btn.clicked.connect(self._check_generator)
+        header.addWidget(refresh_btn)
         layout.addLayout(header)
         
         subtitle = QLabel("Génération d'images et création multimédia")
         subtitle.setStyleSheet("color: #a1a1aa; font-size: 14px;")
         layout.addWidget(subtitle)
+        
+        # Status ComfyUI
+        status_layout = QHBoxLayout()
+        self.status_label = QLabel("Vérification...")
+        self.status_label.setStyleSheet("color: #fbbf24; font-size: 12px;")
+        status_layout.addWidget(self.status_label)
+        status_layout.addStretch()
+        layout.addLayout(status_layout)
         
         # Zone de prompt
         prompt_card = QFrame()
@@ -864,7 +930,7 @@ class CreationPage(QWidget):
         options_layout = QHBoxLayout()
         options_layout.addWidget(QLabel("Modèle:"))
         self.gen_model_combo = QComboBox()
-        self.gen_model_combo.addItems(["Stable Diffusion", "DALL-E", "Flux", "Midjourney"])
+        self.gen_model_combo.addItem("Chargement...")
         options_layout.addWidget(self.gen_model_combo)
         
         options_layout.addWidget(QLabel("Taille:"))
@@ -876,11 +942,11 @@ class CreationPage(QWidget):
         prompt_layout.addLayout(options_layout)
         
         # Bouton générer
-        generate_btn = QPushButton("🎨 Générer")
-        generate_btn.setObjectName("accentButton")
-        generate_btn.setMinimumHeight(44)
-        generate_btn.clicked.connect(self._generate)
-        prompt_layout.addWidget(generate_btn)
+        self.generate_btn = QPushButton("🎨 Générer")
+        self.generate_btn.setObjectName("accentButton")
+        self.generate_btn.setMinimumHeight(44)
+        self.generate_btn.clicked.connect(self._generate)
+        prompt_layout.addWidget(self.generate_btn)
         
         layout.addWidget(prompt_card)
         
@@ -909,19 +975,27 @@ class CreationPage(QWidget):
             self.result_area.setText("⚠️ Entrez un prompt d'abord")
             return
         
-        self.result_area.setText(f"⏳ Génération en cours...\nPrompt: {prompt[:100]}...")
+        self.result_area.setText("⏳ Génération en cours...")
         
-        # Vérifier si ComfyUI est disponible
-        try:
-            import requests
-            response = requests.get("http://127.0.0.1:8188/system_stats", timeout=5)
-            if response.status_code == 200:
-                self.result_area.setText("✅ ComfyUI connecté!\nGénération en cours...")
-                # TODO: intégration complète ComfyUI
-            else:
-                self.result_area.setText("⚠️ ComfyUI non disponible\nLancez ComfyUI sur le port 8188")
-        except:
-            self.result_area.setText("⚠️ ComfyUI non disponible\nLancez ComfyUI sur le port 8188")
+        # Lancer la génération dans un thread
+        self.gen_thread = ImageGenerationThread(
+            prompt,
+            self.gen_model_combo.currentText(),
+            int(self.size_combo.currentText().split('x')[0]),
+            int(self.size_combo.currentText().split('x')[1])
+        )
+        self.gen_thread.finished.connect(self._on_generation_finished)
+        self.gen_thread.start()
+    
+    def _on_generation_finished(self, image_path):
+        """Appelé quand la génération est terminée."""
+        if image_path and os.path.exists(image_path):
+            pixmap = QPixmap(image_path).scaled(
+                self.result_area.size(), Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation
+            )
+            self.result_area.setPixmap(pixmap)
+        else:
+            self.result_area.setText("❌ Erreur lors de la génération")
 
 
 class VisionPage(QWidget):
