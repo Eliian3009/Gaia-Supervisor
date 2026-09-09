@@ -7,12 +7,22 @@ from __future__ import annotations
 
 import threading
 import time
+import logging
 from typing import Optional, Callable
 from dataclasses import dataclass
+
+logger = logging.getLogger(__name__)
 
 try:
     import cv2
     CV2_AVAILABLE = True
+    # Suppress obsensor (Orbbec) error spam
+    import os as _os
+    _os.environ.setdefault('OPENCV_LOG_LEVEL', 'SILENT')
+    # Use DirectShow on Windows (more stable, avoids obsensor errors)
+    import platform as _platform
+    _IS_WINDOWS = _platform.system() == "Windows"
+    _CAP_BACKEND = cv2.CAP_DSHOW if _IS_WINDOWS else cv2.CAP_ANY
 except ImportError:
     CV2_AVAILABLE = False
 
@@ -44,8 +54,8 @@ class CameraDevice:
         if not CV2_AVAILABLE:
             return False
         
-        # Essayer ANY d'abord (le plus compatible)
-        self.cap = cv2.VideoCapture(self.index, cv2.CAP_ANY)
+        # Use DirectShow on Windows (avoids obsensor errors)
+        self.cap = cv2.VideoCapture(self.index, _CAP_BACKEND)
         if self.cap.isOpened():
             self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
             self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
@@ -134,7 +144,7 @@ class CameraManager:
         
         cameras = []
         for i in range(10):
-            cap = cv2.VideoCapture(i, cv2.CAP_ANY)
+            cap = cv2.VideoCapture(i, _CAP_BACKEND)
             if cap.isOpened():
                 w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
                 h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))

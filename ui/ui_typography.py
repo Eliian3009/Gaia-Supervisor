@@ -24,12 +24,20 @@ def ensure_ui_fonts() -> str:
         if path.is_file():
             QFontDatabase.addApplicationFont(str(path))
     families = QFontDatabase.families()
+    # Skip bitmap/non-scalable fonts that break DirectWrite
+    _bad = {"8514oem", "Fixedsys", "Modern", "MS Sans Serif", "MS Serif", "Script", "Small Fonts", "System", "Terminal"}
     for name in (FALLBACK_FAMILY, "Nunito Sans"):
         if name in families:
             _FAMILY = name
             break
     else:
-        _FAMILY = families[0] if families else "Segoe UI"
+        # Pick first scalable font, skip bitmap junk
+        for f in families:
+            if f not in _bad:
+                _FAMILY = f
+                break
+        else:
+            _FAMILY = "Segoe UI"
     _LOADED = True
     return _FAMILY
 
@@ -40,6 +48,10 @@ def organic_family() -> str:
 
 def organic_family_css() -> str:
     fam = organic_family()
+    # Filter out non-scalable/bitmap fonts (e.g. "8514oem") that break DirectWrite
+    _bad = {"8514oem", "Fixedsys", "Modern", "MS Sans Serif", "MS Serif", "Script", "Small Fonts", "System", "Terminal"}
+    if fam in _bad:
+        fam = "Segoe UI"
     return f"'Lato', '{fam}', 'Segoe UI', 'Nunito', 'Quicksand', sans-serif"
 
 
