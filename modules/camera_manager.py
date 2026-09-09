@@ -16,9 +16,10 @@ logger = logging.getLogger(__name__)
 try:
     import cv2
     CV2_AVAILABLE = True
-    # Suppress obsensor (Orbbec) error spam
+    # Suppress all OpenCV warnings/errors (obsensor, DSHOW, etc.)
     import os as _os
-    _os.environ.setdefault('OPENCV_LOG_LEVEL', 'SILENT')
+    _os.environ['OPENCV_LOG_LEVEL'] = 'SILENT'
+    cv2.setLogLevel(0)
     # Use DirectShow on Windows (more stable, avoids obsensor errors)
     import platform as _platform
     _IS_WINDOWS = _platform.system() == "Windows"
