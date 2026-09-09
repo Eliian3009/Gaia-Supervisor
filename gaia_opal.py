@@ -467,10 +467,17 @@ class GaiaOpalWindow(QMainWindow):
         return panel
 
     def _rebuild_sidebar(self) -> None:
-        """Reconstruit la barre modules expert (chips par agent)."""
+        """Reconstruit la barre modules expert (chips par agent).
+        
+        Optimisation: ne reconstruit que si nécessaire (évite les appels redondants).
+        """
+        if getattr(self, "_sidebar_dirty", False):
+            return
+        self._sidebar_dirty = True
         if hasattr(self, "expert_shell"):
             self.expert_shell.rebuild()
             self.nav_buttons = self.expert_shell.nav_buttons
+        self._sidebar_dirty = False
 
     def _sync_mode_switches(self, mode: str) -> None:
         if hasattr(self, "expert_shell"):

@@ -12,7 +12,7 @@ _FONT_FILES = (
 _LOADED = False
 _FAMILY: str | None = None
 FALLBACK_FAMILY = "Nunito"
-SIZE_BUMP = 2
+SIZE_BUMP = 3
 
 
 def ensure_ui_fonts() -> str:
@@ -40,7 +40,7 @@ def organic_family() -> str:
 
 def organic_family_css() -> str:
     fam = organic_family()
-    return f"'{fam}', 'Segoe UI', 'Nunito', 'Quicksand', sans-serif"
+    return f"'Lato', '{fam}', 'Segoe UI', 'Nunito', 'Quicksand', sans-serif"
 
 
 def chrome_px(base_px: int = 11) -> int:
