@@ -196,17 +196,14 @@ Get-PnpDevice -Class Bluetooth | Select-Object Name, Status, InstanceId | Format
 
 def bluetooth_status() -> dict:
     """État du Bluetooth."""
+    # Vérifier si le Bluetooth est activé en cherchant des appareils OK
     script = """
-Get-PnpDevice -Class Bluetooth | Where-Object {$_.Name -like '*radio*' -or $_.Name -like '*adapter*'} | Select-Object Name, Status | Format-List
+$devices = Get-PnpDevice -Class Bluetooth | Where-Object {$_.Status -eq 'OK'}
+if ($devices) { Write-Host "ENABLED" } else { Write-Host "DISABLED" }
 """
     code, out, err = run_ps(script)
-    if code != 0:
-        return {"enabled": False, "error": err}
-    
-    for line in out.split('\n'):
-        if "Status" in line and ":" in line:
-            status = line.split(":", 1)[1].strip().lower()
-            return {"enabled": status == "ok", "status": status}
+    if code == 0 and "ENABLED" in out:
+        return {"enabled": True, "status": "ok"}
     return {"enabled": False, "status": "unknown"}
 
 

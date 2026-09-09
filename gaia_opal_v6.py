@@ -1,4 +1,4 @@
-"""Gaia-Opal v6 — Version finale avec dépanne"""
+"""Gaia-Opal v6 — Version finale avec dépanne."""
 import os
 import sys
 import bootstrap
@@ -114,7 +114,7 @@ class NetworkTable(QTableWidget):
         self.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
         self.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.verticalHeader().setVisible(False)
-        self.setMinimumHeight(120)
+        self.setMinimumHeight(150)
         self.setStyleSheet("""
             QTableWidget {
                 background: #111;
@@ -176,7 +176,6 @@ class NetworkControlWidget(QWidget):
         else:
             self.table = NetworkTable(["Nom", "Status", "ID"])
         
-        self.table.setMinimumHeight(150)
         layout.addWidget(self.table)
         
         # Boutons de contrôle
@@ -205,7 +204,7 @@ class NetworkControlWidget(QWidget):
         # Résultats
         self.results_area = QTextEdit()
         self.results_area.setReadOnly(True)
-        self.results_area.setMaximumHeight(80)
+        self.results_area.setMaximumHeight(100)
         self.results_area.setPlaceholderText("Résultats...")
         layout.addWidget(self.results_area)
         
@@ -289,7 +288,8 @@ class NetworkControlWidget(QWidget):
                 else:
                     self.results_area.append("⚠️ Aucun réseau ouvert trouvé")
             else:
-                self.results_area.append("❌ Aucun réseau trouvé (vérifiez que le WiFi est activé)")
+                self.results_area.append("❌ Aucun réseau trouvé")
+                self.results_area.append("💡 WiFi nécessite: admin + localisation")
         elif self.device_type == "bluetooth":
             ok, msg = bluetooth_disable()
             self.results_area.append(f"⚡ {msg}")
@@ -321,8 +321,10 @@ class NetworkControlWidget(QWidget):
                 self.results_area.append(f"📡 {len(networks)} réseau(x) trouvé(s)")
             else:
                 self.results_area.append("❌ Aucun réseau trouvé")
-                self.results_area.append("💡 Activez le WiFi et les services de localisation")
-                self.results_area.append("💡 Lancez Gaia-Opal en tant qu'administrateur")
+                self.results_area.append("💡 WiFi scan nécessite:")
+                self.results_area.append("   - Privilèges administrateur")
+                self.results_area.append("   - Services de localisation activés")
+                self.results_area.append("   - Lancez Gaia-Opal en tant qu'admin")
         elif self.device_type == "bluetooth":
             devices = bluetooth_scan()
             if devices:
