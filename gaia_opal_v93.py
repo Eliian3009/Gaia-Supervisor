@@ -1491,7 +1491,7 @@ class GaiaOpalWindow(QMainWindow):
         sidebar_layout.addSpacing(24)
         
         self.nav_buttons = []
-        for label in ["Accueil", "Chat", "Réseau", "Création", "Vision", "Configuration"]:
+        for label in ["Accueil", "Chat", "Réseau", "Création", "Vision", "DeepTutor", "Configuration"]:
             btn = SidebarButton(f"  {label}")
             btn.clicked.connect(lambda checked, l=label: self._on_nav(l))
             sidebar_layout.addWidget(btn)
@@ -1518,6 +1518,11 @@ class GaiaOpalWindow(QMainWindow):
         self.center_stack.addWidget(self.creation_page)
         self.center_stack.addWidget(self.vision_page)
         self.center_stack.addWidget(self.config_page)
+        
+        # DeepTutor
+        from ui.deeptutor_page import DeepTutorPage
+        self.deeptutor_page = DeepTutorPage(self)
+        self.center_stack.addWidget(self.deeptutor_page)  # 6
         
         layout.addWidget(self.center_stack, 1)
         
@@ -1578,7 +1583,7 @@ class GaiaOpalWindow(QMainWindow):
         
         pages = {
             "Accueil": 0, "Chat": 1, "Réseau": 2,
-            "Création": 3, "Vision": 4, "Configuration": 5
+            "Création": 3, "Vision": 4, "DeepTutor": 5, "Configuration": 6
         }
         idx = pages.get(label, 0)
         self.center_stack.setCurrentIndex(idx)
