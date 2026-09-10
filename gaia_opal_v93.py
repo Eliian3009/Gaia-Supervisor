@@ -1491,7 +1491,7 @@ class GaiaOpalWindow(QMainWindow):
         sidebar_layout.addSpacing(24)
         
         self.nav_buttons = []
-        for label in ["Accueil", "Chat", "Réseau", "Création", "Vision", "DeepTutor", "Reconnaissance", "Configuration"]:
+        for label in ["Accueil", "Chat", "Réseau", "Création", "Vision", "DeepTutor", "Reconnaissance", "Voix", "Configuration"]:
             btn = SidebarButton(f"  {label}")
             btn.clicked.connect(lambda checked, l=label: self._on_nav(l))
             sidebar_layout.addWidget(btn)
@@ -1528,6 +1528,11 @@ class GaiaOpalWindow(QMainWindow):
         from ui.face_recognition_page import FaceRecognitionPage
         self.face_page = FaceRecognitionPage(self)
         self.center_stack.addWidget(self.face_page)  # 7
+        
+        # Voix
+        from ui.voice_page import VoicePage
+        self.voice_page = VoicePage(self)
+        self.center_stack.addWidget(self.voice_page)  # 8
         
         layout.addWidget(self.center_stack, 1)
         
@@ -1589,7 +1594,7 @@ class GaiaOpalWindow(QMainWindow):
         pages = {
             "Accueil": 0, "Chat": 1, "Réseau": 2,
             "Création": 3, "Vision": 4, "DeepTutor": 5,
-            "Reconnaissance": 6, "Configuration": 7
+            "Reconnaissance": 6, "Voix": 7, "Configuration": 8
         }
         idx = pages.get(label, 0)
         self.center_stack.setCurrentIndex(idx)
