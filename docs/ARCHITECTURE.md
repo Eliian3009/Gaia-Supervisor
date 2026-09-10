@@ -30,8 +30,8 @@ Gaia est organisé en **quatre couches** : noyau OS, logique métier, applicatio
 
 | Propriété | Valeur |
 |-----------|--------|
-| Apps enregistrées | **24** (`apps/registry.py`) |
-| Agents spécialisés | **7** (`core/specialist_agents.py`) |
+| Apps enregistrées | **34** (`apps/registry.py`) |
+| Agents spécialisés | **9** (`core/specialist_agents.py`) |
 | Outils ToolRegistry | **~151** (scan `modules/` + manifest) |
 | Modes UI | **Simple** (novice) · **Expert** |
 | Réseau | SIM auto · matériel Windows · Trust=0 |
