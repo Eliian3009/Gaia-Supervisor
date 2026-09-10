@@ -91,7 +91,7 @@ class ProviderPage(QWidget):
         
         # Tableau
         self.keys_table = QTableWidget()
-        self.keys_table.setHorizontalHeaderLabels(["Provider", "Statut", "Variable", "Clé"])
+        self.keys_table.setHorizontalHeaderLabels(["Provider", "Statut", "Limites", "Clé"])
         self.keys_table.horizontalHeader().setStretchLastSection(True)
         layout.addWidget(self.keys_table)
         
@@ -237,7 +237,7 @@ class ProviderPage(QWidget):
             name_item.setData(Qt.ItemDataRole.UserRole, pid)
             self.keys_table.setItem(row, 0, name_item)
             self.keys_table.setItem(row, 1, QTableWidgetItem(info["status_label"]))
-            self.keys_table.setItem(row, 2, QTableWidgetItem(info["env_var"]))
+            self.keys_table.setItem(row, 2, QTableWidgetItem(info.get("limits", "")))
             self.keys_table.setItem(row, 3, QTableWidgetItem("***" + key[-4:]))
     
     def _import_env(self):
