@@ -1,6 +1,6 @@
 # Architecture — Gaia-OS / Gaia-Opal
 
-**Version :** `v1.2.0-opal` · **Dernière MAJ :** 2026-08-10  
+**Version :** `v1.2.0-opal` · **Dernière MAJ :** 2026-09-10  
 **Référence :** [`ETAT-PROJET.md`](../ETAT-PROJET.md) · [`ENTRYPOINTS.md`](ENTRYPOINTS.md) · [`REPRISE-ZERO.md`](REPRISE-ZERO.md)
 
 ---
@@ -402,7 +402,127 @@ Voir [`BUILD-AND-INSTALL.md`](BUILD-AND-INSTALL.md) · [`installer/README-INSTAL
 
 ---
 
-## 17. Legacy et hors périmètre
+## 17. Pentest Hub
+
+### Architecture
+
+```
+apps/pentest_hub/panel.py — PentestHubPanel (BaseAppPanel)
+├── 8 onglets (Scan, Exploit, Bruteforce, Web, Réseau, Post-Exploit, Batch, Rapport, OSINT)
+├── ~50 boutons avec descriptions
+├── Presets (rapide, complet, furtif, agressif)
+├── Parsing Nmap/Hydra/Metasploit
+└── Export rapports (JSON, HTML, Markdown)
+```
+
+### Sécurité
+
+| Risque | Sévérité | Mitigation |
+|--------|----------|------------|
+| `shell=True` avec entrées utilisateur | HIGH | Utiliser `shell=False` + liste args, ou `shlex.quote()` |
+| target non validé (IP/domaine) | MEDIUM | Valider avec `ipaddress` module |
+| user non validé (alphanumérique) | MEDIUM | Restreindre à `[a-zA-Z0-9_]+` |
+
+**Trust=0:** Toutes les commandes sont loguées (`_log_action`) et affichées avant exécution.
+
+---
+
+## 18. Module RAG (Retrieval Augmented Generation)
+
+### Architecture
+
+```
+apps/rag/panel.py — RagPanel (BaseAppPanel)
+├── Onglet Importer (dossier/fichier)
+├── Onglet Rechercher (similarité sémantique)
+└── Onglet Chat (conversation avec documents)
+
+modules/rag_docs.py — Moteur RAG
+├── index_docs() — Indexation de dossier
+├── ingest_capture() — Indexation de fichier
+├── docs_query() — Recherche sémantique
+└── index_info() — Statistiques de l'index
+```
+
+### Pipeline
+
+```
+Document (PDF/DOCX/TXT/MD)
+    │
+    ▼
+rag_docs.index_docs() → découpage en chunks
+    │
+    ▼
+Embeddings locaux (Ollama nomic-embed-text)
+    │
+    ▼
+Stockage vectoriel (GAIA_BASE/memory/)
+    │
+    ▼
+docs_query(question) → similarité cosinus → top_k résultats
+```
+
+### Caractéristiques
+
+- **100% offline** — aucun appel cloud
+- **Formats supportés** : PDF, DOCX, TXT, MD, CSV, JSON, LOG
+- **Embeddings locaux** via Ollama (nomic-embed-text)
+- **Stockage** : `GAIA_BASE/memory/rag_index/`
+
+---
+
+## 19. Bridge Rust FFI
+
+### Architecture
+
+```
+modules/gaia_ffi.py — Bridge ctypes → Rust DLL
+├── Chargement DLL (Windows .dll, Linux .so, macOS .dylib)
+├── Types FFI (wifi_scan_ffi, bt_scan_ffi, usb_scan_ffi, etc.)
+├── Parsing JSON des réponses
+└── Fallback Python si DLL absente
+
+modules/gaia_rust_bridge.py — Wrapper Pythonique
+├── wifi_scan() → dict[str, Any]
+├── wifi_status() → dict[str, Any]
+├── bt_scan() → dict[str, Any]
+├── usb_scan() → dict[str, Any]
+└── is_rust_available() → bool
+```
+
+### Intégration Network Panel
+
+```
+apps/network/panel.py — NetworkPanel
+├── _network_module() → gaia_rust_bridge (fallback: network_devices)
+├── _bt_module() → gaia_rust_bridge (fallback: bluetooth_devices)
+├── _usb_tab() → usb_scan via bridge
+└── _rust_available: bool (disponibilité DLL)
+```
+
+### Contrat API
+
+```python
+# Succès
+{"ok": True, "result": {...}, "backend": "rust"}
+
+# Échec
+{"ok": False, "error": "description", "code": "error_code"}
+
+# Fallback Python (si DLL absente)
+{"ok": True, "result": {...}, "backend": "sim"}
+```
+
+### DLL disponibles
+
+| Plateforme | Fichier | Taille |
+|------------|---------|--------|
+| Windows | `modules/gaia_network.dll` | ~3.5 MB |
+| Linux | `modules/libgaia_network.so` | ~3.1 MB |
+
+---
+
+## 20. Legacy et hors périmètre
 
 | Élément | Statut |
 |---------|--------|
@@ -414,7 +534,7 @@ Voir [`BUILD-AND-INSTALL.md`](BUILD-AND-INSTALL.md) · [`installer/README-INSTAL
 
 ---
 
-## 18. Liens
+## 19. Liens
 
 | Document | Sujet |
 |----------|-------|

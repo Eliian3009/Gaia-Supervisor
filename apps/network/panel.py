@@ -35,8 +35,18 @@ class NetworkPanel(BaseAppPanel):
         self._last_wifi_result: dict[str, Any] | None = None
         self._last_bt_result: dict[str, Any] | None = None
         self._wifi_backend = ""
+        self._rust_available = False
         self._init_backend_prefs()
+        self._check_rust_bridge()
         self._build_ui()
+
+    def _check_rust_bridge(self) -> None:
+        """Vérifie si le bridge Rust FFI est disponible."""
+        try:
+            from modules.gaia_rust_bridge import is_rust_available
+            self._rust_available = is_rust_available()
+        except Exception:
+            self._rust_available = False
 
     def _init_backend_prefs(self) -> None:
         try:
@@ -156,8 +166,9 @@ class NetworkPanel(BaseAppPanel):
         tabs = QTabWidget()
         tabs.addTab(self._wifi_tab(), "Wi-Fi")
         tabs.addTab(self._bt_tab(), "Bluetooth")
+        tabs.addTab(self._usb_tab(), "USB")
         if simple_ui_enabled():
-            self.add_expert_section(tabs, "Détails Wi-Fi / Bluetooth")
+            self.add_expert_section(tabs, "Détails Wi-Fi / Bluetooth / USB")
         else:
             self.body_layout.addWidget(tabs, 1)
 
@@ -235,6 +246,56 @@ class NetworkPanel(BaseAppPanel):
         self.bt_brut.setMaximumHeight(100)
         layout.addWidget(self.bt_brut)
         return page
+
+    def _usb_tab(self) -> QWidget:
+        """Onglet USB — scan de périphériques via bridge Rust."""
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        self.usb_status = QLabel("Périphériques USB — prêt")
+        self.usb_status.setObjectName("muted")
+        layout.addWidget(self.usb_status)
+        self.usb_list = QListWidget()
+        layout.addWidget(self.usb_list, 1)
+        row = QHBoxLayout()
+        scan_btn = QPushButton("🔍 Scanner USB")
+        scan_btn.setToolTip("Scanner les périphériques USB (bridge Rust)")
+        scan_btn.clicked.connect(self._usb_scan)
+        row.addWidget(scan_btn)
+        layout.addLayout(row)
+        self.usb_brut_btn = QPushButton("Brut")
+        self.usb_brut_btn.setCheckable(True)
+        self.usb_brut_btn.setToolTip("Afficher la réponse JSON brute du scan USB")
+        self.usb_brut_btn.toggled.connect(self._toggle_usb_brut)
+        layout.addWidget(self.usb_brut_btn)
+        self.usb_brut = QPlainTextEdit()
+        self.usb_brut.setReadOnly(True)
+        self.usb_brut.setVisible(False)
+        self.usb_brut.setMaximumHeight(100)
+        layout.addWidget(self.usb_brut)
+        return page
+
+    def _toggle_usb_brut(self, visible: bool) -> None:
+        self.usb_brut.setVisible(visible)
+
+    def _usb_scan(self) -> None:
+        """Scan USB via bridge Rust (fallback Python si DLL absente)."""
+        try:
+            from modules.gaia_rust_bridge import usb_scan
+            res = self._normalize(usb_scan())
+        except Exception as e:
+            res = {"ok": False, "error": f"Bridge USB indisponible: {e}"}
+
+        self.usb_list.clear()
+        if res.get("ok"):
+            devices = res.get("result", {}).get("devices", [])
+            for dev in devices:
+                label = dev.get("name", str(dev)) if isinstance(dev, dict) else str(dev)
+                self.usb_list.addItem(label)
+            self.usb_status.setText(f"{self.usb_list.count()} périphérique(s) USB.")
+            self.set_status(f"{self.usb_list.count()} périphérique(s) USB.", True)
+        else:
+            self.usb_status.setText(res.get("error", "Scan USB impossible"))
+            self.set_status(res.get("error", "Scan USB impossible"), False)
 
     def _confirm_force(self, action: str) -> bool:
         return (
