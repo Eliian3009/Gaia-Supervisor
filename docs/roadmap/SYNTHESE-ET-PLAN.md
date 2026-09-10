@@ -280,10 +280,15 @@ class DocumentRAG:
 | **Compagnon** | P6 | 8j | 6 |
 | **Analytics** | P6 | 6j | 6 |
 
-**Total :** ~75 jours-homme  
-**Modules actuels :** 6  
+| **Superpowers** | P7 | 13j | 7 |
+| **Plugin System** | P7 | 10j | 7 |
+| **Coding Agent** | P8 | 9j | 8 |
+| **Superpowers CLI** | P8 | 6j | 8 |
+
+**Total :** ~110 jours-homme  
+**Modules actuels :** 8  
 **Modules à ajouter :** 12  
-**Total final :** 18 modules
+**Total final :** 20 modules
 
 ---
 
