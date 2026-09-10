@@ -136,10 +136,10 @@ fn wifi_scan_nmcli() -> Result<Vec<WifiNetwork>, WifiError> {
 #[cfg(target_os = "linux")]
 fn wifi_scan_iwlist() -> Result<Vec<WifiNetwork>, WifiError> {
     // Trouver l'interface Wi-Fi
-    let iface = find_wifi_interface_linux().unwrap_or("wlan0");
+    let iface = find_wifi_interface_linux().unwrap_or_else(|| "wlan0".to_string());
 
     let output = Command::new("iwlist")
-        .args(&[iface, "scan"])
+        .args(&[iface.as_str(), "scan"])
         .output()
         .map_err(|e| WifiError::Scan(format!("iwlist not found: {}", e)))?;
 

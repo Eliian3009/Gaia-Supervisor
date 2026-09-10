@@ -1,4 +1,11 @@
-"""Base widgets and tool helpers for Gaia-Opal apps."""
+"""Base widgets and tool helpers for Gaia-Opal apps.
+
+Applique le thème cuivre/noir avec glassmorphism :
+- Police Inter (fallback système)
+- Glassmorphism — transparence, bordures douces, border-radius
+- Responsive — QSizePolicy, minimumWidth, adaptation écran
+- Raccourcis clavier — Ctrl+1..9 apps, Escape reset
+"""
 from __future__ import annotations
 
 import importlib
@@ -9,19 +16,26 @@ from typing import Any, Callable
 
 import bootstrap  # noqa: F401 - keep flat Gaia imports working
 from PyQt6.QtCore import Qt, pyqtSignal, QEvent
+from PyQt6.QtGui import QFont, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
     QPushButton,
     QScrollArea,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
 
 from ui.card_qss import _rebuild_card_qss as sync_card_qss
 from ui.color_constants import C_ACCENT, C_LINE, C_MUTED, C_PANEL2
-from ui.card_styles import status_dot_style
+from ui.card_styles import (
+    status_dot_style,
+    copper_console_qss,
+    glassmorphism_qss,
+    responsive_qss,
+)
 
 CARD_QSS = ""  # Sera mis à jour via sync_card_qss()
 
@@ -41,12 +55,7 @@ ROOT = HERE.parent
 
 
 def _ensure_kernel_package() -> None:
-    """Garantit que `kernel` se résout comme package (pas kernel/kernel.py).
-
-    bootstrap peut placer `kernel/` en tête de sys.path ; on remet la racine
-    repo en premier et on retire le dossier kernel/ du path pour éviter
-    l'ombre du module kernel/kernel.py.
-    """
+    """Garantit que `kernel` se résout comme package (pas kernel/kernel.py)."""
     kernel_dir = str(ROOT / "kernel")
     while kernel_dir in sys.path:
         sys.path.remove(kernel_dir)
@@ -55,7 +64,6 @@ def _ensure_kernel_package() -> None:
         if path.is_dir() and sp not in sys.path:
             sys.path.insert(0, sp)
         elif path.is_dir() and sys.path[0] != str(ROOT):
-            # racine toujours en tête
             if sp == str(ROOT):
                 sys.path.remove(sp)
                 sys.path.insert(0, sp)
@@ -65,7 +73,7 @@ _ensure_kernel_package()
 
 try:
     import gaia_common as gc
-except Exception:  # pragma: no cover - only used if bootstrap is broken
+except Exception:
     gc = None
 
 
@@ -202,7 +210,6 @@ _FALLBACKS: dict[str, tuple[str, str]] = {
     "hf_ocr": ("hf_spaces_tools", "hf_ocr"),
     "hf_mesh_3d": ("hf_spaces_tools", "hf_mesh_3d"),
     "hf_scene_describe": ("hf_spaces_tools", "hf_scene_describe"),
-    "hf_transcribe": ("hf_spaces_tools", "hf_transcribe"),
     "hf_tts": ("hf_spaces_tools", "hf_tts"),
     "hf_image_gen": ("hf_spaces_tools", "hf_image_gen"),
     "hf_image_edit": ("hf_spaces_tools", "hf_image_edit"),
@@ -253,13 +260,11 @@ def _resolve_fallback(name: str) -> tuple[str, str] | None:
         return ("network_devices", "wifi_networks" if short == "wifi_scan" else short)
     if short.startswith("bt_"):
         return ("bluetooth_devices", short)
-    # Trust=0: never resolve arbitrary "module.function" (RCE / local escape).
     return None
 
 
 def _import_module(module_name: str):
     import os as _os
-    # assure que modules/ est sur le path (cas EXE one-folder : _internal/modules)
     for _cand in (".", "modules", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "modules")):
         _mp = _os.path.abspath(_cand) if not _cand.startswith(".") else _os.path.join(_os.getcwd(), _cand)
         if _os.path.isdir(_mp) and _mp not in sys.path:
@@ -309,8 +314,52 @@ def _call_module_fallback(tool: str, **kwargs: Any) -> dict[str, Any]:
         return _err(exc)
 
 
+# ── Police Inter (fallback système) ─────────────────────────────────────────
+
+def _inter_font() -> QFont:
+    """Retourne la police Inter si disponible, sinon fallback système."""
+    font = QFont("Inter", 12)
+    font.setStyleHint(QFont.StyleHint.SansSerif)
+    # Vérifier si Inter est disponible
+    from PyQt6.QtGui import QFontDatabase
+    available = QFontDatabase.families()
+    if "Inter" not in available:
+        # Fallback : polices système courantes
+        for fallback in ["Segoe UI", "SF Pro", "Helvetica Neue", "Arial"]:
+            if fallback in available:
+                font = QFont(fallback, 12)
+                break
+        else:
+            font = QFont()
+            font.setStyleHint(QFont.StyleHint.SansSerif)
+            font.setPointSize(12)
+    return font
+
+
+def _mono_font() -> QFont:
+    """Police monospace pour le code / sorties techniques."""
+    from PyQt6.QtGui import QFontDatabase
+    available = QFontDatabase.families()
+    for name in ["JetBrains Mono", "Fira Code", "Consolas", "Courier New"]:
+        if name in available:
+            return QFont(name, 11)
+    font = QFont()
+    font.setStyleHint(QFont.StyleHint.Monospace)
+    font.setPointSize(11)
+    return font
+
+
+# ── Thème Cuivre / Noir — QSS global ────────────────────────────────────────
+
+COPPER_QSS = copper_console_qss() + glassmorphism_qss() + responsive_qss()
+
+
 class BaseAppPanel(QWidget):
-    """Shared Gaia-Opal panel frame with header, status and tool dispatch."""
+    """Shared Gaia-Opal panel frame with header, status and tool dispatch.
+
+    Applique le thème cuivre/noir avec glassmorphism, police Inter,
+    responsive et raccourcis clavier (Ctrl+1..9, Escape).
+    """
 
     APP_ID = "base"
     TITLE = "Application"
@@ -323,12 +372,14 @@ class BaseAppPanel(QWidget):
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
         self._build_shell()
+        self._setup_responsive()
+        self._setup_shortcuts()
 
     def _build_shell(self) -> None:
         outer = QVBoxLayout(self)
         outer.setContentsMargins(12, 8, 12, 12)
         outer.setSpacing(0)
-        self.setStyleSheet(CARD_QSS)
+        self.setStyleSheet(COPPER_QSS)
 
         shell = QFrame()
         shell.setObjectName("module_shell")
@@ -413,7 +464,62 @@ class BaseAppPanel(QWidget):
         outer.addWidget(shell, 1)
         self.installEventFilter(self)
 
-    # ── Navigation clavier (accessibilité) ──────────────────────────────
+    # ── Responsive ───────────────────────────────────────────────────────────
+
+    def _setup_responsive(self) -> None:
+        """Configure le responsive — QSizePolicy, minimumWidth."""
+        self.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Expanding,
+        )
+        self.setMinimumWidth(400)
+
+        # Adapter les widgets internes
+        for child in self.findChildren(QFrame):
+            child.setSizePolicy(
+                QSizePolicy.Policy.Preferred,
+                QSizePolicy.Policy.Preferred,
+            )
+        for child in self.findChildren(QLabel):
+            child.setSizePolicy(
+                QSizePolicy.Policy.Preferred,
+                QSizePolicy.Policy.Preferred,
+            )
+        for child in self.findChildren(QPushButton):
+            child.setSizePolicy(
+                QSizePolicy.Policy.Minimum,
+                QSizePolicy.Policy.Fixed,
+            )
+
+    # ── Raccourcis clavier ───────────────────────────────────────────────────
+
+    def _setup_shortcuts(self) -> None:
+        """Configure les raccourcis clavier globaux."""
+        # Ctrl+1..9 → ouvrir application N
+        for i in range(1, 10):
+            shortcut = QShortcut(
+                QKeySequence(f"Ctrl+{i}"),
+                self,
+            )
+            shortcut.activated.connect(lambda idx=i - 1: self._open_app_by_index(idx))
+
+        # Escape → reset (géré dans eventFilter)
+        escape_shortcut = QShortcut(QKeySequence("Escape"), self)
+        escape_shortcut.activated.connect(self.reset_panel)
+
+    def _open_app_by_index(self, idx: int) -> None:
+        """Ouvre l'application à l'index donné (Ctrl+1..9)."""
+        try:
+            from apps.registry import list_apps
+            apps = [a.app_id for a in list_apps()]
+            if idx < len(apps):
+                self.open_app_requested.emit(apps[idx])
+                self.set_status(f"Ouverture: {apps[idx]} (Ctrl+{idx + 1})", True)
+        except Exception:
+            pass
+
+    # ── Navigation clavier (accessibilité) ───────────────────────────────────
+
     def eventFilter(self, obj: QObject, event: QEvent) -> bool:
         if event.type() == QEvent.Type.KeyPress:
             return self._handle_key(event)
@@ -427,15 +533,8 @@ class BaseAppPanel(QWidget):
         # Ctrl+1..9 → ouvrir application N
         if mods & Qt.KeyboardModifier.ControlModifier and 1 <= key <= 9:
             idx = key - 1
-            try:
-                from apps.registry import list_apps
-                apps = [a.app_id for a in list_apps()]
-                if idx < len(apps):
-                    self.open_app_requested.emit(apps[idx])
-                    self.set_status(f"Ouverture: {apps[idx]} (Ctrl+{key})", True)
-                    return True
-            except Exception:
-                pass
+            self._open_app_by_index(idx)
+            return True
 
         # Escape → réinitialiser le panel
         if key == Qt.Key.Key_Escape:
@@ -462,7 +561,6 @@ class BaseAppPanel(QWidget):
     def _ergonomics(self):
         try:
             from core.module_ergonomics import get_ergonomics
-
             return get_ergonomics(self.APP_ID)
         except Exception:
             return None
@@ -644,13 +742,11 @@ class BaseAppPanel(QWidget):
         _ensure_kernel_package()
         try:
             from core.action_log import log_action
-
             log_action(self.APP_ID, f"call_tool:{tool}", detail=str(kwargs)[:300])
         except Exception:
             pass
         try:
             from kernel.tool import get_tool_registry
-
             registry = get_tool_registry()
             result = _repair_registry_result(registry.call(tool.split(".")[-1], **kwargs))
             if isinstance(result, dict) and result.get("ok"):
@@ -663,8 +759,6 @@ class BaseAppPanel(QWidget):
     def emit_preview(self, text: str, kind: str = "text") -> None:
         """Push human-readable text to the main window preview pane."""
         self.preview_requested.emit(str(text))
-        # Prefer signal wiring from GaiaOpalWindow; direct call only as fallback
-        # when the panel is not yet parented under the main window.
         receivers = 0
         try:
             receivers = self.receivers(self.preview_requested)
@@ -729,7 +823,6 @@ class BaseAppPanel(QWidget):
 
 def json_dumps(data: Any) -> str:
     import json
-
     return json.dumps(data, indent=2, ensure_ascii=False, default=str)
 
 

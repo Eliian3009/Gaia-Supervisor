@@ -1,9 +1,16 @@
-"""ui/card_qss.py — QSS des cartes (sidebar, colonne état, modules)."""
+"""ui/card_qss.py — QSS des cartes (sidebar, colonne état, modules).
+
+Intègre le thème cuivre/noir avec glassmorphism depuis copper-console.css.
+"""
 from __future__ import annotations
 
 from ui.color_constants import (
     C_BG, C_PANEL, C_PANEL2, C_LINE, C_ACCENT, C_ACCENT_DIM, C_ACCENT2,
     C_MUTED, C_INK, C_OK, C_WARN, C_ERR, C_ON_ACCENT, C_HOVER_RGBA, C_HOVER_SOFT,
+    C_COPPER, C_COPPER_BRIGHT, C_COPPER_DARK, C_COPPER_GLOW, C_COPPER_MID,
+    C_BG_DARK, C_BG_ALT, C_BG_SURFACE,
+    C_GLASS_BG, C_GLASS_BORDER, C_GLASS_BORDER_COPPER,
+    C_TEXT_PRIMARY, C_TEXT_MUTED, C_TEXT_DIM,
 )
 from ui.wasteland_config import WASTELAND_LAYERS
 from ui.theme import THEME
@@ -73,6 +80,7 @@ def _rebuild_card_qss() -> str:
         card_border = f"border: 1px solid {C_LINE};"
         hover_glow = f"border-color: {C_HOVER_RGBA};"
 
+    # ── Glassmorphism QSS — cuivre/noir ──────────────────────────────────────
     return f"""
 QFrame#status_card, QFrame#module_card, QFrame#nav_group {{
     {card_bg}
