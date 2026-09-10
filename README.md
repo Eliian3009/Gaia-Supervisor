@@ -75,6 +75,8 @@
 
 ### 🔐 Pentest Hub — 12 onglets, 50+ boutons automatisés
 
+![Pentest Hub](docs/validation/screenshots/pentest_hub.png)
+
 | Onglet | Fonctionnalités |
 |--------|-----------------|
 | 🔍 **Scan** | Nmap rapide/complet/UDP, OS detection, vulnérabilités, découverte réseau |
@@ -92,6 +94,8 @@
 
 ### 📚 RAG Documents
 
+![RAG Documents](docs/validation/screenshots/rag.png)
+
 - **Indexation** : PDF, DOCX, TXT, MD, CSV, JSON, LOG
 - **Recherche sémantique** : Embeddings Ollama (nomic-embed-text) + Qdrant
 - **Chat contextuel** : Réponses basées sur les documents indexés
@@ -99,10 +103,21 @@
 
 ### 🎨 Thème Cuivre/Noir
 
-- Palette cuivre (#B87333) sur fond noir (#0d0d0d)
-- Glassmorphism avec transparence et bordures douces
-- Police Inter avec fallback système
-- Responsive adaptatif
+| Cube | Ga-ia Hub |
+|------|-----------|
+| ![Cube](docs/validation/screenshots/cube.png) | ![Ga-ia](docs/validation/screenshots/gaia_hub.png) |
+
+| Chat | Réseau |
+|------|--------|
+| ![Chat](docs/validation/screenshots/chat.png) | ![Réseau](docs/validation/screenshots/network.png) |
+
+| Création | Vision |
+|----------|--------|
+| ![Création](docs/validation/screenshots/creation_hub.png) | ![Vision](docs/validation/screenshots/vision.png) |
+
+| Configuration | Terminal |
+|---------------|----------|
+| ![Configuration](docs/validation/screenshots/settings.png) | ![Terminal](docs/validation/screenshots/terminal.png) |
 
 ---
 
