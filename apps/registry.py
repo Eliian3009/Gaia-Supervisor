@@ -41,7 +41,7 @@ _APPS: list[AppSpec] = [
     AppSpec("gaia_hub", "Ga-ia", "Chat, modèle et mode auto", "✨", "apps.gaia_hub.panel", "GaiaHubPanel"),
 
     # ── 💬 Communication & Création ─────────────────────────────────────
-    AppSpec("chat", "Chat", "Conversation avec Ga-ia", "💬", "gaia_chat", "GaiaChatPanel"),
+    AppSpec("chat", "Chat", "Conversation avec Ga-ia", "💬", "core.gaia_chat", "GaiaChatPanel"),
     AppSpec("voice", "Voix", "Audio local et synthèse vocale", "🔊", "apps.voice.panel", "VoicePanel"),
     AppSpec("creation_hub", "Création", "Hub création multimédia", "🎨", "apps.creation_hub.panel", "CreationHubPanel"),
     AppSpec("dreams", "Rêves", "Rêves de Gaia et illustration", "💭", "apps.dreams.panel", "DreamsPanel"),
