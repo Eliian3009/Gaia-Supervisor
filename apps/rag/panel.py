@@ -3,15 +3,25 @@
 Permet d'importer des documents (PDF, DOCX, TXT, MD, etc.), de les indexer
 avec des embeddings locaux (Ollama), et d'interroger en langage naturel.
 100% offline, sans censure.
+
+Améliorations V123 :
+- Drag & drop de fichiers/dossiers
+- Barre de progression détaillée
+- Scores de pertinence dans les résultats
+- Chat RAG conversationnel avec Ollama
 """
 from __future__ import annotations
 
+import os
+
+from PyQt6.QtCore import Qt, QTimer, QThread, pyqtSignal
+from PyQt6.QtGui import QDragEnterEvent, QDropEvent
 from PyQt6.QtWidgets import (
     QFileDialog,
     QHBoxLayout,
-    QInputDialog,
     QLabel,
     QListWidget,
+    QListWidgetItem,
     QLineEdit,
     QMessageBox,
     QPlainTextEdit,
@@ -25,8 +35,124 @@ from PyQt6.QtWidgets import (
 from apps.base import BaseAppPanel
 
 
+class IndexWorker(QThread):
+    """Worker thread pour l'indexation non-bloquante."""
+    progress = pyqtSignal(int, str)
+    finished_ok = pyqtSignal(dict)
+    error = pyqtSignal(str)
+
+    def __init__(self, paths, parent=None):
+        super().__init__(parent)
+        self.paths = paths
+
+    def run(self):
+        try:
+            from modules.rag_docs import ingest_capture, index_docs
+
+            total = len(self.paths)
+            total_added = 0
+            for i, path in enumerate(self.paths):
+                self.progress.emit(
+                    int((i / total) * 100),
+                    f"Indexation de {os.path.basename(path)} ({i+1}/{total})..."
+                )
+                if os.path.isfile(path):
+                    result = ingest_capture(path)
+                    if result.get("ok"):
+                        total_added += result.get("added", 0)
+                elif os.path.isdir(path):
+                    result = index_docs(path)
+                    if result.get("ok"):
+                        total_added += result.get("n_chunks", 0)
+
+            self.progress.emit(100, f"Terminé — {total_added} chunks ajoutés")
+            self.finished_ok.emit({"ok": True, "added": total_added, "paths": self.paths})
+        except Exception as e:
+            self.error.emit(str(e))
+
+
+class DropZone(QWidget):
+    """Zone de drag & drop pour fichiers/dossiers."""
+    files_dropped = pyqtSignal(list)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setAcceptDrops(True)
+        self.setMinimumHeight(100)
+        self.setMaximumHeight(140)
+        self.setObjectName("drop_zone")
+
+        layout = QVBoxLayout(self)
+        layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.label = QLabel("📂 Glissez-déposez vos fichiers ici\nou cliquez pour sélectionner")
+        self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.label.setWordWrap(True)
+        self.label.setObjectName("drop_label")
+        layout.addWidget(self.label)
+
+        self.setStyleSheet("""
+            QWidget#drop_zone {
+                border: 2px dashed #8B7355;
+                border-radius: 10px;
+                background: rgba(139, 115, 85, 0.08);
+            }
+            QWidget#drop_zone:hover {
+                border-color: #CD853F;
+                background: rgba(205, 133, 63, 0.12);
+            }
+            QLabel#drop_label {
+                color: #A0937D;
+                font-size: 12px;
+            }
+        """)
+
+    def dragEnterEvent(self, event: QDragEnterEvent):
+        if event.mimeData().hasUrls():
+            event.acceptProposedAction()
+            self.setStyleSheet("""
+                QWidget#drop_zone {
+                    border: 2px solid #CD853F;
+                    border-radius: 10px;
+                    background: rgba(205, 133, 63, 0.2);
+                }
+            """)
+
+    def dragLeaveEvent(self, event):
+        self.setStyleSheet("""
+            QWidget#drop_zone {
+                border: 2px dashed #8B7355;
+                border-radius: 10px;
+                background: rgba(139, 115, 85, 0.08);
+            }
+        """)
+
+    def dropEvent(self, event: QDropEvent):
+        urls = event.mimeData().urls()
+        paths = [url.toLocalFile() for url in urls if url.isLocalFile()]
+        if paths:
+            self.files_dropped.emit(paths)
+        self.setStyleSheet("""
+            QWidget#drop_zone {
+                border: 2px dashed #8B7355;
+                border-radius: 10px;
+                background: rgba(139, 115, 85, 0.08);
+            }
+        """)
+
+    def mousePressEvent(self, event):
+        files, _ = QFileDialog.getOpenFileNames(
+            self,
+            "Sélectionner des fichiers",
+            "",
+            "Documents (*.pdf *.docx *.txt *.md *.csv *.json *.log);;Tous (*)",
+        )
+        if files:
+            self.files_dropped.emit(files)
+
+
 class RagPanel(BaseAppPanel):
-    """Panneau RAG — Documents, indexation, recherche."""
+    """Panneau RAG — Documents, indexation, recherche, chat."""
 
     APP_ID = "rag"
     TITLE = "Documents RAG"
@@ -36,6 +162,8 @@ class RagPanel(BaseAppPanel):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._index_result = None
+        self._chat_history = []
+        self._worker = None
         self._build_ui()
 
     def _build_ui(self) -> None:
@@ -60,6 +188,11 @@ class RagPanel(BaseAppPanel):
         info.setObjectName("muted")
         layout.addWidget(info)
 
+        # Zone de drag & drop
+        self.drop_zone = DropZone()
+        self.drop_zone.files_dropped.connect(self._handle_dropped_files)
+        layout.addWidget(self.drop_zone)
+
         # Boutons
         row = QHBoxLayout()
 
@@ -78,7 +211,14 @@ class RagPanel(BaseAppPanel):
         # Barre de progression
         self.import_progress = QProgressBar()
         self.import_progress.setVisible(False)
+        self.import_progress.setFormat("%p% — %v")
         layout.addWidget(self.import_progress)
+
+        # Label de progression
+        self.import_progress_label = QLabel("")
+        self.import_progress_label.setObjectName("muted")
+        self.import_progress_label.setWordWrap(True)
+        layout.addWidget(self.import_progress_label)
 
         # Résultat
         self.import_result = QPlainTextEdit()
@@ -96,6 +236,46 @@ class RagPanel(BaseAppPanel):
         layout.addStretch()
         return page
 
+    def _handle_dropped_files(self, paths: list):
+        """Gère les fichiers déposés via drag & drop."""
+        if not paths:
+            return
+
+        self.import_progress.setVisible(True)
+        self.import_progress.setRange(0, 100)
+        self.import_progress.setValue(0)
+        self.import_progress_label.setText(f"Préparation de {len(paths)} fichier(s)...")
+
+        # Lancer l'indexation dans un thread séparé
+        self._worker = IndexWorker(paths)
+        self._worker.progress.connect(self._on_index_progress)
+        self._worker.finished_ok.connect(self._on_index_finished)
+        self._worker.error.connect(self._on_index_error)
+        self._worker.start()
+
+    def _on_index_progress(self, value, message):
+        self.import_progress.setValue(value)
+        self.import_progress_label.setText(message)
+
+    def _on_index_finished(self, result):
+        self.import_progress.setVisible(False)
+        self.import_progress_label.setText("")
+        added = result.get("added", 0)
+        paths = result.get("paths", [])
+        msg = (
+            f"✅ Indexation terminée\n"
+            f"Fichiers traités : {len(paths)}\n"
+            f"Chunks ajoutés : {added}"
+        )
+        self.import_result.setPlainText(msg)
+        self.set_status(f"{added} chunks ajoutés", True)
+
+    def _on_index_error(self, error_msg):
+        self.import_progress.setVisible(False)
+        self.import_progress_label.setText("")
+        self.import_result.setPlainText(f"❌ Erreur : {error_msg}")
+        self.set_status(f"Erreur : {error_msg}", False)
+
     def _import_folder(self) -> None:
         folder = QFileDialog.getExistingDirectory(self, "Sélectionner un dossier")
         if not folder:
@@ -103,6 +283,7 @@ class RagPanel(BaseAppPanel):
 
         self.import_progress.setVisible(True)
         self.import_progress.setRange(0, 0)  # Indéterminé
+        self.import_progress_label.setText(f"Indexation de {folder}...")
         self.import_result.setPlainText(f"Indexation de {folder}...")
 
         try:
@@ -125,6 +306,7 @@ class RagPanel(BaseAppPanel):
             self.set_status(f"Erreur : {e}", False)
         finally:
             self.import_progress.setVisible(False)
+            self.import_progress_label.setText("")
 
     def _import_file(self) -> None:
         file, _ = QFileDialog.getOpenFileName(
@@ -138,6 +320,7 @@ class RagPanel(BaseAppPanel):
 
         self.import_progress.setVisible(True)
         self.import_progress.setRange(0, 0)
+        self.import_progress_label.setText(f"Indexation de {os.path.basename(file)}...")
         self.import_result.setPlainText(f"Indexation de {file}...")
 
         try:
@@ -161,6 +344,7 @@ class RagPanel(BaseAppPanel):
             self.set_status(f"Erreur : {e}", False)
         finally:
             self.import_progress.setVisible(False)
+            self.import_progress_label.setText("")
 
     def _show_index_info(self) -> None:
         try:
@@ -196,8 +380,13 @@ class RagPanel(BaseAppPanel):
 
         layout.addLayout(row)
 
-        # Résultats
+        # Résultats avec scores
+        results_label = QLabel("Résultats (pertinence décroissante) :")
+        results_label.setObjectName("muted")
+        layout.addWidget(results_label)
+
         self.search_results = QListWidget()
+        self.search_results.itemSelectionChanged.connect(self._on_result_selected)
         layout.addWidget(self.search_results, 1)
 
         # Détail
@@ -230,17 +419,43 @@ class RagPanel(BaseAppPanel):
             for r in results:
                 score = r.get("score", 0)
                 source = r.get("source", r.get("src", "Inconnu"))
-                text = r.get("text", "")[:100]
-                label = f"[{score:.2f}] {source}: {text}..."
-                self.search_results.addItem(label)
+                text = r.get("text", "")[:120]
+                mode = r.get("mode", "")
+                label = f"[{score:.3f}] {source} ({mode}): {text}..."
+                item = QListWidgetItem(label)
+                item.setData(Qt.ItemDataRole.UserRole, r)
+                self.search_results.addItem(item)
 
             self.search_detail.setPlainText(
-                f"{len(results)} résultats trouvés pour : {query}"
+                f"{len(results)} résultats trouvés pour : {query}\n"
+                f"Mode : {results[0].get('mode', 'inconnu')}"
             )
             self.set_status(f"{len(results)} résultats", True)
         except Exception as e:
             self.search_detail.setPlainText(f"❌ Erreur : {e}")
             self.set_status(f"Erreur : {e}", False)
+
+    def _on_result_selected(self):
+        item = self.search_results.currentItem()
+        if not item:
+            return
+        data = item.data(Qt.ItemDataRole.UserRole)
+        if not data:
+            return
+        source = data.get("source", data.get("src", "Inconnu"))
+        score = data.get("score", 0)
+        quality = data.get("quality", "N/A")
+        text = data.get("text", "")
+        mode = data.get("mode", "")
+        detail = (
+            f"Source : {source}\n"
+            f"Score : {score:.4f}\n"
+            f"Qualité : {quality}\n"
+            f"Mode : {mode}\n"
+            f"Chunk : {data.get('chunk', 0)}\n"
+            f"\n{text}"
+        )
+        self.search_detail.setPlainText(detail)
 
     # ── Onglet Chat ───────────────────────────────────────────────────────
 
@@ -263,6 +478,12 @@ class RagPanel(BaseAppPanel):
         self.chat_history.setPlaceholderText("L'historique de la conversation s'affichera ici...")
         layout.addWidget(self.chat_history, 1)
 
+        # Indicateur de contexte
+        self.chat_context_label = QLabel("")
+        self.chat_context_label.setObjectName("muted")
+        self.chat_context_label.setWordWrap(True)
+        layout.addWidget(self.chat_context_label)
+
         # Input
         row = QHBoxLayout()
         self.chat_input = QLineEdit()
@@ -274,6 +495,11 @@ class RagPanel(BaseAppPanel):
         send_btn.clicked.connect(self._send_chat)
         row.addWidget(send_btn)
 
+        clear_btn = QPushButton("🗑️ Effacer")
+        clear_btn.setToolTip("Effacer l'historique")
+        clear_btn.clicked.connect(self._clear_chat)
+        row.addWidget(clear_btn)
+
         layout.addLayout(row)
 
         return page
@@ -284,27 +510,50 @@ class RagPanel(BaseAppPanel):
             return
 
         self.chat_input.clear()
-        self.chat_history.appendPlainText(f"Vous : {question}")
+        self.chat_history.appendPlainText(f"Vous : {question}\n")
+        self.chat_context_label.setText("Recherche dans les documents...")
+        self.set_status("Recherche en cours...")
 
+        # Utiliser un timer pour ne pas bloquer l'UI
+        QTimer.singleShot(50, lambda: self._process_chat(question))
+
+    def _process_chat(self, question):
         try:
-            from modules.rag_docs import docs_query
+            from modules.rag_docs import rag_chat
 
-            results = docs_query(question, top_k=3)
+            result = rag_chat(question, history=self._chat_history, top_k=4)
 
-            if not results:
-                self.chat_history.appendPlainText("IA : Aucun document pertinent trouvé.")
-                return
+            if result.get("ok"):
+                answer = result.get("answer", "")
+                sources = result.get("sources", [])
+                mode = result.get("mode", "")
 
-            # Formater la réponse
-            response = "IA : D'après vos documents :\n\n"
-            for i, r in enumerate(results, 1):
-                source = r.get("source", r.get("src", "Inconnu"))
-                text = r.get("text", "")[:200]
-                response += f"{i}. [{source}] {text}...\n\n"
+                self.chat_history.appendPlainText(f"IA : {answer}\n")
+                if sources:
+                    self.chat_context_label.setText(
+                        f"Sources : {', '.join(sources)} | Mode : {mode}"
+                    )
+                else:
+                    self.chat_context_label.setText(f"Mode : {mode}")
 
-            self.chat_history.appendPlainText(response)
+                # Mettre à jour l'historique
+                self._chat_history.append({"role": "user", "content": question})
+                self._chat_history.append({"role": "assistant", "content": answer})
+                self.set_status("Réponse générée", True)
+            else:
+                error = result.get("error", "erreur inconnue")
+                self.chat_history.appendPlainText(f"IA : Erreur — {error}\n")
+                self.set_status(f"Erreur : {error}", False)
         except Exception as e:
-            self.chat_history.appendPlainText(f"IA : Erreur : {e}")
+            self.chat_history.appendPlainText(f"IA : Erreur : {e}\n")
+            self.set_status(f"Erreur : {e}", False)
+
+    def _clear_chat(self):
+        self.chat_history.clear()
+        self.chat_history.setPlaceholderText("L'historique de la conversation s'affichera ici...")
+        self.chat_context_label.setText("")
+        self._chat_history = []
+        self.set_status("Historique effacé", True)
 
     def refresh(self) -> None:
         self._show_index_info()

@@ -249,13 +249,14 @@ class NetworkPanel(BaseAppPanel):
         )
 
     def _network_module(self):
+        """Retourne le module réseau (bridge Rust en priorité, fallback Python)."""
         try:
-            # Essayer d'abord le bridge FFI Rust
-            from modules.gaia_ffi import wifi_scan, wifi_status, wifi_connect, wifi_disconnect
-            return wifi_scan, wifi_status, wifi_connect, wifi_disconnect
+            # Bridge Rust FFI avec fallback Python intégré
+            import modules.gaia_rust_bridge as bridge
+            return bridge
         except Exception:
             pass
-        
+
         try:
             return import_module("network_devices")
         except Exception:
@@ -270,6 +271,14 @@ class NetworkPanel(BaseAppPanel):
                 raise
 
     def _bt_module(self):
+        """Retourne le module Bluetooth (bridge Rust en priorité, fallback Python)."""
+        try:
+            # Bridge Rust FFI avec fallback Python intégré
+            import modules.gaia_rust_bridge as bridge
+            return bridge
+        except Exception:
+            pass
+
         try:
             return import_module("bluetooth_devices")
         except Exception:

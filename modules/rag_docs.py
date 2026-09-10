@@ -17,10 +17,10 @@ Volume 23 — RAG Gaia (memoire documentaire du projet) :
   relatif du fichier d'origine, portable) — jamais de citation invente.
 
 Le score d'un chunk face a une requete = rag_judge(chunk) * similarite_mots_cles.
-Option: si Ollama est up, on peut formater une reponse (cf supervisor /api/rag/query).
+Option: si Ollama est up, on peut formuler une reponse (cf supervisor /api/rag/query).
 
-Dependances: fitz (PyMuPDF) pour les PDF, markitdown (optionnel) pour DOCX/PPTX/...
-XLSX/HTML/RTF/EPUB/MSG, sinon text/plain natif.
+Dependances: fitz (PyMuPDF) pour les PDF, python-docx pour DOCX, markitdown (optionnel)
+pour PPTX/XLSX/HTML/RTF/EPUB/MSG, sinon text/plain natif.
 """
 import os
 import re
@@ -60,25 +60,66 @@ _NATIVE_EXTS = (".txt", ".md", ".csv", ".json", ".log")
 
 # Extensions que MarkItDown sait convertir (hors PDF géré par fitz + natifs).
 _MARKITDOWN_EXTS = (
-    ".docx", ".pptx", ".xlsx", ".html", ".htm", ".rtf",
+    ".pptx", ".xlsx", ".html", ".htm", ".rtf",
     ".epub", ".msg", ".xml", ".wav", ".mp3",
 )
 
 
+def _read_docx(path):
+    """Extrait le texte d'un fichier DOCX via python-docx.
+
+    Retourne le texte brut ou None si erreur.
+    """
+    try:
+        import docx
+        doc = docx.Document(path)
+        paragraphs = [p.text for p in doc.paragraphs if p.text.strip()]
+        # Inclure aussi les tableaux
+        for table in doc.tables:
+            for row in table.rows:
+                row_text = [cell.text for cell in row.cells if cell.text.strip()]
+                if row_text:
+                    paragraphs.append(" | ".join(row_text))
+        return "\n".join(paragraphs)
+    except Exception:
+        return None
+
+
+def _read_pdf(path):
+    """Extrait le texte d'un PDF via PyMuPDF (fitz)."""
+    try:
+        import fitz
+        doc = fitz.open(path)
+        txt = "\n".join(page.get_text() for page in doc)
+        doc.close()
+        return txt
+    except Exception:
+        return None
+
+
 def _read_file(path):
-    """Retourne le texte brut d'un fichier (pdf, texte, ou docx/pptx/xlsx via MarkItDown).
+    """Retourne le texte brut d'un fichier (pdf, texte, docx, ou markitdown).
 
     None si incompressible. MarkItDown est optionnel : si indisponible, seuls
-    les formats natifs (pdf/txt/md/csv/json/log) sont extraits — zéro regression.
+    les formats natifs (pdf/txt/md/csv/json/log/docx) sont extraits — zéro regression.
     """
     ext = os.path.splitext(path)[1].lower()
     try:
         if ext == ".pdf":
-            import fitz  # PyMuPDF
-            doc = fitz.open(path)
-            txt = "\n".join(page.get_text() for page in doc)
-            doc.close()
-            return txt
+            return _read_pdf(path)
+        elif ext == ".docx":
+            # python-docx natif (prioritaire)
+            text = _read_docx(path)
+            if text:
+                return text
+            # Fallback MarkItDown si disponible
+            if ext in _MARKITDOWN_EXTS:
+                try:
+                    from markitdown_ingest import read as _md_read
+                    return _md_read(path)
+                except Exception:
+                    pass
+            return text
         elif ext in _NATIVE_EXTS:
             with open(path, "r", encoding="utf-8", errors="replace") as f:
                 return f.read()
@@ -198,7 +239,6 @@ def _embed_texts_cached(texts_key: tuple) -> tuple:
 
 def _embed_texts(texts):
     """Vecteurs locaux via Ollama /api/embed (cache LRU). None si down."""
-    import hashlib
     model = _embed_model_name()
     key = tuple(texts) + (model,)
     res = _embed_texts_cached(key)
@@ -243,7 +283,7 @@ def index_docs(docs_dir=None):
 def _collect_entries(docs_dir) -> tuple:
     """Parcourt docs_dir et retourne (entries, n_docs) pour l'index RAG.
 
-    Gère natifs + PDF (fitz) + MarkItDown (docx/pptx/xlsx/html/rtf/epub/msg/xml).
+    Gère natifs + PDF (fitz) + DOCX (python-docx) + MarkItDown (pptx/xlsx/html/rtf/epub/msg/xml).
     Chaque chunk porte 'source' (chemin relatif, portable) pour les citations.
     """
     try:
@@ -254,7 +294,7 @@ def _collect_entries(docs_dir) -> tuple:
     n_docs = 0
     if not os.path.isdir(docs_dir):
         os.makedirs(docs_dir, exist_ok=True)
-    _SUPPORTED = (".pdf", ".txt", ".md", ".csv", ".json", ".log")
+    _SUPPORTED = (".pdf", ".docx", ".txt", ".md", ".csv", ".json", ".log")
     try:
         from markitdown_ingest import supported_extensions
         _SUPPORTED = _SUPPORTED + tuple(supported_extensions())
@@ -316,7 +356,7 @@ def _push_qdrant(entries):
     try:
         return qd.upsert(chunks)
     except Exception as e:
-        return {"ok": False, "reason": f"upsert_error: {e}"}
+        return {"ok": False, f"reason": f"upsert_error: {e}"}
 
 
 def _finalize_index(entries, n_docs, t0, docs_dir) -> dict:
@@ -386,7 +426,7 @@ def index_sources(dirs=None):
 def ingest_capture(path, source_label=None):
     """V122 (RAG capture temps-réel) : indexe UN fichier capturé à la volée.
 
-    Lut le fichier via _read_file (natif + PDF + MarkItDown docx/pptx/...),
+    Lut le fichier via _read_file (natif + PDF + DOCX + MarkItDown docx/pptx/...),
     chunk, et AJOUTE les chunks à l'index existant (append — pas de rebuild
     complet, donc temps-reel viable). Tente l'embedding si Ollama up.
     Retourne {ok, added, source}.
@@ -504,6 +544,102 @@ def docs_query(q, top_k=5):
              "chunk": c["chunk"], "text": c["text"],
              "quality": c.get("quality"), "score": round(s, 4), "mode": mode}
             for s, c in scored[:max(1, min(20, int(top_k)))]]
+
+
+def rag_chat(question, history=None, top_k=4, model=None):
+    """Chat RAG conversationnel — interroge les documents puis synthétise via Ollama.
+
+    1. Recherche les chunks pertinents (docs_query)
+    2. Construit un prompt contextuel avec l'historique + les passages
+    3. Appelle ollama_chat pour synthétiser une réponse en français
+
+    Args:
+        question: question utilisateur
+        history: liste [{"role": "user"|"assistant", "content": str}] (optionnel)
+        top_k: nombre de chunks à récupérer
+        model: modèle Ollama (défaut: gc.cfg('chat_model'))
+
+    Retourne {ok, answer, sources, chunks, mode}
+    """
+    try:
+        chunks = docs_query(question, top_k=top_k)
+    except Exception as e:
+        return {"ok": False, "error": f"recherche: {e}", "answer": "", "sources": []}
+
+    if not chunks:
+        return {
+            "ok": True,
+            "answer": "Je n'ai trouvé aucun document pertinent dans votre index. "
+                      "Veuillez d'abord indexer des documents (onglet Importer).",
+            "sources": [],
+            "chunks": [],
+            "mode": "none",
+        }
+
+    # Construire le contexte documentaire
+    context_parts = []
+    sources = []
+    for i, c in enumerate(chunks, 1):
+        src = c.get("source", c.get("src", "inconnu"))
+        score = c.get("score", 0)
+        context_parts.append(f"[Passage {i}] (source: {src}, pertinence: {score:.2f})\n{c['text']}")
+        if src not in sources:
+            sources.append(src)
+
+    context_text = "\n\n".join(context_parts)
+
+    # Construire les messages avec historique
+    system_prompt = (
+        "Tu est un assistant RAG francophone. Tu réponds UNIQUEMENT en t'appuyant "
+        "sur les passages de documents fournis. Si les passages ne contiennent pas "
+        "la réponse, dis-le honnêtement. Cite tes sources (nom du fichier). "
+        "Réponds en français, de façon claire et concise."
+    )
+
+    messages = [{"role": "system", "content": system_prompt}]
+
+    # Ajouter l'historique (limité aux 6 derniers échanges pour le contexte)
+    if history:
+        for h in history[-6:]:
+            if isinstance(h, dict) and "role" in h and "content" in h:
+                messages.append({"role": h["role"], "content": h["content"]})
+
+    # Ajouter la question avec contexte
+    user_message = (
+        f"Contexte documentaire :\n{context_text}\n\n"
+        f"Question : {question}\n\n"
+        "Réponds en français en citant tes sources."
+    )
+    messages.append({"role": "user", "content": user_message})
+
+    try:
+        answer = gc.ollama_chat(
+            messages,
+            model=model,
+            temperature=0.3,
+            fallback=False,
+        )
+        if not answer:
+            # Fallback: retourner les passages bruts si Ollama ne répond pas
+            answer = (
+                "Ollama n'a pas répondu. Voici les passages les plus pertinents :\n\n"
+                + context_text[:1500]
+            )
+        return {
+            "ok": True,
+            "answer": answer,
+            "sources": sources,
+            "chunks": chunks,
+            "mode": chunks[0].get("mode", "unknown") if chunks else "unknown",
+        }
+    except Exception as e:
+        return {
+            "ok": False,
+            "error": str(e),
+            "answer": f"Erreur lors de la synthèse : {e}",
+            "sources": sources,
+            "chunks": chunks,
+        }
 
 
 def index_info():
