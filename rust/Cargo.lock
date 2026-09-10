@@ -1450,6 +1450,7 @@ dependencies = [
  "gaia-core",
  "gaia-trust",
  "rand 0.8.7",
+ "regex",
  "serde",
  "serde_json",
  "sha2 0.10.9",

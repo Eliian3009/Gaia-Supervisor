@@ -250,6 +250,13 @@ class NetworkPanel(BaseAppPanel):
 
     def _network_module(self):
         try:
+            # Essayer d'abord le bridge FFI Rust
+            from modules.gaia_ffi import wifi_scan, wifi_status, wifi_connect, wifi_disconnect
+            return wifi_scan, wifi_status, wifi_connect, wifi_disconnect
+        except Exception:
+            pass
+        
+        try:
             return import_module("network_devices")
         except Exception:
             try:

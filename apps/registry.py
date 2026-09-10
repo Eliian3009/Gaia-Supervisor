@@ -33,6 +33,8 @@ _APPS: list[AppSpec] = [
     AppSpec("gaia_hub", "Ga-ia", "Chat, modèle et mode auto", "✨", "apps.gaia_hub.panel", "GaiaHubPanel"),
     AppSpec("creation_hub", "Création", "Hub création multimédia", "🎨", "apps.creation_hub.panel", "CreationHubPanel"),
     AppSpec("connection_hub", "Connexion", "Wi-Fi, Bluetooth, USB", "📶", "apps.connection_hub.panel", "ConnectionHubPanel"),
+    AppSpec("pentest_hub", "Pentest Hub", "Outils d'audit et de test d'intrusion automatisés", "🔐", "apps.pentest_hub.panel", "PentestHubPanel"),
+    AppSpec("rag", "Documents RAG", "Indexez et interrogez vos documents", "📚", "apps.rag.panel", "RagPanel"),
     AppSpec("settings", "Paramètres", "Sync comptes et métadonnées", "⚙", "apps.settings.panel", "SettingsPanel"),
     AppSpec("notes", "Bloc-notes", "Notes locales", "📝", "apps.notes.panel", "NotesPanel"),
     AppSpec("contacts", "Contacts", "Carnet d'adresses", "👤", "apps.contacts.panel", "ContactsPanel"),
@@ -68,10 +70,10 @@ _APPS: list[AppSpec] = [
 EXPERT_NAV_GROUPS: list[tuple[str, list[str]]] = [
     ("✨ Ga-ia", ["cube", "gaia_hub"]),
     ("💬 Parler & Créer", ["chat", "dreams", "studio3d", "voice", "imagegen", "creation_hub"]),
-    ("📅 Quotidien", ["agenda", "mail", "files", "knowledge", "network", "plugins", "notes", "contacts"]),
+    ("📅 Quotidien", ["agenda", "mail", "files", "knowledge", "rag", "network", "plugins", "notes", "contacts"]),
     ("🏠 Environnement", ["home", "sense", "world", "vision", "connection_hub"]),
-    ("🚀 Agent & Ops", ["autopilot", "skills", "fleet", "deploy", "terminal", "codegraph", "health", "github", "unreal"]),
-    ("📁 Fichiers & Savoir", ["files", "knowledge"]),
+    ("🚀 Agent & Ops", ["autopilot", "skills", "fleet", "deploy", "terminal", "codegraph", "health", "github", "unreal", "pentest_hub"]),
+    ("📁 Fichiers & Savoir", ["files", "knowledge", "rag"]),
     ("⚙ Paramètres", ["settings"]),
 ]
 
