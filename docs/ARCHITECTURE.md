@@ -13,10 +13,10 @@ Gaia est organisé en **quatre couches** : noyau OS, logique métier, applicatio
 ┌──────────────────────────────────────────────────────────────────────────┐
 │  COUCHE PRÉSENTATION — Gaia-Opal (PyQt6)                                 │
 │  gaia_opal.py · ui/ · gaia_chat.py                                       │
-│  Mode simple (GaiaMinimalShell) │ Mode expert (24 modules + inspecteur)  │
+│  Mode simple (GaiaMinimalShell) │ Mode expert (34 modules + inspecteur)  │
 ├──────────────────────────────────────────────────────────────────────────┤
 │  COUCHE APPLICATIONS — apps/                                             │
-│  registry.py (24 AppSpec) · */panel.py (BaseAppPanel) · call_tool()      │
+│  registry.py (34 AppSpec) · */panel.py (BaseAppPanel) · call_tool()      │
 ├──────────────────────────────────────────────────────────────────────────┤
 │  COUCHE MÉTIER — core/ + modules/                                        │
 │  config · savoir · agents · réseau · mail · vision · backup · RAG…       │
@@ -81,7 +81,7 @@ Fichier : `gaia_opal.py` · classe `GaiaOpalWindow(QMainWindow)`
 │ [Bannière kernel — dégradé / erreur boot]                               │
 ├──────────────┬──────────────────────────────────────┬───────────────────┤
 │ ExpertSidebar│           CenterStage                │ InsightRail       │
-│   284 px     │     QStackedWidget (24 panneaux)     │     300 px        │
+│   284 px     │     QStackedWidget (34 panneaux)     │     300 px        │
 │              │     fil d'Ariane · chrome module     │  ┌─────────────┐ │
 │ · 5 groupes  │                                      │  │ État        │ │
 │ · filtre     │                                      │  │ Créations   │ │
@@ -145,7 +145,7 @@ En mode novice : sidebar et inspecteur masqués (`inspector.setMaximumWidth(0)`)
 
 - Sidebar visible (284 px), inspecteur visible (300 px)
 - Panneau courant dans `CenterStage.stack`
-- 24 modules groupés via `EXPERT_NAV_GROUPS` dans `apps/registry.py`
+- 34 modules groupés via `EXPERT_NAV_GROUPS` dans `apps/registry.py`
 - Vue panneau simplifiée si `GAIA_SIMPLE_UI=1` (défaut) — `apps/base.py`
 
 ---
@@ -352,7 +352,7 @@ GaiaAgent / Terminal       ← commandes autopilot on|off
 | Chemin | Contenu |
 |--------|---------|
 | `config/gaia.json` | Config principale (IPs, OAuth, flags) |
-| `config/gaia_apps_manifest.json` | Manifest unifié 24 apps + outils |
+| `config/gaia_apps_manifest.json` | Manifest unifié 34 apps + outils |
 | `state/layout.json` | Ordre panneaux expert (V33) |
 | `state/nodes.json` | État cluster |
 | `memory/memory.json` | Faits mémorisés |

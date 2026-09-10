@@ -8,7 +8,7 @@
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  UI PyQt6 (24 apps)  →  Autopilot  →  agent_loop O-R-A-V    │
+│  UI PyQt6 (34 apps)  →  Autopilot  →  agent_loop O-R-A-V    │
 │       ↓                        ↓              ↓              │
 │  ToolRegistry          goal_queue.json    Ollama + bridges   │
 │       ↓                        ↓              ↓              │
@@ -72,11 +72,11 @@
 | Skills SKILL.md | `wifi-force`, `orca-fleet`, `engineering/*` + skills GAIA importés | `skills_list`, `skills_match` |
 | Traces HF | trace-commons | `hf_trace_donate`, `gaia_trace_export` |
 | Spaces HF | OCR, TRELLIS, Omni-Image | `hf_*` (opt-in) |
-| Réorg agents | manifest 24 apps | `gaia_apps_manifest_status`, `gaia_reorg_audit` |
+| Réorg agents | manifest 34 apps | `gaia_apps_manifest_status`, `gaia_reorg_audit` |
 
 ---
 
-## 5. Manifest unifié 24 apps
+## 5. Manifest unifié 34 apps
 
 **Fichier :** `config/gaia_apps_manifest.json` (généré)
 
@@ -125,8 +125,8 @@ Fusionne :
 
 | Document | Contenu |
 |----------|---------|
-| `docs/EQUIPE-AGENTS.md` | 7 agents UI × 24 apps × sidebar |
-| `docs/GAIA-OS-SPACES-STACK.md` | 24 apps × Spaces |
+| `docs/EQUIPE-AGENTS.md` | 7 agents UI × 34 apps × sidebar |
+| `docs/GAIA-OS-SPACES-STACK.md` | 34 apps × Spaces |
 | `docs/AGENT-MEMORY-LAYERS.md` | Task canvas L0–L3 |
 | `docs/AGENT-TRACES-DATASETS.md` | Datasets HF |
 | `docs/INTEGRATIONS.md` | 10 intégrations |

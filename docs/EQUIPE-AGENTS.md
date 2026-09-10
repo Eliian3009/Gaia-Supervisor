@@ -2,7 +2,7 @@
 
 **Version :** v1.2.0-opal · Code : `core/agents/` · UI v3 : `ui/expert_sidebar.py`, `ui/gaia_minimal.py`
 
-Ce document décrit l'**équipe des 7 agents UI**, leur ordre logique, la couverture des **24 apps** et le lien avec la sidebar expert et la pile backend.
+Ce document décrit l'**équipe des 7 agents UI**, leur ordre logique, la couverture des **34 apps** et le lien avec la sidebar expert et la pile backend.
 
 ---
 
@@ -52,7 +52,7 @@ Ce document décrit l'**équipe des 7 agents UI**, leur ordre logique, la couver
 | 🚀 **Ops** | `autopilot`, `deploy`, `github`, `fleet`, `codegraph`, `terminal`, `skills`, `unreal` | 8 |
 | 🧊 **(shell)** | `cube` — accueil mode simple, pas d'agent dédié | 1 |
 
-**Total :** 23 apps routées + 1 shell = **24 apps** du registre.
+**Total :** 23 apps routées + 1 shell = **34 apps** du registre.
 
 ---
 
@@ -164,6 +164,6 @@ missing = uncovered_app_ids()                     # → [] si couverture complè
 ## 8. Voir aussi
 
 - [`AGENTS-SPECIALISES.md`](AGENTS-SPECIALISES.md) — mots-clés et phrases types par agent
-- [`APPS.md`](APPS.md) — catalogue des 24 modules
+- [`APPS.md`](APPS.md) — catalogue des 34 modules
 - [`AGENT-STACK.md`](AGENT-STACK.md) — pile Autopilot / agent_loop / gaia_agents
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — vue système v1.2

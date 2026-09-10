@@ -212,5 +212,5 @@ En mode **auto**, le chip ✨ reste sélectionné ; la détection est automatiqu
 
 - [EQUIPE-AGENTS.md](EQUIPE-AGENTS.md) — matrice équipe × apps × sidebar
 - [GUIDE-NOVICE-MINIMAL.md](tuto/GUIDE-NOVICE-MINIMAL.md) — tutoriel complet
-- [APPS.md](APPS.md) — les 24 modules
+- [APPS.md](APPS.md) — les 34 modules
 - [KNOWLEDGE.md](KNOWLEDGE.md) — centre d'intelligence
