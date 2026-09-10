@@ -19,6 +19,20 @@ PyYAML>=6.0,<7
 # V130 — routage d'intents (distillation légère)
 scikit-learn>=1.5,<2
 
+# RAG / Vector store
+qdrant-client>=1.9,<2
+sentence-transformers>=2.7,<4
+
+# Document processing
+python-docx>=1.1,<2
+pypdf>=4.0,<6
+
+# Export PDF
+reportlab>=4.0,<5
+
+# Data manipulation
+pandas>=2.2,<3
+
 # Audio (voix locale)
 sounddevice>=0.4.6,<1
 
