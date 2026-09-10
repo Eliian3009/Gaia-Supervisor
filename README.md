@@ -1,13 +1,13 @@
-# ▌GAIA-OS / Gaia-Opal — v9.3
+# ▌GAIA-OS / Gaia-Opal — v11.0.0
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](requirements.txt)
-[![Rust](https://img.shields.io/badge/rust-1.80+-orange.svg)](rust_core/Cargo.toml)
+[![Rust](https://img.shields.io/badge/rust-1.80+-orange.svg)](rust/Cargo.toml)
 [![Statut](https://img.shields.io/badge/statut-actif-green.svg)](#-statut-du-dépôt)
 
 **Gaia-OS** est le noyau local (kernel, services, ToolRegistry). **Gaia-Opal** est l'interface bureau PyQt6 — compagnon **Ga-ia**, **offline-first**, **Trust=0**, interface **100 % française**. Le **Rust Core** est le serveur HTTP haute performance (Axum + CLI clap).
 
-> **Version :** `v9.3` · **Entrée UI :** `gaia_opal_v93.py`  
+> **Version :** `v11.0.0` · **Entrée UI :** `gaia_opal.py`  
 > **Dépôt :** [github.com/Eliian3009/Gaia-Supervisor](https://github.com/Eliian3009/Gaia-Supervisor) *(privé — préparation publication)*  
 > **Doc :** [`docs/README.md`](docs/README.md) · **État réel :** [`ETAT-PROJET.md`](ETAT-PROJET.md)
 
@@ -20,9 +20,9 @@
 | **Publication publique** | **En attente** — ne pas rendre le dépôt public tant que la validation terrain Windows n'est pas terminée |
 | **Branche de référence** | `main` |
 | **Cible utilisateur** | Windows 10/11 · Python 3.11 · Ollama local · Rust 1.80+ |
-| **Tests** | **190 tests** (152 Python + 38 Rust) |
+| **Tests** | **190+ tests** (152 Python + 38 Rust) |
 | **TODO** | **0** |
-| **Fonctionnalités UI** | ✅ Chat, Réseau, Création, Vision, Configuration |
+| **Fonctionnalités UI** | ✅ 34 apps · 12+ modules · Pentest Hub · RAG · Thème cuivre/noir |
 
 ---
 
@@ -57,38 +57,63 @@
 
 ---
 
-## 🎨 Interface Gaia-Opal v9.3
+## 🎨 Interface Gaia-Opal v11.0.0
 
-### Modules disponibles
+### 34 Applications organisées en 9 groupes
 
-| Module | Fonctionnalités | Statut |
-|--------|-----------------|--------|
-| **Accueil** | Tuiles de navigation, métriques CPU/RAM/GPU/VRAM live | ✅ |
-| **Chat** | 13 modèles Ollama, sélection modèle, envoi/réception | ✅ |
-| **Réseau** | WiFi/Bluetooth/USB scan, tableaux interactifs, actions | ✅ |
-| **Création** | Génération d'images FLUX fp8 + SDXL 1.0 | ✅ |
-| **Vision** | 4 divisions caméras, tableau devices audio | ✅ |
-| **Configuration** | Santé système, logs auto-refresh, audit sécurité, VRAM | ✅ |
+| Groupe | Applications |
+|--------|-------------|
+| ✨ **Ga-ia** | Cube (accueil), Ga-ia (chat + modèle) |
+| 💬 **Parler & Créer** | Chat, Voix, Création, Rêves, Images, 3D |
+| 📅 **Quotidien** | Calendrier, Courriel, Bloc-notes, Contacts, Fichiers |
+| 🌐 **Connectivité** | Réseau, Connexion (Wi-Fi/Bluetooth/USB) |
+| 🔐 **Sécurité** | Pentest Hub, Plugins, Skills, Code Graph |
+| 🚀 **Ops & Autonomie** | Autopilot, Fleet, Deploy, Terminal, GitHub, Unreal |
+| 🏠 **Environnement** | Maison, Vision, Sense, World, Santé |
+| 📁 **Savoir & Documents** | Savoir, Documents RAG |
+| ⚙️ **Système** | Paramètres, Système |
 
-### Captures d'écran
+### 🔐 Pentest Hub — 12 onglets, 50+ boutons automatisés
 
-| Accueil | Chat |
-|---------|------|
-| ![Accueil](final_accueil.png) | ![Chat](final_chat.png) |
+| Onglet | Fonctionnalités |
+|--------|-----------------|
+| 🔍 **Scan** | Nmap rapide/complet/UDP, OS detection, vulnérabilités, découverte réseau |
+| 💥 **Exploit** | vsftpd backdoor, FTP anonyme, listener Netcat, élévation privilèges |
+| 🔓 **Bruteforce** | Hydra FTP/SSH/HTTP, Medusa SSH |
+| 🌐 **Web** | Nikto, Dirb, Gobuster, Burp Suite, DVWA, SQLi test, XSS test |
+| 📡 **Réseau** | Wireshark, Netcat listen/scan/receive/connect |
+| 🔑 **Post-Exploit** | Sysinfo, privesc, dump, latéral, persistance, clean, keylogger, screenshot, Meterpreter |
+| 📋 **Rapport** | Générer, JSON, HTML, checklist, template, historique |
+| 🕵️ **OSINT** | Whois, DNS, Shodan, theHarvester, Sherlock, HIBP, Censys, Dorks, Wayback, Recon-ng |
+| 🚀 **Autopilot** | Séquence automatisée scan → exploit → rapport |
+| 🌐 **Cluster** | Multi-nœuds, scan distribué, agrégation résultats |
+| 🏆 **CTF** | 6 challenges intégrés avec score |
+| 🔊 **Voix** | Commandes vocales prédéfinies + TTS |
 
-| Réseau | Création |
-|--------|----------|
-| ![Réseau](final_réseau.png) | ![Création](final_création.png) |
+### 📚 RAG Documents
 
-| Vision | Configuration |
-|--------|---------------|
-| ![Vision](final_vision.png) | ![Configuration](final_configuration.png) |
+- **Indexation** : PDF, DOCX, TXT, MD, CSV, JSON, LOG
+- **Recherche sémantique** : Embeddings Ollama (nomic-embed-text) + Qdrant
+- **Chat contextuel** : Réponses basées sur les documents indexés
+- **Drag & drop** : Glisser-déposer des fichiers à indexer
+
+### 🎨 Thème Cuivre/Noir
+
+- Palette cuivre (#B87333) sur fond noir (#0d0d0d)
+- Glassmorphism avec transparence et bordures douces
+- Police Inter avec fallback système
+- Responsive adaptatif
 
 ---
 
 ## 🦀 Rust Core
 
-Serveur HTTP haute performance avec **CLI clap**.
+### DLL/SO natifs
+
+| Plateforme | Fichier | Taille | Fonctionnalités |
+|------------|---------|--------|-----------------|
+| **Windows** | `modules/gaia_network.dll` | 3.5 MB | Wi-Fi, Bluetooth, USB |
+| **Linux** | `modules/libgaia_network.so` | 3.1 MB | Wi-Fi, Bluetooth, USB |
 
 ### Commandes CLI
 
@@ -113,18 +138,6 @@ gaia-rust-core --help
 gaia-rust-core --version
 ```
 
-### Arguments CLI
-
-| Argument | Court | Long | Défaut | Description |
-|----------|-------|------|--------|-------------|
-| Port | `-p` | `--port` | `8080` | Port d'écoute HTTP |
-| Host | `-H` | `--host` | `0.0.0.0` | Adresse d'écoute |
-| Config | `-c` | `--config` | — | Fichier de configuration |
-| Rôle | `-r` | `--role` | `compute` | `compute`, `rag`, `display`, `mobile` |
-| Log level | `-l` | `--log-level` | `info` | `error`, `warn`, `info`, `debug`, `trace` |
-| — | — | `--no-interactive` | — | Mode systemd |
-| — | — | `--show-config` | — | Affiche la config et quitte |
-
 ---
 
 ## 🚀 Lancement
@@ -133,7 +146,15 @@ gaia-rust-core --version
 
 ```bash
 cd C:\Users\sangoku\Gaia-Supervisor
-.venv\Scripts\python.exe gaia_opal_v93.py
+.venv\Scripts\python.exe gaia_opal.py
+```
+
+### Build EXE (PyInstaller)
+
+```bash
+.venv\Scripts\activate
+pyinstaller build_opal.spec --noconfirm --clean
+# Sortie : dist/Gaia-Opal-v11.0.0/
 ```
 
 ### Prérequis
@@ -165,21 +186,26 @@ Gaia-Opal surveille en temps réel :
 - Validation des entrées utilisateur
 - Permissions fichiers strictes
 - Journalisation des actions
+- Audit sécurité intégré (Pentest Hub)
 
 ---
 
 ## 📝 Roadmap
 
-### Phase 1 — Consolidation (Actuel)
+### Phase 1 — Consolidation ✅
 - [x] Chat IA local (13 modèles)
 - [x] Scan réseau WiFi/Bluetooth/USB
 - [x] Génération d'images (FLUX/SDXL)
 - [x] Surveillance système (CPU/RAM/GPU/VRAM)
 - [x] Audit sécurité basique
+- [x] Pentest Hub (50+ boutons, 12 onglets)
+- [x] RAG Documents (PDF/DOCX/TXT/MD)
+- [x] Thème cuivre/noir avec glassmorphism
+- [x] DLL/SO natifs (Windows + Linux)
+- [x] 34 apps UI
 
 ### Phase 2 — Enrichissement (Mois 1-2)
-- [ ] Voix (TTS + STT local)
-- [ ] Documents/RAG (Qdrant)
+- [ ] Voix (TTS + STT local) — partiel
 - [ ] Terminal distant (SSH)
 - [ ] Notifications push
 - [ ] Kanban/Projets
@@ -202,22 +228,35 @@ Gaia-Opal surveille en temps réel :
 
 ```
 Gaia-Supervisor/
-├── gaia_opal_v93.py          # Interface PyQt6 (Windows)
+├── gaia_opal.py              # Interface PyQt6 (Windows)
+├── gaia_opal_run.py          # Launcher recommandé
+├── build_opal.spec           # Spec PyInstaller
 ├── modules/
-│   ├── camera_manager.py     # Gestion caméras OpenCV
-│   ├── network_control.py    # Contrôle réseau (WiFi/BT/USB)
-│   ├── image_generator.py    # Génération d'images
-│   └── comfyui_client.py     # Client ComfyUI
+│   ├── gaia_network.dll      # DLL Windows (Wi-Fi/BT/USB)
+│   ├── libgaia_network.so    # SO Linux (Wi-Fi/BT/USB)
+│   ├── gaia_rust_bridge.py   # Bridge Rust → Python
+│   ├── gaia_ffi.py           # FFI C ABI
+│   ├── rag_docs.py           # RAG Documents
+│   ├── network_devices.py    # Contrôle réseau
+│   └── ...                   # 50+ modules
+├── apps/
+│   ├── registry.py           # Registre 34 apps
+│   ├── base.py               # BaseAppPanel
+│   ├── pentest_hub/          # Pentest Hub (12 onglets)
+│   ├── rag/                  # RAG Documents
+│   └── ...                   # 34 panneaux UI
 ├── ui/
-│   ├── theme_engine.py       # Moteur de thèmes
-│   ├── theme_definitions.py  # Définitions des thèmes
-│   └── ...                   # Composants UI
-├── rust_core/                # Serveur Rust (Axum)
+│   ├── card_styles.py        # Thème cuivre/noir
+│   ├── card_qss.py           # QSS glassmorphism
+│   └── color_constants.py    # Palette cuivre
+├── rust/                     # Rust Core (Axum)
+├── skills/
+│   └── pentest-lab/          # 10 skills pentest
 ├── docs/
-│   ├── roadmap/              # Screenshots, HTML
-│   └── ...                   # Documentation
+│   ├── RELEASE.md            # Notes de version v11
+│   └── ARCHITECTURE.md       # Documentation
 ├── scripts/                  # Scripts utilitaires
-└── tests/                    # Tests (190 total)
+└── tests/                    # Tests (190+ total)
 ```
 
 ---
@@ -234,4 +273,4 @@ MIT — voir [LICENSE](LICENSE).
 
 ---
 
-*Gaia-Opal v9.3 · 6 modules · 190 tests · offline-first · Trust=0 · 100% FR*
+*Gaia-Opal v11.0.0 · 34 apps · 12+ modules · Pentest Hub · RAG · 190+ tests · offline-first · Trust=0 · 100% FR*
