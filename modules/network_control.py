@@ -37,32 +37,89 @@ def run_ps(script: str, timeout: int = 15) -> tuple[int, str, str]:
 # WiFi
 # ═══════════════════════════════════════════════════════════════════════════
 
-def wifi_scan() -> list[dict]:
-    """Scanne les réseaux WiFi disponibles."""
-    code, out, err = run_cmd("netsh wlan show networks mode=bssid", timeout=10)
-    
-    if code != 0 or "SSID" not in out:
-        return []
-    
-    networks = []
-    current = {}
-    for line in out.split('\n'):
+def parse_wifi_networks(out: str) -> list[dict]:
+    """Parse `netsh wlan show networks mode=bssid`."""
+    networks: list[dict] = []
+    current: dict = {}
+    for line in (out or "").split("\n"):
         line = line.strip()
-        if line.startswith("SSID"):
+        if line.startswith("SSID") and "BSSID" not in line:
             if current:
                 networks.append(current)
             current = {"ssid": line.split(":", 1)[1].strip() if ":" in line else ""}
-        elif "BSSID" in line and ":" in line:
+        elif current and "BSSID" in line and ":" in line:
             current["bssid"] = line.split(":", 1)[1].strip()
-        elif "Signal" in line and ":" in line:
+        elif current and line.startswith("Signal") and ":" in line:
             current["signal"] = line.split(":", 1)[1].strip()
-        elif "Authentication" in line and ":" in line:
+        elif current and ("Authentication" in line or line.startswith("Authentification")) and ":" in line:
             current["auth"] = line.split(":", 1)[1].strip()
-        elif "Channel" in line and ":" in line:
+        elif current and ("Channel" in line or line.startswith("Canal")) and ":" in line:
             current["channel"] = line.split(":", 1)[1].strip()
     if current:
         networks.append(current)
-    return networks
+    return [n for n in networks if n.get("ssid")]
+
+
+def parse_wifi_profiles(out: str) -> list[dict]:
+    """Parse `netsh wlan show profiles` (FR/EN)."""
+    profiles: list[dict] = []
+    seen: set[str] = set()
+    for line in (out or "").split("\n"):
+        line = line.strip()
+        if ":" not in line:
+            continue
+        key, _, value = line.partition(":")
+        key_l = key.strip().lower()
+        ssid = value.strip()
+        if not ssid or ssid.lower() in ("none", "<none>", "aucun"):
+            continue
+        if "profile" not in key_l and "profil" not in key_l:
+            continue
+        if ssid in seen:
+            continue
+        seen.add(ssid)
+        profiles.append({
+            "ssid": ssid,
+            "signal": "",
+            "auth": "profil",
+            "channel": "",
+            "bssid": "",
+            "source": "profile",
+        })
+    return profiles
+
+
+def _wifi_empty_reason(out: str, err: str) -> str:
+    blob = f"{out or ''}\n{err or ''}".lower()
+    markers = (
+        "access denied", "accès refusé", "acces refuse",
+        "location", "localisation",
+        "administrator", "administrateur",
+        "interface is powered down",
+    )
+    if any(m in blob for m in markers):
+        return "location_blocked"
+    return "empty"
+
+
+def wifi_profiles() -> list[dict]:
+    """Profils WiFi enregistrés (fallback si le scan live est bloqué)."""
+    code, out, _err = run_cmd("netsh wlan show profiles", timeout=10)
+    if code != 0:
+        return []
+    return parse_wifi_profiles(out)
+
+
+def wifi_scan() -> list[dict]:
+    """Scan live, sinon profils enregistrés, sinon marqueur `_empty_reason`."""
+    code, out, err = run_cmd("netsh wlan show networks mode=bssid", timeout=10)
+    live = parse_wifi_networks(out) if code == 0 else []
+    if live:
+        return live
+    profiles = wifi_profiles()
+    if profiles:
+        return profiles
+    return [{"_empty_reason": _wifi_empty_reason(out, err)}]
 
 
 def wifi_status() -> dict:

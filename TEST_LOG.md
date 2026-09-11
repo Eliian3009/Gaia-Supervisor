@@ -433,6 +433,24 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune)
 - **Notes** : motif GREEN après helpers + `_ollama_worker` / `OllamaThread` wrap `<think>`
 
+## 2026-09-11 22:22 — reseau-tables-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : pytest `tests/test_network_table_v93.py` `tests/gui/test_reseau_tables_v93.py`
+- **Attendu** : RED — parsers / `wifi_profiles` / `NetworkTable.payload` absents
+- **Observé** : **9 failed** (ImportError parsers, `add_row(payload=)` TypeError, pas de `wifi_action_btns` / `select_first`)
+- **Erreurs** : APIs absentes (comportement avant patch local)
+- **Notes** : avant implémentation fallback + table interactive
+
+## 2026-09-11 22:24 — reseau-tables-green
+
+- **Résultat** : PASS
+- **Commande / action** : pytest `tests/test_network_table_v93.py tests/gui/test_reseau_tables_v93.py tests/gui/test_v93_console_nav.py tests/test_chat_thinking.py`
+- **Attendu** : 4 profils si scan live vide ; `_empty_reason` si rien ; boutons Diag/Analyser/Forcer/Connecter liés à la sélection
+- **Observé** : **23 passed** in 0.61s
+- **Erreurs** : (aucune)
+- **Notes** : motif GREEN. Scan Windows réel (4 profils / 10 USB) non rejoué ici (Linux).
+
 
 
 

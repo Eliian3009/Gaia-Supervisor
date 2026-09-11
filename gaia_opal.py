@@ -27,10 +27,10 @@ from PyQt6.QtWidgets import (
     QProgressBar, QStackedWidget, QTabWidget, QComboBox, QCheckBox,
     QSlider, QSpinBox, QTableWidget, QTableWidgetItem, QHeaderView,
     QGroupBox, QFormLayout, QMessageBox, QFileDialog, QInputDialog,
-    QGridLayout, QSplitter, QSizePolicy
+    QGridLayout, QSplitter, QSizePolicy, QMenu
 )
 from PyQt6.QtCore import Qt, QTimer, QThread, pyqtSignal, QSize
-from PyQt6.QtGui import QFont, QPalette, QColor, QIcon, QImage, QPixmap
+from PyQt6.QtGui import QFont, QPalette, QColor, QIcon, QImage, QPixmap, QAction, QGuiApplication
 
 from ui.theme_engine import apply_theme_opal
 from modules.camera_manager import CameraManager, camera_manager
@@ -259,16 +259,27 @@ class MetricCard(QFrame):
 
 
 class NetworkTable(QTableWidget):
+    connect_requested = pyqtSignal()
+    diag_requested = pyqtSignal()
+    analyze_requested = pyqtSignal()
+
     def __init__(self, headers, parent=None):
         super().__init__(parent)
+        self.setColumnCount(len(headers))
         self.setHorizontalHeaderLabels(headers)
         self.horizontalHeader().setStretchLastSection(True)
         self.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.horizontalHeader().setSectionsClickable(True)
+        self.horizontalHeader().setSortIndicatorShown(True)
+        self.setSortingEnabled(True)
         self.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
         self.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.verticalHeader().setVisible(False)
         self.setMinimumHeight(180)
+        self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.customContextMenuRequested.connect(self._show_menu)
+        self.cellDoubleClicked.connect(lambda *_: self.connect_requested.emit())
         self.setStyleSheet("""
             QTableWidget {
                 background: #111;
@@ -281,20 +292,80 @@ class NetworkTable(QTableWidget):
             QTableWidget::item:selected { background: #d4956a; color: #000; }
             QHeaderView::section { background: #1a1a1a; color: #a1a1aa; padding: 8px; border: 1px solid #333; }
         """)
-    
-    def add_row(self, data: list):
+
+    def clear_rows(self):
+        self.setSortingEnabled(False)
+        self.setRowCount(0)
+        self.setSortingEnabled(True)
+
+    def add_row(self, data: list, payload=None):
+        self.setSortingEnabled(False)
         row = self.rowCount()
         self.insertRow(row)
+        stored = payload if payload is not None else list(data)
         for col, value in enumerate(data):
             item = QTableWidgetItem(str(value))
+            if col == 0:
+                item.setData(Qt.ItemDataRole.UserRole, stored)
             self.setItem(row, col, item)
-    
+        self.setSortingEnabled(True)
+
     def get_selected(self) -> list:
         selected = self.selectedItems()
         if selected:
             row = selected[0].row()
-            return [self.item(row, col).text() for col in range(self.columnCount())]
+            return [
+                self.item(row, col).text() if self.item(row, col) else ""
+                for col in range(self.columnCount())
+            ]
         return []
+
+    def get_selected_payload(self):
+        selected = self.selectedItems()
+        if not selected:
+            return None
+        first = self.item(selected[0].row(), 0)
+        if first is None:
+            return None
+        return first.data(Qt.ItemDataRole.UserRole)
+
+    def select_first(self):
+        if self.rowCount() > 0:
+            self.selectRow(0)
+
+    def _copy_selected(self):
+        selected = self.get_selected()
+        if not selected:
+            return
+        try:
+            QGuiApplication.clipboard().setText("\t".join(selected))
+        except Exception:
+            pass
+
+    def _show_menu(self, pos):
+        idx = self.indexAt(pos)
+        if idx.isValid():
+            self.selectRow(idx.row())
+        if not self.get_selected():
+            return
+        menu = QMenu(self)
+        act_connect = QAction("Connecter", menu)
+        act_diag = QAction("Diag", menu)
+        act_analyze = QAction("Analyser", menu)
+        act_copy = QAction("Copier", menu)
+        menu.addAction(act_connect)
+        menu.addAction(act_diag)
+        menu.addAction(act_analyze)
+        menu.addAction(act_copy)
+        chosen = menu.exec(self.viewport().mapToGlobal(pos))
+        if chosen is act_connect:
+            self.connect_requested.emit()
+        elif chosen is act_diag:
+            self.diag_requested.emit()
+        elif chosen is act_analyze:
+            self.analyze_requested.emit()
+        elif chosen is act_copy:
+            self._copy_selected()
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -565,6 +636,10 @@ class ReseauPage(QWidget):
         title.setObjectName("title")
         header.addWidget(title)
         header.addStretch()
+
+        self.wifi_location_btn = QPushButton("Autoriser localisation WiFi")
+        self.wifi_location_btn.clicked.connect(self._open_wifi_location_settings)
+        header.addWidget(self.wifi_location_btn)
         
         scan_all_btn = QPushButton("🔍 Tout Scanner")
         scan_all_btn.setObjectName("accentButton")
@@ -623,14 +698,19 @@ class ReseauPage(QWidget):
             self.usb_status_label = status_label
         
         if device_type == "wifi":
-            self.wifi_table = NetworkTable(["SSID", "Signal", "Auth", "Canal", "BSSID"])
-            wl.addWidget(self.wifi_table)
+            table = NetworkTable(["SSID", "Signal", "Auth", "Canal", "BSSID"])
+            self.wifi_table = table
         elif device_type == "bluetooth":
-            self.bt_table = NetworkTable(["Nom", "Status", "ID"])
-            wl.addWidget(self.bt_table)
+            table = NetworkTable(["Nom", "Status", "ID"])
+            self.bt_table = table
         else:
-            self.usb_table = NetworkTable(["Nom", "Status", "ID"])
-            wl.addWidget(self.usb_table)
+            table = NetworkTable(["Nom", "Status", "ID"])
+            self.usb_table = table
+        wl.addWidget(table)
+        table.connect_requested.connect(lambda t=device_type: self._connect_selected(t))
+        table.diag_requested.connect(lambda t=device_type: self._diag_selected(t))
+        table.analyze_requested.connect(lambda t=device_type: self._analyze_selected(t))
+        table.itemSelectionChanged.connect(lambda t=device_type: self._sync_action_buttons(t))
         
         btn_layout = QGridLayout()
         btn_layout.setSpacing(8)
@@ -651,6 +731,16 @@ class ReseauPage(QWidget):
         connect_btn.setObjectName("accentButton")
         connect_btn.clicked.connect(lambda: self._connect_selected(device_type))
         btn_layout.addWidget(connect_btn, 1, 1)
+
+        action_btns = [diag_btn, analyze_btn, force_btn, connect_btn]
+        for btn in action_btns:
+            btn.setEnabled(False)
+        if device_type == "wifi":
+            self.wifi_action_btns = action_btns
+        elif device_type == "bluetooth":
+            self.bt_action_btns = action_btns
+        else:
+            self.usb_action_btns = action_btns
         
         scan_btn = QPushButton("🔄 Scanner")
         scan_btn.clicked.connect(lambda: self._scan_device(device_type))
@@ -684,102 +774,155 @@ class ReseauPage(QWidget):
         self._scan_device("bluetooth")
         self._scan_device("usb")
     
+    def _action_buttons(self, device_type):
+        if device_type == "wifi":
+            return getattr(self, "wifi_action_btns", [])
+        if device_type == "bluetooth":
+            return getattr(self, "bt_action_btns", [])
+        return getattr(self, "usb_action_btns", [])
+
+    def _table_for(self, device_type):
+        if device_type == "wifi":
+            return self.wifi_table
+        if device_type == "bluetooth":
+            return self.bt_table
+        return self.usb_table
+
+    def _sync_action_buttons(self, device_type):
+        has_sel = bool(self._table_for(device_type).get_selected())
+        for btn in self._action_buttons(device_type):
+            btn.setEnabled(has_sel)
+
+    def _open_wifi_location_settings(self):
+        """Ouvre les réglages localisation Windows (scan WiFi souvent bloqué sinon)."""
+        if sys.platform == "win32":
+            try:
+                os.startfile("ms-settings:privacy-location")
+                self.wifi_results.append("📍 Réglages localisation Windows ouverts.")
+                return
+            except Exception as exc:
+                self.wifi_results.append(f"❌ Impossible d'ouvrir les réglages: {exc}")
+                return
+        self.wifi_results.append(
+            "📍 Autoriser la localisation WiFi : ms-settings:privacy-location (Windows)."
+        )
+
     def _scan_device(self, device_type):
         """Scanne un type de périphérique (DIRECT - pas de thread)."""
-        # Préparer l'UI
+        table = self._table_for(device_type)
+        results = self._get_results(device_type)
         if device_type == "wifi":
             if self.wifi_status_label.text() == "Scan en cours...":
-                return  # Déjà en cours
+                return
             self.wifi_status_label.setText("Scan en cours...")
             self.wifi_status_dot.setStyleSheet("color: #fbbf24;")
-            self.wifi_results.clear()
-            self.wifi_results.append("🔍 Scan WiFi en cours...")
-            self.wifi_table.setRowCount(0)
+            results.clear()
+            results.append("🔍 Scan WiFi en cours…")
         elif device_type == "bluetooth":
             if self.bt_status_label.text() == "Scan en cours...":
-                return  # Déjà en cours
+                return
             self.bt_status_label.setText("Scan en cours...")
             self.bt_status_dot.setStyleSheet("color: #fbbf24;")
-            self.bt_results.clear()
-            self.bt_results.append("🔍 Scan Bluetooth en cours...")
-            self.bt_table.setRowCount(0)
-        elif device_type == "usb":
+            results.clear()
+            results.append("🔍 Scan Bluetooth en cours…")
+        else:
             if self.usb_status_label.text() == "Scan en cours...":
-                return  # Déjà en cours
+                return
             self.usb_status_label.setText("Scan en cours...")
             self.usb_status_dot.setStyleSheet("color: #fbbf24;")
-            self.usb_results.clear()
-            self.usb_results.append("🔍 Scan USB en cours...")
-            self.usb_table.setRowCount(0)
-        
-        # Lancer le scan directement
+            results.clear()
+            results.append("🔍 Scan USB en cours…")
+
+        table.clear_rows()
+        self._sync_action_buttons(device_type)
+
         devices = []
         try:
             if device_type == "wifi":
                 devices = wifi_scan()
             elif device_type == "bluetooth":
                 devices = bluetooth_scan()
-            elif device_type == "usb":
+            else:
                 devices = usb_scan()
         except Exception as e:
             logger.error(f"Erreur scan {device_type}: {e}")
-        
-        # Mettre à jour l'UI
+
+        empty_reason = None
+        rows = []
+        for item in devices or []:
+            if item.get("_empty_reason"):
+                empty_reason = item.get("_empty_reason")
+                continue
+            rows.append(item)
+
         if device_type == "wifi":
-            if devices:
-                for net in devices:
-                    self.wifi_table.add_row([
+            for net in rows:
+                table.add_row(
+                    [
                         net.get("ssid", ""),
                         net.get("signal", ""),
                         net.get("auth", ""),
                         net.get("channel", ""),
-                        net.get("bssid", "")
-                    ])
-                self.wifi_results.append(f"✅ {len(devices)} réseau(x) trouvé(s)")
-                self.wifi_status_label.setText(f"{len(devices)} réseau(x)")
+                        net.get("bssid", ""),
+                    ],
+                    payload=net,
+                )
+            if rows:
+                src = "profils enregistrés" if any(r.get("source") == "profile" for r in rows) else "scan live"
+                results.append(f"✅ {len(rows)} réseau(x) — {src}. Sélectionnez une ligne (double-clic = connecter).")
+                self.wifi_status_label.setText(f"{len(rows)} réseau(x)")
                 self.wifi_status_dot.setStyleSheet("color: #34d399;")
+                table.select_first()
             else:
-                self.wifi_results.append("❌ Aucun réseau trouvé (admin requis)")
+                if empty_reason == "location_blocked":
+                    results.append(
+                        "❌ Scan WiFi bloqué (localisation / admin Windows). "
+                        "Cliquez « Autoriser localisation WiFi » ou utilisez les profils enregistrés."
+                    )
+                else:
+                    results.append("❌ Aucun réseau ni profil enregistré.")
                 self.wifi_status_label.setText("Aucun")
                 self.wifi_status_dot.setStyleSheet("color: #f87171;")
         elif device_type == "bluetooth":
-            if devices:
-                for dev in devices:
-                    self.bt_table.add_row([
-                        dev.get("name", ""),
-                        dev.get("status", ""),
-                        (dev.get("id", "") or "")[:50]
-                    ])
-                self.bt_results.append(f"✅ {len(devices)} appareil(s) trouvé(s)")
-                self.bt_status_label.setText(f"{len(devices)} appareil(s)")
+            for dev in rows:
+                table.add_row(
+                    [dev.get("name", ""), dev.get("status", ""), (dev.get("id", "") or "")[:50]],
+                    payload=dev,
+                )
+            if rows:
+                results.append(f"✅ {len(rows)} appareil(s). Sélectionnez une ligne pour Diag / Analyser.")
+                self.bt_status_label.setText(f"{len(rows)} appareil(s)")
                 self.bt_status_dot.setStyleSheet("color: #34d399;")
+                table.select_first()
             else:
-                self.bt_results.append("❌ Aucun appareil trouvé")
+                results.append("❌ Aucun appareil Bluetooth trouvé.")
                 self.bt_status_label.setText("Aucun")
                 self.bt_status_dot.setStyleSheet("color: #f87171;")
-        elif device_type == "usb":
-            if devices:
-                for dev in devices:
-                    self.usb_table.add_row([
-                        dev.get("name", ""),
-                        dev.get("status", ""),
-                        (dev.get("id", "") or "")[:50]
-                    ])
-                self.usb_results.append(f"✅ {len(devices)} périphérique(s) trouvé(s)")
-                self.usb_status_label.setText(f"{len(devices)} périphérique(s)")
+        else:
+            for dev in rows:
+                table.add_row(
+                    [dev.get("name", ""), dev.get("status", ""), (dev.get("id", "") or "")[:50]],
+                    payload=dev,
+                )
+            if rows:
+                results.append(f"✅ {len(rows)} périphérique(s) USB. Sélectionnez une ligne pour Diag.")
+                self.usb_status_label.setText(f"{len(rows)} périphérique(s)")
                 self.usb_status_dot.setStyleSheet("color: #34d399;")
+                table.select_first()
             else:
-                self.usb_results.append("❌ Aucun périphérique trouvé")
+                results.append("❌ Aucun périphérique USB trouvé.")
                 self.usb_status_label.setText("Aucun")
                 self.usb_status_dot.setStyleSheet("color: #f87171;")
+        self._sync_action_buttons(device_type)
     
     def _get_selected_row(self, device_type):
-        if device_type == "wifi":
-            return self.wifi_table.get_selected()
-        elif device_type == "bluetooth":
-            return self.bt_table.get_selected()
-        else:
-            return self.usb_table.get_selected()
+        table = self._table_for(device_type)
+        cells = table.get_selected()
+        payload = table.get_selected_payload()
+        if isinstance(payload, dict):
+            name = payload.get("ssid") or payload.get("name") or (cells[0] if cells else "")
+            return [name] + (cells[1:] if len(cells) > 1 else [])
+        return cells
     
     def _get_results(self, device_type):
         if device_type == "wifi":
