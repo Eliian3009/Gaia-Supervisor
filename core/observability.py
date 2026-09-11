@@ -143,13 +143,16 @@ def peer_status(peer_ip: str = "", peer_port: int = 0, timeout: float = 2.0,
     offline = _offline_mode()
     timeout = _bounded_timeout(timeout, offline=offline)
     try:
-        tr = transport if transport is not None else _get_transport()
+        if transport is not None:
+            tr = transport
+        elif offline:
+            # Config mesh (ex. 10.0.0.2:8701) : pas d'HTTP — urllib timeout
+            # n'est pas fiable sur Windows (connect SYN/ARP).
+            out["note"] = "test/sim: probe HTTP court-circuité"
+            return out
+        else:
+            tr = _get_transport()
         if tr is None:
-            if offline:
-                # Config mesh (ex. 10.0.0.2:8701) : pas d'HTTP — urllib timeout
-                # n'est pas fiable sur Windows (connect SYN/ARP).
-                out["note"] = "test/sim: probe HTTP court-circuité"
-                return out
             out["note"] = "transport non démarré — ping direct"
             body = _http_heartbeat(ip, port, timeout)
             out["ok"] = True
