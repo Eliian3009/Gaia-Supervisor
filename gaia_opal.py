@@ -50,6 +50,9 @@ from ui.themes import (
     apply_theme_opal,
     get_t,
     set_theme,
+    resolve_boot_theme,
+    persist_ui_theme,
+    boot_theme_fingerprint,
 )
 from ui.theme import access_qss, set_font_zoom  # V37 — zoom police + focus AA
 from ui.qss_qt import sanitize_qt_qss
@@ -272,7 +275,8 @@ class GaiaOpalWindow(QMainWindow):
         outer.addLayout(main_layout, 1)
 
         # === SHELL EXPERT (chrome type novice + 24 modules) ===
-        self.expert_shell = GaiaExpertShell(get_ui_mode(), THEME_DEFAULT, ping_fn=portable_ping)
+        boot_theme = resolve_boot_theme()
+        self.expert_shell = GaiaExpertShell(get_ui_mode(), boot_theme, ping_fn=portable_ping)
         self.expert_shell.module_requested.connect(self._switch_panel)
         self.expert_shell.agent_changed.connect(self._on_agent_nav_changed)
         self.expert_shell.mode_changed.connect(self.set_ui_mode)
@@ -338,12 +342,28 @@ class GaiaOpalWindow(QMainWindow):
         # Toggle preview
         self._preview_visible = True
 
-        # Thème initial (index aligné sur THEME_DEFAULT pour éviter 1er clic no-op)
-        self._theme_index = THEME_NAMES.index(THEME_DEFAULT) if THEME_DEFAULT in THEME_NAMES else 0
+        # Thème initial : cfg('ui_theme') / cfg('theme') si connu, sinon Orange Rouille
+        boot_theme = resolve_boot_theme()
+        self._theme_index = THEME_NAMES.index(boot_theme) if boot_theme in THEME_NAMES else 0
         self._font_zoom = 1.0          # V37 — zoom police (base)
         self._base_qss = ""            # V37 — QSS thème, base de la surcouche accessibilité
-        self._apply_theme_and_zoom(THEME_DEFAULT)
+        self._apply_theme_and_zoom(boot_theme)
         self._apply_widget_theme()
+        try:
+            self.expert_shell.set_theme_label(boot_theme)
+        except Exception:
+            pass
+        try:
+            fp = boot_theme_fingerprint()
+            line = (
+                f"[Gaia-Opal] thème={fp.get('theme')!r} expected={fp.get('expected')!r} "
+                f"wasteland={fp.get('wasteland')} active={fp.get('wasteland_active')} "
+                f"skin={fp.get('skin')!r} ok={fp.get('ok')}"
+            )
+            print(line, flush=True)
+            print(line, file=sys.stderr, flush=True)
+        except Exception:
+            pass
 
         # V37 — accessibilité : raccourcis clavier globaux + tooltips
         self._install_shortcuts()
@@ -826,6 +846,10 @@ class GaiaOpalWindow(QMainWindow):
         theme_name = names[self._theme_index]
         self._apply_theme_and_zoom(theme_name)
         self._apply_widget_theme()
+        try:
+            persist_ui_theme(theme_name)
+        except Exception:
+            pass
         self.theme_btn.setText(theme_name)
         if hasattr(self, "expert_shell"):
             self.expert_shell.set_theme_label(theme_name)

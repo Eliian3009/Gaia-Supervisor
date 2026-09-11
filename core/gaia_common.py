@@ -192,6 +192,10 @@ DEFAULTS = {
     "skills_registry_path": "config/skills.json",
     # Interface Gaia-Opal : novice (GaiaMinimalShell) | expert (24 modules groupés)
     "ui_mode": "novice",
+    # Look canonique Windows : cuivre/noir glassmorphism (Orange Rouille + rail-contextuel)
+    "ui_theme": "Orange Rouille",
+    "theme": "Orange Rouille",
+    "ui_skin": "rail-contextuel",
     # Unreal Engine 5 (pont Hermes — voir docs/UNREAL-HERMES.md)
     "unreal_project_path": "",
     "unreal_engine_root": "",

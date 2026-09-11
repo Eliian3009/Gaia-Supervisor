@@ -340,4 +340,4 @@ THEMES = {
 }
 
 THEME_NAMES = list(THEMES.keys())
-THEME_DEFAULT = "Glass Pro"
+THEME_DEFAULT = "Orange Rouille"
