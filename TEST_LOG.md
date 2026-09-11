@@ -82,4 +82,12 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Attendu** : suite verte
 - **Observé** : **24 failed, 817 passed, 15 skipped, 37 deselected, 1 xfailed, 1 xpassed, 20 warnings in 186.77s** ; `PYTEST_EXIT=1`
 - **Erreurs** : voir section « restant » dans `ETAT-PROJET.md`
-- **Notes** : avant audit de cette branche : ~66 failed / 779 passed (segfault FFI + hang reviewer). Pas de claim « features UI/chat/RAG marchent » : non exercées en usage réel.
+## 2026-09-11 15:20 — audit-claims-README
+
+- **Résultat** : PASS (revue fichier par fichier, pas un test automatisé unique)
+- **Commande / action** : lecture `README.md` vs `VERSION`, `apps/registry.py`, glob screenshots/DLL/lanceurs, pytest log 817/24, `os.py audit`, `gaia.json.example`, `rust_core/src/cli.rs`, `apps/pentest_hub/panel.py`
+- **Attendu** : README = réalité du dépôt
+- **Observé** : nombreuses assertions fausses (v11 comme version, 190+ tests, TODO 0, IPs présentées comme LAN vivant, PNG absents, chemin `C:\Users\sangoku`, 12 onglets pentest, DLL versionnées, `Lancer-GaiaOpal.bat` manquant). README + docs liées réécrits.
+- **Erreurs** : (claims README, pas des crashes)
+- **Notes** : Windows `.bat` restaurés non exécutés (agent Linux). Cargo/PyInstaller toujours non validés.
+

@@ -191,7 +191,7 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name='Gaia-Opal-v11.0.0',
+    name='Gaia-Opal-1.0_Final',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -215,5 +215,5 @@ coll = COLLECT(
     strip=False,
     upx=True,
     upx_exclude=[],
-    name='Gaia-Opal-v11.0.0',
+    name='Gaia-Opal-1.0_Final',
 )

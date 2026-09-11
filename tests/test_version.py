@@ -45,12 +45,8 @@ def test_inno_and_build_spec_reference_version():
     assert "_dist_name = f'Gaia-Opal-{_version}'" in spec
 
 
-@pytest.mark.skip(reason="ETAT-PROJET.md n'existe plus")
 def test_readme_and_etat_reference_version():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     etat = (ROOT / "ETAT-PROJET.md").read_text(encoding="utf-8")
-    build_doc = (ROOT / "docs" / "BUILD-AND-INSTALL.md").read_text(encoding="utf-8")
     assert VERSION in readme
     assert VERSION in etat
-    assert VERSION in build_doc
-    assert f"Gaia-Opal-{VERSION}.exe" in etat

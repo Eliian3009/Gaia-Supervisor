@@ -12,13 +12,14 @@ Lancer-GaiaOpal*.bat
 
 | Lanceur | Effet |
 |---------|--------|
-| `Lancer-GaiaOpal-Avec-Ollama.bat` | Ollama warm + boot unique |
 | `Lancer-GaiaOpal.bat` | Boot unique (défaut) |
 | `Lancer-GaiaOpal-Mode-Simple.bat` | `GAIA_FORCE_UI_MODE=novice` |
 | `Lancer-GaiaOpal-Mode-Expert.bat` | `GAIA_FORCE_UI_MODE=expert` |
-| `Lancer-GaiaOpal-Diag.bat` | Console visible + logs |
+| `Lancer-GaiaOpal-Standalone.bat` | Mesh coupé, Ollama `127.0.0.1` |
 
-Index complet : [`LANCER.md`](../LANCER.md)
+Absents de ce checkout : `Lancer-GaiaOpal-Avec-Ollama.bat`, `Lancer-GaiaOpal-Diag.bat`.
+
+Index : [`README.md`](../README.md) (lancement Windows + Linux).
 
 ## Linux / dev
 
@@ -55,9 +56,7 @@ Entry point : **`gaia_opal.py`** (`build_opal.spec`) — boot kernel interne.
 
 | Fichier | Remplacement |
 |---------|--------------|
-| `start_gaia.bat` | `Lancer-GaiaOpal-Avec-Ollama.bat` |
 | `install_gaia_opal.cmd` | `Install-Gaia.bat` |
-| `Lancer-GaiaOpal-Log.bat` | `Lancer-GaiaOpal-Diag.bat` |
 | `supervisor.py` sans flag | `Lancer-GaiaOpal.bat` |
 
 Voir [`LEGACY.md`](LEGACY.md).

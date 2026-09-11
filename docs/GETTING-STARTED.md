@@ -1,18 +1,17 @@
 # Démarrage — Gaia-OS / Gaia-Opal
 
-## Prérequis (Windows)
+## Prérequis
 
 | Composant | Détail |
 |-----------|--------|
-| **OS** | Windows 10/11 (cible principale) |
-| **Installateur** | `Install-Gaia.bat` — installe tout automatiquement |
-| **Python** | 3.11 — venv (mode dev) ou inclus dans `Gaia-Opal-<version>.exe` (MSI) |
+| **OS** | **Windows 10/11** *et* **Linux / Omarchy** (même dépôt) |
+| **Installateur Windows** | `Install-Gaia.bat` |
+| **Python** | 3.11 ou 3.12 — venv |
 | **PyQt6** | Interface native (`requirements.txt`) |
-| **Ollama** | Local `http://127.0.0.1:11434` — installé par l'installateur |
-| **FFmpeg** | Vision / caméra — téléchargé automatiquement |
+| **Ollama** | Optionnel pour le chat — défaut `http://127.0.0.1:11434` |
 
-> **Installation en une commande :** `Install-Gaia.bat`  
-> **MSI complet :** voir [`installer/README-INSTALLATION.md`](../installer/README-INSTALLATION.md)
+> **Windows :** `Install-Gaia.bat` puis `Lancer-GaiaOpal.bat`  
+> **Linux / Omarchy :** `python3 gaia_opal_run.py` ou `./scripts/launch-gaia-opal.sh`
 
 > **PYTHONPATH** : laisser vide. `bootstrap.py` et `core/env_guard.py` gèrent les chemins.
 
@@ -31,13 +30,13 @@ Lancer-GaiaOpal-Mode-Simple.bat
 - Suggestions cliquables · caméra et micro (MediaBar)
 - Guide : [GUIDE-NOVICE-MINIMAL.md](tuto/GUIDE-NOVICE-MINIMAL.md) · [HTML](tuto/guide-novice-minimal.html)
 
-### Mode expert (24 modules)
+### Mode expert
 
 ```bat
 Lancer-GaiaOpal-Mode-Expert.bat
 ```
 
-Sidebar avec 5 groupes · panneaux simplifiés (`GAIA_SIMPLE_UI=1` par défaut).
+Sidebar groupée · **34 apps** (`apps/registry.py`). Un chiffre « 24 modules » dans d’anciens tutos est obsolète.
 
 ### Équivalent générique
 
@@ -51,34 +50,32 @@ L'installateur MSI place `Gaia-Opal-<version>.exe` dans `Program Files\Gaia-Opal
 
 ## Quel guide lire ?
 
-| Besoin | Document | PDF |
-|--------|----------|-----|
-| Interface minimaliste (débutant) | [GUIDE-NOVICE-MINIMAL.md](tuto/GUIDE-NOVICE-MINIMAL.md) | — |
-| Agents spécialisés (7) | [AGENTS-SPECIALISES.md](AGENTS-SPECIALISES.md) | — |
-| Centre d'intelligence | [KNOWLEDGE.md](KNOWLEDGE.md) | — |
-| Comprendre les 24 modules | [APPS.md](APPS.md) | [Ergonomie](presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf) |
-| Tutoriel pas à pas illustré | [TUTO-FONCTIONNEMENT.md](tuto/TUTO-FONCTIONNEMENT.md) | [Tuto fonctionnement](presentation/exports/Gaia-Opal-Tuto-Fonctionnement.pdf) |
-| Premiers pas mode simple (legacy) | [MODE-NOVICE.md](tuto/MODE-NOVICE.md) | [Modes novice/expert](presentation/exports/Gaia-Opal-Modes-Novice-Expert.pdf) |
-| Ambiances & compagnon vivant | [COMPAGNON-VIVANT.md](COMPAGNON-VIVANT.md) | [Guide famille](presentation/exports/Gaia-Opal-Presentation-Famille.pdf) |
+| Besoin | Document |
+|--------|----------|
+| Interface minimaliste (débutant) | [GUIDE-NOVICE-MINIMAL.md](tuto/GUIDE-NOVICE-MINIMAL.md) |
+| Liste des **34 apps** | [APPS.md](APPS.md) |
+| Config / ports | [CONFIG.md](CONFIG.md) |
 
-Générer les PDF localement :
-
-```bat
-Creer-Presentation-Ergonomie.bat
-Creer-Tuto-Fonctionnement.bat
-```
+Les PDF `presentation/exports/*.pdf` **ne sont pas** dans ce checkout.
 
 ---
 
 ## Lancement développeur
 
+**Linux / Omarchy :**
+
+```bash
+export GAIA_BASE="$(pwd)"
+python3 gaia_opal_run.py
+```
+
+**Windows :**
+
 ```bat
 cd Gaia-Supervisor
 set GAIA_BASE=%CD%
-python gaia_opal.py
+Lancer-GaiaOpal.bat
 ```
-
-Avec Ollama préchauffé : `Lancer-GaiaOpal-Avec-Ollama.bat`
 
 ---
 
