@@ -413,6 +413,25 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune)
 - **Notes** : motif re-test = PyQt6 ajouté. HWND Windows réel toujours à valider sur le PC Julien (PR #60).
 
+## 2026-09-11 19:55 — hwnd-placeholder-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : pytest `test_main_shows_placeholder_before_gaia_opal_window_ctor` `test_present_main_window_pumps_events_and_logs` `test_docs_venvlauncher_pair_is_expected_not_two_gaia`
+- **Attendu** : RED — pas de placeholder avant `GaiaOpalWindow()` ; `present_main_window` sans `processEvents`/log `winId` ; doc sans paire stub+base
+- **Observé** : **3 failed** (placeholder absent, pas de processEvents, ENTRYPOINTS sans « paire »)
+- **Erreurs** : assertions TDD
+- **Notes** : diagnostic Julien = paires venvlauncher attendues ; vrai trou = MainWindowHandle=0 sur gaia_opal.py
+
+## 2026-09-11 19:58 — hwnd-placeholder-green
+
+- **Résultat** : PASS
+- **Commande / action** : `pytest tests/test_venv_spawn.py tests/test_opal_run_ui_launch.py tests/test_boot_chain.py` ; `python -m tests.test_imports`
+- **Attendu** : placeholder avant ctor ; processEvents + log winId + write_crash si 0 ; doc stub+base ;  winId ≠ 0 offscreen
+- **Observé** : **34 passed** in 0.66s ; test_imports **4/4 PASS** ; COMPILE=0 ; log `/opt/cursor/artifacts/pytest_hwnd_placeholder.txt`
+- **Erreurs** : (aucune)
+- **Notes** : motif re-test = HWND prioritaire. Fenêtre Qt Windows réelle (Lancer-GaiaOpal.bat) non jouée ici (agent Linux).
+
+
 
 
 
