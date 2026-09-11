@@ -55,7 +55,7 @@ Matériel cité (RTX 4070 Ti, Ryzen 9, « 1 Gbps / &lt;1 ms ») : **non mesuré*
 | Service | Défaut | Où c’est écrit | Activation |
 |---------|--------|----------------|------------|
 | Ollama | `11434` | `core/gaia_common.py` `OLLAMA_BASE_DEFAULT=http://127.0.0.1:11434` ; exemples LAN `http://10.0.0.1:11434` | Processus externe |
-| API web `supervisor.py` | `127.0.0.1:8001` | `DEFAULTS server_host/server_port` | **Opt-in** `GAIA_ALLOW_WEB=1` |
+| API web `core.web_chat` | `127.0.0.1:8001` | `DEFAULTS server_host/server_port` | **Opt-in** `GAIA_ALLOW_WEB=1` (chat-first). Legacy : `GAIA_WEB_LEGACY=1` → `supervisor.py` |
 | Gaia-Opal UI | *aucun port HTTP* | `gaia_opal.py` PyQt6 | Pas un serveur `:8080` |
 | Rust Core HTTP | `0.0.0.0:8080` | `rust_core/src/cli.rs` | Binaire `gaia-rust-core` — **non compilé** dans l’audit cloud |
 | Qdrant HTTP | `127.0.0.1:6333` | `DEFAULTS qdrant_url` ; compose Mini-PC | `qdrant_enabled` **false** dans `DEFAULTS` ; **true** seulement dans `config/gaia.minipc.json` |
@@ -67,7 +67,7 @@ Matériel cité (RTX 4070 Ti, Ryzen 9, « 1 Gbps / &lt;1 ms ») : **non mesuré*
 | UDP mesh (code kernel) | `224.0.0.150:15050` | `kernel/transport.py` (`GAIA_TRANSPORT_PORT` défaut **15050**) | Multicast LAN TTL=2. **`DEFAULTS` n’a pas** `transport_port` |
 | Clés JSON `transport_port` / `peer_port` | `8701` | `config/gaia.minipc.json`, `config/gaia.json.example` | Lues par audit/pentest (`audit_security.py`). **Pas** le bind UDP de `GaiaTransport` |
 | Repli `peer_status` | `18991` | `core/observability.py` si `peer_port` absent | **Troisième** défaut — ni 8701 ni 15050. Heartbeat HTTP `http://{peer_ip}:{port}/heartbeat` |
-| ntfy (défaut `gaia_common`) | `http://10.0.0.1:8080` | `DEFAULTS ntfy_base` | **Collision de port** avec rust-core `:8080`. `modules/notifications.py` tombe sur `https://ntfy.sh/{topic}` si utilisé autrement. **Non testé** |
+| ntfy (défaut `gaia_common`) | `http://10.0.0.1:2586` | `DEFAULTS ntfy_base` | Auto-hébergé, **distinct** de rust-core `:8080`. `modules/notifications.py` / `gaia_notify` peuvent aussi utiliser `https://ntfy.sh`. **Non testé** en live |
 
 SSH `:22`, SMB `:445`, Jellyfin `:8096` : cités dans d’anciens plans d’adressage — **pas** des services Gaia du dépôt.
 
@@ -98,7 +98,8 @@ HTTP rust-core  0.0.0.0:8080   GET /health  GET /mesh/devices  POST /mesh/ping
                 + /vector/* /security/token /persistence/* /ws   (JWT sur une partie)
                 rôles CLI : compute | rag | display | mobile
 
-HTTP supervisor.py  127.0.0.1:8001   opt-in GAIA_ALLOW_WEB=1
+HTTP core.web_chat  127.0.0.1:8001   opt-in GAIA_ALLOW_WEB=1 (chat-first)
+                supervisor.py        GAIA_WEB_LEGACY=1
 
 Ollama  :11434  HTTP  (chat / embeddings)
 

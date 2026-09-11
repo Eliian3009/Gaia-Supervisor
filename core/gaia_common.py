@@ -134,7 +134,7 @@ DEFAULTS = {
     "ollama_timeout": 90,                 # V21: timeout appel Ollama (s), configurable
     "ollama_retries": 2,                  # V21: retries appel Ollama avant echec
     "mesh_nodes": [],                      # liste de noeuds connus pour gaia_mesh
-    "ntfy_base": "http://10.0.0.1:8080",    # serveur ntfy LOCAL (lien RJ45 direct, offline)
+    "ntfy_base": "http://10.0.0.1:2586",    # ntfy auto-hébergé (pas rust-core :8080)
     "ntfy_topic": "gaia-mesh",             # topic de notifications (configurable)
     # Reactivite / ping optimal (lien RJ45 direct, offline)
     "ping_timeout": 2.0,                    # timeout ping/ollama en s (court = reactif)
