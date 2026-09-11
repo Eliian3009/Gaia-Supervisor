@@ -431,6 +431,24 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune)
 - **Notes** : motif re-test = HWND prioritaire. Fenêtre Qt Windows réelle (Lancer-GaiaOpal.bat) non jouée ici (agent Linux).
 
+## 2026-09-11 19:45 — windows-visible-show-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : `.venv/bin/python -m pytest tests/test_venv_spawn.py tests/test_config_boot_warnings.py -q --tb=line --timeout=25 --timeout-method=thread`
+- **Attendu** : RED — helpers `normalize_win32_qt_platform` / `clamp_rect_to_available` / `ensure_qt_fonts_dir` / `dismiss_boot_splash` absents ; `peer_ip=""` encore `error` ; splash `mark_ready` seulement si READY
+- **Observé** : **10 failed**, 23 passed (log `/opt/cursor/artifacts/pytest_visibility_red.txt`). `test_processes_assigned_before_boot_try_finally` déjà vert (`PROCESSES = []` avant try/finally).
+- **Erreurs** : `ImportError` APIs manquantes ; `present_main_window` sans clamp/dismiss ; `[config:peer_ip] ERROR` si vide
+- **Notes** : faits smoke Windows (session 4) — Qt SHOW_OK mais EnumWindows sans titre ; `Kernel prêt — démarrage UI` = ancien `main()` (kernel avant show). Focus : fenêtre utilisateur après show.
+
+## 2026-09-11 19:47 — windows-visible-show-green
+
+- **Résultat** : PASS
+- **Commande / action** : `.venv/bin/python -m pytest tests/test_venv_spawn.py tests/test_config_boot_warnings.py tests/test_opal_run_ui_launch.py tests/test_boot_chain.py -q --tb=short --timeout=40 --timeout-method=thread` ; `python -m tests.test_imports` ; `py_compile` ; smoke offscreen `present_main_window`
+- **Attendu** : clamp hors écran ; `QT_QPA_PLATFORM=windows` ; polices dir ; splash dismiss ; `peer_ip=""` warning ; `PROCESSES` avant try/finally ; winId ≠ 0 offscreen
+- **Observé** : **51 passed** in 0.63s ; test_imports **4/4 PASS**, SKIP cadquery ; COMPILE=0 ; log `fenêtre ... winId=1 visible=True platform=offscreen geo=0,0,804x604` ; `peer_ip` level=warning. Preuves : `/opt/cursor/artifacts/pytest_visibility_green.txt`, `present_window_geo.txt`
+- **Erreurs** : (aucune)
+- **Notes** : motif re-test = visibilité après show. `This plugin does not support raise()` = QPA offscreen Linux (équivalent bénin de `propagateSizeHints()` Windows). HWND / EnumWindows réel non joué (agent Linux). `Lancer-GaiaOpal.bat` à valider sur le PC Julien après pull PR #60.
+
 
 
 
