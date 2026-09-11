@@ -669,12 +669,14 @@ pub fn wifi_adapter_status() -> WifiAdapterStatus {
 mod tests {
     use super::*;
 
+    #[cfg(windows)]
     #[test]
     fn test_parse_networks_windows_empty() {
         let result = parse_networks_windows("");
         assert!(result.is_empty());
     }
 
+    #[cfg(windows)]
     #[test]
     fn test_parse_networks_windows_with_data() {
         let sample = r#"
