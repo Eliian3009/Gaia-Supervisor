@@ -1,4 +1,4 @@
-# Entrypoints Gaia-OS / Gaia-Opal — v1.0_Final
+# Entrypoints Gaia-OS / Ga-iA-Opal-V0.1
 
 Même dépôt, **deux OS** : Windows (PC-Puissance) et Linux / Omarchy (Mini-PC, tablette).
 
@@ -12,14 +12,16 @@ Linux   : scripts/launch-gaia-opal.sh
 commun  : gaia_opal_run.py     (crash_guard, re-exec venv, logs, HiDPI, splash)
             → core/opal_boot.py
             → os.py native     (kernel.boot_os, GAIA_LAUNCHER_OWNS_UI=1 → pas d’UI)
-            → gaia_opal.py     (console v9.3 GaiaOpalWindow, stderr → logs/gaia-ui-stderr.log)
+            → gaia_opal.py     (Ga-iA-Opal-V0.1 GaiaOpalWindow, stderr → logs/gaia-ui-stderr.log)
 
 python os.py native            # seul : kernel + UI (stderr loggé, pas DEVNULL)
 ```
 
-UI canonique : **Gaia-Opal v9.3 — Console IA locale** (`gaia_opal.py`).  
-Sidebar : Accueil / Chat / Réseau / Création / Vision / DeepTutor / Reconnaissance / Providers / Voix / Configuration.  
-Les shells versionnés `gaia_opal_v9*.py` sont retirés (promo dans `gaia_opal.py`).
+UI canonique : **Ga-iA-Opal-V0.1 — Console IA locale** (`gaia_opal.py` uniquement).  
+Sidebar : logo `assets/ga-ia-logo.png` + Accueil / Chat / Réseau / Création / Vision / DeepTutor / Reconnaissance / Providers / Voix / Configuration.  
+Lanceurs : `gaia_opal_run.py` / `core/opal_boot.py` → `gaia_opal.py` uniquement.  
+Shells PyQt retirés : `gaia_opal_premium.py`, `gaia_opal_v2.py` … `gaia_opal_v9.py`, `gaia_opal_v91.py`, `gaia_opal_v92.py`, `gaia_opal_v93.py`.  
+`desktop/` (Tauri) n’est **pas** retiré.
 
 Toute la chaîne utilise **le même** `sys.executable` (venv). Jamais le Python du PATH / `C:\Program Files\Python311`.
 

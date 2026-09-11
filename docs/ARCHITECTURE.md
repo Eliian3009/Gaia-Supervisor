@@ -74,11 +74,11 @@ Détail : [`ENTRYPOINTS.md`](ENTRYPOINTS.md)
 
 Fichier : `gaia_opal.py` · classe `GaiaOpalWindow(QMainWindow)`
 
-### Structure physique (console v9.3)
+### Structure physique (Ga-iA-Opal-V0.1)
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
-│ Gaia-Opal v9.3 — Console IA locale                                      │
+│ Ga-iA-Opal-V0.1 — Console IA locale                                     │
 ├──────────────┬──────────────────────────────────────┬───────────────────┤
 │ Sidebar 240  │     QStackedWidget (page_by_label)   │ État live 300 px  │
 │ Accueil      │     Accueil / Chat / Réseau / …      │ Ollama / Qdrant   │

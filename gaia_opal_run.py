@@ -1,4 +1,4 @@
-"""Lanceur Gaia-Opal — Volume V1 « Lancement » : démarrage fiable.
+"""Lanceur Ga-iA-Opal-V0.1 — Volume V1 « Lancement » : démarrage fiable.
 
 Chaîne de démarrage garantie, dans cet ordre :
 

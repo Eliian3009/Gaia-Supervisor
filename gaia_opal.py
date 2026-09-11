@@ -1,4 +1,4 @@
-"""Gaia-Opal v9.3 — Console IA locale (entrée UI canonique).
+"""Ga-iA-Opal-V0.1 — Console IA locale (entrée UI canonique).
 
 Sidebar : Accueil / Chat / Réseau / Création / Vision / DeepTutor /
 Reconnaissance / Providers / Voix / Configuration.
@@ -42,7 +42,9 @@ from modules.network_control import (
 
 logger = logging.getLogger(__name__)
 
-WINDOW_TITLE = "Gaia-Opal v9.3 — Console IA locale"
+PRODUCT_NAME = "Ga-iA-Opal-V0.1"
+WINDOW_TITLE = f"{PRODUCT_NAME} — Console IA locale"
+LOGO_RELATIVE = Path("assets") / "ga-ia-logo.png"
 SIDEBAR_LABELS = (
     "Accueil",
     "Chat",
@@ -73,6 +75,42 @@ _LABEL_SPLIT_RE = re.compile(
     r"(?is)^\s*(?:\*\*)?Réflexion(?:\*\*)?\s*:\s*(.*?)\s*"
     r"(?:\n\s*(?:\*\*)?Réponse(?:\*\*)?\s*:\s*(.*))?\s*$",
 )
+
+
+def resolve_logo_path() -> Path:
+    """Logo sidebar : `assets/ga-ia-logo.png` sous GAIA_BASE, sinon racine du module."""
+    try:
+        import core.gaia_common as gc
+        base = Path(str(gc.cfg("base") or ""))
+        if base.is_dir():
+            cand = base / LOGO_RELATIVE
+            if cand.is_file():
+                return cand
+    except Exception:
+        pass
+    return Path(__file__).resolve().parent / LOGO_RELATIVE
+
+
+def load_sidebar_logo() -> QLabel:
+    """QLabel logo (objectName sidebarLogo) — pixmap 36 px, fallback 🔥."""
+    logo = QLabel()
+    logo.setObjectName("sidebarLogo")
+    path = resolve_logo_path()
+    pix = QPixmap(str(path)) if path.is_file() else QPixmap()
+    if pix.isNull():
+        logo.setText("🔥")
+        logo.setStyleSheet("font-size: 28px;")
+        return logo
+    logo.setPixmap(
+        pix.scaled(
+            36,
+            36,
+            Qt.AspectRatioMode.KeepAspectRatio,
+            Qt.TransformationMode.SmoothTransformation,
+        )
+    )
+    logo.setFixedSize(40, 40)
+    return logo
 
 
 def strip_thinking_placeholder(text: str) -> str:
@@ -1701,12 +1739,10 @@ class GaiaOpalWindow(QMainWindow):
         sidebar_layout.setSpacing(8)
         
         header = QHBoxLayout()
-        icon = QLabel("🔥")
-        icon.setStyleSheet("font-size: 28px;")
-        header.addWidget(icon)
+        header.addWidget(load_sidebar_logo())
         title_box = QVBoxLayout()
-        title = QLabel("Gaia-Opal")
-        title.setObjectName("title")
+        title = QLabel(PRODUCT_NAME)
+        title.setObjectName("sidebarTitle")
         title_box.addWidget(title)
         subtitle = QLabel("Console IA locale")
         subtitle.setObjectName("muted")
@@ -1841,7 +1877,7 @@ def main():
     except Exception:
         pass
     app = QApplication.instance() or QApplication(sys.argv)
-    app.setApplicationName("Gaia-Opal")
+    app.setApplicationName(PRODUCT_NAME)
     apply_theme_opal(app, "Glass Pro")
     window = GaiaOpalWindow(app)
     window.show()

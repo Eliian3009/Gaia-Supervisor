@@ -451,6 +451,25 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune)
 - **Notes** : motif GREEN. Scan Windows réel (4 profils / 10 USB) non rejoué ici (Linux).
 
+## 2026-09-11 22:24 — product-v01-shells-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : pytest `tests/test_canonical_ui_v93.py` `tests/gui/test_v93_console_nav.py` `tests/gui/test_smoke_ui.py::test_fenetre_s_ouvre_offscreen` `tests/test_network_table_v93.py`
+- **Attendu** : RED — shells premium/v2–v8 encore là ; pas de `PRODUCT_NAME` / logo ; titre encore « Gaia-Opal v9.3 »
+- **Observé** : **6 failed**, 14 passed — variantes présentes ; `PRODUCT_NAME` / `assets/ga-ia-logo.png` absents ; titre `Gaia-Opal v9.3 — Console IA locale`
+- **Erreurs** : AssertionError variantes / logo ; ImportError `PRODUCT_NAME`
+- **Notes** : RED avant brief Julien (UI unique + Ga-iA-Opal-V0.1). Tests wifi FR live déjà PASS (parser existant).
+
+## 2026-09-11 22:26 — product-v01-shells-green
+
+- **Résultat** : PASS
+- **Commande / action** : `python -m tests.test_imports` ; pytest `tests/test_canonical_ui_v93.py` `tests/gui/test_v93_console_nav.py` `tests/gui/test_smoke_ui.py` `tests/test_network_table_v93.py` `tests/gui/test_reseau_tables_v93.py` `tests/test_chat_thinking.py` `tests/test_opal_run_ui_launch.py` `tests/test_boot_chain.py` + GUI smoke modules/apps/insight/skin
+- **Attendu** : un seul shell `gaia_opal.py` ; titre / sidebar `Ga-iA-Opal-V0.1` ; logo `assets/ga-ia-logo.png` ; boot `gaia_opal_run.py` → `gaia_opal.py` ; wifi FR live prioritaire
+- **Observé** : imports 4/4 PASS ; **58 passed**, 1 skipped (ciblé) ; **25 passed** (GUI smoke) ; walkthrough offscreen `WALKTHROUGH_OK`
+- **Erreurs** : (aucune). WARN OpenCV V4L2 caméras absentes (attendu headless)
+- **Notes** : motif GREEN. `desktop/` Tauri non touché. Logo généré dans le dépôt (remplaçable par le PNG machine Julien).
+
+
 
 
 

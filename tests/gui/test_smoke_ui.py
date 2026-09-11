@@ -125,8 +125,7 @@ def test_fenetre_s_ouvre_offscreen():
 
     win = _ensure_window()
     assert win is not None
-    assert "Gaia-Opal" in win.windowTitle()
-    assert "v9.3" in win.windowTitle()
+    assert "Ga-iA-Opal-V0.1" in win.windowTitle()
     assert win.minimumWidth() >= 900
     assert win.minimumHeight() >= 600
     assert win.windowTitle() == gaia_opal.WINDOW_TITLE
@@ -183,7 +182,7 @@ def test_add_remove_panel():
 def test_theme_regression():
     """Thème Glass Pro appliqué (plus de cycle theme_btn NavTwoTier)."""
     win = _ensure_window()
-    assert "Gaia-Opal" in win.windowTitle()
+    assert "Ga-iA-Opal-V0.1" in win.windowTitle()
     assert win.center_stack.count() >= 6
 
 

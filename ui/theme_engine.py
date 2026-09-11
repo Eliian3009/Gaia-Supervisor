@@ -75,7 +75,7 @@ def apply_theme_opal(app_or_widget, theme_name=None):
     QFrame, QSplitter::handle {{ background:transparent; }}
     QFrame#monitorstack {{ background:{_qt_color(t['monitor_bg'])}; border:2px inset {t['monitor_border']}; border-radius:6px; }}
     QLabel {{ color:{t['ink']}; background:transparent; font-size:13px; }}
-    QLabel#title {{ font-size:18px; font-weight:700; color:{t['ink']}; }}
+    QLabel#title, QLabel#sidebarTitle {{ font-size:18px; font-weight:700; color:{t['ink']}; }}
     QLabel#muted {{ color:{t['muted']}; font-size:12px; }}
     QLabel#dim {{ color:{t['dim']}; font-size:11px; }}
     QLabel#group_label {{ color:{t['muted']}; font-size:10px; font-weight:600; letter-spacing:1px; padding:2px 0; }}

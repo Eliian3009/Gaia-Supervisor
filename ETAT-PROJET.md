@@ -3,7 +3,7 @@
 Source de vérité **version** : fichier `VERSION` (`1.0_Final`).  
 Un libellé « v11.0.0 » subsiste dans `docs/RELEASE.md` et d’anciens HTML — **pas** la valeur `VERSION`.
 
-Dernière vérif chiffrée : `TEST_LOG.md` (2026-09-11 18:31 UTC, PR cohérence boot).
+Dernière vérif chiffrée : `TEST_LOG.md` (2026-09-11 22:26 UTC, UI unique Ga-iA-Opal-V0.1).
 
 ## Produit
 
@@ -25,7 +25,7 @@ Ne pas élargir iPhone / WhatsApp / web-chat au-delà du chat **sauf** ce qui ex
 
 ## Architecture (lue dans le code)
 
-1. `gaia_opal_run.py` → `core/opal_boot.py` → `os.py native` (`GAIA_LAUNCHER_OWNS_UI=1`) → `gaia_opal.py` (**console v9.3** `GaiaOpalWindow`, sidebar Accueil/Chat/Réseau/…). `apps/registry.py` (**34 apps**) reste le catalogue modules, plus le chrome NavTwoTier. Même `sys.executable` venv. `python os.py native` seul lance l’UI.
+1. `gaia_opal_run.py` → `core/opal_boot.py` → `os.py native` (`GAIA_LAUNCHER_OWNS_UI=1`) → `gaia_opal.py` (**Ga-iA-Opal-V0.1** `GaiaOpalWindow`, sidebar Accueil/Chat/Réseau/…). `apps/registry.py` (**34 apps**) reste le catalogue modules, plus le chrome NavTwoTier. Même `sys.executable` venv. `python os.py native` seul lance l’UI.
 2. Kernel `kernel/` + `ToolRegistry` (`call_tool`)
 3. Web `core.web_chat` **opt-in** `GAIA_ALLOW_WEB=1` (`127.0.0.1:8001`)
 4. Bridge Rust optionnel `modules/gaia_ffi.py` — **non chargé** si `GAIA_TEST_MODE=1`

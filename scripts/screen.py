@@ -11,7 +11,7 @@ app = QApplication(sys.argv)
 
 # Créer une fenêtre de test
 window = QWidget()
-window.setWindowTitle('Gaia-Opal v9.3')
+window.setWindowTitle('Ga-iA-Opal-V0.1')
 window.setGeometry(100, 100, 1200, 800)
 layout = QVBoxLayout(window)
 lbl = QLabel('Chargement...')

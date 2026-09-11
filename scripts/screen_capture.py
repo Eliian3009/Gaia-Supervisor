@@ -1,4 +1,4 @@
-"""Screen capture for Gaia-Opal v9.3"""
+"""Screen capture for Ga-iA-Opal-V0.1"""
 import os
 os.environ['QT_QPA_PLATFORM'] = 'windows'
 import sys

@@ -56,12 +56,21 @@ def _checked_labels(window) -> list[str]:
     return [btn.text().strip() for btn in window.nav_buttons if btn.isChecked()]
 
 
-def test_window_title_is_v93_console(win):
-    from gaia_opal import WINDOW_TITLE
+def test_window_title_is_product_console(win):
+    from gaia_opal import PRODUCT_NAME, WINDOW_TITLE
 
     assert win.windowTitle() == WINDOW_TITLE
-    assert "v9.3" in win.windowTitle()
+    assert PRODUCT_NAME == "Ga-iA-Opal-V0.1"
+    assert "Ga-iA-Opal-V0.1" in win.windowTitle()
     assert "Console IA locale" in win.windowTitle()
+    from PyQt6.QtWidgets import QLabel
+
+    logo = win.findChild(QLabel, "sidebarLogo")
+    title = win.findChild(QLabel, "sidebarTitle")
+    assert logo is not None
+    assert title is not None
+    assert "Ga-iA-Opal-V0.1" in title.text()
+    assert logo.pixmap() is not None and not logo.pixmap().isNull()
 
 
 def test_sidebar_labels_match_page_by_label(win):

@@ -1,5 +1,5 @@
 @echo off
-REM Boot unique Gaia-Opal : gaia_opal_run.py -> os.py native -> gaia_opal.py
+REM Boot unique Ga-iA-Opal-V0.1 : gaia_opal_run.py -> os.py native -> gaia_opal.py
 REM Prérequis : HERE = racine du dépôt
 REM Option : GAIA_OPAL_CONSOLE=1 (fenêtre visible, pas de start / pythonw)
 if not defined HERE (

@@ -35,6 +35,30 @@ User profiles
     All User Profile     : Invites
 """
 
+NETSH_NETWORKS_FR = """
+Nom de l'interface : Wi-Fi
+SSID 1 : LiveBox_FR
+    Type de réseau            : Infrastructure
+    Authentification          : WPA2-Personnel
+    BSSID 1                   : aa:bb:cc:dd:ee:ff
+         Signal               : 72 %
+         Canal                : 36
+SSID 2 : Freebox
+    Authentification          : WPA3-Personnel
+    BSSID 1                   : 11:22:33:44:55:66
+         Signal               : 55 %
+         Canal                : 11
+"""
+
+NETSH_PROFILES_FR = """
+Profils sur l'interface Wi-Fi :
+
+Profils utilisateur
+-------------
+    Tous les profils utilisateur     : Ancien_Profil
+    Tous les profils utilisateur     : Box_Maison
+"""
+
 
 def test_parse_wifi_networks_extracts_ssids():
     from modules.network_control import parse_wifi_networks
@@ -99,3 +123,39 @@ def test_wifi_profiles_public_helper(monkeypatch):
 
     monkeypatch.setattr(nc, "run_cmd", lambda cmd, timeout=15: (0, NETSH_PROFILES, ""))
     assert len(nc.wifi_profiles()) == 4
+
+
+def test_parse_wifi_networks_french_live():
+    from modules.network_control import parse_wifi_networks
+
+    nets = parse_wifi_networks(NETSH_NETWORKS_FR)
+    assert [n["ssid"] for n in nets] == ["LiveBox_FR", "Freebox"]
+    assert nets[0]["auth"] == "WPA2-Personnel"
+    assert nets[0]["channel"] == "36"
+    assert nets[0]["signal"] == "72 %"
+    assert nets[1]["auth"] == "WPA3-Personnel"
+    assert nets[1]["channel"] == "11"
+
+
+def test_parse_wifi_profiles_french():
+    from modules.network_control import parse_wifi_profiles
+
+    profiles = parse_wifi_profiles(NETSH_PROFILES_FR)
+    assert [p["ssid"] for p in profiles] == ["Ancien_Profil", "Box_Maison"]
+    assert all(p.get("source") == "profile" for p in profiles)
+
+
+def test_wifi_scan_prefers_french_live_over_profiles(monkeypatch):
+    import modules.network_control as nc
+
+    def fake_run(cmd, timeout=15):
+        if "show networks" in cmd:
+            return 0, NETSH_NETWORKS_FR, ""
+        if "show profiles" in cmd:
+            return 0, NETSH_PROFILES_FR, ""
+        return 1, "", "unexpected"
+
+    monkeypatch.setattr(nc, "run_cmd", fake_run)
+    result = nc.wifi_scan()
+    assert [r["ssid"] for r in result] == ["LiveBox_FR", "Freebox"]
+    assert all(r.get("source") != "profile" for r in result)

@@ -1,4 +1,4 @@
-"""Entrée UI canonique = console Gaia-Opal v9.3 (plus de shells gaia_opal_v9*)."""
+"""Entrée UI canonique = Ga-iA-Opal-V0.1 (plus de shells PyQt versionnés)."""
 from __future__ import annotations
 
 import ast
@@ -10,7 +10,18 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+PRODUCT_NAME = "Ga-iA-Opal-V0.1"
+LOGO_REL = Path("assets") / "ga-ia-logo.png"
+
 VARIANT_SHELLS = (
+    "gaia_opal_premium.py",
+    "gaia_opal_v2.py",
+    "gaia_opal_v3.py",
+    "gaia_opal_v4.py",
+    "gaia_opal_v5.py",
+    "gaia_opal_v6.py",
+    "gaia_opal_v7.py",
+    "gaia_opal_v8.py",
     "gaia_opal_v9.py",
     "gaia_opal_v91.py",
     "gaia_opal_v92.py",
@@ -29,8 +40,8 @@ RUNTIME_GLOBS = (
 )
 
 
-def test_versioned_v9_shell_files_removed():
-    """Les variantes PyQt gaia_opal_v9*.py n'existent plus après promo."""
+def test_legacy_pyqt_shells_removed():
+    """Les variantes PyQt premium / v2…v93 n'existent plus après promo."""
     present = [name for name in VARIANT_SHELLS if (ROOT / name).exists()]
     assert present == [], f"variantes encore présentes: {present}"
 
@@ -48,12 +59,15 @@ def test_lancer_bat_and_boot_point_to_gaia_opal_run():
     lancer = (ROOT / "Lancer-GaiaOpal.bat").read_text(encoding="utf-8")
     assert "gaia_opal_run.py" in boot
     assert "gaia_opal.py" in boot or "gaia_opal_run.py" in lancer
-    assert "gaia_opal_v9" not in boot
-    assert "gaia_opal_v9" not in lancer
+    assert "gaia_opal_v" not in boot
+    assert "gaia_opal_v" not in lancer
+    assert "gaia_opal_premium" not in boot
+    assert "gaia_opal_premium" not in lancer
 
 
-def test_no_runtime_import_of_gaia_opal_v9_variants():
+def test_no_runtime_import_of_legacy_shells():
     hits: list[str] = []
+    import_re = re.compile(r"(?:from|import)\s+gaia_opal_(?:v\d+|premium)")
     for pattern in RUNTIME_GLOBS:
         for path in ROOT.glob(pattern):
             if not path.is_file():
@@ -63,12 +77,29 @@ def test_no_runtime_import_of_gaia_opal_v9_variants():
             if "archive" in path.parts:
                 continue
             text = path.read_text(encoding="utf-8", errors="replace")
-            if re.search(r"(?:from|import)\s+gaia_opal_v9", text):
+            if import_re.search(text):
                 hits.append(str(path.relative_to(ROOT)))
-    assert hits == [], f"imports gaia_opal_v9* restants: {hits}"
+    assert hits == [], f"imports shells legacy restants: {hits}"
 
 
-def test_gaia_opal_module_exposes_v93_console_api():
+def test_product_name_and_window_title():
+    src = (ROOT / "gaia_opal.py").read_text(encoding="utf-8")
+    assert f'PRODUCT_NAME = "{PRODUCT_NAME}"' in src
+    assert f"{PRODUCT_NAME} — Console IA locale" in src
+    assert "Gaia-Opal v9.3" not in src
+
+
+def test_logo_asset_wired_in_sidebar():
+    logo = ROOT / LOGO_REL
+    assert logo.is_file(), f"logo manquant: {logo}"
+    assert logo.stat().st_size > 32
+    src = (ROOT / "gaia_opal.py").read_text(encoding="utf-8")
+    assert "ga-ia-logo.png" in src
+    assert "sidebarLogo" in src
+    assert "sidebarTitle" in src
+
+
+def test_gaia_opal_module_exposes_console_api():
     src = (ROOT / "gaia_opal.py").read_text(encoding="utf-8")
     tree = ast.parse(src)
     defined: set[str] = set()
@@ -84,6 +115,6 @@ def test_gaia_opal_module_exposes_v93_console_api():
     assert "GaiaOpalWindow" in defined
     assert "SIDEBAR_LABELS" in defined
     assert "WINDOW_TITLE" in defined
+    assert "PRODUCT_NAME" in defined
     assert "page_by_label" in src
     assert "setCurrentWidget" in src
-    assert "Gaia-Opal v9.3 — Console IA locale" in src

@@ -99,7 +99,7 @@ Windows : Lancer-GaiaOpal.bat  |  Linux : scripts/launch-gaia-opal.sh
   → GAIA_BASE = racine du dépôt (ou $HOME/Gaia)
   → os.py native
       → kernel.boot_os()
-      → GaiaOpalWindow (PyQt6) — **console v9.3**
+      → GaiaOpalWindow (PyQt6) — **Ga-iA-Opal-V0.1**
           → sidebar Accueil / Chat / Réseau / Création / Vision / …
 ```
 

@@ -2,7 +2,7 @@
 
 ## Entry point
 
-- **Actif :** `gaia_opal.py` → `GaiaOpalWindow` (**console v9.3**, sidebar Accueil/Chat/Réseau/…)
+- **Actif :** `gaia_opal.py` → `GaiaOpalWindow` (**Ga-iA-Opal-V0.1**, sidebar Accueil/Chat/Réseau/…)
 - **Modules apps :** `apps/<id>/panel.py` héritant de `apps.base.BaseAppPanel` (registre toujours là ; plus monté dans le shell principal)
 
 ## Shell expert (3 colonnes)
