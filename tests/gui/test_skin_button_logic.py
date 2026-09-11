@@ -172,6 +172,7 @@ def test_gaia_opal_status_bar_on_skin_change(app, tmp_path, monkeypatch):
         if hasattr(win, "expert_shell"):
             win.expert_shell.stop_timers()
         win.close()
+        win.deleteLater()
         app.processEvents()
 
 

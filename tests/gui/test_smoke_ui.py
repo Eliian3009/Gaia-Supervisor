@@ -75,6 +75,20 @@ def _ensure_window():
     import gaia_opal
 
     app = _app()
+    for w in list(app.topLevelWidgets()):
+        try:
+            if hasattr(w, "stop_timers"):
+                w.stop_timers()
+            if hasattr(w, "expert_shell") and hasattr(w.expert_shell, "stop_timers"):
+                w.expert_shell.stop_timers()
+            if hasattr(w, "status_column") and hasattr(w.status_column, "stop_timers"):
+                w.status_column.stop_timers()
+            w.close()
+            w.deleteLater()
+        except Exception:
+            pass
+    app.processEvents()
+
     _WIN = gaia_opal.GaiaOpalWindow(app)
     _WIN.show()
     app.processEvents()
@@ -212,6 +226,7 @@ def test_add_remove_panel():
 
 @skip_gui
 @pytest.mark.gui
+@pytest.mark.timeout(60)
 def test_theme_regression():
     """Le thème par défaut est appliqué et le cycle change de palette."""
     import gaia_opal
