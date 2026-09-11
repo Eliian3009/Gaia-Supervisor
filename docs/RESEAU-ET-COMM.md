@@ -64,9 +64,9 @@ Matériel cité (RTX 4070 Ti, Ryzen 9, « 1 Gbps / &lt;1 ms ») : **non mesuré*
 | MQTT heartbeat | `127.0.0.1:1883` | `DEFAULTS mqtt_*` | `mqtt_enabled` **false** ; **pas** de `paho-mqtt` dans `requirements.txt` |
 | NATS | `nats://127.0.0.1:4222` | `bus/README.md` | `nats-py` **commenté** dans `requirements.txt` — **non testé** |
 | Unreal Remote Control | `127.0.0.1:30010` | `DEFAULTS` | Pont optionnel |
-| UDP mesh (code kernel) | `224.0.0.150:15050` | `kernel/transport.py` (`GAIA_TRANSPORT_PORT` défaut **15050**) | Multicast LAN TTL=2. **`DEFAULTS` n’a pas** `transport_port` |
-| Clés JSON `transport_port` / `peer_port` | `8701` | `config/gaia.minipc.json`, `config/gaia.json.example` | Lues par audit/pentest (`audit_security.py`). **Pas** le bind UDP de `GaiaTransport` |
-| Repli `peer_status` | `18991` | `core/observability.py` si `peer_port` absent | **Troisième** défaut — ni 8701 ni 15050. Heartbeat HTTP `http://{peer_ip}:{port}/heartbeat` |
+| UDP mesh (code kernel) | `224.0.0.150:15050` | `kernel/transport.py` (`GAIA_TRANSPORT_PORT` défaut **15050**) | Multicast LAN TTL=2. **Ne lit pas** `cfg("transport_port")` |
+| Clés JSON `transport_port` / `peer_port` | `8701` | `DEFAULTS` + `config/gaia.minipc.json` | Lues par audit/pentest (`audit_security.py`). **Pas** le bind UDP de `GaiaTransport` |
+| Heartbeat `peer_status` | `8701` | `DEFAULTS.peer_port` / `core/observability.py` | Ancien repli **18991** retiré (troisième port source de confusion) |
 | ntfy (défaut `gaia_common`) | `http://10.0.0.1:2586` | `DEFAULTS ntfy_base` | Auto-hébergé, **distinct** de rust-core `:8080`. `modules/notifications.py` / `gaia_notify` peuvent aussi utiliser `https://ntfy.sh`. **Non testé** en live |
 
 SSH `:22`, SMB `:445`, Jellyfin `:8096` : cités dans d’anciens plans d’adressage — **pas** des services Gaia du dépôt.
@@ -128,7 +128,7 @@ Ping UI cluster : `gaia_opal.py` ping `node_pc_ip` / `node_minipc_ip` (défauts 
 | `config/gaia.example.json` | Variante courte + placeholder OpenRouter |
 | `installer/config/gaia.{windows,omarchy,tablet,mobile}.json` | Profils installateur |
 | `.env.gaia-real.example` | Backends sense/deploy/fleet + `OLLAMA_HOST` / `QDRANT_URL` / `NATS_URL` |
-| `config/.env.gaia-real.minipc.example` | Mini-PC : `GAIA_SELF_IP=10.0.0.2`. **Piège :** `GAIA_TRANSPORT_PORT=8701` est lu par `kernel/transport.py` (UDP) — sourcer ce fichier **remap** le multicast de 15050 vers 8701 |
+| `config/.env.gaia-real.minipc.example` | Mini-PC : `GAIA_SELF_IP=10.0.0.2`. `GAIA_TRANSPORT_PORT=15050` (UDP kernel). **Ne plus** sourcer `=8701` — ça remapait l’UDP |
 | `config/gaia.json` (checkout) | Dev local typique `ollama_host=127.0.0.1:11434` — **ne pas** traiter comme le LAN 10.0.0.0/24 |
 
 Copier un exemple vers `{GAIA_BASE}/config/gaia.json`. **Aucun secret** dans git (`openrouter_key` vide).
@@ -141,7 +141,7 @@ Variables d’environnement réellement lues (extrait) :
 | `GAIA_ALLOW_WEB=1` | Autorise `supervisor.py` |
 | `GAIA_STANDALONE=1` | Mesh coupé + Ollama local (`gaia_opal_run.py`) |
 | `GAIA_MESH_DISABLED=1` | Positionné par standalone |
-| `GAIA_TRANSPORT_PORT` | Port UDP `GaiaTransport` (défaut **15050**). L’exemple Mini-PC le met à **8701** (remap UDP, pas la clé JSON) |
+| `GAIA_TRANSPORT_PORT` | Port UDP `GaiaTransport` (défaut **15050**). L’exemple Mini-PC reste à **15050** (plus de remap 8701) |
 | `GAIA_MESH_PORT` | `edge/node_agent.py` (défaut 15050) |
 | `GAIA_NET_BACKEND` / `GAIA_BT_BACKEND` | `windows` / `sim` / `unavailable` — Wi-Fi/BT **locaux** |
 | `GAIA_TEST_MODE=1` | Pas de FFI native, pas de scan caméra/USB réel |

@@ -165,24 +165,11 @@ def _native_ui_enabled(env=None) -> bool:
 
 
 def _start_native():
-    native = os.environ.get("GAIA_NATIVE", "gaia_opal.py").strip() or "gaia_opal.py"
-    native = Path(native).name  # env de fallback, sans chemin arbitraire.
-    cmd = [sys.executable, native]
-    # Injecte core/ + modules/ (ou bootstrap / imports plats) dans PYTHONPATH de
-    # l'enfant : gaia_opal.py fait `import bootstrap` mais le subprocess ne herite
-    # pas du sys.path du process hote -> ModuleNotFoundError sinon.
-    _child_env = dict(os.environ)
-    _pp = _child_env.get("PYTHONPATH", "")
-    _extra = [str(HERE), str(HERE / "core"), str(HERE / "modules")]
-    _pp_parts = [p for p in _pp.split(os.pathsep) if p] + _extra
-    _child_env["PYTHONPATH"] = os.pathsep.join(dict.fromkeys(_pp_parts))
-    proc = subprocess.Popen(
-        cmd,
-        cwd=str(HERE),
-        env=_child_env,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
+    """Lance gaia_opal.py avec le même interpréteur ; stderr teé vers logs/ (pas DEVNULL)."""
+    from core.opal_boot import start_native_ui, ui_argv
+
+    proc = start_native_ui(python=sys.executable, here=HERE, env=os.environ)
+    cmd = ui_argv(sys.executable, HERE)
     PROCESSES.append(("native", proc))
     # Volume 6 : supervision + relance auto (max 3) si le process meurt
     register_child("native", proc, restart_cmd=cmd, cwd=str(HERE))

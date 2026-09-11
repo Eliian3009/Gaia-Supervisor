@@ -349,16 +349,17 @@ function New-GaiaShortcuts {
     $workDir = $RepoRoot
     $icon = Join-Path $env:SystemRoot "System32\shell32.dll"
 
+    $batPath = Join-Path $RepoRoot "Lancer-GaiaOpal.bat"
     $exePath = Join-Path $RepoRoot $GaiaExeName
     $distExe = Join-Path $RepoRoot "dist\Gaia-Opal-$GaiaVersion\$GaiaExeName"
-    $batPath = Join-Path $RepoRoot "Lancer-GaiaOpal.bat"
 
-    if ($IsPostInstall -and (Test-Path $exePath)) {
+    # Dev / clone : toujours le .bat (venv). L'EXE dist v11 est un stale shortcut.
+    if (Test-Path $batPath) {
+        $target = $batPath
+    } elseif ($IsPostInstall -and (Test-Path $exePath)) {
         $target = $exePath
     } elseif (Test-Path $distExe) {
         $target = $distExe
-    } elseif (Test-Path $batPath) {
-        $target = $batPath
     } else {
         Write-Warn "Aucun lanceur trouvé — raccourci non créé"
         return

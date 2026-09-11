@@ -370,13 +370,13 @@ class ServiceRegistry:
                 continue
             remaining = budget - (time.time() - started)
             if remaining <= 0:
-                _log.warning("Budget de shutdown épuisé : service '%s' non arrêté", name)
+                # Best-effort : ne pas abandonner auto_eval / services restants
+                # (WARN « budget épuisé » au shutdown Windows). Timeout minuscule.
                 try:
-                    from core.gaia_common import log_event
-                    log_event("service", f"Budget de shutdown ({budget}s) épuisé — service '{name}' non arrêté", kind="warning")
+                    svc.stop(timeout=min(0.05, per_service_timeout))
                 except Exception:
                     pass
-                break
+                continue
             svc.stop(timeout=min(per_service_timeout, remaining))
         warn_orphan_threads()
 

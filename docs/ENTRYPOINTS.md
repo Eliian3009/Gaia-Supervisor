@@ -6,13 +6,18 @@ Même dépôt, **deux OS** : Windows (PC-Puissance) et Linux / Omarchy (Mini-PC,
 
 ```text
 Windows : Lancer-GaiaOpal*.bat
-            → scripts/launchers/_boot.bat
+            → scripts/launchers/_boot.bat  (python.exe du .venv)
 Linux   : scripts/launch-gaia-opal.sh
-            → (venv .venv/bin/python si présent)
-commun  : gaia_opal_run.py     (crash_guard, venv, logs, HiDPI)
-            → os.py native     (kernel.boot_os — UI seule, pas de web :8001)
-            → gaia_opal.py     (GaiaOpalWindow PyQt6)
+            → .venv/bin/python si présent
+commun  : gaia_opal_run.py     (crash_guard, re-exec venv, logs, HiDPI, splash)
+            → core/opal_boot.py
+            → os.py native     (kernel.boot_os, GAIA_LAUNCHER_OWNS_UI=1 → pas d’UI)
+            → gaia_opal.py     (GaiaOpalWindow PyQt6, stderr → logs/gaia-ui-stderr.log)
+
+python os.py native            # seul : kernel + UI (stderr loggé, pas DEVNULL)
 ```
+
+Toute la chaîne utilise **le même** `sys.executable` (venv). Jamais le Python du PATH / `C:\Program Files\Python311`.
 
 ### Windows (PC-Puissance) — **non exécutés** dans l’audit cloud Linux
 
@@ -39,7 +44,7 @@ Absents de ce checkout : `Lancer-GaiaOpal-Avec-Ollama.bat`, `Lancer-GaiaOpal-Dia
 
 Headless / CI : `export QT_QPA_PLATFORM=offscreen` **avant** le lanceur.
 
-Index produit : [`README.md`](../README.md).
+Raccourci Bureau Windows : `python scripts/create_shortcut.py` (ou `Install-DesktopShortcut.ps1`) → `Lancer-GaiaOpal.bat`.
 
 ## PyInstaller EXE (Windows)
 

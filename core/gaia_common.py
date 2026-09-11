@@ -75,6 +75,11 @@ GAIA_BASE = _detect_gaia_base()
 CONFIG_PATH = GAIA_BASE / "config" / "gaia.json"
 OLLAMA_BASE_DEFAULT = "http://127.0.0.1:11434"
 OLLAMA_CHAT = f"{OLLAMA_BASE_DEFAULT}/v1/chat/completions"
+# Ports distincts — ne pas les fusionner :
+#   UDP_MESH_PORT (15050) = bind multicast GaiaTransport (GAIA_TRANSPORT_PORT)
+#   JSON_TRANSPORT_PORT (8701) = clés JSON transport_port / peer_port (audit/heartbeat)
+JSON_TRANSPORT_PORT = 8701
+UDP_MESH_PORT = 15050
 LOCAL_MODEL_DEFAULT = "hf.co/JonathanColetti/Qwen3.8-27B-Uncensored-GGUF:Q4_K_M"
 VOICE_MODEL_DEFAULT = "qwen3:8b"
 NEMOTRON = "nemotron-nano:9b"  # alias historique modules code/legacy
@@ -117,6 +122,12 @@ DEFAULTS = {
     "health_threshold": 50,
     "server_port": 8001,
     "server_host": "127.0.0.1",
+    "base": str(GAIA_BASE),
+    # JSON audit / heartbeat HTTP — PAS le bind UDP (voir UDP_MESH_PORT).
+    "peer_ip": "",
+    "peer_port": JSON_TRANSPORT_PORT,
+    "transport_port": JSON_TRANSPORT_PORT,
+    "heartbeat_interval": 5.0,
     "mobile_allowed": True,
     # Profils de déploiement : les clients ne deviennent jamais des nœuds canoniques.
     "device_profile": "auto",
@@ -269,7 +280,8 @@ def get_runtime_override(key, default=None):
 
 
 # --- validation de config centralisée (Volume 9) ---
-# Clés obligatoires : absentes du fichier -> warning (le défaut s'applique).
+# Clés listées ici : si absentes du fichier ET sans entrée DEFAULTS -> warning.
+# Si un défaut code existe, le boot reste silencieux (plus de spam Windows).
 # Jamais fatal : DEFAULTS garantit le fonctionnement du boot.
 REQUIRED_KEYS = [
     "server_host", "server_port", "chat_model", "ollama_base", "log_level",
@@ -298,7 +310,7 @@ def validate_config(path=None, data=None):
 
     Retour : liste de problèmes {"level": "error"|"warning", "key", "message"}.
     - error   : valeur invalide (port non entier, type inattendu, JSON cassé).
-    - warning : clé obligatoire absente (défaut appliqué) ou dossier base_* inexistant.
+    - warning : clé sans défaut code absente, valeur vide explicite, ou dossier base_* inexistant.
     """
     problems: list = []
     cfg_data = dict(DEFAULTS)
@@ -328,10 +340,17 @@ def validate_config(path=None, data=None):
         cfg_data.update(data)
         provided_keys = set(data)
 
-    # 1) clés obligatoires absentes du fichier -> warning (défaut appliqué)
+    # 1) clés obligatoires absentes du fichier
+    #    - omise + défaut code  -> silencieux (le défaut s'applique)
+    #    - omise sans défaut    -> warning
+    #    - présente mais vide   -> warning (surcharge explicite)
     if provided_keys:
         for key in REQUIRED_KEYS:
-            if key not in provided_keys or cfg_data.get(key) in (None, ""):
+            missing = key not in provided_keys
+            empty = cfg_data.get(key) in (None, "")
+            if missing and key in DEFAULTS:
+                continue
+            if missing or empty:
                 dflt = DEFAULTS.get(key, "valeur par défaut du code")
                 problems.append({"level": "warning", "key": key,
                                  "message": f"clé obligatoire absente — défaut appliqué: {dflt!r}"})

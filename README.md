@@ -92,7 +92,7 @@ NAS / caméra / DHCP `10.0.0.100–200` : **aspirational**. Scripts `deploy/` **
 | RAG compose | `:8000` | `deploy/mini-pc/docker-compose.yml` — **non joué** |
 | UDP mesh kernel | `224.0.0.150:15050` | `kernel/transport.py` (`GAIA_TRANSPORT_PORT`) |
 | JSON `transport_port` | `8701` | Mini-PC JSON — **≠** bind UDP 15050 |
-| Repli `peer_status` | `18991` | `observability.py` si `peer_port` absent |
+| Repli `peer_status` | `8701` | `DEFAULTS.peer_port` (plus de troisième port 18991) |
 
 ---
 
@@ -195,8 +195,8 @@ Lancer-GaiaOpal-Mode-Expert.bat
 Lancer-GaiaOpal-Standalone.bat
 ```
 
-Chaîne : lanceur → `scripts/launchers/_boot.bat` → `gaia_opal_run.py` → `os.py native` → `gaia_opal.py`.  
-**Non exécuté** dans cet audit Linux (pas de chemin machine en dur).
+Chaîne : `Lancer-GaiaOpal.bat` → `_boot.bat` → `gaia_opal_run.py` → `opal_boot` → `os.py native` (owns_ui) → `gaia_opal.py`.  
+Interpréteur : **uniquement** le Python du `.venv` (`sys.executable`). Raccourci Bureau : `python scripts/create_shortcut.py` → `Lancer-GaiaOpal.bat` (pas `dist/Gaia-Opal-v11*.exe`).
 
 ```bash
 pyinstaller build_opal.spec --noconfirm --clean

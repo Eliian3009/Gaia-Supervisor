@@ -225,3 +225,107 @@ def test_launcher_script_wires_orchestrate_boot():
     assert "core.opal_boot" in src or "from core.opal_boot" in src
     # Le spawn native du lanceur ne doit plus jeter stdout dans DEVNULL.
     assert "stdout=subprocess.DEVNULL" not in src.replace(" ", "")
+
+
+def test_resolve_interpreter_is_absolute_sys_executable():
+    """Les enfants reçoivent le même interpréteur résolu, jamais « python » du PATH."""
+    from core.opal_boot import resolve_interpreter
+
+    resolved = resolve_interpreter(sys.executable)
+    assert os.path.isabs(resolved)
+    assert Path(resolved).name.lower().startswith("python")
+    assert resolve_interpreter("python") != "python"
+    assert os.path.isabs(resolve_interpreter("python"))
+    # Ne pas suivre le symlink venv → /usr/bin ou Program Files (double Python).
+    assert resolved == os.path.abspath(sys.executable)
+    if os.path.islink(sys.executable):
+        assert resolved != os.path.realpath(sys.executable)
+
+
+def test_should_reexec_venv_even_if_host_has_pyqt():
+    """Re-exec venv dès que le venv existe — pas seulement si PyQt6 manque."""
+    from core.opal_boot import should_reexec_venv
+
+    host = Path("/usr/bin/python3")
+    venv = Path("/tmp/fake-venv-python")
+    assert should_reexec_venv(host, venv, venv_exists=True, already_reexec=False) is True
+    assert should_reexec_venv(venv, venv, venv_exists=True, already_reexec=False) is False
+    assert should_reexec_venv(host, venv, venv_exists=True, already_reexec=True) is False
+    assert should_reexec_venv(host, venv, venv_exists=False, already_reexec=False) is False
+    src = (ROOT / "gaia_opal_run.py").read_text(encoding="utf-8")
+    # Plus de garde `not _has_pyqt and` devant le re-exec venv.
+    assert "not _has_pyqt\n    and _venv_py.exists()" not in src
+    assert "should_reexec_venv" in src
+
+
+def test_splash_starts_after_reexec_not_before():
+    """Le splash Qt ne doit pas démarrer dans le process hôte qui va execv (double Python)."""
+    src = (ROOT / "gaia_opal_run.py").read_text(encoding="utf-8")
+    reexec_at = src.find("os.execv")
+    splash_at = src.find("start_boot_splash")
+    assert reexec_at != -1
+    assert splash_at != -1
+    assert splash_at > reexec_at, "splash avant re-exec → interpréteur hôte (ex. Program Files)"
+
+
+def test_orchestrate_propagates_same_python_to_native_and_ui():
+    """os.py native et gaia_opal.py sont lancés avec le même argv[0] = python résolu."""
+    from core.opal_boot import orchestrate_boot, resolve_interpreter
+
+    expected = resolve_interpreter(sys.executable)
+    calls: list[_FakeProc] = []
+
+    def fake_popen(argv, **kwargs):
+        text = "=== Gaia-OS Ready (0.0s) ===\n" if "os.py" in str(argv) else ""
+        proc = _FakeProc(argv, stdout_text=text, alive=True, **kwargs)
+        calls.append(proc)
+        return proc
+
+    result = orchestrate_boot(
+        python=sys.executable,
+        here=ROOT,
+        env={"PATH": "/usr/bin"},
+        popen=fake_popen,
+        wait_ui=False,
+        wait_ready_s=2.0,
+    )
+    assert result["ok"] is True
+    assert len(calls) == 2
+    assert calls[0].argv[0] == expected
+    assert calls[1].argv[0] == expected
+    assert calls[0].argv[0] == calls[1].argv[0]
+
+
+def test_ui_process_tees_stderr_not_devnull():
+    """Quand os.py (ou le lanceur) démarre l'UI, stderr n'est pas avalé dans DEVNULL."""
+    from core.opal_boot import start_process
+
+    captured = {}
+
+    def fake_popen(argv, **kwargs):
+        captured.update(kwargs)
+        return _FakeProc(argv, **kwargs)
+
+    log = Path("/tmp/gaia-ui-stderr-test.log")
+    start_process(
+        [sys.executable, "gaia_opal.py"],
+        cwd=ROOT,
+        env={"PATH": "/bin"},
+        popen=fake_popen,
+        pipe_output=False,
+        tee_log=log,
+    )
+    assert captured.get("stderr") is not subprocess.DEVNULL
+    assert captured.get("stdout") is not subprocess.DEVNULL
+
+
+def test_os_py_start_native_does_not_swallow_stdio():
+    """python os.py native (sans OWNS_UI) ne doit plus Popen(UI, stdout=stderr=DEVNULL)."""
+    src = (ROOT / "os.py").read_text(encoding="utf-8")
+    start = src.find("def _start_native")
+    assert start != -1
+    nxt = src.find("\ndef ", start + 1)
+    body = src[start: nxt if nxt != -1 else None]
+    compact = "".join(body.split())
+    assert "stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL" not in compact
+    assert "tee_log" in body or "start_native_ui" in body or "native_stdio" in body

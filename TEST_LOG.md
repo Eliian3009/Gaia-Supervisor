@@ -262,6 +262,43 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : ModuleNotFoundError sounddevice / yaml (pas le diff lanceur)
 - **Notes** : PyInstaller absent ; smoke UI Windows non exécutable ici
 
+## 2026-09-11 18:25 — boot-interpreter-ui-stderr-red-green
+
+- **Résultat** : PASS
+- **Commande / action** : `.venv/bin/python -m pytest tests/test_opal_run_ui_launch.py tests/test_config_boot_warnings.py tests/test_shortcut_and_shutdown.py tests/test_network_config_facts.py tests/test_boot_chain.py -q --tb=line`
+- **Attendu** : même `sys.executable` (sans suivre le symlink venv→base) ; splash après re-exec ; pas de DEVNULL sur l’UI ; 0 WARN « clé obligatoire absente » si défaut code ; Mini-PC UDP 15050 ; raccourci `.bat`/`.sh` ; `stop_all` arrête `auto_eval` si budget 0
+- **Observé** : **41 passed** in 0.50s
+- **Erreurs** : (aucune)
+- **Notes** : motif re-test après implémentation (RED d’abord : 12 failed sur APIs absentes)
+
+## 2026-09-11 18:26 — test_imports
+
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen .venv/bin/python -m tests.test_imports`
+- **Attendu** : smoke imports verts
+- **Observé** : `4/4 PASS`, SKIP cadquery ; exit 0
+- **Erreurs** : (aucune)
+- **Notes** : —
+
+## 2026-09-11 18:31 — pytest-ci-like-coherence-boot
+
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 GAIA_TEST_MODE=1 .venv/bin/python -m pytest tests/ -q --tb=line -m "not slow and not network" --timeout=25 --timeout-method=thread`
+- **Attendu** : suite verte
+- **Observé** : **923 passed**, 14 skipped, 37 deselected, 1 xfailed, 1 xpassed, 7 warnings in 151.18s ; **exit 0**
+- **Erreurs** : (aucune)
+- **Notes** : numpy 1.26.4 + scipy 1.13.1 + sklearn 1.5.2 + opencv 4.9.0 + sounddevice (ABI cv2). GUI Windows / raccourci Bureau COM non joués ici.
+
+## 2026-09-11 18:31 — create-shortcut-dry-run
+
+- **Résultat** : PASS
+- **Commande / action** : `.venv/bin/python scripts/create_shortcut.py --dry-run`
+- **Attendu** : cible `scripts/launch-gaia-opal.sh` sur Linux
+- **Observé** : `target=/workspace/scripts/launch-gaia-opal.sh` ; `work_dir=/workspace`
+- **Erreurs** : (aucune)
+- **Notes** : sur Windows la cible est `Lancer-GaiaOpal.bat` (test unitaire `test_shortcut_target_prefers_lancer_bat_not_v11_exe`)
+
+
 
 
 
