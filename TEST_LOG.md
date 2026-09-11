@@ -226,6 +226,42 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune sur ce sous-ensemble)
 - **Notes** : PR #52 non re-mergée. Branche demandée `cursor/phase0-1-suite` (≠ `cursor/phase1-ntfy-webchat-whatsapp-3fdd` / PR #53 doublon de contenu).
 
+## 2026-09-11 17:56 — opal-run-ui-launch-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : `/tmp/gaia-test-venv/bin/python -m pytest tests/test_opal_run_ui_launch.py -q --tb=line`
+- **Attendu** : RED — `core.opal_boot` et lancement UI absents de `gaia_opal_run.py` (Popen DEVNULL)
+- **Observé** : **10 failed** ; `ModuleNotFoundError: core.opal_boot` ; `assert 'orchestrate_boot' in` source du lanceur
+- **Erreurs** : module d’orchestration inexistant (cause du bug)
+- **Notes** : venv jetable `/tmp/gaia-test-venv` (pytest 9.1.1) ; pas de `.venv` projet dans cette session
+
+## 2026-09-11 17:59 — opal-run-ui-launch-green
+
+- **Résultat** : PASS
+- **Commande / action** : `/tmp/gaia-test-venv/bin/python -m pytest tests/test_opal_run_ui_launch.py -v --tb=short`
+- **Attendu** : native `os.py native` (PIPE, pas DEVNULL) puis `gaia_opal.py` ; fallback READY manquant si native vivant ; smoke subprocess sans Qt
+- **Observé** : **10 passed** in 0.25s (fichier log `/opt/cursor/artifacts/test_opal_run_ui_launch.log`)
+- **Erreurs** : (aucune)
+- **Notes** : GUI réelle non ouverte (Popen injecté + stubs `tmp_path`). Motif re-test : GREEN après `core/opal_boot.py` + câblage lanceur.
+
+## 2026-09-11 17:59 — compileall-opal-boot
+
+- **Résultat** : PASS
+- **Commande / action** : `python -m compileall -q core/opal_boot.py gaia_opal_run.py os.py tests/test_opal_run_ui_launch.py`
+- **Attendu** : exit 0
+- **Observé** : `COMPILE_EXIT=0`
+- **Erreurs** : (aucune)
+- **Notes** : —
+
+## 2026-09-11 17:59 — regression-dual-os-surfaces-boot
+
+- **Résultat** : SKIP (venv incomplet) / partiel PASS
+- **Commande / action** : pytest `test_dual_os.py` `test_product_surfaces.py` `test_boot_chain.py`
+- **Attendu** : pas de régression liée au lanceur
+- **Observé** : 19 passed ; 3 failed préexistants (`sounddevice`, `yaml` absents de ce venv minimal) — mêmes trous que l’entrée 17:40
+- **Erreurs** : ModuleNotFoundError sounddevice / yaml (pas le diff lanceur)
+- **Notes** : PyInstaller absent ; smoke UI Windows non exécutable ici
+
 
 
 

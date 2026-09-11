@@ -42,7 +42,7 @@ a = Analysis(
         'PyQt6.QtMultimedia', 'PyQt6.QtNetwork',
         # Kernel / Core
         'kernel', 'kernel.boot',
-        'core', 'core.gaia_common', 'core.boot_service',
+        'core', 'core.gaia_common', 'core.opal_boot', 'core.boot_service',
         'core.gaia_chat', 'core.intent_router', 'core.cache',
         'core.autopilot', 'core.confirm_tokens', 'core.i18n',
         'core.gaia_apps_manifest', 'core.eval_models',

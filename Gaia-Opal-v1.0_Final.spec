@@ -16,7 +16,7 @@ a = Analysis(
     hiddenimports=[
         'PyQt6.QtCore', 'PyQt6.QtGui', 'PyQt6.QtWidgets',
         'kernel', 'kernel.boot',
-        'core', 'core.gaia_common', 'core.boot_service',
+        'core', 'core.gaia_common', 'core.opal_boot', 'core.boot_service',
         'modules', 'modules.crash_guard', 'modules.bootstrap',
         'apps', 'ui', 'bus', 'edge', 'voice',
         'scripts', 'boot', 'config',

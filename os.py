@@ -110,6 +110,10 @@ def _do_boot(args):
 
     launch_web = cmd in ("start", "default", "web", "serveur", "server")
     launch_native = cmd in ("start", "default", "native", "app", "desktop")
+    # Le lanceur (gaia_opal_run.py) démarre gaia_opal.py lui-même pour
+    # garantir l'UI même si READY n'est pas vu. Évite un double shell Qt.
+    if launch_native and not _native_ui_enabled():
+        launch_native = False
 
     # Démarrer web ?
     if launch_web:
@@ -152,6 +156,12 @@ def _start_web():
     PROCESSES.append(("web", proc))
     # Volume 6 : supervision + relance auto (max 3) si le process meurt
     register_child("web", proc, restart_cmd=cmd, cwd=str(HERE))
+
+
+def _native_ui_enabled(env=None) -> bool:
+    """False si gaia_opal_run.py possède déjà le process UI (évite un double lancement)."""
+    e = os.environ if env is None else env
+    return str(e.get("GAIA_LAUNCHER_OWNS_UI", "")).strip() != "1"
 
 
 def _start_native():
@@ -203,26 +213,33 @@ def _wait_loop():
     if not sys.stdin.isatty():
         # Mode background / pythonw — attendre les enfants (surtout native)
         # plutôt qu'une boucle infinie orpheline.
+        # Si le lanceur possède l'UI, il n'y a pas d'enfant : on garde le
+        # kernel vivant jusqu'à shutdown (stdin=DEVNULL sinon → sortie immédiate).
         try:
-            while PROCESSES:
-                alive = False
+            while True:
+                still = []
                 for _name, proc in list(PROCESSES):
-                    code = proc.poll()
-                    if code is None:
-                        alive = True
-                    else:
-                        # Retirer les processus terminés
-                        PROCESSES[:] = [(n, p) for n, p in PROCESSES if p is not proc]
-                if not alive:
-                    break
-                # Si seul le native est lancé, sortir dès qu'il ferme.
-                names = {n for n, _ in PROCESSES}
-                if names == {"native"}:
-                    native = PROCESSES[0][1]
-                    native.wait()
-                    PROCESSES.clear()
-                    break
-                time.sleep(1)
+                    if proc.poll() is None:
+                        still.append((_name, proc))
+                PROCESSES[:] = still
+                if PROCESSES:
+                    names = {n for n, _ in PROCESSES}
+                    if names == {"native"}:
+                        native = PROCESSES[0][1]
+                        native.wait()
+                        PROCESSES.clear()
+                        break
+                    time.sleep(1)
+                    continue
+                if not _native_ui_enabled():
+                    try:
+                        if not get_kernel().is_running:
+                            break
+                    except Exception:
+                        break
+                    time.sleep(1)
+                    continue
+                break
         except (EOFError, KeyboardInterrupt):
             pass
         return
