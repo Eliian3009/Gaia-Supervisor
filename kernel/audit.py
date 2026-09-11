@@ -29,7 +29,7 @@ WIKILINK_RE = re.compile(r'\[\[([^\]]+)\]\]')
 # Markdown links [label](target) — capture label et target
 MDLINK_RE = re.compile(r'\[([^\]]+)\]\(([^)]+)\)')
 # Word boundary pattern pour tombstones (évite les faux positifs partiels)
-TOMBSTONE_WORD_RE = re.compile(r'\b({})\b')
+TOMBSTONE_WORD_RE = r'\b({})\b'
 
 
 def _load_config() -> Dict[str, Any]:

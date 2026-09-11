@@ -237,10 +237,14 @@ class TestRustBridgeFallback:
 
     def test_fallback_error_format(self):
         """Vérifie que le fallback erreur a le bon format."""
-        with patch("modules.gaia_ffi._ensure_rust", return_value=None):
-            with patch("modules.gaia_ffi.import_module", side_effect=Exception("DLL absente")):
-                from modules.gaia_ffi import wifi_scan
-                result = wifi_scan()
+        mock_net = MagicMock()
+        mock_net.wifi_scan.side_effect = Exception("DLL absente")
+        with patch("modules.gaia_ffi._ensure_rust", return_value=False):
+            with patch.dict(sys.modules, {"modules.network_devices": mock_net}):
+                from importlib import reload
+                import modules.gaia_ffi as ffi
+                reload(ffi)
+                result = ffi.wifi_scan()
                 assert result["ok"] is False
                 assert "Fallback Python" in result["error"]
 

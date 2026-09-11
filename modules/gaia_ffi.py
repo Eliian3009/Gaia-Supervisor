@@ -17,6 +17,9 @@ _dll_path: Path | None = None
 
 def _find_dll() -> Path | None:
     """Cherche la bibliothèque gaia_network dans plusieurs emplacements."""
+    # TRUST=0 / tests : ne jamais charger de binaire natif (segfaults FFI).
+    if os.environ.get("GAIA_TEST_MODE") == "1":
+        return None
     # Déterminer le nom de la bibliothèque selon la plateforme
     if sys.platform == "win32":
         lib_name = "gaia_network.dll"
@@ -154,6 +157,8 @@ def wifi_status() -> dict[str, Any]:
 
 def wifi_connect(ssid: str, password: str | None = None) -> dict[str, Any]:
     """Connexion Wi-Fi via Rust DLL."""
+    if not (ssid or "").strip():
+        return {"ok": False, "error": "SSID requis"}
     if _ensure_rust():
         return _call_ffi_two_str(_dll.wifi_connect_ffi, ssid, password)
     try:
