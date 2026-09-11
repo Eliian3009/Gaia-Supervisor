@@ -99,9 +99,8 @@ Windows : Lancer-GaiaOpal.bat  |  Linux : scripts/launch-gaia-opal.sh
   → GAIA_BASE = racine du dépôt (ou $HOME/Gaia)
   → os.py native
       → kernel.boot_os()
-      → GaiaOpalWindow (PyQt6)
-          → ui_mode = novice → NoviceHome (chat)
-          → ui_mode = expert → ExpertSidebar + CenterStage (34 apps)
+      → GaiaOpalWindow (PyQt6) — **console v9.3**
+          → sidebar Accueil / Chat / Réseau / Création / Vision / …
 ```
 
 ---

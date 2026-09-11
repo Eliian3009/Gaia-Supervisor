@@ -379,6 +379,33 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : seuil 100 ms trop bas ; Qdrant lit `gaia.json` machine
 - **Notes** : motif re-test = confirmation causes. Alignement registry conservé (suite complète). Budget 350 ms Windows couvre 184.1 ms. Stub Qdrant sous GAIA_TEST_MODE.
 
+## 2026-09-11 22:05 — canonical-ui-v93-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : pytest `tests/test_canonical_ui_v93.py` `tests/gui/test_v93_console_nav.py` (venv `/workspace/.venv`)
+- **Attendu** : RED — variantes `gaia_opal_v9*.py` encore là ; `gaia_opal.py` = ancien shell NavTwoTier (pas `SIDEBAR_LABELS` / `page_by_label`)
+- **Observé** : 7 failed — fichiers v9/v91/v92/v93 présents ; `SIDEBAR_LABELS` / `WINDOW_TITLE` / `accueil_page` absents
+- **Erreurs** : AssertionError variantes ; ImportError `WINDOW_TITLE` / `SIDEBAR_LABELS`
+- **Notes** : RED avant promo. AST Assign corrigé dans le test (pas un fail produit).
+
+## 2026-09-11 22:08 — canonical-ui-v93-green
+
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 GAIA_TEST_MODE=1 pytest tests/gui/test_v93_console_nav.py tests/gui/test_smoke_ui.py tests/gui/test_modules_validation.py tests/gui/test_apps_action_matrix.py tests/gui/test_insight_rail.py tests/gui/test_skin_button_logic.py tests/test_canonical_ui_v93.py tests/test_opal_run_ui_launch.py tests/test_boot_chain.py tests/gui -q --timeout=40 --timeout-method=thread`
+- **Attendu** : console v9.3 unique ; sidebar + tuiles Accueil → `currentWidget` ; variantes absentes ; boot `gaia_opal.py`
+- **Observé** : **114 passed**, 1 skipped (`test_screenshots_optionnels`) in 5.06s ; `python -m tests.test_imports` 4/4 PASS (cadquery SKIP)
+- **Erreurs** : (aucune sur ce sous-ensemble). 1er essai GUI : `cv2.setLogLevel` absent (OpenCV 5) — gardé par `hasattr` dans `camera_manager`
+- **Notes** : motif GREEN après promo `gaia_opal_v93.py` → `gaia_opal.py` + `page_by_label`/`setCurrentWidget`. Walkthrough offscreen : 10 pages + 4 tuiles OK (`WALKTHROUGH_OK`).
+
+## 2026-09-11 22:08 — walkthrough-nav-offscreen
+
+- **Résultat** : PASS
+- **Commande / action** : construction `GaiaOpalWindow` offscreen ; `_on_nav` chaque label ; tuiles Accueil `mousePressEvent` ; `grab()` PNG
+- **Attendu** : titre « Gaia-Opal v9.3 — Console IA locale » ; DeepTutor ≠ Configuration ; tuile Configuration coche le bouton sidebar
+- **Observé** : `WALKTHROUGH_OK` ; PNG `/opt/cursor/artifacts/console_v93_{accueil,chat,reseau,creation,vision,deeptutor,reconnaissance,providers,voix,configuration}.png`
+- **Erreurs** : WARN OpenCV V4L2 caméras absentes (attendu headless)
+- **Notes** : rendu QSS offscreen clair au centre (thème Glass Pro partiel) — structure sidebar + pages correcte. GUI Windows réelle non ouverte.
+
 
 
 

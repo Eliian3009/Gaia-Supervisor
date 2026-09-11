@@ -74,21 +74,22 @@ Détail : [`ENTRYPOINTS.md`](ENTRYPOINTS.md)
 
 Fichier : `gaia_opal.py` · classe `GaiaOpalWindow(QMainWindow)`
 
-### Structure physique
+### Structure physique (console v9.3)
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
-│ [Bannière kernel — dégradé / erreur boot]                               │
+│ Gaia-Opal v9.3 — Console IA locale                                      │
 ├──────────────┬──────────────────────────────────────┬───────────────────┤
-│ ExpertSidebar│           CenterStage                │ InsightRail       │
-│   284 px     │     QStackedWidget (34 panneaux)     │     300 px        │
-│              │     fil d'Ariane · chrome module     │  ┌─────────────┐ │
-│ · 5 groupes  │                                      │  │ État        │ │
-│ · filtre     │                                      │  │ Créations   │ │
-│ · thèmes     │                                      │  └─────────────┘ │
-│ · mode       │                                      │  status_column  │
+│ Sidebar 240  │     QStackedWidget (page_by_label)   │ État live 300 px  │
+│ Accueil      │     Accueil / Chat / Réseau / …      │ Ollama / Qdrant   │
+│ Chat         │                                      │ Mini-PC / Réseau  │
+│ Réseau       │                                      │ Modèles IA        │
+│ Création …   │                                      │                   │
 └──────────────┴──────────────────────────────────────┴───────────────────┘
 ```
+
+Navigation : `page_by_label[label]` + `setCurrentWidget` (plus d’index magiques).  
+L’ancien chrome NavTwoTier / `GaiaExpertShell` n’est plus la fenêtre principale (`ui/expert_shell.py` reste dans `ui/`).
 
 | Composant | Fichier | Rôle |
 |-----------|---------|------|

@@ -8,7 +8,7 @@
 
 > **Version fichier :** [`VERSION`](VERSION) → **`1.0_Final`** (aussi `pyproject.toml`).  
 > Un libellé marketing **« v11.0.0 »** reste dans le README historique de `main` et dans `docs/RELEASE.md` — ce n’est **pas** la version du fichier `VERSION`.  
-> **Entrée UI :** `gaia_opal.py` via `gaia_opal_run.py`  
+> **Entrée UI :** `gaia_opal.py` — **Gaia-Opal v9.3 — Console IA locale** via `gaia_opal_run.py`  
 > **Dépôt :** [github.com/Eliian3009/Gaia-Supervisor](https://github.com/Eliian3009/Gaia-Supervisor)  
 > **Doc :** [`docs/README.md`](docs/README.md) · **État mesuré :** [`ETAT-PROJET.md`](ETAT-PROJET.md) · **Réseau :** [`docs/RESEAU-ET-COMM.md`](docs/RESEAU-ET-COMM.md)
 
@@ -20,7 +20,7 @@ Quatre interfaces **plus** deux canaux chat. Ne pas élargir iPhone / WhatsApp a
 
 | # | Surface | OS / canal | Quoi | Stack |
 |---|---------|------------|------|--------|
-| 1 | **UI Windows** | Windows 11 (PC-Puissance) | Bureau Gaia-Opal, **34 apps** | **Python / PyQt6** (`gaia_opal.py`) |
+| 1 | **UI Windows** | Windows 11 (PC-Puissance) | Console v9.3 (Accueil/Chat/Réseau/…) | **Python / PyQt6** (`gaia_opal.py`) |
 | 2 | **Runtime partagé** | Windows **et** Linux | Kernel, transport UDP, services | Python glue ; **Rust** hot path HTTP/mesh/FFI (`rust_core`, `gaia-network`) |
 | 3 | **UI Linux Omarchy** | Mini-PC / tablette | Lanceurs + config **Linux** (pas un port des `.bat`) | `scripts/launch-gaia-opal.sh`, `gaia.minipc.json` / `gaia.omarchy.json` / `gaia_tablet.py` |
 | 4 | **Mobile iPhone** | iOS | **Chat seulement** — pas les 34 apps | Client (`gaia.mobile.json`, `surface: chat`) |

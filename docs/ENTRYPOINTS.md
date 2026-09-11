@@ -12,10 +12,14 @@ Linux   : scripts/launch-gaia-opal.sh
 commun  : gaia_opal_run.py     (crash_guard, re-exec venv, logs, HiDPI, splash)
             → core/opal_boot.py
             → os.py native     (kernel.boot_os, GAIA_LAUNCHER_OWNS_UI=1 → pas d’UI)
-            → gaia_opal.py     (GaiaOpalWindow PyQt6, stderr → logs/gaia-ui-stderr.log)
+            → gaia_opal.py     (console v9.3 GaiaOpalWindow, stderr → logs/gaia-ui-stderr.log)
 
 python os.py native            # seul : kernel + UI (stderr loggé, pas DEVNULL)
 ```
+
+UI canonique : **Gaia-Opal v9.3 — Console IA locale** (`gaia_opal.py`).  
+Sidebar : Accueil / Chat / Réseau / Création / Vision / DeepTutor / Reconnaissance / Providers / Voix / Configuration.  
+Les shells versionnés `gaia_opal_v9*.py` sont retirés (promo dans `gaia_opal.py`).
 
 Toute la chaîne utilise **le même** `sys.executable` (venv). Jamais le Python du PATH / `C:\Program Files\Python311`.
 

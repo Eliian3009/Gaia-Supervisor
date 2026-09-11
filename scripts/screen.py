@@ -18,7 +18,7 @@ lbl = QLabel('Chargement...')
 layout.addWidget(lbl)
 
 # Charger Gaia-Opal
-from gaia_opal_v93 import GaiaOpalWindow
+from gaia_opal import GaiaOpalWindow
 
 gaia = GaiaOpalWindow()
 gaia.show()

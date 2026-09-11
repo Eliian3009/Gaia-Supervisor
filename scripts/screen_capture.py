@@ -8,7 +8,7 @@ import bootstrap
 from PyQt6.QtWidgets import QApplication
 from PyQt6.QtGui import QGuiApplication
 
-from gaia_opal_v93 import GaiaOpalWindow
+from gaia_opal import GaiaOpalWindow
 
 def main():
     app = QApplication(sys.argv)

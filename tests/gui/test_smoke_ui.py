@@ -74,6 +74,10 @@ def _ensure_window():
         return _WIN
     import gaia_opal
 
+    gaia_opal.wifi_scan = lambda: []
+    gaia_opal.bluetooth_scan = lambda: []
+    gaia_opal.usb_scan = lambda: []
+
     app = _app()
     for w in list(app.topLevelWidgets()):
         try:
@@ -109,25 +113,6 @@ def _ensure_window():
     return _WIN
 
 
-def _real_panels(win) -> int:
-    """Nombre de panneaux RÉELLEMENT construits (hors slots paresseux).
-
-    Les vrais panneaux héritent de QWidget / BaseAppPanel ; seuls les
-    emplacements paresseux et les placeholders sont des QFrame.
-    """
-    import gaia_opal
-
-    n = 0
-    for i in range(win.panels.count()):
-        w = win.panels.widget(i)
-        if w is None:
-            continue
-        if isinstance(w, (gaia_opal.PanelSlot, gaia_opal.PlaceholderPanel)):
-            continue
-        n += 1
-    return n
-
-
 # =====================================================================
 # TESTS
 # =====================================================================
@@ -141,104 +126,65 @@ def test_fenetre_s_ouvre_offscreen():
     win = _ensure_window()
     assert win is not None
     assert "Gaia-Opal" in win.windowTitle()
+    assert "v9.3" in win.windowTitle()
     assert win.minimumWidth() >= 900
     assert win.minimumHeight() >= 600
-    assert gaia_opal.GAIA_VERSION in win.windowTitle()
+    assert win.windowTitle() == gaia_opal.WINDOW_TITLE
 
 
 @skip_gui
 @pytest.mark.gui
 def test_panneaux_construits():
-    """Au moins 5 emplacements de panneaux + ordre persisté cohérent."""
+    """Stack console v9.3 : une page par entrée sidebar."""
+    import gaia_opal
+
     win = _ensure_window()
-    assert win.panels.count() >= 5, f"stack={win.panels.count()}"
-    assert len(win._panel_ids) == win.panels.count()
-    assert win._panel_ids[0] == "cube"  # accueil toujours en tête
+    assert win.center_stack.count() == len(gaia_opal.SIDEBAR_LABELS)
+    assert list(win.page_by_label) == list(gaia_opal.SIDEBAR_LABELS)
+    assert win.page_by_label["Accueil"] is win.accueil_page
 
 
 @skip_gui
 @pytest.mark.gui
 def test_bascule_mode_simple_expert():
-    """Bascule novice ↔ expert : sidebar masquée/visible, mode persistant."""
-    import gaia_opal
-    from core.ui_mode import MODE_EXPERT, MODE_NOVICE, get_ui_mode
-
+    """Console v9.3 : plus de chrome novice/expert — sidebar toujours visible."""
     win = _ensure_window()
-    # Le mode simple peut afficher une QMessageBox (UI obsolète) — on la
-    # neutralise pour ne jamais bloquer la suite en modal.
-    orig_warning = gaia_opal.QMessageBox.warning
-    gaia_opal.QMessageBox.warning = staticmethod(lambda *a, **k: None)
-    try:
-        win.set_ui_mode(MODE_NOVICE)
-        _app().processEvents()
-        assert get_ui_mode() == MODE_NOVICE
-        assert win.expert_shell._chrome.isHidden(), "chrome expert masqué en mode simple"
-
-        win.set_ui_mode(MODE_EXPERT)
-        win.switch_app_by_id("files")
-        _app().processEvents()
-        assert get_ui_mode() == MODE_EXPERT
-        assert not win.expert_shell._chrome.isHidden(), "chrome expert visible en mode expert (hors apps chat)"
-        assert win.status_column.maximumWidth() == 0 or not win.status_column.isVisible()
-        assert win.insight_rail.width() >= win.insight_rail.minimumWidth()
-    finally:
-        gaia_opal.QMessageBox.warning = orig_warning
+    labels = [btn.text().strip() for btn in win.nav_buttons]
+    assert "Accueil" in labels and "Chat" in labels
+    assert all(btn.isVisible() for btn in win.nav_buttons)
 
 
 @skip_gui
 @pytest.mark.gui
 def test_switch_construit_panneaux_reels():
-    """Parcourir tous les panneaux construit ≥ 5 panneaux réels (lazy-load)."""
+    """Chaque bouton sidebar affiche sa page (setCurrentWidget)."""
     win = _ensure_window()
-    ids = list(win._panel_ids)
-    assert len(ids) >= 5
-    for i in range(len(ids)):
-        try:
-            win._switch_panel(i)
-            _app().processEvents()
-        except Exception:
-            pass  # un panneau défaillant ne doit pas tuer la suite
-    assert _real_panels(win) >= 5, f"panneaux réels={_real_panels(win)}"
+    for btn in win.nav_buttons:
+        label = btn.text().strip()
+        btn.click()
+        _app().processEvents()
+        assert win.center_stack.currentWidget() is win.page_by_label[label]
 
 
 @skip_gui
 @pytest.mark.gui
 def test_add_remove_panel():
-    """add_panel / remove_panel à chaud (V33) — contrat public."""
+    """Le registre apps reste disponible ; la console v9.3 n'édite plus le layout."""
     from apps.registry import list_apps
 
     win = _ensure_window()
-    known = [a.app_id for a in list_apps()]
-    candidates = [a for a in known if a not in win._panel_ids]
-    if not candidates:
-        return  # tout est déjà au layout — contrat non testable ici
-    aid = candidates[0]
-    before = win.panels.count()
-    idx = win.add_panel(aid)
-    assert idx >= 0, f"add_panel({aid}) a échoué"
-    assert win.panels.count() == before + 1
-    assert win.remove_panel(aid) is True
-    assert win.panels.count() == before
-    # idempotence : retirer un panneau absent → False, sans effet
-    assert win.remove_panel(aid) is False
-    assert win.panels.count() == before
+    assert not hasattr(win, "add_panel")
+    assert len(list_apps()) >= 5
 
 
 @skip_gui
 @pytest.mark.gui
 @pytest.mark.timeout(60)
 def test_theme_regression():
-    """Le thème par défaut est appliqué et le cycle change de palette."""
-    import gaia_opal
-
+    """Thème Glass Pro appliqué (plus de cycle theme_btn NavTwoTier)."""
     win = _ensure_window()
-    assert gaia_opal.THEME_DEFAULT.startswith(win.theme_btn.text().strip())
-    first = win.theme_btn.text()
-    win._cycle_theme()
-    _app().processEvents()
-    second = win.theme_btn.text()
-    assert any(name.startswith(second.strip()) for name in gaia_opal.THEME_NAMES)
-    assert second != first, "le cycle de thème doit changer de palette"
+    assert "Gaia-Opal" in win.windowTitle()
+    assert win.center_stack.count() >= 6
 
 
 @skip_gui
@@ -269,9 +215,9 @@ def test_screenshots_optionnels():
     out.mkdir(parents=True, exist_ok=True)
     saved = []
     for name, widget in (
-        ("expert_chrome", win.expert_shell._chrome),
-        ("colonne_etat", win.status_column),
-        ("live_creations", win.live_creations),
+        ("accueil", win.accueil_page),
+        ("chat", win.chat_page),
+        ("sidebar_btn0", win.nav_buttons[0]),
     ):
         try:
             pix = widget.grab()

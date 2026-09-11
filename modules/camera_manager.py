@@ -19,7 +19,8 @@ try:
     # Suppress all OpenCV warnings/errors (obsensor, DSHOW, etc.)
     import os as _os
     _os.environ['OPENCV_LOG_LEVEL'] = 'SILENT'
-    cv2.setLogLevel(0)
+    if hasattr(cv2, "setLogLevel"):
+        cv2.setLogLevel(0)
     # Use DirectShow on Windows (more stable, avoids obsensor errors)
     import platform as _platform
     _IS_WINDOWS = _platform.system() == "Windows"
