@@ -80,13 +80,14 @@ nvidia-smi
 
 > **Jetson ARM64** (AGX Orin, DGX Spark) : images `latest-nvidia-l4t-arm64` / `latest-nvidia-l4t-arm64-cuda-13` — **hors scope** du cluster Puissance + Mini-PC actuel. À utiliser seulement si vous ajoutez un nœud Jetson dédié.
 
-### Conflit de port avec ntfy
+### Conflit de port (ntfy vs rust-core vs LocalAI)
 
-`gaia.json` réserve déjà **`10.0.0.1:8080`** pour **ntfy** (notifications mesh). LocalAI écoute en interne sur `8080` dans le conteneur — on **mappe vers `8081`** sur l'hôte Puissance :
+**`:8080`** = `gaia-rust-core`. **ntfy** auto-hébergé = **`:2586`** (`DEFAULTS ntfy_base`). LocalAI écoute en interne sur `8080` dans le conteneur — on **mappe vers `8081`** sur l'hôte Puissance :
 
 | Service | Hôte Puissance | Port conteneur |
 |---------|----------------|----------------|
-| **ntfy** | `8080` | — |
+| **rust-core** | `8080` | — |
+| **ntfy** | `2586` | — |
 | **LocalAI** | `8081` | `8080` |
 | **Ollama** | `11434` | — |
 

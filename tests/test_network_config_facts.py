@@ -47,6 +47,8 @@ def test_minipc_json_is_cluster_head_not_omarchy_isolated():
     assert data["qdrant_enabled"] is True
     assert data["mqtt_enabled"] is False
     assert data["ollama_base"] == "http://10.0.0.1:11434"
+    assert data["ntfy_base"] == "http://10.0.0.1:2586"
+    assert ":8080" not in data["ntfy_base"]
 
 
 def test_omarchy_installer_profile_has_no_cluster_ip():
@@ -86,7 +88,8 @@ def test_defaults_keep_qdrant_and_mqtt_off_and_local_ollama():
     assert DEFAULTS["mqtt_port"] == 1883
     assert DEFAULTS["server_port"] == 8001
     assert DEFAULTS["server_host"] == "127.0.0.1"
-    assert DEFAULTS["ntfy_base"] == "http://10.0.0.1:8080"
+    assert DEFAULTS["ntfy_base"] == "http://10.0.0.1:2586"
+    assert ":8080" not in DEFAULTS["ntfy_base"]
     assert OLLAMA_BASE_DEFAULT == "http://127.0.0.1:11434"
     assert "transport_port" not in DEFAULTS
     assert "peer_port" not in DEFAULTS
@@ -193,6 +196,8 @@ def test_canonical_network_doc_covers_required_topics():
     assert "18991" in doc
     assert "rj45_only" in doc
     assert "PyQt6" in doc
+    assert "2586" in doc
+    assert "ntfy" in doc.lower()
     assert "aspirational" in doc.lower() or "**Aspirational**" in doc or "**aspirational**" in doc
 
 
