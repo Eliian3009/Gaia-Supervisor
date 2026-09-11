@@ -56,8 +56,10 @@ class ProviderPage(QWidget):
         
         self.provider_combo = QComboBox()
         for pid, info in SUPPORTED_PROVIDERS.items():
-            if info["env_var"]:  # Exclure Ollama/LM Studio
-                self.provider_combo.addItem(f"{info['name']} ({info['status_label']})", pid)
+            label = f"{info['name']} ({info['status_label']})"
+            if not info.get("env_var"):
+                label += " — local"
+            self.provider_combo.addItem(label, pid)
         form.addRow("Provider:", self.provider_combo)
         
         self.key_input = QLineEdit()
@@ -197,6 +199,13 @@ class ProviderPage(QWidget):
     
     def _add_key(self):
         pid = self.provider_combo.currentData()
+        info = SUPPORTED_PROVIDERS.get(pid) or {}
+        if not info.get("env_var"):
+            QMessageBox.information(
+                self, "Provider local",
+                f"{info.get('name', pid)} n'a pas besoin de clé API.",
+            )
+            return
         key = self.key_input.text().strip()
         
         if not key:
@@ -227,18 +236,23 @@ class ProviderPage(QWidget):
     
     def _refresh_keys(self):
         self.keys_table.setRowCount(0)
-        
-        for pid, key in provider_manager.get_all_keys().items():
-            info = SUPPORTED_PROVIDERS[pid]
+        stored = provider_manager.get_all_keys()
+        for pid, info in SUPPORTED_PROVIDERS.items():
             row = self.keys_table.rowCount()
             self.keys_table.insertRow(row)
-            
             name_item = QTableWidgetItem(info["name"])
             name_item.setData(Qt.ItemDataRole.UserRole, pid)
             self.keys_table.setItem(row, 0, name_item)
             self.keys_table.setItem(row, 1, QTableWidgetItem(info["status_label"]))
             self.keys_table.setItem(row, 2, QTableWidgetItem(info.get("limits", "")))
-            self.keys_table.setItem(row, 3, QTableWidgetItem("***" + key[-4:]))
+            if not info.get("env_var"):
+                key_label = "local — aucune clé"
+            elif pid in stored:
+                key = stored[pid]
+                key_label = "***" + key[-4:] if len(key) >= 4 else "***"
+            else:
+                key_label = "non configuré"
+            self.keys_table.setItem(row, 3, QTableWidgetItem(key_label))
     
     def _import_env(self):
         path, _ = QFileDialog.getOpenFileName(self, "Importer .env", "", "Env Files (*.env)")
@@ -250,7 +264,9 @@ class ProviderPage(QWidget):
     def _import_opencode(self):
         path, _ = QFileDialog.getOpenFileName(self, "Importer opencode.json", "", "JSON Files (*.json)")
         if path:
-            self.json_status.setText(f"Importé: {path}")
+            count = provider_manager.import_opencode_file(path)
+            self.json_status.setText(f"{count} clé(s) importée(s) depuis {path}")
+            self._refresh_keys()
     
     def _generate_opencode(self):
         config = provider_manager.generate_opencode_json()
@@ -263,8 +279,19 @@ class ProviderPage(QWidget):
             QMessageBox.information(self, "Succès", f"opencode.json sauvegardé:\n{path}")
     
     def _refresh_status(self):
+        from modules.provider_manager import ollama_live_status
+
         status = provider_manager.get_status()
+        ollama = status.get("ollama") or ollama_live_status()
+        if ollama.get("online"):
+            models = ", ".join(ollama.get("models") or []) or "(aucun modèle)"
+            ollama_line = f"🟢 Ollama en ligne — {ollama.get('host')}:{ollama.get('port')} — {models}"
+        else:
+            err = ollama.get("error") or "injoignable"
+            ollama_line = f"🔴 Ollama hors ligne — {ollama.get('host')}:{ollama.get('port')} — {err}"
         text = f"""=== Statut du gestionnaire de providers ===
+
+{ollama_line}
 
 Total providers: {status['total_providers']}
 Clés configurées: {status['configured']}
@@ -278,11 +305,15 @@ Providers payants: {status['paid']}
             info = SUPPORTED_PROVIDERS[pid]
             text += f"  ✅ {info['name']} ({info['status_label']})\n"
         
-        text += "\n=== Providers gratuits (aucune clé requise) ===\n"
+        text += "\n=== Providers locaux / gratuits ===\n"
         for pid in provider_manager.get_free_providers():
             info = SUPPORTED_PROVIDERS[pid]
             text += f"  🟢 {info['name']}\n"
         
         self.status_text.setText(text)
-        self.status_label.setText(f"✅ {status['configured']} clés configurées")
-        self.status_label.setStyleSheet("color: #34d399; font-size: 12px;")
+        if ollama.get("online"):
+            self.status_label.setText(f"🟢 Ollama live · {status['configured']} clés")
+            self.status_label.setStyleSheet("color: #34d399; font-size: 12px;")
+        else:
+            self.status_label.setText(f"🔴 Ollama hors ligne · {status['configured']} clés")
+            self.status_label.setStyleSheet("color: #fbbf24; font-size: 12px;")

@@ -13,14 +13,43 @@ from typing import Optional
 
 logger = logging.getLogger(__name__)
 
-# Dossier de configuration
-CONFIG_DIR = Path("C:/Users/sangoku/Gaia-Supervisor/config")
-CONFIG_DIR.mkdir(parents=True, exist_ok=True)
 
-# Fichiers de configuration
-ENV_FILE = CONFIG_DIR / ".env"
-OPENCOD_FILE = CONFIG_DIR / "opencode.json"
-PROVIDERS_FILE = CONFIG_DIR / "providers.json"
+def config_dir() -> Path:
+    """Dossier config dérivé de GAIA_BASE (jamais de chemin personnel en dur)."""
+    env = os.environ.get("GAIA_BASE")
+    if env:
+        return Path(env).expanduser().resolve() / "config"
+    try:
+        import gaia_common as gc
+
+        return Path(gc.path("config"))
+    except Exception:
+        return Path(__file__).resolve().parent.parent / "config"
+
+
+def env_file() -> Path:
+    return config_dir() / ".env"
+
+
+def opencode_file() -> Path:
+    return config_dir() / "opencode.json"
+
+
+def providers_file() -> Path:
+    return config_dir() / "providers.json"
+
+
+def _ensure_config_dir() -> Path:
+    d = config_dir()
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+# Alias de compat (évalués à l'appel via les fonctions ci-dessus).
+CONFIG_DIR = config_dir()
+ENV_FILE = env_file()
+OPENCOD_FILE = opencode_file()
+PROVIDERS_FILE = providers_file()
 
 # Liste des providers supportés avec leurs infos
 SUPPORTED_PROVIDERS = {
@@ -198,6 +227,57 @@ SUPPORTED_PROVIDERS = {
 }
 
 
+def _fetch_ollama_tags(timeout: float = 1.5) -> dict:
+    """GET /api/tags — urllib (pas de dépendance requests). Injectable pour les tests."""
+    import json
+    import urllib.request
+
+    try:
+        import gaia_common as gc
+
+        host, port = gc.ollama_host_port()
+    except Exception:
+        host, port = "127.0.0.1", 11434
+    url = f"http://{host}:{port}/api/tags"
+    with urllib.request.urlopen(url, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8", errors="replace"))
+
+
+def ollama_live_status(timeout: float = 1.5) -> dict:
+    """Statut live Ollama : online, modèles, host. Ne lève jamais."""
+    try:
+        import gaia_common as gc
+
+        host, port = gc.ollama_host_port()
+    except Exception:
+        host, port = "127.0.0.1", 11434
+    try:
+        data = _fetch_ollama_tags(timeout=timeout)
+        models = [
+            m.get("name")
+            for m in (data or {}).get("models", [])
+            if isinstance(m, dict) and m.get("name")
+        ]
+        return {
+            "ok": True,
+            "online": True,
+            "host": host,
+            "port": port,
+            "models": models,
+            "count": len(models),
+        }
+    except Exception as e:
+        return {
+            "ok": True,
+            "online": False,
+            "host": host,
+            "port": port,
+            "models": [],
+            "count": 0,
+            "error": str(e)[:160],
+        }
+
+
 class ProviderManager:
     """Gestionnaire de providers IA."""
     
@@ -206,18 +286,22 @@ class ProviderManager:
         self._load_keys()
     
     def _load_keys(self):
-        """Charge les clés depuis le fichier .env."""
-        if ENV_FILE.exists():
-            with open(ENV_FILE, encoding="utf-8") as f:
+        """Charge les clés depuis l'environnement puis le fichier .env."""
+        for pid, info in SUPPORTED_PROVIDERS.items():
+            env_var = info.get("env_var") or ""
+            if env_var and os.environ.get(env_var):
+                self._keys[pid] = os.environ[env_var].strip()
+        path = env_file()
+        if path.exists():
+            with open(path, encoding="utf-8") as f:
                 for line in f:
                     line = line.strip()
                     if "=" in line and not line.startswith("#"):
                         key, value = line.split("=", 1)
                         key = key.strip()
                         value = value.strip().strip('"').strip("'")
-                        # Trouver le provider correspondant
                         for pid, info in SUPPORTED_PROVIDERS.items():
-                            if info["env_var"] == key:
+                            if info["env_var"] == key and value:
                                 self._keys[pid] = value
                                 break
     
@@ -241,10 +325,12 @@ class ProviderManager:
     
     def _save_keys(self):
         """Sauvegarde les clés dans le fichier .env."""
+        _ensure_config_dir()
+        path = env_file()
         # Lire l'existant pour préserver les autres variables
         lines = []
-        if ENV_FILE.exists():
-            with open(ENV_FILE, encoding="utf-8") as f:
+        if path.exists():
+            with open(path, encoding="utf-8") as f:
                 lines = f.readlines()
         
         # Mettre à jour/ajouter les clés
@@ -275,7 +361,7 @@ class ProviderManager:
             if env_var and env_var not in existing_vars:
                 new_lines.append(f'{env_var}="{key}"\n')
         
-        with open(ENV_FILE, "w", encoding="utf-8") as f:
+        with open(path, "w", encoding="utf-8") as f:
             f.writelines(new_lines)
     
     def get_all_keys(self) -> dict[str, str]:
@@ -359,20 +445,42 @@ class ProviderManager:
     
     def download_opencode_json(self) -> Optional[str]:
         """Sauvegarde le opencode.json et retourne le chemin."""
+        _ensure_config_dir()
         config = self.generate_opencode_json()
-        with open(OPENCOD_FILE, "w", encoding="utf-8") as f:
+        path = opencode_file()
+        with open(path, "w", encoding="utf-8") as f:
             json.dump(config, f, indent=2, ensure_ascii=False)
-        return str(OPENCOD_FILE)
+        return str(path)
     
     def get_status(self) -> dict:
         """Statut du gestionnaire."""
+        ollama = ollama_live_status()
         return {
             "total_providers": len(SUPPORTED_PROVIDERS),
             "configured": len(self._keys),
             "free": len(self.get_free_providers()),
             "trial": len(self.get_trial_providers()),
             "paid": len(self.get_paid_providers()),
+            "ollama": ollama,
         }
+
+    def import_opencode_file(self, filepath: str) -> int:
+        """Importe les clés depuis un opencode.json."""
+        count = 0
+        with open(filepath, encoding="utf-8") as f:
+            data = json.load(f)
+        providers = data.get("providers") or {}
+        if isinstance(providers, dict):
+            for pid, cfg in providers.items():
+                if pid not in SUPPORTED_PROVIDERS or not isinstance(cfg, dict):
+                    continue
+                key = cfg.get("apiKey") or cfg.get("api_key") or ""
+                if key:
+                    self._keys[pid] = str(key)
+                    count += 1
+        if count > 0:
+            self._save_keys()
+        return count
 
 
 # Instance globale
