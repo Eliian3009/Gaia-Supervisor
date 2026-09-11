@@ -4,6 +4,7 @@ from __future__ import annotations
 from PyQt6.QtWidgets import QHBoxLayout, QLineEdit, QListWidget
 
 from apps.base import BaseAppPanel
+from ui.studio_flow_bar import attach_studio_flow
 
 
 class VoicePanel(BaseAppPanel):
@@ -17,6 +18,7 @@ class VoicePanel(BaseAppPanel):
         self._build_ui()
 
     def _build_ui(self) -> None:
+        attach_studio_flow(self, "voice")
         row = QHBoxLayout()
         self.text = QLineEdit()
         self.text.setPlaceholderText("Texte à dire à voix haute…")

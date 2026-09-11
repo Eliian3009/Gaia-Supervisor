@@ -467,6 +467,33 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune)
 - **Notes** : motif re-test = look cuivre/noir. `test_generate_wasteland_textures` SKIP/FAIL hors cible (Pillow absent de ce venv) — le drapeau wasteland ne dépend pas de PIL. Look Windows réel à valider après pull PR #60 (`thème=` dans `logs/gaia-ui-stderr.log`).
 
+## 2026-09-11 20:12 — realign-main-navtwotier
+
+- **Résultat** : PASS (git)
+- **Commande / action** : `git fetch origin main` ; `git revert --no-edit d4b8a3b 787185c`
+- **Attendu** : chrome = `main` @ 98fdd13 (`NavTwoTier`, `WIDTH = 0`) ; commits thème/boot conservés
+- **Observé** : `origin/main` = `98fdd13` ; `ui/expert_shell.py` : `WIDTH = 0` + `chrome_lay.addWidget(self.nav_two_tier)` ; reverts `0ba0892` + `3e19c0c`
+- **Erreurs** : (aucune)
+- **Notes** : correction Julien — ne pas remplacer NavTwoTier par ExpertSidebar. Base = main.
+
+## 2026-09-11 20:13 — studio-v94-on-main-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : `.venv/bin/python -m pytest tests/test_studio_v94.py tests/gui/test_studio_v94_flow.py -q --tb=line --timeout=40 --timeout-method=thread`
+- **Attendu** : RED — pas de `core.studio_v94` ; Médias sans Unreal ; hub sans barre de flux
+- **Observé** : **8 failed**, 1 passed (`test_main_chrome_keeps_nav_two_tier` déjà vert). Log `/opt/cursor/artifacts/pytest_studio_v94_red.txt`
+- **Erreurs** : `No module named 'core.studio_v94'` ; `unreal` absent de Médias / `AGENT.app_ids` ; pas de `studio_flow_bar`
+- **Notes** : flux V94 à poser **par-dessus** les apps main, sans réécrire le shell.
+
+## 2026-09-11 20:15 — studio-v94-on-main-green
+
+- **Résultat** : PASS
+- **Commande / action** : `.venv/bin/python -m pytest tests/test_studio_v94.py tests/gui/test_studio_v94_flow.py tests/test_navigation.py tests/test_boot_theme.py tests/gui/test_expert_shell.py tests/test_ui_agent_nav.py tests/test_agents_team.py` ; `python -m tests.test_imports` ; grab chrome + hub
+- **Attendu** : NavTwoTier visible, WIDTH=0 ; hub onglets Images/3D/Voix/Unreal/Rêves ; barre Studio V94 ; Unreal dans Médias ; thème Orange Rouille inchangé
+- **Observé** : **42 passed** in 0.54s ; test_imports **4/4 PASS** ; COMPILE=0 ; `WIDTH 0 nav_visible True chrome_idx 1` ; hub_tabs Images/3D/Voix/Unreal/Rêves. Preuves : `/opt/cursor/artifacts/pytest_studio_v94_green.txt`, `main_nav_two_tier_chrome.png`, `studio_v94_creation_hub.png`
+- **Erreurs** : (aucune sur la cible)
+- **Notes** : smoke Windows (`Lancer-GaiaOpal.bat`) non joué (agent Linux). Attendu PC Julien : 2 rangées NavTwoTier + thème cuivre + hub Studio V94 (pas rail gauche).
+
 
 
 

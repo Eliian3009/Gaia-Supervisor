@@ -37,11 +37,12 @@ _SUBTABS = {
         ("Auto", "__auto__", None),  # toggle, pas un panneau
     ],
     "Médias": [
-        ("Images", "imagegen", None),
         ("Création", "creation_hub", None),
+        ("Images", "imagegen", None),
         ("3D", "studio3d", None),
         ("Rêves", "dreams", None),
         ("Voix", "voice", None),
+        ("Unreal", "unreal", None),
     ],
     "Quotidien": [
         ("Agenda", "agenda", None),

@@ -43,8 +43,10 @@ y compris `winId=0`).
 Look canonique (cuivre/noir glassmorphism) : thème **Orange Rouille**
 (`wasteland: True`, `THEME_DEFAULT`) + skin **rail-contextuel** (`DEFAULT_SKIN`).
 Le boot lit `cfg('ui_theme')` puis `cfg('theme')` ; un cycle de thème écrit les
-deux clés. Mode simple (chrome Cube masqué) : `Lancer-GaiaOpal-Mode-Simple.bat`
-(`GAIA_FORCE_UI_MODE=novice`) — ce n’est pas le look produit Windows.
+deux clés. Chrome expert = **NavTwoTier** (main) — pas un rail gauche de
+remplacement. Studio **V94** = flux création (`creation_hub` → image / 3D /
+voix / Unreal) **par-dessus** ces apps. Mode simple : `Lancer-GaiaOpal-Mode-Simple.bat`
+(`GAIA_FORCE_UI_MODE=novice`).
 
 Après `Kernel prêt — démarrage UI.` (ancien `main()`, kernel **avant** `show()`)
 la fenêtre peut rester invisible pendant Gaialyzer. Le `main()` actuel affiche

@@ -43,7 +43,7 @@ _APPS: list[AppSpec] = [
     # ── 💬 Communication & Création ─────────────────────────────────────
     AppSpec("chat", "Chat", "Conversation avec Ga-ia", "💬", "core.gaia_chat", "GaiaChatPanel"),
     AppSpec("voice", "Voix", "Audio local et synthèse vocale", "🔊", "apps.voice.panel", "VoicePanel"),
-    AppSpec("creation_hub", "Création", "Hub création multimédia", "🎨", "apps.creation_hub.panel", "CreationHubPanel"),
+    AppSpec("creation_hub", "Création", "Studio V94 — image, 3D, voix, Unreal", "🎨", "apps.creation_hub.panel", "CreationHubPanel"),
     AppSpec("dreams", "Rêves", "Rêves de Gaia et illustration", "💭", "apps.dreams.panel", "DreamsPanel"),
     AppSpec("imagegen", "Images", "Génération d'images qualité", "🖼", "apps.imagegen.panel", "ImageGenPanel"),
     AppSpec("studio3d", "3D", "Génération STL", "🧊", "apps.studio3d.panel", "Studio3DPanel"),
@@ -94,7 +94,7 @@ _APPS: list[AppSpec] = [
 # ══════════════════════════════════════════════════════════════════════════════
 EXPERT_NAV_GROUPS: list[tuple[str, list[str]]] = [
     ("✨ Ga-ia", ["cube", "gaia_hub"]),
-    ("💬 Parler & Créer", ["chat", "voice", "creation_hub", "dreams", "imagegen", "studio3d"]),
+    ("💬 Parler & Créer", ["chat", "voice", "creation_hub", "dreams", "imagegen", "studio3d", "unreal"]),
     ("📅 Quotidien", ["agenda", "mail", "notes", "contacts", "files"]),
     ("🌐 Connectivité", ["network", "connection_hub"]),
     ("🔐 Sécurité", ["pentest_hub", "plugins", "skills", "codegraph"]),
