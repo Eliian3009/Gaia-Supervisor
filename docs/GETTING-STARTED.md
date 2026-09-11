@@ -45,18 +45,31 @@ Sidebar groupée · **34 apps** (`apps/registry.py`). Un chiffre « 24 modules �
 
 L'installateur MSI (Windows) place `Gaia-Opal-<version>.exe` dans `Program Files\Gaia-Opal`. Pas d’équivalent MSI Linux.
 
+Sur `main`, le README citait `Lancer-GaiaOpal-Avec-Ollama.bat` : **absent** de ce checkout — lancer `ollama serve` à part.
+
 ---
 
 ## Quel guide lire ?
 
-| Besoin | Document |
-|--------|----------|
-| Interface minimaliste (débutant) | [GUIDE-NOVICE-MINIMAL.md](tuto/GUIDE-NOVICE-MINIMAL.md) |
-| Liste des **34 apps** | [APPS.md](APPS.md) |
-| Config / ports | [CONFIG.md](CONFIG.md) |
-| Réseau / IPs / bus | [RESEAU-ET-COMM.md](RESEAU-ET-COMM.md) |
+Table reprise de `main`. Les PDF **ne sont pas** dans ce checkout ; les générer localement si besoin.
 
-Les PDF `presentation/exports/*.pdf` **ne sont pas** dans ce checkout.
+| Besoin | Document | PDF |
+|--------|----------|-----|
+| Interface minimaliste (débutant) | [GUIDE-NOVICE-MINIMAL.md](tuto/GUIDE-NOVICE-MINIMAL.md) | — |
+| Agents spécialisés (7) | [AGENTS-SPECIALISES.md](AGENTS-SPECIALISES.md) | — |
+| Centre d'intelligence | [KNOWLEDGE.md](KNOWLEDGE.md) | — |
+| Les **34** apps (pas « 24 modules ») | [APPS.md](APPS.md) | [Ergonomie](presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf) |
+| Réseau / IPs / bus | [RESEAU-ET-COMM.md](RESEAU-ET-COMM.md) | — |
+| Tutoriel pas à pas illustré | [TUTO-FONCTIONNEMENT.md](tuto/TUTO-FONCTIONNEMENT.md) | [Tuto fonctionnement](presentation/exports/Gaia-Opal-Tuto-Fonctionnement.pdf) |
+| Premiers pas mode simple | [MODE-NOVICE.md](tuto/MODE-NOVICE.md) | [Modes novice/expert](presentation/exports/Gaia-Opal-Modes-Novice-Expert.pdf) |
+| Ambiances & compagnon vivant | [COMPAGNON-VIVANT.md](COMPAGNON-VIVANT.md) | [Guide famille](presentation/exports/Gaia-Opal-Presentation-Famille.pdf) |
+
+Windows (chemins réels du dépôt, pas la racine citée sur `main`) :
+
+```bat
+scripts\launchers\setup\creer-presentation-ergonomie.bat
+scripts\launchers\setup\creer-tuto-fonctionnement.bat
+```
 
 ---
 
@@ -161,14 +174,18 @@ Toutes les données vivent sous **`GAIA_BASE`** (voir [CONFIG.md](CONFIG.md)) :
 
 ## Tests
 
+Windows (cités sur `main` ; `Lancer-Tests-GUI.bat` / `Lancer-Phase-Correction.bat` **absents** de ce checkout) :
+
+```bat
+pytest tests/test_module_ergonomics.py -v
+```
+
 Les deux OS (headless) :
 
 ```bash
 QT_QPA_PLATFORM=offscreen GAIA_SIM=1 GAIA_TEST_MODE=1 \
   python -m pytest tests/ -q -m "not slow and not network"
 ```
-
-Windows GUI : `Lancer-Tests-GUI.bat` **s’il est présent** — non exécuté ici.
 
 Skip forcé : `GAIA_SKIP_GUI_TESTS=1`
 

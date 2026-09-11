@@ -136,5 +136,15 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune)
 - **Notes** : LAN RJ45 / mesh / rust-core / Qdrant **non pingés**. `configure_ollama_rj45.ps1 -Plan` SKIP (pas de Windows). Pas de rejeu des 859 tests (markdown + test de faits seulement).
 
+## 2026-09-11 16:27 — caler-sur-main-docs
+
+- **Résultat** : PASS
+- **Commande / action** : `git fetch origin main` + `git merge origin/main` ; comparaison README/roadmap/GETTING-STARTED vs `origin/main` ; pytest `tests/test_network_config_facts.py tests/test_dual_os.py tests/test_version.py tests/test_device_deployment_assets.py`
+- **Attendu** : branche à jour de `main` ; README structure `main` + corrections factuelles seulement
+- **Observé** : `origin/main` = `d488025` ; merge « Already up to date » (0 behind, 25 ahead). README recalé sur le canevas `main` (4-device, captures, phases, CLI rust). **34 passed**, 3 skipped in 0.13s
+- **Erreurs** : (aucune)
+- **Notes** : pas de rebase (historique PR conservé). Roadmap 100 volumes non réécrite (bannière seulement). LAN / cargo / PyInstaller toujours non validés.
+
+
 
 
