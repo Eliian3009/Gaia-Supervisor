@@ -415,6 +415,24 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : `sounddevice` / `sklearn` / `PIL` / `fastapi` absents ; `test_surface_stack` texture (hors diff). 0 FAIL `test_v93_console_nav` / `test_canonical_ui_v93` / `test_smoke_ui` / `test_opal_run_ui_launch`
 - **Notes** : même trou venv que l’entrée 18:54. Suite verte historique @ venv numpy+sklearn+opencv = 923 passed. Pas de re-install lourde ici.
 
+## 2026-09-11 22:18 — chat-thinking-split-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : pytest `tests/test_chat_thinking.py`
+- **Attendu** : RED — `split_thinking_and_answer` / `wrap_ollama_thinking` absents
+- **Observé** : **9 failed** ImportError depuis `gaia_opal`
+- **Erreurs** : helpers absents (cause du patch à intégrer)
+- **Notes** : avant implémentation ChatPage
+
+## 2026-09-11 22:20 — chat-thinking-split-green
+
+- **Résultat** : PASS
+- **Commande / action** : pytest `tests/test_chat_thinking.py tests/gui/test_v93_console_nav.py tests/test_canonical_ui_v93.py`
+- **Attendu** : balises / fence / libellés / champs Ollama ; `_update_reply` affiche Réflexion puis Réponse ; placeholder retiré
+- **Observé** : **19 passed** in 0.61s
+- **Erreurs** : (aucune)
+- **Notes** : motif GREEN après helpers + `_ollama_worker` / `OllamaThread` wrap `<think>`
+
 
 
 

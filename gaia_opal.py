@@ -57,6 +57,73 @@ SIDEBAR_LABELS = (
 )
 ACCUEIL_TILE_LABELS = ("Chat", "Réseau", "Création", "Configuration")
 
+_THINK_TAG_RE = re.compile(
+    r"<(think|thinking)>(.*?)</\1>",
+    re.DOTALL | re.IGNORECASE,
+)
+_MD_THINK_FENCE_RE = re.compile(
+    r"```(?:thinking|think|reflexion|réflexion)\s*\n(.*?)```",
+    re.DOTALL | re.IGNORECASE,
+)
+_PLACEHOLDER_RE = re.compile(
+    r"\[[^\]]*réfléchit\.\.\.\]\s*",
+    re.IGNORECASE,
+)
+_LABEL_SPLIT_RE = re.compile(
+    r"(?is)^\s*(?:\*\*)?Réflexion(?:\*\*)?\s*:\s*(.*?)\s*"
+    r"(?:\n\s*(?:\*\*)?Réponse(?:\*\*)?\s*:\s*(.*))?\s*$",
+)
+
+
+def strip_thinking_placeholder(text: str) -> str:
+    """Retire le placeholder `[modèle réfléchit...]` du transcript."""
+    return _PLACEHOLDER_RE.sub("", text or "").rstrip()
+
+
+def wrap_ollama_thinking(payload: dict | None) -> str:
+    """Si Ollama envoie `thinking`/`reasoning` à part, l’enveloppe en `<think>`."""
+    data = payload or {}
+    reply = str(data.get("response") or "").strip() or "Pas de réponse"
+    thinking = str(data.get("thinking") or data.get("reasoning") or "").strip()
+    if thinking and not _THINK_TAG_RE.search(reply):
+        return f"<think>{thinking}</think>\n{reply}"
+    return reply
+
+
+def split_thinking_and_answer(text: str, extra: dict | None = None) -> tuple[str, str]:
+    """Sépare réflexion et réponse (balises, fence markdown, libellés, champs Ollama)."""
+    raw = "" if text is None else str(text)
+    extra = extra or {}
+    thoughts: list[str] = []
+
+    field = str(extra.get("thinking") or extra.get("reasoning") or "").strip()
+    if field:
+        thoughts.append(field)
+
+    remainder = raw
+    for match in _THINK_TAG_RE.finditer(remainder):
+        chunk = match.group(2).strip()
+        if chunk:
+            thoughts.append(chunk)
+    remainder = _THINK_TAG_RE.sub("", remainder)
+
+    for match in _MD_THINK_FENCE_RE.finditer(remainder):
+        chunk = match.group(1).strip()
+        if chunk:
+            thoughts.append(chunk)
+    remainder = _MD_THINK_FENCE_RE.sub("", remainder)
+
+    labeled = _LABEL_SPLIT_RE.match(remainder.strip())
+    if labeled:
+        chunk = (labeled.group(1) or "").strip()
+        if chunk:
+            thoughts.append(chunk)
+        remainder = labeled.group(2) or ""
+
+    thinking = "\n\n".join(t for t in thoughts if t)
+    answer = remainder.strip()
+    return thinking, answer
+
 
 # ═══════════════════════════════════════════════════════════════════════════
 # THREADS
@@ -80,7 +147,7 @@ class OllamaThread(QThread):
                 timeout=120
             )
             data = response.json()
-            reply = data.get("response", "Pas de réponse")
+            reply = wrap_ollama_thinking(data)
         except Exception as e:
             reply = f"Erreur: {e}"
         self.finished.emit(reply)
@@ -447,8 +514,7 @@ class ChatPage(QWidget):
                 json={"model": model, "prompt": text, "stream": False},
                 timeout=120
             )
-            data = response.json()
-            self._ollama_result = data.get("response", "Pas de réponse")
+            self._ollama_result = wrap_ollama_thinking(response.json())
         except Exception as e:
             self._ollama_result = f"Erreur: {e}"
     
@@ -459,16 +525,13 @@ class ChatPage(QWidget):
             self._update_reply(self._ollama_result)
     
     def _update_reply(self, reply):
-        text = self.chat_area.toPlainText()
-        if "[réfléchit...]" in text:
-            text = text.replace("[réfléchit...]", "")
-            lines = text.strip().split('\n')
-            if lines and lines[-1] == '':
-                lines = lines[:-1]
-            text = '\n'.join(lines)
-            self.chat_area.setPlainText(text)
-        
-        self.chat_area.append(f"\n🤖 Gaia: {reply}\n")
+        text = strip_thinking_placeholder(self.chat_area.toPlainText())
+        self.chat_area.setPlainText(text)
+
+        thinking, answer = split_thinking_and_answer(reply)
+        if thinking:
+            self.chat_area.append(f"\n💭 Réflexion\n{thinking}\n")
+        self.chat_area.append(f"\n🤖 Réponse\n{answer or reply}\n")
         self.status_label.setText("Prêt")
         self.status_label.setStyleSheet("color: #34d399; font-size: 12px;")
         
