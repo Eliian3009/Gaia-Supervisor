@@ -24,7 +24,7 @@ Branche de référence : **`main`**. Corrections ci-dessous = `main` + faits mes
 |---|---|---|
 | **Publication publique** | En attente — validation terrain Windows | Inchangé ([`docs/PUBLICATION.md`](docs/PUBLICATION.md)) |
 | **Cible OS** | Windows 10/11 · Python 3.11 · Ollama · Rust 1.80+ | **Windows + Linux/Omarchy** ; Python **3.11–3.12** (`pyproject.toml`) ; Rust **optionnel** |
-| **Tests** | « 190+ tests (152 Python + 38 Rust) » | Suite CI-like `tests/` : **859 passed**, 14 skipped. `cargo test --offline` **non validé** (crate `axum` absente) |
+| **Tests** | « 190+ tests (152 Python + 38 Rust) » | Suite CI-like `tests/` : **877 passed**, 14 skipped, 37 deselected. `cd rust_core && cargo test` : **52 passed** (rustls ; `--offline` OK après fetch) |
 | **TODO** | « 0 » | Des `TODO` existent encore dans le code |
 | **Fonctionnalités UI** | 34 apps · Pentest Hub · RAG · thème cuivre/noir | **34** `AppSpec` dans `apps/registry.py`. UI **non validée visuellement** dans cet audit |
 
@@ -162,7 +162,7 @@ gaia-rust-core --show-config
 gaia-rust-core --help
 ```
 
-Rôles : `compute` \| `rag` \| `display` \| `mobile`. Binaire **non compilé** dans l’audit (`cargo test --offline` FAIL).
+Rôles : `compute` \| `rag` \| `display` \| `mobile`. Binaire compilé ici : `rust_core/target/release/gaia-rust-core` (`--show-config` → `0.0.0.0:8080`). `cargo test --offline` OK **après** un `cargo test` / `cargo fetch` en ligne (crates.io).
 
 ---
 

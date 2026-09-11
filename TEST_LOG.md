@@ -145,6 +145,52 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune)
 - **Notes** : pas de rebase (historique PR conservé). Roadmap 100 volumes non réécrite (bannière seulement). LAN / cargo / PyInstaller toujours non validés.
 
+## 2026-09-11 17:12 — os-py-audit-names
+
+- **Résultat** : PASS
+- **Commande / action** : `python3 os.py audit` (après correctif `kernel/audit.py` check_names)
+- **Attendu** : 0 failure naming (snake_case Gaia natif + pentest imbriqués)
+- **Observé** : `Gaialyzer: OK` ; 0 FAIL names. WARN dangling-ref (docs/exemples), vocab-uncovered (`boot/gaia`, `boot/config`, `boot/mqtt_heartbeat`, `boot/supervisor`), 1 lecture non-UTF-8
+- **Erreurs** : (aucune failure)
+- **Notes** : avant correctif : 17 FAIL (7 snake_case + 10 `pentest-*` ≠ dossier feuille). Noms produits conservés (`code_review` ≠ `engineering/code-review`).
+
+## 2026-09-11 17:13 — cargo-test-rust-core
+
+- **Résultat** : PASS
+- **Commande / action** : `cd rust_core && cargo test` (en ligne, crates.io) puis `cargo test --offline`
+- **Attendu** : tests Rust verts sans libssl-dev
+- **Observé** : **52 passed**, 0 failed. Binaire `cargo build --release` + `gaia-rust-core --show-config` → Host `0.0.0.0` Port `8080`
+- **Erreurs** : 1er essai `--offline` : axum absente du cache ; 1er essai online : `openssl-sys` (reqwest native-tls) — corrigé rustls. Syntaxe `ws_handler` (parenthèse `json!`) corrigée.
+- **Notes** : commandes exactes : `cd rust_core && cargo test` (réseau) ; ensuite `cd rust_core && cargo test --offline`
+
+## 2026-09-11 17:16 — cargo-test-gaia-network
+
+- **Résultat** : PASS
+- **Commande / action** : `cd rust && cargo test -p gaia-network` puis `cargo build -p gaia-network --release`
+- **Attendu** : crate FFI compilable + tests
+- **Observé** : **46 passed** (lib 18 + integration 6+1+8+5+4+4). `crate-type = ["cdylib", "rlib"]`. Tests Windows `parse_networks_windows` gated `#[cfg(windows)]`. `.so` copié vers `modules/libgaia_network.so` (3.1M, Linux x86_64). DLL Windows non reconstruite.
+- **Erreurs** : (aucune après correctifs)
+- **Notes** : `--offline` a d’abord échoué (crate `keyring` absente du cache workspace) ; run en ligne OK.
+
+## 2026-09-11 17:18 — pytest-ci-like-p1-p5
+
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 GAIA_TEST_MODE=1 pytest tests/ -q --tb=line -m "not slow and not network" --timeout=25 --timeout-method=thread` ; log `/opt/cursor/artifacts/pytest_ci_like_p1.txt`
+- **Attendu** : suite verte (exit 0) ; chiffres à jour dans ETAT-PROJET (plus de 817/24)
+- **Observé** : **877 passed, 14 skipped, 37 deselected, 1 xfailed, 1 xpassed, 17 warnings in 196.08s** ; `PYTEST_EXIT=0`
+- **Erreurs** : (aucune)
+- **Notes** : `--timeout-method=thread` requis (timeout signal inefficace sur Qt). `python -m tests.test_imports` : 4/4 PASS, cadquery SKIP. Tests ajoutés : `test_gaialyzer_names`, `test_plugins_dir_trouve_le_repo`, `test_gaia_transport_accepts_node_name_without_rebinding_udp`.
+
+## 2026-09-11 17:13 — plugins-et-transport-cibles
+
+- **Résultat** : PASS
+- **Commande / action** : pytest `tests/test_v140_plugin_loader_e2e.py tests/test_v140_plugin_loader.py tests/test_v159_plugin_install.py tests/test_network_config_facts.py tests/test_skills_imported.py tests/test_skills_agent.py tests/test_v142_preset_market.py`
+- **Attendu** : meteo_plugin découvert ; GaiaTransport(node_name=) sans changer UDP 15050
+- **Observé** : plugins + skills + facts réseau verts. `test_v145_observability.py::test_peer_up_transport_reel` FAIL si lancé **sans** `-m "not slow"` (marqué slow ; heartbeat HTTP, hors CI-like)
+- **Erreurs** : (aucune sur le sous-ensemble non-slow)
+- **Notes** : `plugins/meteo_plugin.py` + `manifest.json` déjà présents ; `_plugins_dir()` préfère un dossier contenant `*_plugin.py`.
+
+
 
 
 

@@ -164,7 +164,7 @@ Variables d’environnement réellement lues (extrait) :
 | Caméras OpenCV | DirectShow | V4L2 |
 | Série ESP32 | `COM3` | `/dev/ttyUSB0` (`.env.gaia-real.example`) |
 | Données | `%USERPROFILE%\Gaia` (MSI) ou `%CD%` (dev) | `$HOME/Gaia` ou racine du clone (`GAIA_BASE`) |
-| rust-core | `--role compute` | `--role rag` + `deploy/mini-pc/gaia-rust.service` (**non buildé ici**) |
+| rust-core | `--role compute` | `--role rag` + `deploy/mini-pc/gaia-rust.service` (binaire Linux compilé dans cet audit : `rust_core/target/release/gaia-rust-core`) |
 | NATS | Exemple `nats://10.0.0.1:4222` (`bus/README.md`) | Même URL ; serveur **non embarqué** |
 | Standalone | `Lancer-GaiaOpal-Standalone.bat` | `scripts/launch-gaia-opal-standalone.sh` |
 
@@ -184,4 +184,4 @@ Défaut bind `0.0.0.0:8080` (`rust_core/src/cli.rs` + `main.rs`) :
 | `GET/POST /persistence/get|set` | JWT |
 | `GET /ws` | stub (JSON « disponible », pas un vrai upgrade validé ici) |
 
-`cargo test --offline` a **échoué** dans l’audit (crate `axum` absente). Ne pas afficher ces routes comme un service qui tourne.
+`cd rust_core && cargo test` : **52 passed** (2026-09-11). Premier run **en ligne** (crates.io) ; ensuite `cargo test --offline` OK. Les routes ci-dessus sont celles du **code** ; le serveur HTTP n’a pas été laissé en écoute dans cet audit (`--show-config` seulement).
