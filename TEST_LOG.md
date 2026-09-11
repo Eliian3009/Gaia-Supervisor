@@ -406,6 +406,15 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : WARN OpenCV V4L2 caméras absentes (attendu headless)
 - **Notes** : rendu QSS offscreen clair au centre (thème Glass Pro partiel) — structure sidebar + pages correcte. GUI Windows réelle non ouverte.
 
+## 2026-09-11 22:12 — pytest-ci-like-venv-minimal
+
+- **Résultat** : FAIL (venv incomplet, pas la promo UI)
+- **Commande / action** : `pytest tests/ -q -m "not slow and not network" --timeout=25 --timeout-method=thread`
+- **Attendu** : pas de régression liée à `gaia_opal.py` / nav v9.3
+- **Observé** : **923 passed**, 23 failed, 14 skipped, 37 deselected, 2 xpassed in 43.88s
+- **Erreurs** : `sounddevice` / `sklearn` / `PIL` / `fastapi` absents ; `test_surface_stack` texture (hors diff). 0 FAIL `test_v93_console_nav` / `test_canonical_ui_v93` / `test_smoke_ui` / `test_opal_run_ui_launch`
+- **Notes** : même trou venv que l’entrée 18:54. Suite verte historique @ venv numpy+sklearn+opencv = 923 passed. Pas de re-install lourde ici.
+
 
 
 
