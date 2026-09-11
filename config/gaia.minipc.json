@@ -35,7 +35,7 @@
   "heartbeat_timeout": 15.0,
   "transport_outbox_max": 5000,
   "mesh_nodes": [],
-  "ntfy_base": "http://10.0.0.1:8080",
+  "ntfy_base": "http://10.0.0.1:2586",
   "ntfy_topic": "gaia-mesh",
   "ping_timeout": 2.0,
   "discovery_interval": 15.0,

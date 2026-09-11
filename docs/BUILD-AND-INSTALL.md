@@ -142,4 +142,35 @@ Creer-Bureau-Gaia.bat
 | EXE ne démarre pas | Lancer `python gaia_opal.py` pour voir la traceback |
 | Ollama down | `ollama serve` (le `.bat` « Avec-Ollama » est **absent** de ce checkout) |
 | Pas de Wi‑Fi réel | Normal en VM — mode SIM auto |
-| Web :8001 refusé | `set GAIA_ALLOW_WEB=1` avant `supervisor.py` |
+| Web :8001 refusé | `set GAIA_ALLOW_WEB=1` puis `python os.py web` (chat-first) |
+
+---
+
+## Rebuild FFI (`gaia-network`)
+
+Bibliothèque native Wi-Fi/BT/USB : crate `gaia-network` (`crate-type = ["cdylib", "rlib"]`). Artefacts versionnés : `modules/gaia_network.dll` (Windows) et `modules/libgaia_network.so` (Linux).
+
+**Linux / Omarchy (agent CI inclus) :**
+
+```bash
+python scripts/build_dll.py
+# équivalent :
+cd rust && cargo build --release -p gaia-network
+cp target/release/libgaia_network.so ../modules/libgaia_network.so
+```
+
+**Windows (PC-Puissance — à jouer par l’utilisateur, non exécuté dans l’audit cloud) :**
+
+```bat
+python scripts\build_dll.py
+```
+
+Ou à la main :
+
+```bat
+cd rust
+cargo build --release -p gaia-network
+copy /Y target\release\gaia_network.dll ..\modules\gaia_network.dll
+```
+
+Prérequis : Rust stable + MSVC Build Tools. Ne pas commettre une DLL Linux sous le nom `.dll`.

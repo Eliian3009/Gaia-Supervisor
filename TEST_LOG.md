@@ -199,6 +199,35 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune)
 - **Notes** : RED d’abord (5 FAIL docs/config), puis README/ETAT/RESEAU/`gaia.mobile.json`/`deploy/iphone/README.md`. WhatsApp **non implémenté** (volontaire). `supervisor.py` reste legacy opt-in `127.0.0.1:8001`.
 
+## 2026-09-11 17:33 — ntfy-port-2586-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : pytest `test_network_config_facts` après assertion `ntfy_base == http://10.0.0.1:2586`
+- **Attendu** : RED tant que DEFAULTS / minipc JSON restent `:8080`
+- **Observé** : FAIL `http://10.0.0.1:8080` != `…:2586` ; doc sans `2586`
+- **Erreurs** : assertion ntfy
+- **Notes** : collision rust-core `:8080` confirmée dans DEFAULTS
+
+## 2026-09-11 17:40 — ntfy-webchat-whatsapp-green
+
+- **Résultat** : PASS (sous-ensemble)
+- **Commande / action** : `pytest tests/test_network_config_facts.py tests/test_web_chat.py tests/test_whatsapp_chat.py tests/test_product_surfaces.py tests/test_dual_os.py -q --timeout=25 --timeout-method=thread`
+- **Attendu** : nouveaux tests verts
+- **Observé** : **48 passed**, 1 failed (`test_list_cameras_skipped_in_test_mode` : `sounddevice` absent du venv minimal de cette session — préexistant hors diff)
+- **Erreurs** : ModuleNotFoundError sounddevice (venv incomplet, pas le code ntfy/web/WhatsApp)
+- **Notes** : ntfy `2586` ; `core.web_chat` chat-first Trust=0 loopback ; `modules/whatsapp_chat.py` contrat sans envoi
+
+## 2026-09-11 17:40 — phase0-1-suite-depuis-0add00b
+
+- **Résultat** : PASS
+- **Commande / action** : cherry-pick 4 commits sur `cursor/phase0-1-suite` depuis `origin/main` @ `0add00b` ; pytest ciblé ntfy/web/WhatsApp/surfaces/FFI-doc
+- **Attendu** : ROADMAP produit + ntfy 2586 + web_chat + whatsapp_chat absents de `0add00b`, présents sur la nouvelle branche ; tests verts
+- **Observé** : **37 passed** ; `main` a encore l’ancien ROADMAP modules fantômes et `ntfy_base :8080`
+- **Erreurs** : (aucune sur ce sous-ensemble)
+- **Notes** : PR #52 non re-mergée. Branche demandée `cursor/phase0-1-suite` (≠ `cursor/phase1-ntfy-webchat-whatsapp-3fdd` / PR #53 doublon de contenu).
+
+
+
 
 
 
