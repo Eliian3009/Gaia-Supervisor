@@ -67,7 +67,8 @@ Clés cluster souvent présentes dans les exemples Mini-PC / `config/gaia.json.e
 | Clé | Exemple | Note |
 |-----|---------|------|
 | `self_ip` / `peer_ip` | `10.0.0.2` / `10.0.0.1` | Mini-PC cluster |
-| `transport_port` / `peer_port` | `8701` | Clés JSON / audit — **≠** bind UDP `GaiaTransport` (15050) ; repli `observability.py` = **18991** |
+| `transport_port` / `peer_port` | `8701` | Clés JSON / audit / heartbeat HTTP (`DEFAULTS`) — **≠** bind UDP `GaiaTransport` (15050) |
+| `heartbeat_interval` | `5.0` | Ping mesh (s) |
 | `qdrant_enabled` | `false` (`DEFAULTS`) / `true` (`gaia.minipc.json`) | Off sauf profil Mini-PC |
 | `mqtt_enabled` | `false` | Pas de client MQTT dans `requirements.txt` |
 | `ntfy_base` | `http://10.0.0.1:2586` | ntfy auto-hébergé — **pas** rust-core `:8080` |
@@ -85,8 +86,10 @@ Clés cluster souvent présentes dans les exemples Mini-PC / `config/gaia.json.e
 | `GAIA_WHATSAPP_SEND` | `1` = autorise un POST WhatsApp réel (sinon contrat dry-run) |
 | `GAIA_STANDALONE` | `1` = mesh coupé, Ollama localhost (`gaia_opal_run.py`) |
 | `GAIA_MESH_DISABLED` | Positionné par standalone |
-| `GAIA_TRANSPORT_PORT` | Port UDP `kernel/transport.py` (défaut **15050**). L’exemple Mini-PC le pose à 8701 (remap UDP) |
+| `GAIA_TRANSPORT_PORT` | Port UDP `kernel/transport.py` (défaut **15050**). Ne pas le poser à 8701 (remap UDP) |
 | `GAIA_MESH_PORT` | `edge/node_agent.py` (défaut **15050**) |
+| `GAIA_LAUNCHER_OWNS_UI` | `1` = `gaia_opal_run.py` lance `gaia_opal.py` ; `os.py native` ne double pas l’UI |
+| `GAIA_PYTHON` | Interpréteur forcé (même `sys.executable` venv pour toute la chaîne) |
 | `GAIA_NET_BACKEND` | `windows` (auto si netsh) ou `unavailable` — plus de SIM auto |
 | `GAIA_ALLOW_SIM` | `1` uniquement pour tests dev (Wi-Fi/BT simulés) |
 | `GAIA_SKIP_OLLAMA` | `1` = pas de check Ollama au lancement |
@@ -94,7 +97,6 @@ Clés cluster souvent présentes dans les exemples Mini-PC / `config/gaia.json.e
 | `GAIA_AUTOPILOT` | `0` = kill-switch Autopilot |
 | `GAIA_OAUTH_UI` | `1` = active l'onglet OAuth Microsoft (aperçu v1.1) |
 | `GAIA_NATIVE` | Script UI pour `os.py` (défaut `gaia_opal.py`) |
-| `GAIA_LAUNCHER_OWNS_UI` | `1` = `gaia_opal_run.py` lance l'UI ; `os.py native` ne la relance pas |
 | `QT_QPA_PLATFORM` | `offscreen` pour tests headless PyQt6 (les deux OS). Ne pas forcer `xcb` / `DISPLAY=:1` sur un bureau Omarchy. |
 
 ---
