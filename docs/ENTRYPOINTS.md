@@ -37,7 +37,25 @@ python scripts/smoke_boot_interpreters.py
 ```
 
 Si la fenêtre Qt n’apparaît pas : `logs/gaia-ui-stderr.log` (tee UI, messages Qt,
-`winId=`) et `logs/gaia_crash.log` (crash_guard, y compris `winId=0`).
+`winId=`, `geo=`, `platform=`, `qpa=`) et `logs/gaia_crash.log` (crash_guard,
+y compris `winId=0`).
+
+Après `Kernel prêt — démarrage UI.` (ancien `main()`, kernel **avant** `show()`)
+la fenêtre peut rester invisible pendant Gaialyzer. Le `main()` actuel affiche
+un placeholder **avant** le kernel, puis `Kernel prêt — UI visible.`
+
+Causes fréquentes (session console interactive, **pas** Session 0) :
+
+- Splash `WindowStaysOnTopHint` encore devant (auto-close 9 s) — l’UI touche
+  `{GAIA_BASE}/.gaia_splash_done` dès `QApplication`.
+- `QT_QPA_PLATFORM=offscreen` / `minimal` (reste de CI) — forcé à `windows`.
+- Fenêtre hors écran (`geo=` négatif) — clamp sur `availableGeometry`.
+- `QFontDatabase: Cannot find font directory …/PyQt6/Qt6/lib/fonts` — le
+  dossier est créé, `QT_QPA_FONTDIR` posé. `propagateSizeHints()` est un
+  warning QPA Windows, pas fatal.
+- `peer_ip` vide (standalone) : warning config, plus ERROR de boot.
+- `PROCESSES is not defined` (crash 2026-09-05) : `PROCESSES = []` est assigné
+  **avant** le `try`/`finally` de `gaia_opal_run.py`.
 
 Session distante sans bureau interactif : le HWND peut rester 0 — session locale
 ou `GAIA_OPAL_CONSOLE=1`.

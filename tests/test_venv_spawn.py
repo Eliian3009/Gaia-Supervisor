@@ -327,6 +327,127 @@ def test_docs_venvlauncher_pair_is_expected_not_two_gaia():
 
 
 
+def test_normalize_win32_qt_platform_forces_windows_plugin():
+    """QT_QPA_PLATFORM=offscreen (reste de CI) → plugin windows sur un bureau Win32."""
+    from core.opal_boot import normalize_win32_qt_platform
+
+    assert normalize_win32_qt_platform("offscreen", test_mode=False) == "windows"
+    assert normalize_win32_qt_platform("minimal", test_mode=False) == "windows"
+    assert normalize_win32_qt_platform("null", test_mode=False) == "windows"
+    assert normalize_win32_qt_platform("", test_mode=False) == "windows"
+    assert normalize_win32_qt_platform("offscreen", test_mode=True) == "offscreen"
+    kept = normalize_win32_qt_platform("windows:fontengine=freetype", test_mode=False)
+    assert kept.startswith("windows")
+
+
+def test_clamp_rect_to_available_moves_offscreen_window():
+    """EnumWindows raté + SHOW_OK : fenêtre hors écran / trop petite → clamp écran primaire."""
+    from core.opal_boot import clamp_rect_to_available
+
+    x, y, w, h = clamp_rect_to_available(
+        -8000, -4000, 80, 60, 0, 0, 1920, 1080, min_w=900, min_h=600
+    )
+    assert 0 <= x <= 1920 - w
+    assert 0 <= y <= 1080 - h
+    assert w >= 900 and h >= 600
+    assert x + w <= 1920 and y + h <= 1080
+
+
+def test_clamp_rect_leaves_onscreen_window():
+    from core.opal_boot import clamp_rect_to_available
+
+    assert clamp_rect_to_available(
+        100, 80, 1100, 720, 0, 0, 1920, 1080, min_w=900, min_h=600
+    ) == (100, 80, 1100, 720)
+
+
+def test_ensure_qt_fonts_dir_creates_and_sets_env(tmp_path, monkeypatch):
+    """QFontDatabase: Cannot find font directory …/PyQt6/Qt6/lib/fonts."""
+    from core.opal_boot import ensure_qt_fonts_dir
+
+    monkeypatch.delenv("QT_QPA_FONTDIR", raising=False)
+    pyqt = tmp_path / "PyQt6" / "__init__.py"
+    pyqt.parent.mkdir()
+    pyqt.write_text("", encoding="utf-8")
+    fonts = ensure_qt_fonts_dir(pyqt6_file=pyqt)
+    assert fonts is not None
+    assert fonts.is_dir()
+    assert fonts == pyqt.parent / "Qt6" / "lib" / "fonts"
+    assert os.environ.get("QT_QPA_FONTDIR") == str(fonts)
+
+
+def test_dismiss_boot_splash_touches_control_file(tmp_path):
+    """Splash WindowStaysOnTopHint vole le focus si l'UI s'affiche avant auto-close 9 s."""
+    from core.opal_boot import dismiss_boot_splash, splash_control_path
+
+    p = splash_control_path(tmp_path)
+    assert not p.exists()
+    assert dismiss_boot_splash(tmp_path) is True
+    assert p.is_file()
+
+
+def test_present_main_window_clamps_dismisses_and_logs_geometry():
+    src = (ROOT / "gaia_opal.py").read_text(encoding="utf-8")
+    start = src.find("def present_main_window")
+    nxt = src.find("\ndef ", start + 1)
+    body = src[start: nxt if nxt != -1 else None]
+    assert "clamp_window_to_screen" in body
+    assert "dismiss_boot_splash" in body
+    assert "geo=" in body or "geometry" in body.lower()
+    assert "force_toplevel_window" in body or "WindowType.Window" in body
+
+
+def test_main_fonts_and_splash_before_qapplication_show():
+    src = (ROOT / "gaia_opal.py").read_text(encoding="utf-8")
+    main = src[src.find("def main(") :]
+    assert "ensure_qt_fonts_dir" in main
+    assert main.find("ensure_qt_fonts_dir") < main.find("QApplication(")
+    assert "dismiss_boot_splash" in main
+    assert main.find("dismiss_boot_splash") < main.find("show_boot_placeholder")
+    assert "prepare_qt_platform" in main
+    prep = src[src.find("def prepare_qt_platform") : src.find("\ndef ", src.find("def prepare_qt_platform") + 1)]
+    assert "normalize_win32_qt_platform" in prep or 'QT_QPA_PLATFORM"] = "windows"' in prep
+
+
+def test_processes_assigned_before_boot_try_finally():
+    """gaia_crash.log 2026-09-05 PROCESSES is not defined — ne doit pas revenir."""
+    src = (ROOT / "gaia_opal_run.py").read_text(encoding="utf-8")
+    assign = src.find("PROCESSES = []")
+    boot_marker = src.find("_boot_ok = False")
+    finally_at = src.find("\nfinally:")
+    assert assign != -1 and boot_marker != -1 and finally_at != -1
+    assert assign < boot_marker < finally_at
+    assert "PROCESSES" in src[finally_at : finally_at + 500]
+    os_src = (ROOT / "os.py").read_text(encoding="utf-8")
+    os_assign = os_src.find("PROCESSES = []")
+    os_main = os_src.find("def main(")
+    assert os_assign != -1 and os_assign < os_main
+
+
+def test_ui_launch_env_skips_duplicate_preboot_audit():
+    """boot.lock concurrent : 2e Gaialyzer dans l'UI ne doit pas précéder show()."""
+    from core.opal_boot import should_run_preboot_audit, ui_launch_env
+
+    env = ui_launch_env({"PATH": "/bin"}, ROOT, python=sys.executable)
+    assert env.get("GAIA_SKIP_PREBOOT_AUDIT") == "1"
+    assert should_run_preboot_audit(env) is False
+    assert should_run_preboot_audit({"PATH": "/bin"}) is True
+
+
+def test_splash_mark_ready_when_ui_starts_not_only_on_ready():
+    """Si READY timeout mais UI lancée, le splash StaysOnTop ne doit pas rester devant."""
+    src = (ROOT / "gaia_opal_run.py").read_text(encoding="utf-8")
+    compact = " ".join(src.split())
+    assert 'if _ui_proc is not None or _result.get("ready")' in compact or (
+        "if _ui_proc is not None or _result.get('ready')" in compact
+    )
+
+
+def test_boot_os_honours_skip_preboot_audit_env():
+    src = (ROOT / "kernel" / "boot.py").read_text(encoding="utf-8")
+    assert "should_run_preboot_audit" in src or "GAIA_SKIP_PREBOOT_AUDIT" in src
+
+
 def test_present_main_window_visible_winid():
     """Offscreen : present_main_window rend un QMainWindow visible (winId ≠ 0)."""
     pytest = __import__("pytest")

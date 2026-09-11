@@ -247,6 +247,12 @@ class GaiaOpalWindow(QMainWindow):
         self._app = app
         self._kernel_status = dict(kernel_status or {})
         self.setWindowTitle(f"Gaia-Opal · {GAIA_VERSION}")
+        try:
+            self.setWindowFlag(Qt.WindowType.Window, True)
+            self.setWindowFlag(Qt.WindowType.SplashScreen, False)
+            self.setWindowFlag(Qt.WindowType.Tool, False)
+        except Exception:
+            pass
         self.setMinimumSize(900, 600)
         self.resize(1100, 720)
         boot_stage("window_created")
@@ -1114,12 +1120,86 @@ def _shutdown_kernel():
         pass
 
 
+def force_toplevel_window(win) -> None:
+    """Évite SplashScreen / Tool : EnumWindows et la barre des tâches voient un Window."""
+    try:
+        win.setWindowFlag(Qt.WindowType.Window, True)
+        win.setWindowFlag(Qt.WindowType.SplashScreen, False)
+        win.setWindowFlag(Qt.WindowType.Tool, False)
+        win.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, False)
+    except Exception:
+        pass
+
+
+def clamp_window_to_screen(win, app=None) -> None:
+    """SHOW_OK + EnumWindows vide : ramène hors écran / géométrie nulle sur l'écran primaire."""
+    from core.opal_boot import clamp_rect_to_available
+
+    screen = None
+    try:
+        screen = win.screen()
+    except Exception:
+        screen = None
+    if screen is None:
+        app = app or QApplication.instance()
+        try:
+            screen = app.primaryScreen() if app is not None else None
+        except Exception:
+            screen = None
+    if screen is None:
+        return
+    try:
+        avail = screen.availableGeometry()
+        fg = win.frameGeometry()
+    except Exception:
+        return
+    x, y, w, h = clamp_rect_to_available(
+        fg.x(),
+        fg.y(),
+        fg.width(),
+        fg.height(),
+        avail.x(),
+        avail.y(),
+        avail.width(),
+        avail.height(),
+        min_w=900,
+        min_h=600,
+    )
+    if (x, y, w, h) == (fg.x(), fg.y(), fg.width(), fg.height()):
+        return
+    try:
+        win.setGeometry(x, y, w, h)
+    except Exception:
+        try:
+            win.move(x, y)
+            win.resize(w, h)
+        except Exception:
+            pass
+
+
+def _close_in_process_splash_widgets(app=None) -> None:
+    app = app or QApplication.instance()
+    if app is None:
+        return
+    try:
+        for w in app.topLevelWidgets():
+            try:
+                if int(w.windowFlags()) & int(Qt.WindowType.SplashScreen):
+                    w.close()
+            except Exception:
+                pass
+    except Exception:
+        pass
+
+
 def present_main_window(win, app=None) -> int:
     """Rend la fenêtre principale visible (HWND / MainWindowHandle ≠ 0).
 
     Pompe la file Qt pour que Windows enregistre le HWND avant `app.exec()`.
-    Journalise winId / titre / platform sur stderr (tee `gaia-ui-stderr.log`).
+    Journalise winId / titre / platform / géométrie sur stderr (tee `gaia-ui-stderr.log`).
     """
+    from core.opal_boot import dismiss_boot_splash
+
     title = ""
     try:
         title = str(win.windowTitle() or "")
@@ -1130,6 +1210,12 @@ def present_main_window(win, app=None) -> int:
             win.setWindowTitle(f"Gaia-Opal · {GAIA_VERSION}")
         except Exception:
             pass
+    force_toplevel_window(win)
+    try:
+        dismiss_boot_splash()
+    except Exception:
+        pass
+    _close_in_process_splash_widgets(app)
     try:
         win.setWindowState(win.windowState() & ~Qt.WindowState.WindowMinimized)
     except Exception:
@@ -1138,6 +1224,7 @@ def present_main_window(win, app=None) -> int:
         win.showNormal()
     except Exception:
         win.show()
+    clamp_window_to_screen(win, app=app)
     try:
         win.raise_()
     except Exception:
@@ -1175,9 +1262,17 @@ def present_main_window(win, app=None) -> int:
         visible = bool(win.isVisible())
     except Exception:
         visible = False
+    geo = ""
+    try:
+        g = win.frameGeometry()
+        geo = f"{g.x()},{g.y()},{g.width()}x{g.height()}"
+    except Exception:
+        geo = "?"
+    qpa = os.environ.get("QT_QPA_PLATFORM", "")
     line = (
         f"[Gaia-Opal] fenêtre titre={win.windowTitle()!r} winId={hwnd} "
-        f"visible={visible} platform={plat} python={sys.executable}"
+        f"visible={visible} platform={plat} qpa={qpa!r} geo={geo} "
+        f"python={sys.executable}"
     )
     try:
         print(line, flush=True)
@@ -1189,8 +1284,30 @@ def present_main_window(win, app=None) -> int:
             import ctypes
 
             user32 = ctypes.windll.user32
+            SW_SHOW = 5
             SW_RESTORE = 9
+            GWL_EXSTYLE = -20
+            WS_EX_APPWINDOW = 0x00040000
+            WS_EX_TOOLWINDOW = 0x00000080
+            HWND_TOP = 0
+            SWP_NOSIZE = 0x0001
+            SWP_NOMOVE = 0x0002
+            SWP_SHOWWINDOW = 0x0040
+            SWP_FRAMECHANGED = 0x0020
+            user32.ShowWindow(hwnd, SW_SHOW)
             user32.ShowWindow(hwnd, SW_RESTORE)
+            style = user32.GetWindowLongW(hwnd, GWL_EXSTYLE)
+            style = (style | WS_EX_APPWINDOW) & ~WS_EX_TOOLWINDOW
+            user32.SetWindowLongW(hwnd, GWL_EXSTYLE, style)
+            user32.SetWindowPos(
+                hwnd,
+                HWND_TOP,
+                0,
+                0,
+                0,
+                0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW | SWP_FRAMECHANGED,
+            )
             user32.SetForegroundWindow(hwnd)
         except Exception as exc:  # noqa: BLE001
             try:
@@ -1222,6 +1339,7 @@ def show_boot_placeholder(app, title: str | None = None):
     win = QMainWindow()
     win.setObjectName("gaia_boot_placeholder")
     win.setWindowTitle(title or f"Gaia-Opal · {GAIA_VERSION}")
+    force_toplevel_window(win)
     win.setMinimumSize(900, 600)
     win.resize(1100, 720)
     lab = QLabel("Démarrage Gaia-Opal…")
@@ -1271,18 +1389,24 @@ def install_qt_stderr_handler(app) -> None:
 
 
 def prepare_qt_platform() -> None:
-    """Bureau Windows : ne pas rester coincé sur offscreen/minimal (tests OK)."""
-    if os.environ.get("GAIA_TEST_MODE") == "1" or os.environ.get("GAIA_SIM") == "1":
+    """Bureau Windows : forcer le plugin `windows` (offscreen/minimal = CI)."""
+    test_mode = os.environ.get("GAIA_TEST_MODE") == "1" or os.environ.get("GAIA_SIM") == "1"
+    if test_mode or sys.platform != "win32":
         return
-    if sys.platform != "win32":
-        return
-    plat = (os.environ.get("QT_QPA_PLATFORM") or "").strip().lower()
-    if plat in {"offscreen", "minimal", "null", "vnc"}:
+    from core.opal_boot import normalize_win32_qt_platform
+
+    current = os.environ.get("QT_QPA_PLATFORM")
+    wanted = normalize_win32_qt_platform(current, test_mode=False)
+    if wanted != (current or "").strip():
         try:
-            print(f"[Gaia-Opal] QT_QPA_PLATFORM={plat} ignoré (desktop Windows)", file=sys.stderr, flush=True)
+            print(
+                f"[Gaia-Opal] QT_QPA_PLATFORM={current!r} → {wanted!r} (desktop Windows)",
+                file=sys.stderr,
+                flush=True,
+            )
         except Exception:
             pass
-        os.environ.pop("QT_QPA_PLATFORM", None)
+    os.environ["QT_QPA_PLATFORM"] = wanted
 
 
 # ====================================================================
@@ -1335,6 +1459,9 @@ def main():
 
     # Fenêtre d'abord : le ctor GaiaOpalWindow et boot_os/Gaialyzer ne doivent
     # pas retarder le HWND (sinon MainWindowHandle=0 pendant 25 s+).
+    from core.opal_boot import dismiss_boot_splash, ensure_qt_fonts_dir
+
+    ensure_qt_fonts_dir()
     prepare_qt_platform()
     app = QApplication(sys.argv)
     app.setApplicationName("Gaia-Opal")
@@ -1344,6 +1471,10 @@ def main():
     from ui.ui_typography import apply_app_font
 
     apply_app_font(app)
+    try:
+        dismiss_boot_splash()
+    except Exception:
+        pass
     placeholder = show_boot_placeholder(app)
     win = GaiaOpalWindow(app, kernel_status={"kernel": None, "degraded": False, "error": None, "pending": True})
     present_main_window(win, app=app)

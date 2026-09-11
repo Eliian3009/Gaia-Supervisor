@@ -270,7 +270,7 @@ try:
     if _ui_proc is not None:
         PROCESSES.append(("ui", _ui_proc))
     _boot_ok = bool(_result.get("ok"))
-    if _result.get("ready"):
+    if _ui_proc is not None or _result.get("ready"):
         try:
             _BOOT_SPLASH.mark_ready()
         except Exception:

@@ -277,25 +277,36 @@ def boot_os(
             level="WARN",
         )
 
-    # Audit de pré-boot
+    # Audit de pré-boot (sauté dans le process UI : déjà fait par os.py native)
     audit_report = {"clean": False, "failures": 0, "warnings": 0}
+    run_audit = True
     try:
-        g = Gaialyzer(str(proj))
-        audit_ok = g.run()
-        audit_report = {
-            "clean": bool(audit_ok),
-            "failures": len(getattr(g, "failures", [])),
-            "warnings": len(getattr(g, "warnings", [])),
-        }
-    except Exception as e:
-        logger.exception("Audit pré-boot échoué")
-        _boot_log(f"Audit pré-boot échoué: {e}", level="ERROR")
-        audit_report = {
-            "clean": False,
-            "failures": 1,
-            "warnings": 0,
-            "error": str(e),
-        }
+        from core.opal_boot import should_run_preboot_audit as _run_audit
+
+        run_audit = bool(_run_audit())
+    except Exception:
+        run_audit = os.environ.get("GAIA_SKIP_PREBOOT_AUDIT", "").strip() != "1"
+    if not run_audit:
+        _boot_log("Audit pré-boot sauté (GAIA_SKIP_PREBOOT_AUDIT) — process UI")
+        audit_report = {"clean": True, "failures": 0, "warnings": 0, "skipped": True}
+    else:
+        try:
+            g = Gaialyzer(str(proj))
+            audit_ok = g.run()
+            audit_report = {
+                "clean": bool(audit_ok),
+                "failures": len(getattr(g, "failures", [])),
+                "warnings": len(getattr(g, "warnings", [])),
+            }
+        except Exception as e:
+            logger.exception("Audit pré-boot échoué")
+            _boot_log(f"Audit pré-boot échoué: {e}", level="ERROR")
+            audit_report = {
+                "clean": False,
+                "failures": 1,
+                "warnings": 0,
+                "error": str(e),
+            }
 
     # ── 3. SERVICES : boot du kernel (init → mount → start) avec garde-fou 3× ──
     kernel = None

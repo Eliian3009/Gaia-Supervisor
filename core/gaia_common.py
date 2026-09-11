@@ -350,6 +350,8 @@ def validate_config(path=None, data=None):
             empty = cfg_data.get(key) in (None, "")
             if missing and key in DEFAULTS:
                 continue
+            if key in ("peer_ip", "tablet_ip") and empty and not missing:
+                continue  # section 5 : warning mesh optionnel, pas « clé absente »
             if missing or empty:
                 dflt = DEFAULTS.get(key, "valeur par défaut du code")
                 problems.append({"level": "warning", "key": key,
@@ -387,12 +389,22 @@ def validate_config(path=None, data=None):
             problems.append({"level": "warning", "key": key,
                              "message": f"dossier inexistant ({p}) — créé au besoin"})
 
-    # 5) hôtes/IP : texte non vide
+    # 5) hôtes/IP : texte non vide. peer_ip="" (DEFAULTS / standalone) = warning, pas ERROR.
+    _optional_empty_hosts = ("peer_ip", "tablet_ip")
     for key in ("server_host", "peer_ip", "transport_host"):
         v = cfg_data.get(key)
-        if v is not None and (not isinstance(v, str) or not v.strip()):
-            problems.append({"level": "error", "key": key,
-                             "message": f"hôte/IP non valide: {v!r}"})
+        if v is None:
+            continue
+        if not isinstance(v, str) or not v.strip():
+            if key in _optional_empty_hosts and isinstance(v, str):
+                problems.append({
+                    "level": "warning",
+                    "key": key,
+                    "message": f"hôte/IP vide ({key}) — mesh pair optionnel, pas une erreur de boot",
+                })
+            else:
+                problems.append({"level": "error", "key": key,
+                                 "message": f"hôte/IP non valide: {v!r}"})
 
     # 6) log_level connu (inconnu -> INFO par défaut dans le logger)
     ll = cfg_data.get("log_level")

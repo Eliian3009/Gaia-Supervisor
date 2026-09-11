@@ -62,6 +62,28 @@ def test_defaults_include_json_transport_not_udp_bind():
     assert DEFAULT_PORT != JSON_TRANSPORT_PORT
 
 
+def test_empty_peer_ip_is_warning_not_boot_error():
+    """DEFAULTS peer_ip="" (standalone) ne doit plus logger [config:peer_ip] ERROR au boot."""
+    from core.gaia_common import DEFAULTS, validate_config
+
+    assert DEFAULTS.get("peer_ip") == ""
+    problems = validate_config(data={"peer_ip": ""})
+    peer = [p for p in problems if p.get("key") == "peer_ip"]
+    assert peer, "peer_ip vide doit rester visible (mesh optionnel)"
+    assert all(p.get("level") != "error" for p in peer)
+    assert any(p.get("level") == "warning" for p in peer)
+
+
+def test_empty_server_host_stays_error():
+    """server_host vide reste une vraie erreur (bind HTTP)."""
+    from core.gaia_common import validate_config
+
+    problems = validate_config(data={"server_host": "  "})
+    host = [p for p in problems if p.get("key") == "server_host"]
+    assert host
+    assert host[0]["level"] == "error"
+
+
 def test_transport_py_does_not_read_json_transport_port_for_udp():
     """GaiaTransport ne bind pas cfg('transport_port') — évite un remap Mini-PC silencieux."""
     src = (ROOT / "kernel" / "transport.py").read_text(encoding="utf-8")

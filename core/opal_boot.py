@@ -29,6 +29,10 @@ UI_LOG_NAME = "gaia-ui-stderr.log"
 # Copie réelle du CPython (pas le venvlauncher Windows) — image sous .venv.
 SPAWN_PYTHON_NAME = "python-gaia.exe"
 SPAWN_PYTHONW_NAME = "pythonw-gaia.exe"
+HEADLESS_QT_PLATFORMS = frozenset({"offscreen", "minimal", "null", "vnc"})
+SPLASH_DONE_NAME = ".gaia_splash_done"
+SKIP_PREBOOT_AUDIT_ENV = "GAIA_SKIP_PREBOOT_AUDIT"
+UI_PROCESS_ENV = "GAIA_UI_PROCESS"
 # Constantes Win32 (valides même sous Linux pour les tests).
 CREATE_NEW_PROCESS_GROUP = 0x00000200
 CREATE_NO_WINDOW = 0x08000000
@@ -383,6 +387,97 @@ def child_env(
     return env
 
 
+def ui_launch_env(
+    base: Mapping[str, str],
+    here: Path,
+    *,
+    python: str | None = None,
+    owns_ui: bool = True,
+) -> dict[str, str]:
+    """Env du process `gaia_opal.py` : pas de 2e Gaialyzer avant/pendant show()."""
+    env = child_env(base, here, owns_ui=owns_ui, python=python)
+    env[UI_PROCESS_ENV] = "1"
+    env[SKIP_PREBOOT_AUDIT_ENV] = "1"
+    return env
+
+
+def should_run_preboot_audit(env: Mapping[str, str] | None = None) -> bool:
+    """False dans le process UI (audit déjà fait par os.py native)."""
+    e = os.environ if env is None else env
+    return str(e.get(SKIP_PREBOOT_AUDIT_ENV, "")).strip() != "1"
+
+
+def normalize_win32_qt_platform(current: str | None, *, test_mode: bool = False) -> str:
+    """Plugin QPA pour un bureau Windows (pas offscreen/minimal laissés par la CI)."""
+    raw = (current or "").strip()
+    if test_mode:
+        return raw
+    key = raw.lower().split(":", 1)[0]
+    if key == "windows":
+        return raw
+    return "windows"
+
+
+def clamp_rect_to_available(
+    wx: int,
+    wy: int,
+    ww: int,
+    wh: int,
+    ax: int,
+    ay: int,
+    aw: int,
+    ah: int,
+    *,
+    min_w: int = 640,
+    min_h: int = 480,
+) -> tuple[int, int, int, int]:
+    """Ramène un rectangle hors écran / minuscule dans `availableGeometry`."""
+    wx, wy, ww, wh = int(wx), int(wy), int(ww), int(wh)
+    ax, ay, aw, ah = int(ax), int(ay), max(int(aw), 1), max(int(ah), 1)
+    min_w, min_h = int(min_w), int(min_h)
+    intersects = not (
+        wx + ww <= ax or wy + wh <= ay or wx >= ax + aw or wy >= ay + ah
+    )
+    if intersects and ww >= min_w and wh >= min_h:
+        return wx, wy, ww, wh
+    ww = min(max(ww, min_w), aw)
+    wh = min(max(wh, min_h), ah)
+    wx = max(ax, min(wx, ax + aw - ww))
+    wy = max(ay, min(wy, ay + ah - wh))
+    return wx, wy, ww, wh
+
+
+def ensure_qt_fonts_dir(*, pyqt6_file: str | Path | None = None) -> Path | None:
+    """Crée `PyQt6/Qt6/lib/fonts` et pose `QT_QPA_FONTDIR` (warning QFontDatabase)."""
+    try:
+        if pyqt6_file is None:
+            import PyQt6
+
+            pyqt6_file = PyQt6.__file__
+        fonts = Path(pyqt6_file).resolve().parent / "Qt6" / "lib" / "fonts"
+        fonts.mkdir(parents=True, exist_ok=True)
+        os.environ.setdefault("QT_QPA_FONTDIR", str(fonts))
+        return fonts
+    except Exception:
+        return None
+
+
+def splash_control_path(base: Path | str | None = None) -> Path:
+    root = Path(base) if base is not None else Path(os.environ.get("GAIA_BASE") or ".")
+    return root / SPLASH_DONE_NAME
+
+
+def dismiss_boot_splash(base: Path | str | None = None) -> bool:
+    """Touche `.gaia_splash_done` pour fade-out du splash (WindowStaysOnTopHint)."""
+    p = splash_control_path(base)
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.touch()
+        return True
+    except Exception:
+        return False
+
+
 def terminate_proc(proc: Any, timeout: float = 5.0) -> None:
     if proc is None:
         return
@@ -464,7 +559,7 @@ def start_native_ui(
 ) -> Any:
     """UI lancée par os.py native (le lanceur n'a pas OWNS_UI). Stderr → log."""
     here = Path(here)
-    child = child_env(env or os.environ, here, owns_ui=False, python=python)
+    child = ui_launch_env(env or os.environ, here, python=python, owns_ui=False)
     return start_process(
         ui_argv(python, here),
         cwd=here,
@@ -569,10 +664,11 @@ def orchestrate_boot(
                 native=native,
                 ui=None,
             )
+        ui_env = ui_launch_env(child, here, python=python, owns_ui=True)
         ui = start_process(
             ui_argv(python, here),
             cwd=here,
-            env=child,
+            env=ui_env,
             popen=popen,
             pipe_output=False,
             tee_log=ui_stderr_log(here),
