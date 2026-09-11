@@ -71,18 +71,10 @@ try:
 except Exception as _exc:  # noqa: BLE001 - la garde ne doit jamais bloquer le boot
     print(f"[Gaia-Opal] AVERTISSEMENT: crash_guard indisponible ({_exc})")
 
-# --- 1quater) Écran de boot visuel (V1 « Boot ») ---
-# Splash frameless thème Gaia, dans un thread dédié (sa propre QApplication) pour
-# ne pas entrer en conflit avec la QApplication créée plus tard par os.py.
-# No-op gracieux si PyQt6 absent. Démarre AVANT le re-exec pour couvrir aussi le
-# process hôte (la fenêtre disparaît sinon sans rien dire pendant le re-exec).
-_BOOT_SPLASH = None
-try:
-    from boot_splash import start_boot_splash
-
-    _BOOT_SPLASH = start_boot_splash()
-except Exception as _exc:  # noqa: BLE001
-    print(f"[Gaia-Opal] AVERTISSEMENT: boot_splash indisponible ({_exc})")
+# Splash Qt : APRÈS le re-exec venv (pas avant). Un splash lancé dans le process
+# hôte survit à os.execv et laisse C:\Program Files\Python311\python.exe à côté
+# du venv. Le splash est un process enfant (modules/boot_splash.py), pas un
+# second QApplication dans le même process que l'UI.
 
 # --- 1ter) HiDPI : rendu net a 125 %/150 % (politique d'arrondi PassThrough) ---
 # PyQt6 est nativement HiDPI (QT_ENABLE_HIGHDPI_SCALING toujours actif en Qt6) :
@@ -107,37 +99,34 @@ if os.environ.get("GAIA_STANDALONE", "0") == "1":
     os.environ["GAIA_OLLAMA_MODEL"] = "qwen3.8-27b-gaia"
     print("[Gaia-Opal] MODE STANDALONE V2 activé (localhost, modèle optimisé)")
 
-# --- 2) Re-exec dans le venv officiel si PyQt6 manque ---
-if sys.platform == "win32":
-    _venv_py = Path(_base) / ".venv" / "Scripts" / "python.exe"
-else:
-    _venv_py = Path(_base) / ".venv" / "bin" / "python"
+# --- 2) Re-exec dans le venv officiel (même si l'hôte a déjà PyQt6) ---
+# Sinon Windows garde C:\Program Files\Python311\python.exe pour os.py / UI
+# dès que le Python système a PyQt6. Toute la chaîne = sys.executable du venv.
+try:
+    from core.opal_boot import resolve_interpreter, should_reexec_venv, venv_python
+
+    _venv_py = venv_python(Path(_base))
+    if not _venv_py.exists():
+        _venv_py = venv_python(HERE)
+    if should_reexec_venv(
+        Path(sys.executable),
+        _venv_py,
+        already_reexec=os.environ.get("GAIA_REEXEC") == "1",
+    ):
+        os.environ["GAIA_REEXEC"] = "1"
+        _venv_exe = resolve_interpreter(str(_venv_py))
+        print(f"[Gaia-Opal] re-exec venv -> {_venv_exe}")
+        os.execv(_venv_exe, [_venv_exe, str(__file__), *sys.argv[1:]])
+    os.environ["GAIA_PYTHON"] = resolve_interpreter(sys.executable)
+except Exception as _exc:  # noqa: BLE001
+    print(f"[Gaia-Opal] AVERTISSEMENT: re-exec venv ({_exc})")
+
 try:
     import PyQt6  # noqa: F401
 
     _has_pyqt = True
 except Exception:
     _has_pyqt = False
-
-
-def _same_python(a: Path, b: Path) -> bool:
-    try:
-        return a.resolve() == b.resolve()
-    except Exception:
-        return str(a).lower() == str(b).lower()
-
-
-if (
-    not _has_pyqt
-    and _venv_py.exists()
-    and not _same_python(Path(sys.executable), _venv_py)
-    and os.environ.get("GAIA_REEXEC") != "1"
-):
-    # Relance dans le venv (fd herites -> la redirection console tient).
-    # GAIA_REEXEC=1 : anti-boucle si le venv lui-meme n'a pas PyQt6.
-    os.environ["GAIA_REEXEC"] = "1"
-    print(f"[Gaia-Opal] re-exec venv -> {_venv_py}")
-    os.execv(str(_venv_py), [str(_venv_py), str(__file__), *sys.argv[1:]])
 
 # Politique HiDPI explicite (chemin sans re-exec : QApplication sera creee plus
 # tard dans CE process par os.py -> gaia_opal.py ; l'appel doit la preceder).
@@ -150,6 +139,15 @@ try:
     )
 except Exception:
     pass  # PyQt6 absent ici -> re-exec venv ; l'env var QT_SCALE_FACTOR_ROUNDING_POLICY suffit
+
+# Splash après re-exec : même interpréteur que os.py / gaia_opal.py.
+_BOOT_SPLASH = None
+try:
+    from boot_splash import start_boot_splash
+
+    _BOOT_SPLASH = start_boot_splash()
+except Exception as _exc:  # noqa: BLE001
+    print(f"[Gaia-Opal] AVERTISSEMENT: boot_splash indisponible ({_exc})")
 
 os.environ["GAIA_ACTION_LOG"] = "1"
 
@@ -265,8 +263,10 @@ try:
         except Exception:
             pass
 
+    from core.opal_boot import resolve_interpreter as _resolve_py
+
     _result = orchestrate_boot(
-        python=sys.executable,
+        python=_resolve_py(sys.executable),
         here=HERE,
         env=dict(os.environ),
         on_line=_on_native_line,
