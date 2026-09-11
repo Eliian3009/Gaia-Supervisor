@@ -70,7 +70,7 @@ Clés cluster souvent présentes dans les exemples Mini-PC / `config/gaia.json.e
 | `transport_port` / `peer_port` | `8701` | Clés JSON / audit — **≠** bind UDP `GaiaTransport` (15050) ; repli `observability.py` = **18991** |
 | `qdrant_enabled` | `false` (`DEFAULTS`) / `true` (`gaia.minipc.json`) | Off sauf profil Mini-PC |
 | `mqtt_enabled` | `false` | Pas de client MQTT dans `requirements.txt` |
-| `ntfy_base` | `http://10.0.0.1:8080` | Collision avec rust-core `:8080` |
+| `ntfy_base` | `http://10.0.0.1:2586` | ntfy auto-hébergé — **pas** rust-core `:8080` |
 
 ---
 
@@ -80,7 +80,9 @@ Clés cluster souvent présentes dans les exemples Mini-PC / `config/gaia.json.e
 |----------|--------|
 | `GAIA_BASE` | Racine données |
 | `GAIA_BASE_WINDOWS` | Fallback Windows si pas de dépôt |
-| `GAIA_ALLOW_WEB` | `1` = autorise `supervisor.py` |
+| `GAIA_ALLOW_WEB` | `1` = autorise le web chat (`core.web_chat`) |
+| `GAIA_WEB_LEGACY` | `1` = uvicorn `supervisor.py` au lieu de `core.web_chat` |
+| `GAIA_WHATSAPP_SEND` | `1` = autorise un POST WhatsApp réel (sinon contrat dry-run) |
 | `GAIA_STANDALONE` | `1` = mesh coupé, Ollama localhost (`gaia_opal_run.py`) |
 | `GAIA_MESH_DISABLED` | Positionné par standalone |
 | `GAIA_TRANSPORT_PORT` | Port UDP `kernel/transport.py` (défaut **15050**). L’exemple Mini-PC le pose à 8701 (remap UDP) |
