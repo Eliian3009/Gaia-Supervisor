@@ -9,6 +9,68 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 
+def test_ps_single_quote_doubles_apostrophes():
+    """PowerShell single-quoted literals : ' → '' (sinon Description casse -Command)."""
+    from scripts.create_shortcut import ps_single_quote
+
+    assert ps_single_quote("pas l'EXE dist") == "'pas l''EXE dist'"
+    assert ps_single_quote("simple") == "'simple'"
+    assert ps_single_quote("a'b'c") == "'a''b''c'"
+
+
+def test_windows_shortcut_ps_escapes_description_apostrophe():
+    from scripts.create_shortcut import shortcut_spec, windows_shortcut_ps
+
+    spec = shortcut_spec(ROOT, platform_name="win32")
+    assert "Lancer-GaiaOpal.bat" == spec["target"].name
+    assert spec["work_dir"] == ROOT
+    desktop = Path(r"C:\Users\x\Desktop")
+    ps = windows_shortcut_ps(spec, desktop)
+    assert "l''EXE" in ps
+    # une apostrophe brute fermerait $s.Description='…'
+    assert "l'EXE" not in ps
+    assert "WorkingDirectory" in ps
+    assert "Lancer-GaiaOpal.bat" in ps
+    assert "Gaia-Opal.lnk" in ps
+
+
+def test_resolve_desktop_dir_prefers_known_folder_and_mkdir(tmp_path):
+    from scripts.create_shortcut import resolve_desktop_dir
+
+    known = tmp_path / "OneDrive" / "Desktop"
+    got = resolve_desktop_dir(
+        platform_name="win32",
+        environ={"USERPROFILE": str(tmp_path)},
+        home=tmp_path,
+        known_folder=known,
+        mkdir=True,
+    )
+    assert got == known
+    assert known.is_dir()
+
+
+def test_resolve_desktop_dir_missing_raises_clear_error(tmp_path, monkeypatch):
+    from scripts.create_shortcut import resolve_desktop_dir, DesktopNotFoundError
+
+    def boom(*_a, **_k):
+        raise OSError("permission denied")
+
+    monkeypatch.setattr(Path, "mkdir", boom, raising=False)
+    try:
+        resolve_desktop_dir(
+            platform_name="win32",
+            environ={"USERPROFILE": str(tmp_path / "no-such-user")},
+            home=tmp_path / "no-such-home",
+            known_folder=tmp_path / "no-known",
+            mkdir=True,
+        )
+    except DesktopNotFoundError as exc:
+        msg = str(exc).lower()
+        assert "desktop" in msg or "bureau" in msg
+    else:
+        raise AssertionError("DesktopNotFoundError attendu")
+
+
 def test_shortcut_target_prefers_lancer_bat_not_v11_exe():
     from scripts.create_shortcut import shortcut_spec
 
