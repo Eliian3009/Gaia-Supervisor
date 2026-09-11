@@ -47,13 +47,14 @@ def _mock_backup(monkeypatch, has_backup=True):
     monkeypatch.setattr(gb, "backup", lambda tag="": {"ok": True, "name": "gaia_ha"})
 
 
-def test_probe_nodes():
+def test_probe_nodes(monkeypatch):
     base = _sandbox()
     try:
+        _mock_observability(monkeypatch, peer_ok=False)
         from core import high_availability as ha
-        # sans mock : appel réel (peer peut être KO, mais structure présente)
         r = ha.probe_nodes()
         assert "self" in r and "peer" in r
+        assert r["peer"]["ok"] is False
     finally:
         _cleanup(base)
 
@@ -113,9 +114,4 @@ def test_auto_check_reprend_self(monkeypatch):
 
 
 if __name__ == "__main__":
-    test_probe_nodes()
-    test_failover_refuse_injoignable()
-    test_failover_refuse_sans_backup()
-    test_failover_ok()
-    test_auto_check_reprend_self()
-    print("OK — test_v182_ha standalone passed")
+    raise SystemExit("lancer via pytest tests/test_v182_ha.py")
