@@ -20,7 +20,9 @@ from core.gaia_common import err, log_event, ok
 
 READY_MARKER = "Gaia-OS Ready"
 LAUNCHER_OWNS_UI_ENV = "GAIA_LAUNCHER_OWNS_UI"
+SKIP_BOOT_AUDIT_ENV = "GAIA_SKIP_BOOT_AUDIT"
 READY_WAIT_S = 20.0
+UI_SETTLE_S = 1.0
 UI_SCRIPT = "gaia_opal.py"
 OS_SCRIPT = "os.py"
 
@@ -31,13 +33,27 @@ def native_ui_enabled(env: Mapping[str, str] | None = None) -> bool:
     return str(e.get(LAUNCHER_OWNS_UI_ENV, "")).strip() != "1"
 
 
+def skip_boot_audit(env: Mapping[str, str] | None = None) -> bool:
+    """L'audit Gaialyzer rglob tout le dépôt (dont .venv) — bloquant sous Windows.
+
+    Sauté au lancement UI interactif ; rester disponible via `python os.py audit`.
+    """
+    e = os.environ if env is None else env
+    if str(e.get(SKIP_BOOT_AUDIT_ENV, "")).strip() == "1":
+        return True
+    if str(e.get(LAUNCHER_OWNS_UI_ENV, "")).strip() == "1":
+        return True
+    return False
+
+
 def should_launch_ui(*, ready_seen: bool, native_alive: bool) -> bool:
     """Lancer l'UI si READY vu, ou si le kernel native vit encore après timeout."""
     return bool(ready_seen or native_alive)
 
 
 def native_argv(python: str, here: Path) -> list[str]:
-    return [python, str(Path(here) / OS_SCRIPT), "native"]
+    # -u : stdout ligne-par-ligne (sous Windows un PIPE n'est pas un TTY → buffer).
+    return [python, "-u", str(Path(here) / OS_SCRIPT), "native"]
 
 
 def ui_argv(python: str, here: Path, script: str | None = None) -> list[str]:
@@ -58,6 +74,8 @@ def child_env(
     extra = [str(here), str(Path(here) / "core"), str(Path(here) / "modules")]
     existing = [p for p in env.get("PYTHONPATH", "").split(os.pathsep) if p]
     env["PYTHONPATH"] = os.pathsep.join(dict.fromkeys(existing + extra))
+    env.setdefault("PYTHONUNBUFFERED", "1")
+    env.setdefault("PYTHONUTF8", "1")
     if owns_ui:
         env[LAUNCHER_OWNS_UI_ENV] = "1"
     return env
@@ -136,29 +154,29 @@ def wait_native_ready(
     timeout: float = READY_WAIT_S,
     marker: str = READY_MARKER,
     on_line: Callable[[str], None] | None = None,
+    ready_event: threading.Event | None = None,
 ) -> bool:
     """Lit stdout (tee via on_line) jusqu'à READY, mort du process, ou timeout."""
-    ready_event = threading.Event()
+    ev = ready_event if ready_event is not None else threading.Event()
     pump = threading.Thread(
         target=_pump_stdout,
-        args=(proc, on_line, ready_event, marker),
+        args=(proc, on_line, ev, marker),
         daemon=True,
         name="gaia-native-stdout",
     )
     pump.start()
     deadline = time.monotonic() + max(0.0, float(timeout))
     while time.monotonic() < deadline:
-        if ready_event.is_set():
+        if ev.is_set():
             return True
         try:
             if proc.poll() is not None:
-                # Laisser le pump vider le pipe restant.
                 pump.join(timeout=0.4)
-                return ready_event.is_set()
+                return ev.is_set()
         except Exception:
-            return ready_event.is_set()
+            return ev.is_set()
         time.sleep(0.05)
-    return ready_event.is_set()
+    return ev.is_set()
 
 
 def orchestrate_boot(
@@ -169,9 +187,13 @@ def orchestrate_boot(
     popen: Callable[..., Any] = subprocess.Popen,
     wait_ui: bool = True,
     wait_ready_s: float = READY_WAIT_S,
+    settle_s: float = UI_SETTLE_S,
     on_line: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
-    """Démarre os.py native, attend READY (ou timeout si vivant), puis gaia_opal.py.
+    """Démarre os.py native, lance gaia_opal.py dès que le kernel vit.
+
+    N'attend PAS la bannière READY (l'audit Gaialyzer peut geler le boot
+    Windows plusieurs minutes). Timeout READY seulement pour le flag `ready`.
 
     wait_ui=False : retourne dès l'UI lancée (tests / le lanceur attend lui-même).
     """
@@ -188,7 +210,27 @@ def orchestrate_boot(
             pipe_output=True,
         )
         log_event("opal_boot", f"native pid={getattr(native, 'pid', '?')}")
-        ready = wait_native_ready(native, timeout=wait_ready_s, on_line=on_line)
+        ready_event = threading.Event()
+        pump = threading.Thread(
+            target=_pump_stdout,
+            args=(native, on_line, ready_event, READY_MARKER),
+            daemon=True,
+            name="gaia-native-stdout",
+        )
+        pump.start()
+
+        settle_deadline = time.monotonic() + max(0.0, float(settle_s))
+        while time.monotonic() < settle_deadline:
+            if ready_event.is_set():
+                break
+            try:
+                if native.poll() is not None:
+                    break
+            except Exception:
+                break
+            time.sleep(0.05)
+
+        ready = ready_event.is_set()
         try:
             alive = native.poll() is None
         except Exception:
@@ -201,6 +243,11 @@ def orchestrate_boot(
                 native=native,
                 ui=None,
             )
+        if on_line is not None:
+            try:
+                on_line("[Gaia-Opal] lancement gaia_opal.py (UI)\n")
+            except Exception:
+                pass
         ui = start_process(
             ui_argv(python, here),
             cwd=here,

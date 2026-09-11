@@ -58,13 +58,14 @@ def test_ui_argv_targets_gaia_opal_py():
 
 
 def test_native_argv_is_os_py_native():
-    """Le kernel est lancé via os.py native."""
+    """Le kernel est lancé via os.py native (stdout non bufferisé : python -u)."""
     from core.opal_boot import native_argv
 
     argv = native_argv(sys.executable, ROOT)
     assert argv[0] == sys.executable
-    assert Path(argv[1]).name == "os.py"
-    assert argv[2] == "native"
+    assert "-u" in argv
+    assert Path(argv[-2]).name == "os.py"
+    assert argv[-1] == "native"
 
 
 def test_should_launch_ui_if_ready_or_native_alive():
@@ -87,6 +88,7 @@ def test_child_env_marks_launcher_owns_ui_and_pythonpath():
     assert str(ROOT) in pp
     assert str(ROOT / "core") in pp
     assert str(ROOT / "modules") in pp
+    assert env.get("PYTHONUNBUFFERED") == "1"
 
 
 def test_orchestrate_starts_native_then_ui_without_devnull():
@@ -116,12 +118,53 @@ def test_orchestrate_starts_native_then_ui_without_devnull():
     assert result["ready"] is True
     assert len(calls) == 2
     native, ui = calls
-    assert Path(native.argv[1]).name == "os.py"
-    assert native.argv[2] == "native"
+    assert "-u" in native.argv
+    assert Path(native.argv[-2]).name == "os.py"
+    assert native.argv[-1] == "native"
     assert native.kwargs.get("stdout") == subprocess.PIPE
     assert native.kwargs.get("stderr") == subprocess.STDOUT
     assert native.kwargs.get("stdout") is not subprocess.DEVNULL
     assert Path(ui.argv[1]).name == "gaia_opal.py"
+
+
+def test_orchestrate_starts_ui_without_waiting_full_ready_timeout():
+    """L'UI démarre pendant l'audit kernel — on n'attend pas 20 s de READY."""
+    import time
+    from core.opal_boot import orchestrate_boot
+
+    calls: list[_FakeProc] = []
+
+    def fake_popen(argv, **kwargs):
+        proc = _FakeProc(argv, stdout_text="audit en cours\n", alive=True, **kwargs)
+        calls.append(proc)
+        return proc
+
+    t0 = time.monotonic()
+    result = orchestrate_boot(
+        python=sys.executable,
+        here=ROOT,
+        env={},
+        popen=fake_popen,
+        wait_ui=False,
+        wait_ready_s=30.0,
+        settle_s=0.15,
+    )
+    elapsed = time.monotonic() - t0
+    assert result["ok"] is True
+    assert len(calls) == 2
+    assert Path(calls[1].argv[1]).name == "gaia_opal.py"
+    assert elapsed < 3.0
+
+
+def test_skip_boot_audit_when_launcher_owns_ui():
+    """Le boot interactif ne doit pas bloquer sur un rglob .venv/.md."""
+    from core.opal_boot import LAUNCHER_OWNS_UI_ENV, skip_boot_audit
+
+    assert skip_boot_audit({LAUNCHER_OWNS_UI_ENV: "1"}) is True
+    assert skip_boot_audit({"GAIA_SKIP_BOOT_AUDIT": "1"}) is True
+    assert skip_boot_audit({}) is False
+    src = (ROOT / "kernel" / "boot.py").read_text(encoding="utf-8")
+    assert "skip_boot_audit" in src or "GAIA_LAUNCHER_OWNS_UI" in src
 
 
 def test_orchestrate_launches_ui_if_ready_missing_but_native_alive():
@@ -172,7 +215,7 @@ def test_orchestrate_skips_ui_if_native_dies_without_ready():
 
     assert result["ok"] is False
     assert len(calls) == 1
-    assert Path(calls[0].argv[1]).name == "os.py"
+    assert Path(calls[0].argv[-2]).name == "os.py"
 
 
 def test_orchestrate_real_subprocess_starts_ui_script(tmp_path):

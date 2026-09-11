@@ -277,27 +277,49 @@ def boot_os(
             level="WARN",
         )
 
-    # Audit de pré-boot
-    audit_report = {"clean": False, "failures": 0, "warnings": 0}
+    # Audit de pré-boot — rglob *.md/*.py de tout le dépôt (y compris .venv).
+    # Sous Windows ça peut geler des minutes SANS log. Sauté au lancement UI.
+    audit_report = {"clean": False, "failures": 0, "warnings": 0, "skipped": False}
+    _skip_audit = False
     try:
-        g = Gaialyzer(str(proj))
-        audit_ok = g.run()
-        audit_report = {
-            "clean": bool(audit_ok),
-            "failures": len(getattr(g, "failures", [])),
-            "warnings": len(getattr(g, "warnings", [])),
-        }
-    except Exception as e:
-        logger.exception("Audit pré-boot échoué")
-        _boot_log(f"Audit pré-boot échoué: {e}", level="ERROR")
-        audit_report = {
-            "clean": False,
-            "failures": 1,
-            "warnings": 0,
-            "error": str(e),
-        }
+        from core.opal_boot import skip_boot_audit as _skip_boot_audit
+
+        _skip_audit = bool(_skip_boot_audit())
+    except Exception:
+        _skip_audit = os.environ.get("GAIA_LAUNCHER_OWNS_UI", "").strip() == "1" or (
+            os.environ.get("GAIA_SKIP_BOOT_AUDIT", "").strip() == "1"
+        )
+    if _skip_audit:
+        audit_report["skipped"] = True
+        _boot_log("Audit pré-boot sauté (lancement UI) — python os.py audit pour le lancer")
+    else:
+        _boot_log("Audit pré-boot (Gaialyzer)…")
+        try:
+            g = Gaialyzer(str(proj))
+            audit_ok = g.run()
+            audit_report = {
+                "clean": bool(audit_ok),
+                "failures": len(getattr(g, "failures", [])),
+                "warnings": len(getattr(g, "warnings", [])),
+                "skipped": False,
+            }
+            _boot_log(
+                f"Audit pré-boot terminé — failures={audit_report['failures']} "
+                f"warnings={audit_report['warnings']}"
+            )
+        except Exception as e:
+            logger.exception("Audit pré-boot échoué")
+            _boot_log(f"Audit pré-boot échoué: {e}", level="ERROR")
+            audit_report = {
+                "clean": False,
+                "failures": 1,
+                "warnings": 0,
+                "error": str(e),
+                "skipped": False,
+            }
 
     # ── 3. SERVICES : boot du kernel (init → mount → start) avec garde-fou 3× ──
+    _boot_log("Boot kernel (services)…")
     kernel = None
     try:
         kernel = Kernel(root=str(proj))
