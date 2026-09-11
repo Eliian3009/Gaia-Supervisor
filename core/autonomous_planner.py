@@ -39,12 +39,12 @@ _MAX_PLANS = 10
 
 
 def _state_path() -> Path:
-    # NORME §1 : utiliser GAIA_BASE (env > détection auto), jamais gc.cfg("base")
-    if gc is not None and getattr(gc, "GAIA_BASE", None):
-        return Path(str(gc.GAIA_BASE)) / "state" / "autonomous_plans.json"
+    # NORME §1 : GAIA_BASE env d'abord, puis détection auto — jamais gc.cfg("base")
     env = os.environ.get("GAIA_BASE")
     if env:
         return Path(env) / "state" / "autonomous_plans.json"
+    if gc is not None and getattr(gc, "GAIA_BASE", None):
+        return Path(str(gc.GAIA_BASE)) / "state" / "autonomous_plans.json"
     return Path.cwd() / "state" / "autonomous_plans.json"
 
 
