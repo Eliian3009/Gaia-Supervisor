@@ -1,0 +1,206 @@
+# TEST_LOG — Gaia-Supervisor
+
+Journal unique des vérifications réellement exécutées (agent cloud, 2026-09-11).
+Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=offscreen`.
+
+## 2026-09-11 14:30 — env-pip-requirements
+
+- **Résultat** : PASS
+- **Commande / action** : `.venv/bin/pip install -r requirements.txt pytest pytest-qt pytest-timeout`
+- **Attendu** : installation sans erreur bloquante
+- **Observé** : OK ; `cadquery` absent (SKIP dans `test_imports`) ; `cryptography` et `keyring` absents du fichier initial, ajoutés puis installés (`cryptography 43.0.3`, `keyring` importable, backend `fail` sans secret-service)
+- **Erreurs** : (aucune à l’install)
+- **Notes** : extras vocaux `pyttsx3` / `faster_whisper` non installés (tests voix mockés)
+
+## 2026-09-11 14:40 — test_imports
+
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen .venv/bin/python -m tests.test_imports`
+- **Attendu** : imports smoke verts
+- **Observé** : `4/4 PASS`, SKIP cadquery ; exit 0 (rejoué après correctifs, même résultat)
+- **Erreurs** : (aucune)
+- **Notes** : `gaia_opal` importable ; `GaiaOpalWindow` présent
+
+## 2026-09-11 14:42 — compileall
+
+- **Résultat** : PASS
+- **Commande / action** : `.venv/bin/python -m compileall -q core modules ui apps kernel tests os.py gaia_opal.py gaia_opal_run.py`
+- **Attendu** : exit 0
+- **Observé** : `COMPILE_EXIT=0`
+- **Erreurs** : (aucune)
+- **Notes** : —
+
+## 2026-09-11 14:55 — pytest-ci-like (avant derniers correctifs)
+
+- **Résultat** : FAIL
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 GAIA_TEST_MODE=1 pytest tests/ -q --tb=line -m "not slow and not network" --timeout=25`
+- **Attendu** : suite verte
+- **Observé** : 48 failed, 797 passed, 13 skipped, 35 deselected (run intermédiaire après FFI/nav/deps)
+- **Erreurs** : GUI shell, plugins, Qdrant, voix, vision, oauth, assets déploiement, etc.
+- **Notes** : run de référence pour mesurer les correctifs suivants
+
+## 2026-09-11 15:00 — pytest-ciblé-correctifs
+
+- **Résultat** : PASS
+- **Commande / action** : pytest rust_bridge, navigation, surface_stack, v169, installer, device_deployment, skills, nl_intents, voice, vision, autonomous_planner, v120 (hors network), oauth
+- **Attendu** : verts après mocks / ROOT / isolation
+- **Observé** : 99 passed, 2 skipped (Git bash / PowerShell Windows), 2 deselected (Qdrant live) ; oauth keyring backend fail corrigé ensuite
+- **Erreurs** : `test_poll_token` NoKeyringError (corrigé : simulation sans persist)
+- **Notes** : re-test oauth + `test_oauth_store_refuses_plaintext` : 6 passed
+
+## 2026-09-11 15:02 — os-py-audit
+
+- **Résultat** : FAIL
+- **Commande / action** : `.venv/bin/python os.py audit`
+- **Attendu** : 0 failure Gaialyzer
+- **Observé** : `Gaialyzer: 17 failure(s)` + nombreuses WARN liens MD ; plus de crash `re.Pattern.format` (corrigé)
+- **Erreurs** : names kebab-case (`runbook_rag`, …) ; `pentest-*` != dossier parent
+- **Notes** : l’audit **termine** (régression tombstone corrigée)
+
+## 2026-09-11 15:03 — os-py-native-smoke
+
+- **Résultat** : PASS (boot kernel seulement)
+- **Commande / action** : `timeout 12 .venv/bin/python os.py native`
+- **Attendu** : boot kernel puis UI
+- **Observé** : `Boot terminé — state=running` ; 7 services ; `Gaia-OS Ready` ; timeout 124 en attendant `q` (pas d’interaction)
+- **Erreurs** : clés config absentes (défauts appliqués) ; Audit 17 failures
+- **Notes** : **fenêtre PyQt6 non validée visuellement** ; `GaiaOpalWindow` importé avec offscreen
+
+## 2026-09-11 15:04 — cargo-test-offline
+
+- **Résultat** : FAIL
+- **Commande / action** : `cd rust_core && cargo test --offline`
+- **Attendu** : tests Rust
+- **Observé** : `error: no matching package named axum` (index crates.io indisponible offline)
+- **Erreurs** : résolution crates
+- **Notes** : **non validé** ; PyInstaller **absent** de l’environnement
+
+## 2026-09-11 15:08 — pytest-ci-like-final
+
+- **Résultat** : FAIL (dette préexistante GUI / plugins / audit API)
+- **Commande / action** : même commande CI-like ; log `/opt/cursor/artifacts/pytest_ci_like_final.txt`
+- **Attendu** : suite verte
+- **Observé** : **24 failed, 817 passed, 15 skipped, 37 deselected, 1 xfailed, 1 xpassed, 20 warnings in 186.77s** ; `PYTEST_EXIT=1`
+- **Erreurs** : voir section « restant » dans `ETAT-PROJET.md`
+## 2026-09-11 15:20 — audit-claims-README
+
+- **Résultat** : PASS (revue fichier par fichier, pas un test automatisé unique)
+- **Commande / action** : lecture `README.md` vs `VERSION`, `apps/registry.py`, glob screenshots/DLL/lanceurs, pytest log 817/24, `os.py audit`, `gaia.json.example`, `rust_core/src/cli.rs`, `apps/pentest_hub/panel.py`
+- **Attendu** : README = réalité du dépôt
+- **Observé** : nombreuses assertions fausses (v11 comme version, 190+ tests, TODO 0, IPs présentées comme LAN vivant, PNG absents, chemin `C:\Users\sangoku`, 12 onglets pentest, DLL versionnées, `Lancer-GaiaOpal.bat` manquant). README + docs liées réécrits.
+- **Erreurs** : (claims README, pas des crashes)
+- **Notes** : Windows `.bat` restaurés non exécutés (agent Linux). Cargo/PyInstaller toujours non validés.
+
+## 2026-09-11 16:05 — qss-parse-gaia-window
+
+- **Résultat** : PASS
+- **Commande / action** : construction `GaiaOpalWindow` offscreen + `qInstallMessageHandler` + regex `rgba(..., 0.x)`
+- **Attendu** : pas de « Could not parse application stylesheet » ; pas d’alpha CSS 0–1 dans la feuille applicative
+- **Observé** : 0 message stylesheet ; 0 rgba flottant ; placeholders `{line}` absents après correctif `media_drawer`
+- **Erreurs** : (aucune)
+- **Notes** : avant correctif `{line}` : 2 parse errors. `tests/test_qss_qt.py` vert.
+
+## 2026-09-11 16:08 — pytest-gui-timeout-25
+
+- **Résultat** : PASS
+- **Commande / action** : `pytest tests/gui -q --timeout=25 --timeout-method=thread` (QT offscreen, GAIA_SIM=1, GAIA_TEST_MODE=1)
+- **Attendu** : suite GUI sans hang
+- **Observé** : **85 passed, 1 skipped** in 116.78s
+- **Erreurs** : (aucune)
+- **Notes** : `test_screenshots_optionnels` SKIP (GAIA_GUI_SHOTS != 1)
+
+## 2026-09-11 16:13 — pytest-ci-like-thread
+
+- **Résultat** : PASS
+- **Commande / action** : `pytest tests/ -q --tb=line -m "not slow and not network" --timeout=25 --timeout-method=thread` ; log `/opt/cursor/artifacts/pytest_ci_like_final3.txt`
+- **Attendu** : suite verte (exit 0)
+- **Observé** : **859 passed, 14 skipped, 37 deselected, 1 xfailed, 1 xpassed, 19 warnings in 198.33s** ; `PYTEST_EXIT=0`
+- **Erreurs** : (aucune)
+- **Notes** : `--timeout-method=thread` obligatoire (le timeout `signal` ne tue pas les hangs Qt). `python -m tests.test_imports` : 4/4 PASS, cadquery SKIP.
+
+## 2026-09-11 16:13 — cargo-test-offline
+
+- **Résultat** : FAIL
+- **Commande / action** : `cd rust_core && cargo test --offline`
+- **Attendu** : tests Rust
+- **Observé** : `error: no matching package named axum` (index crates.io indisponible offline)
+- **Erreurs** : résolution crates
+- **Notes** : PyInstaller absent de l’environnement. Non validé Windows (agent Linux).
+
+## 2026-09-11 16:22 — docs-reseau-et-comm
+
+- **Résultat** : PASS
+- **Commande / action** : revue fichiers JSON/YAML/code (`gaia.windows.json`, `gaia.minipc.json`, `gaia.omarchy.json`, `gaia_common.cfg`, `kernel/transport.py`, `rust_core/src/cli.rs`, `DEFAULTS`) + `pytest tests/test_network_config_facts.py tests/test_dual_os.py tests/test_device_deployment_assets.py -q --timeout=25 --timeout-method=thread`
+- **Attendu** : README + `docs/RESEAU-ET-COMM.md` alignés sur le dépôt ; Mini-PC ≠ Omarchy isolé ; ports 15050 / 8701 / 8080 / 8001 documentés
+- **Observé** : **29 passed**, 2 skipped (Git bash / PowerShell Windows absents) in 0.12s ; log `/opt/cursor/artifacts/pytest_network_config_facts.txt`
+- **Erreurs** : (aucune)
+- **Notes** : LAN RJ45 / mesh / rust-core / Qdrant **non pingés**. `configure_ollama_rj45.ps1 -Plan` SKIP (pas de Windows). Pas de rejeu des 859 tests (markdown + test de faits seulement).
+
+## 2026-09-11 16:27 — caler-sur-main-docs
+
+- **Résultat** : PASS
+- **Commande / action** : `git fetch origin main` + `git merge origin/main` ; comparaison README/roadmap/GETTING-STARTED vs `origin/main` ; pytest `tests/test_network_config_facts.py tests/test_dual_os.py tests/test_version.py tests/test_device_deployment_assets.py`
+- **Attendu** : branche à jour de `main` ; README structure `main` + corrections factuelles seulement
+- **Observé** : `origin/main` = `d488025` ; merge « Already up to date » (0 behind, 25 ahead). README recalé sur le canevas `main` (4-device, captures, phases, CLI rust). **34 passed**, 3 skipped in 0.13s
+- **Erreurs** : (aucune)
+- **Notes** : pas de rebase (historique PR conservé). Roadmap 100 volumes non réécrite (bannière seulement). LAN / cargo / PyInstaller toujours non validés.
+
+## 2026-09-11 17:12 — os-py-audit-names
+
+- **Résultat** : PASS
+- **Commande / action** : `python3 os.py audit` (après correctif `kernel/audit.py` check_names)
+- **Attendu** : 0 failure naming (snake_case Gaia natif + pentest imbriqués)
+- **Observé** : `Gaialyzer: OK` ; 0 FAIL names. WARN dangling-ref (docs/exemples), vocab-uncovered (`boot/gaia`, `boot/config`, `boot/mqtt_heartbeat`, `boot/supervisor`), 1 lecture non-UTF-8
+- **Erreurs** : (aucune failure)
+- **Notes** : avant correctif : 17 FAIL (7 snake_case + 10 `pentest-*` ≠ dossier feuille). Noms produits conservés (`code_review` ≠ `engineering/code-review`).
+
+## 2026-09-11 17:13 — cargo-test-rust-core
+
+- **Résultat** : PASS
+- **Commande / action** : `cd rust_core && cargo test` (en ligne, crates.io) puis `cargo test --offline`
+- **Attendu** : tests Rust verts sans libssl-dev
+- **Observé** : **52 passed**, 0 failed. Binaire `cargo build --release` + `gaia-rust-core --show-config` → Host `0.0.0.0` Port `8080`
+- **Erreurs** : 1er essai `--offline` : axum absente du cache ; 1er essai online : `openssl-sys` (reqwest native-tls) — corrigé rustls. Syntaxe `ws_handler` (parenthèse `json!`) corrigée.
+- **Notes** : commandes exactes : `cd rust_core && cargo test` (réseau) ; ensuite `cd rust_core && cargo test --offline`
+
+## 2026-09-11 17:16 — cargo-test-gaia-network
+
+- **Résultat** : PASS
+- **Commande / action** : `cd rust && cargo test -p gaia-network` puis `cargo build -p gaia-network --release`
+- **Attendu** : crate FFI compilable + tests
+- **Observé** : **46 passed** (lib 18 + integration 6+1+8+5+4+4). `crate-type = ["cdylib", "rlib"]`. Tests Windows `parse_networks_windows` gated `#[cfg(windows)]`. `.so` copié vers `modules/libgaia_network.so` (3.1M, Linux x86_64). DLL Windows non reconstruite.
+- **Erreurs** : (aucune après correctifs)
+- **Notes** : `--offline` a d’abord échoué (crate `keyring` absente du cache workspace) ; run en ligne OK.
+
+## 2026-09-11 17:18 — pytest-ci-like-p1-p5
+
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 GAIA_TEST_MODE=1 pytest tests/ -q --tb=line -m "not slow and not network" --timeout=25 --timeout-method=thread` ; log `/opt/cursor/artifacts/pytest_ci_like_p1.txt`
+- **Attendu** : suite verte (exit 0) ; chiffres à jour dans ETAT-PROJET (plus de 817/24)
+- **Observé** : **877 passed, 14 skipped, 37 deselected, 1 xfailed, 1 xpassed, 17 warnings in 196.08s** ; `PYTEST_EXIT=0`
+- **Erreurs** : (aucune)
+- **Notes** : `--timeout-method=thread` requis (timeout signal inefficace sur Qt). `python -m tests.test_imports` : 4/4 PASS, cadquery SKIP. Tests ajoutés : `test_gaialyzer_names`, `test_plugins_dir_trouve_le_repo`, `test_gaia_transport_accepts_node_name_without_rebinding_udp`.
+
+## 2026-09-11 17:13 — plugins-et-transport-cibles
+
+- **Résultat** : PASS
+- **Commande / action** : pytest `tests/test_v140_plugin_loader_e2e.py tests/test_v140_plugin_loader.py tests/test_v159_plugin_install.py tests/test_network_config_facts.py tests/test_skills_imported.py tests/test_skills_agent.py tests/test_v142_preset_market.py`
+- **Attendu** : meteo_plugin découvert ; GaiaTransport(node_name=) sans changer UDP 15050
+- **Observé** : plugins + skills + facts réseau verts. `test_v145_observability.py::test_peer_up_transport_reel` FAIL si lancé **sans** `-m "not slow"` (marqué slow ; heartbeat HTTP, hors CI-like)
+- **Erreurs** : (aucune sur le sous-ensemble non-slow)
+- **Notes** : `plugins/meteo_plugin.py` + `manifest.json` déjà présents ; `_plugins_dir()` préfère un dossier contenant `*_plugin.py`.
+
+## 2026-09-11 17:25 — product-surfaces-julien
+
+- **Résultat** : PASS
+- **Commande / action** : `pytest tests/test_product_surfaces.py tests/test_network_config_facts.py tests/test_dual_os.py tests/test_device_deployment_assets.py tests/test_device_profiles.py -q --timeout=25 --timeout-method=thread`
+- **Attendu** : 4 surfaces + web opt-in + WhatsApp chat-only documentés ; iPhone `surface: chat` ; pas de module WhatsApp
+- **Observé** : **41 passed**, 2 skipped in 0.46s
+- **Erreurs** : (aucune)
+- **Notes** : RED d’abord (5 FAIL docs/config), puis README/ETAT/RESEAU/`gaia.mobile.json`/`deploy/iphone/README.md`. WhatsApp **non implémenté** (volontaire). `supervisor.py` reste legacy opt-in `127.0.0.1:8001`.
+
+
+
+
+
+

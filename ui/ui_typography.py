@@ -50,7 +50,7 @@ def organic_family_css() -> str:
     fam = organic_family()
     # Filter out non-scalable/bitmap fonts (e.g. "8514oem") that break DirectWrite
     _bad = {"8514oem", "Fixedsys", "Modern", "MS Sans Serif", "MS Serif", "Script", "Small Fonts", "System", "Terminal"}
-    if fam in _bad:
+    if fam in _bad or any(ch in fam for ch in "[]{}:;"):
         fam = "Segoe UI"
     return f"'Lato', '{fam}', 'Segoe UI', 'Nunito', 'Quicksand', sans-serif"
 

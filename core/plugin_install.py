@@ -36,6 +36,7 @@ _MANIFEST_KEYS = ("name", "version", "permissions")
 
 
 def _plugins_dir() -> Path:
+    """Destination d'install : GAIA_BASE/plugins (tests), sinon config, sinon dépôt."""
     env = os.environ.get("GAIA_BASE")
     if env:
         return Path(env) / "plugins"
@@ -43,9 +44,14 @@ def _plugins_dir() -> Path:
         if gc is not None:
             d = gc.cfg("plugins_dir", "")
             if d:
-                return Path(str(d))
+                p = Path(str(d))
+                if p.is_dir():
+                    return p
     except Exception:
         pass
+    repo = Path(__file__).resolve().parent.parent / "plugins"
+    if repo.is_dir():
+        return repo
     return Path.cwd() / "plugins"
 
 

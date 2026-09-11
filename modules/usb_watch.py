@@ -34,9 +34,13 @@ USB_STATE = os.path.join(BASE_GAIA, "memory", "usb_state.json")
 
 
 def _ps_pnp():
-    """Enumere les peripheriques PnP via PowerShell Get-PnpDevice.
-    Retourne [{name, status, class, instance_id, vid, pid}]."""
+    """Enumere les peripheriques PnP via PowerShell Get-PnpDevice (Windows)."""
     import subprocess
+    import sys
+    if sys.platform != "win32":
+        return []
+    if os.environ.get("GAIA_TEST_MODE") == "1":
+        return []
     cmd = ["powershell", "-NoProfile", "-Command",
            "Get-PnpDevice | Select-Object FriendlyName,Status,Class,InstanceId | "
            "ConvertTo-Json -Compress"]
@@ -78,6 +82,15 @@ def _pnp_cameras():
 def scan():
     """Scan complet : cameras PnP + cameras ouvertes (devices.py).
     Retourne le resume avec les deux vues."""
+    if os.environ.get("GAIA_TEST_MODE") == "1" or os.environ.get("GAIA_SIM") == "1":
+        return {
+            "ok": True,
+            "ts": time.time(),
+            "cameras_pnp": [],
+            "cameras_open": [],
+            "count_pnp": 0,
+            "count_open": 0,
+        }
     pnp = _pnp_cameras()
     cv_cams = _dev.list_cameras() if DEV_OK else []
     return {

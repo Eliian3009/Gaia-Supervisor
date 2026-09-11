@@ -4,8 +4,8 @@ Gaia-OS — Vrai point d'entrée système.
 Boot du kernel, puis démarrage des services.
 
 Usage:
-    python os.py              # Boot complet + serveur web + app native
-    python os.py web          # Boot + serveur web seulement
+    python os.py              # Boot + app native (web si GAIA_ALLOW_WEB=1)
+    python os.py web          # Boot + serveur web seulement (nécessite GAIA_ALLOW_WEB=1)
     python os.py native       # Boot + app native seulement
     python os.py audit        # Audit seulement (pas de boot)
     python os.py status       # État du système
@@ -132,7 +132,10 @@ def _do_boot(args):
 
 
 def _start_web():
-    """Démarre uvicorn avec integration SysAPI."""
+    """Démarre uvicorn avec integration SysAPI (opt-in Trust=0)."""
+    if os.environ.get("GAIA_ALLOW_WEB") != "1":
+        print("  Web :8001 refusé — définir GAIA_ALLOW_WEB=1 pour activer supervisor.py")
+        return
     port = cfg("server_port", 8001)
     host = cfg("server_host", "127.0.0.1")
     cmd = [sys.executable, "-m", "uvicorn", "supervisor:app",

@@ -303,6 +303,20 @@ _MODULES: tuple[ModuleErgonomics, ...] = (
         ("Observabilité", "Pair"),
         "../validation/screenshots/system.png",
     ),
+    ModuleErgonomics(
+        "pentest_hub", "technique", "🔧 Technique", 4, False, 3,
+        "Outils d'audit local — confirmation Trust requise.",
+        (SimpleAction("Actualiser", "Ouvre le hub d'audit"),),
+        ("Exploit", "Bruteforce"),
+        "../validation/screenshots/pentest_hub.png",
+    ),
+    ModuleErgonomics(
+        "rag", "quotidien", "🟢 Quotidien", 2, True, 2,
+        "Indexez et interrogez vos documents en local.",
+        (SimpleAction("Chercher", "Cherche dans mes documents"), SimpleAction("Indexer", "Indexe un document")),
+        ("Embeddings cloud",),
+        "../validation/screenshots/rag.png",
+    ),
 )
 
 _BY_ID = {m.app_id: m for m in _MODULES}

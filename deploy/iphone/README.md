@@ -1,8 +1,12 @@
-# 📱 iPhone — Gaia App (Accès Distant IA)
+# 📱 iPhone — Gaia App (**CHAT SEULEMENT**)
+
+> **Contrainte produit :** l’iPhone est un client **chat seulement** — **pas les 34 apps**, pas Pentest Hub / RAG UI / suite bureau.  
+> **Non validé** dans l’audit cloud. IP `10.0.0.11` = `deploy/` uniquement (`gaia.mobile.json` **sans IP**, `"surface": "chat"`).  
+> Ports / rôles : [RESEAU-ET-COMM.md](../../docs/RESEAU-ET-COMM.md). L’iPhone est **iOS**, pas Omarchy. WhatsApp (autre canal chat) n’est **pas** ce dossier.
 
 **Device** : iPhone (iOS 26)  
-**IP** : 10.0.0.11 (WiFi dynamique)  
-**Rôle** : Accès distant à l'IA locale Gaia depuis n'importe où  
+**IP** : 10.0.0.11 (WiFi dynamique — **deploy**, pas JSON installateur)  
+**Rôle** : Chat seulement avec l'IA locale Gaia (pas la suite d'apps)  
 **OS** : iOS 26
 
 ---
@@ -13,7 +17,7 @@
 |-----------|--------|
 | **Modèle** | iPhone (iOS 26+) |
 | **Réseau** | WiFi + 5G/4G |
-| **Rôle** | App mobile pour dialoguer avec Gaia |
+| **Rôle** | App mobile **chat seulement** (pas les 34 apps) |
 | **Langage** | Swift 6 + SwiftUI |
 
 ---

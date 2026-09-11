@@ -128,12 +128,11 @@ def _check_approval(name: str, plugin_path: Path, requested: List[str]) -> Optio
 def _plugins_dir() -> Optional[Path]:
     """Dossier plugins : config `plugins_dir`, sinon <GAIA_BASE>/plugins.
 
-    Robustesse (V150) : si la config pointe vers un dossier INEXISTANT
-    (ex. GAIA_BASE env posé par un test), on retombe sur le dossier
-    plugins/ du repo courant — jamais « introuvable » à cause d'une
-    config résiduelle.
+    Robustesse : un dossier vide (GAIA_BASE de test, config résiduelle)
+    ne masque pas `plugins/` du dépôt. On préfère un candidat qui contient
+    au moins un `*_plugin.py` (ex. meteo_plugin.py).
     """
-    candidates = []
+    candidates: list[Path] = []
     if gc is not None and hasattr(gc, "cfg"):
         try:
             d = gc.cfg("plugins_dir", "")
@@ -145,10 +144,22 @@ def _plugins_dir() -> Optional[Path]:
     if base:
         candidates.append(Path(base) / "plugins")
     candidates.append(Path.cwd() / "plugins")
+    candidates.append(Path(__file__).resolve().parent.parent / "plugins")
+    existing: list[Path] = []
+    seen: set[Path] = set()
     for c in candidates:
-        if c.is_dir():
+        try:
+            resolved = c.resolve()
+        except OSError:
+            continue
+        if resolved in seen or not resolved.is_dir():
+            continue
+        seen.add(resolved)
+        existing.append(resolved)
+    for c in existing:
+        if any(c.glob("*_plugin.py")):
             return c
-    return candidates[0] if candidates else None
+    return existing[0] if existing else None
 
 
 def _read_manifest(plugin_path: Path) -> Optional[Dict[str, Any]]:
@@ -278,7 +289,12 @@ def load(name: str) -> Dict[str, Any]:
     for t in tools:
         if reg is not None:
             try:
-                reg.register_fn(t["name"], f"plugin {name}: {t['name']}", getattr(mod, t["name"]))
+                reg.register_fn(
+                    t["name"],
+                    f"plugin {name}: {t['name']}",
+                    getattr(mod, t["name"]),
+                    source=f"plugin:{name}",
+                )
                 registered += 1
             except Exception:
                 pass

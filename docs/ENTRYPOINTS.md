@@ -1,40 +1,52 @@
 # Entrypoints Gaia-OS / Gaia-Opal — v1.0_Final
 
-## Boot unique (tous les lanceurs Windows)
+Même dépôt, **deux OS** : Windows (PC-Puissance) et Linux / Omarchy (Mini-PC, tablette).
+
+## Boot unique (UI PyQt6)
 
 ```text
-Lancer-GaiaOpal*.bat
-  → scripts/launchers/_boot.bat
-  → gaia_opal_run.py     (crash_guard, venv, logs, HiDPI)
-  → os.py native         (kernel.boot_os — UI seule, pas de web :8001)
-  → gaia_opal.py         (GaiaOpalWindow PyQt6)
+Windows : Lancer-GaiaOpal*.bat
+            → scripts/launchers/_boot.bat
+Linux   : scripts/launch-gaia-opal.sh
+            → (venv .venv/bin/python si présent)
+commun  : gaia_opal_run.py     (crash_guard, venv, logs, HiDPI)
+            → os.py native     (kernel.boot_os — UI seule, pas de web :8001)
+            → gaia_opal.py     (GaiaOpalWindow PyQt6)
 ```
+
+### Windows (PC-Puissance) — **non exécutés** dans l’audit cloud Linux
 
 | Lanceur | Effet |
 |---------|--------|
-| `Lancer-GaiaOpal-Avec-Ollama.bat` | Ollama warm + boot unique |
 | `Lancer-GaiaOpal.bat` | Boot unique (défaut) |
 | `Lancer-GaiaOpal-Mode-Simple.bat` | `GAIA_FORCE_UI_MODE=novice` |
 | `Lancer-GaiaOpal-Mode-Expert.bat` | `GAIA_FORCE_UI_MODE=expert` |
-| `Lancer-GaiaOpal-Diag.bat` | Console visible + logs |
+| `Lancer-GaiaOpal-Standalone.bat` | `GAIA_STANDALONE=1`, mesh coupé, Ollama `127.0.0.1` |
+| `Install-Gaia.bat` | Wrapper installateur (`installer/`) |
 
-Index complet : [`LANCER.md`](../LANCER.md)
+Absents de ce checkout : `Lancer-GaiaOpal-Avec-Ollama.bat`, `Lancer-GaiaOpal-Diag.bat`.
 
-## Linux / dev
+### Linux / Omarchy
 
-```bash
-./scripts/launch-gaia-opal.sh
-# ou
-python3 gaia_opal_run.py
-# ou (sans os.py)
-python3 gaia_opal.py
-```
+| Lanceur | Effet |
+|---------|--------|
+| `./scripts/launch-gaia-opal.sh` | Boot unique. **Ne force plus** `DISPLAY=:1`, `xcb` ni `GAIA_NET_BACKEND=sim`. |
+| `./scripts/launch-gaia-opal-standalone.sh` | Même env que le `.bat` standalone |
+| `python3 gaia_opal_run.py` | Identique sans wrapper |
+| `python3 os.py native` | Kernel + UI |
+| `deploy/mini-pc/setup.sh` | Mini-PC (Qdrant, rust-core) — **non joué** ici |
+| `deploy/tablette/setup.sh` | Tablette — **non joué** ici |
 
-## PyInstaller EXE
+Headless / CI : `export QT_QPA_PLATFORM=offscreen` **avant** le lanceur.
 
-Entry point : **`gaia_opal.py`** (`build_opal.spec`) — boot kernel interne.
+Index produit : [`README.md`](../README.md).
 
-## Commandes `os.py` (ops)
+## PyInstaller EXE (Windows)
+
+Entry point : **`gaia_opal.py`** (`build_opal.spec`) — boot kernel interne.  
+**Non exécuté** dans l’audit cloud. Pas d’équivalent MSI Linux dans ce dépôt.
+
+## Commandes `os.py` (ops, les deux OS)
 
 | Commande | Effet |
 |----------|--------|
@@ -45,19 +57,16 @@ Entry point : **`gaia_opal.py`** (`build_opal.spec`) — boot kernel interne.
 | `status` | État kernel |
 | `stop` | Arrêt |
 
+## Bibliothèques natives
+
+| OS | Fichier | Chargé par |
+|----|---------|------------|
+| Windows | `modules/gaia_network.dll` | `modules/gaia_ffi.native_lib_name()` |
+| Linux | `modules/libgaia_network.so` | idem |
+| macOS | `libgaia_network.dylib` | nom prévu, **fichier absent** du git |
+
+Sous `GAIA_TEST_MODE=1` le FFI **ne charge pas** ces binaires.
+
 ## Règles d'import
 
-1. `import bootstrap` en **premier** dans `gaia_opal.py`
-2. **Ne pas** mettre `kernel/` dans `PYTHONPATH` permanent
-3. Config : `core.gaia_common` — pas de chemins absolus en dur
-
-## Obsolètes
-
-| Fichier | Remplacement |
-|---------|--------------|
-| `start_gaia.bat` | `Lancer-GaiaOpal-Avec-Ollama.bat` |
-| `install_gaia_opal.cmd` | `Install-Gaia.bat` |
-| `Lancer-GaiaOpal-Log.bat` | `Lancer-GaiaOpal-Diag.bat` |
-| `supervisor.py` sans flag | `Lancer-GaiaOpal.bat` |
-
-Voir [`LEGACY.md`](LEGACY.md).
+Voir [`../CONTRIBUTING.md`](../CONTRIBUTING.md) : `PYTHONPATH` vide, `bootstrap.py` / `core/env_guard.py`.

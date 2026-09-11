@@ -1,19 +1,24 @@
 # Documentation Gaia-OS
 
-**Version courante :** `v1.0_Final` (Mesh + mobile + autonomie + sécurité)  
-**Source de vérité statut :** [`ETAT-PROJET.md`](../ETAT-PROJET.md) · **English:** [`README.en.md`](../README.en.md)
+**Version fichier :** `1.0_Final` ([`VERSION`](../VERSION)) — le README historique de `main` parlait aussi de `v11.0.0` / `v1.2`.  
+**Source de vérité statut :** [`ETAT-PROJET.md`](../ETAT-PROJET.md) · **README produit :** [`../README.md`](../README.md)  
+**Réseau / IPs / ports :** [RESEAU-ET-COMM.md](RESEAU-ET-COMM.md)
+
+`README.en.md` est lié dans l’index historique de `main` : **fichier absent** de `origin/main`.
 
 ---
 
 ## Par où commencer ?
 
-| Profil | Document | PDF |
-|--------|----------|-----|
+Index repris de `main`. Les PDF `presentation/exports/` et `formation/exports/` **ne sont pas** dans ce checkout (le README d’export existe : [`presentation/exports/README.md`](presentation/exports/README.md)). Les PNG de `docs/validation/screenshots/` **sont** versionnés.
+
+| Profil | Document | PDF (si généré localement) |
+|--------|----------|----------------------------|
 | **Famille / débutant** | [**GUIDE-NOVICE-MINIMAL.md**](tuto/GUIDE-NOVICE-MINIMAL.md) · [HTML](tuto/guide-novice-minimal.html) | [Ergonomie PDF](presentation/exports/Gaia-Opal-Presentation-Ergonomie.pdf) |
 | **Usage quotidien** | [MODE-NOVICE.md](tuto/MODE-NOVICE.md) | [Tuto fonctionnement PDF](presentation/exports/Gaia-Opal-Tuto-Fonctionnement.pdf) |
 | **Maison** | [COMPAGNON-VIVANT.md](COMPAGNON-VIVANT.md) | [Guide famille PDF](presentation/exports/Gaia-Opal-Presentation-Famille.pdf) |
 | **Entreprise / IT** | [TRUST-AND-SECURITY.md](TRUST-AND-SECURITY.md) | [Guide entreprise PDF](presentation/exports/Gaia-Opal-Presentation-Entreprise.pdf) |
-| **Développeur** | [ARCHITECTURE.md](ARCHITECTURE.md) · [APPS.md](APPS.md) · [ENTRYPOINTS.md](ENTRYPOINTS.md) | [Interfaces PDF](presentation/exports/Gaia-Opal-Interfaces-21-modules.pdf) |
+| **Développeur** | [ARCHITECTURE.md](ARCHITECTURE.md) · [APPS.md](APPS.md) · [ENTRYPOINTS.md](ENTRYPOINTS.md) · [CONFIG.md](CONFIG.md) | [Interfaces PDF](presentation/exports/Gaia-Opal-Interfaces-21-modules.pdf) |
 | **Apprendre à coder** | [**formation/index.html**](formation/index.html) | [Formation PDF](formation/exports/Gaia-Formation-Developpeur-Complet.pdf) |
 
 ---
@@ -23,51 +28,33 @@
 | Nom | Rôle |
 |-----|------|
 | **Gaia-OS** | Noyau (`kernel/`), boot (`os.py`), services, ToolRegistry, config, cluster |
-| **Gaia-Opal** | Interface bureau PyQt6 — **mode simple** (chat + 7 agents) + **mode expert** (24 apps) |
+| **Gaia-Opal** | Interface bureau PyQt6 — **mode simple** (chat + 7 agents) + **mode expert** (**34** apps, `apps/registry.py`) |
 | **Gaia-Supervisor** | Nom historique du dépôt ; API web `supervisor.py` **opt-in** |
-| **Ga-ia** | Persona / compagnon dans le chat — ambiances « compagnon vivant » |
+| **Ga-ia** | Persona / compagnon dans le chat |
+
+Cibles OS du **même** dépôt : **Windows** (PC-Puissance) et **Linux / Omarchy** (Mini-PC cluster, tablette, clone). Ce n’est pas Windows-only.
 
 ---
 
 ## Guides utilisateur
 
+Table reprise de `main` (fichiers présents).
+
 | Document | Contenu |
 |----------|---------|
-| [**REPRISE-ZERO.md**](REPRISE-ZERO.md) | **Baseline officielle** — état validé depuis `main` |
-| [**AGENTS-SPECIALISES.md**](AGENTS-SPECIALISES.md) | **7 agents** — routage, mots-clés, apps liées |
-| [**KNOWLEDGE.md**](KNOWLEDGE.md) | **Centre d'intelligence** — mémoire, RAG, ingest |
-| [**GUIDE-NOVICE-MINIMAL.md**](tuto/GUIDE-NOVICE-MINIMAL.md) | **Tutoriel interface minimaliste** — 7 agents, savoir, 24 modules |
-| [**guide-novice-minimal.html**](tuto/guide-novice-minimal.html) | Même guide en HTML autonome |
-| [GETTING-STARTED.md](GETTING-STARTED.md) | Installation, lancement, prérequis |
-| [**PUBLICATION.md**](PUBLICATION.md) | **Publication publique GitHub** — structure du dépôt |
-| [**TUTO-FONCTIONNEMENT.md**](tuto/TUTO-FONCTIONNEMENT.md) | **Tutoriel illustré — 21 modules + screens** |
-| [**tuto-fonctionnement.html**](tuto/tuto-fonctionnement.html) | Version HTML navigateur |
-| [**MODE-NOVICE.md**](tuto/MODE-NOVICE.md) | Pas à pas mode simple & expert |
-| [**wasteland-premium.html**](tuto/wasteland-premium.html) | **Galerie visuelle — thème Orange Rouille** |
-| [**formation/**](formation/index.html) | **Parcours développeur** — [HTML](formation/index.html) · [PDF](formation/exports/Gaia-Formation-Developpeur-Complet.pdf) |
-| [**tuto/screenshots/**](tuto/screenshots/) | Captures 01–06 (modes simple & expert) |
-| [**COMPAGNON-VIVANT.md**](COMPAGNON-VIVANT.md) | **11 ambiances · usages marché → Gaia local** |
-| [**presentation-ergonomie.html**](presentation/presentation-ergonomie.html) | **Comparaison ergonomique 21 modules** |
-| [MODULES-UTILISATEUR.md](presentation/MODULES-UTILISATEUR.md) | Guide par module (Mermaid) |
-| [**validation/screenshots/**](validation/screenshots/index.html) | Galerie captures modules expert |
-| [**validation/screenshots/minimal-ui/**](validation/screenshots/minimal-ui/index.html) | **Galerie interface minimaliste** |
-
----
-
-## Présentations PDF
-
-Index complet : [`presentation/exports/README.md`](presentation/exports/README.md)
-
-| PDF | Pages | Génération |
-|-----|-------|------------|
-| **Gaia-Opal-Presentation-Ergonomie.pdf** | 15 | `Creer-Presentation-Ergonomie.bat` |
-| **Gaia-Opal-Tuto-Fonctionnement.pdf** | 32 | `Creer-Tuto-Fonctionnement.bat` |
-| Gaia-Opal-Presentation-Famille.pdf | 29 | `scripts\Build-Audience-Presentations.bat` |
-| Gaia-Opal-Presentation-Entreprise.pdf | 30 | idem |
-| Gaia-Opal-Modes-Novice-Expert.pdf | 6 | `scripts\Build-Modes-HTML.bat` |
-| Gaia-Opal-Interfaces-21-modules.pdf | 32 | `scripts\Build-Interfaces-HTML.bat` |
-
-Design system : [DESIGN.md](presentation/DESIGN.md) · données : `modules_tutorials.json`, `trust_by_module.json`
+| [**REPRISE-ZERO.md**](REPRISE-ZERO.md) | Baseline depuis `main` |
+| [**AGENTS-SPECIALISES.md**](AGENTS-SPECIALISES.md) | 7 agents |
+| [**KNOWLEDGE.md**](KNOWLEDGE.md) | Centre d'intelligence |
+| [**GUIDE-NOVICE-MINIMAL.md**](tuto/GUIDE-NOVICE-MINIMAL.md) | Tutoriel interface minimaliste |
+| [GETTING-STARTED.md](GETTING-STARTED.md) | Installation, lancement Windows **et** Omarchy |
+| [**RESEAU-ET-COMM.md**](RESEAU-ET-COMM.md) | IPs, ports, RJ45, bus, env |
+| [**PUBLICATION.md**](PUBLICATION.md) | Publication GitHub — encore en attente |
+| [**TUTO-FONCTIONNEMENT.md**](tuto/TUTO-FONCTIONNEMENT.md) | Tutoriel illustré (chiffres « 21 modules » **obsolètes**) |
+| [**MODE-NOVICE.md**](tuto/MODE-NOVICE.md) | Mode simple & expert |
+| [**wasteland-premium.html**](tuto/wasteland-premium.html) | Galerie thème Orange Rouille |
+| [**formation/**](formation/index.html) | Parcours développeur |
+| [**COMPAGNON-VIVANT.md**](COMPAGNON-VIVANT.md) | Ambiances compagnon |
+| [**validation/screenshots/**](validation/screenshots/index.html) | Galerie 34 apps |
 
 ---
 
@@ -75,19 +62,22 @@ Design system : [DESIGN.md](presentation/DESIGN.md) · données : `modules_tutor
 
 | Document | Contenu |
 |----------|---------|
-| [ARCHITECTURE.md](ARCHITECTURE.md) | **Architecture v1.2** — couches, modes UI, chat, savoir, kernel |
-| [ENTRYPOINTS.md](ENTRYPOINTS.md) | Points d'entrée et règles d'import |
-| [CONFIG.md](CONFIG.md) | `GAIA_BASE`, `gaia.json`, variables d'environnement |
-| [APPS.md](APPS.md) | Les **24** applications (`apps/registry.py`) |
-| [TRUST-AND-SECURITY.md](TRUST-AND-SECURITY.md) | Trust=0, jetons, Autopilot |
-| [**PHASES-CORRECTION-LIMITES.md**](PHASES-CORRECTION-LIMITES.md) | Plan phases correction limites v1.2→v2.5 |
-| [INTEGRATIONS.md](INTEGRATIONS.md) | 10 intégrations offline |
-| [BUILD-AND-INSTALL.md](BUILD-AND-INSTALL.md) | EXE, MSI, installateur complet |
-| [../installer/README-INSTALLATION.md](../installer/README-INSTALLATION.md) | **Installateur Ga-ia** — prérequis, Ollama, FFmpeg |
-| [**UNREAL-HERMES.md**](UNREAL-HERMES.md) | **Unreal Engine 5 × Hermes** — coder UE via Gaia |
-| [ROADMAP-UI-NOVICE-EXPERT.md](ROADMAP-UI-NOVICE-EXPERT.md) | Feuille de route UI v1.2 |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Couches, modes UI, chat, savoir, kernel |
+| [ENTRYPOINTS.md](ENTRYPOINTS.md) | Points d'entrée |
+| [CONFIG.md](CONFIG.md) | `GAIA_BASE`, `gaia.json`, env |
+| [APPS.md](APPS.md) | Les **34** applications (`apps/registry.py`) — pas « 24 » |
+| [TESTS.md](TESTS.md) | Commandes pytest |
+| [TRUST-AND-SECURITY.md](TRUST-AND-SECURITY.md) | Trust=0 |
+| [PHASES-CORRECTION-LIMITES.md](PHASES-CORRECTION-LIMITES.md) | Plan phases |
+| [INTEGRATIONS.md](INTEGRATIONS.md) | Intégrations offline |
+| [BUILD-AND-INSTALL.md](BUILD-AND-INSTALL.md) | EXE / installateur (build non validé ici) |
+| [../installer/README-INSTALLATION.md](../installer/README-INSTALLATION.md) | Installateur |
+| [UNREAL-HERMES.md](UNREAL-HERMES.md) | Unreal × Hermes |
+| [ROADMAP-UI-NOVICE-EXPERT.md](ROADMAP-UI-NOVICE-EXPERT.md) | Feuille de route UI |
 | [OAUTH-V1.1.md](OAUTH-V1.1.md) | OAuth Microsoft Graph |
-| [V2-LLM-PIPELINES.md](V2-LLM-PIPELINES.md) | Squelettes LiteLLM / DSPy / Qdrant |
+| [V2-LLM-PIPELINES.md](V2-LLM-PIPELINES.md) | LiteLLM / DSPy / Qdrant |
+| [../deploy/README.md](../deploy/README.md) | Plan 4 devices (scripts non exécutés) |
+| [roadmap/README.md](roadmap/README.md) | Index 100 volumes (historique `main`) |
 
 ---
 
@@ -95,28 +85,28 @@ Design system : [DESIGN.md](presentation/DESIGN.md) · données : `modules_tutor
 
 | Fichier | Rôle |
 |---------|------|
-| `core/module_ergonomics.py` | Matrice 21 modules — tier, complexité, actions simples |
-| `core/companion_vibes.py` | 11 ambiances + suggestions + mapping modules |
+| `core/module_ergonomics.py` | Matrice modules — tier, complexité, actions simples |
+| `core/companion_vibes.py` | Ambiances + suggestions |
 | `ui/novice_home.py` | Interface mode simple |
 | `apps/base.py` | `GAIA_SIMPLE_UI`, `present_result`, `add_action_row` |
 
 ---
 
-## Scripts Windows
+## Scripts de lancement (présents dans le git)
 
-| Script | Usage |
-|--------|--------|
-| **`Install-Gaia.bat`** | **Installateur complet** — Python, Ollama, FFmpeg, config |
-| `Lancer-GaiaOpal-Mode-Simple.bat` | **Mode simple** — chat Ga-ia (recommandé) |
-| `Lancer-GaiaOpal-Mode-Expert.bat` | Mode expert — 21 modules groupés |
-| `Reset-UI-Mode-Simple.bat` | Réinitialise `ui_mode` → novice |
-| `Creer-Presentation-Ergonomie.bat` | **PDF comparaison ergonomique** |
-| `Creer-Tuto-Fonctionnement.bat` | **PDF tutoriel illustré** |
-| `Creer-Bureau-Presentation.bat` | Raccourcis Bureau + copies PDF |
-| `Lancer-Phase-Correction.bat` | Validation phases + 21 modules |
-| `scripts/Capture-All-Modules.bat` | Régénère captures validation |
-| `Lancer-Tests-GUI.bat` | Tests PyQt6 des 21 panneaux |
-| `Lancer-GaiaOpal.bat` | Lance Gaia-Opal (`os.py native`) |
+| Script | OS | Usage |
+|--------|-----|--------|
+| **`Install-Gaia.bat`** | Windows | Installateur (wrapper → `installer/`) |
+| `Lancer-GaiaOpal.bat` | Windows | Boot via `_boot.bat` |
+| `Lancer-GaiaOpal-Mode-Simple.bat` | Windows | `GAIA_FORCE_UI_MODE=novice` |
+| `Lancer-GaiaOpal-Mode-Expert.bat` | Windows | `GAIA_FORCE_UI_MODE=expert` |
+| `Lancer-GaiaOpal-Standalone.bat` | Windows | Mesh coupé |
+| `scripts/launch-gaia-opal.sh` | Linux / Omarchy | `gaia_opal_run.py` |
+| `scripts/launch-gaia-opal-standalone.sh` | Linux / Omarchy | `GAIA_STANDALONE=1` |
+| `scripts/launchers/setup/creer-presentation-ergonomie.bat` | Windows | PDF ergonomie (si WeasyPrint) |
+| `scripts/launchers/setup/creer-tuto-fonctionnement.bat` | Windows | PDF tuto |
+
+Cités dans l’index `main` mais **absents** de ce checkout : `Lancer-Tests-GUI.bat`, `Reset-UI-Mode-Simple.bat`, `Lancer-Phase-Correction.bat`, `Creer-Presentation-Ergonomie.bat` à la racine.
 
 ---
 
@@ -124,12 +114,17 @@ Design system : [DESIGN.md](presentation/DESIGN.md) · données : `modules_tutor
 
 | Fichier | Rôle |
 |---------|------|
-| `README.md` | Vue d'ensemble projet v1.2 |
-| `CHANGELOG.md` | Historique — section `[1.2.0-opal]` |
-| `FEUILLE-DE-ROUTE.md` | Jalons versions |
-| `REVIEW-BOUCLE-latest.md` | Dernière boucle de relecture |
+| `README.md` | Vue d'ensemble (calée sur `main` + corrections factuelles) |
+| `VERSION` | `1.0_Final` |
+| `LICENSE` | MIT |
+| `SECURITY.md` | Signalement |
+| `ETAT-PROJET.md` | Santé mesurée (ajout PR, pas sur `main`) |
+| `CONTRIBUTING.md` | Setup développeur (ajout PR) |
+| `TEST_LOG.md` | Journal d’audit |
+
+Absents à la racine (liés par l’ancien `docs/README.md` de `main`) : `CHANGELOG.md`, `FEUILLE-DE-ROUTE.md`, `REVIEW-BOUCLE-latest.md`. Équivalents : [`roadmap/FEUILLE-DE-ROUTE.md`](roadmap/FEUILLE-DE-ROUTE.md), [`archive/REVIEW-BOUCLE-latest.md`](archive/REVIEW-BOUCLE-latest.md).
 
 ## Documents historiques
 
 Roadmaps archivées : [`archive/`](archive/README.md).  
-*Tuto v1.0 obsolète :* [`tuto/TUTO-GAIA-OS-OPAL.md`](tuto/TUTO-GAIA-OS-OPAL.md) → voir `TUTO-FONCTIONNEMENT.md`.
+Tuto v1.0 : [`tuto/TUTO-GAIA-OS-OPAL.md`](tuto/TUTO-GAIA-OS-OPAL.md) → `TUTO-FONCTIONNEMENT.md`.

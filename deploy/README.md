@@ -1,6 +1,9 @@
 # 🚀 Déploiement Gaia-Opal
 
-**4 devices, 1 réseau local, 1 IA centrale 100% offline.**
+**4 devices, 1 réseau local d’exemple (`10.0.0.0/24`), 1 IA centrale 100% offline.**
+
+> **Statut :** plan et scripts **présents dans le dépôt**. **Aucun** de ces `setup.sh` / `setup.ps1` / `docker compose` n’a été exécuté dans l’audit cloud Linux.  
+> **UI réelle :** Gaia-Opal est **PyQt6 natif**, pas un serveur HTTP `:8080` sur le PC-Puissance. Le port **8080** dans le code Rust (`gaia-rust-core`) est le cœur HTTP mesh/RAG. L’API web Python `supervisor.py` est **`127.0.0.1:8001`** et **opt-in** (`GAIA_ALLOW_WEB=1`). Recouper avec le [README racine](../README.md) (section réseau).
 
 ---
 
@@ -8,7 +11,7 @@
 
 | Device | IP | OS | Rôle | Fichier |
 |--------|----|----|------|---------|
-| **PC-Puissance** | 10.0.0.1 | Windows 11 Pro | Interface Web | [deploy/pc-puissance/](pc-puissance/) |
+| **PC-Puissance** | 10.0.0.1 | Windows 11 Pro | UI **PyQt6** + compute | [deploy/pc-puissance/](pc-puissance/) |
 | **Mini-PC** | 10.0.0.2 | Omarchy (Arch) | IA Centrale | [deploy/mini-pc/](mini-pc/) |
 | **Tablette** | 10.0.0.10 | Omarchy (Arch) | Calendrier/Météo | [deploy/tablette/](tablette/) |
 | **iPhone** | 10.0.0.11 | iOS 26 | Accès distant | [deploy/iphone/](iphone/) |
@@ -19,7 +22,7 @@
 
 ```
 1. Mini-PC (10.0.0.2)     → IA centrale, la clé de voûte
-2. PC-Puissance (10.0.0.1) → Interface web pour l'utiliser
+2. PC-Puissance (10.0.0.1) → Gaia-Opal **PyQt6** (pas une UI HTTP :8080)
 3. Tablette (10.0.0.10)    → Gaia-OS pour le salon
 4. iPhone (10.0.0.11)      → Accès distant depuis n'importe où
 ```
@@ -98,16 +101,16 @@ deploy/
 
 ## 🔌 Ports par device
 
-| Device | Port | Service |
-|--------|------|---------|
-| **PC-Puissance** | 11434 | Ollama |
-| **PC-Puissance** | 8080 | Gaia-Opal UI |
-| **Mini-PC** | 6333 | Qdrant |
-| **Mini-PC** | 8000 | RAG Server |
-| **Mini-PC** | 11434 | Ollama (embeddings) |
-| **Mini-PC** | 8080 | Rust Core |
-| **Tablette** | 8080 | Gaia-OS UI |
-| **iPhone** | 443 | Gaia App |
+| Device | Port d’exemple | Service **dans ces fichiers deploy/** | Réalité code |
+|--------|----------------|----------------------------------------|--------------|
+| **PC-Puissance** | 11434 | Ollama | Processus externe ; template aussi `127.0.0.1` |
+| **PC-Puissance** | 8080 (doc deploy) | « Gaia-Opal UI » | **Ne pas confondre** : UI = PyQt6 ; `:8080` = `gaia-rust-core` si lancé en `--role compute` |
+| **Mini-PC** | 6333 | Qdrant | `docker-compose.yml` ; `qdrant_enabled` false par défaut |
+| **Mini-PC** | 8000 | RAG Server | `deploy/mini-pc/docker-compose.yml` |
+| **Mini-PC** | 11434 | Ollama embeddings | compose `host.docker.internal` |
+| **Mini-PC** | 8080 | Rust Core | `gaia-rust.service`, `--role rag` |
+| **Tablette** | 8080 (doc deploy) | « Gaia-OS UI » | Script tablette **non joué** ; UI PyQt6 possible via le même dépôt |
+| **iPhone** | 443 | Gaia App | `deploy/iphone/` **non validé** |
 
 ---
 

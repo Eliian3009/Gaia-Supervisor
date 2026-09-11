@@ -1,0 +1,6 @@
+{
+  "name": "meteo_plugin",
+  "version": "1.0.0",
+  "permissions": ["fs_read"],
+  "plugins": [{ "name": "meteo_plugin" }]
+}

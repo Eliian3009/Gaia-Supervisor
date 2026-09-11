@@ -1,7 +1,9 @@
-"""gaia_ffi.py — Bridge Python ctypes → Rust DLL pour Gaia-Opal.
+"""gaia_ffi.py — Bridge Python ctypes → bibliothèque native Rust pour Gaia-Opal.
 
-Charge la DLL gaia_network.dll et expose les fonctions Wi-Fi, Bluetooth, USB.
-Fallback vers les modules Python existants si la DLL est absente.
+Charge `gaia_network.dll` (Windows), `libgaia_network.so` (Linux / Omarchy)
+ou `libgaia_network.dylib` (macOS) et expose Wi-Fi, Bluetooth, USB.
+Fallback vers les modules Python existants si la bibliothèque est absente.
+macOS : nom prévu, binaire **non versionné** dans ce dépôt.
 """
 
 import ctypes
@@ -15,15 +17,22 @@ from typing import Any
 _dll: ctypes.CDLL | None = None
 _dll_path: Path | None = None
 
+def native_lib_name(platform: str | None = None) -> str:
+    """Nom du fichier natif gaia_network selon l'OS (Windows .dll / Linux .so)."""
+    plat = sys.platform if platform is None else platform
+    if plat == "win32":
+        return "gaia_network.dll"
+    if plat == "darwin":
+        return "libgaia_network.dylib"
+    return "libgaia_network.so"
+
+
 def _find_dll() -> Path | None:
     """Cherche la bibliothèque gaia_network dans plusieurs emplacements."""
-    # Déterminer le nom de la bibliothèque selon la plateforme
-    if sys.platform == "win32":
-        lib_name = "gaia_network.dll"
-    elif sys.platform == "darwin":
-        lib_name = "libgaia_network.dylib"
-    else:  # Linux et autres
-        lib_name = "libgaia_network.so"
+    # TRUST=0 / tests : ne jamais charger de binaire natif (segfaults FFI).
+    if os.environ.get("GAIA_TEST_MODE") == "1":
+        return None
+    lib_name = native_lib_name()
 
     candidates = [
         Path(__file__).parent / lib_name,
@@ -154,6 +163,8 @@ def wifi_status() -> dict[str, Any]:
 
 def wifi_connect(ssid: str, password: str | None = None) -> dict[str, Any]:
     """Connexion Wi-Fi via Rust DLL."""
+    if not (ssid or "").strip():
+        return {"ok": False, "error": "SSID requis"}
     if _ensure_rust():
         return _call_ffi_two_str(_dll.wifi_connect_ffi, ssid, password)
     try:
@@ -245,16 +256,17 @@ def usb_scan() -> dict[str, Any]:
 # ── Info ───────────────────────────────────────────────────────────────────
 
 def is_rust_available() -> bool:
-    """Retourne True si la DLL Rust est chargée."""
+    """Retourne True si la bibliothèque native Rust est chargée."""
     return _ensure_rust()
 
 def dll_info() -> dict[str, Any]:
-    """Informations sur le bridge FFI."""
+    """Informations sur le bridge FFI (clés historiques `dll_*` conservées)."""
     dll = _load_dll()
     return {
         "rust_available": dll is not None,
         "dll_path": str(_dll_path) if _dll_path else None,
         "python_fallback": dll is None,
+        "lib_name": native_lib_name(),
     }
 
 # ── Test rapide ────────────────────────────────────────────────────────────

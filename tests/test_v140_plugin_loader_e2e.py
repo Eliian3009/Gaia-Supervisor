@@ -25,6 +25,15 @@ import core.plugin_loader as pl
 from kernel.tool import get_tool_registry
 
 
+def test_plugins_dir_trouve_le_repo():
+    """plugins_dir n'est jamais None : le dossier plugins/ du dépôt existe."""
+    d = pl._plugins_dir()
+    assert d is not None, "plugins_dir introuvable"
+    assert d.is_dir(), f"plugins_dir n'est pas un dossier: {d}"
+    assert (d / "meteo_plugin.py").is_file(), f"meteo_plugin.py absent de {d}"
+    assert (d / "manifest.json").is_file()
+
+
 def test_plugin_reel_decouvert_avec_manifest():
     """Le plugin exemple du repo est découvert avec son manifest."""
     found = {p["name"]: p for p in pl.discover()}

@@ -5,23 +5,37 @@ Build : pyinstaller build_opal.spec --noconfirm --clean
 """
 from PyInstaller.building.build_main import Analysis
 from PyInstaller.building.api import PYZ, EXE, COLLECT
+import os
+from pathlib import Path
 
-REPO = '.'
+REPO = Path('.')
+
+
+def _existing_binaries():
+    out = []
+    for name in ("gaia_network.dll", "libgaia_network.so"):
+        src = REPO / "modules" / name
+        if src.is_file():
+            out.append((str(src), "modules"))
+    return out
+
+
+def _existing_datas():
+    out = []
+    for name in ("config", "ui", "skills"):
+        if (REPO / name).exists():
+            out.append((name, name))
+    for optional in ("data", "icons"):
+        if (REPO / optional).exists():
+            out.append((optional, optional))
+    return out
+
 
 a = Analysis(
     ['gaia_opal_run.py'],
     pathex=[],
-    binaries=[
-        ('modules/gaia_network.dll', 'modules'),
-        ('modules/libgaia_network.so', 'modules'),
-    ],
-    datas=[
-        ('config', 'config'),
-        ('data', 'data'),
-        ('ui', 'ui'),
-        ('skills', 'skills'),
-        ('icons', 'icons'),
-    ],
+    binaries=_existing_binaries(),
+    datas=_existing_datas(),
     hiddenimports=[
         # PyQt6
         'PyQt6.QtCore', 'PyQt6.QtGui', 'PyQt6.QtWidgets',
@@ -177,7 +191,7 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name='Gaia-Opal-v11.0.0',
+    name='Gaia-Opal-1.0_Final',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -201,5 +215,5 @@ coll = COLLECT(
     strip=False,
     upx=True,
     upx_exclude=[],
-    name='Gaia-Opal-v11.0.0',
+    name='Gaia-Opal-1.0_Final',
 )

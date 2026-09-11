@@ -16,9 +16,17 @@ from typing import Optional
 
 logger = logging.getLogger(__name__)
 
-# Dossier de cache pour les fichiers audio
-CACHE_DIR = Path("C:/Users/sangoku/Gaia-Supervisor/output/audio")
-CACHE_DIR.mkdir(parents=True, exist_ok=True)
+
+def _audio_cache_dir() -> Path:
+    """Cache audio sous GAIA_BASE (jamais de chemin machine en dur)."""
+    base = os.environ.get("GAIA_BASE")
+    root = Path(base) if base else Path(__file__).resolve().parents[1]
+    d = root / "output" / "audio"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+CACHE_DIR = _audio_cache_dir()
 
 
 class VoiceEngine:
@@ -58,7 +66,7 @@ class VoiceEngine:
         finally:
             self._is_speaking = False
     
-    def speak_pyttsx3(self, text: str, rate: int = 150) -> bool:
+    def speak_pyttsx3(self, text: str, rate: int = 150, blocking: bool = True) -> bool:
         """TTS offline avec pyttsx3."""
         try:
             import pyttsx3
@@ -73,7 +81,8 @@ class VoiceEngine:
         self._is_speaking = True
         try:
             self.tts_engine.say(text)
-            self.tts_engine.runAndWait()
+            if blocking:
+                self.tts_engine.runAndWait()
             return True
         except Exception as e:
             logger.error(f"Erreur TTS: {e}")
@@ -81,13 +90,35 @@ class VoiceEngine:
         finally:
             self._is_speaking = False
     
-    def speak(self, text: str, method: str = "edge") -> Optional[str]:
-        """Synthèse vocale (méthode: edge ou pyttsx3)."""
+    def speak(self, text: str, method: str = "pyttsx3", blocking: bool = True):
+        """Synthèse vocale.
+
+        Défaut pyttsx3 (offline). `method="edge"` conserve edge-tts.
+        Retourne True/False pour pyttsx3 ; chemin fichier ou None pour edge.
+        """
         if method == "edge":
             return asyncio.run(self.speak_edge_tts(text))
-        else:
-            self.speak_pyttsx3(text)
-            return None
+        return self.speak_pyttsx3(text, blocking=blocking)
+
+    def transcribe(self, audio_path: str) -> dict:
+        """STT fichier audio via faster-whisper (contrat tests unitaires)."""
+        try:
+            from faster_whisper import WhisperModel
+        except Exception:
+            return {"ok": False, "error": "Modèle ASR non disponible"}
+        try:
+            if getattr(self, "_whisper", None) is None:
+                self._whisper = WhisperModel("base")
+            segments, info = self._whisper.transcribe(audio_path)
+            text = " ".join((getattr(s, "text", "") or "") for s in segments).strip()
+            return {
+                "ok": True,
+                "text": text,
+                "language": getattr(info, "language", "") or "",
+                "duration": getattr(info, "duration", 0.0) or 0.0,
+            }
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
     
     # ═══════════════════════════════════════════════════════════════════════════
     # STT — Reconnaissance vocale
@@ -221,5 +252,22 @@ class VoiceEngine:
         return voices
 
 
-# Instance globale
+# Instance globale + API module (tests + panneaux)
 voice_engine = VoiceEngine()
+_ENGINE: VoiceEngine | None = None
+
+
+def get_engine() -> VoiceEngine:
+    """Singleton VoiceEngine (même instance entre appels)."""
+    global _ENGINE
+    if _ENGINE is None:
+        _ENGINE = VoiceEngine()
+    return _ENGINE
+
+
+def speak(text: str, **kwargs):
+    return get_engine().speak(text, **kwargs)
+
+
+def transcribe(audio_path: str) -> dict:
+    return get_engine().transcribe(audio_path)

@@ -29,7 +29,7 @@ def novice_interactive_qss() -> str:
         chip_bg = glass_layer("card")
         media_bg = glass_layer("shell")
         col_bg = "background: transparent;"
-        line_soft = f"rgba({int(line[1:3],16)},{int(line[3:5],16)},{int(line[5:7],16)},0.85)"
+        line_soft = f"rgba({int(line[1:3],16)},{int(line[3:5],16)},{int(line[5:7],16)},217)"
     else:
         bar_bg = panel
         input_bg = panel2

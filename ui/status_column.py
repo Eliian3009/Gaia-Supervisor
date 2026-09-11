@@ -66,8 +66,12 @@ class StatusColumn(QFrame):
         self._polls = StatusColumnPolls(self._ping, MONITOR_HOST, MONITOR_PORT)
 
         self._build_ui()
-        self._start_timers()
-        QTimer.singleShot(150, self.refresh_all)
+        if os.environ.get("GAIA_TEST_MODE") == "1":
+            # Tests : pas de poll USB/réseau/mail en tâche de fond (bloque processEvents).
+            pass
+        else:
+            self._start_timers()
+            QTimer.singleShot(150, self.refresh_all)
 
     def _gui_apply(self, method: str, value: Any) -> None:
         try:
@@ -289,6 +293,10 @@ class StatusColumn(QFrame):
 
     def _poll_resources(self) -> None:
         self._run_bg(lambda: self._polls.poll_resources(self._gui_apply))
+
+    def _collect_resources(self) -> dict:
+        """Alias synchrone (tests + collecte directe) — même forme que status_collectors."""
+        return collect_resources()
 
     def _poll_nodes(self) -> None:
         self._run_bg(lambda: self._polls.poll_nodes(self._gui_apply))

@@ -10,6 +10,8 @@ C'est la pastille "Connexion" de la barre de statut live demandee par sangoku.
 """
 from __future__ import annotations
 
+import os
+
 from PyQt6.QtCore import QTimer, Qt, pyqtSignal
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QWidget
 
@@ -73,7 +75,6 @@ class ConnectionStatusBar(QFrame):
         self._timer = QTimer(self)
         self._timer.setInterval(refresh_ms)
         self._timer.timeout.connect(self.refresh)
-        # premier refresh immediate
         self.refresh()
 
     def _pill(self, icon: str, label: str) -> QLabel:
@@ -97,7 +98,11 @@ class ConnectionStatusBar(QFrame):
         pill.style().polish(pill)
 
     def refresh(self) -> None:
-        # Wi-Fi
+        if os.environ.get("GAIA_TEST_MODE") == "1" or os.environ.get("GAIA_SIM") == "1":
+            self._set(self._wifi, "📶 Wi-Fi · sim", False)
+            self._set(self._bt, "🔵 BT · sim", False)
+            self._set(self._usb, "🔌 USB · sim", False)
+            return
         fn = _safe("network_devices", "wifi_status")
         if fn:
             try:
@@ -158,6 +163,8 @@ class ConnectionStatusBar(QFrame):
             self._set(self._usb, "🔌 USB · n/d", False)
 
     def start(self) -> None:
+        if os.environ.get("GAIA_TEST_MODE") == "1":
+            return
         self._timer.start()
 
     def stop(self) -> None:

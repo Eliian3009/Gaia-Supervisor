@@ -1,8 +1,14 @@
 # Plan d'adressage IP — Réseau Local Gaia
 
-**Date :** 2026-09-06  
-**Réseau :** 10.0.0.0/24  
-**Passerelle :** 10.0.0.1 (PC-Puissance, aussi interface principale)
+> **Source de vérité ports / rôles / fichiers JSON :** [RESEAU-ET-COMM.md](RESEAU-ET-COMM.md).  
+> Ce plan est un **exemple** (`10.0.0.0/24`). Il n’a **pas** été appliqué ni pingé dans l’audit cloud.  
+> **Dans les JSON du dépôt :** `10.0.0.1` (PC-Puissance), `10.0.0.2` (Mini-PC). Tablette : `tablet_ip` vide.  
+> **Aspirationnel ici :** NAS `.3`, caméra `.20`, imprimante `.50`, DHCP `.100–200`, DNS 8.8.8.8, hostnames `gaia-*`.  
+> **Faux dans d’anciennes lignes :** UI Gaia-Opal en HTTP `:8080` (c’est `gaia-rust-core`) ; iPhone « sous Omarchy » (c’est iOS).
+
+**Date :** 2026-09-06 (bannière corrigée 2026-09-11)  
+**Réseau d’exemple :** 10.0.0.0/24  
+**Passerelle d’exemple :** 10.0.0.1 (`gaia_common.cfg` `mesh.gateway`)
 
 ---
 
@@ -14,7 +20,7 @@
 | **10.0.0.2** | Mini-PC | Omarchy (Arch) | RAG Server (Qdrant + FastAPI) | 🔴 Fixe |
 | **10.0.0.3** | NAS (optionnel) | — | Backup RAG | 🟡 Fixe |
 | **10.0.0.10** | Tablette | Omarchy (Arch) | Accès distant | 🟢 DHCP réservé |
-| **10.0.0.11** | iPhone | Omarchy (Arch) | Accès distant | 🟢 DHCP réservé |
+| **10.0.0.11** | iPhone | **iOS** (`deploy/iphone/`) | Accès distant (doc) | 🟢 DHCP réservé **(deploy, pas JSON)** |
 | **10.0.0.20** | Caméra USB | — | Vision temps réel | 🟡 Fixe |
 | **10.0.0.50** | Imprimante | — | Optionnel | 🟢 DHCP |
 | **10.0.0.100-200** | Appareils temporaires | — | DHCP dynamique | 🟢 DHCP |
@@ -55,10 +61,9 @@
 │    │  └──────────────────────────────┘         └────────────────────────┘│  │
 │    │                                                                     │  │
 │    │  ┌──────────────────────────────┐         ┌────────────────────────┐│  │
-│    │  │     TABLETTE/iPhone           │         │     NAS (Optionnel)    ││  │
-│    │  │     10.0.0.10-11              │         │     10.0.0.3           ││  │
-│    │  │     Omarchy (Arch Linux)      │         │     Backup RAG         ││  │
-│    │  │     (Accès distant)           │         │                        ││  │
+│    │  │     TABLETTE 10.0.0.10        │         │     NAS (Optionnel)    ││  │
+│    │  │     Omarchy (deploy/, pas JSON)│        │     10.0.0.3           ││  │
+│    │  │     iPhone 10.0.0.11 iOS      │         │     Backup RAG         ││  │
 │    │  └──────────────────────────────┘         └────────────────────────┘│  │
 │    │                                                                     │  │
 │    │  ┌──────────────────────────────┐                                   │  │
@@ -184,17 +189,20 @@ Hostname : gaia-cam
 
 ## 🔌 Ports et services
 
-| Device | Port | Service | Protocole |
-|--------|------|---------|-----------|
-| **10.0.0.1** | 11434 | Ollama | HTTP |
-| **10.0.0.1** | 8080 | Gaia-Opal UI | HTTP |
-| **10.0.0.1** | 22 | SSH (si activé) | SSH |
-| **10.0.0.2** | 6333 | Qdrant | HTTP |
-| **10.0.0.2** | 8000 | RAG Server (FastAPI) | HTTP |
-| **10.0.0.2** | 11434 | Ollama (embeddings) | HTTP |
-| **10.0.0.2** | 22 | SSH | SSH |
-| **10.0.0.3** | 8096 | Jellyfin (optionnel) | HTTP |
-| **10.0.0.3** | 445 | SMB (backup) | SMB |
+Recouper avec [RESEAU-ET-COMM.md](RESEAU-ET-COMM.md). **Ne pas** prendre `:8080` pour l’UI PyQt6.
+
+| Device | Port | Service **dans le code / templates** | Note |
+|--------|------|--------------------------------------|------|
+| **10.0.0.1** | 11434 | Ollama | Exemple LAN ; défaut code `127.0.0.1` |
+| **10.0.0.1** | 8080 | `gaia-rust-core --role compute` | **Pas** Gaia-Opal UI |
+| **10.0.0.1** | 8001 | `supervisor.py` | Opt-in `GAIA_ALLOW_WEB=1`, défaut bind `127.0.0.1` |
+| **10.0.0.2** | 6333 | Qdrant | Off dans `DEFAULTS` ; on dans `gaia.minipc.json` |
+| **10.0.0.2** | 8000 | RAG compose | `deploy/mini-pc/docker-compose.yml` — non joué |
+| **10.0.0.2** | 8080 | `gaia-rust-core --role rag` | Non compilé dans l’audit |
+| **nœuds** | 15050 UDP | `kernel/transport.py` multicast `224.0.0.150` | Défaut `GAIA_TRANSPORT_PORT` |
+| **JSON Mini-PC** | 8701 | `transport_port` / `peer_port` | Clés JSON ≠ bind UDP |
+| **repli observability** | 18991 | `core/observability.py` `peer_port` | Si la clé JSON est absente |
+| SSH/SMB/Jellyfin | 22 / 445 / 8096 | — | **Hors** services Gaia du dépôt |
 
 ---
 

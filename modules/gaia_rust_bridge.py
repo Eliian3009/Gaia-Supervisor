@@ -25,6 +25,7 @@ from modules.gaia_ffi import (
     bt_sync as _bt_sync,
     usb_scan as _usb_scan,
     is_rust_available,
+    dll_info,
 )
 
 
@@ -45,6 +46,8 @@ def wifi_status() -> dict[str, Any]:
 
 def wifi_connect(ssid: str, password: str | None = None, force: bool = False, **kwargs) -> dict[str, Any]:
     """Connexion Wi-Fi via Rust DLL."""
+    if not (ssid or "").strip():
+        return {"ok": False, "error": "SSID requis"}
     return _wifi_connect(ssid, password)
 
 

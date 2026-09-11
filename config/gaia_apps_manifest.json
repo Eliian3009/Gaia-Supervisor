@@ -128,7 +128,7 @@
       "title": "Chat",
       "description": "Conversation avec Ga-ia",
       "icon": "💬",
-      "factory_path": "gaia_chat",
+      "factory_path": "core.gaia_chat",
       "class_name": "GaiaChatPanel",
       "status": "ok",
       "local_modules": [
@@ -661,9 +661,26 @@
       "gap": null
     },
     {
+      "app_id": "pentest_hub",
+      "title": "Pentest Hub",
+      "description": "Outils d'audit et de test d'intrusion automatisés",
+      "icon": "🔐",
+      "factory_path": "apps.pentest_hub.panel",
+      "class_name": "PentestHubPanel",
+      "status": "local",
+      "local_modules": [
+        "apps/pentest_hub"
+      ],
+      "hf_spaces": [],
+      "integrations": [],
+      "integration_details": [],
+      "note": "Audit local — aucun Space cloud",
+      "gap": null
+    },
+    {
       "app_id": "plugins",
       "title": "Plugins",
-      "description": "Écosystème open-source (V140)",
+      "description": "Écosystème open-source",
       "icon": "🧰",
       "factory_path": "apps.plugins.panel",
       "class_name": "PluginsPanel",
@@ -675,6 +692,24 @@
       "integrations": [],
       "integration_details": [],
       "note": "Écosystème plugins tiers (V140)",
+      "gap": null
+    },
+    {
+      "app_id": "rag",
+      "title": "Documents RAG",
+      "description": "Indexez et interrogez vos documents",
+      "icon": "📚",
+      "factory_path": "apps.rag.panel",
+      "class_name": "RagPanel",
+      "status": "ok",
+      "local_modules": [
+        "apps/rag",
+        "modules/rag_docs"
+      ],
+      "hf_spaces": [],
+      "integrations": [],
+      "integration_details": [],
+      "note": "Indexation et recherche sémantique locale",
       "gap": null
     },
     {
@@ -852,7 +887,7 @@
     {
       "app_id": "system",
       "title": "Système",
-      "description": "Observabilité 2 nœuds (V145)",
+      "description": "Observabilité 2 nœuds",
       "icon": "🖥",
       "factory_path": "apps.system_panel.panel",
       "class_name": "SystemPanel",
@@ -1032,9 +1067,9 @@
     }
   ],
   "counts": {
-    "apps": 32,
-    "registry": 32,
-    "stack": 32,
+    "apps": 34,
+    "registry": 34,
+    "stack": 34,
     "integrations": 11
   }
 }

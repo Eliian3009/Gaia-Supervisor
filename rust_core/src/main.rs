@@ -103,7 +103,7 @@ async fn main() {
 }
 
 async fn ws_handler(
-    ws: WebSocketUpgrade,
+    _ws: WebSocketUpgrade,
     State(_state): State<AppState>,
 ) -> Result<Json<serde_json::Value>, StatusCode> {
     // Endpoint WebSocket — pour l'instant, retourne un JSON indiquant la disponibilité
@@ -112,7 +112,7 @@ async fn ws_handler(
         "status": "ok",
         "message": "WebSocket endpoint available at /ws",
         "protocol": "wss"
-    }))
+    })))
 }
 
 async fn health() -> Json<HealthResponse> {

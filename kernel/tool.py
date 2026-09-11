@@ -553,7 +553,12 @@ class ToolRegistry:
         """Scan complet : modules/ + kernel/ + skills + manifest + integrations aliases.
 
         Idempotent : reset les index avant de rescanner (evite doublons si appele 2x).
+        Conserve les outils plugins (source plugin:*) déjà register_fn.
         """
+        preserved = [
+            t for t in self._tools.values()
+            if str(getattr(t, "source", "") or "").startswith("plugin")
+        ]
         self._tools = {}
         self._categories = {}
         self._tags = {}
@@ -562,6 +567,8 @@ class ToolRegistry:
         self.scan_skills()
         self.scan_gaia_manifest()
         self.scan_integrations()
+        for tool in preserved:
+            self.register(tool)
         self._scanned = True
 
     # ── Interrogation ──────────────────────────────────────────

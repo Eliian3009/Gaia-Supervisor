@@ -93,11 +93,9 @@ QPushButton#nav_module:checked {{
 
 
 def _hex_to_rgba(hex_color: str, alpha: float) -> str:
-    h = hex_color.lstrip("#")
-    if len(h) == 3:
-        h = "".join(c * 2 for c in h)
-    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
-    return f"rgba({r}, {g}, {b}, {alpha})"
+    from ui.qss_qt import qt_rgba_from_hex
+
+    return qt_rgba_from_hex(hex_color, alpha)
 
 
 def status_dot_style(level: str) -> str:
@@ -133,7 +131,9 @@ def copper_console_qss() -> str:
     Fond noir, accents cuivre #B87333, texte blanc/cuivre.
     Glassmorphism : transparence, bordures douces, border-radius.
     """
-    return f"""
+    from ui.qss_qt import sanitize_qt_qss
+
+    return sanitize_qt_qss(f"""
 /* ═══════════════════════════════════════════════════════════════════════════
    GAIA-OPAL — Thème Cuivre / Noir (copper-console.css)
    Fond noir · Accents cuivre #B87333 · Glassmorphism
@@ -325,12 +325,14 @@ QStatusBar {{
     border-top: 1px solid {_hex_to_rgba(C_COPPER, 0.15)};
     font-size: 11px;
 }}
-"""
+""")
 
 
 def glassmorphism_qss() -> str:
     """QSS glassmorphism autonome — transparence, bordures douces, border-radius."""
-    return f"""
+    from ui.qss_qt import sanitize_qt_qss
+
+    return sanitize_qt_qss(f"""
 QFrame {{
     background: {C_GLASS_BG};
     border: 1px solid {C_GLASS_BORDER};
@@ -351,7 +353,7 @@ QWidget#glass_panel:hover {{
     background: rgba(255, 255, 255, 0.05);
     border-color: {C_GLASS_BORDER_COPPER};
 }}
-"""
+""")
 
 
 def responsive_qss() -> str:

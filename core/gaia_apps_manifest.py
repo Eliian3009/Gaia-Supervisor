@@ -61,6 +61,8 @@ _APP_INTEGRATIONS: Dict[str, List[str]] = {
     "vision": [],
     "voice": [],
     "home": [],
+    "pentest_hub": [],
+    "rag": [],
 }
 
 _AGENT_LAYERS: Dict[str, Any] = {

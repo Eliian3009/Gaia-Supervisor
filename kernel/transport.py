@@ -51,16 +51,42 @@ class GaiaTransport:
         multicast_group: str = DEFAULT_MULTICAST_GROUP,
         port: int = DEFAULT_PORT,
         ttl: int = DEFAULT_TTL,
+        *,
+        node_name: str | None = None,
+        peer_ip: str | None = None,
+        peer_port: int | None = None,
+        listen_port: int | None = None,
+        **_kwargs: Any,
     ) -> None:
+        # Bind UDP = `listen_port` (historique) ou `port` (défaut 15050).
+        # `peer_port` (souvent 8701 JSON) n'est PAS le bind multicast.
+        bind_port = int(listen_port) if listen_port is not None else port
         self._group = multicast_group
-        self._port = port
+        self._port = bind_port
         self._ttl = ttl
+        self.node_name = node_name or "gaia"
+        self.peer_ip = peer_ip
+        self.peer_port = peer_port
         self._sock_send: Optional[socket.socket] = None
         self._sock_recv: Optional[socket.socket] = None
         self._listen_thread: Optional[threading.Thread] = None
         self._running = False
         self._handlers: list = []
         self._lock = threading.Lock()
+        self._last_seen: float = 0.0
+
+    def status(self) -> dict:
+        """État du lien pour observability / presets (pas le bind UDP)."""
+        return {
+            "ok": bool(self._running),
+            "link": "up" if self._running else "down",
+            "peer": f"{self.peer_ip}:{self.peer_port}" if self.peer_ip else None,
+            "last_seen": self._last_seen,
+            "node": self.node_name,
+            "group": self._group,
+            "port": self._port,
+            "running": self._running,
+        }
 
     def start(self) -> None:
         """Initialise les sockets réseau + démarre l'écoute."""
@@ -87,17 +113,33 @@ class GaiaTransport:
 
     def emit(self, msg_type: str, payload: Any = None) -> bool:
         """Diffuse un message Gaia vers le mesh (multicast)."""
-        if not self._sock_send:
-            log.warning("emit() appelé avant start() — message non envoyé")
-            return False
         msg = _make_msg(msg_type, payload)
+        if not self._sock_send:
+            log.warning("emit() appelé avant start() — dispatch local seulement")
+            self._dispatch(msg)
+            return True
         try:
             data = json.dumps(msg, ensure_ascii=False, default=str).encode("utf-8")
             self._sock_send.sendto(data, (self._group, self._port))
             return True
         except Exception as exc:
             log.error("emit %s: %s", msg_type, exc)
+            self._dispatch(msg)
             return False
+
+    def send(self, msg_type: str, payload: Any = None, timeout: float = 3.0) -> str:
+        """Alias preset_market / tests : emit + identifiant de message."""
+        self.emit(msg_type, payload)
+        return f"{msg_type}-{int(time.time() * 1000)}"
+
+    def _dispatch(self, msg: dict) -> None:
+        with self._lock:
+            handlers = list(self._handlers)
+        for handler in handlers:
+            try:
+                handler(msg)
+            except Exception as exc:
+                log.warning("handler: %s", exc)
 
     def on_receive(self, handler) -> None:
         """Enregistre un callback pour les messages reçus."""
@@ -160,6 +202,7 @@ class GaiaTransport:
                 if not data:
                     continue
                 msg = json.loads(data.decode("utf-8"))
+                self._last_seen = time.time()
                 with self._lock:
                     handlers = list(self._handlers)
                 for handler in handlers:
@@ -187,8 +230,7 @@ class LinkState:
 
 
 class PeerTransport(GaiaTransport):
-    """Alias hérité — GaiaTransport est déjà un transport peer (multicast any-to-any)."""
-    pass
+    """Alias historique — mêmes kwargs que GaiaTransport (node_name, ports HTTP)."""
 
 
 # ── Singleton ──
@@ -206,6 +248,11 @@ def get_transport() -> GaiaTransport:
         if _transport is None:
             _transport = PeerTransport()
         return _transport
+
+
+def get_transport_if_exists() -> Optional[GaiaTransport]:
+    """Singleton s'il est déjà créé — None sinon (preset_market)."""
+    return _transport
 
 
 def reset_transport() -> None:

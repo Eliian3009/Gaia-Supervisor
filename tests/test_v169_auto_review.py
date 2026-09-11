@@ -31,7 +31,9 @@ def _fake_reviewer(monkeypatch, tmp_path, findings=None):
                     [{"severity": "P1", "line": 1, "rule": "nommage"}])}
     fake.review_file = review_file
     monkeypatch.setitem(sys.modules, "modules.code_reviewer", fake)
-    # force l'import du module (relit sys.modules au 1er appel)
+    monkeypatch.setitem(sys.modules, "code_reviewer", fake)
+    import modules as _modules
+    monkeypatch.setattr(_modules, "code_reviewer", fake, raising=False)
     from core import auto_review as ar
     return ar
 

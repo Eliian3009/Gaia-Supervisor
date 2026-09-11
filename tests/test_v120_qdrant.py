@@ -13,6 +13,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -38,6 +40,7 @@ sys.modules["gaia_common"] = _FakeGC
 import modules.qdrant_index as qi
 
 
+@pytest.mark.network
 def test_enabled_and_status():
     assert qi.enabled() is True
     st = qi.status()
@@ -45,6 +48,7 @@ def test_enabled_and_status():
     assert st["qdrant_up"] is True
 
 
+@pytest.mark.network
 def test_upsert_and_search():
     emb = [0.1] * 768
     chunks = [

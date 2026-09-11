@@ -1,5 +1,10 @@
 # 🗺️ ROADMAP GAIA-SUPERVISOR — 100 VOLUMES (INDEX)
 
+> Index **historique de `main`** — 10 volets × 10 volumes. Non réécrit.  
+> Version fichier produit : [`VERSION`](../../VERSION) = `1.0_Final`.  
+> Réseau / IPs / ports (config réelle) : [../RESEAU-ET-COMM.md](../RESEAU-ET-COMM.md).  
+> Les cases « FAIT » ci-dessous sont le statut **déclaré dans ces volets**, pas une mesure LAN / UI Windows de cet audit.
+
 > 10 volets × 10 volumes | 1 thème tous les 10 volumes
 > Détail complet dans chaque `volet-XX-*.md` de ce dossier.
 

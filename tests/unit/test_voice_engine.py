@@ -7,11 +7,16 @@ Couvre :
 """
 from __future__ import annotations
 
+import sys
 import tempfile
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
+
+# Dépendances optionnelles : les tests patchent pyttsx3 / faster_whisper.
+sys.modules.setdefault("pyttsx3", MagicMock())
+sys.modules.setdefault("faster_whisper", MagicMock())
 
 from modules.voice_engine import VoiceEngine, get_engine, speak, transcribe
 

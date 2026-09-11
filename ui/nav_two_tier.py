@@ -52,6 +52,7 @@ _SUBTABS = {
     "Fichiers": [
         ("Fichiers", "files", None),
         ("Savoir", "knowledge", None),
+        ("RAG", "rag", None),
     ],
     "Réseau": [
         ("Connexion", "connection_hub", None),
@@ -73,6 +74,7 @@ _SUBTABS = {
         ("Sense", "sense", None),
         ("Monde", "world", None),
         ("Unreal", "unreal", None),
+        ("Pentest", "pentest_hub", None),
     ],
 }
 

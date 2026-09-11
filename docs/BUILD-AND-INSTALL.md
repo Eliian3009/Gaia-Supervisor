@@ -2,15 +2,19 @@
 
 **Version courante :** `1.0_Final` (fichier [`VERSION`](../VERSION) à la racine — source unique)
 
-| Artefact | Nom |
-|----------|-----|
-| EXE | `Gaia-Opal-1.2.0-opal.exe` |
-| MSI | `Gaia-Opal-Setup-1.2.0-opal.exe` |
-| UI | titre fenêtre · sidebar · mode simple · colonne état |
+Même dépôt **Windows + Linux / Omarchy**. L’EXE / MSI / Inno Setup est **Windows seulement**. Linux : venv + `scripts/launch-gaia-opal.sh`, ou `deploy/mini-pc/` pour Qdrant/rust-core (**non buildé ici**).
+
+| Artefact | OS | Nom |
+|----------|-----|-----|
+| EXE PyInstaller | Windows | `Gaia-Opal-1.0_Final` (`build_opal.spec`) — **non exécuté** ici |
+| MSI / Inno | Windows | `Gaia-Opal-Setup-*.exe` — **non exécuté** ici |
+| Native FFI | Windows + Linux | `gaia_network.dll` / `libgaia_network.so` (git) |
 
 ---
 
 ## Installateur complet (utilisateur final)
+
+**Windows :**
 
 ```bat
 Install-Gaia.bat
@@ -22,9 +26,9 @@ L'installateur configure automatiquement :
 - **Gaia-Opal-`<version>`.exe** (application PyQt6)
 - **Ollama** + modèle chat
 - **FFmpeg** portable (caméra)
-- **GAIA_BASE** (`%USERPROFILE%\Gaia`)
+- **GAIA_BASE** (`%USERPROFILE%\Gaia` Windows ; Linux : `$HOME/Gaia` ou le clone)
 
-Voir [`installer/README-INSTALLATION.md`](../installer/README-INSTALLATION.md).
+Voir [`installer/README-INSTALLATION.md`](../installer/README-INSTALLATION.md) (chemins Windows **et** Linux).
 
 ---
 
@@ -85,30 +89,32 @@ Entry point PyInstaller : **`gaia_opal.py`** (pas `gaia_app.py`).
 
 ## Installation développeur (sources)
 
-```bat
-Install-Gaia.bat
-```
+**Windows :** `Install-Gaia.bat`  
+**Linux / Omarchy :**
 
-Installe Python 3.11, venv, `requirements.txt`, Ollama, FFmpeg, GAIA_BASE, raccourcis.
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+export GAIA_BASE="$(pwd)"
+./scripts/launch-gaia-opal.sh
+```
 
 ---
 
 ## Lancement sans build
 
-```bat
-Lancer-GaiaOpal.bat
-```
-
-Définit `GAIA_BASE` sur le dépôt et lance `os.py native` via `pythonw` (sans console).
+**Windows :** `Lancer-GaiaOpal.bat` (pythonw, sans console).  
+**Linux / Omarchy :** `./scripts/launch-gaia-opal.sh`
 
 ---
 
 ## Tests après build
 
-### Headless
+### Headless (les deux OS)
 
-```bat
-python scripts\review_loop.py
+```bash
+QT_QPA_PLATFORM=offscreen GAIA_SIM=1 GAIA_TEST_MODE=1 \
+  python -m pytest tests/ -q -m "not slow and not network"
 ```
 
 ### GUI (Windows)
@@ -117,7 +123,7 @@ python scripts\review_loop.py
 Lancer-Tests-GUI.bat
 ```
 
-Vérifie : registre 21 apps, construction des panneaux PyQt6, contrat réseau.
+**Non exécuté** dans l’audit cloud. Le registre compte **34** apps (`apps/registry.py`), pas 21.
 
 ---
 
@@ -134,6 +140,6 @@ Creer-Bureau-Gaia.bat
 | Problème | Piste |
 |----------|-------|
 | EXE ne démarre pas | Lancer `python gaia_opal.py` pour voir la traceback |
-| Ollama down | `Lancer-GaiaOpal-Avec-Ollama.bat` |
+| Ollama down | `ollama serve` (le `.bat` « Avec-Ollama » est **absent** de ce checkout) |
 | Pas de Wi‑Fi réel | Normal en VM — mode SIM auto |
 | Web :8001 refusé | `set GAIA_ALLOW_WEB=1` avant `supervisor.py` |

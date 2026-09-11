@@ -17,7 +17,7 @@ def minimal_global_qss(t: dict | None = None) -> str:
     QTabWidget#inspector_tabs::pane {{ border: none; background: {panel}; }}
     QTabBar::tab {{ background: {panel2}; color: {muted}; padding: 6px 12px; border: 1px solid {line}; border-bottom: none; border-top-left-radius: 6px; border-top-right-radius: 6px; margin-right: 2px; font-size: 10px; }}
     QTabBar::tab:selected {{ background: {panel}; color: {accent}; border-color: {accent}; }}
-    QPushButton#nav:checked {{ background: rgba(212,149,106,0.15); border-color: {accent}; color: {accent}; }}
+    QPushButton#nav:checked {{ background: rgba(212,149,106,38); border-color: {accent}; color: {accent}; }}
     QScrollBar:vertical {{ width: 7px; background: transparent; margin: 2px; }}
     QScrollBar::handle:vertical {{ background: qlineargradient(x1:0,y1:0,x2:1,y2:0, stop:0 {line}, stop:1 {accent}); border-radius: 4px; min-height: 24px; }}
     QScrollBar::handle:vertical:hover {{ background: {accent}; }}

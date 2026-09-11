@@ -51,6 +51,11 @@ def subprocess_run_capture(cmd):
     return p.stdout
 
 
+def _skip_hw_probe() -> bool:
+    """Tests / SIM : pas de scan OpenCV (DSHOW Windows bloque le fil UI)."""
+    return os.environ.get("GAIA_TEST_MODE") == "1" or os.environ.get("GAIA_SIM") == "1"
+
+
 def _cameras_via_subprocess(max_index: int = 8) -> list:
     """Ouvre cv2.VideoCapture dans un SOUS-PROCESS isole.
 
@@ -58,8 +63,13 @@ def _cameras_via_subprocess(max_index: int = 8) -> list:
     Python) qui tue le process -> crash de l'UI au boot du panneau Vision.
     En isolant dans un subprocess, seul lui meurt ; l'UI principale survit.
     Retourne [] si le subprocess crash/timeout (aucune camera utilisable).
+    DirectShow = Windows ; V4L2 = Linux / Omarchy.
     """
-    import subprocess, json, tempfile, sys, os
+    import subprocess, json, tempfile, sys
+    if _skip_hw_probe():
+        return []
+    backend = "cv2.CAP_DSHOW" if sys.platform == "win32" else "cv2.CAP_V4L2"
+    timeout_s = 4 if sys.platform == "win32" else 3
     script = (
         "import sys, json\n"
         "try:\n"
@@ -70,7 +80,7 @@ def _cameras_via_subprocess(max_index: int = 8) -> list:
         f"for i in range({max_index}):\n"
         "    cap = None\n"
         "    try:\n"
-        "        cap = cv2.VideoCapture(i, cv2.CAP_DSHOW)\n"
+        f"        cap = cv2.VideoCapture(i, {backend})\n"
         "        ok = False\n"
         "        if cap.isOpened():\n"
         "            ok, _ = cap.read()\n"
@@ -93,7 +103,7 @@ def _cameras_via_subprocess(max_index: int = 8) -> list:
             tmp = f.name
         p = subprocess.run([sys.executable, tmp],
                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                           timeout=20, text=True, errors="replace")
+                           timeout=timeout_s, text=True, errors="replace")
         try:
             return json.loads(p.stdout.strip() or "[]")
         except Exception:
@@ -111,14 +121,16 @@ def _cameras_via_subprocess(max_index: int = 8) -> list:
 def list_cameras(max_index: int = 8):
     """Retourne la liste des cameras detectees (index + nom dshow reel).
 
-    L'ouverture DSHOW est isolee dans un subprocess (voir _cameras_via_subprocess)
-    car DSHOW leve une exception C++ native non rattrapable qui crashait l'UI.
+    L'ouverture camera est isolee dans un subprocess (voir _cameras_via_subprocess)
+    car DirectShow leve une exception C++ native non rattrapable qui crashait l'UI.
     """
+    if _skip_hw_probe():
+        return []
     try:
-        import cv2
+        import cv2  # noqa: F401 — présence OpenCV avant le subprocess
     except Exception:
         return []
-    dshow = list_dshow_names()
+    dshow = list_dshow_names() if os.name == "nt" else {}
     cams = _cameras_via_subprocess(max_index)
     for c in cams:
         if isinstance(c, dict) and "index" in c:
@@ -128,6 +140,8 @@ def list_cameras(max_index: int = 8):
 
 def list_audio_devices():
     """Retourne micros (input) et enceintes (output) via sounddevice."""
+    if _skip_hw_probe():
+        return {"mics": [], "speakers": []}
     mics, speakers = [], []
     try:
         devs = sd.query_devices()

@@ -1,8 +1,8 @@
-# Applications Gaia-Opal — 32 apps
+# Applications Gaia-Opal — 34 apps
 
-**Version :** `1.0_Final` · Registre : `apps/registry.py` (`_APPS`, 32 entrées) · Ergonomie : `core/module_ergonomics.py`
+**Version :** `1.0_Final` · Registre : `apps/registry.py` (`_APPS`, 34 entrées) · Ergonomie : `core/module_ergonomics.py`
 
-> Source de vérité : `apps/registry.py`. Liste générée le 2026-08-13 (audit-coherence-v1) — **32 apps**.
+> Source de vérité : `apps/registry.py`. Liste alignée sur le registre courant — **34 apps**.
 
 | # | ID | Titre | Icône | Description |
 |---|-----|-------|-------|-------------|
@@ -38,6 +38,8 @@
 | 30 | `voice` | Voix | 🔊 | Assistant vocal |
 | 31 | `home` | Maison | 🏠 | Domotique |
 | 32 | `studio3d` | 3D | 🧊 | Génération STL |
+| 33 | `pentest_hub` | Pentest Hub | 🔐 | Audit local (Trust=0) |
+| 34 | `rag` | Documents RAG | 📚 | Indexation et recherche sémantique locale |
 
 ## Niveaux d'usage (ergonomie)
 

@@ -154,7 +154,13 @@ def test_expert_window_switches_all_modules():
             idx = win.panels.currentIndex()
             assert idx >= 0, spec.app_id
     finally:
+        if hasattr(win, "expert_shell"):
+            win.expert_shell.stop_timers()
+        if hasattr(win, "status_column"):
+            win.status_column.stop_timers()
         win.close()
+        win.deleteLater()
+        _app().processEvents()
 
 
 if __name__ == "__main__":

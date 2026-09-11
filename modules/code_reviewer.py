@@ -2,7 +2,7 @@
 
 Relit un fichier source du projet, demande au modele de corriger les bugs et
 d'optimiser, renvoie le code corrige + explications.
-Modele configurable via D:\\Gaia\\config\\gaia.json ("reviewer_model", defaut
+Modele configurable via GAIA_BASE/config/gaia.json ("reviewer_model", defaut
 nemotron-3-ultra:cloud). Supporte aussi un endpoint OpenAI-compatible externe
 (portail Hermes / nemotron v3) via "reviewer_base" + "reviewer_model".
 
@@ -107,6 +107,12 @@ def review_file(path: str, model: str = None, max_lines: int = 2000, extra_promp
         {"role": "user", "content": user_content},
     ]
     num_ctx = max(4096, min(32768, len(src) // 2 + 2048))
+    if os.environ.get("GAIA_TEST_MODE") == "1":
+        return {
+            "ok": False,
+            "error": "revue indisponible (GAIA_TEST_MODE)",
+            "model": model or REVIEWER_MODEL,
+        }
     # retry avec backoff (Ultra repond parfois sans <<FIXED>>, ou rate-limit 429)
     last = None
     import time as _time

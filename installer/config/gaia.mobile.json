@@ -11,5 +11,6 @@
   "mqtt_host": "127.0.0.1",
   "mqtt_port": 1883,
   "mqtt_topic_prefix": "gaia/heartbeat",
-  "mqtt_interval": 30.0
+  "mqtt_interval": 30.0,
+  "surface": "chat"
 }

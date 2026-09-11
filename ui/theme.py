@@ -31,8 +31,8 @@ THEME: dict[str, Any] = {
     "warning":      "#f0b848",
     "danger":       "#e85a30",
     "selection":    "#3d2414",
-    "hover_rgba":   "rgba(240, 144, 64, 0.35)",
-    "hover_soft":   "rgba(240, 144, 64, 0.08)",
+    "hover_rgba":   "rgba(240,144,64,89)",
+    "hover_soft":   "rgba(240,144,64,20)",
     "radius":       "10px",
     "radius_lg":    "12px",
     "font_family":  "'Nunito','Quicksand','Segoe UI',sans-serif",
@@ -76,11 +76,9 @@ FONT_ZOOM_MAX = 1.6
 
 
 def _hover(hex_color: str, alpha: float) -> str:
-    h = hex_color.lstrip("#")
-    if len(h) == 3:
-        h = "".join(c * 2 for c in h)
-    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
-    return f"rgba({r}, {g}, {b}, {alpha})"
+    from ui.qss_qt import qt_rgba_from_hex
+
+    return qt_rgba_from_hex(hex_color, alpha)
 
 
 def sync(t: dict[str, Any] | None = None) -> dict[str, Any]:

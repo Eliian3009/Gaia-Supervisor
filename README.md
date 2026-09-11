@@ -1,65 +1,106 @@
-# ▌GAIA-OS / Gaia-Opal — v11.0.0
+# ▌GAIA-OS / Gaia-Opal
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
-[![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](requirements.txt)
-[![Rust](https://img.shields.io/badge/rust-1.80+-orange.svg)](rust/Cargo.toml)
-[![Statut](https://img.shields.io/badge/statut-actif-green.svg)](#-statut-du-dépôt)
+[![Python 3.11–3.12](https://img.shields.io/badge/python-3.11%E2%80%933.12-blue.svg)](pyproject.toml)
+[![Rust optionnel](https://img.shields.io/badge/rust-optionnel-orange.svg)](rust_core/Cargo.toml)
 
-**Gaia-OS** est le noyau local (kernel, services, ToolRegistry). **Gaia-Opal** est l'interface bureau PyQt6 — compagnon **Ga-ia**, **offline-first**, **Trust=0**, interface **100 % française**. Le **Rust Core** est le serveur HTTP haute performance (Axum + CLI clap).
+**Gaia-OS** est le noyau local (kernel, services, ToolRegistry). **Gaia-Opal** est l'interface bureau PyQt6 — compagnon **Ga-ia**, **offline-first**, **Trust=0**, interface **française**. Le **Rust Core** (`gaia-rust-core`) est le serveur HTTP optionnel (Axum + CLI clap).
 
-> **Version :** `v11.0.0` · **Entrée UI :** `gaia_opal.py`  
-> **Dépôt :** [github.com/Eliian3009/Gaia-Supervisor](https://github.com/Eliian3009/Gaia-Supervisor) *(privé — préparation publication)*  
-> **Doc :** [`docs/README.md`](docs/README.md) · **État réel :** [`ETAT-PROJET.md`](ETAT-PROJET.md)
+> **Version fichier :** [`VERSION`](VERSION) → **`1.0_Final`** (aussi `pyproject.toml`).  
+> Un libellé marketing **« v11.0.0 »** reste dans le README historique de `main` et dans `docs/RELEASE.md` — ce n’est **pas** la version du fichier `VERSION`.  
+> **Entrée UI :** `gaia_opal.py` via `gaia_opal_run.py`  
+> **Dépôt :** [github.com/Eliian3009/Gaia-Supervisor](https://github.com/Eliian3009/Gaia-Supervisor)  
+> **Doc :** [`docs/README.md`](docs/README.md) · **État mesuré :** [`ETAT-PROJET.md`](ETAT-PROJET.md) · **Réseau :** [`docs/RESEAU-ET-COMM.md`](docs/RESEAU-ET-COMM.md)
+
+Le même dépôt cible **Windows** (PC-Puissance) **et Linux / Omarchy** (Mini-PC, tablette). Ce n’est **pas un projet Windows-only**.
+
+## Surfaces cibles (produit)
+
+Quatre interfaces **plus** deux canaux chat. Ne pas élargir iPhone / WhatsApp au-delà du chat.
+
+| # | Surface | OS / canal | Quoi | Stack |
+|---|---------|------------|------|--------|
+| 1 | **UI Windows** | Windows 11 (PC-Puissance) | Bureau Gaia-Opal, **34 apps** | **Python / PyQt6** (`gaia_opal.py`) |
+| 2 | **Runtime partagé** | Windows **et** Linux | Kernel, transport UDP, services | Python glue ; **Rust** hot path HTTP/mesh/FFI (`rust_core`, `gaia-network`) |
+| 3 | **UI Linux Omarchy** | Mini-PC / tablette | Lanceurs + config **Linux** (pas un port des `.bat`) | `scripts/launch-gaia-opal.sh`, `gaia.minipc.json` / `gaia.omarchy.json` / `gaia_tablet.py` |
+| 4 | **Mobile iPhone** | iOS | **Chat seulement** — pas les 34 apps | Client (`gaia.mobile.json`, `surface: chat`) |
+| 5 | **Page web** | Navigateur | Surface réelle **opt-in** Trust=0 | `supervisor.py` `GAIA_ALLOW_WEB=1` → `127.0.0.1:8001` (pas d’exposition publique) |
+| 6 | **WhatsApp** | Messagerie | Canal **chat seulement** | **Non implémenté** dans ce dépôt (pas de module) |
+
+iPhone / WhatsApp : **pas la suite** d’apps (Pentest Hub, RAG UI, etc.). La tablette Omarchy (calendrier / météo) n’est **pas** l’iPhone.
 
 ---
 
 ## ⏸ Statut du dépôt
 
-| | |
-|---|---|
-| **Publication publique** | **En attente** — ne pas rendre le dépôt public tant que la validation terrain Windows n'est pas terminée |
-| **Branche de référence** | `main` |
-| **Cible utilisateur** | Windows 10/11 · Python 3.11 · Ollama local · Rust 1.80+ |
-| **Tests** | **190+ tests** (152 Python + 38 Rust) |
-| **TODO** | **0** |
-| **Fonctionnalités UI** | ✅ 34 apps · 12+ modules · Pentest Hub · RAG · Thème cuivre/noir |
+Branche de référence : **`main`**. Corrections ci-dessous = `main` + faits mesurés / lus dans le code.
+
+| | Sur `main` (README historique) | Réalité fichier / audit cloud Linux (2026-09-11) |
+|---|---|---|
+| **Publication publique** | En attente — validation terrain Windows | Inchangé ([`docs/PUBLICATION.md`](docs/PUBLICATION.md)) |
+| **Cible OS** | Windows 10/11 · Python 3.11 · Ollama · Rust 1.80+ | **Windows + Linux/Omarchy** ; Python **3.11–3.12** (`pyproject.toml`) ; Rust **optionnel** |
+| **Tests** | « 190+ tests (152 Python + 38 Rust) » | Suite CI-like `tests/` : **877 passed**, 14 skipped, 37 deselected. `cd rust_core && cargo test` : **52 passed** (rustls ; `--offline` OK après fetch) |
+| **TODO** | « 0 » | Des `TODO` existent encore dans le code |
+| **Fonctionnalités UI** | 34 apps · Pentest Hub · RAG · thème cuivre/noir | **34** `AppSpec` dans `apps/registry.py`. UI **non validée visuellement** dans cet audit |
 
 ---
 
 ## 🗺️ Architecture 4-Device
 
-| Device | OS | Rôle | IP |
-|--------|-----|------|-----|
-| **PC-Puissance** | Windows 11 | Compute + Interface | `10.0.0.1` |
-| **Mini-PC** | Omarchy | IA Centrale (Gaia-OS + Qdrant + RAG) | `10.0.0.2` |
-| **Tablette** | Omarchy | Calendrier / Météo / Nouvelles | `10.0.0.10` |
-| **iPhone** | iOS 26 | Accès distant IA | `10.0.0.11` |
+Plan **écrit sur `main`**. IPs = templates du dépôt, **pas un LAN pingé** ici. Détail ports/bus : [`docs/RESEAU-ET-COMM.md`](docs/RESEAU-ET-COMM.md).
+
+| Device | OS visé | Rôle | IP d’exemple | Fichier qui pose l’IP |
+|--------|---------|------|--------------|------------------------|
+| **PC-Puissance** | Windows 11 | Compute + interface PyQt6 | `10.0.0.1` | `installer/config/gaia.windows.json` |
+| **Mini-PC cluster** | Omarchy | Gaia-OS + Qdrant + RAG | `10.0.0.2` | **`config/gaia.minipc.json`** — pas `gaia.omarchy.json` |
+| **Omarchy isolé** | Omarchy | nœud `isolated` | *aucune* | `installer/config/gaia.omarchy.json` |
+| **Tablette** | Omarchy | Calendrier / Météo / Nouvelles | `10.0.0.10` dans `deploy/` | `gaia.tablet.json` : `tablet_ip` **vide** |
+| **iPhone** | **iOS** | **Chat seulement** (pas les 34 apps) | `10.0.0.11` dans `deploy/` | `gaia.mobile.json` sans IP, `surface: chat` |
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│                          RÉSEAU LOCAL 10.0.0.0/24                    │
+│                     RÉSEAU LOCAL D’EXEMPLE 10.0.0.0/24               │
 │                                                                      │
 │   ┌─────────────────┐     RJ45      ┌─────────────────┐             │
 │   │  PC-Puissance   │◄─────────────►│    Mini-PC      │             │
 │   │  10.0.0.1       │    direct     │    10.0.0.2     │             │
-│   │  Windows 11     │               │    Omarchy      │             │
+│   │  Windows 11     │  rj45_only    │    Omarchy      │             │
 │   │  PyQt6 + Rust   │               │    Full Gaia-OS │             │
 │   └───────┬─────────┘               └─────────────────┘             │
 │           │                                                          │
-│           │ WiFi                                                     │
+│           │ WiFi (clients, ≠ lien cluster)                           │
 │   ┌───────┴─────────┐               ┌─────────────────┐             │
 │   │    Tablette     │               │     iPhone      │             │
 │   │    10.0.0.10    │               │    10.0.0.11    │             │
-│   │    Omarchy      │               │    iOS 26       │             │
+│   │    Omarchy      │               │    iOS          │             │
 │   └─────────────────┘               └─────────────────┘             │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
+Mesh YAML `gaia_common.cfg` : nœuds `pc-puissance`, `mini-pc` ; `gateway: "10.0.0.1"` ; `link_policy: "rj45_only"`.  
+NAS / caméra / DHCP `10.0.0.100–200` : **aspirational**. Scripts `deploy/` **non exécutés** ici.
+
+### Ports (code / templates — pas un service qui tourne ici)
+
+| Service | Défaut | Note |
+|---------|--------|------|
+| Ollama | `11434` | Code : `127.0.0.1` ; exemples LAN : `10.0.0.1:11434` |
+| API web `supervisor.py` | `127.0.0.1:8001` | Opt-in `GAIA_ALLOW_WEB=1` |
+| Gaia-Opal UI | *aucun HTTP* | **PyQt6** — pas `:8080` |
+| Rust Core | `0.0.0.0:8080` | `gaia-rust-core` — **non compilé** ici |
+| Qdrant | `127.0.0.1:6333` | **off** dans `DEFAULTS` ; **on** dans `gaia.minipc.json` |
+| RAG compose | `:8000` | `deploy/mini-pc/docker-compose.yml` — **non joué** |
+| UDP mesh kernel | `224.0.0.150:15050` | `kernel/transport.py` (`GAIA_TRANSPORT_PORT`) |
+| JSON `transport_port` | `8701` | Mini-PC JSON — **≠** bind UDP 15050 |
+| Repli `peer_status` | `18991` | `observability.py` si `peer_port` absent |
+
 ---
 
-## 🎨 Interface Gaia-Opal v11.0.0
+## 🎨 Interface Gaia-Opal
 
 ### 34 Applications organisées en 9 groupes
+
+Registre : `apps/registry.py`.
 
 | Groupe | Applications |
 |--------|-------------|
@@ -73,35 +114,23 @@
 | 📁 **Savoir & Documents** | Savoir, Documents RAG |
 | ⚙️ **Système** | Paramètres, Système |
 
-### 🔐 Pentest Hub — 12 onglets, 50+ boutons automatisés
+### 🔐 Pentest Hub — 13 onglets
 
 ![Pentest Hub](docs/validation/screenshots/pentest_hub.png)
 
-| Onglet | Fonctionnalités |
-|--------|-----------------|
-| 🔍 **Scan** | Nmap rapide/complet/UDP, OS detection, vulnérabilités, découverte réseau |
-| 💥 **Exploit** | vsftpd backdoor, FTP anonyme, listener Netcat, élévation privilèges |
-| 🔓 **Bruteforce** | Hydra FTP/SSH/HTTP, Medusa SSH |
-| 🌐 **Web** | Nikto, Dirb, Gobuster, Burp Suite, DVWA, SQLi test, XSS test |
-| 📡 **Réseau** | Wireshark, Netcat listen/scan/receive/connect |
-| 🔑 **Post-Exploit** | Sysinfo, privesc, dump, latéral, persistance, clean, keylogger, screenshot, Meterpreter |
-| 📋 **Rapport** | Générer, JSON, HTML, checklist, template, historique |
-| 🕵️ **OSINT** | Whois, DNS, Shodan, theHarvester, Sherlock, HIBP, Censys, Dorks, Wayback, Recon-ng |
-| 🚀 **Autopilot** | Séquence automatisée scan → exploit → rapport |
-| 🌐 **Cluster** | Multi-nœuds, scan distribué, agrégation résultats |
-| 🏆 **CTF** | 6 challenges intégrés avec score |
-| 🔊 **Voix** | Commandes vocales prédéfinies + TTS |
+Le README de `main` disait « 12 onglets ». Le code (`apps/pentest_hub/panel.py`) en compte **13** (Scan, Exploit, Bruteforce, Web, Réseau, Post-Exploit, **Batch**, Rapport, OSINT, Autopilot, Cluster, CTF, Voix). Boutons UI sous Trust=0 — **aucun pentest réel** dans cet audit.
 
 ### 📚 RAG Documents
 
 ![RAG Documents](docs/validation/screenshots/rag.png)
 
-- **Indexation** : PDF, DOCX, TXT, MD, CSV, JSON, LOG
-- **Recherche sémantique** : Embeddings Ollama (nomic-embed-text) + Qdrant
-- **Chat contextuel** : Réponses basées sur les documents indexés
-- **Drag & drop** : Glisser-déposer des fichiers à indexer
+- **Indexation** : PDF, DOCX, TXT, MD, CSV, JSON, LOG (`modules/rag_docs.py`)
+- **Recherche sémantique** : embeddings Ollama + Qdrant **si** `qdrant_enabled` — **false** dans `DEFAULTS`
+- Chat contextuel / drag & drop : présents dans l’UI — **non validés live** ici
 
 ### 🎨 Thème Cuivre/Noir
+
+Captures versionnées dans `docs/validation/screenshots/` (une par app + extras). Non revérifiées visuellement dans l’audit cloud.
 
 | Cube | Ga-ia Hub |
 |------|-----------|
@@ -123,119 +152,139 @@
 
 ## 🦀 Rust Core
 
-### DLL/SO natifs
+### DLL/SO natifs (fichiers git)
 
-| Plateforme | Fichier | Taille | Fonctionnalités |
-|------------|---------|--------|-----------------|
-| **Windows** | `modules/gaia_network.dll` | 3.5 MB | Wi-Fi, Bluetooth, USB |
-| **Linux** | `modules/libgaia_network.so` | 3.1 MB | Wi-Fi, Bluetooth, USB |
+| Plateforme | Fichier | Fonctionnalités visées |
+|------------|---------|------------------------|
+| **Windows** | `modules/gaia_network.dll` | Wi-Fi, Bluetooth, USB |
+| **Linux / Omarchy** | `modules/libgaia_network.so` | Wi-Fi, Bluetooth, USB |
 
-### Commandes CLI
+macOS `.dylib` : nom dans `gaia_ffi.py`, **fichier absent**. Sous `GAIA_TEST_MODE=1` le FFI **ne charge pas** ces binaires.
+
+### Commandes CLI (`rust_core/src/cli.rs`)
+
+Défaut réel : `--host 0.0.0.0 --port 8080 --role compute`. Le README de `main` montrait `--port 8000` pour le Mini-PC : **c’est le RAG compose**, pas rust-core.
 
 ```bash
-# Démarrage basique (port 8080, rôle compute)
-gaia-rust-core
+# PC-Puissance (défaut)
+gaia-rust-core --role compute
 
-# Mini-PC (rôle rag)
-gaia-rust-core --port 8000 --role rag
+# Mini-PC (même port 8080, rôle rag)
+gaia-rust-core --port 8080 --role rag
 
-# Avec config et logs debug
-gaia-rust-core --port 8080 --role compute --config gaia.json --log-level debug
-
-# Mode systemd (non-interactif)
 gaia-rust-core --no-interactive --port 8080
-
-# Afficher la config
-gaia-rust-core --show-config --port 9090 --role rag
-
-# Help
+gaia-rust-core --show-config
 gaia-rust-core --help
-gaia-rust-core --version
 ```
+
+Rôles : `compute` \| `rag` \| `display` \| `mobile`. Binaire compilé ici : `rust_core/target/release/gaia-rust-core` (`--show-config` → `0.0.0.0:8080`). `cargo test --offline` OK **après** un `cargo test` / `cargo fetch` en ligne (crates.io).
 
 ---
 
 ## 🚀 Lancement
 
-### Interface PyQt6 (Windows)
+Prérequis : Python **3.11 ou 3.12**, venv, `pip install -r requirements.txt`. Ollama **optionnel** (`http://127.0.0.1:11434`, ou `http://10.0.0.1:11434` si le LLM est sur le PC-Puissance). Rust optionnel. PyQt6 requis pour l’UI.
 
-```bash
-cd C:\Users\sangoku\Gaia-Supervisor
-.venv\Scripts\python.exe gaia_opal.py
+### Windows (PC-Puissance) — comme sur `main`
+
+```bat
+Install-Gaia.bat
+Lancer-GaiaOpal.bat
+Lancer-GaiaOpal-Mode-Simple.bat
+Lancer-GaiaOpal-Mode-Expert.bat
+Lancer-GaiaOpal-Standalone.bat
 ```
 
-### Build EXE (PyInstaller)
+Chaîne : lanceur → `scripts/launchers/_boot.bat` → `gaia_opal_run.py` → `os.py native` → `gaia_opal.py`.  
+**Non exécuté** dans cet audit Linux (pas de chemin machine en dur).
 
 ```bash
-.venv\Scripts\activate
 pyinstaller build_opal.spec --noconfirm --clean
-# Sortie : dist/Gaia-Opal-v11.0.0/
 ```
 
-### Prérequis
+Sortie visée : `dist/Gaia-Opal-1.0_Final/` (fichier `VERSION`). PyInstaller **non exécuté** ici.
 
-- Python 3.11+
-- Ollama installé et en cours d'exécution (`ollama serve`)
-- (Optionnel) ComfyUI pour la génération d'images
-- (Optionnel) Rust 1.80+ pour le Rust Core
+### Linux / Omarchy
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+export GAIA_BASE="$(pwd)"          # ou $HOME/Gaia
+./scripts/launch-gaia-opal.sh
+# nœud isolé (mesh coupé)
+./scripts/launch-gaia-opal-standalone.sh
+```
+
+Mini-PC Qdrant/RAG : `deploy/mini-pc/` — **non joué**. Sur un bureau Omarchy, **ne pas** forcer `DISPLAY=:1` ni `QT_QPA_PLATFORM=xcb`.
+
+Web navigateur (surface 5, Trust=0) : `GAIA_ALLOW_WEB=1` puis `python os.py web` — bind **`127.0.0.1:8001`**, pas une expo publique. WhatsApp (surface 6) : canal chat **non implémenté**.
+
+### Tester
+
+```bash
+python -m tests.test_imports
+QT_QPA_PLATFORM=offscreen GAIA_SIM=1 GAIA_TEST_MODE=1 \
+  python -m pytest tests/ -q -m "not slow and not network" --timeout=25 --timeout-method=thread
+```
+
+Windows : `set QT_QPA_PLATFORM=offscreen`. Journal : [`TEST_LOG.md`](TEST_LOG.md).
+
+---
+
+## Windows vs Omarchy (fichiers)
+
+| | **Windows (PC-Puissance)** | **Linux / Omarchy** |
+|--|---------------------------|---------------------|
+| Cluster | `gaia.windows.json` `10.0.0.1` ↔ peer `10.0.0.2` | Mini-PC : `gaia.minipc.json` `10.0.0.2` ; isolé : `gaia.omarchy.json` sans IP |
+| Ollama LAN | `configure_ollama_rj45.ps1` — **non exécuté** | Client `http://10.0.0.1:11434` si le LLM est sur le PC |
+| FFI | `gaia_network.dll` | `libgaia_network.so` |
+| Wi-Fi / USB PnP | netsh / PowerShell | pas de netsh ; PnP skip hors Windows |
+| Caméras | DirectShow | V4L2 |
+| Série | `COM3` | `/dev/ttyUSB0` |
+| Standalone | `Lancer-GaiaOpal-Standalone.bat` | `scripts/launch-gaia-opal-standalone.sh` |
 
 ---
 
 ## 📊 Métriques système
 
-Gaia-Opal surveille en temps réel :
-
-- **CPU** : Utilisation processeur
-- **RAM** : Mémoire utilisée/disponible
-- **GPU** : Utilisation NVIDIA (nvidia-smi)
-- **VRAM** : Mémoire vidéo (total, utilisé, libre)
-- **Disque** : Espace par partition
-- **Réseau** : WiFi, Bluetooth, USB
+L’UI surveille CPU, RAM, GPU NVIDIA (`nvidia-smi`), VRAM, disque, pastilles Wi‑Fi/BT/USB. En test : backends **sim**, pas de netsh réel.
 
 ---
 
 ## 🔒 Sécurité (Trust=0)
 
-- Aucun secret en clair dans le code
-- Aucune connexion internet non autorisée
-- Validation des entrées utilisateur
-- Permissions fichiers strictes
-- Journalisation des actions
-- Audit sécurité intégré (Pentest Hub)
+- Config via `GAIA_BASE` / `core.gaia_common` — pas de chemin personnel dans les lanceurs
+- Actions sortantes : confirmation UI + jetons (`core/confirm_tokens.py`)
+- Contrat outils : `{"ok": true, ...}` / `{"ok": false, "error": "..."}`
+- Web et HF Spaces **opt-in**
+- Le panneau Pentest Hub **n’est pas** l’audit produit (`core/security_audit.py`)
 
 ---
 
 ## 📝 Roadmap
 
-### Phase 1 — Consolidation ✅
-- [x] Chat IA local (13 modèles)
-- [x] Scan réseau WiFi/Bluetooth/USB
-- [x] Génération d'images (FLUX/SDXL)
-- [x] Surveillance système (CPU/RAM/GPU/VRAM)
-- [x] Audit sécurité basique
-- [x] Pentest Hub (50+ boutons, 12 onglets)
-- [x] RAG Documents (PDF/DOCX/TXT/MD)
-- [x] Thème cuivre/noir avec glassmorphism
-- [x] DLL/SO natifs (Windows + Linux)
-- [x] 34 apps UI
+Reprise des phases du README de `main`. Les cases ne sont **pas** une preuve d’usage terrain.
 
-### Phase 2 — Enrichissement (Mois 1-2)
-- [ ] Voix (TTS + STT local) — partiel
-- [ ] Terminal distant (SSH)
-- [ ] Notifications push
-- [ ] Kanban/Projets
+### Phase 1 — Consolidation (présent dans le code)
 
-### Phase 3 — Multi-devices (Mois 2-3)
-- [ ] Déploiement Mini-PC
-- [ ] Mesh RJ45
-- [ ] Sync multi-devices
-- [ ] Accès iPhone
+- [x] Chat IA local (Ollama si le service tourne — **non live ici**)
+- [x] Scan réseau WiFi/Bluetooth/USB (SIM en test)
+- [x] Génération d'images / surveillance système / Pentest Hub / RAG / thème / DLL+SO / 34 apps
 
-### Phase 4 — Avancé (Mois 3-6)
-- [ ] Vision IA (4070 Ti)
-- [ ] Gaia 3D (STL)
-- [ ] Marketplace plugins
-- [ ] Mode multi-user
+### Phase 2 — Enrichissement
+
+- [ ] Voix TTS/STT — code partiel, extras pip non installés ici
+- [ ] Terminal distant (SSH), notifications push, Kanban
+
+### Phase 3 — Multi-devices
+
+- [ ] Déploiement Mini-PC / mesh RJ45 / sync / iPhone — scripts `deploy/` **non joués**. UDP `224.0.0.150:15050` dans `kernel/transport.py`
+
+### Phase 4 — Avancé
+
+- [ ] Vision IA, Gaia 3D, marketplace plugins, multi-user
+
+Index volumes : [`docs/roadmap/README.md`](docs/roadmap/README.md) (historique produit sur `main`, non réécrit).
 
 ---
 
@@ -243,49 +292,35 @@ Gaia-Opal surveille en temps réel :
 
 ```
 Gaia-Supervisor/
-├── gaia_opal.py              # Interface PyQt6 (Windows)
+├── VERSION                   # 1.0_Final
+├── gaia_opal.py              # Interface PyQt6
 ├── gaia_opal_run.py          # Launcher recommandé
+├── os.py                     # Boot kernel native|web|audit
 ├── build_opal.spec           # Spec PyInstaller
+├── gaia_common.cfg           # Mesh RJ45 (pc-puissance / mini-pc)
 ├── modules/
-│   ├── gaia_network.dll      # DLL Windows (Wi-Fi/BT/USB)
-│   ├── libgaia_network.so    # SO Linux (Wi-Fi/BT/USB)
-│   ├── gaia_rust_bridge.py   # Bridge Rust → Python
-│   ├── gaia_ffi.py           # FFI C ABI
-│   ├── rag_docs.py           # RAG Documents
-│   ├── network_devices.py    # Contrôle réseau
-│   └── ...                   # 50+ modules
-├── apps/
-│   ├── registry.py           # Registre 34 apps
-│   ├── base.py               # BaseAppPanel
-│   ├── pentest_hub/          # Pentest Hub (12 onglets)
-│   ├── rag/                  # RAG Documents
-│   └── ...                   # 34 panneaux UI
-├── ui/
-│   ├── card_styles.py        # Thème cuivre/noir
-│   ├── card_qss.py           # QSS glassmorphism
-│   └── color_constants.py    # Palette cuivre
-├── rust/                     # Rust Core (Axum)
-├── skills/
-│   └── pentest-lab/          # 10 skills pentest
-├── docs/
-│   ├── RELEASE.md            # Notes de version v11
-│   └── ARCHITECTURE.md       # Documentation
-├── scripts/                  # Scripts utilitaires
-└── tests/                    # Tests (190+ total)
+│   ├── gaia_network.dll      # Windows
+│   ├── libgaia_network.so    # Linux / Omarchy
+│   ├── gaia_rust_bridge.py
+│   ├── gaia_ffi.py
+│   └── rag_docs.py
+├── apps/registry.py          # 34 apps
+├── rust/  rust_core/
+├── tests/
+├── installer/
+├── deploy/                   # 4 devices — scripts non exécutés
+├── scripts/launch-gaia-opal.sh
+└── docs/
 ```
 
 ---
 
 ## 🤝 Contribution
 
-Les contributions sont les bienvenues ! Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour les guidelines.
+Voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
 ## 📄 Licence
 
 MIT — voir [LICENSE](LICENSE).
-
----
-
-*Gaia-Opal v11.0.0 · 34 apps · 12+ modules · Pentest Hub · RAG · 190+ tests · offline-first · Trust=0 · 100% FR*

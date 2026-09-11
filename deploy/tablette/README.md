@@ -51,28 +51,32 @@ deploy/tablette/
 
 ## 🌐 Résultat sur la tablette
 
-Après exécution du script :
+Après exécution du script (**script non joué dans l’audit cloud**) :
 
-| Service | URL | Statut |
-|---------|-----|--------|
-| **Gaia-OS** | `http://10.0.0.10:8080` | ✅ En ligne |
+| Service | URL | Réalité code |
+|---------|-----|----------------|
+| **Gaia-Opal / Gaia-OS** | application **PyQt6** (`gaia_opal_run.py`) | **Pas** `http://10.0.0.10:8080` |
+| **rust-core** (si lancé `--role display`) | `http://10.0.0.10:8080/health` | `gaia-rust-core` — **non compilé** ici |
+
+`installer/config/gaia.tablet.json` : `tablet_ip` **vide**. L’IP `10.0.0.10` est celle de `deploy/tablette/setup.sh`, pas du JSON installateur. Recouper : [RESEAU-ET-COMM.md](../docs/RESEAU-ET-COMM.md).
 
 ---
 
 ## 📋 Commandes utiles
 
 ```bash
-sudo systemctl status gaia-tablette    # Statut Gaia-OS
+sudo systemctl status gaia-tablette    # Statut (si le service existe)
 sudo journalctl -u gaia-tablette -f    # Logs
-curl http://localhost:8080/health      # Test Gaia-OS
+# rust-core seulement (pas l'UI PyQt6)
+curl http://localhost:8080/health
 ```
 
 ---
 
 ## 🌐 Accès depuis les autres devices
 
-| Depuis | URL |
-|--------|-----|
+| Depuis | URL (rust-core, pas l’UI) |
+|--------|---------------------------|
 | **PC-Puissance** (10.0.0.1) | `curl http://10.0.0.10:8080/health` |
 | **Mini-PC** (10.0.0.2) | `curl http://10.0.0.10:8080/health` |
 

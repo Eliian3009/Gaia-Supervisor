@@ -1,6 +1,7 @@
 # Déploiement mini-PC (Omarchy) — Gaia-Opal Rust Core
 
-**Binaire prêt :** `target/x86_64-unknown-linux-gnu/release/gaia-rust-core` (5.0 Mo)  
+**Binaire prêt (claim de ce dossier) :** `target/x86_64-unknown-linux-gnu/release/gaia-rust-core`  
+**Audit cloud 2026-09-11 :** `cd rust_core && cargo test` = 52 passed ; `cargo build --release` produit `rust_core/target/release/gaia-rust-core` (bind documenté `0.0.0.0:8080`). `--offline` OK **après** fetch crates.io. Traiter ce README comme un **runbook Omarchy** (systemd/deploy.sh **non** joués ici).  
 **Service :** `gaia-rust.service` (systemd)  
 **Script :** `deploy.sh`
 
