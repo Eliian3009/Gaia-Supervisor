@@ -98,3 +98,6 @@ print(f"\nRESULT: {sum(CHECKS)}/{total} PASS"
       + (f"  | SKIP: {skipped} ({', '.join(SOFT)})" if skipped else "")
       + (f"  | ECHEC: {failed}" if failed else "  -- tout vert"))
 
+if __name__ == "__main__":
+    sys.exit(1 if failed else 0)
+

@@ -66,3 +66,8 @@ include = ["core*", "kernel*", "modules*", "ui*", "apps*"]
 # live + nats-py ; ils sont lancés manuellement (python bus/test_mesh.py).
 testpaths = ["tests"]
 norecursedirs = ["bus", "verifier", "node_modules", ".git"]
+markers = [
+    "gui: tests interface PyQt6",
+    "network: tests réseau réel (hors run CI par défaut)",
+    "slow: tests lents (>5s)",
+]
