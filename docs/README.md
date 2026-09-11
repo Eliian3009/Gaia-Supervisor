@@ -77,6 +77,7 @@ Table reprise de `main` (fichiers présents).
 | [OAUTH-V1.1.md](OAUTH-V1.1.md) | OAuth Microsoft Graph |
 | [V2-LLM-PIPELINES.md](V2-LLM-PIPELINES.md) | LiteLLM / DSPy / Qdrant |
 | [../deploy/README.md](../deploy/README.md) | Plan 4 devices (scripts non exécutés) |
+| [roadmap/ROADMAP-DEV-2026.md](roadmap/ROADMAP-DEV-2026.md) | **Plan produit actif** (sept. 2026, 6 surfaces) |
 | [roadmap/README.md](roadmap/README.md) | Index 100 volumes (historique `main`) |
 
 ---
