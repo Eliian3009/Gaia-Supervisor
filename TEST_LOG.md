@@ -469,6 +469,25 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune). WARN OpenCV V4L2 caméras absentes (attendu headless)
 - **Notes** : motif GREEN. `desktop/` Tauri non touché. Logo généré dans le dépôt (remplaçable par le PNG machine Julien).
 
+## 2026-09-11 22:30 — wifi-connect-ssid-argv-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : pytest `tests/test_network_table_v93.py::test_validate_wifi_ssid*` `::test_wifi_connect_*`
+- **Attendu** : RED — `validate_wifi_ssid` / `run_argv` absents ; `wifi_connect` interpolait encore le SSID dans `run_cmd(shell=True)`
+- **Observé** : **4 failed** — ImportError `validate_wifi_ssid` ; AttributeError `run_argv`
+- **Erreurs** : APIs absentes (avant correctif injection SSID)
+- **Notes** : revue sécu PR #61 (MEDIUM) sur `wifi_connect`.
+
+## 2026-09-11 22:31 — wifi-connect-ssid-argv-green
+
+- **Résultat** : PASS
+- **Commande / action** : pytest `tests/test_network_table_v93.py` `tests/test_connexion_tools_mapping.py`
+- **Attendu** : SSID contrôle / trop long rejeté ; `netsh` en argv ; XML échappé ; scan FR live inchangé
+- **Observé** : **13 passed** in 0.18s
+- **Erreurs** : (aucune)
+- **Notes** : motif GREEN. CI GitHub Actions en échec billing (jobs non démarrés) — hors code.
+
+
 
 
 
