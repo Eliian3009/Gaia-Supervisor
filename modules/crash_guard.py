@@ -22,7 +22,8 @@ Ce module est la ceinture de sécurité de tout premier niveau :
 Norme Gaia
 ----------
 Zéro chemin en dur : la base vient de `GAIA_BASE` > `gc.cfg('base')` >
-`gaia.json['base']` > `gc.GAIA_BASE` > défaut documenté ``D:\\Gaia``.
+`gaia.json['base']` > `gc.GAIA_BASE` > repli OS
+(Windows ``%SystemDrive%\\Gaia``, Linux / Omarchy ``$HOME/Gaia``).
 Tous les fichiers sont ouverts en ``encoding='utf-8'``. 100 % offline.
 
 Usage
@@ -31,7 +32,7 @@ Usage
     install_crash_guard()            # -> Path du log de crash
 
     # chemin explicite (tests, diagnostic)
-    install_crash_guard(log_path=r"D:\\Gaia\\logs\\gaia_crash.log")
+    install_crash_guard(log_path="/tmp/gaia_crash.log")
 
 Variables d'environnement (toutes optionnelles) :
     GAIA_CRASH_LOG     chemin complet du log de crash (prioritaire)
@@ -62,8 +63,11 @@ def _base_default() -> str:
     env_win = os.environ.get("GAIA_BASE_WINDOWS")
     if env_win:
         return str(Path(env_win).expanduser().resolve())
-    drive = os.environ.get("SystemDrive", "C:")
-    return str((Path(drive) / "Gaia").resolve())
+    if sys.platform == "win32":
+        drive = os.environ.get("SystemDrive", "C:")
+        return str((Path(drive) / "Gaia").resolve())
+    home = os.environ.get("HOME") or str(Path.home())
+    return str((Path(home) / "Gaia").expanduser().resolve())
 _CRASH_LOG_NAME = "gaia_crash.log"
 _SEP = "=" * 78
 
@@ -85,7 +89,8 @@ def resolve_base() -> str:
 
     Ordre (identique à `gaia_opal_run.py`, V1) : env `GAIA_BASE` >
     `gaia_common.cfg('base')` > `gaia.json['base']` du repo >
-    `gaia_common.GAIA_BASE` > défaut ``D:\\Gaia``.
+    `gaia_common.GAIA_BASE` > repli Windows ``%SystemDrive%\\Gaia``
+    ou Linux ``$HOME/Gaia``.
 
     `gaia_common.GAIA_BASE` passe APRÈS `gaia.json` : sans env `GAIA_BASE`, sa
     détection retombe sur le dossier du repo (`_detect_gaia_base`), ce qui
