@@ -262,6 +262,33 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : ModuleNotFoundError sounddevice / yaml (pas le diff lanceur)
 - **Notes** : PyInstaller absent ; smoke UI Windows non exécutable ici
 
+## 2026-09-11 18:04 — windows-log-stuck-after-bootlock
+
+- **Résultat** : FAIL (diagnostic, pas un run local)
+- **Commande / action** : lecture du log Windows Julien `gaia-opal-20260911-140231.log` (collé dans le follow-up)
+- **Attendu** : après `REPRISE DÉTECTÉE`, suite du boot puis UI
+- **Observé** : toutes les lignes à `14:02:31` ; dernière = `boot.lock orphelin nettoyé` ; **aucune** ligne `Gaia-OS Ready` ni `lancement gaia_opal.py`
+- **Erreurs** : silence dû à Gaialyzer `rglob("*.md")` + `rglob("*.py")` sur tout le dépôt (y compris `.venv`) **sans log** — le lanceur attendait encore READY 20 s avant l'UI
+- **Notes** : le pipe stdout marche (logs `gaia.boot` visibles). Cause racine = UI sérialisée derrière l'audit, pas un nouveau crash launcher.
+
+## 2026-09-11 18:04 — opal-run-ui-early-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : pytest après assertions `-u` / `PYTHONUNBUFFERED` / `settle_s` / `skip_boot_audit`
+- **Attendu** : RED tant que l'UI attend le timeout READY
+- **Observé** : 4 failed (`-u` absent, `PYTHONUNBUFFERED` absent, `settle_s` inattendu, `skip_boot_audit` manquant)
+- **Erreurs** : assertions TDD
+- **Notes** : —
+
+## 2026-09-11 18:06 — opal-run-ui-early-green
+
+- **Résultat** : PASS
+- **Commande / action** : `/tmp/gaia-test-venv/bin/python -m pytest tests/test_opal_run_ui_launch.py -v`
+- **Attendu** : UI lancée sans attendre 30 s de READY ; audit sauté si `GAIA_LAUNCHER_OWNS_UI`
+- **Observé** : **12 passed** in 1.34s
+- **Erreurs** : (aucune)
+- **Notes** : compileall des fichiers touchés OK. Motif re-test : follow-up Windows gelé après boot.lock.
+
 
 
 
