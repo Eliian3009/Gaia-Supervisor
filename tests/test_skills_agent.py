@@ -42,7 +42,14 @@ def test_frontmatter_name_matches_folder():
     for s in discover_skills():
         if s.format == "skill.md":
             parent = Path(s.path).parent.name
-            assert s.name == parent
+            if s.name == parent:
+                continue
+            # Skills imbriqués : pentest-lab/nmap → name pentest-nmap (table du SKILL parent)
+            grand = Path(s.path).parent.parent.name
+            prefix = grand[: -len("-lab")] if grand.endswith("-lab") else grand
+            assert s.name == f"{prefix}-{parent}", (
+                f"name={s.name!r} folder={parent!r} parent={grand!r}"
+            )
 
 
 def test_tool_registry_exposes_skills_tools():

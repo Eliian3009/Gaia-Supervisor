@@ -106,53 +106,46 @@ class TestDescribeImage:
 class TestCaptureAndDescribe:
     """Tests de capture caméra."""
 
-    @patch("modules.vision_engine.requests.post")
-    @patch("modules.vision_engine.cv2", create=True)
-    def test_capture_success(self, mock_cv2, mock_post):
+    @patch("modules.vision_engine.describe_image")
+    @patch("cv2.imwrite")
+    @patch("cv2.VideoCapture")
+    def test_capture_success(self, mock_cap_cls, mock_imwrite, mock_describe):
         """Capture réussie."""
         mock_cap = MagicMock()
         mock_cap.isOpened.return_value = True
         mock_cap.read.return_value = (True, "frame_data")
-        mock_cv2.VideoCapture.return_value = mock_cap
-
-        mock_resp = MagicMock()
-        mock_resp.json.return_value = {"response": "Vue de la caméra"}
-        mock_resp.raise_for_status = MagicMock()
-        mock_post.return_value = mock_resp
+        mock_cap_cls.return_value = mock_cap
+        mock_describe.return_value = {"ok": True, "description": "Vue de la caméra"}
 
         result = capture_and_describe(0, "Décris ce que tu vois")
 
         assert result["ok"] is True
         assert "caméra" in result["description"]
 
-    @patch("modules.vision_engine.cv2", create=True)
-    def test_capture_camera_inaccessible(self, mock_cv2):
+    @patch("cv2.VideoCapture")
+    def test_capture_camera_inaccessible(self, mock_cap_cls):
         """Caméra inaccessible."""
         mock_cap = MagicMock()
         mock_cap.isOpened.return_value = False
-        mock_cv2.VideoCapture.return_value = mock_cap
+        mock_cap_cls.return_value = mock_cap
 
         result = capture_and_describe(99)
 
         assert result["ok"] is False
         assert "inaccessible" in result["error"]
 
-    @patch("modules.vision_engine.requests.post")
-    @patch("modules.vision_engine.cv2", create=True)
-    def test_capture_read_failure(self, mock_cv2, mock_post):
+    @patch("cv2.VideoCapture")
+    def test_capture_read_failure(self, mock_cap_cls):
         """Échec lecture caméra."""
         mock_cap = MagicMock()
         mock_cap.isOpened.return_value = True
         mock_cap.read.return_value = (False, None)
-        mock_cv2.VideoCapture.return_value = mock_cap
+        mock_cap_cls.return_value = mock_cap
 
         result = capture_and_describe(0)
 
-        # Le code retourne {"ok": False, "error": "Échec capture image"} si ret=False
-        # Mais le mock de cv2 peut ne pas fonctionner comme attendu
-        # On vérifie que le résultat est un dict avec "ok"
-        assert isinstance(result, dict)
-        assert "ok" in result
+        assert result["ok"] is False
+        assert "Échec capture" in result.get("error", "")
 
 
 class TestOCRImage:

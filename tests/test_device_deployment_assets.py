@@ -5,12 +5,16 @@ import json
 import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent.parent
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_nobara_script_has_safe_plan_mode():
     script = ROOT / "scripts" / "steam-setup.sh"
     bash = Path(r"C:\Program Files\Git\bin\bash.exe")
+    if not bash.exists():
+        pytest.skip("Git bash Windows absent (test spécifique Windows)")
     result = subprocess.run(
         [str(bash), str(script), "--plan"],
         capture_output=True,
@@ -29,6 +33,8 @@ def test_nobara_script_has_safe_plan_mode():
 def test_ollama_rj45_firewall_plan_is_source_restricted():
     script = ROOT / "scripts" / "security" / "configure_ollama_rj45.ps1"
     powershell = Path(r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe")
+    if not powershell.exists():
+        pytest.skip("PowerShell Windows absent (test spécifique Windows)")
     result = subprocess.run(
         [
             str(powershell),

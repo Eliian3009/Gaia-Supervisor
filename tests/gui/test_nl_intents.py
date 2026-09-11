@@ -31,7 +31,7 @@ def test_match_wifi_scan():
     m = match_intent("scan wifi")
     assert m is not None
     assert m.spec.tool == "wifi_scan"
-    assert m.spec.app_id == "network"
+    assert m.spec.app_id == "connection_hub"
 
 
 @pytest.mark.gui
@@ -87,7 +87,7 @@ def test_list_intents_summary():
 
     s = list_intents_summary()
     assert "dreams" in s
-    assert "network" in s
+    assert "connection_hub" in s
 
 
 @pytest.mark.gui
