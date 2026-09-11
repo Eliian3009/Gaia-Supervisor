@@ -1,7 +1,7 @@
-"""Skills hub — vue simple."""
+"""Skills hub — vue simple + catalogue d'outils en lecture seule."""
 from __future__ import annotations
 
-from PyQt6.QtWidgets import QHBoxLayout, QLineEdit, QListWidget
+from PyQt6.QtWidgets import QHBoxLayout, QLabel, QLineEdit, QListWidget
 
 from apps.base import BaseAppPanel, json_dumps
 
@@ -27,13 +27,21 @@ class SkillsPanel(BaseAppPanel):
 
         self.add_action_row(
             [("📋 Tout lister", self.refresh), ("🔍 Chercher", self._search)],
-            [("Mode ADHD", self._toggle_adhd)],
+            [("Outils installés", self._refresh_tools), ("Mode ADHD", self._toggle_adhd)],
             tooltip_map={
                 "📋 Tout lister": "Lister toutes les compétences",
                 "🔍 Chercher": "Rechercher une compétence",
+                "Outils installés": "Détecter nmap et autres outils (lecture seule)",
                 "Mode ADHD": "Basculer le mode de focus ADHD",
             },
         )
+
+        tools_label = QLabel("Outils système (lecture seule — aucune automatisation offensive)")
+        tools_label.setObjectName("muted")
+        self.body_layout.addWidget(tools_label)
+        self.tools_list = QListWidget()
+        self.tools_list.setMaximumHeight(140)
+        self.body_layout.addWidget(self.tools_list)
 
         self.list = QListWidget()
         self.list.currentItemChanged.connect(self._on_select)
@@ -52,6 +60,21 @@ class SkillsPanel(BaseAppPanel):
                 name = s if isinstance(s, str) else s.get("name", str(s))
                 self.list.addItem(name)
         self.present_result("Liste skills", res)
+        self._refresh_tools()
+
+    def _refresh_tools(self) -> None:
+        try:
+            from modules.installed_tools import detect_installed_tools
+
+            report = detect_installed_tools()
+        except Exception as exc:
+            report = {"ok": False, "error": str(exc)}
+        self.tools_list.clear()
+        for outil in report.get("outils") or []:
+            mark = "✓" if outil.get("installe") else "—"
+            extra = " · info seule (offensif refusé)" if outil.get("offensive") else ""
+            self.tools_list.addItem(f"{mark} {outil.get('name')}{extra}")
+        self.present_result("Outils installés (lecture seule)", report)
 
     def _search(self) -> None:
         q = self.query.text().strip()
