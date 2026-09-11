@@ -41,7 +41,8 @@ import modules.qdrant_index as qi
 
 
 @pytest.mark.network
-def test_enabled_and_status():
+def test_enabled_and_status(monkeypatch):
+    monkeypatch.setenv("GAIA_QDRANT_LIVE", "1")
     assert qi.enabled() is True
     st = qi.status()
     assert st["enabled"] is True
@@ -49,7 +50,8 @@ def test_enabled_and_status():
 
 
 @pytest.mark.network
-def test_upsert_and_search():
+def test_upsert_and_search(monkeypatch):
+    monkeypatch.setenv("GAIA_QDRANT_LIVE", "1")
     emb = [0.1] * 768
     chunks = [
         {"id": 1, "text": "Gaia-Opal supervise les captures via le Mini-PC",
@@ -76,10 +78,8 @@ def test_disabled_refuses():
 
 
 if __name__ == "__main__":
-    test_enabled_and_status()
-    test_upsert_and_search()
     test_disabled_refuses()
-    print("OK — test_v120_qdrant standalone passed")
+    print("OK — test_v120_qdrant disabled path (live: pytest -m network)")
 
 # Restaure le vrai gaia_common pour les tests suivants (isolation collect)
 if _GC_ORIG is None:

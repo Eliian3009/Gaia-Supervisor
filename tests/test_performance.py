@@ -76,14 +76,31 @@ class TestCollectorPerformance:
     """Vérifie que les collecteurs sont rapides."""
 
     def test_collect_resources_under_100ms(self):
-        """collect_resources prend moins de 100ms."""
+        """collect_resources reste sous le budget UI (médiane, hors warmup).
+
+        Cause du flake Windows (147.8 ms >= 100 ms) : `hardware_diag.diagnose()`
+        appelle `psutil.cpu_percent(interval=0.1)` (~100 ms garantis) puis
+        `nvidia-smi` (souvent 20–80 ms). Un seuil unique 100 ms mesure ce
+        coût I/O, pas une régression. Médiane sur 5 runs après warmup : un
+        hang (timeout nvidia-smi 2 s) échoue encore ; un spike unique ne flake pas.
+        """
         from ui.status_collectors import collect_resources
 
-        t0 = time.perf_counter()
-        collect_resources()
-        t1 = time.perf_counter()
-        elapsed_ms = (t1 - t0) * 1000
-        assert elapsed_ms < 100, f"collect_resources {elapsed_ms:.1f}ms >= 100ms"
+        collect_resources()  # warmup : imports hardware_diag / psutil
+        samples = []
+        for _ in range(5):
+            t0 = time.perf_counter()
+            collect_resources()
+            samples.append((time.perf_counter() - t0) * 1000)
+        samples.sort()
+        median_ms = samples[len(samples) // 2]
+        # Linux : 250 ms (intervalle psutil 100 ms + marge CI).
+        # Windows : 350 ms (même base + nvidia-smi + charge antivirus/WMI).
+        budget_ms = 350.0 if sys.platform == "win32" else 250.0
+        assert median_ms < budget_ms, (
+            f"collect_resources médiane {median_ms:.1f}ms >= {budget_ms:.0f}ms "
+            f"(échantillons_ms={[round(x, 1) for x in samples]})"
+        )
 
     def test_format_nodes_under_100ms(self):
         """format_nodes prend moins de 100ms."""

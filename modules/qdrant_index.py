@@ -7,6 +7,9 @@ sont aussi poussés dans Qdrant et la recherche sémantique passe par lui.
 
 Garde-fous (Trust=0 / offline) :
   - enabled() via gc.cfg('qdrant_enabled', False) — désactivé par défaut
+  - en GAIA_TEST_MODE / GAIA_SIM / pytest : enabled() est False (config
+    machine ignorée — évite un ping vers 10.0.0.2). GAIA_QDRANT_LIVE=1
+    pour les tests @network.
   - si Qdrant répond pas / collection manquante -> search() retombe sur le
     rag_docs local (zéro régression, jamais de crash)
   - URL via gc.cfg('qdrant_url', 'http://127.0.0.1:6333') — aucun en dur
@@ -15,6 +18,8 @@ Garde-fous (Trust=0 / offline) :
 from __future__ import annotations
 
 import json
+import os
+import sys
 import urllib.request
 import urllib.error
 from typing import Dict, Any, List, Optional
@@ -25,7 +30,25 @@ import gaia_common as gc
 _COLLECTION = "gaia_rag"
 
 
+def _offline_mode() -> bool:
+    """pytest / GAIA_TEST_MODE / GAIA_SIM : pas de Qdrant réel (config machine ignorée).
+
+    Échappatoire : GAIA_QDRANT_LIVE=1 pour les tests @network (test_v120_qdrant).
+    """
+    if os.environ.get("GAIA_QDRANT_LIVE") == "1":
+        return False
+    if os.environ.get("GAIA_TEST_MODE") == "1":
+        return True
+    if os.environ.get("GAIA_SIM") == "1":
+        return True
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        return True
+    return "pytest" in sys.modules
+
+
 def enabled() -> bool:
+    if _offline_mode():
+        return False
     return bool(gc.cfg("qdrant_enabled", False))
 
 

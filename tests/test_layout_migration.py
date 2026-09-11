@@ -26,3 +26,18 @@ def test_ensure_registry_apps_in_layout_merges_missing_hubs():
 
     # restore default order for other tests
     set_panel_order([])
+
+
+def test_list_apps_cleared_layout_matches_static_registry():
+    """Régression Windows : layout persisté (creation_hub @ 2) ≠ registre `_APPS`."""
+    from apps.registry import _APPS, list_apps, set_panel_order
+
+    polluted = ["cube", "gaia_hub", "creation_hub", "chat", "voice"]
+    set_panel_order(polluted)
+    assert [a.app_id for a in list_apps()][:5] == polluted
+    assert list_apps()[2].app_id == "creation_hub"
+
+    set_panel_order([])
+    canonical = [spec.app_id for spec in _APPS]
+    assert [a.app_id for a in list_apps()] == canonical
+    assert canonical[2] == "chat"
