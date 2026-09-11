@@ -46,6 +46,28 @@ if "GAIA_BASE" in os.environ:
 
 
 @pytest.fixture(autouse=True)
+def _reset_apps_registry_layout():
+    """Layout persisté (Windows state/layout.json) ne doit pas fuir d'un test à l'autre.
+
+    GaiaOpalWindow._load_layout_state() appelle set_panel_order() : sans reset,
+    tests/gui/test_apps_smoke.py voit l'ordre machine (creation_hub avant chat).
+    """
+    try:
+        import apps.registry as _reg
+
+        _reg.set_panel_order([])
+    except Exception:
+        pass
+    yield
+    try:
+        import apps.registry as _reg
+
+        _reg.set_panel_order([])
+    except Exception:
+        pass
+
+
+@pytest.fixture(autouse=True)
 def _restore_gaia_common():
     """Restaure le vrai gaia_common après chaque test (session-safe)."""
     saved = sys.modules.get("gaia_common")

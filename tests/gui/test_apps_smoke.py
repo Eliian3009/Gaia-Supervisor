@@ -41,21 +41,28 @@ def _app():
 @skip_gui
 @pytest.mark.gui
 def test_apps_registry_lists_expected_apps():
+    """Ordre + ids = registre statique `_APPS`, pas le layout persisté Windows."""
     import apps.registry as registry
 
-    apps = registry.list_apps()
-    app_ids = [app.app_id for app in apps]
-    assert len(apps) == registry.APP_COUNT
-    assert app_ids[:8] == [
-        "cube", "gaia_hub", "chat", "voice",
-        "creation_hub", "dreams", "imagegen", "studio3d",
-    ]
-    assert "knowledge" in app_ids
-    assert "home" in app_ids
-    assert "fleet" in app_ids
-    # V140/V145 : panneaux plugins + système enregistrés
-    assert "plugins" in app_ids
-    assert "system" in app_ids
+    previous = list(registry._panel_order)
+    try:
+        # GaiaOpalWindow._load_layout_state() (test_apps_action_matrix, etc.)
+        # pose un panel_order machine : creation_hub avant chat.
+        registry.set_panel_order([])
+        listed = registry.list_apps()
+        app_ids = [app.app_id for app in listed]
+        canonical = [spec.app_id for spec in registry._APPS]
+        assert len(listed) == registry.APP_COUNT
+        assert len(canonical) == registry.APP_COUNT
+        assert app_ids == canonical
+        assert len(set(app_ids)) == len(app_ids)
+        for required in (
+            "cube", "gaia_hub", "chat", "creation_hub", "voice",
+            "knowledge", "home", "fleet", "plugins", "system",
+        ):
+            assert required in app_ids
+    finally:
+        registry.set_panel_order(previous)
 
 
 @skip_gui

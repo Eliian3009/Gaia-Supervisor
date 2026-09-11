@@ -352,6 +352,34 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune)
 - **Notes** : motif re-test après skip snapshot offline + probe peer en thread daemon + signal `peer_ready`
 
+## 2026-09-11 19:09 — qdrant-status-test-mode-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : pytest `tests/test_v2_skeleton.py::test_qdrant_status_test_mode_ignores_machine_cfg` (venv `/tmp/gaia-test-venv`)
+- **Attendu** : RED — `urlopen` encore appelé si `gc.cfg(qdrant_enabled)=True` (config Windows `http://10.0.0.2:6333`)
+- **Observé** : `AssertionError: ['urlopen']` ; `test_qdrant_live_escape_hatch_follows_cfg` déjà vert (cfg live + ping)
+- **Erreurs** : status() ping `/healthz` dès que la cfg machine active Qdrant
+- **Notes** : confirme l’échec Windows isolé (`enabled` True, url 10.0.0.2:6333)
+
+## 2026-09-11 19:15 — windows-3fails-green-linux
+
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 GAIA_TEST_MODE=1 pytest tests/gui/test_apps_smoke.py::test_apps_registry_lists_expected_apps tests/test_layout_migration.py tests/test_performance.py::TestCollectorPerformance::test_collect_resources_under_100ms tests/test_v2_skeleton.py tests/test_v145_observability.py tests/test_v120_qdrant.py tests/gui/test_system_panel_peer.py -m "not slow and not network" --timeout=25 --timeout-method=thread` ; log `/opt/cursor/artifacts/pytest_windows3fails_green.log`
+- **Attendu** : les 3 fails Windows verts ; peer_status / SystemPanel async (PR #58) intacts
+- **Observé** : **17 passed**, 7 deselected in 15.05s ; EXIT 0
+- **Erreurs** : (aucune)
+- **Notes** : psutil 7.2.2 installé pour coller au Windows réel. `collect_resources` médiane Linux **100.9 ms** (5 runs : 100.9–101.2) — l’ancien seuil 100 ms flake même sans nvidia-smi. Budget retenu : 250 ms Linux / 350 ms Windows (hang nvidia-smi 2 s toujours rouge). Qdrant : stub `enabled() False` sauf `GAIA_QDRANT_LIVE=1`. Registry : `list_apps()` = `_APPS` après reset layout. `test_build_reconstructed_panels_under_qapplication` FAIL hors cible (`cryptography` absent de ce venv) — pas rejoué.
+
+## 2026-09-11 19:15 — windows-retest-isole-transmis
+
+- **Résultat** : FAIL (transmis, main @ d0b0489 hors cette PR)
+- **Commande / action** : retest isolé Windows réel (message suivi) des 3 tests sur **main @ d0b0489**, pas sur cette branche
+- **Attendu** : mesurer si les 3 fails sont suite-dépendants
+- **Observé** : (1) `test_apps_registry_lists_expected_apps` **PASSED** en isolé — flake d’ordre : layout persisté seulement après `GaiaOpalWindow` dans la suite complète. (2) `test_collect_resources_under_100ms` **FAILED** 184.1 ms >= 100 ms. (3) `test_qdrant_status` **FAILED** `enabled` True url `http://10.0.0.2:6333`
+- **Erreurs** : seuil 100 ms trop bas ; Qdrant lit `gaia.json` machine
+- **Notes** : motif re-test = confirmation causes. Alignement registry conservé (suite complète). Budget 350 ms Windows couvre 184.1 ms. Stub Qdrant sous GAIA_TEST_MODE.
+
+
 
 
 
