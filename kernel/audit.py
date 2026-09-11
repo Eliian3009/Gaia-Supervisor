@@ -4,7 +4,8 @@ Inspiré de validate.sh + meta-audit (LazyIsEfficient + NFhbar/agentic_os).
 
 Invariants vérifiés :
 - frontmatter : présence champs requis
-- names : name == nom du dossier, kebab-case
+- names : name == nom du dossier (kebab-case ou snake_case Gaia natif) ;
+  skills imbriqués : name == «{parent}-{feuille}» (ex. pentest-lab/nmap → pentest-nmap)
 - dangling-ref : liens [[wiki]] et (file.md) résolvables
 - vocab-dup : pas de doublon dans la table d'intentions
 - vocab-uncovered : chaque module boot/ a une entrée vocab
@@ -22,7 +23,10 @@ from typing import Optional, Dict, List, Set, Tuple, Any
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent
 
-# Kebab-case: lettres minuscules, chiffres, tirets (pas de tiret en début/fin, pas de double tiret)
+# Identifiant skill : kebab-case Agent Skills OU snake_case Gaia natif
+# (runbook_rag, code_review — distinct de engineering/code-review).
+NAME_ID_RE = re.compile(r'^[a-z0-9]+(?:[-_][a-z0-9]+)*$')
+# Conservé pour lecteurs / tests historiques
 KEBAB_RE = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
 # Wikilinks [[target]] — capture le contenu sans les crochets
 WIKILINK_RE = re.compile(r'\[\[([^\]]+)\]\]')
@@ -168,18 +172,28 @@ class Gaialyzer:
                 if not fm.get(key):
                     self._fail("frontmatter", str(f.relative_to(self.root)), f"clé manquante ou vide: {key}")
 
+    @staticmethod
+    def _nested_skill_name_ok(name: str, parent_dir: str, skill_md: Path) -> bool:
+        """ pentest-lab/nmap → name pentest-nmap (table du SKILL parent). """
+        grand = skill_md.parent.parent.name
+        if not grand or grand in (".",):
+            return False
+        prefix = grand[: -len("-lab")] if grand.endswith("-lab") else grand
+        return name == f"{prefix}-{parent_dir}"
+
     def check_names(self) -> None:
-        """Vérifie name == dossier parent, kebab-case."""
+        """Vérifie name == dossier parent (kebab ou snake), ou nom produit imbriqué."""
         for f in self.root.rglob("SKILL.md"):
             fm = self._read_frontmatter(f)
             if not fm:
                 continue
             name = fm.get("name", "")
             parent_dir = f.parent.name
-            if name and not KEBAB_RE.match(name):
-                self._fail("names", str(f.relative_to(self.root)), f"name '{name}' n'est pas en kebab-case")
-            if name and name != parent_dir:
-                self._fail("names", str(f.relative_to(self.root)), f"name '{name}' != dossier parent '{parent_dir}'")
+            rel = str(f.relative_to(self.root))
+            if name and not NAME_ID_RE.match(name):
+                self._fail("names", rel, f"name '{name}' n'est pas kebab-case ni snake_case")
+            if name and name != parent_dir and not self._nested_skill_name_ok(name, parent_dir, f):
+                self._fail("names", rel, f"name '{name}' != dossier parent '{parent_dir}'")
 
     def check_dangling_refs(self) -> None:
         """Vérifie les liens [[wikilink]] et [label](file.md)."""

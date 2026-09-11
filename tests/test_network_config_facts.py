@@ -97,6 +97,30 @@ def test_kernel_transport_udp_multicast_default_is_15050():
     assert 'DEFAULT_MULTICAST_GROUP = "224.0.0.150"' in src
     assert 'os.environ.get("GAIA_TRANSPORT_PORT", "15050")' in src
     assert "class PeerTransport" in src
+    assert "class GaiaTransport" in src
+
+
+def test_gaia_transport_accepts_node_name_without_rebinding_udp():
+    """Presets/tests passent node_name= ; le bind UDP reste 224.0.0.150:15050.
+
+    8701 est la clé JSON transport_port / peer_port (audit), pas le bind UDP.
+    """
+    from kernel.transport import GaiaTransport, DEFAULT_MULTICAST_GROUP, DEFAULT_PORT
+
+    t = GaiaTransport(node_name="pc-puissance", peer_ip="10.0.0.2", peer_port=8701)
+    assert t.node_name == "pc-puissance"
+    assert t._group == DEFAULT_MULTICAST_GROUP == "224.0.0.150"
+    assert t._port == DEFAULT_PORT == 15050
+    assert t.peer_port == 8701
+    assert t.peer_ip == "10.0.0.2"
+    # listen_port (kwargs historique) peut remap l'UDP ; 8701 JSON ne le fait pas seul
+    remapped = GaiaTransport(node_name="mini-pc", listen_port=15051)
+    assert remapped._port == 15051
+    assert remapped.node_name == "mini-pc"
+    st = t.status()
+    assert st["link"] == "down"
+    assert st["node"] == "pc-puissance"
+    assert st["port"] == 15050
 
 
 def test_edge_node_agent_mesh_port_default_15050():
