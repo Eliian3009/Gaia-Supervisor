@@ -14,7 +14,6 @@ def access_qss(t: dict | None = None) -> str:
     focus = (
         "QPushButton:focus, QComboBox:focus, QCheckBox:focus, QListWidget:focus, "
         f"QLineEdit:focus, QTextEdit:focus {{ border: 2px solid {accent}; }}"
-        f"QPushButton:focus, QListWidget:focus {{ outline: 2px solid {accent}; outline-offset: 1px; }}"
     )
     return f"""
 QWidget {{ font-size: {_fs(12, t)}; }}

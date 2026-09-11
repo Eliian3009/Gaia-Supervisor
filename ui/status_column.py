@@ -290,6 +290,10 @@ class StatusColumn(QFrame):
     def _poll_resources(self) -> None:
         self._run_bg(lambda: self._polls.poll_resources(self._gui_apply))
 
+    def _collect_resources(self) -> dict:
+        """Alias synchrone (tests + collecte directe) — même forme que status_collectors."""
+        return collect_resources()
+
     def _poll_nodes(self) -> None:
         self._run_bg(lambda: self._polls.poll_nodes(self._gui_apply))
 

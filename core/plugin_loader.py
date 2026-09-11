@@ -145,10 +145,11 @@ def _plugins_dir() -> Optional[Path]:
     if base:
         candidates.append(Path(base) / "plugins")
     candidates.append(Path.cwd() / "plugins")
+    candidates.append(Path(__file__).resolve().parent.parent / "plugins")
     for c in candidates:
         if c.is_dir():
             return c
-    return candidates[0] if candidates else None
+    return None
 
 
 def _read_manifest(plugin_path: Path) -> Optional[Dict[str, Any]]:
@@ -278,7 +279,12 @@ def load(name: str) -> Dict[str, Any]:
     for t in tools:
         if reg is not None:
             try:
-                reg.register_fn(t["name"], f"plugin {name}: {t['name']}", getattr(mod, t["name"]))
+                reg.register_fn(
+                    t["name"],
+                    f"plugin {name}: {t['name']}",
+                    getattr(mod, t["name"]),
+                    source=f"plugin:{name}",
+                )
                 registered += 1
             except Exception:
                 pass

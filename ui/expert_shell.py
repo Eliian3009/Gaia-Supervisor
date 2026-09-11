@@ -8,7 +8,7 @@ from core.ui_mode import MODE_EXPERT
 from ui.insight_mount import ensure_insight_visible
 from ui.insight_rail import InsightRail
 from ui.live_creations import LiveCreations
-from ui.shell_chrome import ChromeStack, ShellHeader
+from ui.shell_chrome import AgentRail, ChromeStack, ModuleChipBar, ShellHeader
 from ui.nav_two_tier import NavTwoTier
 from apps.registry import panel_index
 from core.interaction_observer import nav_sub_tab
@@ -56,9 +56,14 @@ class GaiaExpertShell(QFrame):
         self.nav_two_tier.auto_toggled.connect(self._on_nav_auto)
         chrome_lay.addWidget(self.nav_two_tier)
 
-        # AgentRail et ModuleChipBar sont supprimes (remplaces par NavTwoTier)
-        # self.agent_rail = AgentRail()  # SUPPRIME - UI-001
-        # self.module_bar = ModuleChipBar()  # SUPPRIME - UI-001
+        # NavTwoTier = navigation principale. Rail + chips restent pour skins/tests.
+        self.agent_rail = AgentRail()
+        self.agent_rail.agent_selected.connect(self._on_agent_selected)
+        chrome_lay.addWidget(self.agent_rail)
+
+        self.module_bar = ModuleChipBar()
+        self.module_bar.module_requested.connect(self.module_requested.emit)
+        chrome_lay.addWidget(self.module_bar)
 
         self.skin_selector = SkinSelector()
         self.skin_selector.skin_changed.connect(self._on_skin_changed)
@@ -163,12 +168,11 @@ class GaiaExpertShell(QFrame):
 
     def rebuild(self) -> None:
         aid = "auto"
-        # SUPPRIME - UI-001: agent_rail n'existe plus
-        # for a_id, btn in self.agent_rail._buttons.items():
-        #     if btn.isChecked():
-        #         aid = a_id
-        #         break
-        # self.module_bar.set_agent(aid)
+        for a_id, btn in self.agent_rail._buttons.items():
+            if btn.isChecked():
+                aid = a_id
+                break
+        self.module_bar.set_agent(aid)
 
     def apply_theme(self, panel: str, line: str) -> None:
         from ui.ambient_paint import ambient_stage_qss
@@ -205,7 +209,7 @@ class GaiaExpertShell(QFrame):
         self.skin_changed.emit(slug)
 
     def _on_agent_selected(self, agent_id: str) -> None:
-        # self.module_bar.set_agent(agent_id)  # SUPPRIME - UI-001
+        self.module_bar.set_agent(agent_id)
         self._sync_agent_combo(agent_id)
         self.agent_changed.emit(agent_id)
         self._open_primary_module(agent_id)
@@ -246,7 +250,7 @@ class GaiaExpertShell(QFrame):
     def _on_combo_agent(self, _index: int) -> None:
         agent_id = self.header.agent_combo.currentData()
         if agent_id:
-            # self.agent_rail.set_agent(str(agent_id))  # SUPPRIME - UI-001
+            self.agent_rail.set_agent(str(agent_id))
             self.agent_changed.emit(str(agent_id))
 
     def _sync_agent_combo(self, agent_id: str) -> None:
@@ -267,10 +271,9 @@ class GaiaExpertShell(QFrame):
             if idx >= 0:
                 self.module_requested.emit(idx)
             return
-        # SUPPRIME - UI-001: module_bar n'existe plus
-        # idx = self.module_bar.primary_module_index()
-        # if idx is not None and idx >= 0:
-        #     self.module_requested.emit(idx)
+        idx = self.module_bar.primary_module_index()
+        if idx is not None and idx >= 0:
+            self.module_requested.emit(idx)
 
     def _on_drawer_toggle(self, key: str, on: bool) -> None:
         mapping = {

@@ -31,9 +31,9 @@ def test_qdrant_status():
     from qdrant_index import search, status
 
     st = status()
-    # v2.0 : qdrant est ACTIF (RAG temps-réel, V120/V122)
+    # défaut produit : qdrant_enabled False (Mini-PC / Omarchy optionnel)
     assert st.get("ok") is True
-    assert st.get("enabled") is True
+    assert st.get("enabled") is False
     # recherche offline-safe : résultat ou code d'erreur constant
     res = search("q")
     assert res.get("ok") is True or res.get("code") in (
