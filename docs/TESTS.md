@@ -53,6 +53,8 @@ tests/
 
 Les markers `gui`, `network` et `slow` sont déclarés dans `pyproject.toml`.
 
+Faits réseau (IPs installateur, ports 15050 vs 8701, DEFAULTS Qdrant/MQTT) : `tests/test_network_config_facts.py`.
+
 ---
 
 ## Protection réseau

@@ -1,5 +1,8 @@
 # Architecture Finale — Gaia-Opal V3 Multi-nœuds
 
+> **Ports / IPs / bus à jour :** [RESEAU-ET-COMM.md](RESEAU-ET-COMM.md).  
+> Ce document (2026-09-06) liste encore « Gaia-Opal UI `:8080` » — **faux** : Gaia-Opal est **PyQt6** ; `:8080` = `gaia-rust-core`. NAS / caméra / « 1 Gbps » : **aspirational**.
+
 **Date :** 2026-09-06  
 **Objectif :** Architecture complète et finale du réseau Gaia
 

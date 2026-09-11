@@ -1,7 +1,10 @@
 # 📱 iPhone — Gaia App (Accès Distant IA)
 
+> **Non validé** dans l’audit cloud. IP `10.0.0.11` = `deploy/` uniquement (`gaia.mobile.json` **sans IP**).  
+> Ports / rôles : [RESEAU-ET-COMM.md](../../docs/RESEAU-ET-COMM.md). L’iPhone est **iOS**, pas Omarchy.
+
 **Device** : iPhone (iOS 26)  
-**IP** : 10.0.0.11 (WiFi dynamique)  
+**IP** : 10.0.0.11 (WiFi dynamique — **deploy**, pas JSON installateur)  
 **Rôle** : Accès distant à l'IA locale Gaia depuis n'importe où  
 **OS** : iOS 26
 

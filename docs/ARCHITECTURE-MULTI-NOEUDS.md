@@ -1,5 +1,8 @@
 # Architecture Multi-nœuds — Gaia-Opal V3
 
+> **Ports, IPs et protocoles à jour :** [RESEAU-ET-COMM.md](RESEAU-ET-COMM.md).  
+> Ce document (2026-09-06) mélange schéma visé et matériel non mesuré (RTX, « &lt;1 ms »). Gaia-Opal est **PyQt6**, pas une UI HTTP `:8080`.
+
 **Date :** 2026-09-06  
 **Objectif :** Architecture complète avec RAG sur mini-PC (Omarchy)
 

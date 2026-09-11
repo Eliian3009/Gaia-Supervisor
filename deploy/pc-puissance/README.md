@@ -50,19 +50,22 @@ deploy/pc-puissance/
 
 ## 🌐 Résultat sur le PC-Puissance
 
-Après exécution du script :
+Après exécution du script (**script non joué dans l’audit cloud**) :
 
-| Service | URL | Statut |
-|---------|-----|--------|
-| **Gaia-Opal** | `http://10.0.0.1:8080` | ✅ En ligne |
-| **Ollama** | `http://10.0.0.1:11434` | ✅ En ligne |
+| Service | URL | Réalité code |
+|---------|-----|----------------|
+| **Gaia-Opal** | application **PyQt6** (`gaia_opal_run.py`) | **Pas** `http://10.0.0.1:8080` |
+| **rust-core** (si lancé) | `http://10.0.0.1:8080/health` | `gaia-rust-core --role compute` |
+| **Ollama** | `http://10.0.0.1:11434` | Processus externe |
+
+Le firewall du `setup.ps1` ouvre 8080 et 11434 — 8080 = rust-core, pas l’UI.
 
 ---
 
 ## 📋 Commandes utiles
 
 ```powershell
-# Vérifier Gaia-Opal
+# Vérifier rust-core (si le binaire tourne — pas l'UI PyQt6)
 curl http://localhost:8080/health
 
 # Vérifier Ollama

@@ -11,7 +11,7 @@
 
 | Device | IP | OS | Rôle | Fichier |
 |--------|----|----|------|---------|
-| **PC-Puissance** | 10.0.0.1 | Windows 11 Pro | Interface Web | [deploy/pc-puissance/](pc-puissance/) |
+| **PC-Puissance** | 10.0.0.1 | Windows 11 Pro | UI **PyQt6** + compute | [deploy/pc-puissance/](pc-puissance/) |
 | **Mini-PC** | 10.0.0.2 | Omarchy (Arch) | IA Centrale | [deploy/mini-pc/](mini-pc/) |
 | **Tablette** | 10.0.0.10 | Omarchy (Arch) | Calendrier/Météo | [deploy/tablette/](tablette/) |
 | **iPhone** | 10.0.0.11 | iOS 26 | Accès distant | [deploy/iphone/](iphone/) |
@@ -22,7 +22,7 @@
 
 ```
 1. Mini-PC (10.0.0.2)     → IA centrale, la clé de voûte
-2. PC-Puissance (10.0.0.1) → Interface web pour l'utiliser
+2. PC-Puissance (10.0.0.1) → Gaia-Opal **PyQt6** (pas une UI HTTP :8080)
 3. Tablette (10.0.0.10)    → Gaia-OS pour le salon
 4. iPhone (10.0.0.11)      → Accès distant depuis n'importe où
 ```

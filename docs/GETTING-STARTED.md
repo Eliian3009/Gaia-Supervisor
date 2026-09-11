@@ -12,7 +12,8 @@
 
 > **Windows (PC-Puissance) :** `Install-Gaia.bat` puis `Lancer-GaiaOpal.bat` (lanceurs **non exécutés** dans l’audit cloud Linux).  
 > **Linux / Omarchy :** `python3 gaia_opal_run.py` ou `./scripts/launch-gaia-opal.sh`  
-> Mini-PC Qdrant/RAG : `deploy/mini-pc/` — **non validé** ici.
+> Mini-PC Qdrant/RAG : `deploy/mini-pc/` — **non validé** ici.  
+> Adressage / ports / bus : [RESEAU-ET-COMM.md](RESEAU-ET-COMM.md).
 
 > **PYTHONPATH** : laisser vide. `bootstrap.py` et `core/env_guard.py` gèrent les chemins.
 
@@ -53,6 +54,7 @@ L'installateur MSI (Windows) place `Gaia-Opal-<version>.exe` dans `Program Files
 | Interface minimaliste (débutant) | [GUIDE-NOVICE-MINIMAL.md](tuto/GUIDE-NOVICE-MINIMAL.md) |
 | Liste des **34 apps** | [APPS.md](APPS.md) |
 | Config / ports | [CONFIG.md](CONFIG.md) |
+| Réseau / IPs / bus | [RESEAU-ET-COMM.md](RESEAU-ET-COMM.md) |
 
 Les PDF `presentation/exports/*.pdf` **ne sont pas** dans ce checkout.
 
@@ -88,6 +90,19 @@ Windows : Lancer-GaiaOpal.bat  |  Linux : scripts/launch-gaia-opal.sh
           → ui_mode = novice → NoviceHome (chat)
           → ui_mode = expert → ExpertSidebar + CenterStage (34 apps)
 ```
+
+---
+
+## Réseau local (templates, pas un LAN mesuré)
+
+Détail : [RESEAU-ET-COMM.md](RESEAU-ET-COMM.md).
+
+- **PC-Puissance** Windows `10.0.0.1` (`installer/config/gaia.windows.json`) ↔ **Mini-PC cluster** Omarchy `10.0.0.2` (`config/gaia.minipc.json`), politique `link_policy: rj45_only` (`gaia_common.cfg`).
+- **`gaia.omarchy.json`** = nœud **isolé**, **sans IP** — ce n’est pas le Mini-PC cluster.
+- Gaia-Opal = **PyQt6** (pas d’UI HTTP). Port **8080** = `gaia-rust-core`. API Python = **8001** opt-in (`GAIA_ALLOW_WEB=1`).
+- Mesh kernel = UDP `224.0.0.150:15050`. Clés JSON `transport_port=8701` ≠ ce bind.
+
+Un seul PC : `Lancer-GaiaOpal-Standalone.bat` / `scripts/launch-gaia-opal-standalone.sh` (`GAIA_STANDALONE=1`).
 
 ---
 

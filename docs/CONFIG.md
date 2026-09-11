@@ -60,6 +60,18 @@ Chemins dérivés : `base_faces`, `base_models`, `base_memory`, `base_docs`, etc
 
 Linux / Omarchy : `"base": "/home/vous/Gaia"` (ou le chemin du clone). Ollama LAN : `"ollama_base": "http://10.0.0.1:11434"` si le LLM tourne sur le PC-Puissance.
 
+Réseau / mesh / ports (RJ45, UDP 15050 vs JSON 8701, rust-core `:8080`) : **[RESEAU-ET-COMM.md](RESEAU-ET-COMM.md)**.
+
+Clés cluster souvent présentes dans les exemples Mini-PC / `config/gaia.json.example` (pas toutes dans `DEFAULTS`) :
+
+| Clé | Exemple | Note |
+|-----|---------|------|
+| `self_ip` / `peer_ip` | `10.0.0.2` / `10.0.0.1` | Mini-PC cluster |
+| `transport_port` / `peer_port` | `8701` | Clés JSON / audit — **≠** bind UDP `GaiaTransport` (15050) ; repli `observability.py` = **18991** |
+| `qdrant_enabled` | `false` (`DEFAULTS`) / `true` (`gaia.minipc.json`) | Off sauf profil Mini-PC |
+| `mqtt_enabled` | `false` | Pas de client MQTT dans `requirements.txt` |
+| `ntfy_base` | `http://10.0.0.1:8080` | Collision avec rust-core `:8080` |
+
 ---
 
 ## Variables d'environnement
@@ -69,6 +81,10 @@ Linux / Omarchy : `"base": "/home/vous/Gaia"` (ou le chemin du clone). Ollama LA
 | `GAIA_BASE` | Racine données |
 | `GAIA_BASE_WINDOWS` | Fallback Windows si pas de dépôt |
 | `GAIA_ALLOW_WEB` | `1` = autorise `supervisor.py` |
+| `GAIA_STANDALONE` | `1` = mesh coupé, Ollama localhost (`gaia_opal_run.py`) |
+| `GAIA_MESH_DISABLED` | Positionné par standalone |
+| `GAIA_TRANSPORT_PORT` | Port UDP `kernel/transport.py` (défaut **15050**). L’exemple Mini-PC le pose à 8701 (remap UDP) |
+| `GAIA_MESH_PORT` | `edge/node_agent.py` (défaut **15050**) |
 | `GAIA_NET_BACKEND` | `windows` (auto si netsh) ou `unavailable` — plus de SIM auto |
 | `GAIA_ALLOW_SIM` | `1` uniquement pour tests dev (Wi-Fi/BT simulés) |
 | `GAIA_SKIP_OLLAMA` | `1` = pas de check Ollama au lancement |

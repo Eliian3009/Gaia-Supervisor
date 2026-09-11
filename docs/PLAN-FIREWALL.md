@@ -1,5 +1,8 @@
 # Plan Firewall — Réseau Local Gaia
 
+> **Ports / IPs à jour :** [RESEAU-ET-COMM.md](RESEAU-ET-COMM.md).  
+> Les règles ci-dessous (2026-09-06) ouvrent `:8080` comme « Gaia-Opal UI » — **faux** : l’UI est PyQt6 ; `:8080` = `gaia-rust-core`. Ce plan n’a **pas** été appliqué (ufw/netsh) dans l’audit cloud.
+
 **Date :** 2026-09-06  
 **Objectif :** Règles de pare-feu avec IP d'entrée/sortie pour chaque device  
 **Interfaces :** WiFi + RJ45 + USB

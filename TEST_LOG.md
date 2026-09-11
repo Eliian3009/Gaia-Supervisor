@@ -127,4 +127,14 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : résolution crates
 - **Notes** : PyInstaller absent de l’environnement. Non validé Windows (agent Linux).
 
+## 2026-09-11 16:22 — docs-reseau-et-comm
+
+- **Résultat** : PASS
+- **Commande / action** : revue fichiers JSON/YAML/code (`gaia.windows.json`, `gaia.minipc.json`, `gaia.omarchy.json`, `gaia_common.cfg`, `kernel/transport.py`, `rust_core/src/cli.rs`, `DEFAULTS`) + `pytest tests/test_network_config_facts.py tests/test_dual_os.py tests/test_device_deployment_assets.py -q --timeout=25 --timeout-method=thread`
+- **Attendu** : README + `docs/RESEAU-ET-COMM.md` alignés sur le dépôt ; Mini-PC ≠ Omarchy isolé ; ports 15050 / 8701 / 8080 / 8001 documentés
+- **Observé** : **29 passed**, 2 skipped (Git bash / PowerShell Windows absents) in 0.12s ; log `/opt/cursor/artifacts/pytest_network_config_facts.txt`
+- **Erreurs** : (aucune)
+- **Notes** : LAN RJ45 / mesh / rust-core / Qdrant **non pingés**. `configure_ollama_rj45.ps1 -Plan` SKIP (pas de Windows). Pas de rejeu des 859 tests (markdown + test de faits seulement).
+
+
 

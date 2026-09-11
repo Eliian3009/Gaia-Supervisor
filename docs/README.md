@@ -29,7 +29,7 @@ Les PDF sous `presentation/exports/` et `formation/exports/` **ne sont pas prés
 | **Gaia-Supervisor** | Nom historique du dépôt ; API web `supervisor.py` **opt-in** |
 | **Ga-ia** | Persona / compagnon dans le chat |
 
-Cibles OS du **même** dépôt : **Windows** (PC-Puissance) et **Linux / Omarchy** (Mini-PC, tablette). Voir le README section réseau.
+Cibles OS du **même** dépôt : **Windows** (PC-Puissance) et **Linux / Omarchy** (Mini-PC, tablette). Réseau / ports / bus : [RESEAU-ET-COMM.md](RESEAU-ET-COMM.md).
 
 ---
 
@@ -40,13 +40,14 @@ Cibles OS du **même** dépôt : **Windows** (PC-Puissance) et **Linux / Omarchy
 | [GETTING-STARTED.md](GETTING-STARTED.md) | Installation / lancement |
 | [ENTRYPOINTS.md](ENTRYPOINTS.md) | Points d’entrée |
 | [CONFIG.md](CONFIG.md) | `GAIA_BASE`, `gaia.json`, ports |
+| [RESEAU-ET-COMM.md](RESEAU-ET-COMM.md) | IPs, ports, RJ45/Wi-Fi, bus, env, Windows vs Omarchy |
 | [APPS.md](APPS.md) | **34** applications |
 | [TESTS.md](TESTS.md) | Commandes pytest |
 | [TRUST-AND-SECURITY.md](TRUST-AND-SECURITY.md) | Trust=0 |
 | [BUILD-AND-INSTALL.md](BUILD-AND-INSTALL.md) | EXE / installateur (build non validé ici) |
 | [PUBLICATION.md](PUBLICATION.md) | Publication GitHub — encore en attente |
 | [UNREAL-HERMES.md](UNREAL-HERMES.md) | Pont Unreal (optionnel) |
-| [deploy/README.md](../deploy/README.md) | Plan 4 devices (adressage d’exemple, non validé ici) |
+| [deploy/README.md](../deploy/README.md) | Plan 4 devices (scripts non exécutés) |
 
 Anciens chiffres « 21 modules » / « 24 apps » dans des tutos : **obsolètes** — le registre compte **34** apps.
 
@@ -62,6 +63,7 @@ Anciens chiffres « 21 modules » / « 24 apps » dans des tutos : **obsolètes*
 | `Lancer-GaiaOpal-Mode-Expert.bat` | Windows | `GAIA_FORCE_UI_MODE=expert` |
 | `Lancer-GaiaOpal-Standalone.bat` | Windows | Mesh coupé, Ollama localhost |
 | `scripts/launch-gaia-opal.sh` | Linux / Omarchy | `gaia_opal_run.py` |
+| `scripts/launch-gaia-opal-standalone.sh` | Linux / Omarchy | Mesh coupé (`GAIA_STANDALONE=1`) |
 
 ---
 

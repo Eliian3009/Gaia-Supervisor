@@ -33,7 +33,7 @@ Binaires natifs versionnés : `modules/gaia_network.dll` (PE32+ Windows) **et** 
 | | **Fait / dans le code** | **Pas une preuve d’usage réel** |
 |---|---|---|
 | Apps UI | **34** panneaux enregistrés dans `apps/registry.py` | L’UI n’a pas été validée visuellement ici |
-| Tests Python | Suite `tests/` : **817 passed**, 24 failed, 15 skipped (CI-like offscreen) | Les 24 échecs GUI / plugins / Qdrant restent |
+| Tests Python | Suite `tests/` CI-like (`not slow and not network`, `--timeout-method=thread`) : **859 passed**, 14 skipped (offscreen, 2026-09-11) | `cargo test --offline` et PyInstaller **non validés** ici |
 | Tests Rust | Sources dans `rust/` et `rust_core/` | `cargo test --offline` **non validé** (crate `axum` absente) |
 | Build EXE | Spec `build_opal.spec` (nom `Gaia-Opal-1.0_Final`) | PyInstaller **non exécuté** ici |
 | Rust Core HTTP | CLI `gaia-rust-core` définie dans `rust_core/src/cli.rs` ; `modules/gaia_network.dll` (3,5 Mo) et `modules/libgaia_network.so` (3,0 Mo) **présents dans le git** | Binaire Rust **non compilé** ici ; chargement FFI **non validé** (sous `GAIA_TEST_MODE=1` le SO n’est pas chargé) |
@@ -122,7 +122,7 @@ python os.py audit
 
 Windows : `set QT_QPA_PLATFORM=offscreen` puis les mêmes modules. Les `.bat` de test GUI (`Lancer-Tests-GUI.bat`) **n’ont pas été exécutés** ici.
 
-Dernier run CI-like (Linux cloud, offscreen, 2026-09-11) : **817 passed / 24 failed**. Détail : [`TEST_LOG.md`](TEST_LOG.md), [`docs/TESTS.md`](docs/TESTS.md).
+Dernier run CI-like (Linux cloud, offscreen, 2026-09-11) : **859 passed**, 14 skipped, 37 deselected. Détail : [`TEST_LOG.md`](TEST_LOG.md), [`docs/TESTS.md`](docs/TESTS.md). Commande : `--timeout=25 --timeout-method=thread` (le timeout `signal` ne coupe pas un hang Qt).
 
 ---
 
@@ -164,48 +164,53 @@ Galerie HTML : [`docs/validation/screenshots/index.html`](docs/validation/screen
 
 ## Réseau et communication (config du dépôt)
 
-Plan d’adressage **écrit dans le dépôt** (exemples / `deploy/` / templates) — **pas vérifié comme un réseau physique vivant** dans cet environnement.
+**Détail :** [`docs/RESEAU-ET-COMM.md`](docs/RESEAU-ET-COMM.md).  
+Plan d’adressage **écrit dans le dépôt** — **pas un LAN physique mesuré**.
 
-| Rôle | OS visé | IP d’exemple | Fichiers |
-|------|---------|--------------|----------|
-| PC-Puissance (UI / compute / Ollama lourd) | Windows | `10.0.0.1` | `gaia.json.example`, `installer/config/gaia.windows.json`, `deploy/pc-puissance/` |
-| Mini-PC (IA centrale / RAG / Qdrant) | Linux Omarchy | `10.0.0.2` | `installer/config/gaia.omarchy.json`, `deploy/mini-pc/` |
-| Tablette (affichage) | Linux Omarchy | `10.0.0.10` | `installer/config/gaia.tablet.json`, `deploy/tablette/` — `tablet_ip` **vide** par défaut |
-| iPhone | iOS (doc `deploy/iphone/`) | `10.0.0.11` | **non validé** ici |
+| Rôle | OS visé | IP d’exemple | Fichier qui pose l’IP |
+|------|---------|--------------|------------------------|
+| PC-Puissance (UI PyQt6 / compute / Ollama lourd) | Windows | `10.0.0.1` | `installer/config/gaia.windows.json`, `gaia.json.example` |
+| Mini-PC cluster (RAG / Qdrant / rust-core) | Linux Omarchy | `10.0.0.2` | **`config/gaia.minipc.json`** — pas `gaia.omarchy.json` |
+| Omarchy isolé (pas le Mini-PC cluster) | Linux Omarchy | *aucune* | `installer/config/gaia.omarchy.json` (`isolated`, `register_as_node=false`) |
+| Tablette (affichage) | Linux Omarchy | `10.0.0.10` dans `deploy/` | `gaia.tablet.json` : `tablet_ip` **vide** |
+| iPhone | **iOS** (`deploy/iphone/`) | `10.0.0.11` dans `deploy/` | `gaia.mobile.json` sans IP — **non validé** |
 
-Mesh déclaré dans `gaia_common.cfg` : nœuds `pc-puissance`, `mini-pc` ; `gateway: "10.0.0.1"` ; `link_policy: "rj45_only"`.  
-Sous-réseau d’exemple : `10.0.0.0/24`. Lien **RJ45 direct** PC ↔ Mini-PC (politique code) ; Wi‑Fi / mesh radio **ne sont pas** le lien cluster (`rj45_only`). Un benchmark simulé existe (`benchmark_network_simulated.py`) — ce n’est pas une mesure LAN.
+Mesh `gaia_common.cfg` : nœuds `pc-puissance`, `mini-pc` ; `gateway: "10.0.0.1"` ; `link_policy: "rj45_only"`. Sous-réseau d’exemple `deploy/` : `10.0.0.0/24`.  
+RJ45 = politique cluster. Wi‑Fi local (`network_devices.py`) ≠ lien cluster. NAS / caméra IP / DHCP `10.0.0.100–200` : **aspirational**.
 
-Les README sous `deploy/` parlent parfois d’une « UI HTTP `:8080` » sur le PC-Puissance. Dans le **code actuel**, Gaia-Opal est **PyQt6 natif** (pas un serveur UI :8080). Le port **8080** est celui de `gaia-rust-core` (`0.0.0.0`). L’API web `supervisor.py` est **8001** opt-in. Les `setup.ps1` / `setup.sh` de `deploy/` **n’ont pas été exécutés** ici.
+Gaia-Opal = **PyQt6** (pas d’UI HTTP `:8080`). Port **8080** = `gaia-rust-core`. API Python = **8001** opt-in. Scripts `deploy/` **non exécutés**.
 
 ### Ports (défauts code / templates)
 
-| Service | Défaut | Où / activation |
-|---------|--------|-----------------|
-| Ollama | `11434` | Template installateur : `127.0.0.1` ; `gaia.json.example` : `10.0.0.1:11434` (LLM sur PC-Puissance) |
-| API web `supervisor.py` | `127.0.0.1:8001` | `GAIA_ALLOW_WEB=1` — les deux OS |
-| Rust Core HTTP | `0.0.0.0:8080` | `rust_core/src/cli.rs` — Mini-PC `--role rag` ; PC `--role compute` |
-| Qdrant | `127.0.0.1:6333` | Mini-PC `deploy/mini-pc/docker-compose.yml` ; `qdrant_enabled` **false** par défaut |
-| RAG HTTP | `:8000` | `deploy/mini-pc/docker-compose.yml` (`gaia-rag`) — **non joué** ici |
-| MQTT heartbeat | `127.0.0.1:1883` | `mqtt_enabled` **false** (templates Windows, Omarchy, tablette) |
-| NATS (bus) | `nats://127.0.0.1:4222` | `bus/README.md` ; `nats-py` **commenté** dans `requirements.txt` — **non testé** |
-| Unreal Remote Control | `127.0.0.1:30010` | Pont optionnel |
+| Service | Défaut | Activation |
+|---------|--------|------------|
+| Ollama | `11434` | Code : `127.0.0.1` ; exemples LAN : `10.0.0.1:11434` |
+| API web `supervisor.py` | `127.0.0.1:8001` | `GAIA_ALLOW_WEB=1` |
+| Rust Core HTTP | `0.0.0.0:8080` | `--role compute` (PC) / `rag` (Mini-PC) — **non compilé ici** |
+| Qdrant | `127.0.0.1:6333` | **off** dans `DEFAULTS` ; **on** seulement dans `gaia.minipc.json` |
+| RAG HTTP | `:8000` | `deploy/mini-pc/docker-compose.yml` — **non joué** |
+| UDP mesh kernel | `224.0.0.150:15050` | `kernel/transport.py` (`GAIA_TRANSPORT_PORT`) |
+| Clés JSON `transport_port` | `8701` | Mini-PC JSON — **≠** bind UDP 15050 |
+| MQTT | `127.0.0.1:1883` | `mqtt_enabled=false` ; pas de client MQTT dans `requirements.txt` |
+| NATS | `:4222` | `nats-py` commenté — **non testé** |
+| Unreal RC | `127.0.0.1:30010` | Pont optionnel |
+| Repli `peer_status` | `18991` | `observability.py` si `peer_port` absent |
 
-Rôles CLI Rust (source, non exécutés) : `--role compute\|rag\|display\|mobile`. Exemple Mini-PC : `gaia-rust-core --port 8080 --role rag`. Routes dans `rust_core/src/main.rs` : `GET /health`, `GET /mesh/devices`, `POST /mesh/ping` (plus vector/JWT).
+Rôles CLI Rust : `--role compute\|rag\|display\|mobile`. Routes : `GET /health`, `GET /mesh/devices`, `POST /mesh/ping`, plus vector/JWT.
 
-### Windows vs Omarchy (réseau / comm — fichiers, pas un LAN mesuré)
+### Windows vs Omarchy (fichiers, pas un LAN mesuré)
 
-| | **Windows (PC-Puissance)** | **Linux / Omarchy (Mini-PC, tablette)** |
-|--|---------------------------|------------------------------------------|
-| Profil installateur | `installer/config/gaia.windows.json` : `self_name=pc-puissance`, `self_ip=10.0.0.1`, `peer_ip=10.0.0.2`, `register_as_node=true` | `gaia.omarchy.json` : nœud `isolated`, `register_as_node=false` ; tablette : `gaia.tablet.json`, `tablet_ip=""` |
-| Ollama LAN | Pare-feu d’exemple `scripts/security/configure_ollama_rj45.ps1` (10.0.0.1 ← 10.0.0.2) — **Windows only, non exécuté ici** | Client vers `http://10.0.0.1:11434` si le LLM est sur le PC ; embeddings locaux Mini-PC `:11434` dans `docker-compose` |
-| FFI réseau | `modules/gaia_network.dll` | `modules/libgaia_network.so` |
-| Série ESP32 | `COM3` | `/dev/ttyUSB0` (voir `.env.gaia-real.example`) |
-| Données | `%USERPROFILE%\Gaia` (MSI) ou `%CD%` (dev) | `$HOME/Gaia` ou racine du dépôt (`GAIA_BASE`) |
-| Bus NATS | Exemple historique Windows dans `bus/README.md` (chemin machine) | Même `NATS_URL` ; serveur **non embarqué** |
-| Standalone | `Lancer-GaiaOpal-Standalone.bat` → `GAIA_MESH_DISABLED=1`, Ollama `127.0.0.1` | `./scripts/launch-gaia-opal-standalone.sh` (même variables) |
+| | **Windows (PC-Puissance)** | **Linux / Omarchy** |
+|--|---------------------------|---------------------|
+| Cluster | `gaia.windows.json` `10.0.0.1` ↔ peer `10.0.0.2` | Mini-PC : `gaia.minipc.json` `10.0.0.2` ; isolé : `gaia.omarchy.json` sans IP |
+| Ollama LAN | `configure_ollama_rj45.ps1` — **non exécuté** | Client `http://10.0.0.1:11434` si le LLM est sur le PC |
+| FFI | `gaia_network.dll` | `libgaia_network.so` |
+| Wi-Fi / USB PnP | netsh / PowerShell | pas de netsh ; PnP skip hors Windows |
+| Caméras | DirectShow | V4L2 |
+| Série | `COM3` | `/dev/ttyUSB0` |
+| Standalone | `Lancer-GaiaOpal-Standalone.bat` | `scripts/launch-gaia-opal-standalone.sh` (`GAIA_MESH_DISABLED=1`) |
 
-Copier [`gaia.json.example`](gaia.json.example) vers `config/gaia.json` (fichier **non versionné**, secrets interdits). Variables d’activation backends : [`.env.gaia-real.example`](.env.gaia-real.example). Plan 4 devices : [`deploy/README.md`](deploy/README.md) (**scripts non exécutés**, claims UI HTTP à recouper avec le tableau ci-dessus).
+Copier [`gaia.json.example`](gaia.json.example) vers `config/gaia.json`. Env : [`.env.gaia-real.example`](.env.gaia-real.example), Mini-PC [`config/.env.gaia-real.minipc.example`](config/.env.gaia-real.minipc.example).
 
 ---
 
@@ -229,7 +234,7 @@ Sous `GAIA_TEST_MODE=1` le FFI **ne charge pas** ces binaires. Chargement / Wi-F
 - API outils : `{"ok": true, ...}` / `{"ok": false, "error": "..."}`
 - Web et HF Spaces **opt-in**
 
-Le panneau Pentest Hub **n’est pas** un audit de sécurité du produit lui-même (`core/security_audit.py` existe à part ; ses tests V157 sont actuellement désynchronisés).
+Le panneau Pentest Hub **n’est pas** un audit de sécurité du produit lui-même (`core/security_audit.py` : API `audit()` V157 + `run_audit` V235).
 
 ---
 
