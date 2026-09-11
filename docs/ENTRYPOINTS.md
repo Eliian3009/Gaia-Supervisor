@@ -17,7 +17,21 @@ commun  : gaia_opal_run.py     (crash_guard, re-exec venv, logs, HiDPI, splash)
 python os.py native            # seul : kernel + UI (stderr loggé, pas DEVNULL)
 ```
 
-Toute la chaîne utilise **le même** `sys.executable` (venv). Jamais le Python du PATH / `C:\Program Files\Python311`.
+Toute la chaîne utilise **le même** interpréteur sous `{GAIA_BASE}/.venv`
+(`python-gaia.exe` sur Windows — copie CPython, **pas** le venvlauncher
+qui relance `C:\Program Files\Python311\python.exe`).
+
+Smoke sans GUI (process tree / `sys.executable`) :
+
+```bash
+python scripts/smoke_boot_interpreters.py
+```
+
+Sur un bureau Windows, une **vraie** `GaiaOpalWindow` doit apparaître
+(`MainWindowHandle` ≠ 0, titre `Gaia-Opal · …`). Session distante sans
+bureau interactif : le HWND peut rester 0 — lancer en session console
+locale / `GAIA_OPAL_CONSOLE=1`.
+
 
 ### Windows (PC-Puissance) — **non exécutés** dans l’audit cloud Linux
 

@@ -9,6 +9,7 @@ Contrat : `{"ok": bool, ...}` (core.gaia_common).
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -25,6 +26,13 @@ READY_WAIT_S = 20.0
 UI_SCRIPT = "gaia_opal.py"
 OS_SCRIPT = "os.py"
 UI_LOG_NAME = "gaia-ui-stderr.log"
+# Copie réelle du CPython (pas le venvlauncher Windows) — image sous .venv.
+SPAWN_PYTHON_NAME = "python-gaia.exe"
+SPAWN_PYTHONW_NAME = "pythonw-gaia.exe"
+# Constantes Win32 (valides même sous Linux pour les tests).
+CREATE_NEW_PROCESS_GROUP = 0x00000200
+CREATE_NO_WINDOW = 0x08000000
+CREATE_BREAKAWAY_FROM_JOB = 0x01000000
 
 
 def _abspath_keep_venv(path: str | Path) -> str:
@@ -42,18 +50,181 @@ def _same_python(a: Path, b: Path) -> bool:
 def venv_python(base: Path) -> Path:
     """python.exe / bin/python du venv officiel ({GAIA_BASE}/.venv)."""
     root = Path(base)
-    if sys.platform == "win32":
+    if sys.platform == "win32" or (root / ".venv" / "Scripts").is_dir():
         return root / ".venv" / "Scripts" / "python.exe"
     return root / ".venv" / "bin" / "python"
 
 
-def resolve_interpreter(python: str | None = None) -> str:
+def venv_root_from(path: Path) -> Path:
+    """Dossier .venv (celui qui contient pyvenv.cfg), à partir de GAIA_BASE ou du venv."""
+    p = Path(path)
+    if (p / "pyvenv.cfg").is_file():
+        return p
+    nested = p / ".venv"
+    if (nested / "pyvenv.cfg").is_file() or nested.is_dir():
+        return nested
+    return p
+
+
+def is_base_install_python(path: str | Path) -> bool:
+    """True pour un CPython système (Program Files, /usr/bin…) — pas le venv."""
+    p = _abspath_keep_venv(path).replace("\\", "/").lower()
+    name = Path(p).name
+    if "program files" in p and "python" in p:
+        return True
+    if name.startswith("python") and (
+        p.startswith("/usr/bin/")
+        or p.startswith("/usr/local/bin/")
+        or p.startswith("/bin/")
+    ):
+        return True
+    return False
+
+
+def is_venv_launcher(exe: str | Path) -> bool:
+    """True si `exe` est le stub venvlauncher (pas python-gaia).
+
+    Sous Windows, `.venv/Scripts/python.exe` n'est pas un symlink : c'est un
+    petit lanceur qui CreateProcess le CPython de `pyvenv.cfg` home
+    (souvent C:\\Program Files\\Python311\\python.exe). Path.resolve() ne
+    détecte pas ce double process. Après `ensure_spawn_python`, des DLL
+    cohabitent avec le stub : on le reconnaît alors via python-gaia.exe.
+    """
+    path = Path(exe)
+    try:
+        if not path.is_file():
+            return False
+    except Exception:
+        return False
+    if path.name.lower() in {SPAWN_PYTHON_NAME.lower(), SPAWN_PYTHONW_NAME.lower()}:
+        return False
+    parent = path.parent
+    cfg = parent.parent / "pyvenv.cfg"
+    if not cfg.is_file():
+        cfg = parent / "pyvenv.cfg"
+    if not cfg.is_file():
+        return False
+    spawn_sib = parent / SPAWN_PYTHON_NAME
+    try:
+        if spawn_sib.is_file() and not _same_python(path, spawn_sib):
+            return True
+    except Exception:
+        pass
+    try:
+        dlls = list(parent.glob("python3*.dll"))
+    except Exception:
+        dlls = []
+    return not dlls
+
+
+def read_pyvenv_home(venv_root: Path) -> Path | None:
+    cfg = Path(venv_root) / "pyvenv.cfg"
+    if not cfg.is_file():
+        return None
+    try:
+        text = cfg.read_text(encoding="utf-8", errors="replace")
+    except Exception:
+        return None
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.lower().startswith("home") and "=" in stripped:
+            _, _, val = stripped.partition("=")
+            val = val.strip().strip('"').strip("'")
+            if val:
+                return Path(val)
+    return None
+
+
+def _copy_if_needed(src: Path, dest: Path) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.is_file():
+        try:
+            if dest.stat().st_size == src.stat().st_size:
+                return
+        except Exception:
+            pass
+    shutil.copy2(src, dest)
+
+
+def ensure_spawn_python(venv_root: Path) -> Path:
+    """Interpréteur *réel* sous le venv (copie CPython + DLL), pas le launcher.
+
+    POSIX : `{venv}/bin/python`.
+    Windows : copie `home/python.exe` → `Scripts/python-gaia.exe` + `python3*.dll`.
+    """
+    root = venv_root_from(venv_root)
+    posix = root / "bin" / "python"
+    scripts = root / "Scripts"
+    if posix.is_file() and not scripts.is_dir():
+        return posix
+
+    home = read_pyvenv_home(root)
+    src_py = None
+    if home is not None:
+        for cand in (home / "python.exe", home / "python"):
+            if cand.is_file():
+                src_py = cand
+                break
+    dest = scripts / SPAWN_PYTHON_NAME
+    if src_py is None:
+        if dest.is_file():
+            return dest
+        launcher = scripts / "python.exe"
+        if launcher.is_file():
+            return launcher
+        if posix.is_file():
+            return posix
+        return Path(sys.executable)
+
+    scripts.mkdir(parents=True, exist_ok=True)
+    _copy_if_needed(src_py, dest)
+    src_w = home / "pythonw.exe"
+    if src_w.is_file():
+        _copy_if_needed(src_w, scripts / SPAWN_PYTHONW_NAME)
+    try:
+        for dll in home.glob("python3*.dll"):
+            _copy_if_needed(dll, scripts / dll.name)
+        for dll in home.glob("vcruntime*.dll"):
+            _copy_if_needed(dll, scripts / dll.name)
+    except Exception:
+        pass
+    return dest if dest.is_file() else src_py
+
+
+def _spawn_ready(venv_root: Path | None, *, pythonw: bool = False) -> Path | None:
+    if venv_root is None:
+        return None
+    root = venv_root_from(Path(venv_root))
+    scripts = root / "Scripts"
+    name = SPAWN_PYTHONW_NAME if pythonw else SPAWN_PYTHON_NAME
+    cand = scripts / name
+    if cand.is_file():
+        return cand
+    posix = root / "bin" / "python"
+    if posix.is_file():
+        return posix
+    return None
+
+
+def resolve_interpreter(python: str | None = None, *, venv_root: Path | str | None = None) -> str:
     """Interpréteur canonique : chemin absolu, jamais le `python` du PATH.
 
     Si `python` est un nom nu (`python`, `python3`), on retombe sur
     `sys.executable` (celui du process courant / venv), pas sur un lookup PATH
     qui ramènerait C:\\Program Files\\Python311\\python.exe.
+
+    Si `python-gaia.exe` a été matérialisé, on le préfère au venvlauncher et
+    au CPython de Program Files (sinon chaque Popen recrée une paire).
     """
+    root: Path | None
+    if venv_root is not None:
+        root = Path(venv_root)
+    elif os.environ.get("GAIA_BASE"):
+        root = Path(os.environ["GAIA_BASE"])
+    else:
+        root = None
+    spawn = _spawn_ready(root)
+
     raw = (python or os.environ.get(PYTHON_ENV) or sys.executable or "").strip()
     name = Path(raw).name.lower() if raw else ""
     if not raw or raw in {"python", "python3", "python.exe", "pythonw.exe", "py"} or (
@@ -68,7 +239,17 @@ def resolve_interpreter(python: str | None = None) -> str:
         sibling = Path(resolved).with_name("python.exe")
         if os.path.exists(str(sibling)):
             resolved = _abspath_keep_venv(sibling)
-    os.environ.setdefault(PYTHON_ENV, resolved)
+        if spawn is None and root is not None:
+            spawn = _spawn_ready(root, pythonw=True)
+    if spawn is not None and (is_venv_launcher(resolved) or is_base_install_python(resolved)):
+        resolved = _abspath_keep_venv(spawn)
+    env_cur = os.environ.get(PYTHON_ENV, "")
+    if spawn is not None and env_cur and (
+        is_venv_launcher(env_cur) or is_base_install_python(env_cur)
+    ):
+        os.environ[PYTHON_ENV] = resolved
+    else:
+        os.environ.setdefault(PYTHON_ENV, resolved)
     return resolved
 
 
@@ -78,14 +259,88 @@ def should_reexec_venv(
     *,
     venv_exists: bool | None = None,
     already_reexec: bool = False,
+    spawn_py: Path | str | None = None,
+    current_is_launcher: bool | None = None,
 ) -> bool:
-    """True s'il faut execv vers le venv (même si l'hôte a déjà PyQt6)."""
+    """True s'il faut relancer vers le venv / python-gaia (même si l'hôte a PyQt6).
+
+    Cas Windows manqué par PR #57 : `sys.executable` EST déjà
+    `.venv/Scripts/python.exe` (le stub). Il faut quand même relancer vers
+    `python-gaia.exe` pour ne pas enchaîner launcher → Program Files.
+    """
     if already_reexec:
         return False
     exists = venv_py.exists() if venv_exists is None else bool(venv_exists)
     if not exists:
         return False
-    return not _same_python(Path(current), Path(venv_py))
+    target = Path(venv_py)
+    if spawn_py is not None:
+        sp = Path(spawn_py)
+        if sp.exists() or current_is_launcher:
+            target = sp
+    return not _same_python(Path(current), target)
+
+
+def win32_creationflags(*, console: bool) -> int:
+    """Flags CreateProcess : groupe + pas de console pour l'UI (HWND Qt)."""
+    flags = CREATE_NEW_PROCESS_GROUP
+    if not console:
+        flags |= CREATE_NO_WINDOW
+    return flags
+
+
+def relaunch_into(
+    target: Path | str,
+    script: Path | str,
+    args: list[str] | None = None,
+    *,
+    platform: str | None = None,
+    popen: Callable[..., Any] | None = None,
+    exit_fn: Callable[[int], Any] | None = None,
+    execv_fn: Callable[..., Any] | None = None,
+) -> None:
+    """Remplace le process courant par `target`. Ne revient pas si succès.
+
+    Windows + venvlauncher : Popen + CREATE_BREAKAWAY_FROM_JOB puis _exit(0)
+    (os.execv fait quitter le stub parent et peut tuer l'arbre). POSIX : execv.
+    """
+    argv = [str(target), str(script), *(args or [])]
+    plat = platform if platform is not None else sys.platform
+    if plat == "win32":
+        _popen = popen or subprocess.Popen
+        flags = CREATE_NEW_PROCESS_GROUP | CREATE_BREAKAWAY_FROM_JOB
+        _popen(argv, close_fds=False, creationflags=flags)
+        (exit_fn or os._exit)(0)
+        return
+    (execv_fn or os.execv)(str(target), argv)
+
+
+def maybe_relaunch_in_venv(base: Path, script: Path, argv: list[str] | None = None) -> str:
+    """Assure python-gaia et relance si on n'y est pas encore. Retourne l'exe."""
+    root = Path(base)
+    venv_dir = venv_root_from(root)
+    venv_py = venv_python(root)
+    if not venv_py.exists() and (Path(script).resolve().parent / ".venv").exists():
+        root = Path(script).resolve().parent
+        venv_dir = venv_root_from(root)
+        venv_py = venv_python(root)
+    spawn = ensure_spawn_python(venv_dir) if venv_dir.exists() or (venv_dir / "pyvenv.cfg").is_file() else Path(sys.executable)
+    already = os.environ.get("GAIA_REEXEC") == "1"
+    launcher = is_venv_launcher(Path(sys.executable))
+    if should_reexec_venv(
+        Path(sys.executable),
+        venv_py,
+        already_reexec=already,
+        spawn_py=spawn,
+        current_is_launcher=launcher,
+    ):
+        os.environ["GAIA_REEXEC"] = "1"
+        os.environ[PYTHON_ENV] = str(spawn)
+        print(f"[Gaia-Opal] re-exec venv -> {spawn}")
+        relaunch_into(spawn, script, argv if argv is not None else list(sys.argv[1:]))
+    resolved = resolve_interpreter(str(spawn if Path(spawn).exists() else sys.executable), venv_root=venv_dir)
+    os.environ[PYTHON_ENV] = resolved
+    return resolved
 
 
 def native_ui_enabled(env: Mapping[str, str] | None = None) -> bool:
@@ -196,7 +451,7 @@ def start_process(
         if logf is not None:
             kw.update(stdout=logf, stderr=logf)
     if sys.platform == "win32":
-        kw["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
+        kw["creationflags"] = win32_creationflags(console=pipe_output)
     return popen(list(argv), **kw)
 
 

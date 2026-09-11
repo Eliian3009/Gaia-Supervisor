@@ -377,7 +377,33 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Attendu** : mesurer si les 3 fails sont suite-dépendants
 - **Observé** : (1) `test_apps_registry_lists_expected_apps` **PASSED** en isolé — flake d’ordre : layout persisté seulement après `GaiaOpalWindow` dans la suite complète. (2) `test_collect_resources_under_100ms` **FAILED** 184.1 ms >= 100 ms. (3) `test_qdrant_status` **FAILED** `enabled` True url `http://10.0.0.2:6333`
 - **Erreurs** : seuil 100 ms trop bas ; Qdrant lit `gaia.json` machine
-- **Notes** : motif re-test = confirmation causes. Alignement registry conservé (suite complète). Budget 350 ms Windows couvre 184.1 ms. Stub Qdrant sous GAIA_TEST_MODE.
+## 2026-09-11 19:40 — venv-launcher-spawn-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : `.venv/bin/python -m pytest tests/test_venv_spawn.py -q --tb=line --timeout=25 --timeout-method=thread`
+- **Attendu** : RED — APIs `is_venv_launcher` / `ensure_spawn_python` / `python-gaia.exe` / `present_main_window` absentes (PR #57 ne suit que les symlinks)
+- **Observé** : **10 failed**, 2 passed (`os.execv` encore dans `gaia_opal_run.py` ; smoke enfant Linux déjà vert)
+- **Erreurs** : `ImportError` APIs manquantes ; `_common.bat` sans `python-gaia.exe` ; `gaia_opal.py` sans `present_main_window`
+- **Notes** : cause visée = venvlauncher Windows (`Scripts/python.exe` stub → `Program Files\Python311`) + `show()` après `boot_os`/Gaialyzer
+
+## 2026-09-11 19:48 — venv-launcher-spawn-green
+
+- **Résultat** : PASS
+- **Commande / action** : `.venv/bin/python -m pytest tests/test_venv_spawn.py tests/test_opal_run_ui_launch.py -q --tb=short --timeout=25 --timeout-method=thread`
+- **Attendu** : spawn `python-gaia.exe` + DLL depuis `pyvenv.cfg` home ; relance BREAKAWAY hors stub ; UI `CREATE_NO_WINDOW` ; fenêtre avant `_boot_kernel`
+- **Observé** : **28 passed**, 1 skipped (`test_present_main_window_visible_winid` : PyQt6 absent de ce venv minimal)
+- **Erreurs** : (aucune sur ce sous-ensemble)
+- **Notes** : `tests/test_boot_chain.py` FAIL `yaml` absent (venv incomplet, pas le diff). Agent Linux : pas de WMI/Task Manager Windows.
+
+## 2026-09-11 19:48 — smoke-boot-interpreters
+
+- **Résultat** : PASS
+- **Commande / action** : `.venv/bin/python scripts/smoke_boot_interpreters.py`
+- **Attendu** : enfant `sys.executable` sous `.venv`, pas Program Files
+- **Observé** : `spawn=/workspace/.venv/bin/python` ; enfant identique ; `sys._base_executable=/usr/bin/python3.12` (un seul process POSIX) ; exit 0
+- **Erreurs** : (aucune)
+- **Notes** : smoke documenté dans `docs/ENTRYPOINTS.md`. GUI Windows / `MainWindowHandle` non joués ici.
+
 
 
 

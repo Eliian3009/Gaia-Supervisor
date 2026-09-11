@@ -381,6 +381,11 @@ class GaiaOpalWindow(QMainWindow):
         error = st.get("error")
         degraded = bool(st.get("degraded"))
         if kernel is None:
+            if st.get("pending") or st.get("booting"):
+                self.statusBar().showMessage("Démarrage du kernel…")
+                self._kernel_banner.setText("Démarrage du kernel Gaia-OS…")
+                self._kernel_banner.setVisible(True)
+                return
             msg = "[!] MODE DEGRADE — kernel indisponible : UI seule (apps locales actives)."
             if error:
                 msg += f"\n{error}"
@@ -1109,6 +1114,23 @@ def _shutdown_kernel():
         pass
 
 
+def present_main_window(win) -> None:
+    """Rend la fenêtre principale visible (HWND / MainWindowHandle ≠ 0)."""
+    win.show()
+    try:
+        win.raise_()
+    except Exception:
+        pass
+    try:
+        win.activateWindow()
+    except Exception:
+        pass
+    try:
+        win.setWindowState(win.windowState() | Qt.WindowState.WindowActive)
+    except Exception:
+        pass
+
+
 # ====================================================================
 # 5) ENTRY POINT
 # ====================================================================
@@ -1142,15 +1164,7 @@ def main():
         except Exception:
             pass
 
-    kernel_status = _boot_kernel()
-    _logger = get_logger("gaia_opal")
-    if kernel_status.get("kernel") is None:
-        _logger.warning("Mode dégradé — UI seule. Erreur kernel: %s", kernel_status.get("error"))
-    elif kernel_status.get("degraded"):
-        _logger.warning("Kernel démarré en mode dégradé — UI avec bannière.")
-    else:
-        _logger.info("Kernel prêt — démarrage UI.")
-
+    # Fenêtre d'abord : boot_os / Gaialyzer ne doit pas retarder le HWND.
     app = QApplication(sys.argv)
     app.setApplicationName("Gaia-Opal")
     app.setApplicationVersion(GAIA_VERSION)
@@ -1158,8 +1172,25 @@ def main():
     from ui.ui_typography import apply_app_font
 
     apply_app_font(app)
-    win = GaiaOpalWindow(app, kernel_status=kernel_status)
-    win.show()
+    win = GaiaOpalWindow(app, kernel_status={"kernel": None, "degraded": False, "error": None, "pending": True})
+    present_main_window(win)
+
+    def _apply_kernel():
+        status = _boot_kernel()
+        _logger = get_logger("gaia_opal")
+        if status.get("kernel") is None:
+            _logger.warning("Mode dégradé — UI seule. Erreur kernel: %s", status.get("error"))
+        elif status.get("degraded"):
+            _logger.warning("Kernel démarré en mode dégradé — UI avec bannière.")
+        else:
+            _logger.info("Kernel prêt — UI visible.")
+        win._kernel_status = status
+        try:
+            win._apply_kernel_status()
+        except Exception:
+            pass
+
+    QTimer.singleShot(0, _apply_kernel)
     code = app.exec()
     _shutdown_kernel()
     sys.exit(code)

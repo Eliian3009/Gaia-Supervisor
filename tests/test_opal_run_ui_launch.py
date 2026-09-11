@@ -255,13 +255,15 @@ def test_should_reexec_venv_even_if_host_has_pyqt():
     src = (ROOT / "gaia_opal_run.py").read_text(encoding="utf-8")
     # Plus de garde `not _has_pyqt and` devant le re-exec venv.
     assert "not _has_pyqt\n    and _venv_py.exists()" not in src
-    assert "should_reexec_venv" in src
+    assert "maybe_relaunch_in_venv" in src or "should_reexec_venv" in src
 
 
 def test_splash_starts_after_reexec_not_before():
     """Le splash Qt ne doit pas démarrer dans le process hôte qui va execv (double Python)."""
     src = (ROOT / "gaia_opal_run.py").read_text(encoding="utf-8")
-    reexec_at = src.find("os.execv")
+    reexec_at = src.find("maybe_relaunch_in_venv")
+    if reexec_at < 0:
+        reexec_at = src.find("os.execv")
     splash_at = src.find("start_boot_splash")
     assert reexec_at != -1
     assert splash_at != -1

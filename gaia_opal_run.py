@@ -9,8 +9,9 @@ Chaîne de démarrage garantie, dans cet ordre :
    AVANT tout import lourd : plus de « la fenêtre disparaît sans rien dire ».
    Tout crash part dans `{GAIA_BASE}/logs/gaia_crash.log` + popup si aucune
    console n'est là pour l'afficher.
-3. **Re-exec dans le venv** si le Python courant n'a pas PyQt6 (sinon l'UI ne
-   s'affiche jamais). Anti-boucle par `GAIA_REEXEC=1`, arguments préservés.
+3. **Re-exec dans le venv** (`python-gaia.exe` sous Windows : copie CPython,
+   pas le venvlauncher → Program Files). Anti-boucle `GAIA_REEXEC=1`.
+   Splash Qt **après** cette relance. Argument préservés.
 4. **HiDPI** : politique d'arrondi PassThrough (rendu net à 125 %/150 %) posée
    AVANT la création de QApplication (env var + appel explicite PyQt6).
 5. **Log parallèle** : stdout/stderr dupliqués dans
@@ -100,24 +101,14 @@ if os.environ.get("GAIA_STANDALONE", "0") == "1":
     print("[Gaia-Opal] MODE STANDALONE V2 activé (localhost, modèle optimisé)")
 
 # --- 2) Re-exec dans le venv officiel (même si l'hôte a déjà PyQt6) ---
-# Sinon Windows garde C:\Program Files\Python311\python.exe pour os.py / UI
-# dès que le Python système a PyQt6. Toute la chaîne = sys.executable du venv.
+# Windows : .venv/Scripts/python.exe est un *venvlauncher* qui relance
+# C:\Program Files\Python311\python.exe. On matérialise python-gaia.exe
+# (copie CPython + DLL sous .venv) et on relance hors du stub.
 try:
-    from core.opal_boot import resolve_interpreter, should_reexec_venv, venv_python
+    from core.opal_boot import maybe_relaunch_in_venv, resolve_interpreter
 
-    _venv_py = venv_python(Path(_base))
-    if not _venv_py.exists():
-        _venv_py = venv_python(HERE)
-    if should_reexec_venv(
-        Path(sys.executable),
-        _venv_py,
-        already_reexec=os.environ.get("GAIA_REEXEC") == "1",
-    ):
-        os.environ["GAIA_REEXEC"] = "1"
-        _venv_exe = resolve_interpreter(str(_venv_py))
-        print(f"[Gaia-Opal] re-exec venv -> {_venv_exe}")
-        os.execv(_venv_exe, [_venv_exe, str(__file__), *sys.argv[1:]])
-    os.environ["GAIA_PYTHON"] = resolve_interpreter(sys.executable)
+    maybe_relaunch_in_venv(Path(_base), Path(__file__), list(sys.argv[1:]))
+    os.environ["GAIA_PYTHON"] = resolve_interpreter(sys.executable, venv_root=Path(_base))
 except Exception as _exc:  # noqa: BLE001
     print(f"[Gaia-Opal] AVERTISSEMENT: re-exec venv ({_exc})")
 

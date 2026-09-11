@@ -33,4 +33,10 @@ if not defined PY (
     echo [Gaia] Python introuvable — creez %GAIA_BASE%\.venv ou ajoutez python au PATH.
     exit /b 1
 )
+REM Copie CPython réel → python-gaia.exe (évite venvlauncher → Program Files)
+if exist "%PY%" (
+    "%PY%" -c "import sys; from pathlib import Path; sys.path.insert(0, r'%HERE%'); from core.opal_boot import ensure_spawn_python; ensure_spawn_python(Path(r'%GAIA_BASE%') / '.venv')" >nul 2>&1
+)
+if exist "%GAIA_BASE%\.venv\Scripts\python-gaia.exe" set "PY=%GAIA_BASE%\.venv\Scripts\python-gaia.exe"
+if not exist "%GAIA_BASE%\.venv\Scripts\python-gaia.exe" if exist "%HERE%\.venv\Scripts\python-gaia.exe" set "PY=%HERE%\.venv\Scripts\python-gaia.exe"
 exit /b 0
