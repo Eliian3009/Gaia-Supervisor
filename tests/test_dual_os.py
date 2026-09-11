@@ -104,6 +104,16 @@ def test_build_dll_artifact_name_per_platform():
     assert mod.native_artifact_name("linux") == "libgaia_network.so"
 
 
+def test_build_and_install_documents_windows_dll_rebuild():
+    doc = (ROOT / "docs" / "BUILD-AND-INSTALL.md").read_text(encoding="utf-8")
+    assert "gaia_network.dll" in doc
+    assert "scripts/build_dll.py" in doc or "scripts\\build_dll.py" in doc
+    assert "cargo build" in doc and "gaia-network" in doc
+    # Commande Windows explicite pour l'utilisateur (pas seulement Linux .so)
+    assert "copy" in doc.lower() or "build_dll" in doc
+    assert "Windows" in doc
+
+
 def test_readme_documents_windows_and_linux_launchers():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "Lancer-GaiaOpal.bat" in text
