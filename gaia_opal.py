@@ -1114,9 +1114,30 @@ def _shutdown_kernel():
         pass
 
 
-def present_main_window(win) -> None:
-    """Rend la fenêtre principale visible (HWND / MainWindowHandle ≠ 0)."""
-    win.show()
+def present_main_window(win, app=None) -> int:
+    """Rend la fenêtre principale visible (HWND / MainWindowHandle ≠ 0).
+
+    Pompe la file Qt pour que Windows enregistre le HWND avant `app.exec()`.
+    Journalise winId / titre / platform sur stderr (tee `gaia-ui-stderr.log`).
+    """
+    title = ""
+    try:
+        title = str(win.windowTitle() or "")
+    except Exception:
+        title = ""
+    if "Gaia" not in title and "Opal" not in title:
+        try:
+            win.setWindowTitle(f"Gaia-Opal · {GAIA_VERSION}")
+        except Exception:
+            pass
+    try:
+        win.setWindowState(win.windowState() & ~Qt.WindowState.WindowMinimized)
+    except Exception:
+        pass
+    try:
+        win.showNormal()
+    except Exception:
+        win.show()
     try:
         win.raise_()
     except Exception:
@@ -1129,6 +1150,139 @@ def present_main_window(win) -> None:
         win.setWindowState(win.windowState() | Qt.WindowState.WindowActive)
     except Exception:
         pass
+    hwnd = 0
+    try:
+        hwnd = int(win.winId())
+    except Exception:
+        hwnd = 0
+    app = app or QApplication.instance()
+    if app is not None:
+        try:
+            app.processEvents()
+        except Exception:
+            pass
+        try:
+            hwnd = int(win.winId()) or hwnd
+        except Exception:
+            pass
+    plat = ""
+    try:
+        plat = str(app.platformName()) if app is not None else ""
+    except Exception:
+        plat = os.environ.get("QT_QPA_PLATFORM", "")
+    visible = False
+    try:
+        visible = bool(win.isVisible())
+    except Exception:
+        visible = False
+    line = (
+        f"[Gaia-Opal] fenêtre titre={win.windowTitle()!r} winId={hwnd} "
+        f"visible={visible} platform={plat} python={sys.executable}"
+    )
+    try:
+        print(line, flush=True)
+        print(line, file=sys.stderr, flush=True)
+    except Exception:
+        pass
+    if sys.platform == "win32" and hwnd:
+        try:
+            import ctypes
+
+            user32 = ctypes.windll.user32
+            SW_RESTORE = 9
+            user32.ShowWindow(hwnd, SW_RESTORE)
+            user32.SetForegroundWindow(hwnd)
+        except Exception as exc:  # noqa: BLE001
+            try:
+                print(f"[Gaia-Opal] ShowWindow/SetForegroundWindow: {exc}", file=sys.stderr, flush=True)
+            except Exception:
+                pass
+    if hwnd == 0:
+        try:
+            from crash_guard import write_crash
+
+            err = RuntimeError(
+                "fenêtre Qt sans HWND (winId=0) — pas de MainWindowHandle ; "
+                f"platform={plat} visible={visible} python={sys.executable}"
+            )
+            write_crash(type(err), err, err.__traceback__, origin="present_main_window")
+        except Exception:
+            pass
+        try:
+            print("[Gaia-Opal] ERREUR: winId=0 — voir logs/gaia-ui-stderr.log et logs/gaia_crash.log", file=sys.stderr, flush=True)
+        except Exception:
+            pass
+    return hwnd
+
+
+def show_boot_placeholder(app, title: str | None = None):
+    """Fenêtre Qt minimale AVANT GaiaOpalWindow() — HWND même si le ctor bloque."""
+    from PyQt6.QtWidgets import QLabel
+
+    win = QMainWindow()
+    win.setObjectName("gaia_boot_placeholder")
+    win.setWindowTitle(title or f"Gaia-Opal · {GAIA_VERSION}")
+    win.setMinimumSize(900, 600)
+    win.resize(1100, 720)
+    lab = QLabel("Démarrage Gaia-Opal…")
+    lab.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    lab.setObjectName("muted")
+    win.setCentralWidget(lab)
+    present_main_window(win, app=app)
+    return win
+
+
+def install_qt_stderr_handler(app) -> None:
+    """Messages Qt (plugin platform, QSS…) → stderr / gaia-ui-stderr.log."""
+    try:
+        from PyQt6.QtCore import QtMsgType, qInstallMessageHandler
+    except Exception:
+        return
+
+    def _qt_msg(mode, _ctx, msg):
+        tag = "Qt"
+        try:
+            if mode == QtMsgType.QtFatalMsg:
+                tag = "Qt-FATAL"
+            elif mode == QtMsgType.QtCriticalMsg:
+                tag = "Qt-CRIT"
+            elif mode == QtMsgType.QtWarningMsg:
+                tag = "Qt-WARN"
+        except Exception:
+            pass
+        try:
+            print(f"[{tag}] {msg}", file=sys.stderr, flush=True)
+        except Exception:
+            pass
+
+    try:
+        qInstallMessageHandler(_qt_msg)
+    except Exception:
+        pass
+    try:
+        print(
+            f"[Gaia-Opal] Qt platform={app.platformName()} "
+            f"python={sys.executable} base={getattr(sys, '_base_executable', '')}",
+            file=sys.stderr,
+            flush=True,
+        )
+    except Exception:
+        pass
+
+
+def prepare_qt_platform() -> None:
+    """Bureau Windows : ne pas rester coincé sur offscreen/minimal (tests OK)."""
+    if os.environ.get("GAIA_TEST_MODE") == "1" or os.environ.get("GAIA_SIM") == "1":
+        return
+    if sys.platform != "win32":
+        return
+    plat = (os.environ.get("QT_QPA_PLATFORM") or "").strip().lower()
+    if plat in {"offscreen", "minimal", "null", "vnc"}:
+        try:
+            print(f"[Gaia-Opal] QT_QPA_PLATFORM={plat} ignoré (desktop Windows)", file=sys.stderr, flush=True)
+        except Exception:
+            pass
+        os.environ.pop("QT_QPA_PLATFORM", None)
 
 
 # ====================================================================
@@ -1164,16 +1318,39 @@ def main():
         except Exception:
             pass
 
-    # Fenêtre d'abord : boot_os / Gaialyzer ne doit pas retarder le HWND.
+    try:
+        print(
+            f"[Gaia-Opal] ui start python={sys.executable} "
+            f"base={getattr(sys, '_base_executable', '')} argv={sys.argv!r}",
+            flush=True,
+        )
+        print(
+            f"[Gaia-Opal] ui start python={sys.executable} "
+            f"base={getattr(sys, '_base_executable', '')}",
+            file=sys.stderr,
+            flush=True,
+        )
+    except Exception:
+        pass
+
+    # Fenêtre d'abord : le ctor GaiaOpalWindow et boot_os/Gaialyzer ne doivent
+    # pas retarder le HWND (sinon MainWindowHandle=0 pendant 25 s+).
+    prepare_qt_platform()
     app = QApplication(sys.argv)
     app.setApplicationName("Gaia-Opal")
     app.setApplicationVersion(GAIA_VERSION)
     app.setOrganizationName("Gaia")
+    install_qt_stderr_handler(app)
     from ui.ui_typography import apply_app_font
 
     apply_app_font(app)
+    placeholder = show_boot_placeholder(app)
     win = GaiaOpalWindow(app, kernel_status={"kernel": None, "degraded": False, "error": None, "pending": True})
-    present_main_window(win)
+    present_main_window(win, app=app)
+    try:
+        placeholder.close()
+    except Exception:
+        pass
 
     def _apply_kernel():
         status = _boot_kernel()
@@ -1189,6 +1366,7 @@ def main():
             win._apply_kernel_status()
         except Exception:
             pass
+        present_main_window(win, app=app)
 
     QTimer.singleShot(0, _apply_kernel)
     code = app.exec()

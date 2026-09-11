@@ -288,11 +288,43 @@ def test_gaia_opal_presents_window_before_boot_kernel():
     boot_at = body.find("_boot_kernel(")
     assert present_at != -1
     assert boot_at != -1
-    # Soit show avant boot, soit boot différé (QTimer) après present.
     timer_at = body.find("QTimer.singleShot")
     assert present_at < boot_at or (timer_at != -1 and present_at < timer_at < boot_at) or (
         timer_at != -1 and present_at < boot_at
     )
+
+
+def test_main_shows_placeholder_before_gaia_opal_window_ctor():
+    """HWND immédiat : placeholder avant GaiaOpalWindow() (ctor peut bloquer 25 s)."""
+    src = (ROOT / "gaia_opal.py").read_text(encoding="utf-8")
+    main_at = src.find("def main(")
+    body = src[main_at:]
+    ph = body.find("show_boot_placeholder")
+    ctor = body.find("GaiaOpalWindow(")
+    assert ph != -1, "placeholder Qt absent — pas de HWND pendant le ctor"
+    assert ctor != -1
+    assert ph < ctor
+
+
+def test_present_main_window_pumps_events_and_logs():
+    src = (ROOT / "gaia_opal.py").read_text(encoding="utf-8")
+    start = src.find("def present_main_window")
+    nxt = src.find("\ndef ", start + 1)
+    body = src[start: nxt if nxt != -1 else None]
+    assert "processEvents" in body
+    assert "winId" in body
+    assert "write_crash" in body or "gaia-ui-stderr" in body or "crash_guard" in body
+
+
+def test_docs_venvlauncher_pair_is_expected_not_two_gaia():
+    """Paire stub venv + Python311 = launcher Windows, pas deux runtimes Gaia."""
+    src = (ROOT / "docs" / "ENTRYPOINTS.md").read_text(encoding="utf-8")
+    low = src.lower()
+    assert "venvlauncher" in low or "stub" in low
+    assert "mainwindowhandle" in low
+    assert "paire" in low or "stub+base" in low or "stub + base" in low
+    assert "program files" in low
+
 
 
 def test_present_main_window_visible_winid():
@@ -315,6 +347,7 @@ def test_present_main_window_visible_winid():
     present_main_window(win)
     assert win.isVisible()
     assert int(win.winId()) != 0
+    assert "Gaia" in win.windowTitle() or "Opal" in win.windowTitle()
     win.close()
 
 

@@ -17,20 +17,30 @@ commun  : gaia_opal_run.py     (crash_guard, re-exec venv, logs, HiDPI, splash)
 python os.py native            # seul : kernel + UI (stderr loggé, pas DEVNULL)
 ```
 
-Toute la chaîne utilise **le même** interpréteur sous `{GAIA_BASE}/.venv`
-(`python-gaia.exe` sur Windows — copie CPython, **pas** le venvlauncher
-qui relance `C:\Program Files\Python311\python.exe`).
+Toute la chaîne vise le Python du `{GAIA_BASE}/.venv`.
 
-Smoke sans GUI (process tree / `sys.executable`) :
+**Windows — paire stub+base (attendu, pas deux Gaia)** : `.venv\Scripts\python.exe`
+(~268 KB) est un *venvlauncher*. Il lit `pyvenv.cfg` `home = C:\Program Files\Python311`
+et `CreateProcess` le CPython de base **pour le même script**. Task Manager / WMI
+montre donc une paire venv + `Program Files\Python311` par `Popen`. Ce n’est **pas**
+deux runtimes Gaia séparés. Critère de done : fenêtre Qt `Gaia-Opal · …`
+(`MainWindowHandle` ≠ 0 sur le process `gaia_opal.py` qui tourne vraiment, souvent
+l’enfant Python311), pas l’absence de PID Program Files.
+
+Optionnel : `python-gaia.exe` (copie CPython sous `.venv`) ou
+`sys._base_executable` pour un seul PID visible.
+
+Smoke sans GUI (enfant `sys.executable` sous `.venv`) :
 
 ```bash
 python scripts/smoke_boot_interpreters.py
 ```
 
-Sur un bureau Windows, une **vraie** `GaiaOpalWindow` doit apparaître
-(`MainWindowHandle` ≠ 0, titre `Gaia-Opal · …`). Session distante sans
-bureau interactif : le HWND peut rester 0 — lancer en session console
-locale / `GAIA_OPAL_CONSOLE=1`.
+Si la fenêtre Qt n’apparaît pas : `logs/gaia-ui-stderr.log` (tee UI, messages Qt,
+`winId=`) et `logs/gaia_crash.log` (crash_guard, y compris `winId=0`).
+
+Session distante sans bureau interactif : le HWND peut rester 0 — session locale
+ou `GAIA_OPAL_CONSOLE=1`.
 
 
 ### Windows (PC-Puissance) — **non exécutés** dans l’audit cloud Linux

@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """Smoke boot interpréteurs — sans GUI.
 
-Vérifie que les enfants Gaia (`-c` / script court) reçoivent un `sys.executable`
-sous `.venv`, jamais `Program Files\\Python…`.
+Vérifie que les enfants reçoivent `sys.executable` sous `.venv` (chemin venv,
+pas une saisie PATH `python`). Sous Windows, WMI peut quand même montrer une
+paire stub `.venv\\Scripts\\python.exe` + `Program Files\\Python311` : c'est le
+venvlauncher, pas deux Gaia. Critère produit = fenêtre Qt, pas un seul PID.
 
 Usage (depuis la racine du dépôt, venv recommandé) :
 
     python scripts/smoke_boot_interpreters.py
-    .venv\\Scripts\\python-gaia.exe scripts\\smoke_boot_interpreters.py   # Windows après 1er boot
-
-Code de sortie : 0 = OK, 1 = échec.
 """
 from __future__ import annotations
 
