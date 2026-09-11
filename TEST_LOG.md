@@ -476,15 +476,6 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : `AssertionError: assert 0 == 284` ; `'from ui.expert_sidebar import ExpertSidebar' in src` faux
 - **Notes** : diagnostic Julien = ancienne disposition 2 rangées haut (`NavTwoTier` Accueil/Médias/…). Cible = rail vertical gauche 284 px. V94 = studio création, pas une maquette de layout (aucune capture v94 dans le dépôt).
 
-## 2026-09-11 19:56 — expert-left-rail-restore-green
-
-- **Résultat** : PASS
-- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 GAIA_TEST_MODE=1 .venv/bin/python -m pytest tests/test_expert_nav_restore.py tests/gui/test_expert_shell.py tests/gui/test_ui_skin.py tests/gui/test_skin_button_logic.py tests/gui/test_expert_sidebar.py tests/test_boot_theme.py tests/test_navigation.py -q --tb=short --timeout=40 --timeout-method=thread` ; `python -m tests.test_imports` ; `compileall` ; grab offscreen `ExpertSidebar` + `_chrome`
-- **Attendu** : `WIDTH=284` ; sidebar index 0 ; NavTwoTier/AgentRail/ModuleChipBar invisibles ; chrome = `ShellHeader` seul ; thème Orange Rouille ; skin rail-contextuel
-- **Observé** : **45 passed** in 2.99s ; test_imports **4/4 PASS** ; COMPILE=0 ; layout `sidebar visible=True` `nav_two_tier visible=False` `chrome widgets=['ShellHeader']` `nav_buttons=12`. Preuves : `/opt/cursor/artifacts/pytest_left_rail_green.txt`, `left_rail_layout.txt`, `expert_left_rail.png`, `expert_header_no_two_tier.png`
-- **Erreurs** : (aucune sur la cible). Suite liée `test_apps_action_matrix` : FAIL `No module named 'cryptography'` (dette venv, hors nav)
-- **Notes** : motif re-test = rail gauche produit. HWND / `Lancer-GaiaOpal.bat` Windows non joué (agent Linux). Smoke PC Julien : colonne gauche GAIA/groupes, **pas** Accueil/Médias en 2 rangées ; log `thème='Orange Rouille'`. Mode simple (`GAIA_FORCE_UI_MODE=novice`) masque le rail. V94 non utilisé comme layout.
-
 
 
 
