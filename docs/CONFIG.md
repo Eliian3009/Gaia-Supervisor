@@ -95,6 +95,7 @@ Clés cluster souvent présentes dans les exemples Mini-PC / `config/gaia.json.e
 | `GAIA_OAUTH_UI` | `1` = active l'onglet OAuth Microsoft (aperçu v1.1) |
 | `GAIA_NATIVE` | Script UI pour `os.py` (défaut `gaia_opal.py`) |
 | `GAIA_LAUNCHER_OWNS_UI` | `1` = `gaia_opal_run.py` lance l'UI ; `os.py native` ne la relance pas |
+| `GAIA_SKIP_BOOT_AUDIT` | `1` = saute Gaialyzer au boot (déjà sauté si `GAIA_LAUNCHER_OWNS_UI`) |
 | `QT_QPA_PLATFORM` | `offscreen` pour tests headless PyQt6 (les deux OS). Ne pas forcer `xcb` / `DISPLAY=:1` sur un bureau Omarchy. |
 
 ---
