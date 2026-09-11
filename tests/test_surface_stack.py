@@ -21,13 +21,13 @@ def test_canvas_has_texture_url_only_once():
 
 
 def test_cards_use_glass_without_texture():
-    from ui.card_qss import _rebuild_card_qss as sync_card_qss
-    from ui.color_constants import CARD_QSS
-    CARD_QSS = sync_card_qss()
+    from ui.card_qss import _rebuild_card_qss as sync_card_qss, sync_from_theme
+    from ui.color_constants import CARD_QSS as _CARD_QSS  # noqa: F401 — réexport
     from ui.themes import THEMES, set_theme
 
     set_theme("Orange Rouille")
     sync_from_theme(THEMES["Orange Rouille"])
+    CARD_QSS = sync_card_qss()
     assert "background-image" not in CARD_QSS
     assert "rgba(" in CARD_QSS
 

@@ -47,3 +47,7 @@ STATUS_COLORS = {
     "err": C_ERR,
     "idle": C_MUTED,
 }
+
+# Compat import `from ui.color_constants import CARD_QSS`.
+# La valeur live est reconstruite via ui.card_qss._rebuild_card_qss().
+CARD_QSS = ""

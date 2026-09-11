@@ -33,6 +33,9 @@ reportlab>=4.0,<5
 # Data manipulation
 pandas>=2.2,<3
 
+# Crypto (mail, backups, oauth)
+cryptography>=42,<44
+
 # Audio (voix locale)
 sounddevice>=0.4.6,<1
 
