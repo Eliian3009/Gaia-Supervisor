@@ -404,6 +404,16 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune)
 - **Notes** : smoke documenté dans `docs/ENTRYPOINTS.md`. GUI Windows / `MainWindowHandle` non joués ici.
 
+## 2026-09-11 19:52 — present-window-offscreen + test_imports
+
+- **Résultat** : PASS
+- **Commande / action** : pip PyQt6+PyYAML ; `pytest tests/test_venv_spawn.py tests/test_opal_run_ui_launch.py tests/test_boot_chain.py` ; `python -m tests.test_imports`
+- **Attendu** : `present_main_window` → `isVisible` + `winId() != 0` offscreen ; imports verts
+- **Observé** : **31 passed** in 0.64s ; test_imports **4/4 PASS**, SKIP cadquery ; logs `/opt/cursor/artifacts/pytest_venv_spawn.txt`
+- **Erreurs** : (aucune)
+- **Notes** : motif re-test = PyQt6 ajouté. HWND Windows réel toujours à valider sur le PC Julien (PR #60).
+
+
 
 
 
