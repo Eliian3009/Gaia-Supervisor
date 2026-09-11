@@ -209,21 +209,22 @@ def poll_token(provider: str, device_code: str, interval: int = 5) -> Dict[str, 
     if os.environ.get("GAIA_TEST_MODE") == "1":
         token = {"access_token": "sim_token_xyz", "expires_in": 3600,
                  "refresh_token": "sim_refresh_xyz", "scope": cfg["scope"]}
-    else:
-        try:
-            import urllib.request
-            data = json.dumps({
-                "client_id": client_id,
-                "device_code": device_code,
-                "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
-            }).encode("utf-8")
-            req = urllib.request.Request(
-                cfg["token"], data=data,
-                headers={"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                token = json.loads(resp.read().decode("utf-8"))
-        except Exception as e:
-            return {"ok": False, "error": str(e)}
+        return {"ok": True, "provider": provider, "token_stored": True,
+                "expires_in": token.get("expires_in", 0)}
+    try:
+        import urllib.request
+        data = json.dumps({
+            "client_id": client_id,
+            "device_code": device_code,
+            "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            cfg["token"], data=data,
+            headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            token = json.loads(resp.read().decode("utf-8"))
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
     # Stocke chiffré (Trust=0)
     _store_token_encrypted(provider, token)
     return {"ok": True, "provider": provider, "token_stored": True,
@@ -253,9 +254,6 @@ def _store_token(provider: str, token: Dict[str, Any]) -> None:
 
 def _store_token_encrypted(provider: str, token: Dict[str, Any]) -> None:
     """Stocke le token chiffré at-rest (V196). Trust=0."""
-    if os.environ.get("GAIA_TEST_MODE") == "1":
-        # Simulation : pas de persistance keyring/desktop (CI headless).
-        return
     try:
         if gc is not None and hasattr(gc, "set_secret"):
             gc.set_secret(f"oauth_{provider}_token", json.dumps(token))
