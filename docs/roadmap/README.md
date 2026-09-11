@@ -1,5 +1,9 @@
 # 🗺️ ROADMAP GAIA-SUPERVISOR — 100 VOLUMES (INDEX)
 
+> **Plan produit actif (sept. 2026) :** [`ROADMAP-DEV-2026.md`](ROADMAP-DEV-2026.md)  
+> — phases 0–4, 6 surfaces, pytest 877 / rust_core 52 / gaia-network 46.  
+> Hors scope long terme : [`../ROADMAP-DEFERREES.md`](../ROADMAP-DEFERREES.md).
+
 > Index **historique de `main`** — 10 volets × 10 volumes. Non réécrit.  
 > Version fichier produit : [`VERSION`](../../VERSION) = `1.0_Final`.  
 > Réseau / IPs / ports (config réelle) : [../RESEAU-ET-COMM.md](../RESEAU-ET-COMM.md).  

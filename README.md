@@ -284,7 +284,7 @@ Reprise des phases du README de `main`. Les cases ne sont **pas** une preuve d�
 
 - [ ] Vision IA, Gaia 3D, marketplace plugins, multi-user
 
-Index volumes : [`docs/roadmap/README.md`](docs/roadmap/README.md) (historique produit sur `main`, non réécrit).
+Plan produit actif : [`docs/roadmap/ROADMAP-DEV-2026.md`](docs/roadmap/ROADMAP-DEV-2026.md). Index 100 volumes (historique) : [`docs/roadmap/README.md`](docs/roadmap/README.md).
 
 ---
 

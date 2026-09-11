@@ -1,468 +1,180 @@
-# 🗺️ Roadmap Gaia-Opal — Plan de développement structuré
+# Plan de développement Gaia-Opal — septembre 2026
 
-**Version :** 1.0  
-**Date :** Septembre 2026  
-**Objectif :** Plan complet d'implémentation des modules Gaia-Opal
+**Fichier actif** (plan produit). Ne pas confondre avec l’index historique 100 volumes (`docs/roadmap/README.md`).  
+**Hors scope long terme :** [`docs/ROADMAP-DEFERREES.md`](../ROADMAP-DEFERREES.md) (LoRA, AR/VR, ComfyUI/FLUX, Quest, etc.).  
+**Ne pas merger cette branche dans `main`** tant que l’utilisateur n’a pas fusionné manuellement la PR #52.
 
----
-
-## 📋 Vue d'ensemble
-
-Gaia-Opal est une application desktop PyQt6 de contrôle IA locale. Ce roadmap détaille l'implémentation des modules manquants, organisés par phases de complexité croissante.
-
----
-
-## 🏗️ Architecture technique
-
-```
-gaia_opal_v93.py
-├── modules/
-│   ├── camera_manager.py          # ✅ OpenCV caméras
-│   ├── network_control.py         # ✅ PowerShell WiFi/BT/USB
-│   ├── image_generator.py         # ✅ Diffusers FLUX/SDXL
-│   ├── comfyui_client.py          # ✅ Client ComfyUI
-│   ├── voice_engine.py            # 🟡 TTS + STT local
-│   ├── document_rag.py            # 🟡 Qdrant + indexation
-│   ├── terminal_ssh.py            # 🟡 SSH distant
-│   ├── notification_push.py       # 🟡 Push iPhone/Mini-PC
-│   ├── kanban_board.py            # 🟡 Gestion projets
-│   └── [futurs modules...]
-├── ui/
-│   ├── theme_engine.py            # ✅ Thèmes
-│   ├── components/                # ✅ Composants réutilisables
-│   └── ...
-└── ...
-```
+| | Valeur |
+|---|---|
+| **Date** | 11 septembre 2026 |
+| **Dépôt** | [Eliian3009/Gaia-Supervisor](https://github.com/Eliian3009/Gaia-Supervisor) |
+| **Branche de travail** | `cursor/audit-sante-projet-3785` (PR #52) — **pas** `main` |
+| **Version fichier** | `VERSION` = `1.0_Final` |
+| **Licence** | MIT |
 
 ---
 
-## 📅 Phase 1 — Fondations (Semaine 1-2)
+## État actuel (mesuré, audit cloud Linux 2026-09-11)
 
-### 1.1 Module Voix (`voice_engine.py`)
+Chiffres lus dans `TEST_LOG.md` / `ETAT-PROJET.md` — pas un LAN pingé, pas une UI Windows lancée ici.
 
-**Objectif :** Parler à Gaia-Opal, recevoir des réponses vocales.
+| Mesure | Résultat | Commande |
+|--------|----------|----------|
+| Pytest CI-like | **877** passed, 14 skipped, 37 deselected, 1 xfailed, 1 xpassed | `pytest tests/ -q -m "not slow and not network" --timeout=25 --timeout-method=thread` |
+| `rust_core` | **52** passed | `cd rust_core && cargo test` |
+| `gaia-network` | **46** passed | `cd rust && cargo test -p gaia-network` |
+| Surfaces produit | **6** (4 UI/runtime + 2 canaux chat) | README / `ETAT-PROJET.md` |
+| Apps PyQt6 | **34** `AppSpec` | `apps/registry.py` |
+| FFI Linux | `modules/libgaia_network.so` recompilé (x86_64) | `cargo build -p gaia-network --release` |
+| FFI Windows | `modules/gaia_network.dll` versionnée, **non** reconstruite dans l’audit cloud | à faire sur PC-Puissance |
+| Mesh RJ45 10.0.0.1 ↔ 10.0.0.2 | **Non mesuré** | câble / ping / rust-core en écoute absents ici |
+| Qdrant Mini-PC | Clé `qdrant_enabled: true` dans `config/gaia.minipc.json` seulement ; `DEFAULTS` = off | compose **non joué** |
 
-#### Sous-tâches
+**Stack (choix figé) :**
 
-| Tâche | Description | Durée |
-|-------|-------------|-------|
-| **TTS Local** | Synthèse vocale avec `pyttsx3` ou `edge-tts` | 2j |
-| **STT Local** | Reconnaissance vocale avec `whisper.cpp` ou `vosk` | 3j |
-| **Interface micro** | Bouton push-to-talk, indicateur visuel | 1j |
-| **Réponse vocale** | Gaia répond avec sa voix | 1j |
-| **Tests** | Validation Windows, latence | 1j |
+- **Python** = UI PyQt6, 34 apps, glue RAG, kernel EventBus, `GaiaTransport` UDP, scripts.
+- **Rust** = HTTP (`gaia-rust-core` `:8080`), FFI (`gaia-network` dll/.so), hot paths mesh/vecteur.
 
-**Livrable :** `modules/voice_engine.py` + intégration Chat
+**Ports (ne pas les confondre) :**
 
-**Code exemple :**
-```python
-class VoiceEngine:
-    def __init__(self):
-        self.tts_engine = None  # pyttsx3 / edge-tts
-        self.stt_engine = None  # whisper / vosk
-    
-    def speak(self, text: str):
-        """Convertit texte → parole"""
-        pass
-    
-    def listen(self) -> str:
-        """Convertit parole → texte"""
-        pass
-```
+| Port | Rôle | Source |
+|------|------|--------|
+| **15050** UDP | Bind multicast `GaiaTransport` (`224.0.0.150`) | `kernel/transport.py` |
+| **8701** | Clés JSON `transport_port` / `peer_port` (audit) — **pas** le bind UDP | `config/gaia.minipc.json` |
+| **8080** | HTTP `gaia-rust-core` | `rust_core/src/cli.rs` |
+| **2586** | ntfy auto-hébergé — **cible** (remplace `ntfy_base` `:8080`) | Phase 1.4 / chantier B |
+| **8001** | Web chat-first opt-in, bind loopback | `GAIA_ALLOW_WEB=1` |
 
 ---
 
-### 1.2 Module Documents/RAG (`document_rag.py`)
+## Les 6 surfaces (phase 2 — cible produit)
 
-**Objectif :** Rechercher dans tous les fichiers locaux avec Qdrant.
+Ne pas élargir iPhone / WhatsApp / web au-delà du **chat**. Les 34 apps restent sur Windows (et l’UI Omarchy native si on l’y porte), pas sur le téléphone ni WhatsApp.
 
-#### Sous-tâches
-
-| Tâche | Description | Durée |
-|-------|-------------|-------|
-| **Scanner fichiers** | Parcours récursif, filtres extensions | 1j |
-| **Indexation** | Embedding avec `sentence-transformers` | 2j |
-| **Qdrant local** | Stockage vectoriel, recherche | 2j |
-| **Interface recherche** | Barre de recherche, résultats | 1j |
-| **Sync auto** | Surveillance modifications | 1j |
-| **Tests** | Pertinence, vitesse | 1j |
-
-**Livrable :** `modules/document_rag.py` + onglet Documents
+| # | Surface | Contenu | Stack / entrée |
+|---|---------|---------|----------------|
+| 1 | **Windows UI** | Bureau Gaia-Opal, **34 apps** PyQt6 | `Lancer-GaiaOpal.bat` → `gaia_opal_run.py` |
+| 2 | **Runtime dual-OS** | Kernel, transport, services Windows **et** Linux | Python glue ; Rust HTTP/FFI |
+| 3 | **UI Omarchy native** | Mini-PC / tablette — lanceurs Linux, pas un port des `.bat` | `scripts/launch-gaia-opal.sh` + `config/gaia.minipc.json` / `gaia.omarchy.json` |
+| 4 | **Web chat** | Navigateur, **chat-first**, Trust=0, bind **local** | `GAIA_ALLOW_WEB=1` → `core/web_chat.py` (`127.0.0.1:8001`). `supervisor.py` = legacy (`GAIA_WEB_LEGACY=1`) |
+| 5 | **iPhone** | **Chat only** — pas les 34 apps | `installer/config/gaia.mobile.json` `surface: chat` |
+| 6 | **WhatsApp** | **Chat only** — pas les 34 apps | `modules/whatsapp_chat.py` (contrat ; pas d’envoi réel sans config) |
 
 ---
 
-## 📅 Phase 2 — Contrôle distant (Semaine 3-4)
+## Phase 0 — Verrouiller
 
-### 2.1 Module Terminal SSH (`terminal_ssh.py`)
+**But :** figer un checkout utilisable sur le matériel réel. **Merge `main` : manuel, par l’utilisateur** (PR #52). Cette branche ne merge pas.
 
-**Objectif :** Contrôler le Mini-PC depuis l'interface.
+| # | Action | Qui | Preuve |
+|---|--------|-----|--------|
+| 0.1 | Merger la PR #52 dans `main` **si** revue OK | Utilisateur | GitHub merge (pas l’agent) |
+| 0.2 | `git pull` sur PC-Puissance (Windows) et Mini-PC (Omarchy) | Utilisateur | `git log -1` identique |
+| 0.3 | Rebuild `gaia_network.dll` Windows (voir `docs/BUILD-AND-INSTALL.md`) | Utilisateur Windows | DLL datée, `scripts/build_dll.py` exit 0 |
+| 0.4 | Smoke Windows : `Lancer-GaiaOpal.bat` / `gaia_opal_run.py` | Utilisateur | Fenêtre PyQt6, 34 apps visibles |
+| 0.5 | Smoke Omarchy : `scripts/launch-gaia-opal.sh` + profil `gaia.minipc.json` | Utilisateur Mini-PC | UI native Linux, pas de `DISPLAY=` forcé |
 
-#### Sous-tâches
-
-| Tâche | Description | Durée |
-|-------|-------------|-------|
-| **Connexion SSH** | `paramiko` ou `asyncssh` | 2j |
-| **Terminal intégré** | Widget terminal xterm.js-like | 2j |
-| **Gestion clefs** | SSH keys, authentification | 1j |
-| **Multi-onglets** | Plusieurs sessions | 1j |
-| **Scripts auto** | Commandes prédéfinies | 1j |
-
-**Livrable :** `modules/terminal_ssh.py` + onglet Terminal
+**Done when :** les deux machines tournent le même SHA ; smoke UI Windows **et** Omarchy décrits (notes utilisateur) ; DLL Windows reconstruite **ou** explicitement reportée comme encore ancienne.
 
 ---
 
-### 2.2 Module Notifications (`notification_push.py`)
+## Phase 1 — Runtime dual-OS
 
-**Objectif :** Recevoir des alertes système et les pousser vers iPhone.
+**But :** le runtime (surface 2) est réel sur le RJ45, pas seulement dans les JSON.
 
-#### Sous-tâches
+| # | Action | Détail |
+|---|--------|--------|
+| 1.1 | rust-core Mini-PC `:8080` | `gaia-rust-core --role rag` (ou équivalent systemd `deploy/mini-pc/`) ; `curl http://10.0.0.2:8080/health` |
+| 1.2 | Mesh RJ45 10.0.0.1 ↔ 10.0.0.2 **mesuré** | ping + `POST /mesh/ping` ; latence notée (pas un claim « &lt;1 ms » sans mesure) |
+| 1.3 | Ports 15050 vs 8701 | UDP kernel reste **15050** ; JSON audit **8701** ; ne pas sourcer `GAIA_TRANSPORT_PORT=8701` sans savoir que ça remap l’UDP |
+| 1.4 | ntfy vs rust-core `:8080` | Défaut ntfy = **`:2586`** ; rust-core garde **`:8080`** |
+| 1.5 | Qdrant Mini-PC | `qdrant_enabled` déjà true dans `gaia.minipc.json` ; compose/écoute `:6333` à valider sur machine |
+| 1.6 | FFI dll + so | `.so` Linux CI/cloud ; `.dll` Windows phase 0.3 |
 
-| Tâche | Description | Durée |
-|-------|-------------|-------|
-| **Alertes système** | CPU élevé, disque plein, etc. | 1j |
-| **Push local** | Notifications Windows | 1j |
-| **Push distant** | ntfy.sh ou app iPhone | 2j |
-| **Historique** | Log des notifications | 1j |
-| **Filtres** | Configurer les alertes | 1j |
-
-**Livrable :** `modules/notification_push.py`
-
----
-
-## 📅 Phase 3 — Productivité (Semaine 5-6)
-
-### 3.1 Module Kanban (`kanban_board.py`)
-
-**Objectif :** Gérer les projets Gaia visuellement.
-
-#### Sous-tâches
-
-| Tâche | Description | Durée |
-|-------|-------------|-------|
-| **Board Kanban** | Colonnes, cartes, drag & drop | 3j |
-| **Tâches IA** | Création de tâches depuis le chat | 1j |
-| **Synchronisation** | Sauvegarde locale + sync | 1j |
-| **Vues** | Liste, board, calendrier | 2j |
-
-**Livrable :** `modules/kanban_board.py` + onglet Projets
+**Done when :** `curl` health rust-core depuis les deux nœuds ; ping RJ45 journalisé ; aucun service Gaia n’écoute ntfy sur `:8080` ; Qdrant Mini-PC `GET /readyz` ou équivalent OK **ou** ticket d’échec factuel.
 
 ---
 
-### 3.2 Module Agenda (`agenda_module.py`)
+## Phase 2 — 6 surfaces
 
-**Objectif :** Planning, rappels, événements.
+**But :** chaque surface a un chemin documenté et un test de contrat. Chat-only reste chat-only.
 
-#### Sous-tâches
+| Surface | Livrable phase 2 | Hors phase 2 |
+|---------|------------------|--------------|
+| 1 Windows UI | Smoke 34 apps (phase 0) ; pas de régression pytest GUI | Refonte visuelle |
+| 2 Runtime dual-OS | Phase 1 livrée | Flotte tablette prod (phase 4) |
+| 3 UI Omarchy native | Lanceur + `gaia.minipc.json` smoke | Parité pixel-perfect Windows |
+| 4 Web chat | `core/web_chat.py` chat-first, Trust=0, loopback | Réactiver tout `supervisor.py` (caméra, tools) comme surface mobile |
+| 5 iPhone | Profil `surface: chat` ; pas les 34 apps | App Store / suite d’apps |
+| 6 WhatsApp | Module contrat chat-only ; pas d’envoi sans config ; pas de credentials git | Cloud API live, broadcast, bots métier |
 
-| Tâche | Description | Durée |
-|-------|-------------|-------|
-| **Calendrier** | Vue mensuelle, hebdo, quotidienne | 2j |
-| **Événements** | CRUD, récurrence | 1j |
-| **Rappels** | Notifications, alarmes | 1j |
-| **Sync multi-devices** | CalDAV ou custom | 2j |
-
-**Livrable :** `modules/agenda_module.py` + onglet Agenda
-
----
-
-## 📅 Phase 4 — Multi-devices (Semaine 7-8)
-
-### 4.1 Module Mesh (`mesh_controller.py`)
-
-**Objectif :** Gérer la flotte de devices (PC, Mini-PC, Tablette, iPhone).
-
-#### Sous-tâches
-
-| Tâche | Description | Durée |
-|-------|-------------|-------|
-| **Découverte** | Scan réseau, détection auto | 2j |
-| **Topologie visuelle** | Graphe réseau interactif | 2j |
-| **Santé devices** | Ping, CPU, RAM par device | 1j |
-| **Routage** | Gestion des flux | 2j |
-
-**Livrable :** `modules/mesh_controller.py` + onglet Mesh
+**Done when :** tests `test_product_surfaces.py`, `test_web_chat.py`, `test_whatsapp_chat.py` verts ; README liste les 6 surfaces sans promettre les 34 apps sur iPhone/WhatsApp ; `GAIA_ALLOW_WEB=1` ouvre une **page chat** utilisable en local.
 
 ---
 
-### 4.2 Module Sync (`sync_engine.py`)
+## Phase 3 — Voix, SSH, RAG, notifs, kanban/agenda
 
-**Objectif :** Synchroniser fichiers et données entre devices.
+Modules déjà ébauchés dans le dépôt (`modules/voice_engine.py`, RAG/Qdrant, `gaia_notify`, apps kanban/agenda). Cette phase = **bout-en-bout sur matériel**, pas une réécriture roadmap modules fantômes.
 
-#### Sous-tâches
+| # | Chantier | Critère |
+|---|----------|---------|
+| 3.1 | Voix | TTS/STT local depuis l’UI Windows (et Omarchy si micro présent) |
+| 3.2 | SSH PC → Mini | Session depuis Gaia-Opal vers Mini-PC (clefs, pas mot de passe git) |
+| 3.3 | RAG bout-en-bout | Index local + Qdrant Mini-PC + requête UI avec citation |
+| 3.4 | Notifs | ntfy `:2586` (ou ntfy.sh si online) ; pas de collision `:8080` |
+| 3.5 | Kanban / agenda | Apps existantes : persistance + rappel ; pas un nouveau framework |
 
-| Tâche | Description | Durée |
-|-------|-------------|-------|
-| **Transfert fichiers** | FTP/SMB local | 2j |
-| **Conflits** | Détection, résolution | 1j |
-| **Versionnement** | Historique, restauration | 1j |
-| **Chiffrement** | Transferts sécurisés | 1j |
-
-**Livrable :** `modules/sync_engine.py`
-
----
-
-## 📅 Phase 5 — Avancé (Semaine 9-12)
-
-### 5.1 Module 3D (`generator_3d.py`)
-
-**Objectif :** Générer des modèles 3D imprimables (STL).
-
-#### Sous-tâches
-
-| Tâche | Description | Durée |
-|-------|-------------|-------|
-| **Text-to-3D** | Nemotron → spec → CadQuery | 3j |
-| **Aperçu 3D** | Visualisation PyQt3D ou matplotlib | 2j |
-| **Export STL** | Fichiers imprimables | 1j |
-
-**Livrable :** `modules/generator_3d.py` + onglet 3D
+**Done when :** un parcours utilisateur documenté pour chacun des 5 items (commande + résultat observé), sans élargir iPhone/WhatsApp au-delà du chat.
 
 ---
 
-### 5.2 Module Design (`design_ui.py`)
+## Phase 4 — Flotte prod
 
-**Objectif :** Prototypage rapide d'interfaces.
+| # | Chantier | Note |
+|---|----------|------|
+| 4.1 | Tablette Omarchy | Client (`gaia.tablet.json`) — pas l’iPhone |
+| 4.2 | Sync fichiers/état | Entre PC et Mini ; conflits explicites |
+| 4.3 | Metrics | Observabilité déjà partielle (`core/observability.py`) — exposer ce qui est mesuré |
+| 4.4 | Firewall / mTLS | `docs/PLAN-FIREWALL.md` est historique (UI `:8080` faux) — réécrire règles sur rust-core 8080 + UDP 15050 + ntfy 2586 |
+| 4.5 | Guides | GETTING-STARTED + deploy/* alignés sur ce plan |
 
-#### Sous-tâches
-
-| Tâche | Description | Durée |
-|-------|-------------|-------|
-| **Canvas** | Zone de dessin vectoriel | 3j |
-| **Composants** | Boutons, inputs, layouts | 2j |
-| **Export CSS/HTML** | Génération de code | 2j |
-
-**Livrable :** `modules/design_ui.py` + onglet Design
+**Done when :** tablette client documentée ; sync a un contrat `{"ok": bool}` ; guide firewall ne dit plus « Gaia-Opal UI `:8080` ».
 
 ---
 
-## 📅 Phase 6 — Intelligence (Semaine 13-16)
+## Hors scope
 
-### 6.1 Module Compagnon (`companion_ai.py`)
+Tout ce qui est dans [`docs/ROADMAP-DEFERREES.md`](../ROADMAP-DEFERREES.md) : LoRA/unsloth, AR/VR Quest, ComfyUI/FLUX, ControlNet, vidéo générative, photogrammétrie, drone/LiDAR, MusicGen, marketplace presets réseau.
 
-**Objectif :** Mode "Jarvis" — IA proactive et contextuelle.
+Aussi hors de ce plan : merger automatique vers `main`, exposition publique du web (`0.0.0.0`), credentials WhatsApp dans git, suite d’apps sur iPhone.
 
-#### Sous-tâches
-
-| Tâche | Description | Durée |
-|-------|-------------|-------|
-| **Contexte** | Heure, météo, activités | 2j |
-| **Proactivité** | Suggestions, alertes intelligentes | 3j |
-| **Personnalité** | Configuration du ton, style | 1j |
-| **Mémoire** | Historique, apprentissage | 2j |
-
-**Livrable :** `modules/companion_ai.py`
+L’index **100 volumes** (`volet-01` … `volet-10`) reste **historique** — on ne le réécrit pas pour coller à ce plan.
 
 ---
 
-### 6.2 Module Analytics (`analytics_engine.py`)
+## Critères « Done when » (plan entier, horizon produit)
 
-**Objectif :** Métriques avancées et prédictions.
-
-#### Sous-tâches
-
-| Tâche | Description | Durée |
-|-------|-------------|-------|
-| **Historique** | Stockage temporel | 2j |
-| **Graphiques** | Visualisation matplotlib/pyqtgraph | 2j |
-| **Prédictions** | Tendances, anomalies | 2j |
-
-**Livrable :** `modules/analytics_engine.py`
-
----
-
-## 📅 Phase 7 — Superpowers & Extensibilité (Semaine 17-20)
-
-### 7.1 Intégration Superpowers (`superpowers_plugin.py`)
-
-**Objectif :** Framework de skills pour agents de codage (obra/superpowers — 284k ⭐).
-
-**Description :** Superpowers est un framework de "skills" et méthodologie de développement (TDD, subagent-driven, brainstorming) conçu pour les coding agents (Claude Code, Cursor, Codex, Gemini CLI…).
-
-| Tâche | Description | Durée |
-|-------|-------------|-------|
-| Étude | Analyser les skills Superpowers réutilisables | 2j |
-| Wrapper | Créer un adaptateur pour Gaia | 3j |
-| Skills Gaia | Adapter les skills TDD, brainstorming, review | 5j |
-| Intégration UI | Onglet "Agent de codage" dans Gaia | 3j |
-
-**Livrable :** `modules/superpowers_plugin.py` + onglet "Superpowers"
-
-**Dépôt :** https://github.com/obra/superpowers
-
-**Pourquoi maintenant ?** Quand Gaia aura un mode "agent de codage" (génération de code, refactoring, debugging), Superpowers fournira la méthodologie et les skills prêts à l'emploi.
-
-**Skills Superpowers potentiellement adaptables :**
-- `writing-skills` — Créer de nouveaux skills
-- `brainstorming` — Avant d'écrire du code
-- `subagent-driven-development` — Division en sous-tâches
-- `requesting-code-review` — Revue de code
-- `systematic-debugging` — Debug méthodique
-- `test-driven-development` — TDD
-- `verification-before-completion` — Preuves ad-hoc
+- [ ] PR #52 mergée **par l’utilisateur** (ou décision explicite de rester sur cette branche)
+- [ ] Checkouts Windows + Omarchy au même SHA
+- [ ] `gaia_network.dll` Windows rebuild + `libgaia_network.so` Linux
+- [ ] Smoke `gaia_opal_run` Windows et `launch-gaia-opal.sh` + `gaia.minipc.json`
+- [ ] rust-core Mini-PC `:8080` health OK ; mesh RJ45 mesuré
+- [ ] ntfy **≠** `:8080` (défaut `:2586`)
+- [ ] 6 surfaces documentées ; web = chat-first Trust=0 loopback ; WhatsApp = contrat chat-only
+- [ ] Voix, SSH PC→Mini, RAG e2e, notifs, kanban/agenda : un parcours chacun
+- [ ] Flotte : tablette, sync, metrics, firewall corrigé, guides
+- [ ] Pytest CI-like verte (ordre de grandeur : 877+ ; ne pas régresser)
 
 ---
 
-### 7.2 Marketplace Plugins (`plugin_system.py`)
+## Prochaines 5 actions (ordre)
 
-**Objectif :** Système de plugins ouvert pour la communauté.
-
-| Tâche | Description | Durée |
-|-------|-------------|-------|
-| API Plugin | Interface standard | 3j |
-| Découverte | Scanner les plugins installés | 2j |
-| Installation | Installer/désinstaller | 2j |
-| Marketplace | Catalogue en ligne | 3j |
-
-**Livrable :** `modules/plugin_system.py` + `plugins/` directory
+1. **Utilisateur :** reviewer / merger PR #52 (manuel) — l’agent ne merge pas `main`.
+2. **Windows :** rebuild `gaia_network.dll` (`python scripts/build_dll.py` ou cargo, voir BUILD-AND-INSTALL) + smoke `Lancer-GaiaOpal.bat`.
+3. **Mini-PC :** `git pull` + `./scripts/launch-gaia-opal.sh` avec `config/gaia.minipc.json` + lancer `gaia-rust-core --port 8080`.
+4. **Mesurer** ping/mesh `10.0.0.1` ↔ `10.0.0.2` et noter le RTT (phase 1.2).
+5. **Continuer le code sur cette branche :** web chat-first, contrat WhatsApp, garder pytest verte (chantier B de la PR).
 
 ---
 
-### Phase 8 — Superpowers Avancé (Semaine 21-24)
-
-#### 8.1 Mode Agent de Codage (`coding_agent.py`)
-
-**Objectif :** Transformer Gaia en agent de codage autonome.
-
-| Tâche | Description | Durée |
-|-------|-------------|-------|
-| Base | Exécution de code, terminal | 3j |
-| Refactoring | Automatisation refactoring | 2j |
-| Tests | Génération de tests auto | 2j |
-| Documentation | Génération doc | 2j |
-
-**Livrable :** `modules/coding_agent.py`
-
----
-
-#### 8.2 Superpowers CLI (`superpowers_cli.py`)
-
-**Objectif :** Interface ligne de commande pour les skills Superpowers.
-
-| Tâche | Description | Durée |
-|-------|-------------|-------|
-| CLI | Wrapper commandes | 2j |
-| Skills | Lancer un skill spécifique | 2j |
-| Intégration | Connecter à Gaia | 2j |
-
-**Livrable :** `modules/superpowers_cli.py`
-
----
-
-## 📊 Résumé des modules
-
-| Module | Priorité | Durée | Phase |
-|--------|----------|-------|-------|
-| **Voix** | P1 | 8j | 1 |
-| **Documents/RAG** | P1 | 8j | 1 |
-| **Terminal SSH** | P2 | 7j | 2 |
-| **Notifications** | P2 | 5j | 2 |
-| **Kanban** | P3 | 7j | 3 |
-| **Agenda** | P3 | 6j | 3 |
-| **Mesh** | P4 | 7j | 4 |
-| **Sync** | P4 | 6j | 4 |
-| **3D** | P5 | 6j | 5 |
-| **Design** | P5 | 7j | 5 |
-| **Compagnon** | P6 | 8j | 6 |
-| **Analytics** | P6 | 6j | 6 |
-| **Superpowers** | P7 | 13j | 7 |
-| **Plugin System** | P7 | 10j | 7 |
-| **Coding Agent** | P8 | 9j | 8 |
-| **Superpowers CLI** | P8 | 6j | 8 |
-
-**Total :** ~110 jours-homme
-
----
-
-## 📁 Structure finale cible
-
-```
-Gaia-Supervisor/
-├── gaia_opal.py                   # Point d'entrée unifié (v10+)
-├── modules/
-│   ├── voice_engine.py            # 🎙️ TTS + STT local
-│   ├── document_rag.py            # 📄 Qdrant + recherche
-│   ├── terminal_ssh.py            # 🖥️ SSH distant
-│   ├── notification_push.py       # 🔔 Alertes push
-│   ├── kanban_board.py            # 📋 Kanban
-│   ├── agenda_module.py           # 📅 Calendrier
-│   ├── mesh_controller.py         # 🗺️ Multi-devices
-│   ├── sync_engine.py             # 🔄 Synchronisation
-│   ├── generator_3d.py            # 📐 Text-to-STL
-│   ├── design_ui.py               # 🎨 Prototypage
-│   ├── companion_ai.py            # 🧠 IA proactive
-│   ├── analytics_engine.py        # 📊 Métriques avancées
-│   ├── superpowers_plugin.py      # ⚡ Skills obra/superpowers
-│   ├── plugin_system.py           # 🧩 Marketplace plugins
-│   ├── coding_agent.py            # 💻 Agent de codage
-│   ├── superpowers_cli.py         # 🛠 CLI Superpowers
-│   ├── camera_manager.py          # ✅ OpenCV caméras
-│   ├── network_control.py         # ✅ PowerShell WiFi/BT/USB
-│   ├── image_generator.py         # ✅ Diffusers FLUX/SDXL
-│   └── comfyui_client.py          # ✅ Client ComfyUI
-├── ui/
-│   ├── theme_engine.py            # ✅ Thèmes
-│   ├── components/                # ✅ Composants réutilisables
-│   └── ...
-└── ...
-```
-
----
-
-## ✅ Critères de sortie
-
-- [ ] Tests unitaires pour chaque module (250+ total)
-- [ ] Documentation FR complète
-- [ ] Screenshots pour chaque module
-- [ ] Roadmap HTML interactive
-- [ ] Build EXE fonctionnel
-- [ ] Publication GitHub (quand prêt)
-
----
-
-*Roadmap Gaia-Opal v2.0 · 16 modules · 110 jours · offline-first · Trust=0*
-
----
-
-## 📁 Structure finale cible
-
-```
-Gaia-Supervisor/
-├── gaia_opal.py                   # Point d'entrée unifié
-├── modules/
-│   ├── voice_engine.py            # TTS + STT
-│   ├── document_rag.py            # Qdrant + recherche
-│   ├── terminal_ssh.py            # SSH distant
-│   ├── notification_push.py       # Alertes push
-│   ├── kanban_board.py            # Kanban
-│   ├── agenda_module.py           # Calendrier
-│   ├── mesh_controller.py         # Multi-devices
-│   ├── sync_engine.py             # Synchronisation
-│   ├── generator_3d.py            # Text-to-STL
-│   ├── design_ui.py               # Prototypage
-│   ├── companion_ai.py            # IA proactive
-│   └── analytics_engine.py        # Métriques avancées
-├── ui/
-│   ├── theme_engine.py
-│   ├── components/
-│   │   ├── IndustrialFrame.py
-│   │   ├── CRTPanel.py
-│   │   ├── AnalogGauge.py
-│   │   └── ...
-│   └── ...
-└── ...
-```
-
----
-
-## ✅ Critères de sortie
-
-- [ ] Tests unitaires pour chaque module (250+ total)
-- [ ] Documentation FR complète
-- [ ] Screenshots pour chaque module
-- [ ] Roadmap HTML interactive
-- [ ] Build EXE fonctionnel
-- [ ] Publication GitHub (quand prêt)
-
----
-
-*Gaia-Opal Roadmap v1.0 · 12 modules · 75 jours · offline-first · Trust=0*
+*Plan produit Gaia-Opal · septembre 2026 · 6 surfaces · Python=UI/apps/RAG glue · Rust=HTTP/FFI/hot paths · Trust=0*
