@@ -217,6 +217,16 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : ModuleNotFoundError sounddevice (venv incomplet, pas le code ntfy/web/WhatsApp)
 - **Notes** : ntfy `2586` ; `core.web_chat` chat-first Trust=0 loopback ; `modules/whatsapp_chat.py` contrat sans envoi
 
+## 2026-09-11 17:40 — phase0-1-suite-depuis-0add00b
+
+- **Résultat** : PASS
+- **Commande / action** : cherry-pick 4 commits sur `cursor/phase0-1-suite` depuis `origin/main` @ `0add00b` ; pytest ciblé ntfy/web/WhatsApp/surfaces/FFI-doc
+- **Attendu** : ROADMAP produit + ntfy 2586 + web_chat + whatsapp_chat absents de `0add00b`, présents sur la nouvelle branche ; tests verts
+- **Observé** : **37 passed** ; `main` a encore l’ancien ROADMAP modules fantômes et `ntfy_base :8080`
+- **Erreurs** : (aucune sur ce sous-ensemble)
+- **Notes** : PR #52 non re-mergée. Branche demandée `cursor/phase0-1-suite` (≠ `cursor/phase1-ntfy-webchat-whatsapp-3fdd` / PR #53 doublon de contenu).
+
+
 
 
 
