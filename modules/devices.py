@@ -140,6 +140,8 @@ def list_cameras(max_index: int = 8):
 
 def list_audio_devices():
     """Retourne micros (input) et enceintes (output) via sounddevice."""
+    if _skip_hw_probe():
+        return {"mics": [], "speakers": []}
     mics, speakers = [], []
     try:
         devs = sd.query_devices()

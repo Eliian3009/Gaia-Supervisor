@@ -124,3 +124,15 @@ def test_camera_probe_uses_v4l2_on_linux():
     assert "CAP_DSHOW" in src
     assert "CAP_V4L2" in src
     assert "_skip_hw_probe" in src
+
+
+def test_usb_watch_skips_powershell_on_posix(monkeypatch):
+    monkeypatch.setattr("sys.platform", "linux")
+    monkeypatch.delenv("GAIA_TEST_MODE", raising=False)
+    from modules import usb_watch as uw
+
+    assert uw._ps_pnp() == []
+    monkeypatch.setenv("GAIA_TEST_MODE", "1")
+    scan = uw.scan()
+    assert scan["ok"] is True
+    assert scan["cameras_pnp"] == []
