@@ -5,10 +5,13 @@
 `gaia_bus` est le socle de communication asynchrone entre les modules Gaia
 (Supervisor, Opal, Ollama local, agents) répartis sur le mesh 2 PCs.
 
-- Serveur : NATS Server v2.12.2 (`C:/Users/sangoku/gaia-stack/bin/nats-server.exe`)
-- Client Python : `nats-py` (venv dédié `gaia-stack/bus-venv`)
-- URL configurable via la variable d'environnement `NATS_URL`
+- Serveur : NATS Server (exemple historique Windows dans ce fichier :
+  `C:/Users/sangoku/gaia-stack/bin/nats-server.exe` — **chemin machine, non portable**)
+- Client Python : `nats-py` (**commenté** dans `requirements.txt` du dépôt — **non testé** ici)
+- URL configurable via `NATS_URL`
   (défaut : `nats://127.0.0.1:4222`).
+  Mesh RJ45 : `NATS_URL=nats://10.0.0.1:4222` (serveur sur le PC-Puissance).
+  Linux / Omarchy : même variable ; installer `nats-server` via paquets distro, pas le chemin Windows ci-dessus.
 
 ## Convention de sujets
 
@@ -64,5 +67,8 @@ async with GaiaBus() as bus:
 Test réel loopback :
 
 ```bash
-C:/Users/sangoku/gaia-stack/bus-venv/Scripts/python bus/test_mesh.py
+# Linux / Omarchy (si nats-py est installé — ce n'est pas le cas du venv audit)
+python bus/test_mesh.py
+# exemple historique Windows (chemin machine, non portable) :
+# C:/Users/sangoku/gaia-stack/bus-venv/Scripts/python bus/test_mesh.py
 ```

@@ -1,6 +1,7 @@
 # Déploiement mini-PC (Omarchy) — Gaia-Opal Rust Core
 
-**Binaire prêt :** `target/x86_64-unknown-linux-gnu/release/gaia-rust-core` (5.0 Mo)  
+**Binaire prêt (claim de ce dossier) :** `target/x86_64-unknown-linux-gnu/release/gaia-rust-core`  
+**Non vérifié dans l’audit cloud :** le binaire n’a **pas** été compilé ici ; `cargo test --offline` a échoué (crate `axum` absente). Traiter ce README comme un **runbook Omarchy**, pas comme une preuve de déploiement.  
 **Service :** `gaia-rust.service` (systemd)  
 **Script :** `deploy.sh`
 

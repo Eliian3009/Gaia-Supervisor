@@ -10,8 +10,9 @@
 | **PyQt6** | Interface native (`requirements.txt`) |
 | **Ollama** | Optionnel pour le chat — défaut `http://127.0.0.1:11434` |
 
-> **Windows :** `Install-Gaia.bat` puis `Lancer-GaiaOpal.bat`  
-> **Linux / Omarchy :** `python3 gaia_opal_run.py` ou `./scripts/launch-gaia-opal.sh`
+> **Windows (PC-Puissance) :** `Install-Gaia.bat` puis `Lancer-GaiaOpal.bat` (lanceurs **non exécutés** dans l’audit cloud Linux).  
+> **Linux / Omarchy :** `python3 gaia_opal_run.py` ou `./scripts/launch-gaia-opal.sh`  
+> Mini-PC Qdrant/RAG : `deploy/mini-pc/` — **non validé** ici.
 
 > **PYTHONPATH** : laisser vide. `bootstrap.py` et `core/env_guard.py` gèrent les chemins.
 
@@ -21,9 +22,8 @@
 
 ### Mode simple (recommandé — famille)
 
-```bat
-Lancer-GaiaOpal-Mode-Simple.bat
-```
+**Windows :** `Lancer-GaiaOpal-Mode-Simple.bat`  
+**Linux / Omarchy :** `GAIA_FORCE_UI_MODE=novice python3 gaia_opal_run.py`
 
 - Chat Ga-ia en une fenêtre — **7 agents** spécialisés (chips en en-tête)
 - **Centre d'intelligence** 🧠 — ajout, indexation, recherche locale
@@ -32,19 +32,17 @@ Lancer-GaiaOpal-Mode-Simple.bat
 
 ### Mode expert
 
-```bat
-Lancer-GaiaOpal-Mode-Expert.bat
-```
+**Windows :** `Lancer-GaiaOpal-Mode-Expert.bat`  
+**Linux / Omarchy :** `GAIA_FORCE_UI_MODE=expert python3 gaia_opal_run.py`
 
 Sidebar groupée · **34 apps** (`apps/registry.py`). Un chiffre « 24 modules » dans d’anciens tutos est obsolète.
 
 ### Équivalent générique
 
-```bat
-Lancer-GaiaOpal.bat
-```
+**Windows :** `Lancer-GaiaOpal.bat`  
+**Linux :** `./scripts/launch-gaia-opal.sh`
 
-L'installateur MSI place `Gaia-Opal-<version>.exe` dans `Program Files\Gaia-Opal`.
+L'installateur MSI (Windows) place `Gaia-Opal-<version>.exe` dans `Program Files\Gaia-Opal`. Pas d’équivalent MSI Linux.
 
 ---
 
@@ -82,13 +80,13 @@ Lancer-GaiaOpal.bat
 ## Séquence de boot
 
 ```
-Lancer-GaiaOpal.bat
-  → GAIA_BASE = racine du dépôt
+Windows : Lancer-GaiaOpal.bat  |  Linux : scripts/launch-gaia-opal.sh
+  → GAIA_BASE = racine du dépôt (ou $HOME/Gaia)
   → os.py native
       → kernel.boot_os()
       → GaiaOpalWindow (PyQt6)
           → ui_mode = novice → NoviceHome (chat)
-          → ui_mode = expert → ExpertSidebar + CenterStage (21 modules)
+          → ui_mode = expert → ExpertSidebar + CenterStage (34 apps)
 ```
 
 ---
@@ -148,19 +146,23 @@ Toutes les données vivent sous **`GAIA_BASE`** (voir [CONFIG.md](CONFIG.md)) :
 
 ## Tests
 
-```bat
-Lancer-Tests-GUI.bat
-Lancer-Phase-Correction.bat
-pytest tests/test_module_ergonomics.py -v
+Les deux OS (headless) :
+
+```bash
+QT_QPA_PLATFORM=offscreen GAIA_SIM=1 GAIA_TEST_MODE=1 \
+  python -m pytest tests/ -q -m "not slow and not network"
 ```
 
-Skip forcé : `set GAIA_SKIP_GUI_TESTS=1`
+Windows GUI : `Lancer-Tests-GUI.bat` **s’il est présent** — non exécuté ici.
+
+Skip forcé : `GAIA_SKIP_GUI_TESTS=1`
 
 ---
 
 ## Suite
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — couches système
-- [APPS.md](APPS.md) — les 21 applications
+- [APPS.md](APPS.md) — les **34** applications
+- [ENTRYPOINTS.md](ENTRYPOINTS.md) — lanceurs Windows et Linux
 - [tuto/TUTO-FONCTIONNEMENT.md](tuto/TUTO-FONCTIONNEMENT.md) — tutoriel illustré v1.2
 - [COMPAGNON-VIVANT.md](COMPAGNON-VIVANT.md) — ambiances compagnon vivant

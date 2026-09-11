@@ -14,7 +14,10 @@ Source unique : `core/gaia_common.py` → `GAIA_BASE`, `CONFIG_PATH`.
 | 4 | Override Windows : **`GAIA_BASE_WINDOWS`** |
 | 5 | Fallback : racine du dépôt |
 
-`Lancer-GaiaOpal.bat` définit `GAIA_BASE` sur le dossier du dépôt.
+`Lancer-GaiaOpal.bat` / `scripts/launch-gaia-opal.sh` définissent `GAIA_BASE` sur le dossier du dépôt s’il n’est pas déjà exporté.
+
+Linux (repli crash_guard si aucun dépôt détecté) : **`$HOME/Gaia`**.  
+Override Windows : **`GAIA_BASE_WINDOWS`**.
 
 ---
 
@@ -51,12 +54,11 @@ Chemins dérivés : `base_faces`, `base_models`, `base_memory`, `base_docs`, etc
   "base": "C:\\Gaia",
   "node_pc_ip": "10.0.0.1",
   "node_minipc_ip": "10.0.0.2",
-  "ollama_base": "http://127.0.0.1:11434",
-  "smtp_host": "smtp.gmail.com",
-  "smtp_port": 587,
-  "imap_host": "imap.gmail.com"
+  "ollama_base": "http://127.0.0.1:11434"
 }
 ```
+
+Linux / Omarchy : `"base": "/home/vous/Gaia"` (ou le chemin du clone). Ollama LAN : `"ollama_base": "http://10.0.0.1:11434"` si le LLM tourne sur le PC-Puissance.
 
 ---
 
@@ -74,7 +76,7 @@ Chemins dérivés : `base_faces`, `base_models`, `base_memory`, `base_docs`, etc
 | `GAIA_AUTOPILOT` | `0` = kill-switch Autopilot |
 | `GAIA_OAUTH_UI` | `1` = active l'onglet OAuth Microsoft (aperçu v1.1) |
 | `GAIA_NATIVE` | Script UI pour `os.py` (défaut `gaia_opal.py`) |
-| `QT_QPA_PLATFORM` | `offscreen` pour tests headless PyQt6 |
+| `QT_QPA_PLATFORM` | `offscreen` pour tests headless PyQt6 (les deux OS). Ne pas forcer `xcb` / `DISPLAY=:1` sur un bureau Omarchy. |
 
 ---
 
