@@ -15,9 +15,10 @@ Chaîne de démarrage garantie, dans cet ordre :
    AVANT la création de QApplication (env var + appel explicite PyQt6).
 5. **Log parallèle** : stdout/stderr dupliqués dans
    `{GAIA_BASE}/logs/gaia-opal-<ts>.log` (UTF-8), même détaché de la console.
-6. **Bannière `Gaia-OS Ready`** : le lanceur surveille la bannière émise par
-   `os.py` et tranche à la sortie — boot confirmé, ou échec explicite avec le
-   chemin du journal de crash.
+6. **Bannière `Gaia-OS Ready`** : le lanceur pipe stdout d'`os.py native` (tee
+   console + journal), attend READY (timeout court). Si le kernel vit encore
+   sans bannière, **l'UI `gaia_opal.py` est quand même lancée**. Le lanceur
+   reste vivant jusqu'à la fermeture de l'UI (sinon Windows tue le groupe).
 
 Norme Gaia : aucun chemin/port/IP en dur, UTF-8 partout, 100 % offline.
 """
@@ -242,32 +243,54 @@ print(f"[Gaia-Opal] log={LOG_PATH} | crash={CRASH_LOG} | pyqt6={_has_pyqt}")
 sys.path.insert(0, str(HERE))
 PROCESSES = []  # initialisé au niveau module pour PyInstaller
 _boot_ok = False
+_ui_proc = None
+_native_proc = None
 try:
-    import runpy
-
     try:
         _BOOT_SPLASH.set_stage("Boot du kernel Gaia-OS…")
     except Exception:
         pass
     print("[Gaia-Opal] boot os.py native ...")
     # Sous PyInstaller, runpy.run_path échoue (namespace __main__ gelé).
-    # On utilise subprocess : lance os.py comme processus enfant dans le même venv.
-    # C'est équivalent à ce que fait os.py lui-même pour _start_native().
-    import subprocess
-    _child_env = dict(os.environ)
-    _pp = _child_env.get("PYTHONPATH", "")
-    _extra = [str(HERE), str(HERE / "core"), str(HERE / "modules")]
-    _pp_parts = [p for p in _pp.split(os.pathsep) if p] + _extra
-    _child_env["PYTHONPATH"] = os.pathsep.join(dict.fromkeys(_pp_parts))
-    _proc = subprocess.Popen(
-        [sys.executable, str(HERE / "os.py"), "native"],
-        cwd=str(HERE),
-        env=_child_env,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+    # Chaîne documentée : os.py native (kernel) puis gaia_opal.py (UI).
+    # stdout du native est pipé (tee) pour voir READY — jamais DEVNULL.
+    from core.opal_boot import orchestrate_boot
+
+    def _on_native_line(line: str) -> None:
+        try:
+            if not line.endswith("\n"):
+                line = line + "\n"
+            sys.stdout.write(line)
+            sys.stdout.flush()
+        except Exception:
+            pass
+
+    _result = orchestrate_boot(
+        python=sys.executable,
+        here=HERE,
+        env=dict(os.environ),
+        on_line=_on_native_line,
+        wait_ui=False,
     )
-    PROCESSES.append(("native", _proc))
-    _boot_ok = True
+    _native_proc = _result.get("native")
+    _ui_proc = _result.get("ui")
+    if _native_proc is not None:
+        PROCESSES.append(("native", _native_proc))
+    if _ui_proc is not None:
+        PROCESSES.append(("ui", _ui_proc))
+    _boot_ok = bool(_result.get("ok"))
+    if _result.get("ready"):
+        try:
+            _BOOT_SPLASH.mark_ready()
+        except Exception:
+            pass
+    # Ne pas quitter : sous Windows, la fin du parent tue console/enfants.
+    _wait_target = _ui_proc or _native_proc
+    if _wait_target is not None:
+        try:
+            _wait_target.wait()
+        except KeyboardInterrupt:
+            pass
 except SystemExit:
     _boot_ok = True
 except Exception as exc:  # noqa: BLE001
@@ -282,10 +305,26 @@ except Exception as exc:  # noqa: BLE001
     except Exception:
         pass
 finally:
+    for _name, _proc in list(PROCESSES):
+        try:
+            from core.opal_boot import terminate_proc as _term
+
+            _term(_proc)
+        except Exception:
+            try:
+                if _proc.poll() is None:
+                    _proc.terminate()
+            except Exception:
+                pass
     # --- 4) Verdict de boot : la banniere 'Gaia-OS Ready' a-t-elle ete atteinte ?
     try:
         if _out.seen or _err.seen:
             print(f"[Gaia-Opal] {READY_BANNER} (banniere confirmee par os.py)")
+        elif _boot_ok and _ui_proc is not None:
+            print(
+                f"[Gaia-Opal] ATTENTION: '{READY_MARKER}' non vu — "
+                f"UI lancée (process native encore vivant). Voir {LOG_PATH}"
+            )
         elif _boot_ok:
             print(f"[Gaia-Opal] ATTENTION: '{READY_MARKER}' jamais atteint — boot incomplet.")
             print(f"[Gaia-Opal] Voir {LOG_PATH} et {CRASH_LOG}")
