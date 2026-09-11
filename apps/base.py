@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 import bootstrap  # noqa: F401 - keep flat Gaia imports working
-from PyQt6.QtCore import Qt, pyqtSignal, QEvent
+from PyQt6.QtCore import Qt, pyqtSignal, QEvent, QObject
 from PyQt6.QtGui import QFont, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
     QFrame,
@@ -481,7 +481,8 @@ class BaseAppPanel(QWidget):
         root.addWidget(body_wrap, 1)
 
         outer.addWidget(shell, 1)
-        self.installEventFilter(self)
+        # Pas d'installEventFilter(self) : chaque StyleChange du QSS applicatif
+        # reentrerait en Python sur tous les panneaux et gèle l'UI / les tests.
 
     # ── Responsive ───────────────────────────────────────────────────────────
 
@@ -522,9 +523,11 @@ class BaseAppPanel(QWidget):
             )
             shortcut.activated.connect(lambda idx=i - 1: self._open_app_by_index(idx))
 
-        # Escape → reset (géré dans eventFilter)
+        # Escape / F1 : QShortcut (pas d'eventFilter Python sur StyleChange)
         escape_shortcut = QShortcut(QKeySequence("Escape"), self)
         escape_shortcut.activated.connect(self.reset_panel)
+        f1_shortcut = QShortcut(QKeySequence("F1"), self)
+        f1_shortcut.activated.connect(self._help_status)
 
     def _open_app_by_index(self, idx: int) -> None:
         """Ouvre l'application à l'index donné (Ctrl+1..9)."""
@@ -539,10 +542,14 @@ class BaseAppPanel(QWidget):
 
     # ── Navigation clavier (accessibilité) ───────────────────────────────────
 
+    def _help_status(self) -> None:
+        app_id = getattr(self, "APP_ID", "unknown")
+        self.set_status(f"Aide: app {app_id} — voir docs/ pour le guide.", True)
+
     def eventFilter(self, obj: QObject, event: QEvent) -> bool:
-        if event.type() == QEvent.Type.KeyPress:
-            return self._handle_key(event)
-        return super().eventFilter(obj, event)
+        if event.type() != QEvent.Type.KeyPress:
+            return False
+        return self._handle_key(event)
 
     def _handle_key(self, event: QEvent) -> bool:
         from PyQt6.QtCore import QEvent
