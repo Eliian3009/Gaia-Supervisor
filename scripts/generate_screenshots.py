@@ -3,22 +3,31 @@ import sys
 import os
 from pathlib import Path
 
-# Configurer le chemin
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 os.chdir(ROOT)
 
-# Mode headless pour génération
-os.environ["QT_QPA_PLATFORM"] = "offscreen"
 os.environ["GAIA_TEST_MODE"] = "1"
 
 from PyQt6.QtWidgets import QApplication
-from PyQt6.QtCore import Qt, QTimer, QSize
-from PyQt6.QtGui import QPixmap, QImage
+from PyQt6.QtCore import QSize
+from PyQt6.QtGui import QFont, QFontDatabase
 
 app = QApplication.instance() or QApplication(sys.argv)
 
-# Fonction pour capturer un widget
+# Configurer la police pour éviter les rectangles
+font = QFont("Segoe UI", 10)
+font.setStyleStrategy(QFont.StyleStrategy.PreferAntialias)
+app.setFont(font)
+
+# Charger une police système si disponible
+font_db = QFontDatabase()
+available = font_db.families()
+if "Inter" in available:
+    app.setFont(QFont("Inter", 10))
+elif "Arial" in available:
+    app.setFont(QFont("Arial", 10))
+
 def capture_widget(widget, filename):
     """Capture un widget et sauvegarde en PNG."""
     widget.show()
@@ -26,7 +35,6 @@ def capture_widget(widget, filename):
     widget.resize(QSize(1200, 800))
     app.processEvents()
     
-    # Rendre le widget
     pixmap = widget.grab()
     filepath = ROOT / "docs" / "validation" / "screenshots" / filename
     filepath.parent.mkdir(parents=True, exist_ok=True)

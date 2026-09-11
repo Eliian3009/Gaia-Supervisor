@@ -76,6 +76,22 @@ try:
 except Exception:
     gc = None
 
+# ParallelLogger integration
+try:
+    from scripts.parallel_logger import ParallelLogger, get_logger as _get_plogger
+    _plogger: ParallelLogger | None = None
+
+    def _plog() -> ParallelLogger | None:
+        global _plogger
+        if _plogger is None:
+            try:
+                _plogger = _get_plogger()
+            except Exception:
+                return None
+        return _plogger
+except Exception:
+    _plog = lambda: None
+
 
 def _ok(**data: Any) -> dict[str, Any]:
     if gc is not None and hasattr(gc, "ok"):
@@ -652,6 +668,11 @@ class BaseAppPanel(QWidget):
         if hasattr(self, "detail_output"):
             self.detail_output.setPlainText(json_dumps(res))
         self.set_status(title, bool(res.get("ok")))
+        # ParallelLogger integration
+        _logger = _plog()
+        if _logger is not None:
+            level = "INFO" if res.get("ok") else "ERROR"
+            _logger.log(level, f"present_result: {title} -> {summary}", source=self.APP_ID)
         if summary:
             self.emit_preview(f"{title}\n{summary}")
 
@@ -734,6 +755,11 @@ class BaseAppPanel(QWidget):
             log_action(self.APP_ID, "set_status", ok=ok, detail=text)
         except Exception:
             pass
+        # ParallelLogger integration
+        _logger = _plog()
+        if _logger is not None:
+            level = "INFO" if ok is True else "ERROR" if ok is False else "DEBUG"
+            _logger.log(level, f"set_status: {text}", source=self.APP_ID)
 
     def refresh(self) -> None:
         self.set_status("Rafraîchi.")
@@ -745,15 +771,29 @@ class BaseAppPanel(QWidget):
             log_action(self.APP_ID, f"call_tool:{tool}", detail=str(kwargs)[:300])
         except Exception:
             pass
+        # ParallelLogger integration
+        _logger = _plog()
+        if _logger is not None:
+            _logger.info(f"call_tool: {tool} kwargs={str(kwargs)[:200]}", source=self.APP_ID)
         try:
             from kernel.tool import get_tool_registry
             registry = get_tool_registry()
             result = _repair_registry_result(registry.call(tool.split(".")[-1], **kwargs))
             if isinstance(result, dict) and result.get("ok"):
+                if _logger is not None:
+                    _logger.info(f"call_tool: {tool} -> OK", source=self.APP_ID)
                 return result
             fallback = _call_module_fallback(tool, **kwargs)
-            return fallback if fallback.get("ok") else result
-        except Exception:
+            if fallback.get("ok"):
+                if _logger is not None:
+                    _logger.info(f"call_tool: {tool} -> OK (fallback)", source=self.APP_ID)
+                return fallback
+            if _logger is not None:
+                _logger.error(f"call_tool: {tool} -> FAIL: {result.get('error', 'unknown')}", source=self.APP_ID)
+            return result
+        except Exception as exc:
+            if _logger is not None:
+                _logger.error(f"call_tool: {tool} -> EXCEPTION: {exc}", source=self.APP_ID)
             return _call_module_fallback(tool, **kwargs)
 
     def emit_preview(self, text: str, kind: str = "text") -> None:

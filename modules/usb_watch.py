@@ -81,6 +81,7 @@ def scan():
     pnp = _pnp_cameras()
     cv_cams = _dev.list_cameras() if DEV_OK else []
     return {
+        "ok": True,
         "ts": time.time(),
         "cameras_pnp": pnp,
         "cameras_open": cv_cams,
