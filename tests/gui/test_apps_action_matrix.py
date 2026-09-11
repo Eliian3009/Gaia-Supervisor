@@ -1,4 +1,4 @@
-"""Matrice 32 apps × actions principales — contrats UI + chrome chat."""
+"""Matrice 34 apps × actions principales — contrats UI + chrome chat."""
 from __future__ import annotations
 
 import os
@@ -54,6 +54,8 @@ APP_PRIMARY_ACTIONS: dict[str, tuple[str, ...]] = {
     "connection_hub": ("_usb_scan",),
     "sense": ("_presence",),
     "world": ("_brief",),
+    "pentest_hub": ("refresh",),
+    "rag": ("_search",),
 }
 
 
@@ -80,12 +82,12 @@ class TestAppsActionMatrix(unittest.TestCase):
         cls._app = QApplication.instance() or QApplication([])
 
     @pytest.mark.gui
-    def test_thirty_two_apps_registered(self):
+    def test_thirty_four_apps_registered(self):
         from apps.registry import APP_COUNT, list_apps
 
         specs = list_apps()
-        self.assertEqual(APP_COUNT, 32)
-        self.assertEqual(len(specs), 32)
+        self.assertEqual(APP_COUNT, 34)
+        self.assertEqual(len(specs), 34)
 
     @pytest.mark.gui
     def test_primary_actions_callable(self):

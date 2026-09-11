@@ -154,7 +154,7 @@ En mode novice : sidebar et inspecteur masqués (`inspector.setMaximumWidth(0)`)
 
 ### Registre
 
-`apps/registry.py` — **24 `AppSpec`** :
+`apps/registry.py` — **34 `AppSpec`** :
 
 ```python
 AppSpec(app_id, title, description, icon, factory_path, class_name, tools=[])

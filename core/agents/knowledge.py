@@ -13,7 +13,7 @@ AGENT = SpecialistAgent(
         "document", "rag", "indexe", "cherche dans", "apprends", "apprendre",
         "vault", "corpus", "fichier texte", "fichier", "indexer",
     ),
-    app_ids=("files", "knowledge"),
+    app_ids=("files", "knowledge", "rag"),
     system_hint=(
         "Tu gères la mémoire locale, l'indexation et la recherche en interne pour Ga-ia. "
         "Propose d'ajouter au savoir ou d'indexer si pertinent."
@@ -23,6 +23,7 @@ AGENT = SpecialistAgent(
 
 # Routage chat → app (priorité décroissante dans l'agent)
 APP_HINTS: tuple[tuple[tuple[str, ...], str], ...] = (
-    (("fichier", "rag", "document", "savoir", "indexe"), "knowledge"),
+    (("rag", "documents rag", "indexation"), "rag"),
+    (("fichier", "document", "savoir", "indexe"), "knowledge"),
     (("fichiers", "docs", "corpus"), "files"),
 )

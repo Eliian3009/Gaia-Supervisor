@@ -430,6 +430,27 @@
       ],
       "hf_spaces": [],
       "note": "Observabilité 2 nœuds (V145)"
+    },
+    {
+      "app_id": "pentest_hub",
+      "title": "Pentest Hub",
+      "status": "local",
+      "local": [
+        "apps/pentest_hub"
+      ],
+      "hf_spaces": [],
+      "note": "Audit local — aucun Space cloud"
+    },
+    {
+      "app_id": "rag",
+      "title": "Documents RAG",
+      "status": "ok",
+      "local": [
+        "apps/rag",
+        "modules/rag_docs"
+      ],
+      "hf_spaces": [],
+      "note": "Indexation et recherche sémantique locale"
     }
   ],
   "tool_bindings": {

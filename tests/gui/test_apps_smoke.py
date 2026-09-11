@@ -47,8 +47,8 @@ def test_apps_registry_lists_expected_apps():
     app_ids = [app.app_id for app in apps]
     assert len(apps) == registry.APP_COUNT
     assert app_ids[:8] == [
-        "cube", "gaia_hub", "creation_hub", "connection_hub",
-        "settings", "notes", "contacts", "chat",
+        "cube", "gaia_hub", "chat", "voice",
+        "creation_hub", "dreams", "imagegen", "studio3d",
     ]
     assert "knowledge" in app_ids
     assert "home" in app_ids

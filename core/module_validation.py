@@ -222,6 +222,19 @@ MODULE_CONTRACTS: tuple[ModuleContract, ...] = (
         callable_attrs=("refresh",),
         notes="Observabilité 2 nœuds (V145)",
     ),
+    ModuleContract(
+        "pentest_hub",
+        "Pentest Hub",
+        callable_attrs=("refresh",),
+        notes="Audit local — confirmation Trust=0",
+    ),
+    ModuleContract(
+        "rag",
+        "Documents RAG",
+        required_attrs=("search_input", "search_results"),
+        callable_attrs=("_search",),
+        notes="Indexation et recherche sémantique locale",
+    ),
 )
 
 _CONTRACT_BY_ID: dict[str, ModuleContract] = {c.app_id: c for c in MODULE_CONTRACTS}

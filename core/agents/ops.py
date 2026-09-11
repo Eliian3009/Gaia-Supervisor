@@ -12,10 +12,11 @@ AGENT = SpecialistAgent(
         "autopilot", "deploy", "déploie", "deploie", "github", "repo", "code",
         "fleet", "orca", "objectif", "goal", "terminal", "outil", "skill",
         "unreal", "hermes", "openship", "code graph", "blast",
+        "pentest", "audit", "nmap",
     ),
     app_ids=(
         "autopilot", "deploy", "github", "fleet", "codegraph",
-        "terminal", "skills", "unreal",
+        "terminal", "skills", "unreal", "pentest_hub",
     ),
     system_hint=(
         "Tu es l'agent Ops. Autopilot, déploiement, outils développeur "
@@ -33,4 +34,5 @@ APP_HINTS: tuple[tuple[tuple[str, ...], str], ...] = (
     (("code graph", "blast", "impact"), "codegraph"),
     (("terminal", "outil"), "terminal"),
     (("unreal", "hermes"), "unreal"),
+    (("pentest", "nmap", "audit", "intrusion"), "pentest_hub"),
 )
