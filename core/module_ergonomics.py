@@ -64,7 +64,7 @@ _MODULES: tuple[ModuleErgonomics, ...] = (
     ),
     ModuleErgonomics(
         "creation_hub", "creer", "🎨 Créer", 2, True, 2,
-        "Photo, vidéo, musique et retouches — réglages R18 et qualité.",
+        "Studio V94 — image, 3D, voix et monde Unreal.",
         (SimpleAction("Créer", "Génère une image"), SimpleAction("Retravailler", "Reprends ma dernière création")),
         ("HF cloud",),
         "screenshots/creation-hub.png",

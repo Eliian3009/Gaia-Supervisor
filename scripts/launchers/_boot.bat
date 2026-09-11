@@ -19,7 +19,9 @@ if "%GAIA_OPAL_CONSOLE%"=="1" (
     exit /b %ERRORLEVEL%
 )
 
-set "PYW=%GAIA_BASE%\.venv\Scripts\pythonw.exe"
+set "PYW=%GAIA_BASE%\.venv\Scripts\pythonw-gaia.exe"
+if not exist "%PYW%" set "PYW=%HERE%\.venv\Scripts\pythonw-gaia.exe"
+if not exist "%PYW%" set "PYW=%GAIA_BASE%\.venv\Scripts\pythonw.exe"
 if not exist "%PYW%" set "PYW=%HERE%\.venv\Scripts\pythonw.exe"
 if exist "%PYW%" (
     start "" "%PYW%" "%HERE%gaia_opal_run.py" %*

@@ -1,4 +1,4 @@
-"""Hub Création — photo, vidéo, musique, retouches, R18."""
+"""Hub Studio V94 — image, 3D, voix, monde Unreal (par-dessus NavTwoTier)."""
 from __future__ import annotations
 
 import json
@@ -8,7 +8,6 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QCheckBox,
     QComboBox,
-    QFormLayout,
     QHBoxLayout,
     QLabel,
     QPushButton,
@@ -19,19 +18,26 @@ from PyQt6.QtWidgets import (
 )
 
 from apps.base import BaseAppPanel
+from core.studio_v94 import hub_tab_index
+from ui.studio_flow_bar import attach_studio_flow
 
 try:
-    import gaia_common as gc
+    from core.gaia_common import CONFIG_PATH
 
-    _CONFIG = gc.GAIA_BASE / "config" / "gaia.json"
+    _CONFIG = Path(CONFIG_PATH)
 except Exception:
-    _CONFIG = Path("config/gaia.json")
+    try:
+        import gaia_common as gc
+
+        _CONFIG = gc.GAIA_BASE / "config" / "gaia.json"
+    except Exception:
+        _CONFIG = Path("config/gaia.json")
 
 
 class CreationHubPanel(BaseAppPanel):
     APP_ID = "creation_hub"
-    TITLE = "Création"
-    DESCRIPTION = "Images, vidéo, musique et retouches — réglages et affinage."
+    TITLE = "Studio"
+    DESCRIPTION = "Studio V94 — image, 3D, voix et monde Unreal en un flux."
     ICON = "🎨"
 
     def __init__(self, parent=None):
@@ -40,6 +46,8 @@ class CreationHubPanel(BaseAppPanel):
         self._load_prefs()
 
     def _build_ui(self) -> None:
+        attach_studio_flow(self, "creation_hub")
+
         prefs = QHBoxLayout()
         self.r18_toggle = QCheckBox("Contenu R18 (sans filtre)")
         self.r18_toggle.setToolTip("Désactive les garde-fous de contenu pour la génération d'images")
@@ -62,83 +70,37 @@ class CreationHubPanel(BaseAppPanel):
         self.body_layout.addLayout(prefs)
 
         self.tabs = QTabWidget()
-        self.tabs.addTab(self._tab_photo(), "📷 Photo")
-        self.tabs.addTab(self._tab_edit(), "✏ Retouche")
-        self.tabs.addTab(self._tab_video(), "🎬 Vidéo")
-        self.tabs.addTab(self._tab_music(), "🎵 Musique")
-        self.tabs.addTab(self._tab_rework(), "🔄 Retravailler")
+        self.tabs.addTab(self._tab_open("imagegen", "Studio images — presets, seed, enrichissement LLM."), "🖼 Images")
+        self.tabs.addTab(self._tab_open("studio3d", "Modèles STL locaux (CadQuery) et aperçu 3D."), "🧊 3D")
+        self.tabs.addTab(self._tab_open("voice", "Synthèse vocale locale et périphériques audio."), "🔊 Voix")
+        self.tabs.addTab(
+            self._tab_open(
+                "unreal",
+                "Monde Unreal × Hermes — statut, C++, build (Trust=0). Pas WorldMonitor.",
+            ),
+            "🎮 Unreal",
+        )
+        self.tabs.addTab(self._tab_open("dreams", "Cycles oniriques et illustration locale."), "💭 Rêves")
         self.body_layout.addWidget(self.tabs, 1)
 
-        row = QHBoxLayout()
-        for label, app_id in (
-            ("Studio images", "imagegen"),
-            ("Rêves", "dreams"),
-            ("Voix / TTS", "voice"),
-            ("Modèles 3D", "studio3d"),
-        ):
-            btn = QPushButton(label)
-            btn.clicked.connect(lambda _, a=app_id: self.open_app_requested.emit(a))
-            btn.setToolTip(f"Ouvrir le panneau {label}")
-            row.addWidget(btn)
-        self.body_layout.addLayout(row)
-
-        self.set_status("Choisissez un type de création ou ouvrez un studio détaillé.", True)
+        self.set_status("Studio V94 — Images, 3D, Voix, Unreal (Médias) ou ouvrez un atelier.", True)
 
     def set_sub_tab(self, detail: str) -> None:
-        """Selectionne l'onglet interne depuis la nav 2 niveaux (Création)."""
-        idx = {"photo": 0, "editor": 1, "video": 2, "music": 3, "rework": 4,
-               "player": 2}.get(str(detail))
+        """Onglet interne depuis NavTwoTier (Médias) ou alias V94."""
+        idx = hub_tab_index(detail)
         if idx is not None and hasattr(self, "tabs"):
             self.tabs.setCurrentIndex(idx)
 
-    def _tab_photo(self) -> QWidget:
+    def _tab_open(self, app_id: str, blurb: str) -> QWidget:
         w = QWidget()
         lay = QVBoxLayout(w)
-        lay.addWidget(QLabel("Génération photo — presets, seed, enrichissement LLM."))
-        btn = QPushButton("Ouvrir le studio images →")
-        btn.setToolTip("Ouvrir le studio de génération d'images")
-        btn.clicked.connect(lambda: self.open_app_requested.emit("imagegen"))
+        lay.addWidget(QLabel(blurb))
+        btn = QPushButton(f"Ouvrir {app_id} →")
+        btn.setObjectName(f"hub_open_{app_id}")
+        btn.setToolTip(f"Ouvrir le panneau {app_id}")
+        btn.clicked.connect(lambda _=False, a=app_id: self.open_app_requested.emit(a))
         lay.addWidget(btn)
         lay.addStretch()
-        return w
-
-    def _tab_edit(self) -> QWidget:
-        w = QWidget()
-        lay = QVBoxLayout(w)
-        lay.addWidget(QLabel("Modification / inpainting / upscale d'une image existante."))
-        btn = QPushButton("Ouvrir retouche (imagegen + HF) →")
-        btn.setToolTip("Ouvrir le studio de retouche d'images")
-        btn.clicked.connect(lambda: self.open_app_requested.emit("imagegen"))
-        lay.addStretch()
-        return w
-
-    def _tab_video(self) -> QWidget:
-        w = QWidget()
-        lay = QVBoxLayout(w)
-        lay.addWidget(QLabel("Génération et montage vidéo (pipeline local — bientôt)."))
-        lay.addStretch()
-        return w
-
-    def _tab_music(self) -> QWidget:
-        w = QWidget()
-        lay = QVBoxLayout(w)
-        lay.addWidget(QLabel("Synthèse vocale et pistes audio via le module Voix."))
-        btn = QPushButton("Ouvrir Voix / TTS →")
-        btn.setToolTip("Ouvrir le studio Voix / TTS")
-        btn.clicked.connect(lambda: self.open_app_requested.emit("voice"))
-        lay.addWidget(btn)
-        lay.addStretch()
-        return w
-
-    def _tab_rework(self) -> QWidget:
-        w = QWidget()
-        lay = QFormLayout(w)
-        lay.addRow("Source", QComboBox())
-        lay.addRow(QLabel("Reprendre une création précédente (galerie 🎨) avec nouveaux réglages."))
-        btn = QPushButton("Ouvrir galerie créations")
-        btn.setToolTip("Ouvrir la galerie des créations (tiroir 🎨)")
-        btn.clicked.connect(lambda: self.set_status("Utilisez le tiroir 🎨 en haut à droite.", True))
-        lay.addRow(btn)
         return w
 
     def _load_prefs(self) -> None:

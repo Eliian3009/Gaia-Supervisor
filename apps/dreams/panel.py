@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from apps.base import BaseAppPanel
+from ui.studio_flow_bar import attach_studio_flow
 
 
 class DreamsPanel(BaseAppPanel):
@@ -16,6 +17,7 @@ class DreamsPanel(BaseAppPanel):
         self._build_ui()
 
     def _build_ui(self) -> None:
+        attach_studio_flow(self, "dreams")
         self.add_action_row(
             [("✨ Rêver", self._cycle), ("📖 Dernier", self._last), ("🖼 Illustrer", self._illustrate)],
             [("Historique", self._all), ("Image HF", self._image_hf), ("Édit HF", self._edit_hf)],

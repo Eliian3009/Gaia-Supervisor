@@ -35,6 +35,7 @@ from PyQt6.QtWidgets import (
 
 from apps.base import BaseAppPanel
 from ui.color_constants import C_MUTED
+from ui.studio_flow_bar import attach_studio_flow
 
 
 class ImageGenPanel(BaseAppPanel):
@@ -52,6 +53,7 @@ class ImageGenPanel(BaseAppPanel):
         self._generated.connect(self._on_generated)
 
     def _build_ui(self) -> None:
+        attach_studio_flow(self, "imagegen")
         controls = QWidget()
         root = QVBoxLayout(controls)
         root.setContentsMargins(0, 0, 0, 0)

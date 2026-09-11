@@ -17,7 +17,57 @@ commun  : gaia_opal_run.py     (crash_guard, re-exec venv, logs, HiDPI, splash)
 python os.py native            # seul : kernel + UI (stderr loggé, pas DEVNULL)
 ```
 
-Toute la chaîne utilise **le même** `sys.executable` (venv). Jamais le Python du PATH / `C:\Program Files\Python311`.
+Toute la chaîne vise le Python du `{GAIA_BASE}/.venv`.
+
+**Windows — paire stub+base (attendu, pas deux Gaia)** : `.venv\Scripts\python.exe`
+(~268 KB) est un *venvlauncher*. Il lit `pyvenv.cfg` `home = C:\Program Files\Python311`
+et `CreateProcess` le CPython de base **pour le même script**. Task Manager / WMI
+montre donc une paire venv + `Program Files\Python311` par `Popen`. Ce n’est **pas**
+deux runtimes Gaia séparés. Critère de done : fenêtre Qt `Gaia-Opal · …`
+(`MainWindowHandle` ≠ 0 sur le process `gaia_opal.py` qui tourne vraiment, souvent
+l’enfant Python311), pas l’absence de PID Program Files.
+
+Optionnel : `python-gaia.exe` (copie CPython sous `.venv`) ou
+`sys._base_executable` pour un seul PID visible.
+
+Smoke sans GUI (enfant `sys.executable` sous `.venv`) :
+
+```bash
+python scripts/smoke_boot_interpreters.py
+```
+
+Si la fenêtre Qt n’apparaît pas : `logs/gaia-ui-stderr.log` (tee UI, messages Qt,
+`winId=`, `geo=`, `platform=`, `qpa=`, `thème=`) et `logs/gaia_crash.log` (crash_guard,
+y compris `winId=0`).
+
+Look canonique (cuivre/noir glassmorphism) : thème **Orange Rouille**
+(`wasteland: True`, `THEME_DEFAULT`) + skin **rail-contextuel** (`DEFAULT_SKIN`).
+Le boot lit `cfg('ui_theme')` puis `cfg('theme')` ; un cycle de thème écrit les
+deux clés. Chrome expert = **NavTwoTier** (main) — pas un rail gauche de
+remplacement. Studio **V94** = flux création (`creation_hub` → image / 3D /
+voix / Unreal) **par-dessus** ces apps. Mode simple : `Lancer-GaiaOpal-Mode-Simple.bat`
+(`GAIA_FORCE_UI_MODE=novice`).
+
+Après `Kernel prêt — démarrage UI.` (ancien `main()`, kernel **avant** `show()`)
+la fenêtre peut rester invisible pendant Gaialyzer. Le `main()` actuel affiche
+un placeholder **avant** le kernel, puis `Kernel prêt — UI visible.`
+
+Causes fréquentes (session console interactive, **pas** Session 0) :
+
+- Splash `WindowStaysOnTopHint` encore devant (auto-close 9 s) — l’UI touche
+  `{GAIA_BASE}/.gaia_splash_done` dès `QApplication`.
+- `QT_QPA_PLATFORM=offscreen` / `minimal` (reste de CI) — forcé à `windows`.
+- Fenêtre hors écran (`geo=` négatif) — clamp sur `availableGeometry`.
+- `QFontDatabase: Cannot find font directory …/PyQt6/Qt6/lib/fonts` — le
+  dossier est créé, `QT_QPA_FONTDIR` posé. `propagateSizeHints()` est un
+  warning QPA Windows, pas fatal.
+- `peer_ip` vide (standalone) : warning config, plus ERROR de boot.
+- `PROCESSES is not defined` (crash 2026-09-05) : `PROCESSES = []` est assigné
+  **avant** le `try`/`finally` de `gaia_opal_run.py`.
+
+Session distante sans bureau interactif : le HWND peut rester 0 — session locale
+ou `GAIA_OPAL_CONSOLE=1`.
+
 
 ### Windows (PC-Puissance) — **non exécutés** dans l’audit cloud Linux
 

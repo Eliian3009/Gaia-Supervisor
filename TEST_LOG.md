@@ -377,7 +377,125 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Attendu** : mesurer si les 3 fails sont suite-dépendants
 - **Observé** : (1) `test_apps_registry_lists_expected_apps` **PASSED** en isolé — flake d’ordre : layout persisté seulement après `GaiaOpalWindow` dans la suite complète. (2) `test_collect_resources_under_100ms` **FAILED** 184.1 ms >= 100 ms. (3) `test_qdrant_status` **FAILED** `enabled` True url `http://10.0.0.2:6333`
 - **Erreurs** : seuil 100 ms trop bas ; Qdrant lit `gaia.json` machine
-- **Notes** : motif re-test = confirmation causes. Alignement registry conservé (suite complète). Budget 350 ms Windows couvre 184.1 ms. Stub Qdrant sous GAIA_TEST_MODE.
+## 2026-09-11 19:40 — venv-launcher-spawn-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : `.venv/bin/python -m pytest tests/test_venv_spawn.py -q --tb=line --timeout=25 --timeout-method=thread`
+- **Attendu** : RED — APIs `is_venv_launcher` / `ensure_spawn_python` / `python-gaia.exe` / `present_main_window` absentes (PR #57 ne suit que les symlinks)
+- **Observé** : **10 failed**, 2 passed (`os.execv` encore dans `gaia_opal_run.py` ; smoke enfant Linux déjà vert)
+- **Erreurs** : `ImportError` APIs manquantes ; `_common.bat` sans `python-gaia.exe` ; `gaia_opal.py` sans `present_main_window`
+- **Notes** : cause visée = venvlauncher Windows (`Scripts/python.exe` stub → `Program Files\Python311`) + `show()` après `boot_os`/Gaialyzer
+
+## 2026-09-11 19:48 — venv-launcher-spawn-green
+
+- **Résultat** : PASS
+- **Commande / action** : `.venv/bin/python -m pytest tests/test_venv_spawn.py tests/test_opal_run_ui_launch.py -q --tb=short --timeout=25 --timeout-method=thread`
+- **Attendu** : spawn `python-gaia.exe` + DLL depuis `pyvenv.cfg` home ; relance BREAKAWAY hors stub ; UI `CREATE_NO_WINDOW` ; fenêtre avant `_boot_kernel`
+- **Observé** : **28 passed**, 1 skipped (`test_present_main_window_visible_winid` : PyQt6 absent de ce venv minimal)
+- **Erreurs** : (aucune sur ce sous-ensemble)
+- **Notes** : `tests/test_boot_chain.py` FAIL `yaml` absent (venv incomplet, pas le diff). Agent Linux : pas de WMI/Task Manager Windows.
+
+## 2026-09-11 19:48 — smoke-boot-interpreters
+
+- **Résultat** : PASS
+- **Commande / action** : `.venv/bin/python scripts/smoke_boot_interpreters.py`
+- **Attendu** : enfant `sys.executable` sous `.venv`, pas Program Files
+- **Observé** : `spawn=/workspace/.venv/bin/python` ; enfant identique ; `sys._base_executable=/usr/bin/python3.12` (un seul process POSIX) ; exit 0
+- **Erreurs** : (aucune)
+- **Notes** : smoke documenté dans `docs/ENTRYPOINTS.md`. GUI Windows / `MainWindowHandle` non joués ici.
+
+## 2026-09-11 19:52 — present-window-offscreen + test_imports
+
+- **Résultat** : PASS
+- **Commande / action** : pip PyQt6+PyYAML ; `pytest tests/test_venv_spawn.py tests/test_opal_run_ui_launch.py tests/test_boot_chain.py` ; `python -m tests.test_imports`
+- **Attendu** : `present_main_window` → `isVisible` + `winId() != 0` offscreen ; imports verts
+- **Observé** : **31 passed** in 0.64s ; test_imports **4/4 PASS**, SKIP cadquery ; logs `/opt/cursor/artifacts/pytest_venv_spawn.txt`
+- **Erreurs** : (aucune)
+- **Notes** : motif re-test = PyQt6 ajouté. HWND Windows réel toujours à valider sur le PC Julien (PR #60).
+
+## 2026-09-11 19:55 — hwnd-placeholder-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : pytest `test_main_shows_placeholder_before_gaia_opal_window_ctor` `test_present_main_window_pumps_events_and_logs` `test_docs_venvlauncher_pair_is_expected_not_two_gaia`
+- **Attendu** : RED — pas de placeholder avant `GaiaOpalWindow()` ; `present_main_window` sans `processEvents`/log `winId` ; doc sans paire stub+base
+- **Observé** : **3 failed** (placeholder absent, pas de processEvents, ENTRYPOINTS sans « paire »)
+- **Erreurs** : assertions TDD
+- **Notes** : diagnostic Julien = paires venvlauncher attendues ; vrai trou = MainWindowHandle=0 sur gaia_opal.py
+
+## 2026-09-11 19:58 — hwnd-placeholder-green
+
+- **Résultat** : PASS
+- **Commande / action** : `pytest tests/test_venv_spawn.py tests/test_opal_run_ui_launch.py tests/test_boot_chain.py` ; `python -m tests.test_imports`
+- **Attendu** : placeholder avant ctor ; processEvents + log winId + write_crash si 0 ; doc stub+base ;  winId ≠ 0 offscreen
+- **Observé** : **34 passed** in 0.66s ; test_imports **4/4 PASS** ; COMPILE=0 ; log `/opt/cursor/artifacts/pytest_hwnd_placeholder.txt`
+- **Erreurs** : (aucune)
+- **Notes** : motif re-test = HWND prioritaire. Fenêtre Qt Windows réelle (Lancer-GaiaOpal.bat) non jouée ici (agent Linux).
+
+## 2026-09-11 19:45 — windows-visible-show-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : `.venv/bin/python -m pytest tests/test_venv_spawn.py tests/test_config_boot_warnings.py -q --tb=line --timeout=25 --timeout-method=thread`
+- **Attendu** : RED — helpers `normalize_win32_qt_platform` / `clamp_rect_to_available` / `ensure_qt_fonts_dir` / `dismiss_boot_splash` absents ; `peer_ip=""` encore `error` ; splash `mark_ready` seulement si READY
+- **Observé** : **10 failed**, 23 passed (log `/opt/cursor/artifacts/pytest_visibility_red.txt`). `test_processes_assigned_before_boot_try_finally` déjà vert (`PROCESSES = []` avant try/finally).
+- **Erreurs** : `ImportError` APIs manquantes ; `present_main_window` sans clamp/dismiss ; `[config:peer_ip] ERROR` si vide
+- **Notes** : faits smoke Windows (session 4) — Qt SHOW_OK mais EnumWindows sans titre ; `Kernel prêt — démarrage UI` = ancien `main()` (kernel avant show). Focus : fenêtre utilisateur après show.
+
+## 2026-09-11 19:47 — windows-visible-show-green
+
+- **Résultat** : PASS
+- **Commande / action** : `.venv/bin/python -m pytest tests/test_venv_spawn.py tests/test_config_boot_warnings.py tests/test_opal_run_ui_launch.py tests/test_boot_chain.py -q --tb=short --timeout=40 --timeout-method=thread` ; `python -m tests.test_imports` ; `py_compile` ; smoke offscreen `present_main_window`
+- **Attendu** : clamp hors écran ; `QT_QPA_PLATFORM=windows` ; polices dir ; splash dismiss ; `peer_ip=""` warning ; `PROCESSES` avant try/finally ; winId ≠ 0 offscreen
+- **Observé** : **51 passed** in 0.63s ; test_imports **4/4 PASS**, SKIP cadquery ; COMPILE=0 ; log `fenêtre ... winId=1 visible=True platform=offscreen geo=0,0,804x604` ; `peer_ip` level=warning. Preuves : `/opt/cursor/artifacts/pytest_visibility_green.txt`, `present_window_geo.txt`
+- **Erreurs** : (aucune)
+- **Notes** : motif re-test = visibilité après show. `This plugin does not support raise()` = QPA offscreen Linux (équivalent bénin de `propagateSizeHints()` Windows). HWND / EnumWindows réel non joué (agent Linux). `Lancer-GaiaOpal.bat` à valider sur le PC Julien après pull PR #60.
+
+## 2026-09-11 19:50 — boot-theme-orange-rouille-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : `.venv/bin/python -m pytest tests/test_boot_theme.py -q --tb=line --timeout=25 --timeout-method=thread`
+- **Attendu** : RED — `THEME_DEFAULT` encore Glass Pro ; `resolve_boot_theme` / `persist_ui_theme` absents ; boot ignore cfg
+- **Observé** : **8 failed**, 2 passed (skin `rail-contextuel` déjà DEFAULT_SKIN). Log `/opt/cursor/artifacts/pytest_boot_theme_red.txt`
+- **Erreurs** : `THEME_DEFAULT == 'Glass Pro'` ; ImportError APIs ; `gaia_opal.py` sans `resolve_boot_theme`
+- **Notes** : Julien = mauvais look (pas Cube). Prefs machine déjà `ui_theme=Orange Rouille`, `ui_skin=rail-contextuel`.
+
+## 2026-09-11 19:51 — boot-theme-orange-rouille-green
+
+- **Résultat** : PASS
+- **Commande / action** : `.venv/bin/python -m pytest tests/test_boot_theme.py tests/test_venv_spawn.py tests/test_config_boot_warnings.py tests/test_opal_run_ui_launch.py tests/test_boot_chain.py tests/test_wasteland_textures.py::test_orange_rouille_has_wasteland_flag tests/test_integration.py::TestIntegration::test_theme_system_coherence` ; `python -m tests.test_imports` ; fingerprint `boot_theme_fingerprint()`
+- **Attendu** : `THEME_DEFAULT=Orange Rouille` ; boot lit cfg ui_theme/theme ; cycle persisté ; skin `rail-contextuel` ; wasteland_active True
+- **Observé** : **63 passed** in 0.66s ; test_imports **4/4 PASS** ; COMPILE=0 ; FP `{'ok': True, 'theme': 'Orange Rouille', 'wasteland': True, 'wasteland_active': True, 'skin': 'rail-contextuel'}`. Preuves : `/opt/cursor/artifacts/pytest_boot_theme_green.txt`, `boot_theme_fingerprint.txt`
+- **Erreurs** : (aucune)
+- **Notes** : motif re-test = look cuivre/noir. `test_generate_wasteland_textures` SKIP/FAIL hors cible (Pillow absent de ce venv) — le drapeau wasteland ne dépend pas de PIL. Look Windows réel à valider après pull PR #60 (`thème=` dans `logs/gaia-ui-stderr.log`).
+
+## 2026-09-11 20:12 — realign-main-navtwotier
+
+- **Résultat** : PASS (git)
+- **Commande / action** : `git fetch origin main` ; `git revert --no-edit d4b8a3b 787185c`
+- **Attendu** : chrome = `main` @ 98fdd13 (`NavTwoTier`, `WIDTH = 0`) ; commits thème/boot conservés
+- **Observé** : `origin/main` = `98fdd13` ; `ui/expert_shell.py` : `WIDTH = 0` + `chrome_lay.addWidget(self.nav_two_tier)` ; reverts `0ba0892` + `3e19c0c`
+- **Erreurs** : (aucune)
+- **Notes** : correction Julien — ne pas remplacer NavTwoTier par ExpertSidebar. Base = main.
+
+## 2026-09-11 20:13 — studio-v94-on-main-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : `.venv/bin/python -m pytest tests/test_studio_v94.py tests/gui/test_studio_v94_flow.py -q --tb=line --timeout=40 --timeout-method=thread`
+- **Attendu** : RED — pas de `core.studio_v94` ; Médias sans Unreal ; hub sans barre de flux
+- **Observé** : **8 failed**, 1 passed (`test_main_chrome_keeps_nav_two_tier` déjà vert). Log `/opt/cursor/artifacts/pytest_studio_v94_red.txt`
+- **Erreurs** : `No module named 'core.studio_v94'` ; `unreal` absent de Médias / `AGENT.app_ids` ; pas de `studio_flow_bar`
+- **Notes** : flux V94 à poser **par-dessus** les apps main, sans réécrire le shell.
+
+## 2026-09-11 20:15 — studio-v94-on-main-green
+
+- **Résultat** : PASS
+- **Commande / action** : `.venv/bin/python -m pytest tests/test_studio_v94.py tests/gui/test_studio_v94_flow.py tests/test_navigation.py tests/test_boot_theme.py tests/gui/test_expert_shell.py tests/test_ui_agent_nav.py tests/test_agents_team.py` ; `python -m tests.test_imports` ; grab chrome + hub
+- **Attendu** : NavTwoTier visible, WIDTH=0 ; hub onglets Images/3D/Voix/Unreal/Rêves ; barre Studio V94 ; Unreal dans Médias ; thème Orange Rouille inchangé
+- **Observé** : **42 passed** in 0.54s ; test_imports **4/4 PASS** ; COMPILE=0 ; `WIDTH 0 nav_visible True chrome_idx 1` ; hub_tabs Images/3D/Voix/Unreal/Rêves. Preuves : `/opt/cursor/artifacts/pytest_studio_v94_green.txt`, `main_nav_two_tier_chrome.png`, `studio_v94_creation_hub.png`
+- **Erreurs** : (aucune sur la cible)
+- **Notes** : smoke Windows (`Lancer-GaiaOpal.bat`) non joué (agent Linux). Attendu PC Julien : 2 rangées NavTwoTier + thème cuivre + hub Studio V94 (pas rail gauche).
+
+
+
 
 
 

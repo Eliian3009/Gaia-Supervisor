@@ -32,6 +32,7 @@ from PyQt6.QtWidgets import (
 )
 
 from apps.base import BaseAppPanel, json_dumps
+from ui.studio_flow_bar import attach_studio_flow
 from ui.color_constants import C_ACCENT, C_MUTED
 
 
@@ -93,6 +94,7 @@ class UnrealPanel(BaseAppPanel):
 
     # ── UI ──────────────────────────────────────────────────────
     def _build_ui(self) -> None:
+        attach_studio_flow(self, "unreal")
         # --- Statut du pont ---
         st = QWidget()
         lay = QVBoxLayout(st)

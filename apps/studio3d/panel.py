@@ -25,6 +25,7 @@ from PyQt6.QtWidgets import (
 
 from apps.base import BaseAppPanel
 from ui.color_constants import C_MUTED
+from ui.studio_flow_bar import attach_studio_flow
 
 # Garde-fous temporels (s) — daemon CAD froid + LLM peuvent être lents.
 _WATCHDOG_GENERATE_S = 300  # LLM (180) + daemon CAD (60+60) + marge
@@ -59,6 +60,7 @@ class Studio3DPanel(BaseAppPanel):
 
     # ── UI ──────────────────────────────────────────────────────────────
     def _build_ui(self) -> None:
+        attach_studio_flow(self, "studio3d")
         # — Description / prompt + nom du fichier —
         form_row = QHBoxLayout()
         self.prompt = QLineEdit()
