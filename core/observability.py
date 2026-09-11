@@ -69,7 +69,7 @@ def peer_status(peer_ip: str = "", peer_port: int = 0, timeout: float = 2.0,
                 transport: Any = None) -> Dict[str, Any]:
     """Sonde le nœud distant via kernel.transport (heartbeat HTTP)."""
     ip = peer_ip or str(_cfg("peer_ip", "10.0.0.2"))
-    port = int(peer_port or _cfg("peer_port", 18991) or 18991)
+    port = int(peer_port or _cfg("peer_port", 8701) or 8701)
     out = {"ok": False, "peer": ip, "port": port, "state": "down"}
     try:
         if transport is not None:

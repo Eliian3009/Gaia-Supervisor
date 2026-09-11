@@ -91,8 +91,8 @@ def test_defaults_keep_qdrant_and_mqtt_off_and_local_ollama():
     assert DEFAULTS["ntfy_base"] == "http://10.0.0.1:2586"
     assert ":8080" not in DEFAULTS["ntfy_base"]
     assert OLLAMA_BASE_DEFAULT == "http://127.0.0.1:11434"
-    assert "transport_port" not in DEFAULTS
-    assert "peer_port" not in DEFAULTS
+    assert DEFAULTS["transport_port"] == 8701
+    assert DEFAULTS["peer_port"] == 8701
 
 
 def test_kernel_transport_udp_multicast_default_is_15050():
@@ -132,9 +132,9 @@ def test_edge_node_agent_mesh_port_default_15050():
     assert "224.0.0.150" in src
 
 
-def test_observability_peer_status_fallback_port_18991():
+def test_observability_peer_status_fallback_port_8701():
     src = _text("core/observability.py")
-    assert '_cfg("peer_port", 18991)' in src
+    assert '_cfg("peer_port", 8701)' in src
 
 
 def test_rust_core_binds_8080_not_ui():
@@ -167,13 +167,14 @@ def test_qdrant_compose_publishes_6333_not_grpc_host_port():
     assert '"8000:8000"' in compose
 
 
-def test_minipc_env_example_is_linux_path_and_documents_udp_remap():
+def test_minipc_env_example_is_linux_path_and_does_not_remap_udp():
     env = _text("config/.env.gaia-real.minipc.example")
     assert "D:\\Gaia" not in env
     assert "GAIA_BASE=$HOME/Gaia" in env
     assert "GAIA_SELF_IP=10.0.0.2" in env
-    assert "GAIA_TRANSPORT_PORT=8701" in env
-    assert "15050" in env  # commentaire du défaut kernel
+    assert "GAIA_TRANSPORT_PORT=15050" in env
+    assert "GAIA_TRANSPORT_PORT=8701" not in env
+    assert "8701" in env  # commentaire JSON vs UDP
 
 
 def test_canonical_network_doc_covers_required_topics():

@@ -25,7 +25,9 @@ from typing import Any, Optional
 
 log = logging.getLogger("gaia.kernel.transport")
 
-# ── Config Mesh (gaia.json → gc.cfg) ──
+# ── Config Mesh ──
+# Bind UDP = GAIA_TRANSPORT_PORT (défaut 15050). Ne PAS lire la clé JSON
+# transport_port (8701 audit / peer_port) — ça remapperait silencieusement le Mini-PC.
 DEFAULT_MULTICAST_GROUP = "224.0.0.150"  # Gaia multicast
 DEFAULT_PORT = int(os.environ.get("GAIA_TRANSPORT_PORT", "15050"))
 DEFAULT_TTL = 2  # local LAN only
