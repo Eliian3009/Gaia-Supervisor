@@ -51,7 +51,7 @@ Entry point : **`gaia_opal.py`** (`build_opal.spec`) — boot kernel interne.
 | Commande | Effet |
 |----------|--------|
 | `native` | Boot kernel + UI PyQt6 uniquement |
-| `web` | Boot kernel + uvicorn :8001 (nécessite `GAIA_ALLOW_WEB=1`) |
+| `web` | Boot kernel + uvicorn chat-first :8001 (`core.web_chat`, `GAIA_ALLOW_WEB=1`) |
 | `start` | Boot kernel + web + native |
 | `audit` | Gaialyzer (sans boot) |
 | `status` | État kernel |
