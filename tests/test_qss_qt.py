@@ -36,3 +36,13 @@ def test_card_and_copper_qss_have_no_css_float_alpha():
         blob,
     )
     assert floats == [], floats
+
+
+def test_minimal_shell_qss_has_no_template_placeholders():
+    from ui.minimal_qss import minimal_shell_qss, minimal_global_qss
+    import re
+
+    qss = minimal_shell_qss() + minimal_global_qss()
+    leftovers = re.findall(r"\{[a-zA-Z_][a-zA-Z0-9_]*\}", qss)
+    assert leftovers == [], leftovers
+    assert "1px solid {line}" not in qss

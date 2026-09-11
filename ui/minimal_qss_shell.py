@@ -43,7 +43,7 @@ def minimal_shell_qss(t: dict | None = None) -> str:
     QFrame#minimal_composer {{ border-top: 1px solid {line}; }}
     QLineEdit#minimal_input {{ background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 {panel2}, stop:1 {panel}); color: {ink}; border: 1px solid {_rgba(line, 0.85)}; border-radius: 14px; padding: 10px 14px; font-family: {fam}; font-size: {chrome_px(14)}px; }}
     QLineEdit#minimal_input:focus {{ border: 1px solid {accent}; background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 {_rgba(accent, 0.12)}, stop:1 {panel}); }}
-    QFrame#media_drawer {{ background: {panel}; border-top: 1px solid {{line}}; }}
+    QFrame#media_drawer {{ background: {panel}; border-top: 1px solid {line}; }}
     QPushButton#drawer_close {{ background: transparent; border: 1px solid {line}; border-radius: 8px; color: {muted}; }}
     QLabel#knowledge_stats {{ font-size: 10px; color: {muted}; padding: 6px 8px; background: {panel2}; border-radius: 8px; }}
     QFrame#min_inner_user {{ background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 {_rgba(accent, 0.18)}, stop:1 {panel2}); border-radius: 16px; border: 1px solid {_rgba(accent, 0.45)}; }}
