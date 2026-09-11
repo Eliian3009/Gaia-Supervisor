@@ -287,7 +287,7 @@ class GaiaOpalWindow(QMainWindow):
         header = getattr(self.expert_shell, "header", None)
         if header is not None and hasattr(header, "connection_requested"):
             header.connection_requested.connect(lambda _k: self._open_connection_hub())
-        self.expert_sidebar = self.expert_shell  # alias compat tests / scripts
+        self.expert_sidebar = getattr(self.expert_shell, "expert_sidebar", self.expert_shell)
         self.sidebar = self.expert_shell
         self.nav_buttons = self.expert_shell.nav_buttons
         self._mode_switch = self.expert_shell.mode_switch
@@ -535,6 +535,8 @@ class GaiaOpalWindow(QMainWindow):
         self._rebuild_sidebar()
         novice = mode == MODE_NOVICE
         self.expert_shell.set_chrome_visible(not novice)
+        if hasattr(self.expert_shell, "set_nav_visible"):
+            self.expert_shell.set_nav_visible(not novice)
         if novice:
             self.switch_app_by_id("cube")
             self.statusBar().showMessage("[SEEDS] Ga-ia — parlez naturellement · [CAM] Média")

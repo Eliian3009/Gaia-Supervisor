@@ -1,4 +1,4 @@
-"""Shell expert v4 — même ergonomie que le mode novice + accès 24 modules."""
+"""Shell expert — header compact + rail vertical gauche (ExpertSidebar)."""
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt, pyqtSignal
@@ -10,6 +10,7 @@ from ui.insight_rail import InsightRail
 from ui.live_creations import LiveCreations
 from ui.shell_chrome import AgentRail, ChromeStack, ModuleChipBar, ShellHeader
 from ui.nav_two_tier import NavTwoTier
+from ui.expert_sidebar import ExpertSidebar
 from apps.registry import panel_index
 from core.interaction_observer import nav_sub_tab
 from ui.skin_layouts import apply_skin_layout
@@ -18,9 +19,9 @@ from ui.status_column import StatusColumn
 
 
 class GaiaExpertShell(QFrame):
-    """Mode expert — chrome minimaliste, tiroirs latéraux, pile de modules."""
+    """Mode expert — navigation principale = sidebar gauche, pas 2 rangées d'onglets."""
 
-    WIDTH = 0  # pleine largeur — plus de sidebar fixe
+    WIDTH = ExpertSidebar.WIDTH  # rail gauche 284 px
     module_requested = pyqtSignal(int)
     mode_changed = pyqtSignal(str)
     surface_mode_changed = pyqtSignal(str)
@@ -32,6 +33,7 @@ class GaiaExpertShell(QFrame):
         super().__init__(parent)
         self.setObjectName("gaia_expert_shell")
         self._chrome_visible = True
+        self._nav_visible = True
         self._drawer_width = 320
         self._ping_fn = ping_fn
 
@@ -50,24 +52,23 @@ class GaiaExpertShell(QFrame):
         self.header.drawer_toggled.connect(self._on_drawer_toggle)
         chrome_lay.addWidget(self.header)
 
-        # Navigation principale a 2 niveaux (refonte Ga-ia : Ligne1 fixe + Ligne2 contextuelle)
-        self.nav_two_tier = NavTwoTier(initial_main="Ga-ia")
+        # Conservés hors chrome (tests / routing) — plus la nav principale (UI-001 visuel).
+        self.nav_two_tier = NavTwoTier(self, initial_main="Accueil")
         self.nav_two_tier.sub_tab_selected.connect(self._on_nav_sub_tab)
         self.nav_two_tier.auto_toggled.connect(self._on_nav_auto)
-        chrome_lay.addWidget(self.nav_two_tier)
+        self.nav_two_tier.setVisible(False)
 
-        # NavTwoTier = navigation principale. Rail + chips restent pour skins/tests.
-        self.agent_rail = AgentRail()
+        self.agent_rail = AgentRail(self)
         self.agent_rail.agent_selected.connect(self._on_agent_selected)
-        chrome_lay.addWidget(self.agent_rail)
+        self.agent_rail.setVisible(False)
 
-        self.module_bar = ModuleChipBar()
+        self.module_bar = ModuleChipBar(self)
         self.module_bar.module_requested.connect(self.module_requested.emit)
-        chrome_lay.addWidget(self.module_bar)
+        self.module_bar.setVisible(False)
 
-        self.skin_selector = SkinSelector()
+        self.skin_selector = SkinSelector(self)
         self.skin_selector.skin_changed.connect(self._on_skin_changed)
-        chrome_lay.addWidget(self.skin_selector)
+        self.skin_selector.setVisible(False)
 
         self.header.agent_combo.currentIndexChanged.connect(self._on_combo_agent)
 
@@ -76,28 +77,30 @@ class GaiaExpertShell(QFrame):
         self._body = QHBoxLayout()
         self._body.setContentsMargins(0, 0, 0, 0)
         self._body.setSpacing(0)
-        # Stage multi-surface (chat/monitor/operate/compose) — refonte Ga-ia
+
+        self.expert_sidebar = ExpertSidebar(initial_mode, theme_name)
+        self.expert_sidebar.module_requested.connect(self.module_requested.emit)
+        self.expert_sidebar.mode_changed.connect(self.mode_changed.emit)
+        self.expert_sidebar.theme_cycle_requested.connect(self.theme_cycle_requested.emit)
+        ctrl = self.expert_sidebar.findChild(QFrame, "sidebar_controls")
+        if ctrl is not None:
+            ctrl.hide()
+        self._body.addWidget(self.expert_sidebar)
+
+        # Stage multi-surface (chat/monitor/operate/compose)
         from ui.surface_views import SurfaceStack
         self.surface_stack = SurfaceStack()
-        # Alias de compat : la vue chat du stack joue le role d'expert_stage_host
-        # (code existant + tests y reference _stage_host).
         self._stage_host = self.surface_stack.view("chat")
         self._body.addWidget(self.surface_stack, 1)
 
-        # Refonte Ga-ia : la barre de modes de surface (header) pilote le stack
         self.header.surface_mode_changed.connect(self.surface_stack.set_mode)
         self.header.surface_mode_changed.connect(self.surface_mode_changed.emit)
 
-        # StatusColumn / LiveCreations : dans le layout _body pour eviter superposition
         self.status_column = StatusColumn(ping_fn=ping_fn)
         self.status_column.setVisible(False)
-        # Ne pas ajouter au layout tant que pas demandé (UI-003)
-        # self._body.addWidget(self.status_column)
 
         self.live_creations = LiveCreations()
         self.live_creations.setVisible(False)
-        # Ne pas ajouter au layout tant que pas demandé (UI-003)
-        # self._body.addWidget(self.live_creations)
 
         self.insight_rail = InsightRail()
         ensure_insight_visible(self.insight_rail)
@@ -110,9 +113,9 @@ class GaiaExpertShell(QFrame):
         # Compat gaia_opal / tests
         self.mode_switch = self.header.mode_switch
         self.theme_btn = getattr(self.header, "theme_btn", None)
-        self.auto_badge = None
-        self.nav_buttons: list = []
-        self.cluster_chip = None
+        self.auto_badge = getattr(self.expert_sidebar, "auto_badge", None)
+        self.nav_buttons = self.expert_sidebar.nav_buttons
+        self.cluster_chip = getattr(self.expert_sidebar, "cluster_chip", None)
 
     def mount_stage(self, widget: QWidget) -> None:
         """Intègre CenterStage (ou pile de panneaux) dans la vue Chat du stack."""
@@ -127,11 +130,17 @@ class GaiaExpertShell(QFrame):
             lay.addWidget(widget)
 
     def set_chrome_visible(self, visible: bool) -> None:
+        """Header compact (pas le rail gauche — nav indépendante du chrome chat)."""
         self._chrome_visible = visible
         self._chrome.setVisible(visible)
         ensure_insight_visible(getattr(self, "insight_rail", None))
         if hasattr(self, "insight_rail"):
             self.insight_rail.refresh_all()
+
+    def set_nav_visible(self, visible: bool) -> None:
+        self._nav_visible = visible
+        if hasattr(self, "expert_sidebar"):
+            self.expert_sidebar.setVisible(visible)
 
     def set_active_panel(self, panel_idx: int) -> None:
         from apps.registry import panel_order
@@ -140,7 +149,8 @@ class GaiaExpertShell(QFrame):
         if panel_idx < 0 or panel_idx >= len(ids):
             return
         app_id = ids[panel_idx]
-        # NavTwoTier gère maintenant la sélection (UI-001)
+        if hasattr(self, "expert_sidebar"):
+            self.expert_sidebar.set_active_panel(panel_idx)
         try:
             from core.agents import agent_for_app
 
@@ -156,17 +166,34 @@ class GaiaExpertShell(QFrame):
 
     def set_theme_label(self, name: str) -> None:
         self.header.set_theme_label(name)
+        if hasattr(self, "expert_sidebar"):
+            try:
+                self.expert_sidebar.set_theme_label(name)
+            except Exception:
+                pass
 
     def sync_mode(self, mode: str) -> None:
         self.header.sync_mode(mode)
+        if hasattr(self, "expert_sidebar"):
+            try:
+                self.expert_sidebar.sync_mode(mode)
+            except Exception:
+                pass
 
     def set_autopilot_badge(self, on: bool) -> None:
         pass  # toggle dans header géré par gaia_opal
 
     def set_cluster_status(self, text: str, level: str = "idle") -> None:
-        pass
+        if hasattr(self, "expert_sidebar"):
+            try:
+                self.expert_sidebar.set_cluster_status(text, level)
+            except Exception:
+                pass
 
     def rebuild(self) -> None:
+        if hasattr(self, "expert_sidebar"):
+            self.expert_sidebar.rebuild()
+            self.nav_buttons = self.expert_sidebar.nav_buttons
         aid = "auto"
         for a_id, btn in self.agent_rail._buttons.items():
             if btn.isChecked():
@@ -183,6 +210,8 @@ class GaiaExpertShell(QFrame):
         from ui.qss_qt import sanitize_qt_qss
 
         self.setStyleSheet(sanitize_qt_qss(ambient_stage_qss(t) + minimal_shell_qss(t)))
+        if hasattr(self, "expert_sidebar") and hasattr(self.expert_sidebar, "apply_theme"):
+            self.expert_sidebar.apply_theme(panel, line)
         if hasattr(self, "skin_selector"):
             self.skin_selector.refresh_theme()
         if hasattr(self.status_column, "apply_theme"):

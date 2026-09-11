@@ -3,13 +3,13 @@ from __future__ import annotations
 
 import pytest
 
-# Chrome homogène rail-contextuel : barre modules visible, hauteurs 42/42
+# Chrome homogène : rail gauche visible, barres horizontales masquées, hauteurs 42/42
 LAYOUT_MATRIX = {
-    "chat-first": (True, 42, 42, False),
-    "hub-tuiles": (True, 42, 42, False),
-    "rail-contextuel": (True, 42, 42, False),
-    "onglets-recherche": (True, 42, 42, False),
-    "flux-unique": (True, 42, 42, False),
+    "chat-first": (False, 42, 42, False),
+    "hub-tuiles": (False, 42, 42, False),
+    "rail-contextuel": (False, 42, 42, False),
+    "onglets-recherche": (False, 42, 42, False),
+    "flux-unique": (False, 42, 42, False),
 }
 
 
@@ -205,6 +205,9 @@ def _assert_layout(shell, slug: str) -> None:
     assert variant is not None
     mod_vis, mod_h, rail_h, combo_vis = LAYOUT_MATRIX[slug]
     assert shell.module_bar.isVisible() == mod_vis, slug
+    assert not shell.agent_rail.isVisible(), slug
+    assert not shell.nav_two_tier.isVisible(), slug
+    assert shell.expert_sidebar.isVisible() == bool(getattr(shell, "_nav_visible", True)), slug
     assert shell.module_bar.minimumHeight() == mod_h, slug
     assert shell.agent_rail.minimumHeight() == rail_h, slug
     assert shell.header.agent_combo.isVisible() == combo_vis, slug
