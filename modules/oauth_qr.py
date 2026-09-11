@@ -253,6 +253,9 @@ def _store_token(provider: str, token: Dict[str, Any]) -> None:
 
 def _store_token_encrypted(provider: str, token: Dict[str, Any]) -> None:
     """Stocke le token chiffré at-rest (V196). Trust=0."""
+    if os.environ.get("GAIA_TEST_MODE") == "1":
+        # Simulation : pas de persistance keyring/desktop (CI headless).
+        return
     try:
         if gc is not None and hasattr(gc, "set_secret"):
             gc.set_secret(f"oauth_{provider}_token", json.dumps(token))
