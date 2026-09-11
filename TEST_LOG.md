@@ -334,6 +334,25 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : ModuleNotFoundError `sounddevice` / `sklearn` / `fastapi` / `PIL` / `cv2` ; assertions préexistantes `test_surface_stack` / `test_v162_feedback_lora` / `test_v165_model_router` (venv sans sklearn → intents `inconnu`)
 - **Notes** : motif : vérifier l’absence de hang Windows-like. Aucun FAIL `test_v145_observability` / `test_shortcut_and_shutdown` / `test_v168_auto_diag` / `test_v182_ha`. Suite complète verte sur main @ 1a017ef était 923 passed (venv numpy+sklearn+opencv).
 
+## 2026-09-11 18:57 — system-panel-ui-thread-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : pytest `test_snapshot_test_mode_does_not_call_peer_status` + `test_system_panel_init_does_not_call_snapshot_with_peer`
+- **Attendu** : RED — snapshot(include_peer=True) appelle encore peer_status ; SystemPanel.__init__ attend snapshot peer (~2.5 s)
+- **Observé** : AssertionError peer_status appelé ; SystemPanel.__init__ **2.52s**
+- **Erreurs** : diagnostic Windows confirmé dans le code (refresh sync include_peer=True)
+- **Notes** : stack : test_expert_window_switches_all_modules → switch_app_by_id(system) → SystemPanel.refresh
+
+## 2026-09-11 18:59 — system-panel-ui-thread-green
+
+- **Résultat** : PASS
+- **Commande / action** : pytest `tests/test_v145_observability.py tests/gui/test_system_panel_peer.py tests/gui/test_modules_validation.py::test_expert_window_switches_all_modules tests/gui/test_modules_validation.py::test_all_modules_construct` `--timeout=25 --timeout-method=thread`
+- **Attendu** : snapshot test-mode sans peer_status ; SystemPanel.__init__ < 0.8s ; le test Windows réel (switch all modules) sans hang
+- **Observé** : **40 passed** (ciblé obs/shortcut/ha, 5 deselected) ; **4 passed** gui system+modules_validation in 3.73s ; 0 timeout
+- **Erreurs** : (aucune)
+- **Notes** : motif re-test après skip snapshot offline + probe peer en thread daemon + signal `peer_ready`
+
+
 
 
 

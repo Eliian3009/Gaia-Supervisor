@@ -84,6 +84,29 @@ def test_snapshot_include_peer_fast_in_test_mode(monkeypatch):
     assert s.get("global") in ("nominal", "degrade", "critique")
 
 
+def test_snapshot_test_mode_does_not_call_peer_status(monkeypatch):
+    """Defense-in-depth : snapshot(include_peer=True) ne sonde pas le mesh sous pytest.
+
+    Stack Windows réelle : test_expert_window_switches_all_modules → SystemPanel
+    → snapshot(include_peer=True) → peer_status → urlopen → hang.
+    """
+    from core import observability as obs
+
+    called = []
+
+    def boom(**_k):
+        called.append("peer_status")
+        raise AssertionError("peer_status ne doit pas être appelé en mode test")
+
+    monkeypatch.setenv("GAIA_TEST_MODE", "1")
+    monkeypatch.setattr(obs, "peer_status", boom)
+    monkeypatch.setattr(obs, "local_snapshot", lambda: {"ok": True, "systems": {}, "latencies": {}})
+    s = obs.snapshot(include_peer=True)
+    assert called == [], called
+    assert s["peer"]["ok"] is False
+    assert s["peer"]["state"] == "down"
+
+
 def test_peer_status_live_http_uses_bounded_timeout(monkeypatch):
     """Hors court-circuit test : HTTPConnection reçoit un timeout ≤ 2 s (connect Windows)."""
     from core import observability as obs

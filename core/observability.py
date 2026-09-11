@@ -56,6 +56,22 @@ def _bounded_timeout(timeout: float, *, offline: bool | None = None) -> float:
     return min(t, cap)
 
 
+def _offline_peer_stub() -> Dict[str, Any]:
+    """Pair 'down' sans socket — pytest / GAIA_TEST_MODE / GAIA_SIM."""
+    ip = (str(_cfg("peer_ip", "10.0.0.2") or "")).strip() or "10.0.0.2"
+    try:
+        port = int(_cfg("peer_port", 8701) or 8701)
+    except (TypeError, ValueError):
+        port = 8701
+    return {
+        "ok": False,
+        "peer": ip,
+        "port": port,
+        "state": "down",
+        "note": "test/sim: probe HTTP court-circuité",
+    }
+
+
 def _get_transport():
     try:
         from kernel.transport import get_transport_if_exists
@@ -148,8 +164,7 @@ def peer_status(peer_ip: str = "", peer_port: int = 0, timeout: float = 2.0,
         elif offline:
             # Config mesh (ex. 10.0.0.2:8701) : pas d'HTTP — urllib timeout
             # n'est pas fiable sur Windows (connect SYN/ARP).
-            out["note"] = "test/sim: probe HTTP court-circuité"
-            return out
+            return _offline_peer_stub()
         else:
             tr = _get_transport()
         if tr is None:
@@ -175,7 +190,11 @@ def peer_status(peer_ip: str = "", peer_port: int = 0, timeout: float = 2.0,
 
 
 def snapshot(include_peer: bool = True) -> Dict[str, Any]:
-    """Snapshot observabilité complet : local + pair distant."""
+    """Snapshot observabilité complet : local + pair distant.
+
+    En pytest / GAIA_TEST_MODE / GAIA_SIM, include_peer=True n'ouvre pas de
+    socket (stub down) — évite le hang Windows dans SystemPanel.refresh().
+    """
     t0 = time.perf_counter()
     out: Dict[str, Any] = {
         "ts": time.time(),
@@ -184,7 +203,10 @@ def snapshot(include_peer: bool = True) -> Dict[str, Any]:
         "elapsed_ms": None,
     }
     if include_peer:
-        out["peer"] = peer_status()
+        if _offline_mode():
+            out["peer"] = _offline_peer_stub()
+        else:
+            out["peer"] = peer_status()
     out["elapsed_ms"] = round((time.perf_counter() - t0) * 1000, 1)
     # état global : 0 = tout vert, 1 = dégradé, 2 = critique (down local)
     local_ok = out["local"].get("ok", False)
