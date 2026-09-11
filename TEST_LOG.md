@@ -91,3 +91,40 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (claims README, pas des crashes)
 - **Notes** : Windows `.bat` restaurés non exécutés (agent Linux). Cargo/PyInstaller toujours non validés.
 
+## 2026-09-11 16:05 — qss-parse-gaia-window
+
+- **Résultat** : PASS
+- **Commande / action** : construction `GaiaOpalWindow` offscreen + `qInstallMessageHandler` + regex `rgba(..., 0.x)`
+- **Attendu** : pas de « Could not parse application stylesheet » ; pas d’alpha CSS 0–1 dans la feuille applicative
+- **Observé** : 0 message stylesheet ; 0 rgba flottant ; placeholders `{line}` absents après correctif `media_drawer`
+- **Erreurs** : (aucune)
+- **Notes** : avant correctif `{line}` : 2 parse errors. `tests/test_qss_qt.py` vert.
+
+## 2026-09-11 16:08 — pytest-gui-timeout-25
+
+- **Résultat** : PASS
+- **Commande / action** : `pytest tests/gui -q --timeout=25 --timeout-method=thread` (QT offscreen, GAIA_SIM=1, GAIA_TEST_MODE=1)
+- **Attendu** : suite GUI sans hang
+- **Observé** : **85 passed, 1 skipped** in 116.78s
+- **Erreurs** : (aucune)
+- **Notes** : `test_screenshots_optionnels` SKIP (GAIA_GUI_SHOTS != 1)
+
+## 2026-09-11 16:13 — pytest-ci-like-thread
+
+- **Résultat** : PASS
+- **Commande / action** : `pytest tests/ -q --tb=line -m "not slow and not network" --timeout=25 --timeout-method=thread` ; log `/opt/cursor/artifacts/pytest_ci_like_final3.txt`
+- **Attendu** : suite verte (exit 0)
+- **Observé** : **859 passed, 14 skipped, 37 deselected, 1 xfailed, 1 xpassed, 19 warnings in 198.33s** ; `PYTEST_EXIT=0`
+- **Erreurs** : (aucune)
+- **Notes** : `--timeout-method=thread` obligatoire (le timeout `signal` ne tue pas les hangs Qt). `python -m tests.test_imports` : 4/4 PASS, cadquery SKIP.
+
+## 2026-09-11 16:13 — cargo-test-offline
+
+- **Résultat** : FAIL
+- **Commande / action** : `cd rust_core && cargo test --offline`
+- **Attendu** : tests Rust
+- **Observé** : `error: no matching package named axum` (index crates.io indisponible offline)
+- **Erreurs** : résolution crates
+- **Notes** : PyInstaller absent de l’environnement. Non validé Windows (agent Linux).
+
+
