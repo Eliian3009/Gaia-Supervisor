@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import os
 from typing import Optional
+from xml.sax.saxutils import escape as xml_escape
 
 
 def run_cmd(cmd: str, timeout: int = 15) -> tuple[int, str, str]:
@@ -19,6 +20,37 @@ def run_cmd(cmd: str, timeout: int = 15) -> tuple[int, str, str]:
         return -1, "", "Timeout"
     except Exception as e:
         return -1, "", str(e)
+
+
+def run_argv(args: list[str], timeout: int = 15) -> tuple[int, str, str]:
+    """Exécute une commande en argv (pas de shell=True)."""
+    try:
+        result = subprocess.run(
+            list(args),
+            shell=False,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+        )
+        return result.returncode, result.stdout, result.stderr
+    except subprocess.TimeoutExpired:
+        return -1, "", "Timeout"
+    except Exception as e:
+        return -1, "", str(e)
+
+
+def validate_wifi_ssid(ssid: str) -> Optional[str]:
+    """SSID 802.11 : 1–32 octets, sans NUL ni retour à la ligne."""
+    if not isinstance(ssid, str):
+        return None
+    name = ssid.strip()
+    if not name or "\x00" in name or "\n" in name or "\r" in name:
+        return None
+    if len(name.encode("utf-8")) > 32:
+        return None
+    return name
 
 
 def run_ps(script: str, timeout: int = 15) -> tuple[int, str, str]:
@@ -163,12 +195,18 @@ def wifi_disable() -> tuple[bool, str]:
 
 
 def wifi_connect(ssid: str, password: str = "") -> tuple[bool, str]:
-    """Se connecte à un réseau WiFi."""
-    if password == "":
+    """Se connecte à un réseau WiFi (SSID validé, netsh en argv)."""
+    name = validate_wifi_ssid(ssid)
+    if not name:
+        return False, "SSID invalide"
+    pwd = (password or "").replace("\x00", "")
+    xml_name = xml_escape(name)
+    xml_pwd = xml_escape(pwd)
+    if pwd == "":
         profile = f'''<?xml version="1.0"?>
 <WLANProfile xmlns="http://www.microsoft.com/networking/WLAN/profile/v1">
-    <name>{ssid}</name>
-    <SSIDConfig><SSID><name>{ssid}</name></SSID></SSIDConfig>
+    <name>{xml_name}</name>
+    <SSIDConfig><SSID><name>{xml_name}</name></SSID></SSIDConfig>
     <connectionType>ESS</connectionType>
     <connectionMode>auto</connectionMode>
     <MSM><security><authEncryption>
@@ -180,8 +218,8 @@ def wifi_connect(ssid: str, password: str = "") -> tuple[bool, str]:
     else:
         profile = f'''<?xml version="1.0"?>
 <WLANProfile xmlns="http://www.microsoft.com/networking/WLAN/profile/v1">
-    <name>{ssid}</name>
-    <SSIDConfig><SSID><name>{ssid}</name></SSID></SSIDConfig>
+    <name>{xml_name}</name>
+    <SSIDConfig><SSID><name>{xml_name}</name></SSID></SSIDConfig>
     <connectionType>ESS</connectionType>
     <connectionMode>auto</connectionMode>
     <MSM><security><authEncryption>
@@ -191,7 +229,7 @@ def wifi_connect(ssid: str, password: str = "") -> tuple[bool, str]:
     </authEncryption><sharedKey>
         <keyType>passPhrase</keyType>
         <protected>false</protected>
-        <keyMaterial>{password}</keyMaterial>
+        <keyMaterial>{xml_pwd}</keyMaterial>
     </sharedKey></security></MSM>
 </WLANProfile>'''
     
@@ -200,15 +238,15 @@ def wifi_connect(ssid: str, password: str = "") -> tuple[bool, str]:
         profile_path = f.name
     
     try:
-        code, out, err = run_cmd(f'netsh wlan add profile filename="{profile_path}"')
+        code, out, err = run_argv(["netsh", "wlan", "add", "profile", f"filename={profile_path}"])
         if code != 0:
             return False, f"Erreur ajout profile: {err}"
         
-        code, out, err = run_cmd(f'netsh wlan connect name="{ssid}"')
+        code, out, err = run_argv(["netsh", "wlan", "connect", f"name={name}"])
         if code != 0:
             return False, f"Erreur connexion: {err}"
         
-        return True, f"Connexion à {ssid} en cours..."
+        return True, f"Connexion à {name} en cours..."
     finally:
         os.unlink(profile_path)
 

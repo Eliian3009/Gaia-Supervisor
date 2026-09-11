@@ -159,3 +159,75 @@ def test_wifi_scan_prefers_french_live_over_profiles(monkeypatch):
     result = nc.wifi_scan()
     assert [r["ssid"] for r in result] == ["LiveBox_FR", "Freebox"]
     assert all(r.get("source") != "profile" for r in result)
+
+
+def test_validate_wifi_ssid_rejects_control_and_oversize():
+    from modules.network_control import validate_wifi_ssid
+
+    assert validate_wifi_ssid("Box_Maison") == "Box_Maison"
+    assert validate_wifi_ssid("  Box_Maison  ") == "Box_Maison"
+    assert validate_wifi_ssid("") is None
+    assert validate_wifi_ssid("Box\nnetsh wlan delete profile name=x") is None
+    assert validate_wifi_ssid("Box\x00hidden") is None
+    assert validate_wifi_ssid("A" * 33) is None
+
+
+def test_wifi_connect_rejects_newline_ssid_without_running(monkeypatch):
+    import modules.network_control as nc
+
+    calls: list = []
+    monkeypatch.setattr(nc, "run_cmd", lambda cmd, timeout=15: calls.append(("cmd", cmd)) or (0, "", ""))
+    monkeypatch.setattr(nc, "run_argv", lambda args, timeout=15: calls.append(("argv", args)) or (0, "", ""))
+    ok, msg = nc.wifi_connect('Box" & echo pwned\nwhoami', "pwd")
+    assert ok is False
+    assert "SSID" in msg
+    assert calls == []
+
+
+def test_wifi_connect_passes_ssid_as_argv_not_shell(monkeypatch):
+    import modules.network_control as nc
+
+    shell_calls: list[str] = []
+    argv_calls: list[list[str]] = []
+    monkeypatch.setattr(nc, "run_cmd", lambda cmd, timeout=15: shell_calls.append(cmd) or (0, "", ""))
+    monkeypatch.setattr(nc, "run_argv", lambda args, timeout=15: argv_calls.append(list(args)) or (0, "", ""))
+
+    ok, msg = nc.wifi_connect('Cafe "A&B"', "p&ss")
+    assert ok is True, msg
+    assert shell_calls == []
+    connect = [a for a in argv_calls if len(a) >= 3 and a[2] == "connect"]
+    assert connect, argv_calls
+    assert connect[0] == ["netsh", "wlan", "connect", 'name=Cafe "A&B"']
+    add = [a for a in argv_calls if len(a) >= 3 and a[2] == "add"]
+    assert add and add[0][:4] == ["netsh", "wlan", "add", "profile"]
+    assert add[0][4].startswith("filename=")
+
+
+def test_wifi_connect_xml_escapes_ssid_and_password(monkeypatch):
+    import tempfile
+    import modules.network_control as nc
+
+    written: list[str] = []
+    real_ntf = tempfile.NamedTemporaryFile
+
+    def capture(*args, **kwargs):
+        handle = real_ntf(*args, **kwargs)
+        orig = handle.write
+
+        def write(data):
+            written.append(data if isinstance(data, str) else data.decode("utf-8"))
+            return orig(data)
+
+        handle.write = write
+        return handle
+
+    monkeypatch.setattr(tempfile, "NamedTemporaryFile", capture)
+    monkeypatch.setattr(nc, "run_argv", lambda args, timeout=15: (0, "", ""))
+    monkeypatch.setattr(nc, "run_cmd", lambda cmd, timeout=15: (0, "", ""))
+
+    ok, _msg = nc.wifi_connect("A&B<C>", "p&wd<x>")
+    assert ok is True
+    blob = "".join(written)
+    assert "A&amp;B&lt;C&gt;" in blob
+    assert "p&amp;wd&lt;x&gt;" in blob
+    assert "<name>A&B<C></name>" not in blob
