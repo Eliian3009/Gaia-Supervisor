@@ -25,7 +25,27 @@ import pystray
 from PIL import Image, ImageDraw
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-VENV_PY = r"D:\Gaia\.venv\Scripts\pythonw.exe"
+
+
+def _venv_python() -> str:
+    """Python du venv Gaia (GAIA_BASE > dossier du lanceur) — pas de chemin machine en dur."""
+    env_base = os.environ.get("GAIA_BASE", BASE)
+    if sys.platform == "win32":
+        names = (
+            os.path.join(".venv", "Scripts", "pythonw.exe"),
+            os.path.join(".venv", "Scripts", "python.exe"),
+        )
+    else:
+        names = (os.path.join(".venv", "bin", "python"),)
+    for root in (env_base, BASE):
+        for rel in names:
+            cand = os.path.join(root, rel)
+            if os.path.isfile(cand):
+                return cand
+    return sys.executable
+
+
+VENV_PY = _venv_python()
 SUP = os.path.join(BASE, "supervisor.py")
 PORT = 8001
 URL = f"http://127.0.0.1:{PORT}/"

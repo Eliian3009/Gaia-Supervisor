@@ -49,6 +49,7 @@ modules/__pycache__/
 # Fichiers temporaires tests
 .tmp_test_gaia/
 test_qr.png
+output/
 
 # Fichiers orphelins
 *.tmp
