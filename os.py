@@ -132,13 +132,16 @@ def _do_boot(args):
 
 
 def _start_web():
-    """Démarre uvicorn avec integration SysAPI (opt-in Trust=0)."""
+    """Démarre uvicorn chat-first (opt-in Trust=0, bind loopback)."""
     if os.environ.get("GAIA_ALLOW_WEB") != "1":
-        print("  Web :8001 refusé — définir GAIA_ALLOW_WEB=1 pour activer supervisor.py")
+        print("  Web :8001 refusé — définir GAIA_ALLOW_WEB=1 pour activer core.web_chat")
         return
+    from core.web_chat import resolve_bind_host
+
     port = cfg("server_port", 8001)
-    host = cfg("server_host", "127.0.0.1")
-    cmd = [sys.executable, "-m", "uvicorn", "supervisor:app",
+    host = resolve_bind_host(cfg("server_host", "127.0.0.1"))
+    target = "supervisor:app" if os.environ.get("GAIA_WEB_LEGACY") == "1" else "core.web_chat:app"
+    cmd = [sys.executable, "-m", "uvicorn", target,
            "--host", host, "--port", str(port)]
     proc = subprocess.Popen(
         cmd,

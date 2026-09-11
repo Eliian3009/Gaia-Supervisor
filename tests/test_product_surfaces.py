@@ -4,8 +4,8 @@
 2. Runtime Windows+Linux : kernel/transport/services ; Rust = HTTP/mesh/FFI.
 3. UI Linux Omarchy : lanceurs/config dédiés, pas un .bat Windows.
 4. iPhone : chat seulement (pas les 34 apps).
-5. Page web navigateur : opt-in Trust=0 (127.0.0.1:8001).
-6. WhatsApp : canal chat seulement — non implémenté dans ce dépôt.
+5. Page web navigateur : opt-in Trust=0 (127.0.0.1:8001) chat-first.
+6. WhatsApp : canal chat seulement — contrat `modules/whatsapp_chat.py`.
 """
 from __future__ import annotations
 
@@ -70,14 +70,16 @@ def test_iphone_deploy_readme_is_chat_only():
     assert "34 apps" not in doc.lower() or "pas les 34" in doc.lower() or "pas la suite" in doc.lower()
 
 
-def test_whatsapp_is_chat_channel_not_implemented():
-    """Canal cible documenté ; aucun module WhatsApp à élargir."""
-    hits = list(ROOT.glob("**/*whatsapp*")) + list(ROOT.glob("**/*WhatsApp*"))
-    hits = [p for p in hits if ".git" not in p.parts and "site-packages" not in p.parts]
-    assert hits == [], hits
+def test_whatsapp_is_chat_channel_stub():
+    """Canal cible : module contrat chat-only, pas la suite d'apps."""
+    mod = ROOT / "modules" / "whatsapp_chat.py"
+    assert mod.is_file()
+    src = mod.read_text(encoding="utf-8")
+    assert "SURFACE" in src or "surface" in src
+    assert "chat" in src.lower()
     readme = _text("README.md")
     assert "WhatsApp" in readme
-    assert "non implémenté" in readme.lower() or "pas dans le code" in readme.lower()
+    assert "chat seulement" in readme.lower() or "chat-only" in readme.lower()
 
 
 def test_web_surface_is_opt_in_localhost():
@@ -89,6 +91,8 @@ def test_web_surface_is_opt_in_localhost():
     assert int(DEFAULTS["server_port"]) == 8001
     os_py = _text("os.py")
     assert "GAIA_ALLOW_WEB" in os_py
+    assert "core.web_chat:app" in os_py
+    assert (ROOT / "core" / "web_chat.py").is_file()
 
 
 def test_linux_omarchy_launcher_is_not_a_windows_port():

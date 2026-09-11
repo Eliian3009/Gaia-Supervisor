@@ -18,8 +18,8 @@ Audience : usage familial / bureau.
 | 2 | Runtime Windows+Linux | Kernel, transport, services | Python glue ; **Rust** HTTP/mesh/FFI (`rust_core`, `gaia-network`) |
 | 3 | UI Linux Omarchy | Mini-PC / tablette — lanceurs Linux, pas un port `.bat` | `launch-gaia-opal.sh`, configs `minipc` / `omarchy` / `gaia_tablet.py` |
 | 4 | iPhone | **Chat seulement** — pas les 34 apps | `gaia.mobile.json` `surface: chat` |
-| 5 | Page web navigateur | Opt-in Trust=0, `127.0.0.1:8001` | `supervisor.py` + `GAIA_ALLOW_WEB=1` |
-| 6 | WhatsApp | Canal **chat seulement** | **Non implémenté** (pas de module dans le dépôt) |
+| 5 | Page web navigateur | Opt-in Trust=0 **chat-first**, `127.0.0.1:8001` | `core/web_chat.py` + `GAIA_ALLOW_WEB=1` (`supervisor.py` legacy) |
+| 6 | WhatsApp | Canal **chat seulement** | `modules/whatsapp_chat.py` (pas d’envoi sans config / `GAIA_WHATSAPP_SEND`) |
 
 Ne pas élargir iPhone / WhatsApp / web-chat au-delà du chat **sauf** ce qui existe déjà (`supervisor.py` legacy a d’autres routes : ne pas en ajouter pour le mobile).
 
@@ -27,7 +27,7 @@ Ne pas élargir iPhone / WhatsApp / web-chat au-delà du chat **sauf** ce qui ex
 
 1. `gaia_opal_run.py` → `os.py native` → `gaia_opal.py` (`GaiaOpalWindow`) → `apps/registry.py` (**34 apps**)
 2. Kernel `kernel/` + `ToolRegistry` (`call_tool`)
-3. Web `supervisor.py` **opt-in** `GAIA_ALLOW_WEB=1` (`127.0.0.1:8001`)
+3. Web `core.web_chat` **opt-in** `GAIA_ALLOW_WEB=1` (`127.0.0.1:8001`)
 4. Bridge Rust optionnel `modules/gaia_ffi.py` — **non chargé** si `GAIA_TEST_MODE=1`
 5. Plan mesh (config) : `gaia_common.cfg` nœuds `pc-puissance` / `mini-pc`, gateway `10.0.0.1`, `link_policy: rj45_only`
 
@@ -42,7 +42,7 @@ Voir README section « Réseau et communication ». IPs d’exemple `10.0.0.1` /
 | **15050** UDP | Bind multicast `GaiaTransport` (`224.0.0.150`) | `kernel/transport.py` `GAIA_TRANSPORT_PORT` |
 | **8701** | Clé JSON `transport_port` / `peer_port` (audit/presets) — **pas** le bind UDP | `config/gaia.minipc.json` |
 | **8080** | Serveur HTTP `gaia-rust-core` | `rust_core/src/cli.rs` |
-| **8001** | Web legacy `supervisor.py` | `GAIA_ALLOW_WEB=1` |
+| **8001** | Web chat-first `core.web_chat` | `GAIA_ALLOW_WEB=1` (`supervisor.py` si `GAIA_WEB_LEGACY=1`) |
 
 ## Comment lancer / tester (commandes réellement exécutées sur Linux)
 
