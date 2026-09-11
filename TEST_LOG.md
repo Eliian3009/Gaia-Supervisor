@@ -1,0 +1,85 @@
+# TEST_LOG — Gaia-Supervisor
+
+Journal unique des vérifications réellement exécutées (agent cloud, 2026-09-11).
+Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=offscreen`.
+
+## 2026-09-11 14:30 — env-pip-requirements
+
+- **Résultat** : PASS
+- **Commande / action** : `.venv/bin/pip install -r requirements.txt pytest pytest-qt pytest-timeout`
+- **Attendu** : installation sans erreur bloquante
+- **Observé** : OK ; `cadquery` absent (SKIP dans `test_imports`) ; `cryptography` et `keyring` absents du fichier initial, ajoutés puis installés (`cryptography 43.0.3`, `keyring` importable, backend `fail` sans secret-service)
+- **Erreurs** : (aucune à l’install)
+- **Notes** : extras vocaux `pyttsx3` / `faster_whisper` non installés (tests voix mockés)
+
+## 2026-09-11 14:40 — test_imports
+
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen .venv/bin/python -m tests.test_imports`
+- **Attendu** : imports smoke verts
+- **Observé** : `4/4 PASS`, SKIP cadquery ; exit 0 (rejoué après correctifs, même résultat)
+- **Erreurs** : (aucune)
+- **Notes** : `gaia_opal` importable ; `GaiaOpalWindow` présent
+
+## 2026-09-11 14:42 — compileall
+
+- **Résultat** : PASS
+- **Commande / action** : `.venv/bin/python -m compileall -q core modules ui apps kernel tests os.py gaia_opal.py gaia_opal_run.py`
+- **Attendu** : exit 0
+- **Observé** : `COMPILE_EXIT=0`
+- **Erreurs** : (aucune)
+- **Notes** : —
+
+## 2026-09-11 14:55 — pytest-ci-like (avant derniers correctifs)
+
+- **Résultat** : FAIL
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 GAIA_TEST_MODE=1 pytest tests/ -q --tb=line -m "not slow and not network" --timeout=25`
+- **Attendu** : suite verte
+- **Observé** : 48 failed, 797 passed, 13 skipped, 35 deselected (run intermédiaire après FFI/nav/deps)
+- **Erreurs** : GUI shell, plugins, Qdrant, voix, vision, oauth, assets déploiement, etc.
+- **Notes** : run de référence pour mesurer les correctifs suivants
+
+## 2026-09-11 15:00 — pytest-ciblé-correctifs
+
+- **Résultat** : PASS
+- **Commande / action** : pytest rust_bridge, navigation, surface_stack, v169, installer, device_deployment, skills, nl_intents, voice, vision, autonomous_planner, v120 (hors network), oauth
+- **Attendu** : verts après mocks / ROOT / isolation
+- **Observé** : 99 passed, 2 skipped (Git bash / PowerShell Windows), 2 deselected (Qdrant live) ; oauth keyring backend fail corrigé ensuite
+- **Erreurs** : `test_poll_token` NoKeyringError (corrigé : simulation sans persist)
+- **Notes** : re-test oauth + `test_oauth_store_refuses_plaintext` : 6 passed
+
+## 2026-09-11 15:02 — os-py-audit
+
+- **Résultat** : FAIL
+- **Commande / action** : `.venv/bin/python os.py audit`
+- **Attendu** : 0 failure Gaialyzer
+- **Observé** : `Gaialyzer: 17 failure(s)` + nombreuses WARN liens MD ; plus de crash `re.Pattern.format` (corrigé)
+- **Erreurs** : names kebab-case (`runbook_rag`, …) ; `pentest-*` != dossier parent
+- **Notes** : l’audit **termine** (régression tombstone corrigée)
+
+## 2026-09-11 15:03 — os-py-native-smoke
+
+- **Résultat** : PASS (boot kernel seulement)
+- **Commande / action** : `timeout 12 .venv/bin/python os.py native`
+- **Attendu** : boot kernel puis UI
+- **Observé** : `Boot terminé — state=running` ; 7 services ; `Gaia-OS Ready` ; timeout 124 en attendant `q` (pas d’interaction)
+- **Erreurs** : clés config absentes (défauts appliqués) ; Audit 17 failures
+- **Notes** : **fenêtre PyQt6 non validée visuellement** ; `GaiaOpalWindow` importé avec offscreen
+
+## 2026-09-11 15:04 — cargo-test-offline
+
+- **Résultat** : FAIL
+- **Commande / action** : `cd rust_core && cargo test --offline`
+- **Attendu** : tests Rust
+- **Observé** : `error: no matching package named axum` (index crates.io indisponible offline)
+- **Erreurs** : résolution crates
+- **Notes** : **non validé** ; PyInstaller **absent** de l’environnement
+
+## 2026-09-11 15:08 — pytest-ci-like-final
+
+- **Résultat** : FAIL (dette préexistante GUI / plugins / audit API)
+- **Commande / action** : même commande CI-like ; log `/opt/cursor/artifacts/pytest_ci_like_final.txt`
+- **Attendu** : suite verte
+- **Observé** : **24 failed, 817 passed, 15 skipped, 37 deselected, 1 xfailed, 1 xpassed, 20 warnings in 186.77s** ; `PYTEST_EXIT=1`
+- **Erreurs** : voir section « restant » dans `ETAT-PROJET.md`
+- **Notes** : avant audit de cette branche : ~66 failed / 779 passed (segfault FFI + hang reviewer). Pas de claim « features UI/chat/RAG marchent » : non exercées en usage réel.
