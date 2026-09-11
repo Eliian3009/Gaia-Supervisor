@@ -8,7 +8,20 @@ Dernière vérif chiffrée : `TEST_LOG.md` (2026-09-11 17:18 UTC).
 ## Produit
 
 Compagnon IA local **offline-first** (PyQt6 + Ollama), Trust=0.  
-Audience : usage familial / bureau. **Même dépôt** pour **Windows** (PC-Puissance) et **Linux / Omarchy** (Mini-PC, tablette).
+Audience : usage familial / bureau.
+
+## Surfaces cibles (Julien)
+
+| # | Surface | Contenu | Stack |
+|---|---------|---------|-------|
+| 1 | UI Windows Gaia-Opal | Bureau, 34 apps | **Python / PyQt6** |
+| 2 | Runtime Windows+Linux | Kernel, transport, services | Python glue ; **Rust** HTTP/mesh/FFI (`rust_core`, `gaia-network`) |
+| 3 | UI Linux Omarchy | Mini-PC / tablette — lanceurs Linux, pas un port `.bat` | `launch-gaia-opal.sh`, configs `minipc` / `omarchy` / `gaia_tablet.py` |
+| 4 | iPhone | **Chat seulement** — pas les 34 apps | `gaia.mobile.json` `surface: chat` |
+| 5 | Page web navigateur | Opt-in Trust=0, `127.0.0.1:8001` | `supervisor.py` + `GAIA_ALLOW_WEB=1` |
+| 6 | WhatsApp | Canal **chat seulement** | **Non implémenté** (pas de module dans le dépôt) |
+
+Ne pas élargir iPhone / WhatsApp / web-chat au-delà du chat **sauf** ce qui existe déjà (`supervisor.py` legacy a d’autres routes : ne pas en ajouter pour le mobile).
 
 ## Architecture (lue dans le code)
 

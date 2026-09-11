@@ -190,6 +190,16 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune sur le sous-ensemble non-slow)
 - **Notes** : `plugins/meteo_plugin.py` + `manifest.json` déjà présents ; `_plugins_dir()` préfère un dossier contenant `*_plugin.py`.
 
+## 2026-09-11 17:25 — product-surfaces-julien
+
+- **Résultat** : PASS
+- **Commande / action** : `pytest tests/test_product_surfaces.py tests/test_network_config_facts.py tests/test_dual_os.py tests/test_device_deployment_assets.py tests/test_device_profiles.py -q --timeout=25 --timeout-method=thread`
+- **Attendu** : 4 surfaces + web opt-in + WhatsApp chat-only documentés ; iPhone `surface: chat` ; pas de module WhatsApp
+- **Observé** : **41 passed**, 2 skipped in 0.46s
+- **Erreurs** : (aucune)
+- **Notes** : RED d’abord (5 FAIL docs/config), puis README/ETAT/RESEAU/`gaia.mobile.json`/`deploy/iphone/README.md`. WhatsApp **non implémenté** (volontaire). `supervisor.py` reste legacy opt-in `127.0.0.1:8001`.
+
+
 
 
 

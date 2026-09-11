@@ -14,6 +14,21 @@
 
 Le même dépôt cible **Windows** (PC-Puissance) **et Linux / Omarchy** (Mini-PC, tablette). Ce n’est **pas un projet Windows-only**.
 
+## Surfaces cibles (produit)
+
+Quatre interfaces **plus** deux canaux chat. Ne pas élargir iPhone / WhatsApp au-delà du chat.
+
+| # | Surface | OS / canal | Quoi | Stack |
+|---|---------|------------|------|--------|
+| 1 | **UI Windows** | Windows 11 (PC-Puissance) | Bureau Gaia-Opal, **34 apps** | **Python / PyQt6** (`gaia_opal.py`) |
+| 2 | **Runtime partagé** | Windows **et** Linux | Kernel, transport UDP, services | Python glue ; **Rust** hot path HTTP/mesh/FFI (`rust_core`, `gaia-network`) |
+| 3 | **UI Linux Omarchy** | Mini-PC / tablette | Lanceurs + config **Linux** (pas un port des `.bat`) | `scripts/launch-gaia-opal.sh`, `gaia.minipc.json` / `gaia.omarchy.json` / `gaia_tablet.py` |
+| 4 | **Mobile iPhone** | iOS | **Chat seulement** — pas les 34 apps | Client (`gaia.mobile.json`, `surface: chat`) |
+| 5 | **Page web** | Navigateur | Surface réelle **opt-in** Trust=0 | `supervisor.py` `GAIA_ALLOW_WEB=1` → `127.0.0.1:8001` (pas d’exposition publique) |
+| 6 | **WhatsApp** | Messagerie | Canal **chat seulement** | **Non implémenté** dans ce dépôt (pas de module) |
+
+iPhone / WhatsApp : **pas la suite** d’apps (Pentest Hub, RAG UI, etc.). La tablette Omarchy (calendrier / météo) n’est **pas** l’iPhone.
+
 ---
 
 ## ⏸ Statut du dépôt
@@ -40,7 +55,7 @@ Plan **écrit sur `main`**. IPs = templates du dépôt, **pas un LAN pingé** ic
 | **Mini-PC cluster** | Omarchy | Gaia-OS + Qdrant + RAG | `10.0.0.2` | **`config/gaia.minipc.json`** — pas `gaia.omarchy.json` |
 | **Omarchy isolé** | Omarchy | nœud `isolated` | *aucune* | `installer/config/gaia.omarchy.json` |
 | **Tablette** | Omarchy | Calendrier / Météo / Nouvelles | `10.0.0.10` dans `deploy/` | `gaia.tablet.json` : `tablet_ip` **vide** |
-| **iPhone** | **iOS** | Accès distant | `10.0.0.11` dans `deploy/` | `gaia.mobile.json` sans IP |
+| **iPhone** | **iOS** | **Chat seulement** (pas les 34 apps) | `10.0.0.11` dans `deploy/` | `gaia.mobile.json` sans IP, `surface: chat` |
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
@@ -202,7 +217,7 @@ export GAIA_BASE="$(pwd)"          # ou $HOME/Gaia
 
 Mini-PC Qdrant/RAG : `deploy/mini-pc/` — **non joué**. Sur un bureau Omarchy, **ne pas** forcer `DISPLAY=:1` ni `QT_QPA_PLATFORM=xcb`.
 
-Web legacy (les deux OS) : `GAIA_ALLOW_WEB=1` puis `python os.py web` (port **8001**).
+Web navigateur (surface 5, Trust=0) : `GAIA_ALLOW_WEB=1` puis `python os.py web` — bind **`127.0.0.1:8001`**, pas une expo publique. WhatsApp (surface 6) : canal chat **non implémenté**.
 
 ### Tester
 

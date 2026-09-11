@@ -18,7 +18,7 @@ Deux familles de fichiers **ne disent pas la même chose**. Ne pas les fusionner
 | PC-Puissance (UI PyQt6, compute, Ollama lourd) | Windows | `10.0.0.1` | `installer/config/gaia.windows.json` (`self_ip`), `gaia.json.example` (`node_pc_ip`) |
 | Mini-PC (tête RAG / Qdrant / rust-core) | Linux / Omarchy | `10.0.0.2` | `config/gaia.minipc.json` (`self_ip`), `gaia.json.example` (`node_minipc_ip`) |
 | Tablette (client affichage) | Linux / Omarchy | `10.0.0.10` dans `deploy/` | `installer/config/gaia.tablet.json` : `tablet_ip` **vide** `""` |
-| iPhone (client mobile) | **iOS** (`deploy/iphone/`) | `10.0.0.11` dans `deploy/` | `installer/config/gaia.mobile.json` : **pas d’IP** |
+| iPhone (client mobile) | **iOS** (`deploy/iphone/`) — **chat seulement**, pas les 34 apps | `10.0.0.11` dans `deploy/` | `installer/config/gaia.mobile.json` : **pas d’IP**, `surface: chat` |
 
 Mesh YAML `gaia_common.cfg` :
 
