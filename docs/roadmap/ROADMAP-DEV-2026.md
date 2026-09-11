@@ -2,13 +2,13 @@
 
 **Fichier actif** (plan produit). Ne pas confondre avec l’index historique 100 volumes (`docs/roadmap/README.md`).  
 **Hors scope long terme :** [`docs/ROADMAP-DEFERREES.md`](../ROADMAP-DEFERREES.md) (LoRA, AR/VR, ComfyUI/FLUX, Quest, etc.).  
-**Ne pas merger cette branche dans `main`** tant que l’utilisateur n’a pas fusionné manuellement la PR #52.
+**PR #52 mergée** dans `main` @ `0add00b` (Julien/Bit, 2026-09-11). **Ne pas re-merger.** Suite code = branche `cursor/phase0-1-suite`.
 
 | | Valeur |
 |---|---|
 | **Date** | 11 septembre 2026 |
 | **Dépôt** | [Eliian3009/Gaia-Supervisor](https://github.com/Eliian3009/Gaia-Supervisor) |
-| **Branche de travail** | `cursor/audit-sante-projet-3785` (PR #52) — **pas** `main` |
+| **Branche de travail** | `cursor/phase0-1-suite` (depuis `main` @ `0add00b`) |
 | **Version fichier** | `VERSION` = `1.0_Final` |
 | **Licence** | MIT |
 
@@ -64,12 +64,12 @@ Ne pas élargir iPhone / WhatsApp / web au-delà du **chat**. Les 34 apps resten
 
 ## Phase 0 — Verrouiller
 
-**But :** figer un checkout utilisable sur le matériel réel. **Merge `main` : manuel, par l’utilisateur** (PR #52). Cette branche ne merge pas.
+**But :** figer un checkout utilisable sur le matériel réel. **PR #52 = faite** (`main` @ `0add00b`). Ne pas re-merger.
 
 | # | Action | Qui | Preuve |
 |---|--------|-----|--------|
-| 0.1 | Merger la PR #52 dans `main` **si** revue OK | Utilisateur | GitHub merge (pas l’agent) |
-| 0.2 | `git pull` sur PC-Puissance (Windows) et Mini-PC (Omarchy) | Utilisateur | `git log -1` identique |
+| 0.1 | Merger la PR #52 dans `main` | **Fait** (Julien/Bit) | SHA `0add00bf94aa2782e0f73dafa2e78aa06a85c845` |
+| 0.2 | `git pull` sur PC-Puissance (Windows) et Mini-PC (Omarchy) | Utilisateur | `git log -1` = `0add00b` **puis** cette suite |
 | 0.3 | Rebuild `gaia_network.dll` Windows (voir `docs/BUILD-AND-INSTALL.md`) | Utilisateur Windows | DLL datée, `scripts/build_dll.py` exit 0 |
 | 0.4 | Smoke Windows : `Lancer-GaiaOpal.bat` / `gaia_opal_run.py` | Utilisateur | Fenêtre PyQt6, 34 apps visibles |
 | 0.5 | Smoke Omarchy : `scripts/launch-gaia-opal.sh` + profil `gaia.minipc.json` | Utilisateur Mini-PC | UI native Linux, pas de `DISPLAY=` forcé |
@@ -146,7 +146,7 @@ Modules déjà ébauchés dans le dépôt (`modules/voice_engine.py`, RAG/Qdrant
 
 Tout ce qui est dans [`docs/ROADMAP-DEFERREES.md`](../ROADMAP-DEFERREES.md) : LoRA/unsloth, AR/VR Quest, ComfyUI/FLUX, ControlNet, vidéo générative, photogrammétrie, drone/LiDAR, MusicGen, marketplace presets réseau.
 
-Aussi hors de ce plan : merger automatique vers `main`, exposition publique du web (`0.0.0.0`), credentials WhatsApp dans git, suite d’apps sur iPhone.
+Aussi hors de ce plan : re-merger la PR #52, exposition publique du web (`0.0.0.0`), credentials WhatsApp dans git, suite d’apps sur iPhone.
 
 L’index **100 volumes** (`volet-01` … `volet-10`) reste **historique** — on ne le réécrit pas pour coller à ce plan.
 
@@ -154,13 +154,13 @@ L’index **100 volumes** (`volet-01` … `volet-10`) reste **historique** — o
 
 ## Critères « Done when » (plan entier, horizon produit)
 
-- [ ] PR #52 mergée **par l’utilisateur** (ou décision explicite de rester sur cette branche)
+- [x] PR #52 mergée (`main` @ `0add00b`) — **ne pas re-merger**
 - [ ] Checkouts Windows + Omarchy au même SHA
 - [ ] `gaia_network.dll` Windows rebuild + `libgaia_network.so` Linux
 - [ ] Smoke `gaia_opal_run` Windows et `launch-gaia-opal.sh` + `gaia.minipc.json`
 - [ ] rust-core Mini-PC `:8080` health OK ; mesh RJ45 mesuré
-- [ ] ntfy **≠** `:8080` (défaut `:2586`)
-- [ ] 6 surfaces documentées ; web = chat-first Trust=0 loopback ; WhatsApp = contrat chat-only
+- [x] ntfy **≠** `:8080` (défaut `:2586`) — code sur `cursor/phase0-1-suite`
+- [x] 6 surfaces documentées ; web = chat-first Trust=0 loopback ; WhatsApp = contrat chat-only
 - [ ] Voix, SSH PC→Mini, RAG e2e, notifs, kanban/agenda : un parcours chacun
 - [ ] Flotte : tablette, sync, metrics, firewall corrigé, guides
 - [ ] Pytest CI-like verte (ordre de grandeur : 877+ ; ne pas régresser)
@@ -169,11 +169,11 @@ L’index **100 volumes** (`volet-01` … `volet-10`) reste **historique** — o
 
 ## Prochaines 5 actions (ordre)
 
-1. **Utilisateur :** reviewer / merger PR #52 (manuel) — l’agent ne merge pas `main`.
-2. **Windows :** rebuild `gaia_network.dll` (`python scripts/build_dll.py` ou cargo, voir BUILD-AND-INSTALL) + smoke `Lancer-GaiaOpal.bat`.
-3. **Mini-PC :** `git pull` + `./scripts/launch-gaia-opal.sh` avec `config/gaia.minipc.json` + lancer `gaia-rust-core --port 8080`.
-4. **Mesurer** ping/mesh `10.0.0.1` ↔ `10.0.0.2` et noter le RTT (phase 1.2).
-5. **Continuer le code sur cette branche :** web chat-first, contrat WhatsApp, garder pytest verte (chantier B de la PR).
+1. **Windows :** `git pull` `main` (SHA `0add00b`) puis cette branche ; rebuild `gaia_network.dll` + smoke `Lancer-GaiaOpal.bat`.
+2. **Mini-PC :** `git pull` + `./scripts/launch-gaia-opal.sh` avec `config/gaia.minipc.json` + lancer `gaia-rust-core --port 8080`.
+3. **Mesurer** ping/mesh `10.0.0.1` ↔ `10.0.0.2` et noter le RTT (phase 1.2).
+4. **Merger** la PR de `cursor/phase0-1-suite` (ntfy / web chat / WhatsApp) quand revue OK — **pas** re-merger #52.
+5. **Phase 3** sur matériel : voix, SSH PC→Mini, RAG e2e.
 
 ---
 
