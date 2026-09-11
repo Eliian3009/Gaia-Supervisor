@@ -298,6 +298,43 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune)
 - **Notes** : sur Windows la cible est `Lancer-GaiaOpal.bat` (test unitaire `test_shortcut_target_prefers_lancer_bat_not_v11_exe`)
 
+## 2026-09-11 18:48 — peer-status-shortcut-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : pytest nouveaux tests `test_peer_status_test_mode_skips_config_mesh_http`, `test_ps_single_quote_doubles_apostrophes` (venv `/tmp/gaia-test-venv` + PyYAML)
+- **Attendu** : RED — `urlopen` encore appelé vers config mesh ; `ps_single_quote` absent
+- **Observé** : `AssertionError: ['urlopen']` ; `ImportError: cannot import name 'ps_single_quote'`
+- **Erreurs** : comportement actuel (hang Windows / apostrophe PS)
+- **Notes** : sans PyYAML le 1er test passait à tort (`kernel` import yaml échoue avant urlopen)
+
+## 2026-09-11 18:52 — peer-status-shortcut-green
+
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 GAIA_TEST_MODE=1 pytest tests/test_v145_observability.py tests/test_shortcut_and_shutdown.py tests/test_v182_ha.py tests/test_v168_auto_diag.py tests/test_network_config_facts.py -m "not slow and not network" --timeout=25 --timeout-method=thread`
+- **Attendu** : `peer_status()` sans HTTP en test ; commande PS avec `l''EXE` ; Desktop Known Folder
+- **Observé** : **37 passed**, 5 deselected in 0.28s ; smoke `peer_status` mesh 10.0.0.2:8701 `elapsed_s=0.0000` note `test/sim: probe HTTP court-circuité` ; `ps_single_quote("pas l'EXE dist")` → `'pas l''EXE dist'`
+- **Erreurs** : (aucune)
+- **Notes** : `test_peer_up_transport_reel` marqué `slow`+`network` (5 deselected)
+
+## 2026-09-11 18:52 — test_imports
+
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen /tmp/gaia-test-venv/bin/python -m tests.test_imports`
+- **Attendu** : smoke imports verts
+- **Observé** : `4/4 PASS`, SKIP cadquery
+- **Erreurs** : (aucune)
+- **Notes** : venv jetable (PyQt6 installé pour ce run)
+
+## 2026-09-11 18:54 — pytest-ci-like-peer-shortcut
+
+- **Résultat** : FAIL (venv incomplet, pas un hang peer/obs)
+- **Commande / action** : `pytest tests/ -q --tb=line -m "not slow and not network" --timeout=25 --timeout-method=thread` ; log `/opt/cursor/artifacts/pytest_ci_like_peer_shortcut.txt`
+- **Attendu** : pas de Timeout pytest sur `peer_status` / observabilité
+- **Observé** : **905 passed**, 26 failed, 14 skipped, 37 deselected, 1 xfailed, 1 xpassed in 132.89s ; **0 timeout** ; PYTEST_EXIT=1
+- **Erreurs** : ModuleNotFoundError `sounddevice` / `sklearn` / `fastapi` / `PIL` / `cv2` ; assertions préexistantes `test_surface_stack` / `test_v162_feedback_lora` / `test_v165_model_router` (venv sans sklearn → intents `inconnu`)
+- **Notes** : motif : vérifier l’absence de hang Windows-like. Aucun FAIL `test_v145_observability` / `test_shortcut_and_shutdown` / `test_v168_auto_diag` / `test_v182_ha`. Suite complète verte sur main @ 1a017ef était 923 passed (venv numpy+sklearn+opencv).
+
+
 
 
 
