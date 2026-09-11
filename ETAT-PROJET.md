@@ -3,7 +3,7 @@
 Source de vérité **version** : fichier `VERSION` (`1.0_Final`).  
 Un libellé « v11.0.0 » subsiste dans `docs/RELEASE.md` et d’anciens HTML — **pas** la valeur `VERSION`.
 
-Dernière vérif chiffrée : `TEST_LOG.md` (2026-09-11 17:18 UTC).
+Dernière vérif chiffrée : `TEST_LOG.md` (2026-09-11 18:31 UTC, PR cohérence boot).
 
 ## Produit
 
@@ -70,7 +70,7 @@ Build EXE prévu : `pyinstaller build_opal.spec` → nom `Gaia-Opal-1.0_Final` (
 ### Validé (Linux cloud, 2026-09-11 17:18 UTC)
 
 - Smoke imports **4/4** (cadquery SKIP)
-- Pytest CI-like : **877 passed**, 14 skipped, 37 deselected, 1 xfailed, 1 xpassed, 17 warnings in 196.08s ; **exit 0**
+- Pytest CI-like : **923 passed**, 14 skipped, 37 deselected, 1 xfailed, 1 xpassed, 7 warnings in 151.18s ; **exit 0** (PR cohérence boot, 2026-09-11 18:31)
 - `os.py audit` : **0 failure** (WARN dangling-ref / vocab-uncovered / 1 lecture non-UTF-8)
 - `GaiaTransport(node_name=…, peer_port=8701)` : bind UDP **15050** inchangé
 - `plugins/meteo_plugin.py` découvert ; `plugins_dir` = dépôt `plugins/`
