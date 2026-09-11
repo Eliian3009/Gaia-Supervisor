@@ -1,4 +1,4 @@
-"""Orchestration du boot Gaia-Opal : os.py native → gaia_opal.py (UI).
+"""Orchestration du boot Ga-iA-Opal-V0.1 : os.py native → gaia_opal.py (UI).
 
 Le lanceur `gaia_opal_run.py` ne doit plus faire un Popen fire-and-forget
 avec stdout/stderr=DEVNULL : sous Windows le parent quitte, la bannière

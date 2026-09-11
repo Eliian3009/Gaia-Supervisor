@@ -135,29 +135,19 @@ def test_tool_smoke_contracts():
 @skip_gui
 @pytest.mark.gui
 def test_expert_window_switches_all_modules():
-    _app()
-    from core.ui_mode import MODE_EXPERT, set_ui_mode
-    from gaia_opal import GaiaOpalWindow
-    from apps.registry import list_apps
+    """Console v9.3 : chaque label sidebar ouvre la page correspondante."""
+    from gaia_opal import GaiaOpalWindow, SIDEBAR_LABELS
 
-    set_ui_mode(MODE_EXPERT)
     win = GaiaOpalWindow(_app())
     win.resize(1200, 720)
     win.show()
     _app().processEvents()
     try:
-        for spec in list_apps():
-            if spec.app_id == "cube":
-                continue
-            win.switch_app_by_id(spec.app_id)
+        for label in SIDEBAR_LABELS:
+            win._on_nav(label)
             _app().processEvents()
-            idx = win.panels.currentIndex()
-            assert idx >= 0, spec.app_id
+            assert win.center_stack.currentWidget() is win.page_by_label[label], label
     finally:
-        if hasattr(win, "expert_shell"):
-            win.expert_shell.stop_timers()
-        if hasattr(win, "status_column"):
-            win.status_column.stop_timers()
         win.close()
         win.deleteLater()
         _app().processEvents()

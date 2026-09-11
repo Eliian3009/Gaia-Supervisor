@@ -111,21 +111,17 @@ class TestAppsActionMatrix(unittest.TestCase):
 
     @pytest.mark.gui
     def test_chat_chrome_no_double_shell(self):
-        from core.ui_mode import MODE_EXPERT, set_ui_mode
+        """Console v9.3 : un seul shell (pas d'expert_shell / NavTwoTier)."""
         from gaia_opal import GaiaOpalWindow
-        from ui.pill_metrics import CHAT_STAGE_APPS
 
-        set_ui_mode(MODE_EXPERT)
         win = GaiaOpalWindow(self._app)
         win.show()
         self._app.processEvents()
         try:
-            for app_id in CHAT_STAGE_APPS:
-                if app_id == "cube":
-                    continue
-                win.switch_app_by_id(app_id)
-                self._app.processEvents()
-                self.assertFalse(win.expert_shell._chrome.isVisible(), app_id)
+            self.assertFalse(hasattr(win, "expert_shell"))
+            win._on_nav("Chat")
+            self._app.processEvents()
+            self.assertIs(win.center_stack.currentWidget(), win.chat_page)
         finally:
             win.close()
 

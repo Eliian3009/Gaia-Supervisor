@@ -110,22 +110,15 @@ def test_insight_rail_all_skins_visible():
 @skip_gui
 @pytest.mark.gui
 def test_novice_mode_insight_rail_visible():
-    from gaia_opal import GaiaOpalWindow
-    from core.ui_mode import MODE_NOVICE, set_ui_mode
+    """Insight rail reste sur GaiaExpertShell ; la console v9.3 ne l'embarque plus."""
+    from ui.expert_shell import GaiaExpertShell
 
-    set_ui_mode(MODE_NOVICE)
+    shell = GaiaExpertShell("novice", "orange_rouille", ping_fn=lambda ip, t: False)
     try:
-        win = GaiaOpalWindow(_APP, kernel_status={"kernel": "sim", "degraded": False})
-        win.show()
-        win.set_ui_mode(MODE_NOVICE)
-        _APP.processEvents()
-        rail = win.insight_rail
+        rail = shell.insight_rail
         assert rail.width() >= 272
-        win.expert_shell.stop_timers()
     finally:
-        from core.ui_mode import set_ui_mode as persist_ui_mode, MODE_EXPERT
-
-        persist_ui_mode(MODE_EXPERT)
+        shell.stop_timers()
 
 
 @skip_gui

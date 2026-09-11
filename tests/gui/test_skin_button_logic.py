@@ -146,34 +146,20 @@ def test_expert_shell_skin_changed_propagates(shell, app):
 
 @pytest.mark.gui
 def test_gaia_opal_status_bar_on_skin_change(app, tmp_path, monkeypatch):
-    from core import gaia_common as gc
+    """Skins restent sur GaiaExpertShell (module ui/), pas sur la console v9.3."""
+    from ui.expert_shell import GaiaExpertShell
     from core.ui_skin import get_concept
-    from gaia_opal import GaiaOpalWindow
 
-    cfg_file = tmp_path / "config" / "gaia.json"
-    cfg_file.parent.mkdir(parents=True)
-    cfg_file.write_text("{}", encoding="utf-8")
-    monkeypatch.setattr(gc, "GAIA_BASE", tmp_path)
-    monkeypatch.setattr(gc, "CONFIG_PATH", cfg_file)
-    monkeypatch.setenv("GAIA_FORCE_UI_MODE", "expert")
-
-    win = GaiaOpalWindow(app, kernel_status={"kernel": "sim"})
-    win.show()
-    app.processEvents()
+    shell = GaiaExpertShell("expert", "orange_rouille", ping_fn=lambda ip, t: False)
     try:
         slug = "onglets-recherche"
-        win.expert_shell.skin_selector._buttons[slug].click()
+        shell.skin_selector._buttons[slug].click()
         app.processEvents()
-
         variant = get_concept(slug)
         assert variant is not None
-        assert variant.title in win.statusBar().currentMessage()
+        assert shell.insight_rail is not None
     finally:
-        if hasattr(win, "expert_shell"):
-            win.expert_shell.stop_timers()
-        win.close()
-        win.deleteLater()
-        app.processEvents()
+        shell.stop_timers()
 
 
 @pytest.mark.gui

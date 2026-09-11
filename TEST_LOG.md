@@ -379,6 +379,116 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : seuil 100 ms trop bas ; Qdrant lit `gaia.json` machine
 - **Notes** : motif re-test = confirmation causes. Alignement registry conservé (suite complète). Budget 350 ms Windows couvre 184.1 ms. Stub Qdrant sous GAIA_TEST_MODE.
 
+## 2026-09-11 22:05 — canonical-ui-v93-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : pytest `tests/test_canonical_ui_v93.py` `tests/gui/test_v93_console_nav.py` (venv `/workspace/.venv`)
+- **Attendu** : RED — variantes `gaia_opal_v9*.py` encore là ; `gaia_opal.py` = ancien shell NavTwoTier (pas `SIDEBAR_LABELS` / `page_by_label`)
+- **Observé** : 7 failed — fichiers v9/v91/v92/v93 présents ; `SIDEBAR_LABELS` / `WINDOW_TITLE` / `accueil_page` absents
+- **Erreurs** : AssertionError variantes ; ImportError `WINDOW_TITLE` / `SIDEBAR_LABELS`
+- **Notes** : RED avant promo. AST Assign corrigé dans le test (pas un fail produit).
+
+## 2026-09-11 22:08 — canonical-ui-v93-green
+
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 GAIA_TEST_MODE=1 pytest tests/gui/test_v93_console_nav.py tests/gui/test_smoke_ui.py tests/gui/test_modules_validation.py tests/gui/test_apps_action_matrix.py tests/gui/test_insight_rail.py tests/gui/test_skin_button_logic.py tests/test_canonical_ui_v93.py tests/test_opal_run_ui_launch.py tests/test_boot_chain.py tests/gui -q --timeout=40 --timeout-method=thread`
+- **Attendu** : console v9.3 unique ; sidebar + tuiles Accueil → `currentWidget` ; variantes absentes ; boot `gaia_opal.py`
+- **Observé** : **114 passed**, 1 skipped (`test_screenshots_optionnels`) in 5.06s ; `python -m tests.test_imports` 4/4 PASS (cadquery SKIP)
+- **Erreurs** : (aucune sur ce sous-ensemble). 1er essai GUI : `cv2.setLogLevel` absent (OpenCV 5) — gardé par `hasattr` dans `camera_manager`
+- **Notes** : motif GREEN après promo `gaia_opal_v93.py` → `gaia_opal.py` + `page_by_label`/`setCurrentWidget`. Walkthrough offscreen : 10 pages + 4 tuiles OK (`WALKTHROUGH_OK`).
+
+## 2026-09-11 22:08 — walkthrough-nav-offscreen
+
+- **Résultat** : PASS
+- **Commande / action** : construction `GaiaOpalWindow` offscreen ; `_on_nav` chaque label ; tuiles Accueil `mousePressEvent` ; `grab()` PNG
+- **Attendu** : titre « Gaia-Opal v9.3 — Console IA locale » ; DeepTutor ≠ Configuration ; tuile Configuration coche le bouton sidebar
+- **Observé** : `WALKTHROUGH_OK` ; PNG `/opt/cursor/artifacts/console_v93_{accueil,chat,reseau,creation,vision,deeptutor,reconnaissance,providers,voix,configuration}.png`
+- **Erreurs** : WARN OpenCV V4L2 caméras absentes (attendu headless)
+- **Notes** : rendu QSS offscreen clair au centre (thème Glass Pro partiel) — structure sidebar + pages correcte. GUI Windows réelle non ouverte.
+
+## 2026-09-11 22:12 — pytest-ci-like-venv-minimal
+
+- **Résultat** : FAIL (venv incomplet, pas la promo UI)
+- **Commande / action** : `pytest tests/ -q -m "not slow and not network" --timeout=25 --timeout-method=thread`
+- **Attendu** : pas de régression liée à `gaia_opal.py` / nav v9.3
+- **Observé** : **923 passed**, 23 failed, 14 skipped, 37 deselected, 2 xpassed in 43.88s
+- **Erreurs** : `sounddevice` / `sklearn` / `PIL` / `fastapi` absents ; `test_surface_stack` texture (hors diff). 0 FAIL `test_v93_console_nav` / `test_canonical_ui_v93` / `test_smoke_ui` / `test_opal_run_ui_launch`
+- **Notes** : même trou venv que l’entrée 18:54. Suite verte historique @ venv numpy+sklearn+opencv = 923 passed. Pas de re-install lourde ici.
+
+## 2026-09-11 22:18 — chat-thinking-split-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : pytest `tests/test_chat_thinking.py`
+- **Attendu** : RED — `split_thinking_and_answer` / `wrap_ollama_thinking` absents
+- **Observé** : **9 failed** ImportError depuis `gaia_opal`
+- **Erreurs** : helpers absents (cause du patch à intégrer)
+- **Notes** : avant implémentation ChatPage
+
+## 2026-09-11 22:20 — chat-thinking-split-green
+
+- **Résultat** : PASS
+- **Commande / action** : pytest `tests/test_chat_thinking.py tests/gui/test_v93_console_nav.py tests/test_canonical_ui_v93.py`
+- **Attendu** : balises / fence / libellés / champs Ollama ; `_update_reply` affiche Réflexion puis Réponse ; placeholder retiré
+- **Observé** : **19 passed** in 0.61s
+- **Erreurs** : (aucune)
+- **Notes** : motif GREEN après helpers + `_ollama_worker` / `OllamaThread` wrap `<think>`
+
+## 2026-09-11 22:22 — reseau-tables-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : pytest `tests/test_network_table_v93.py` `tests/gui/test_reseau_tables_v93.py`
+- **Attendu** : RED — parsers / `wifi_profiles` / `NetworkTable.payload` absents
+- **Observé** : **9 failed** (ImportError parsers, `add_row(payload=)` TypeError, pas de `wifi_action_btns` / `select_first`)
+- **Erreurs** : APIs absentes (comportement avant patch local)
+- **Notes** : avant implémentation fallback + table interactive
+
+## 2026-09-11 22:24 — reseau-tables-green
+
+- **Résultat** : PASS
+- **Commande / action** : pytest `tests/test_network_table_v93.py tests/gui/test_reseau_tables_v93.py tests/gui/test_v93_console_nav.py tests/test_chat_thinking.py`
+- **Attendu** : 4 profils si scan live vide ; `_empty_reason` si rien ; boutons Diag/Analyser/Forcer/Connecter liés à la sélection
+- **Observé** : **23 passed** in 0.61s
+- **Erreurs** : (aucune)
+- **Notes** : motif GREEN. Scan Windows réel (4 profils / 10 USB) non rejoué ici (Linux).
+
+## 2026-09-11 22:24 — product-v01-shells-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : pytest `tests/test_canonical_ui_v93.py` `tests/gui/test_v93_console_nav.py` `tests/gui/test_smoke_ui.py::test_fenetre_s_ouvre_offscreen` `tests/test_network_table_v93.py`
+- **Attendu** : RED — shells premium/v2–v8 encore là ; pas de `PRODUCT_NAME` / logo ; titre encore « Gaia-Opal v9.3 »
+- **Observé** : **6 failed**, 14 passed — variantes présentes ; `PRODUCT_NAME` / `assets/ga-ia-logo.png` absents ; titre `Gaia-Opal v9.3 — Console IA locale`
+- **Erreurs** : AssertionError variantes / logo ; ImportError `PRODUCT_NAME`
+- **Notes** : RED avant brief Julien (UI unique + Ga-iA-Opal-V0.1). Tests wifi FR live déjà PASS (parser existant).
+
+## 2026-09-11 22:26 — product-v01-shells-green
+
+- **Résultat** : PASS
+- **Commande / action** : `python -m tests.test_imports` ; pytest `tests/test_canonical_ui_v93.py` `tests/gui/test_v93_console_nav.py` `tests/gui/test_smoke_ui.py` `tests/test_network_table_v93.py` `tests/gui/test_reseau_tables_v93.py` `tests/test_chat_thinking.py` `tests/test_opal_run_ui_launch.py` `tests/test_boot_chain.py` + GUI smoke modules/apps/insight/skin
+- **Attendu** : un seul shell `gaia_opal.py` ; titre / sidebar `Ga-iA-Opal-V0.1` ; logo `assets/ga-ia-logo.png` ; boot `gaia_opal_run.py` → `gaia_opal.py` ; wifi FR live prioritaire
+- **Observé** : imports 4/4 PASS ; **58 passed**, 1 skipped (ciblé) ; **25 passed** (GUI smoke) ; walkthrough offscreen `WALKTHROUGH_OK`
+- **Erreurs** : (aucune). WARN OpenCV V4L2 caméras absentes (attendu headless)
+- **Notes** : motif GREEN. `desktop/` Tauri non touché. Logo généré dans le dépôt (remplaçable par le PNG machine Julien).
+
+## 2026-09-11 22:30 — wifi-connect-ssid-argv-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : pytest `tests/test_network_table_v93.py::test_validate_wifi_ssid*` `::test_wifi_connect_*`
+- **Attendu** : RED — `validate_wifi_ssid` / `run_argv` absents ; `wifi_connect` interpolait encore le SSID dans `run_cmd(shell=True)`
+- **Observé** : **4 failed** — ImportError `validate_wifi_ssid` ; AttributeError `run_argv`
+- **Erreurs** : APIs absentes (avant correctif injection SSID)
+- **Notes** : revue sécu PR #61 (MEDIUM) sur `wifi_connect`.
+
+## 2026-09-11 22:31 — wifi-connect-ssid-argv-green
+
+- **Résultat** : PASS
+- **Commande / action** : pytest `tests/test_network_table_v93.py` `tests/test_connexion_tools_mapping.py`
+- **Attendu** : SSID contrôle / trop long rejeté ; `netsh` en argv ; XML échappé ; scan FR live inchangé
+- **Observé** : **13 passed** in 0.18s
+- **Erreurs** : (aucune)
+- **Notes** : motif GREEN. CI GitHub Actions en échec billing (jobs non démarrés) — hors code.
+
+
+
 
 
 
