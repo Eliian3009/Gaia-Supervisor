@@ -110,3 +110,17 @@ def test_readme_documents_windows_and_linux_launchers():
     assert "launch-gaia-opal.sh" in text
     assert "Omarchy" in text
     assert "pas un projet Windows-only" in text
+
+
+def test_list_cameras_skipped_in_test_mode(monkeypatch):
+    monkeypatch.setenv("GAIA_TEST_MODE", "1")
+    from modules.devices import list_cameras
+
+    assert list_cameras() == []
+
+
+def test_camera_probe_uses_v4l2_on_linux():
+    src = (ROOT / "modules" / "devices.py").read_text(encoding="utf-8")
+    assert "CAP_DSHOW" in src
+    assert "CAP_V4L2" in src
+    assert "_skip_hw_probe" in src
