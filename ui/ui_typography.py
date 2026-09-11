@@ -3,15 +3,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PyQt6.QtGui import QFont, QFontDatabase
-
 _REPO = Path(__file__).resolve().parent.parent
 _FONT_FILES = (
+    _REPO / "assets" / "fonts" / "Inter-Regular.ttf",
     _REPO / "assets" / "fonts" / "Nunito-Regular.ttf",
 )
 _LOADED = False
 _FAMILY: str | None = None
-FALLBACK_FAMILY = "Nunito"
+FONT_PREFERENCE = ("Inter", "Nunito", "Nunito Sans", "Lato", "Segoe UI")
+FALLBACK_FAMILY = "Inter"
 SIZE_BUMP = 3
 
 
@@ -20,13 +20,15 @@ def ensure_ui_fonts() -> str:
     global _LOADED, _FAMILY
     if _LOADED and _FAMILY:
         return _FAMILY
+    from PyQt6.QtGui import QFontDatabase
+
     for path in _FONT_FILES:
         if path.is_file():
             QFontDatabase.addApplicationFont(str(path))
     families = QFontDatabase.families()
     # Skip bitmap/non-scalable fonts that break DirectWrite
     _bad = {"8514oem", "Fixedsys", "Modern", "MS Sans Serif", "MS Serif", "Script", "Small Fonts", "System", "Terminal"}
-    for name in (FALLBACK_FAMILY, "Nunito Sans"):
+    for name in FONT_PREFERENCE:
         if name in families:
             _FAMILY = name
             break
@@ -47,12 +49,19 @@ def organic_family() -> str:
 
 
 def organic_family_css() -> str:
-    fam = organic_family()
+    fam = FONT_PREFERENCE[0]
+    try:
+        from PyQt6.QtWidgets import QApplication
+
+        if QApplication.instance() is not None:
+            fam = organic_family()
+    except Exception:
+        fam = FONT_PREFERENCE[0]
     # Filter out non-scalable/bitmap fonts (e.g. "8514oem") that break DirectWrite
     _bad = {"8514oem", "Fixedsys", "Modern", "MS Sans Serif", "MS Serif", "Script", "Small Fonts", "System", "Terminal"}
     if fam in _bad or any(ch in fam for ch in "[]{}:;"):
         fam = "Segoe UI"
-    return f"'Lato', '{fam}', 'Segoe UI', 'Nunito', 'Quicksand', sans-serif"
+    return f"'Inter', 'Lato', '{fam}', 'Segoe UI', 'Nunito', 'Quicksand', sans-serif"
 
 
 def chrome_px(base_px: int = 11) -> int:
@@ -63,9 +72,11 @@ def chrome_font(
     point_size: int | None = None,
     *,
     bold: bool = False,
-    weight: QFont.Weight | None = None,
-) -> QFont:
-    """Police chrome — Nunito organique, taille resserrée (+SIZE_BUMP)."""
+    weight=None,
+):
+    """Police chrome — Inter si disponible, sinon Nunito."""
+    from PyQt6.QtGui import QFont
+
     base = 11 if point_size is None else int(point_size)
     font = QFont(organic_family(), chrome_px(base))
     font.setStyleStrategy(QFont.StyleStrategy.PreferAntialias)

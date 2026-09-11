@@ -35,7 +35,7 @@ THEME: dict[str, Any] = {
     "hover_soft":   "rgba(240,144,64,20)",
     "radius":       "10px",
     "radius_lg":    "12px",
-    "font_family":  "'Nunito','Quicksand','Segoe UI',sans-serif",
+    "font_family":  "'Inter','Nunito','Quicksand','Segoe UI',sans-serif",
     "font_mono":    "'Consolas','Courier New',monospace",
     "font_size":    "12px",
     "font_size_sm": "10px",
