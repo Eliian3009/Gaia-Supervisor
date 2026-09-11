@@ -180,7 +180,9 @@ class GaiaExpertShell(QFrame):
         from ui.themes import get_t
 
         t = get_t()
-        self.setStyleSheet(ambient_stage_qss(t) + minimal_shell_qss(t))
+        from ui.qss_qt import sanitize_qt_qss
+
+        self.setStyleSheet(sanitize_qt_qss(ambient_stage_qss(t) + minimal_shell_qss(t)))
         if hasattr(self, "skin_selector"):
             self.skin_selector.refresh_theme()
         if hasattr(self.status_column, "apply_theme"):

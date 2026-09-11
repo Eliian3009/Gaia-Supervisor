@@ -36,6 +36,7 @@ from ui.card_styles import (
     glassmorphism_qss,
     responsive_qss,
 )
+from ui.qss_qt import sanitize_qt_qss
 
 CARD_QSS = ""  # Sera mis à jour via sync_card_qss()
 
@@ -367,7 +368,9 @@ def _mono_font() -> QFont:
 
 # ── Thème Cuivre / Noir — QSS global ────────────────────────────────────────
 
-COPPER_QSS = copper_console_qss() + glassmorphism_qss() + responsive_qss()
+COPPER_QSS = sanitize_qt_qss(
+    copper_console_qss() + glassmorphism_qss() + responsive_qss()
+)
 
 
 class BaseAppPanel(QWidget):

@@ -52,6 +52,7 @@ from ui.themes import (
     set_theme,
 )
 from ui.theme import access_qss, set_font_zoom  # V37 — zoom police + focus AA
+from ui.qss_qt import sanitize_qt_qss
 
 try:
     from kernel.node import portable_ping
@@ -860,7 +861,7 @@ class GaiaOpalWindow(QMainWindow):
                 from ui.card_qss import _rebuild_card_qss as CARD_QSS_func
                 CARD_QSS = CARD_QSS_func()
 
-                w.setStyleSheet(CARD_QSS + access_qss())
+                w.setStyleSheet(sanitize_qt_qss(CARD_QSS + access_qss()))
             except Exception:
                 pass
 
@@ -886,7 +887,7 @@ class GaiaOpalWindow(QMainWindow):
             _logger = get_logger("gaia_opal")
             _logger.warning("overlay accessibilité ignoré: %s", e)
             overlay = ""
-        self._app.setStyleSheet((getattr(self, "_base_qss", "") or "") + overlay)
+        self._app.setStyleSheet(sanitize_qt_qss((getattr(self, "_base_qss", "") or "") + overlay))
 
     def _install_shortcuts(self) -> None:
         """V37 — raccourcis clavier globaux (Ctrl+T/F/Entrée + zoom police)."""

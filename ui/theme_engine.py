@@ -6,8 +6,14 @@ from PyQt6.QtGui import QPalette, QColor
 
 from ui.theme_definitions import THEMES, THEME_NAMES, THEME_DEFAULT
 from ui.card_styles import sync_from_theme
+from ui.qss_qt import sanitize_qt_qss
 
 _current_theme_name = THEME_DEFAULT
+
+
+def _qt_color(value: str) -> str:
+    """Qt Style Sheets : rgba() alpha 0-255, pas 0-1."""
+    return sanitize_qt_qss(str(value).strip())
 
 
 def get_t():
@@ -67,7 +73,7 @@ def apply_theme_opal(app_or_widget, theme_name=None):
     QStackedWidget#panels {{ background: transparent; }}
     QSplitter {{ background: transparent; }}
     QFrame, QSplitter::handle {{ background:transparent; }}
-    QFrame#monitorstack {{ background:{t['monitor_bg']}; border:2px inset {t['monitor_border']}; border-radius:6px; }}
+    QFrame#monitorstack {{ background:{_qt_color(t['monitor_bg'])}; border:2px inset {t['monitor_border']}; border-radius:6px; }}
     QLabel {{ color:{t['ink']}; background:transparent; font-size:13px; }}
     QLabel#title {{ font-size:18px; font-weight:700; color:{t['ink']}; }}
     QLabel#muted {{ color:{t['muted']}; font-size:12px; }}
@@ -152,7 +158,7 @@ def apply_theme_opal(app_or_widget, theme_name=None):
         p.setColor(QPalette.ColorRole.ToolTipBase, QColor(t['panel2']))
         p.setColor(QPalette.ColorRole.ToolTipText, QColor(t['ink']))
         app_or_widget.setPalette(p)
-    app_or_widget.setStyleSheet(qss)
+    app_or_widget.setStyleSheet(sanitize_qt_qss(qss))
     try:
         sync_from_theme(t)
     except Exception:

@@ -7,11 +7,9 @@ from ui.ui_typography import chrome_px, organic_family_css
 
 
 def _rgba(hex_color: str, alpha: float) -> str:
-    h = hex_color.lstrip("#")
-    if len(h) == 3:
-        h = "".join(c * 2 for c in h)
-    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
-    return f"rgba({r},{g},{b},{alpha})"
+    from ui.qss_qt import qt_rgba_from_hex
+
+    return qt_rgba_from_hex(hex_color, alpha)
 
 
 def minimal_shell_qss(t: dict | None = None) -> str:

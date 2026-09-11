@@ -20,11 +20,9 @@ _tex_master: str | None = None
 
 
 def _hex_to_rgba(hex_color: str, alpha: float) -> str:
-    h = hex_color.lstrip("#")
-    if len(h) == 3:
-        h = "".join(c * 2 for c in h)
-    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
-    return f"rgba({r}, {g}, {b}, {alpha})"
+    from ui.qss_qt import qt_rgba_from_hex
+
+    return qt_rgba_from_hex(hex_color, alpha)
 
 
 def _glass_rgba(hex_color: str, alpha: float = 0.72) -> str:
@@ -81,7 +79,9 @@ def _rebuild_card_qss() -> str:
         hover_glow = f"border-color: {C_HOVER_RGBA};"
 
     # ── Glassmorphism QSS — cuivre/noir ──────────────────────────────────────
-    return f"""
+    from ui.qss_qt import sanitize_qt_qss
+
+    return sanitize_qt_qss(f"""
 QFrame#status_card, QFrame#module_card, QFrame#nav_group {{
     {card_bg}
     {card_border}
@@ -119,7 +119,7 @@ QPushButton#card_action {{ background: transparent; color: {C_MUTED}; border: 1p
 QPushButton#card_action:hover {{ color: {C_ACCENT}; border-color: {C_LINE}; background: {C_HOVER_SOFT}; }}
 QPushButton#refresh_btn {{ background: {C_PANEL2}; color: {C_MUTED}; border: 1px solid {C_LINE}; border-radius: 14px; padding: 4px 10px; font-size: 10px; }}
 QPushButton#refresh_btn:hover {{ color: {C_ACCENT}; border-color: {C_ACCENT_DIM}; }}
-"""
+""")
 
 
 def sync_from_theme(t: dict | None = None) -> None:
