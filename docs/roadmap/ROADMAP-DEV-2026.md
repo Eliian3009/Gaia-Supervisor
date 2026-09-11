@@ -42,7 +42,7 @@ Chiffres lus dans `TEST_LOG.md` / `ETAT-PROJET.md` — pas un LAN pingé, pas un
 | **15050** UDP | Bind multicast `GaiaTransport` (`224.0.0.150`) | `kernel/transport.py` |
 | **8701** | Clés JSON `transport_port` / `peer_port` (audit) — **pas** le bind UDP | `config/gaia.minipc.json` |
 | **8080** | HTTP `gaia-rust-core` | `rust_core/src/cli.rs` |
-| **2586** | ntfy auto-hébergé — **cible** (remplace `ntfy_base` `:8080`) | Phase 1.4 / chantier B |
+| **2586** | ntfy auto-hébergé (défaut `ntfy_base`) — **pas** rust-core `:8080` | `core/gaia_common.py` `DEFAULTS` |
 | **8001** | Web chat-first opt-in, bind loopback | `GAIA_ALLOW_WEB=1` |
 
 ---
