@@ -26,21 +26,11 @@ def apply_skin_layout(shell, slug: str) -> None:
     mod_h, rail_h = SKIN_ROW_HEIGHTS.get(REFERENCE_SKIN, (42, 42))
 
     if module_bar is not None:
-        module_bar.setVisible(False)
+        module_bar.setVisible(True)
         module_bar.setFixedHeight(mod_h)
 
     if agent_rail is not None:
-        agent_rail.setVisible(False)
         agent_rail.setFixedHeight(rail_h)
-
-    nav_two = getattr(shell, "nav_two_tier", None)
-    if nav_two is not None:
-        nav_two.setVisible(False)
-
-    sidebar = getattr(shell, "expert_sidebar", None)
-    if sidebar is not None:
-        # Mode simple masque le rail ; le chrome chat peut être off sans retirer la nav.
-        sidebar.setVisible(bool(getattr(shell, "_nav_visible", True)))
 
     if header is not None and hasattr(header, "agent_combo"):
         header.agent_combo.setVisible(

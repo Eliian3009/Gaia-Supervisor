@@ -88,29 +88,3 @@ def test_expert_shell_hides_knowledge_agent():
     sh = GaiaExpertShell(MODE_EXPERT, "Gaia Minimal")
     rail_labels = [b.text() for b in sh.agent_rail._buttons.values()]
     assert not any("Savoir" in t for t in rail_labels)
-
-
-@skip_gui
-@pytest.mark.gui
-def test_expert_shell_left_rail_visible_two_tier_hidden():
-    """Produit : nav principale = ExpertSidebar à gauche, pas NavTwoTier en haut."""
-    from core.ui_mode import MODE_EXPERT
-    from ui.expert_shell import GaiaExpertShell
-    from ui.expert_sidebar import ExpertSidebar
-
-    sh = GaiaExpertShell(MODE_EXPERT, "Orange Rouille")
-    sh.show()
-    _APP.processEvents()
-    assert sh.WIDTH == ExpertSidebar.WIDTH
-    assert getattr(sh, "expert_sidebar", None) is not None
-    assert sh.expert_sidebar.isVisible()
-    assert sh._body.indexOf(sh.expert_sidebar) == 0
-    assert sh._body.indexOf(sh.surface_stack) > 0
-    assert not sh.nav_two_tier.isVisible()
-    assert not sh.agent_rail.isVisible()
-    assert not sh.module_bar.isVisible()
-    assert len(sh.nav_buttons) == len(sh.expert_sidebar.nav_buttons)
-    assert len(sh.nav_buttons) >= 10
-    sh.set_chrome_visible(False)
-    _APP.processEvents()
-    assert sh.expert_sidebar.isVisible(), "le rail gauche reste en expert si seul le header est masqué"

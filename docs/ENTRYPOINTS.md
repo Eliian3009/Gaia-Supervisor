@@ -43,10 +43,8 @@ y compris `winId=0`).
 Look canonique (cuivre/noir glassmorphism) : thème **Orange Rouille**
 (`wasteland: True`, `THEME_DEFAULT`) + skin **rail-contextuel** (`DEFAULT_SKIN`).
 Le boot lit `cfg('ui_theme')` puis `cfg('theme')` ; un cycle de thème écrit les
-deux clés. Navigation expert : **rail vertical gauche** (`ui/expert_sidebar.py`,
-284 px) — plus les 2 rangées `NavTwoTier` en haut (UI-001). Mode simple (chrome
-Cube masqué) : `Lancer-GaiaOpal-Mode-Simple.bat` (`GAIA_FORCE_UI_MODE=novice`).
-V94 dans la roadmap = studio création (image+3D+voix), pas une maquette de layout.
+deux clés. Mode simple (chrome Cube masqué) : `Lancer-GaiaOpal-Mode-Simple.bat`
+(`GAIA_FORCE_UI_MODE=novice`) — ce n’est pas le look produit Windows.
 
 Après `Kernel prêt — démarrage UI.` (ancien `main()`, kernel **avant** `show()`)
 la fenêtre peut rester invisible pendant Gaialyzer. Le `main()` actuel affiche

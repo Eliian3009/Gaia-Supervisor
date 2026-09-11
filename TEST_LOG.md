@@ -467,15 +467,6 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune)
 - **Notes** : motif re-test = look cuivre/noir. `test_generate_wasteland_textures` SKIP/FAIL hors cible (Pillow absent de ce venv) — le drapeau wasteland ne dépend pas de PIL. Look Windows réel à valider après pull PR #60 (`thème=` dans `logs/gaia-ui-stderr.log`).
 
-## 2026-09-11 19:52 — expert-left-rail-restore-red
-
-- **Résultat** : FAIL (attendu TDD)
-- **Commande / action** : `.venv/bin/python -m pytest tests/test_expert_nav_restore.py tests/gui/test_expert_shell.py::test_expert_shell_left_rail_visible_two_tier_hidden -q --tb=line --timeout=25 --timeout-method=thread`
-- **Attendu** : RED — `GaiaExpertShell.WIDTH = 0` ; NavTwoTier dans le chrome haut ; pas d’`ExpertSidebar` dans `_body`
-- **Observé** : **5 failed** (4 source + 1 GUI). `WIDTH` 0 == 284 ; import `ExpertSidebar` absent ; `chrome_lay.addWidget(self.nav_two_tier)` encore présent. Log `/opt/cursor/artifacts/pytest_left_rail_red.txt`
-- **Erreurs** : `AssertionError: assert 0 == 284` ; `'from ui.expert_sidebar import ExpertSidebar' in src` faux
-- **Notes** : diagnostic Julien = ancienne disposition 2 rangées haut (`NavTwoTier` Accueil/Médias/…). Cible = rail vertical gauche 284 px. V94 = studio création, pas une maquette de layout (aucune capture v94 dans le dépôt).
-
 
 
 
