@@ -449,6 +449,24 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune)
 - **Notes** : motif re-test = visibilité après show. `This plugin does not support raise()` = QPA offscreen Linux (équivalent bénin de `propagateSizeHints()` Windows). HWND / EnumWindows réel non joué (agent Linux). `Lancer-GaiaOpal.bat` à valider sur le PC Julien après pull PR #60.
 
+## 2026-09-11 19:50 — boot-theme-orange-rouille-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : `.venv/bin/python -m pytest tests/test_boot_theme.py -q --tb=line --timeout=25 --timeout-method=thread`
+- **Attendu** : RED — `THEME_DEFAULT` encore Glass Pro ; `resolve_boot_theme` / `persist_ui_theme` absents ; boot ignore cfg
+- **Observé** : **8 failed**, 2 passed (skin `rail-contextuel` déjà DEFAULT_SKIN). Log `/opt/cursor/artifacts/pytest_boot_theme_red.txt`
+- **Erreurs** : `THEME_DEFAULT == 'Glass Pro'` ; ImportError APIs ; `gaia_opal.py` sans `resolve_boot_theme`
+- **Notes** : Julien = mauvais look (pas Cube). Prefs machine déjà `ui_theme=Orange Rouille`, `ui_skin=rail-contextuel`.
+
+## 2026-09-11 19:51 — boot-theme-orange-rouille-green
+
+- **Résultat** : PASS
+- **Commande / action** : `.venv/bin/python -m pytest tests/test_boot_theme.py tests/test_venv_spawn.py tests/test_config_boot_warnings.py tests/test_opal_run_ui_launch.py tests/test_boot_chain.py tests/test_wasteland_textures.py::test_orange_rouille_has_wasteland_flag tests/test_integration.py::TestIntegration::test_theme_system_coherence` ; `python -m tests.test_imports` ; fingerprint `boot_theme_fingerprint()`
+- **Attendu** : `THEME_DEFAULT=Orange Rouille` ; boot lit cfg ui_theme/theme ; cycle persisté ; skin `rail-contextuel` ; wasteland_active True
+- **Observé** : **63 passed** in 0.66s ; test_imports **4/4 PASS** ; COMPILE=0 ; FP `{'ok': True, 'theme': 'Orange Rouille', 'wasteland': True, 'wasteland_active': True, 'skin': 'rail-contextuel'}`. Preuves : `/opt/cursor/artifacts/pytest_boot_theme_green.txt`, `boot_theme_fingerprint.txt`
+- **Erreurs** : (aucune)
+- **Notes** : motif re-test = look cuivre/noir. `test_generate_wasteland_textures` SKIP/FAIL hors cible (Pillow absent de ce venv) — le drapeau wasteland ne dépend pas de PIL. Look Windows réel à valider après pull PR #60 (`thème=` dans `logs/gaia-ui-stderr.log`).
+
 
 
 
