@@ -199,6 +199,25 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune)
 - **Notes** : RED d’abord (5 FAIL docs/config), puis README/ETAT/RESEAU/`gaia.mobile.json`/`deploy/iphone/README.md`. WhatsApp **non implémenté** (volontaire). `supervisor.py` reste legacy opt-in `127.0.0.1:8001`.
 
+## 2026-09-11 17:33 — ntfy-port-2586-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : pytest `test_network_config_facts` après assertion `ntfy_base == http://10.0.0.1:2586`
+- **Attendu** : RED tant que DEFAULTS / minipc JSON restent `:8080`
+- **Observé** : FAIL `http://10.0.0.1:8080` != `…:2586` ; doc sans `2586`
+- **Erreurs** : assertion ntfy
+- **Notes** : collision rust-core `:8080` confirmée dans DEFAULTS
+
+## 2026-09-11 17:40 — ntfy-webchat-whatsapp-green
+
+- **Résultat** : PASS (sous-ensemble)
+- **Commande / action** : `pytest tests/test_network_config_facts.py tests/test_web_chat.py tests/test_whatsapp_chat.py tests/test_product_surfaces.py tests/test_dual_os.py -q --timeout=25 --timeout-method=thread`
+- **Attendu** : nouveaux tests verts
+- **Observé** : **48 passed**, 1 failed (`test_list_cameras_skipped_in_test_mode` : `sounddevice` absent du venv minimal de cette session — préexistant hors diff)
+- **Erreurs** : ModuleNotFoundError sounddevice (venv incomplet, pas le code ntfy/web/WhatsApp)
+- **Notes** : ntfy `2586` ; `core.web_chat` chat-first Trust=0 loopback ; `modules/whatsapp_chat.py` contrat sans envoi
+
+
 
 
 

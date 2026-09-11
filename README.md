@@ -24,8 +24,8 @@ Quatre interfaces **plus** deux canaux chat. Ne pas élargir iPhone / WhatsApp a
 | 2 | **Runtime partagé** | Windows **et** Linux | Kernel, transport UDP, services | Python glue ; **Rust** hot path HTTP/mesh/FFI (`rust_core`, `gaia-network`) |
 | 3 | **UI Linux Omarchy** | Mini-PC / tablette | Lanceurs + config **Linux** (pas un port des `.bat`) | `scripts/launch-gaia-opal.sh`, `gaia.minipc.json` / `gaia.omarchy.json` / `gaia_tablet.py` |
 | 4 | **Mobile iPhone** | iOS | **Chat seulement** — pas les 34 apps | Client (`gaia.mobile.json`, `surface: chat`) |
-| 5 | **Page web** | Navigateur | Surface réelle **opt-in** Trust=0 | `supervisor.py` `GAIA_ALLOW_WEB=1` → `127.0.0.1:8001` (pas d’exposition publique) |
-| 6 | **WhatsApp** | Messagerie | Canal **chat seulement** | **Non implémenté** dans ce dépôt (pas de module) |
+| 5 | **Page web** | Navigateur | Surface réelle **opt-in** Trust=0 **chat-first** | `core.web_chat` via `GAIA_ALLOW_WEB=1` → `127.0.0.1:8001` (`supervisor.py` = `GAIA_WEB_LEGACY=1`) |
+| 6 | **WhatsApp** | Messagerie | Canal **chat seulement** | `modules/whatsapp_chat.py` (contrat ; pas d’envoi réel sans config) |
 
 iPhone / WhatsApp : **pas la suite** d’apps (Pentest Hub, RAG UI, etc.). La tablette Omarchy (calendrier / météo) n’est **pas** l’iPhone.
 
@@ -85,7 +85,7 @@ NAS / caméra / DHCP `10.0.0.100–200` : **aspirational**. Scripts `deploy/` **
 | Service | Défaut | Note |
 |---------|--------|------|
 | Ollama | `11434` | Code : `127.0.0.1` ; exemples LAN : `10.0.0.1:11434` |
-| API web `supervisor.py` | `127.0.0.1:8001` | Opt-in `GAIA_ALLOW_WEB=1` |
+| API web chat-first | `127.0.0.1:8001` | Opt-in `GAIA_ALLOW_WEB=1` (`core.web_chat`) |
 | Gaia-Opal UI | *aucun HTTP* | **PyQt6** — pas `:8080` |
 | Rust Core | `0.0.0.0:8080` | `gaia-rust-core` — **non compilé** ici |
 | Qdrant | `127.0.0.1:6333` | **off** dans `DEFAULTS` ; **on** dans `gaia.minipc.json` |
@@ -217,7 +217,7 @@ export GAIA_BASE="$(pwd)"          # ou $HOME/Gaia
 
 Mini-PC Qdrant/RAG : `deploy/mini-pc/` — **non joué**. Sur un bureau Omarchy, **ne pas** forcer `DISPLAY=:1` ni `QT_QPA_PLATFORM=xcb`.
 
-Web navigateur (surface 5, Trust=0) : `GAIA_ALLOW_WEB=1` puis `python os.py web` — bind **`127.0.0.1:8001`**, pas une expo publique. WhatsApp (surface 6) : canal chat **non implémenté**.
+Web navigateur (surface 5, Trust=0, **chat-first**) : `GAIA_ALLOW_WEB=1` puis `python os.py web` — bind **`127.0.0.1:8001`** (`core.web_chat`). Legacy caméra/tools : `GAIA_WEB_LEGACY=1`. WhatsApp (surface 6) : contrat `modules/whatsapp_chat.py`, pas d’envoi réel sans config.
 
 ### Tester
 
@@ -284,7 +284,7 @@ Reprise des phases du README de `main`. Les cases ne sont **pas** une preuve d�
 
 - [ ] Vision IA, Gaia 3D, marketplace plugins, multi-user
 
-Index volumes : [`docs/roadmap/README.md`](docs/roadmap/README.md) (historique produit sur `main`, non réécrit).
+Plan produit actif : [`docs/roadmap/ROADMAP-DEV-2026.md`](docs/roadmap/ROADMAP-DEV-2026.md). Index 100 volumes (historique) : [`docs/roadmap/README.md`](docs/roadmap/README.md).
 
 ---
 
