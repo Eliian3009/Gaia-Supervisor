@@ -1,0 +1,181 @@
+"""Sondes d'état unifiées — une vérité pour ÉTAT LIVE, Chat et Providers.
+
+Toutes les surfaces (badge live, sélecteur de modèle, messages d'erreur)
+passent par les mêmes probes HTTP. Aucun libellé « En ligne » n'est figé.
+"""
+from __future__ import annotations
+
+import json
+import os
+import socket
+import urllib.error
+import urllib.request
+from typing import Any
+
+import gaia_common as gc
+
+
+def service_label(ok: bool) -> str:
+    return "En ligne" if ok else "Hors ligne"
+
+
+def format_probe_error(exc: BaseException | str, *, max_len: int = 180) -> str:
+    """Erreur lisible : pas de dump urllib/HTTPConnectionPool ni de compteur collé."""
+    raw = str(exc or "").strip() or "erreur inconnue"
+    low = raw.lower()
+    host, port = gc.ollama_host_port()
+    if any(tok in raw for tok in ("11434", "/api/tags", "HTTPConnectionPool", "NewConnectionError", "Max retries")):
+        return f"Ollama injoignable ({host}:{port})"
+    if "connection refused" in low or "errno 111" in low:
+        return f"Ollama injoignable ({host}:{port})"
+    if "timed out" in low or "timeout" in low:
+        return f"Ollama ne répond pas ({host}:{port})"
+    # Coupe proprement, sans laisser « Caused by » ni coller un compteur.
+    cut = raw.split("(Caused by")[0].split("Caused by")[0].strip(" :")
+    cut = " ".join(cut.split())
+    if len(cut) > max_len:
+        cut = cut[: max_len - 1].rstrip() + "…"
+    return cut
+
+
+def scan_status_text(
+    *,
+    scanning: bool,
+    count: int | None,
+    error: str | None,
+    kind: str,
+) -> str:
+    """Un seul libellé : jamais « Scan en cours » + résultat simultanés."""
+    if scanning:
+        return "Scan en cours…"
+    if error:
+        return str(error)
+    n = 0 if count is None else int(count)
+    if n <= 0:
+        return f"Aucun {kind}"
+    return f"{n} {kind}"
+
+
+def _urlopen_json(url: str, timeout: float) -> dict[str, Any]:
+    req = urllib.request.Request(url, method="GET")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8", "replace"))
+
+
+def probe_ollama(*, timeout: float = 1.5) -> dict[str, Any]:
+    """GET /api/tags — source unique de vérité Ollama (pas un ping TCP seul)."""
+    if os.environ.get("GAIA_TEST_MODE") == "1":
+        timeout = min(float(timeout), 0.35)
+    if os.environ.get("GAIA_OFFLINE", "").strip().lower() in ("1", "true", "yes"):
+        host, port = gc.ollama_host_port()
+        return {
+            "ok": False,
+            "name": "Ollama",
+            "label": service_label(False),
+            "models": [],
+            "error": "Mode offline forcé",
+            "host": host,
+            "port": port,
+        }
+    host, port = gc.ollama_host_port()
+    url = f"http://{host}:{port}/api/tags"
+    try:
+        data = _urlopen_json(url, timeout)
+        models = []
+        for item in data.get("models") or []:
+            name = str(item.get("name") or "").strip()
+            if not name:
+                continue
+            size = item.get("size")
+            models.append({"name": name, "size": size})
+        return {
+            "ok": True,
+            "name": "Ollama",
+            "label": service_label(True),
+            "models": models,
+            "error": None,
+            "host": host,
+            "port": port,
+        }
+    except Exception as exc:
+        return {
+            "ok": False,
+            "name": "Ollama",
+            "label": service_label(False),
+            "models": [],
+            "error": format_probe_error(exc),
+            "host": host,
+            "port": port,
+        }
+
+
+def probe_qdrant(*, timeout: float = 1.0) -> dict[str, Any]:
+    if os.environ.get("GAIA_TEST_MODE") == "1" and os.environ.get("GAIA_QDRANT_LIVE") != "1":
+        return {"ok": False, "name": "Qdrant", "label": "Inactif", "error": "test-mode"}
+    if not gc.cfg("qdrant_enabled", False):
+        return {"ok": False, "name": "Qdrant", "label": "Inactif", "error": None}
+    url = str(gc.cfg("qdrant_url", "http://127.0.0.1:6333")).rstrip("/") + "/healthz"
+    try:
+        _urlopen_json(url, timeout)
+        return {"ok": True, "name": "Qdrant", "label": "Actif", "error": None}
+    except Exception:
+        # healthz peut renvoyer du texte, pas du JSON
+        try:
+            req = urllib.request.Request(url, method="GET")
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                ok = 200 <= getattr(resp, "status", 200) < 300
+            return {
+                "ok": ok,
+                "name": "Qdrant",
+                "label": "Actif" if ok else "Inactif",
+                "error": None if ok else "hors ligne",
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "name": "Qdrant",
+                "label": "Inactif",
+                "error": format_probe_error(exc),
+            }
+
+
+def probe_minipc(*, timeout: float = 0.4) -> dict[str, Any]:
+    ip = str(gc.cfg("node_minipc_ip", "10.0.0.2"))
+    if os.environ.get("GAIA_SIM") == "1" or os.environ.get("GAIA_TEST_MODE") == "1":
+        return {"ok": False, "name": "Mini-PC", "label": service_label(False), "error": None, "ip": ip}
+    try:
+        with socket.create_connection((ip, 22), timeout=timeout):
+            return {"ok": True, "name": "Mini-PC", "label": service_label(True), "error": None, "ip": ip}
+    except Exception:
+        try:
+            from kernel.node import portable_ping
+
+            ok = bool(portable_ping(ip, timeout=timeout))
+        except Exception:
+            ok = False
+        return {
+            "ok": ok,
+            "name": "Mini-PC",
+            "label": service_label(ok),
+            "error": None,
+            "ip": ip,
+        }
+
+
+def probe_network() -> dict[str, Any]:
+    """Connectivité locale (pas un scan offensif)."""
+    if os.environ.get("GAIA_OFFLINE", "").strip().lower() in ("1", "true", "yes"):
+        return {"ok": False, "name": "Réseau", "label": "Hors ligne", "error": None}
+    try:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.settimeout(0.2)
+        sock.connect(("10.0.0.1", 80))
+        sock.close()
+        return {"ok": True, "name": "Réseau", "label": "Connecté", "error": None}
+    except Exception:
+        return {"ok": True, "name": "Réseau", "label": "Local", "error": None}
+
+
+def live_services() -> list[dict[str, Any]]:
+    """Liste stable pour le panneau ÉTAT LIVE."""
+    return [probe_ollama(), probe_qdrant(), probe_minipc(), probe_network()]
