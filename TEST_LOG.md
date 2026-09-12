@@ -379,6 +379,60 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : seuil 100 ms trop bas ; Qdrant lit `gaia.json` machine
 - **Notes** : motif re-test = confirmation causes. Alignement registry conservé (suite complète). Budget 350 ms Windows couvre 184.1 ms. Stub Qdrant sous GAIA_TEST_MODE.
 
+## 2026-09-12 00:48 — cargo-workspace-build
+
+- **Résultat** : PASS
+- **Commande / action** : `cd rust && cargo build --workspace`
+- **Attendu** : workspace (10 crates) compile
+- **Observé** : `Finished dev profile` exit 0 ; warnings préexistantes `gaia-network` (unused `iface` / `parse_signal` / `xml_escape`)
+- **Erreurs** : (aucune)
+- **Notes** : aucun membre exclu. `gaia-desktop` (Tauri) compile toujours.
+
+## 2026-09-12 00:48 — cargo-test-workspace
+
+- **Résultat** : PASS
+- **Commande / action** : `cd rust && cargo test --workspace --offline`
+- **Attendu** : tests crates verts, y compris ffi_json / search_path
+- **Observé** : exit 0 ; nouveaux tests create (3) + system ffi_json (2) + knowledge search_path (2) + comfyui (4) + system_telemetry (5) + workspace_index (7) OK
+- **Erreurs** : (aucune)
+- **Notes** : motif = validation FFI JSON + API search_path
+
+## 2026-09-12 00:49 — pytest-rust-ffi
+
+- **Résultat** : PASS
+- **Commande / action** : `GAIA_TEST_MODE=1 pytest tests/test_rust_bridge.py tests/test_rust_create_system.py tests/test_rust_ffi_live.py tests/test_dual_os.py -k "not list_cameras"`
+- **Attendu** : fallback TEST_MODE + live ctypes contre cdylib
+- **Observé** : **60 passed**, 1 deselected ; log `/opt/cursor/artifacts/pytest_rust_ffi.log`
+- **Erreurs** : (aucune)
+- **Notes** : `test_list_cameras_skipped_in_test_mode` SKIP/hors cible (`sounddevice` absent du venv léger). Live FFI : system telemetry, dream_seed, knowledge_search_path.
+
+## 2026-09-12 00:49 — rust-ffi-live-probe
+
+- **Résultat** : PASS
+- **Commande / action** : `python` `dll_info` + `system_telemetry` + `create_status` + `dream_seed` + `knowledge_search("Gaia", root="docs")` sans `GAIA_TEST_MODE`
+- **Attendu** : 4 libs chargées ; télémétrie réelle ; ComfyUI NON DISPONIBLE véridique ; hits knowledge
+- **Observé** : network/create/system/knowledge `available=true` depuis `modules/libgaia_*.so` ; telemetry `source=rust-sysinfo-ffi` `is_simulated=false` ; create `available=false` (8188 absent) ; 50 hits docs ; log `/opt/cursor/artifacts/rust_ffi_live_probe.log`
+- **Erreurs** : (aucune)
+- **Notes** : `wifi_status` Rust OK (échec scan Linux sans netsh — attendu)
+
+## 2026-09-12 00:50 — test_imports-offscreen
+
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_TEST_MODE=1 python -m tests.test_imports`
+- **Attendu** : `gaia_opal` importable
+- **Observé** : `4/4 PASS`, SKIP cadquery
+- **Erreurs** : (aucune)
+- **Notes** : PyQt6 installé dans `/tmp/gaia-rust-venv`
+
+## 2026-09-12 00:50 — compileall-ffi-surfaces
+
+- **Résultat** : PASS
+- **Commande / action** : `python -m compileall` gaia_ffi, rust_bridge, panneaux Opal touchés, knowledge, tests
+- **Attendu** : exit 0
+- **Observé** : `COMPILE_EXIT=0`
+- **Erreurs** : (aucune)
+- **Notes** : —
+
 
 
 
