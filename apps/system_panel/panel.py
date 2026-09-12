@@ -83,6 +83,7 @@ class SystemPanel(BaseAppPanel):
             return
 
         self._apply_local(snap)
+        self._merge_rust_telemetry()
         self._fill(self.peer_card, [
             ("état", "…"),
             ("cible", "…"),
@@ -109,6 +110,36 @@ class SystemPanel(BaseAppPanel):
             for k, v in lat.items()
         ])
         self.set_status(f"Observabilité locale — {g} · {len(rows)} services.", True)
+
+    def _merge_rust_telemetry(self) -> None:
+        """Complète la carte locale avec la télémétrie Rust si la cdylib est là."""
+        try:
+            from modules.gaia_rust_bridge import system_telemetry
+
+            rust = system_telemetry()
+            tel = rust.get("telemetry") if rust.get("ok") else None
+            if not isinstance(tel, dict):
+                return
+            extra = [
+                ("rust backend", rust.get("backend", "rust")),
+                ("CPU %", f"{tel.get('cpu_usage_percent', '—')}"),
+                ("RAM", f"{tel.get('used_memory_mb', '—')}/{tel.get('total_memory_mb', '—')} Mo"),
+                ("hôte", str(tel.get("host_name", "—"))),
+            ]
+            # Réaffiche la carte locale + lignes Rust (best-effort).
+            w = self.local_card.layout().itemAt(1).widget()
+            lay = w.layout()
+            for label, value in extra:
+                row = QHBoxLayout()
+                l = QLabel(label)
+                l.setStyleSheet(f"color:{C_MUTED}; font-size:10px;")
+                v = QLabel(str(value))
+                v.setStyleSheet(f"color:{C_ACCENT}; font-size:10px;")
+                row.addWidget(l, 1)
+                row.addWidget(v)
+                lay.addLayout(row)
+        except Exception:
+            pass
 
     def _start_peer_probe(self) -> None:
         def _work() -> None:

@@ -209,6 +209,22 @@ def search_all(query: str, top_k: int = 6, who: str | None = None) -> dict[str, 
     except Exception:
         pass
 
+    try:
+        from modules.gaia_ffi import is_crate_available, knowledge_search
+
+        if is_crate_available("knowledge"):
+            rust = knowledge_search(q, root=str(gc.path("docs")))
+            for h in rust.get("hits") or []:
+                if isinstance(h, dict):
+                    hits.append({
+                        "source": "rust",
+                        "score": float(h.get("rank", 0.5)),
+                        "text": h.get("snippet", ""),
+                        "file": h.get("relative_path", h.get("file_name", "")),
+                    })
+    except Exception:
+        pass
+
     hits.sort(key=lambda x: x.get("score", 0), reverse=True)
     hits = hits[:top_k]
     return {"ok": True, "query": q, "count": len(hits), "hits": hits}

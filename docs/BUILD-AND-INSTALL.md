@@ -146,31 +146,53 @@ Creer-Bureau-Gaia.bat
 
 ---
 
-## Rebuild FFI (`gaia-network`)
+## Rebuild FFI (crates `gaia-network`, `gaia-create`, `gaia-system`, `gaia-knowledge`)
 
-Bibliothèque native Wi-Fi/BT/USB : crate `gaia-network` (`crate-type = ["cdylib", "rlib"]`). Artefacts versionnés : `modules/gaia_network.dll` (Windows) et `modules/libgaia_network.so` (Linux).
+Les crates exposent un ABI C (`crate-type = ["cdylib", "rlib"]`). Opal les charge via `modules/gaia_ffi.py` ; si le binaire manque, le pont retombe sur le module Python équivalent.
+
+| Crate | Windows | Linux | Surface Opal |
+|-------|---------|-------|--------------|
+| `gaia-network` | `modules/gaia_network.dll` | `modules/libgaia_network.so` | Wi-Fi / BT / USB |
+| `gaia-create` | `modules/gaia_create.dll` | `modules/libgaia_create.so` | Statut ComfyUI, rêves, voix |
+| `gaia-system` | `modules/gaia_system.dll` | `modules/libgaia_system.so` | Télémétrie / diagnostic |
+| `gaia-knowledge` | `modules/gaia_knowledge.dll` | `modules/libgaia_knowledge.so` | Recherche dossier (RAG local) |
+
+Sous `GAIA_TEST_MODE=1` **aucun** binaire n’est chargé.
 
 **Linux / Omarchy (agent CI inclus) :**
 
 ```bash
 python scripts/build_dll.py
+# un crate seulement :
+python scripts/build_dll.py gaia-network
 # équivalent :
-cd rust && cargo build --release -p gaia-network
-cp target/release/libgaia_network.so ../modules/libgaia_network.so
+cd rust && cargo build --release -p gaia-network -p gaia-create -p gaia-system -p gaia-knowledge
+cp target/release/libgaia_*.so ../modules/
 ```
 
 **Windows (PC-Puissance — à jouer par l’utilisateur, non exécuté dans l’audit cloud) :**
+
+Prérequis : Rust stable (`rustup`) + MSVC Build Tools.
 
 ```bat
 python scripts\build_dll.py
 ```
 
-Ou à la main :
+Ou à la main (PowerShell depuis la racine du dépôt) :
 
 ```bat
 cd rust
-cargo build --release -p gaia-network
+cargo build --release -p gaia-network -p gaia-create -p gaia-system -p gaia-knowledge
 copy /Y target\release\gaia_network.dll ..\modules\gaia_network.dll
+copy /Y target\release\gaia_create.dll ..\modules\gaia_create.dll
+copy /Y target\release\gaia_system.dll ..\modules\gaia_system.dll
+copy /Y target\release\gaia_knowledge.dll ..\modules\gaia_knowledge.dll
 ```
 
-Prérequis : Rust stable + MSVC Build Tools. Ne pas commettre une DLL Linux sous le nom `.dll`.
+Vérifier le pont :
+
+```bat
+python -c "from modules.gaia_ffi import dll_info; print(dll_info())"
+```
+
+Ne pas commettre une bibliothèque Linux sous le nom `.dll`. Les DLL Windows des crates create/system/knowledge ne sont pas produites dans l’audit cloud : les reconstruire sur PC-Puissance après `git pull`.

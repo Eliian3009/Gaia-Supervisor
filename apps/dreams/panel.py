@@ -41,6 +41,14 @@ class DreamsPanel(BaseAppPanel):
     def _cycle(self) -> None:
         res = self.call_tool("dream_cycle")
         self._capture_text(res)
+        try:
+            from modules.gaia_rust_bridge import dream_seed
+
+            rust = dream_seed(self._last_text or "rêve")
+            if rust.get("ok"):
+                res = {**res, "rust_dream": rust.get("dream"), "rust_backend": rust.get("backend")}
+        except Exception:
+            pass
         self.present_result("Nouveau rêve", res)
 
     def _last(self) -> None:

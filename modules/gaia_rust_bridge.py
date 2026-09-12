@@ -25,7 +25,16 @@ from modules.gaia_ffi import (
     bt_sync as _bt_sync,
     usb_scan as _usb_scan,
     is_rust_available,
+    is_crate_available,
     dll_info,
+    create_status,
+    create_generate_image,
+    dream_seed,
+    create_probe_voice,
+    system_telemetry,
+    system_snapshot,
+    system_diagnostic,
+    knowledge_search,
 )
 
 

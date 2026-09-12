@@ -82,7 +82,25 @@ class CreationHubPanel(BaseAppPanel):
             row.addWidget(btn)
         self.body_layout.addLayout(row)
 
-        self.set_status("Choisissez un type de création ou ouvrez un studio détaillé.", True)
+        self._refresh_create_status()
+
+    def _refresh_create_status(self) -> None:
+        try:
+            from modules.gaia_rust_bridge import create_status
+
+            st = create_status()
+            backend = st.get("backend", "python")
+            if st.get("available"):
+                self.set_status(f"ComfyUI en ligne ({backend}). Studios prêts.", True)
+            else:
+                detail = st.get("detail") or "service local absent"
+                self.set_status(
+                    f"ComfyUI NON DISPONIBLE ({backend}) — {detail}. "
+                    "Le studio images garde le pipeline Python.",
+                    True,
+                )
+        except Exception:
+            self.set_status("Choisissez un type de création ou ouvrez un studio détaillé.", True)
 
     def set_sub_tab(self, detail: str) -> None:
         """Selectionne l'onglet interne depuis la nav 2 niveaux (Création)."""
