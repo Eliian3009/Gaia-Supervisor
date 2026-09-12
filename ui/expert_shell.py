@@ -140,7 +140,10 @@ class GaiaExpertShell(QFrame):
         if panel_idx < 0 or panel_idx >= len(ids):
             return
         app_id = ids[panel_idx]
-        # NavTwoTier gère maintenant la sélection (UI-001)
+        try:
+            self.nav_two_tier.set_active_app(app_id)
+        except Exception:
+            pass
         try:
             from core.agents import agent_for_app
 

@@ -64,6 +64,17 @@ class InsightRail(QFrame):
         outer.setContentsMargins(12, 12, 12, 12)
         outer.setSpacing(10)
 
+        live_title = QLabel("◆  ÉTAT LIVE")
+        live_title.setObjectName("section_title")
+        live_title.setFont(chrome_font(9, weight=QFont.Weight.DemiBold))
+        outer.addWidget(live_title)
+        self._live_host = QWidget()
+        self._live_layout = QVBoxLayout(self._live_host)
+        self._live_layout.setContentsMargins(0, 0, 0, 0)
+        self._live_layout.setSpacing(2)
+        outer.addWidget(self._live_host)
+        self._live_rows: dict[str, QLabel] = {}
+
         models_title = QLabel("◆  MODÈLES")
         models_title.setObjectName("section_title")
         models_title.setFont(chrome_font(9, weight=QFont.Weight.DemiBold))
@@ -179,6 +190,7 @@ class InsightRail(QFrame):
         threading.Thread(target=work, daemon=True).start()
 
     def _refresh_models_sync(self) -> None:
+        self._refresh_live()
         profiles = list_profile_status()
         extras = [{
             "profile": "hermes",
@@ -187,6 +199,35 @@ class InsightRail(QFrame):
             "active": model_is_available(HERMES_MODEL),
         }]
         self._apply_models(profiles + extras)
+
+    def _refresh_live(self) -> None:
+        try:
+            from core.live_status import live_services
+
+            services = live_services()
+        except Exception:
+            services = [{
+                "name": "Ollama",
+                "ok": False,
+                "label": "Hors ligne",
+                "error": "sonde indisponible",
+            }]
+        for svc in services:
+            name = svc.get("name", "?")
+            row = self._live_rows.get(name)
+            if row is None:
+                row = QLabel()
+                row.setStyleSheet(f"color:{C_MUTED}; font-size: 11px;")
+                self._live_rows[name] = row
+                self._live_layout.addWidget(row)
+            ok = svc.get("ok") is True
+            mark = "●" if ok else "○"
+            label = svc.get("label") or ("En ligne" if ok else "Hors ligne")
+            if name == "Ollama" and not ok:
+                label = "Hors ligne"
+            row.setText(f"{mark}  {name}  —  {label}")
+            if svc.get("error"):
+                row.setToolTip(str(svc["error"]))
 
     def _poll_models(self) -> None:
         def work():
@@ -206,6 +247,7 @@ class InsightRail(QFrame):
             except Exception:
                 pass
 
+        self._refresh_live()
         self._run_bg(work)
 
     def _poll_metrics(self) -> None:
