@@ -507,6 +507,11 @@ class NetworkPanel(BaseAppPanel):
         self.wifi_status.setText(self._wifi_status_text(res))
 
     def _wifi_scan(self) -> None:
+        from core.live_status import scan_status_text
+
+        self.wifi_status.setText(
+            scan_status_text(scanning=True, count=None, error=None, kind="réseau(x) Wi-Fi")
+        )
         res = self._call("network", "wifi_networks")
         self._store_wifi_result(res)
         self.wifi_list.clear()
@@ -524,7 +529,10 @@ class NetworkPanel(BaseAppPanel):
                     net_data = net
                 self.wifi_list.addItem(label)
                 self.wifi_list.item(self.wifi_list.count() - 1).setData(32, net_data)
-            msg = f"{self.wifi_list.count()} réseau(x) Wi-Fi."
+            msg = scan_status_text(
+                scanning=False, count=self.wifi_list.count(), error=None, kind="réseau(x) Wi-Fi"
+            )
+            self.wifi_status.setText(msg)
             if hasattr(self, "friendly_result"):
                 self.present_result("Scan Wi-Fi", {**res, "preview": msg})
             else:
@@ -532,11 +540,16 @@ class NetworkPanel(BaseAppPanel):
             if self.wifi_list.count():
                 self.wifi_list.setCurrentRow(0)
         else:
+            err = res.get("error", "scan Wi-Fi impossible")
+            self.wifi_status.setText(
+                scan_status_text(scanning=False, count=None, error=err, kind="réseau(x) Wi-Fi")
+            )
             if hasattr(self, "friendly_result"):
                 self.present_result("Scan Wi-Fi", res)
             else:
-                self.set_status(res.get("error", "scan Wi-Fi impossible"), False)
-        self._wifi_status()
+                self.set_status(err, False)
+        if res.get("ok"):
+            self._wifi_status()
 
     def _wifi_connect(self) -> None:
         self._apply_backend_from_ui()

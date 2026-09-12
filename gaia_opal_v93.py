@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import (
     QProgressBar, QStackedWidget, QTabWidget, QComboBox, QCheckBox,
     QSlider, QSpinBox, QTableWidget, QTableWidgetItem, QHeaderView,
     QGroupBox, QFormLayout, QMessageBox, QFileDialog, QInputDialog,
-    QGridLayout, QSplitter, QSizePolicy
+    QGridLayout, QSplitter, QSizePolicy, QButtonGroup
 )
 from PyQt6.QtCore import Qt, QTimer, QThread, pyqtSignal, QSize
 from PyQt6.QtGui import QFont, QPalette, QColor, QIcon, QImage, QPixmap
@@ -34,8 +34,42 @@ from modules.network_control import (
     bluetooth_scan, bluetooth_status, bluetooth_enable, bluetooth_disable,
     usb_scan, usb_status, run_cmd
 )
+from core.live_status import live_services, probe_ollama, scan_status_text
+from core.ui_text import format_device_row, format_status_line, sanitize_ui_text
 
 logger = logging.getLogger(__name__)
+
+
+def _portable_device_rows() -> list[dict]:
+    """Liste caméras / micros sans PowerShell (Linux CI + Windows)."""
+    rows: list[dict] = []
+    try:
+        from devices import list_audio_devices, list_cameras
+
+        for cam in list_cameras() or []:
+            name = cam.get("name") if isinstance(cam, dict) else str(cam)
+            spec = ""
+            if isinstance(cam, dict):
+                spec = cam.get("detail") or cam.get("resolution") or ""
+            rows.append(format_device_row("Caméra", str(name), str(spec or "OK")))
+        audio = list_audio_devices()
+        if isinstance(audio, dict) and not audio.get("error"):
+            for mic in (audio.get("mics") or [])[:6]:
+                name = mic.get("name") if isinstance(mic, dict) else str(mic)
+                spec = ""
+                if isinstance(mic, dict):
+                    ch = mic.get("channels")
+                    rate = mic.get("rate") or mic.get("samplerate")
+                    bits = []
+                    if ch:
+                        bits.append(f"{ch} canaux")
+                    if rate:
+                        bits.append(f"{rate} Hz")
+                    spec = " · ".join(bits) or "OK"
+                rows.append(format_device_row("Micro", str(name), spec))
+    except Exception as exc:
+        logger.debug("devices listing: %s", exc)
+    return rows
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -71,11 +105,19 @@ class OllamaThread(QThread):
 # ═══════════════════════════════════════════════════════════════════════════
 
 class SidebarButton(QPushButton):
-    def __init__(self, text, parent=None):
-        super().__init__(text, parent)
+    def __init__(self, nav_id, parent=None):
+        super().__init__(f"  {nav_id}", parent)
+        self.nav_id = nav_id
         self.setMinimumHeight(44)
         self.setCheckable(True)
+        self.setAutoExclusive(False)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setStyleSheet(
+            "QPushButton { text-align: left; padding: 8px 12px; border: none; "
+            "border-radius: 8px; background: transparent; color: #e4e4e7; }"
+            "QPushButton:hover { background: #27272a; }"
+            "QPushButton:checked { background: #3b4a6b; color: #fafafa; font-weight: 600; }"
+        )
 
 
 class TileCard(QFrame):
@@ -173,7 +215,7 @@ class MetricCard(QFrame):
 
 class NetworkTable(QTableWidget):
     def __init__(self, headers, parent=None):
-        super().__init__(parent)
+        super().__init__(0, len(headers), parent)
         self.setHorizontalHeaderLabels(headers)
         self.horizontalHeader().setStretchLastSection(True)
         self.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
@@ -241,30 +283,21 @@ class AccueilPage(QWidget):
         
         tiles_layout = QGridLayout()
         tiles_layout.setSpacing(16)
-        
-        chat_tile = TileCard(
-            "💬", "Chat", "Conversation avec l'IA locale",
-            "#34d399", lambda: self.main_window._on_nav("Chat")
-        )
-        tiles_layout.addWidget(chat_tile, 0, 0)
-        
-        reseau_tile = TileCard(
-            "📶", "Réseau", "WiFi, Bluetooth, USB",
-            "#60a5fa", lambda: self.main_window._on_nav("Réseau")
-        )
-        tiles_layout.addWidget(reseau_tile, 0, 1)
-        
-        creation_tile = TileCard(
-            "🎨", "Création", "Génération d'images",
-            "#fbbf24", lambda: self.main_window._on_nav("Création")
-        )
-        tiles_layout.addWidget(creation_tile, 1, 0)
-        
-        config_tile = TileCard(
-            "⚙️", "Configuration", "Système, Sécurité, Logs",
-            "#f87171", lambda: self.main_window._on_nav("Configuration")
-        )
-        tiles_layout.addWidget(config_tile, 1, 1)
+        tiles = [
+            ("💬", "Chat", "Conversation IA locale", "#34d399", "Chat"),
+            ("📚", "Documents", "RAG — docs locaux", "#60a5fa", "Chat"),
+            ("📶", "Réseau", "WiFi, Bluetooth, USB", "#60a5fa", "Réseau"),
+            ("🎨", "Création", "Génération d'images", "#fbbf24", "Création"),
+            ("📷", "Vision", "Caméras et micro", "#60a5fa", "Vision"),
+            ("🎓", "DeepTutor", "Tutorat local", "#a78bfa", "DeepTutor"),
+            ("👤", "Reconnaissance", "Visages en local", "#f87171", "Reconnaissance"),
+            ("🔌", "Providers", "Backends IA", "#34d399", "Providers"),
+            ("🎙", "Voix", "TTS / STT / micro", "#a1a1aa", "Voix"),
+            ("⚙️", "Configuration", "Système et journaux", "#f87171", "Configuration"),
+        ]
+        for i, (icon, title, subtitle, color, dest) in enumerate(tiles):
+            tile = TileCard(icon, title, subtitle, color, lambda d=dest: self.main_window._on_nav(d))
+            tiles_layout.addWidget(tile, i // 3, i % 3)
         
         layout.addLayout(tiles_layout)
         
@@ -339,25 +372,26 @@ class ChatPage(QWidget):
         """)
         layout.addWidget(self.chat_area, 1)
         
-        status_layout = QHBoxLayout()
         self.status_label = QLabel("Prêt")
+        self.status_label.setObjectName("chat_status")
+        self.status_label.setWordWrap(True)
+        self.status_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.status_label.setStyleSheet("color: #34d399; font-size: 12px;")
-        status_layout.addWidget(self.status_label)
-        status_layout.addStretch()
-        self.char_count = QLabel("0 caractères")
-        self.char_count.setStyleSheet("color: #71717a; font-size: 11px;")
-        status_layout.addWidget(self.char_count)
-        layout.addLayout(status_layout)
+        layout.addWidget(self.status_label)
         
         input_row = QHBoxLayout()
         self.chat_input = QLineEdit()
         self.chat_input.setPlaceholderText("Tapez votre message...")
         self.chat_input.setMinimumHeight(44)
         self.chat_input.returnPressed.connect(self._send_message)
+        self.char_count = QLabel("0 caractères")
+        self.char_count.setObjectName("chat_char_count")
+        self.char_count.setStyleSheet("color: #71717a; font-size: 11px;")
         self.chat_input.textChanged.connect(
             lambda: self.char_count.setText(f"{len(self.chat_input.text())} caractères")
         )
-        input_row.addWidget(self.chat_input)
+        input_row.addWidget(self.chat_input, 1)
+        input_row.addWidget(self.char_count)
         
         send_btn = QPushButton("➤ Envoyer")
         send_btn.setObjectName("accentButton")
@@ -376,27 +410,29 @@ class ChatPage(QWidget):
     
     def _load_models(self):
         self.model_combo.clear()
-        try:
-            import requests
-            response = requests.get("http://127.0.0.1:11434/api/tags", timeout=5)
-            data = response.json()
-            models = data.get("models", [])
-            if models:
-                for m in models:
-                    self.model_combo.addItem(m.get("name", "inconnu"))
-                self.model_indicator.setStyleSheet("color: #34d399; font-size: 14px;")
-                self.status_label.setText(f"{len(models)} modèle(s) disponible(s)")
-                self.status_label.setStyleSheet("color: #34d399; font-size: 12px;")
-            else:
-                self.model_combo.addItem("Aucun modèle")
-                self.model_indicator.setStyleSheet("color: #fbbf24; font-size: 14px;")
-                self.status_label.setText("Aucun modèle")
-                self.status_label.setStyleSheet("color: #fbbf24; font-size: 12px;")
-        except Exception as e:
+        snap = probe_ollama(timeout=1.5)
+        models = snap.get("models") or []
+        if snap.get("ok") and models:
+            for m in models:
+                self.model_combo.addItem(m.get("name", "inconnu"))
+            self.model_indicator.setStyleSheet("color: #34d399; font-size: 14px;")
+            self.status_label.setText(f"{len(models)} modèle(s) disponible(s)")
+            self.status_label.setStyleSheet("color: #34d399; font-size: 12px;")
+        elif snap.get("ok"):
+            self.model_combo.addItem("Aucun modèle")
+            self.model_indicator.setStyleSheet("color: #fbbf24; font-size: 14px;")
+            self.status_label.setText("Aucun modèle")
+            self.status_label.setStyleSheet("color: #fbbf24; font-size: 12px;")
+        else:
             self.model_combo.addItem("Ollama hors ligne")
             self.model_indicator.setStyleSheet("color: #f87171; font-size: 14px;")
-            self.status_label.setText(f"Erreur: {e}")
+            err = format_status_line(snap.get("error") or "Ollama hors ligne")
+            self.status_label.setText(err)
+            self.status_label.setToolTip(err)
             self.status_label.setStyleSheet("color: #f87171; font-size: 12px;")
+        live = getattr(self.main_window, "refresh_live_status", None)
+        if callable(live):
+            live(ollama_snap=snap)
     
     def _send_message(self):
         text = self.chat_input.text().strip()
@@ -432,7 +468,7 @@ class ChatPage(QWidget):
             data = response.json()
             self._ollama_result = data.get("response", "Pas de réponse")
         except Exception as e:
-            self._ollama_result = f"Erreur: {e}"
+            self._ollama_result = format_status_line(e)
     
     def _check_ollama_response(self):
         """Vérifie si le thread a terminé."""
@@ -465,6 +501,9 @@ class ReseauPage(QWidget):
         super().__init__(parent)
         self.main_window = main_window
         self._scanned = False
+        self._scanning_wifi = False
+        self._scanning_bluetooth = False
+        self._scanning_usb = False
         self._build_ui()
     
     def showEvent(self, event):
@@ -485,9 +524,10 @@ class ReseauPage(QWidget):
         header.addWidget(title)
         header.addStretch()
         
-        scan_all_btn = QPushButton("🔍 Tout Scanner")
+        scan_all_btn = QPushButton("🔄 Actualiser")
         scan_all_btn.setObjectName("accentButton")
-        scan_all_btn.clicked.connect(self._scan_all)
+        scan_all_btn.setToolTip("Relancer le scan de l'onglet actif")
+        scan_all_btn.clicked.connect(self._scan_current)
         header.addWidget(scan_all_btn)
         
         layout.addLayout(header)
@@ -508,12 +548,11 @@ class ReseauPage(QWidget):
         layout.addWidget(tabs, 1)
     
     def _on_tab_changed(self, index):
-        if index == 0:
-            self._scan_device("wifi")
-        elif index == 1:
-            self._scan_device("bluetooth")
-        elif index == 2:
-            self._scan_device("usb")
+        table = (self.wifi_table, self.bt_table, self.usb_table)[max(0, min(2, index))]
+        if table.rowCount() > 0:
+            return
+        kind = ("wifi", "bluetooth", "usb")[max(0, min(2, index))]
+        self._scan_device(kind)
     
     def _create_network_widget(self, device_type):
         widget = QWidget()
@@ -543,13 +582,13 @@ class ReseauPage(QWidget):
         
         if device_type == "wifi":
             self.wifi_table = NetworkTable(["SSID", "Signal", "Auth", "Canal", "BSSID"])
-            wl.addWidget(self.wifi_table)
+            wl.addWidget(self.wifi_table, 1)
         elif device_type == "bluetooth":
-            self.bt_table = NetworkTable(["Nom", "Status", "ID"])
-            wl.addWidget(self.bt_table)
+            self.bt_table = NetworkTable(["Nom", "État", "ID"])
+            wl.addWidget(self.bt_table, 1)
         else:
-            self.usb_table = NetworkTable(["Nom", "Status", "ID"])
-            wl.addWidget(self.usb_table)
+            self.usb_table = NetworkTable(["Nom", "État", "ID"])
+            wl.addWidget(self.usb_table, 1)
         
         btn_layout = QGridLayout()
         btn_layout.setSpacing(8)
@@ -571,13 +610,9 @@ class ReseauPage(QWidget):
         connect_btn.clicked.connect(lambda: self._connect_selected(device_type))
         btn_layout.addWidget(connect_btn, 1, 1)
         
-        scan_btn = QPushButton("🔄 Scanner")
-        scan_btn.clicked.connect(lambda: self._scan_device(device_type))
-        btn_layout.addWidget(scan_btn, 2, 0)
-        
         disconnect_btn = QPushButton("❌ Déconnecter")
         disconnect_btn.clicked.connect(lambda: self._disconnect_device(device_type))
-        btn_layout.addWidget(disconnect_btn, 2, 1)
+        btn_layout.addWidget(disconnect_btn, 1, 2)
         
         wl.addLayout(btn_layout)
         
@@ -594,103 +629,79 @@ class ReseauPage(QWidget):
         else:
             self.usb_results = results_area
         
-        wl.addStretch()
         return widget
     
+    def _scan_current(self):
+        tabs = self.findChild(QTabWidget)
+        idx = tabs.currentIndex() if tabs is not None else 0
+        kind = ("wifi", "bluetooth", "usb")[max(0, min(2, idx))]
+        self._scan_device(kind)
+    
     def _scan_all(self):
-        """Scanne tous les réseaux."""
+        """Scanne tous les réseaux (une passe, statuts exclusifs)."""
         self._scan_device("wifi")
         self._scan_device("bluetooth")
         self._scan_device("usb")
     
     def _scan_device(self, device_type):
-        """Scanne un type de périphérique (DIRECT - pas de thread)."""
-        # Préparer l'UI
-        if device_type == "wifi":
-            if self.wifi_status_label.text() == "Scan en cours...":
-                return  # Déjà en cours
-            self.wifi_status_label.setText("Scan en cours...")
-            self.wifi_status_dot.setStyleSheet("color: #fbbf24;")
-            self.wifi_results.clear()
-            self.wifi_results.append("🔍 Scan WiFi en cours...")
-            self.wifi_table.setRowCount(0)
-        elif device_type == "bluetooth":
-            if self.bt_status_label.text() == "Scan en cours...":
-                return  # Déjà en cours
-            self.bt_status_label.setText("Scan en cours...")
-            self.bt_status_dot.setStyleSheet("color: #fbbf24;")
-            self.bt_results.clear()
-            self.bt_results.append("🔍 Scan Bluetooth en cours...")
-            self.bt_table.setRowCount(0)
-        elif device_type == "usb":
-            if self.usb_status_label.text() == "Scan en cours...":
-                return  # Déjà en cours
-            self.usb_status_label.setText("Scan en cours...")
-            self.usb_status_dot.setStyleSheet("color: #fbbf24;")
-            self.usb_results.clear()
-            self.usb_results.append("🔍 Scan USB en cours...")
-            self.usb_table.setRowCount(0)
-        
-        # Lancer le scan directement
+        """Scanne un type de périphérique — le libellé reflète l'état réel."""
+        flag = f"_scanning_{device_type}"
+        if getattr(self, flag, False):
+            return
+        setattr(self, flag, True)
+        kind = {"wifi": "réseau(x)", "bluetooth": "appareil(s)", "usb": "périphérique(s)"}.get(device_type, "élément(s)")
+        label = getattr(self, f"{'wifi' if device_type=='wifi' else 'bt' if device_type=='bluetooth' else 'usb'}_status_label")
+        dot = getattr(self, f"{'wifi' if device_type=='wifi' else 'bt' if device_type=='bluetooth' else 'usb'}_status_dot")
+        results = getattr(self, f"{'wifi' if device_type=='wifi' else 'bt' if device_type=='bluetooth' else 'usb'}_results")
+        table = getattr(self, f"{'wifi' if device_type=='wifi' else 'bt' if device_type=='bluetooth' else 'usb'}_table")
+        label.setText(scan_status_text(scanning=True, count=None, error=None, kind=kind))
+        dot.setStyleSheet("color: #fbbf24;")
+        results.setPlainText(f"Scan {device_type} en cours…")
+        table.setRowCount(0)
+
         devices = []
+        err = None
         try:
             if device_type == "wifi":
-                devices = wifi_scan()
+                devices = wifi_scan() or []
             elif device_type == "bluetooth":
-                devices = bluetooth_scan()
+                devices = bluetooth_scan() or []
             elif device_type == "usb":
-                devices = usb_scan()
+                devices = usb_scan() or []
         except Exception as e:
+            err = format_status_line(e)
             logger.error(f"Erreur scan {device_type}: {e}")
-        
-        # Mettre à jour l'UI
+
         if device_type == "wifi":
-            if devices:
-                for net in devices:
-                    self.wifi_table.add_row([
-                        net.get("ssid", ""),
-                        net.get("signal", ""),
-                        net.get("auth", ""),
-                        net.get("channel", ""),
-                        net.get("bssid", "")
-                    ])
-                self.wifi_results.append(f"✅ {len(devices)} réseau(x) trouvé(s)")
-                self.wifi_status_label.setText(f"{len(devices)} réseau(x)")
-                self.wifi_status_dot.setStyleSheet("color: #34d399;")
-            else:
-                self.wifi_results.append("❌ Aucun réseau trouvé (admin requis)")
-                self.wifi_status_label.setText("Aucun")
-                self.wifi_status_dot.setStyleSheet("color: #f87171;")
-        elif device_type == "bluetooth":
-            if devices:
-                for dev in devices:
-                    self.bt_table.add_row([
-                        dev.get("name", ""),
-                        dev.get("status", ""),
-                        (dev.get("id", "") or "")[:50]
-                    ])
-                self.bt_results.append(f"✅ {len(devices)} appareil(s) trouvé(s)")
-                self.bt_status_label.setText(f"{len(devices)} appareil(s)")
-                self.bt_status_dot.setStyleSheet("color: #34d399;")
-            else:
-                self.bt_results.append("❌ Aucun appareil trouvé")
-                self.bt_status_label.setText("Aucun")
-                self.bt_status_dot.setStyleSheet("color: #f87171;")
-        elif device_type == "usb":
-            if devices:
-                for dev in devices:
-                    self.usb_table.add_row([
-                        dev.get("name", ""),
-                        dev.get("status", ""),
-                        (dev.get("id", "") or "")[:50]
-                    ])
-                self.usb_results.append(f"✅ {len(devices)} périphérique(s) trouvé(s)")
-                self.usb_status_label.setText(f"{len(devices)} périphérique(s)")
-                self.usb_status_dot.setStyleSheet("color: #34d399;")
-            else:
-                self.usb_results.append("❌ Aucun périphérique trouvé")
-                self.usb_status_label.setText("Aucun")
-                self.usb_status_dot.setStyleSheet("color: #f87171;")
+            for net in devices:
+                table.add_row([
+                    net.get("ssid", ""),
+                    net.get("signal", ""),
+                    net.get("auth", ""),
+                    net.get("channel", ""),
+                    net.get("bssid", ""),
+                ])
+        else:
+            for dev in devices:
+                row = format_device_row(
+                    "Appareil",
+                    sanitize_ui_text(dev.get("name", ""), max_len=40),
+                    str(dev.get("status", "")),
+                )
+                table.add_row([row["nom"], row["etat"], (dev.get("id", "") or "")[:50]])
+
+        n = len(devices)
+        label.setText(scan_status_text(scanning=False, count=n, error=err, kind=kind))
+        if err:
+            results.setPlainText(err)
+            dot.setStyleSheet("color: #f87171;")
+        elif n:
+            results.setPlainText(f"{n} {kind} trouvé(s)")
+            dot.setStyleSheet("color: #34d399;")
+        else:
+            results.setPlainText(f"Aucun {kind} trouvé")
+            dot.setStyleSheet("color: #f87171;")
+        setattr(self, flag, False)
     
     def _get_selected_row(self, device_type):
         if device_type == "wifi":
@@ -831,8 +842,10 @@ class CreationPage(QWidget):
         
         prompt_card = QFrame()
         prompt_card.setObjectName("card")
+        prompt_card.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
         prompt_layout = QVBoxLayout(prompt_card)
         prompt_layout.setContentsMargins(16, 16, 16, 16)
+        prompt_layout.setSpacing(10)
         
         prompt_title = QLabel("Prompt de génération")
         prompt_title.setStyleSheet("font-size: 14px; font-weight: 600;")
@@ -863,7 +876,7 @@ class CreationPage(QWidget):
         self.generate_btn.clicked.connect(self._generate)
         prompt_layout.addWidget(self.generate_btn)
         
-        layout.addWidget(prompt_card)
+        layout.addWidget(prompt_card, 0)
         
         result_card = QFrame()
         result_card.setObjectName("card")
@@ -955,9 +968,9 @@ class VisionPage(QWidget):
         audio_title.setStyleSheet("font-size: 14px; font-weight: 600;")
         audio_layout.addWidget(audio_title)
         
-        self.audio_table = NetworkTable(["Type", "Nom", "Status"])
-        self.audio_table.setMaximumHeight(120)
-        audio_layout.addWidget(self.audio_table)
+        self.audio_table = NetworkTable(["Type", "Nom", "État", "Détail"])
+        self.audio_table.setMinimumHeight(120)
+        audio_layout.addWidget(self.audio_table, 1)
         
         layout.addWidget(audio_card)
         
@@ -1029,30 +1042,11 @@ class VisionPage(QWidget):
     
     def _refresh_audio(self):
         self.audio_table.setRowCount(0)
-        
-        code, out, _ = run_cmd("powershell -NoProfile -Command \"Get-PnpDevice -Class AudioEndpoint | Select-Object Name, Status | Format-List\"", timeout=10)
-        name = status = None
-        for line in out.split('\n'):
-            line = line.strip()
-            if "Name" in line and ":" in line:
-                name = line.split(":", 1)[1].strip()
-            elif "Status" in line and ":" in line:
-                status = line.split(":", 1)[1].strip()
-                if name:
-                    self.audio_table.add_row(["🎙️ Micro", name, status])
-                name = status = None
-        
-        code, out, _ = run_cmd("powershell -NoProfile -Command \"Get-PnpDevice -Class Camera | Select-Object Name, Status | Format-List\"", timeout=10)
-        name = status = None
-        for line in out.split('\n'):
-            line = line.strip()
-            if "Name" in line and ":" in line:
-                name = line.split(":", 1)[1].strip()
-            elif "Status" in line and ":" in line:
-                status = line.split(":", 1)[1].strip()
-                if name:
-                    self.audio_table.add_row(["📷 Caméra", name, status])
-                name = status = None
+        rows = _portable_device_rows()
+        for row in rows:
+            self.audio_table.add_row([row["type"], row["nom"], row["etat"], row["detail"]])
+        if not rows:
+            self.audio_table.add_row(["—", "Aucun périphérique détecté", "Inconnu", ""])
     
     def _start_cam(self, index):
         if self.camera_manager.open_camera(index):
@@ -1132,21 +1126,24 @@ class ConfigurationPage(QWidget):
         devices_title.setStyleSheet("font-size: 14px; font-weight: 600;")
         wl.addWidget(devices_title)
         
-        self.devices_table = NetworkTable(["Type", "Nom", "Status"])
-        self.devices_table.setMaximumHeight(150)
-        wl.addWidget(self.devices_table)
+        self.devices_table = NetworkTable(["Type", "Nom", "État", "Détail"])
+        self.devices_table.setMinimumHeight(140)
+        wl.addWidget(self.devices_table, 1)
         
+        vram_card = QFrame()
+        vram_card.setObjectName("card")
+        vram_lay = QVBoxLayout(vram_card)
+        vram_lay.setContentsMargins(12, 12, 12, 12)
         vram_title = QLabel("VRAM détaillée")
         vram_title.setStyleSheet("font-size: 14px; font-weight: 600;")
-        wl.addWidget(vram_title)
-        
+        vram_lay.addWidget(vram_title)
         self.vram_info = QTextEdit()
+        self.vram_info.setObjectName("vram_detail")
         self.vram_info.setReadOnly(True)
-        self.vram_info.setMaximumHeight(80)
-        self.vram_info.setPlaceholderText("Informations VRAM...")
-        wl.addWidget(self.vram_info)
-        
-        wl.addStretch()
+        self.vram_info.setFixedHeight(88)
+        self.vram_info.setPlaceholderText("Informations VRAM…")
+        vram_lay.addWidget(self.vram_info)
+        wl.addWidget(vram_card, 0)
         return widget
     
     def _create_logs_widget(self):
@@ -1287,9 +1284,9 @@ class ConfigurationPage(QWidget):
         ollama_title.setStyleSheet("font-size: 14px; font-weight: 600;")
         ollama_layout.addWidget(ollama_title)
         
-        ollama_status = QLabel("● Ollama en ligne")
-        ollama_status.setStyleSheet("color: #34d399;")
-        ollama_layout.addWidget(ollama_status)
+        self.ollama_settings_status = QLabel("● Ollama — …")
+        self.ollama_settings_status.setStyleSheet("color: #fbbf24;")
+        ollama_layout.addWidget(self.ollama_settings_status)
         
         ollama_buttons = QHBoxLayout()
         restart_btn = QPushButton("🔄 Redémarrer")
@@ -1366,17 +1363,18 @@ class ConfigurationPage(QWidget):
             self.vram_metric.setValue(random.randint(10, 30))
         
         self.devices_table.setRowCount(0)
-        code, out, _ = run_cmd("powershell -NoProfile -Command \"Get-PnpDevice | Where-Object {$_.Status -eq 'OK'} | Select-Object Class, Name | Format-List\"", timeout=10)
-        cls = name = None
-        for line in out.split('\n'):
-            line = line.strip()
-            if "Class" in line and ":" in line:
-                cls = line.split(":", 1)[1].strip()
-            elif "Name" in line and ":" in line:
-                name = line.split(":", 1)[1].strip()
-                if cls and name:
-                    self.devices_table.add_row([cls, name, "OK"])
-                cls = name = None
+        for row in _portable_device_rows():
+            self.devices_table.add_row([row["type"], row["nom"], row["etat"], row["detail"]])
+        if self.devices_table.rowCount() == 0:
+            self.devices_table.add_row(["—", "Aucun périphérique détecté", "Inconnu", ""])
+
+        snap = probe_ollama(timeout=0.8)
+        if hasattr(self, "ollama_settings_status"):
+            mark = "●" if snap.get("ok") else "○"
+            self.ollama_settings_status.setText(f"{mark} Ollama — {snap['label']}")
+            self.ollama_settings_status.setStyleSheet(
+                "color: #34d399;" if snap.get("ok") else "color: #f87171;"
+            )
         
         if hasattr(self, 'logs_area') and self.auto_refresh_check.isChecked():
             timestamp = datetime.now().strftime("%H:%M:%S")
@@ -1436,14 +1434,12 @@ class ConfigurationPage(QWidget):
     
     def _manage_models(self):
         self.audit_results.append("📦 Modèles Ollama installés:")
-        try:
-            import requests
-            response = requests.get("http://127.0.0.1:11434/api/tags", timeout=5)
-            data = response.json()
-            for m in data.get("models", []):
+        snap = probe_ollama(timeout=1.5)
+        if snap.get("ok") and snap.get("models"):
+            for m in snap["models"]:
                 self.audit_results.append(f"   - {m.get('name', 'inconnu')}")
-        except:
-            self.audit_results.append("   Ollama non connecté")
+        else:
+            self.audit_results.append(f"   {snap.get('error') or 'Ollama hors ligne'}")
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -1491,9 +1487,16 @@ class GaiaOpalWindow(QMainWindow):
         sidebar_layout.addSpacing(24)
         
         self.nav_buttons = []
-        for label in ["Accueil", "Chat", "Réseau", "Création", "Vision", "DeepTutor", "Reconnaissance", "Providers", "Voix", "Configuration"]:
-            btn = SidebarButton(f"  {label}")
+        self._nav_group = QButtonGroup(self)
+        self._nav_group.setExclusive(True)
+        self._nav_order = [
+            "Accueil", "Chat", "Réseau", "Création", "Vision",
+            "DeepTutor", "Reconnaissance", "Providers", "Voix", "Configuration",
+        ]
+        for label in self._nav_order:
+            btn = SidebarButton(label)
             btn.clicked.connect(lambda checked, l=label: self._on_nav(l))
+            self._nav_group.addButton(btn)
             sidebar_layout.addWidget(btn)
             self.nav_buttons.append(btn)
         
@@ -1510,34 +1513,43 @@ class GaiaOpalWindow(QMainWindow):
         self.reseau_page = ReseauPage(self)
         self.creation_page = CreationPage(self)
         self.vision_page = VisionPage(self)
-        self.config_page = ConfigurationPage(self)
-        
-        self.center_stack.addWidget(self.accueil_page)
-        self.center_stack.addWidget(self.chat_page)
-        self.center_stack.addWidget(self.reseau_page)
-        self.center_stack.addWidget(self.creation_page)
-        self.center_stack.addWidget(self.vision_page)
-        self.center_stack.addWidget(self.config_page)
-        
-        # DeepTutor
         from ui.deeptutor_page import DeepTutorPage
         self.deeptutor_page = DeepTutorPage(self)
-        self.center_stack.addWidget(self.deeptutor_page)  # 6
+        try:
+            from ui.face_recognition_page import FaceRecognitionPage
+            self.face_page = FaceRecognitionPage(self)
+        except Exception as exc:
+            logger.warning("Reconnaissance indisponible: %s", exc)
+            self.face_page = QLabel("Reconnaissance faciale indisponible (OpenCV absent).")
+            self.face_page.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        try:
+            from ui.provider_page import ProviderPage
+            self.provider_page = ProviderPage(self)
+        except Exception as exc:
+            logger.warning("Providers indisponible: %s", exc)
+            self.provider_page = QLabel("Providers indisponibles.")
+        try:
+            from ui.voice_page import VoicePage
+            self.voice_page = VoicePage(self)
+        except Exception as exc:
+            logger.warning("Voix indisponible: %s", exc)
+            self.voice_page = QLabel("Page Voix indisponible.")
+        self.config_page = ConfigurationPage(self)
         
-        # Reconnaissance faciale
-        from ui.face_recognition_page import FaceRecognitionPage
-        self.face_page = FaceRecognitionPage(self)
-        self.center_stack.addWidget(self.face_page)  # 7
-        
-        # Voix
-        from ui.voice_page import VoicePage
-        self.voice_page = VoicePage(self)
-        self.center_stack.addWidget(self.voice_page)  # 8
-        
-        # Providers
-        from ui.provider_page import ProviderPage
-        self.provider_page = ProviderPage(self)
-        self.center_stack.addWidget(self.provider_page)  # 9
+        self._pages = {
+            "Accueil": self.accueil_page,
+            "Chat": self.chat_page,
+            "Réseau": self.reseau_page,
+            "Création": self.creation_page,
+            "Vision": self.vision_page,
+            "DeepTutor": self.deeptutor_page,
+            "Reconnaissance": self.face_page,
+            "Providers": self.provider_page,
+            "Voix": self.voice_page,
+            "Configuration": self.config_page,
+        }
+        for name in self._nav_order:
+            self.center_stack.addWidget(self._pages[name])
         
         layout.addWidget(self.center_stack, 1)
         
@@ -1552,62 +1564,94 @@ class GaiaOpalWindow(QMainWindow):
         live_title.setStyleSheet("font-size: 12px; font-weight: 600; color: #a1a1aa; letter-spacing: 0.8px;")
         right_layout.addWidget(live_title)
         
-        for icon, name, state, color in [
-            ("●", "Ollama", "En ligne", "#34d399"),
-            ("●", "Qdrant", "Actif", "#34d399"),
-            ("●", "Mini-PC", "Hors ligne", "#f87171"),
-            ("●", "Réseau", "Connecté", "#34d399"),
-        ]:
+        self._live_rows: dict[str, tuple[QLabel, QLabel]] = {}
+        for name in ("Ollama", "Qdrant", "Mini-PC", "Réseau"):
             row = QHBoxLayout()
-            icon_lbl = QLabel(icon)
-            icon_lbl.setStyleSheet(f"color: {color};")
+            icon_lbl = QLabel("○")
+            icon_lbl.setStyleSheet("color: #71717a;")
             row.addWidget(icon_lbl)
             name_lbl = QLabel(name)
             row.addWidget(name_lbl)
             row.addStretch()
-            state_lbl = QLabel(state)
-            state_lbl.setStyleSheet(f"color: {color}; font-size: 11px; font-weight: 600;")
+            state_lbl = QLabel("…")
+            state_lbl.setStyleSheet("color: #71717a; font-size: 11px; font-weight: 600;")
             row.addWidget(state_lbl)
             right_layout.addLayout(row)
+            self._live_rows[name] = (icon_lbl, state_lbl)
         
         models_title = QLabel("MODÈLES IA")
         models_title.setStyleSheet("font-size: 12px; font-weight: 600; color: #a1a1aa; letter-spacing: 0.8px; margin-top: 16px;")
         right_layout.addWidget(models_title)
         
-        for name, size in [("Qwen3 4B", "2.5 GB"), ("Qwen3 8B", "5.2 GB"), ("Qwen3 14B", "9.3 GB")]:
-            row = QHBoxLayout()
-            icon_lbl = QLabel("🧠")
-            row.addWidget(icon_lbl)
-            name_lbl = QLabel(name)
-            row.addWidget(name_lbl)
-            row.addStretch()
-            size_lbl = QLabel(size)
-            size_lbl.setStyleSheet("color: #71717a; font-size: 11px;")
-            row.addWidget(size_lbl)
-            right_layout.addLayout(row)
+        self._models_host = QWidget()
+        self._models_layout = QVBoxLayout(self._models_host)
+        self._models_layout.setContentsMargins(0, 0, 0, 0)
+        self._models_layout.setSpacing(8)
+        right_layout.addWidget(self._models_host)
         
         right_layout.addStretch()
         layout.addWidget(right_panel)
+        self.refresh_live_status()
+    
+    def refresh_live_status(self, ollama_snap=None):
+        """Aligne ÉTAT LIVE sur les mêmes probes que Chat / Providers."""
+        if not getattr(self, "_live_rows", None):
+            return
+        services = live_services()
+        if ollama_snap is not None:
+            services = [ollama_snap if s.get("name") == "Ollama" else s for s in services]
+        colors = {True: "#34d399", False: "#f87171"}
+        models = []
+        for svc in services:
+            name = svc.get("name")
+            pair = self._live_rows.get(name)
+            if not pair:
+                continue
+            icon_lbl, state_lbl = pair
+            ok = bool(svc.get("ok"))
+            color = colors[ok]
+            icon_lbl.setText("●" if ok else "○")
+            icon_lbl.setStyleSheet(f"color: {color};")
+            state_lbl.setText(svc.get("label") or ("En ligne" if ok else "Hors ligne"))
+            state_lbl.setStyleSheet(f"color: {color}; font-size: 11px; font-weight: 600;")
+            if name == "Ollama":
+                models = svc.get("models") or []
+                if svc.get("error"):
+                    state_lbl.setToolTip(svc["error"])
+        while self._models_layout.count():
+            item = self._models_layout.takeAt(0)
+            w = item.widget()
+            if w:
+                w.deleteLater()
+        if not models:
+            ollama_ok = any(s.get("name") == "Ollama" and s.get("ok") for s in services)
+            empty = QLabel("Aucun modèle (Ollama hors ligne)" if not ollama_ok else "Aucun modèle installé")
+            empty.setStyleSheet("color: #71717a; font-size: 11px;")
+            empty.setWordWrap(True)
+            self._models_layout.addWidget(empty)
+            return
+        for m in models[:8]:
+            row = QHBoxLayout()
+            icon_lbl = QLabel("🧠")
+            row.addWidget(icon_lbl)
+            name_lbl = QLabel(m.get("name", "?"))
+            row.addWidget(name_lbl)
+            row.addStretch()
+            size = m.get("size")
+            if isinstance(size, (int, float)) and size > 0:
+                size_lbl = QLabel(f"{size / (1024**3):.1f} GB")
+                size_lbl.setStyleSheet("color: #71717a; font-size: 11px;")
+                row.addWidget(size_lbl)
+            wrap = QWidget()
+            wrap.setLayout(row)
+            self._models_layout.addWidget(wrap)
     
     def _on_nav(self, label):
+        if label not in self._pages:
+            label = "Accueil"
         for btn in self.nav_buttons:
-            btn.setChecked(False)
-        sender = self.sender()
-        if sender in self.nav_buttons:
-            sender.setChecked(True)
-        
-        pages = {
-            "Accueil": 0, "Chat": 1, "Réseau": 2,
-            "Création": 3, "Vision": 4, "DeepTutor": 5,
-            "Reconnaissance": 6, "Providers": 7, "Voix": 8, "Configuration": 9
-        }
-        idx = pages.get(label, 0)
-        self.center_stack.setCurrentIndex(idx)
-        
-        # Auto-scan quand on navigue vers Réseau
-        if label == "Réseau":
-            self.reseau_page._scan_all()
-        
+            btn.setChecked(btn.nav_id == label)
+        self.center_stack.setCurrentWidget(self._pages[label])
         self.statusBar().showMessage(f"Navigation: {label}")
 
 

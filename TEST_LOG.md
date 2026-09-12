@@ -460,6 +460,15 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune)
 - **Notes** : —
 
+## 2026-09-12 20:30 — opal-layout-etats-incoherences
+
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 GAIA_TEST_MODE=1 pytest tests/test_live_status.py tests/test_ui_text.py tests/gui/test_nav_exclusive.py tests/gui/test_opal_layout_consistency.py tests/test_navigation.py tests/gui/test_expert_sidebar.py tests/gui/test_insight_rail.py tests/gui/test_status_column.py tests/test_critical_files.py -q --timeout=40 --timeout-method=thread` ; `python -m tests.test_imports` ; captures offscreen console V0.1 (`gaia_opal_v93.GaiaOpalWindow`)
+- **Attendu** : un seul item nav actif ; Ollama même vérité LIVE/Chat ; erreur Chat non collée au compteur ; Santé sans chevauchement VRAM ; smoke `gaia_opal.GaiaOpalWindow`
+- **Observé** : **18 passed** (live+ui_text+nav+layout) ; **29 passed** (nav/sidebar/insight/status/critical) ; `test_imports` 4/4 PASS ; nav Accueil→Config : un seul `nav_id` coché ; Chat `Ollama injoignable (127.0.0.1:11434)` + compteur `0 caractères` séparés ; LIVE Ollama `Hors ligne` (aligné Chat)
+- **Erreurs** : (aucune sur ce sous-ensemble)
+- **Notes** : motif = correctifs layout/états V0.1. `cv2` absent → page Reconnaissance placeholder. `test_loop2_regressions` / `test_surface_stack` FAIL préexistants (ToolRegistry / texture QSS) hors diff. PyInstaller non relancé.
+
 
 
 

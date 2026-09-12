@@ -130,10 +130,13 @@ def format_devices() -> str:
     lines: list[str] = []
     try:
         from devices import list_audio_devices, list_cameras
+        from core.ui_text import format_device_row
+
         cams = list_cameras()
         for c in cams[:3]:
-            name = (c.get("name") if isinstance(c, dict) else str(c))[:30]
-            lines.append(f"📷 {name} ✓")
+            name = c.get("name") if isinstance(c, dict) else str(c)
+            row = format_device_row("Caméra", str(name), "OK")
+            lines.append(f"📷 {row['nom']} · {row['etat']}")
         if not cams:
             lines.append("📷 Aucune caméra")
         audio = list_audio_devices()

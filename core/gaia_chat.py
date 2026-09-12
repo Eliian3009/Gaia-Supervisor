@@ -644,6 +644,11 @@ class GaiaChatPanel(QWidget):
             self._model_selector.setCurrentText(_default)
         self._model_selector.currentTextChanged.connect(self._agent.set_model)
         header_layout.addWidget(self._model_selector)
+        self._ollama_status = QLabel("")
+        self._ollama_status.setObjectName("chat_ollama_status")
+        self._ollama_status.setWordWrap(True)
+        self._apply_ollama_probe()
+        header_layout.addWidget(self._ollama_status, 1)
         header_layout.addStretch()
         layout.addWidget(header)
 
@@ -682,6 +687,25 @@ class GaiaChatPanel(QWidget):
         """Affiche/masque la barre modèle (évite double chrome avec le shell)."""
         self._toolbar.setVisible(visible)
 
+    def _apply_ollama_probe(self) -> None:
+        """Même probe /api/tags que le rail ÉTAT LIVE."""
+        try:
+            from core.live_status import probe_ollama
+
+            snap = probe_ollama(timeout=1.2)
+        except Exception as exc:
+            self._ollama_status.setText("Ollama hors ligne")
+            self._ollama_status.setToolTip(str(exc))
+            return
+        if snap.get("ok"):
+            n = len(snap.get("models") or [])
+            self._ollama_status.setText(f"Ollama — En ligne · {n} modèle(s)")
+            self._ollama_status.setStyleSheet("color:#34d399; font-size:11px;")
+        else:
+            self._ollama_status.setText("Ollama — Hors ligne")
+            self._ollama_status.setToolTip(snap.get("error") or "")
+            self._ollama_status.setStyleSheet("color:#f87171; font-size:11px;")
+
     def _add_message(self, msg: ChatMessage):
         self._messages.append(msg)
         self._message_layout.insertWidget(self._message_layout.count() - 1, MessageBubble(msg))
@@ -711,4 +735,6 @@ class GaiaChatPanel(QWidget):
             if self._agent.last_app_id:
                 self.open_app_requested.emit(self._agent.last_app_id)
         except Exception as e:
-            self._add_message(ChatMessage("error", f"Erreur : {e}"))
+            from core.ui_text import format_status_line
+
+            self._add_message(ChatMessage("error", format_status_line(e)))
