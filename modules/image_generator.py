@@ -13,12 +13,21 @@ import time
 from pathlib import Path
 from typing import Optional
 
+try:
+    import gaia_common as gc
+except ImportError:
+    from core import gaia_common as gc
+
 logger = logging.getLogger(__name__)
 
-COMFYUI_DIR = Path("C:/Users/sangoku/ComfyUI")
-COMFYUI_VENV_PY = COMFYUI_DIR / "venv_torch210" / "Scripts" / "python.exe"
-OUTPUT_DIR = Path("C:/Users/sangoku/Gaia-Supervisor/output")
-OUTPUT_DIR.mkdir(exist_ok=True)
+# ComfyUI reste optionnel (chemin Windows historique) ; l'import ne doit pas
+# échouer si le dépôt / le venv ComfyUI est absent (Linux, CI, machine neuve).
+COMFYUI_DIR = Path(os.environ.get("GAIA_COMFYUI_DIR", r"C:/Users/sangoku/ComfyUI"))
+_WIN_VENV = COMFYUI_DIR / "venv_torch210" / "Scripts" / "python.exe"
+_POSIX_VENV = COMFYUI_DIR / "venv" / "bin" / "python"
+COMFYUI_VENV_PY = _WIN_VENV if _WIN_VENV.exists() else _POSIX_VENV
+OUTPUT_DIR = Path(gc.cfg("base")) / "output"
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 class ImageGenerator:

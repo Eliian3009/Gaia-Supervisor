@@ -460,12 +460,86 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune)
 - **Notes** : —
 
+## 2026-09-12 19:26 — linux-tour-venv-requirements
 
+- **Résultat** : PASS
+- **Commande / action** : `python3 -m venv /workspace/.venv && pip install -r requirements.txt pytest pytest-timeout pytest-qt`
+- **Attendu** : venv Python 3.12 + deps listées (PyQt6, opencv-contrib-python 4.9, pytest)
+- **Observé** : OK ; PyQt6 6.8.1 ; opencv-contrib-python 4.9.0.80 (pas opencv-headless — non listé) ; torch 2.14 tiré par sentence-transformers
+- **Erreurs** : (aucune)
+- **Notes** : `main` @ `c0f12ef` (PR #63 mergée). `cadquery` non installé.
 
+## 2026-09-12 19:27 — rust-ffi-so-verify
 
+- **Résultat** : PASS
+- **Commande / action** : `file` + `ldd` sur `modules/libgaia_{network,create,system,knowledge}.so` ; `gaia_ffi.dll_info()` / `is_rust_available()` sans `GAIA_TEST_MODE`
+- **Attendu** : ELF x86_64 chargeable ; 4 crates available
+- **Observé** : 4 ELF 64-bit LSB ; deps libc/libm/libgcc seulement ; `rust_available=true` ; chemins `modules/libgaia_*.so`
+- **Erreurs** : (aucune)
+- **Notes** : `scripts/build_dll.py` non relancé (binaires existants OK). `rust/target/release/` absent.
 
+## 2026-09-12 19:28 — linux-tour-smoke-ffi-modules
 
+- **Résultat** : FAIL (image_generator) puis PASS après correctif
+- **Commande / action** : `/tmp/gaia_linux_tour.py` (FFI live + imports + Qt offscreen)
+- **Attendu** : FFI + imports clés + `GaiaOpalWindow` offscreen
+- **Observé** : FFI network/create/system/knowledge OK ; `wifi_scan` rust `ok=true` warning `iwlist not found` ; `create_status` ComfyUI 8188 NON DISPONIBLE ; `dream_seed` rust ; telemetry `source=rust-sysinfo-ffi` `is_simulated=false` ; knowledge 50 hits `docs/` ; `GaiaOpalWindow` titre `Gaia-Opal · 1.0_Final` 34 apps
+- **Erreurs** : `modules/image_generator.py` `FileNotFoundError` mkdir `C:/Users/sangoku/Gaia-Supervisor/output` (corrigé : `gc.cfg("base")/output`)
+- **Notes** : `mic_manager` absent ; Faceplugin `C:/Users/sangoku/FaceRecognition-repo` absent (SKIP) ; `network_control.wifi_scan` via netsh → `[]`. Trust=0, pas de pentest.
 
+## 2026-09-12 19:29 — image-generator-import-tdd
+
+- **Résultat** : PASS
+- **Commande / action** : pytest `tests/test_image_generator_import.py` (RED puis GREEN)
+- **Attendu** : import sans chemin `sangoku` ; OUTPUT_DIR sous `gc.cfg("base")`
+- **Observé** : RED `FileNotFoundError` ; GREEN **2 passed**
+- **Erreurs** : (aucune après correctif)
+- **Notes** : motif re-test = GREEN après `OUTPUT_DIR = Path(gc.cfg("base")) / "output"`
+
+## 2026-09-12 19:30 — test_imports-offscreen
+
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen .venv/bin/python -m tests.test_imports`
+- **Attendu** : smoke imports verts
+- **Observé** : `4/4 PASS`, SKIP cadquery
+- **Erreurs** : (aucune)
+- **Notes** : —
+
+## 2026-09-12 19:30 — pytest-qss-font-abort
+
+- **Résultat** : FAIL (SIGABRT) puis PASS après garde QApp
+- **Commande / action** : `pytest tests/test_qss_qt.py::test_minimal_shell_qss_has_no_template_placeholders`
+- **Attendu** : QSS sans placeholder, pas de crash
+- **Observé** : **exit 134** `QFontDatabase.families()` dans `ensure_ui_fonts` sans `QApplication` (fontconfig Linux/offscreen)
+- **Erreurs** : Fatal Python error: Aborted
+- **Notes** : `GaiaOpalWindow` (QApp déjà créé) ne crashait pas. Garde : fallback Nunito si `QApplication.instance() is None`.
+
+## 2026-09-12 19:31 — pytest-linux-safe-subset
+
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 GAIA_TEST_MODE=1 pytest tests/test_rust_*.py tests/test_bench_baseline.py tests/test_image_generator_import.py tests/test_panels_smoke.py tests/test_integrations_smoke.py tests/test_qss_qt.py tests/test_dual_os.py tests/test_boot_chain.py tests/test_network_config_facts.py -k "not list_cameras and not pentest" --timeout=25 --timeout-method=thread`
+- **Attendu** : sous-ensemble Linux-safe vert (hors Windows-only / GPU / pentest)
+- **Observé** : **90 passed**, 1 deselected in 1.43s ; `PYTEST_FULL_SUBSET_EXIT=0` ; `test_qss_qt` **6 passed**
+- **Erreurs** : (aucune)
+- **Notes** : `test_list_cameras` exclu (`sounddevice`/V4L2). Aucun test pentest. Hors cible : suite CI-like complète (~900 tests).
+
+## 2026-09-12 19:31 — bench-baseline-both-iters-10
+
+- **Résultat** : PASS
+- **Commande / action** : `PYTHONPATH=. python scripts/bench_baseline.py --backend both --iters 10 --out-dir output/benchmarks`
+- **Attendu** : JSON Python + Rust, offline_safe, pas d'offensif
+- **Observé** : `BENCH_EXIT=0` ; copies `/opt/cursor/artifacts/benchmarks/baseline_{python,rust}_ffi.json`. Rust `system_telemetry` cold 53 ms / 610 ops/s ; Python cold 1024 ms (1er snapshot). `create_status` refuse 8188 sans hang.
+- **Erreurs** : (aucune)
+- **Notes** : `offensive: false`. Scan Wi-Fi = liste locale, pas d'attaque.
+
+## 2026-09-12 19:31 — linux-tour-smoke-after-fix
+
+- **Résultat** : PASS
+- **Commande / action** : rejeu `/tmp/gaia_linux_tour.py` après correctifs image_generator + ui_typography
+- **Attendu** : `OVERALL_OK True` ; image_generator importable
+- **Observé** : `OVERALL_OK True` ; image_generator SKIP (ComfyUI absent, import OK) ; Qt `GaiaOpalWindow` 34 apps
+- **Erreurs** : (aucune)
+- **Notes** : log `/opt/cursor/artifacts/linux_tour_smoke.json`
 
 
 
