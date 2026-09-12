@@ -272,9 +272,10 @@ class AccueilPage(QWidget):
         welcome.setObjectName("title")
         header.addWidget(welcome)
         header.addStretch()
-        status = QLabel("● En ligne")
-        status.setStyleSheet("color: #34d399; font-weight: 600;")
-        header.addWidget(status)
+        self.ollama_header = QLabel("○ Ollama — …")
+        self.ollama_header.setObjectName("accueil_ollama")
+        self.ollama_header.setStyleSheet("color: #71717a; font-weight: 600;")
+        header.addWidget(self.ollama_header)
         layout.addLayout(header)
         
         subtitle = QLabel("Sélectionnez une fonction pour commencer")
@@ -320,6 +321,16 @@ class AccueilPage(QWidget):
         self.ram_metric.setValue(random.randint(30, 60))
         self.gpu_metric.setValue(random.randint(5, 25))
         self.vram_metric.setValue(random.randint(10, 30))
+
+    def set_ollama_header(self, snap: dict) -> None:
+        ok = snap.get("ok") is True
+        mark = "●" if ok else "○"
+        self.ollama_header.setText(f"{mark} Ollama — {snap.get('label') or ('En ligne' if ok else 'Hors ligne')}")
+        self.ollama_header.setStyleSheet(
+            "color: #34d399; font-weight: 600;" if ok else "color: #f87171; font-weight: 600;"
+        )
+        if snap.get("error"):
+            self.ollama_header.setToolTip(str(snap["error"]))
 
 
 class ChatPage(QWidget):
@@ -412,13 +423,13 @@ class ChatPage(QWidget):
         self.model_combo.clear()
         snap = probe_ollama(timeout=1.5)
         models = snap.get("models") or []
-        if snap.get("ok") and models:
+        if snap.get("ok") is True and models:
             for m in models:
                 self.model_combo.addItem(m.get("name", "inconnu"))
             self.model_indicator.setStyleSheet("color: #34d399; font-size: 14px;")
             self.status_label.setText(f"{len(models)} modèle(s) disponible(s)")
             self.status_label.setStyleSheet("color: #34d399; font-size: 12px;")
-        elif snap.get("ok"):
+        elif snap.get("ok") is True:
             self.model_combo.addItem("Aucun modèle")
             self.model_indicator.setStyleSheet("color: #fbbf24; font-size: 14px;")
             self.status_label.setText("Aucun modèle")
@@ -432,7 +443,7 @@ class ChatPage(QWidget):
             self.status_label.setStyleSheet("color: #f87171; font-size: 12px;")
         live = getattr(self.main_window, "refresh_live_status", None)
         if callable(live):
-            live(ollama_snap=snap)
+            live()
     
     def _send_message(self):
         text = self.chat_input.text().strip()
@@ -457,13 +468,16 @@ class ChatPage(QWidget):
         self._ollama_timer.start(500)
     
     def _ollama_worker(self, text, model):
-        """Worker pour appeler Ollama."""
+        """Worker pour appeler Ollama (même host que la probe LIVE)."""
         try:
+            import gaia_common as gc
             import requests
+
+            host, port = gc.ollama_host_port()
             response = requests.post(
-                "http://127.0.0.1:11434/api/generate",
+                f"http://{host}:{port}/api/generate",
                 json={"model": model, "prompt": text, "stream": False},
-                timeout=120
+                timeout=120,
             )
             data = response.json()
             self._ollama_result = data.get("response", "Pas de réponse")
@@ -1284,7 +1298,7 @@ class ConfigurationPage(QWidget):
         ollama_title.setStyleSheet("font-size: 14px; font-weight: 600;")
         ollama_layout.addWidget(ollama_title)
         
-        self.ollama_settings_status = QLabel("● Ollama — …")
+        self.ollama_settings_status = QLabel("○ Ollama — …")
         self.ollama_settings_status.setStyleSheet("color: #fbbf24;")
         ollama_layout.addWidget(self.ollama_settings_status)
         
@@ -1370,10 +1384,11 @@ class ConfigurationPage(QWidget):
 
         snap = probe_ollama(timeout=0.8)
         if hasattr(self, "ollama_settings_status"):
-            mark = "●" if snap.get("ok") else "○"
+            ok = snap.get("ok") is True
+            mark = "●" if ok else "○"
             self.ollama_settings_status.setText(f"{mark} Ollama — {snap['label']}")
             self.ollama_settings_status.setStyleSheet(
-                "color: #34d399;" if snap.get("ok") else "color: #f87171;"
+                "color: #34d399;" if ok else "color: #f87171;"
             )
         
         if hasattr(self, 'logs_area') and self.auto_refresh_check.isChecked():
@@ -1591,40 +1606,52 @@ class GaiaOpalWindow(QMainWindow):
         
         right_layout.addStretch()
         layout.addWidget(right_panel)
+        self._live_timer = QTimer(self)
+        self._live_timer.timeout.connect(self.refresh_live_status)
+        interval = 15000 if os.environ.get("GAIA_TEST_MODE") == "1" else 8000
+        self._live_timer.start(interval)
         self.refresh_live_status()
     
     def refresh_live_status(self, ollama_snap=None):
-        """Aligne ÉTAT LIVE sur les mêmes probes que Chat / Providers."""
+        """Sonde ollama_host en direct — aucun snap injecté / cache « En ligne »."""
+        del ollama_snap  # argument historique : jamais réutilisé (évite un état périmé)
         if not getattr(self, "_live_rows", None):
             return
         services = live_services()
-        if ollama_snap is not None:
-            services = [ollama_snap if s.get("name") == "Ollama" else s for s in services]
         colors = {True: "#34d399", False: "#f87171"}
         models = []
+        ollama_svc = None
         for svc in services:
             name = svc.get("name")
             pair = self._live_rows.get(name)
             if not pair:
                 continue
             icon_lbl, state_lbl = pair
-            ok = bool(svc.get("ok"))
+            ok = svc.get("ok") is True
+            if name == "Ollama":
+                ollama_svc = svc
             color = colors[ok]
             icon_lbl.setText("●" if ok else "○")
             icon_lbl.setStyleSheet(f"color: {color};")
-            state_lbl.setText(svc.get("label") or ("En ligne" if ok else "Hors ligne"))
+            label = svc.get("label")
+            if name == "Ollama" and not ok:
+                label = "Hors ligne"
+            state_lbl.setText(str(label or ("En ligne" if ok else "Hors ligne")))
             state_lbl.setStyleSheet(f"color: {color}; font-size: 11px; font-weight: 600;")
             if name == "Ollama":
                 models = svc.get("models") or []
                 if svc.get("error"):
                     state_lbl.setToolTip(svc["error"])
+        accueil = getattr(self, "accueil_page", None)
+        if accueil is not None and ollama_svc is not None and hasattr(accueil, "set_ollama_header"):
+            accueil.set_ollama_header(ollama_svc)
         while self._models_layout.count():
             item = self._models_layout.takeAt(0)
             w = item.widget()
             if w:
                 w.deleteLater()
         if not models:
-            ollama_ok = any(s.get("name") == "Ollama" and s.get("ok") for s in services)
+            ollama_ok = any(s.get("name") == "Ollama" and s.get("ok") is True for s in services)
             empty = QLabel("Aucun modèle (Ollama hors ligne)" if not ollama_ok else "Aucun modèle installé")
             empty.setStyleSheet("color: #71717a; font-size: 11px;")
             empty.setWordWrap(True)

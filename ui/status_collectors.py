@@ -93,15 +93,18 @@ def format_nodes(ping_fn, socket_ok_fn) -> str:
         _node_line("Mini-PC (tête)", mini_ip, mini_ok),
     ]
     if mini_ok:
-        ollama_host = str(gc.cfg("ollama_host", "127.0.0.1:11434"))
-        if ":" in ollama_host:
-            host, port_s = ollama_host.rsplit(":", 1)
-            try:
-                port = int(port_s)
-                svc = socket_ok_fn(host.strip(), port)
-                lines.append(f"  {'●' if svc else '○'} Ollama {host}:{port} — {'en ligne' if svc else 'hors ligne'}")
-            except ValueError:
-                pass
+        try:
+            from core.live_status import probe_ollama
+
+            snap = probe_ollama(timeout=0.8)
+            host, port = snap.get("host"), snap.get("port")
+            ok = snap.get("ok") is True
+            lines.append(
+                f"  {'●' if ok else '○'} Ollama {host}:{port} — "
+                f"{'en ligne' if ok else 'hors ligne'}"
+            )
+        except Exception:
+            pass
     if not pc_ok and not mini_ok:
         lines.append("  ℹ Mode local / SIM — cluster optionnel")
     return "\n".join(lines)

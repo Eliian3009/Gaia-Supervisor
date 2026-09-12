@@ -469,6 +469,15 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune sur ce sous-ensemble)
 - **Notes** : motif = correctifs layout/états V0.1. `cv2` absent → page Reconnaissance placeholder. `test_loop2_regressions` / `test_surface_stack` FAIL préexistants (ToolRegistry / texture QSS) hors diff. PyInstaller non relancé.
 
+## 2026-09-12 20:26 — terrain-eliian-ollama-refused-vs-en-ligne
+
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 GAIA_TEST_MODE=1 pytest tests/test_live_status.py tests/test_ui_text.py tests/gui/test_nav_exclusive.py tests/gui/test_opal_layout_consistency.py -q --timeout=40 --timeout-method=thread` ; même env sur `tests/gui/test_insight_rail.py tests/gui/test_status_column.py tests/test_critical_files.py` ; `python -m tests.test_imports` ; sonde réelle `probe_ollama()` + captures offscreen `gaia_opal_v93.GaiaOpalWindow` (Ollama arrêté sur la VM)
+- **Attendu** : refus TCP `127.0.0.1:11434` → jamais « En ligne » ; pas de snap/cache ; Accueil / ÉTAT LIVE / Chat / Config = même vérité ; GET `/api/tags` sur `gc.ollama_host_port()`
+- **Observé** : **26 passed** (live+ui_text+nav+layout) ; **17 passed** (insight/status/critical) ; `test_imports` 4/4 PASS. Socket réel : `ConnectionRefusedError` errno 111. Probe : `ok=false`, `label=Hors ligne`, `fresh=true`, `error=Ollama injoignable (127.0.0.1:11434)`. UI : Accueil `○ Ollama — Hors ligne` ; LIVE `Hors ligne` ; Chat combo `Ollama hors ligne` + statut `Ollama injoignable (127.0.0.1:11434)` séparé de `0 caractères` ; Config `○ Ollama — Hors ligne`
+- **Erreurs** : (aucune sur ce sous-ensemble)
+- **Notes** : motif = re-test terrain Eliian (LIVE stale « En ligne » alors que Ollama arrêté). Pas de calib modèles. `tests/config/gaia.json` muté par un test (`ui_skin`) puis restauré, non commité.
+
 
 
 

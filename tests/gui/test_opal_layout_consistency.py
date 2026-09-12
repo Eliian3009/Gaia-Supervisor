@@ -71,6 +71,111 @@ def test_v93_config_vram_is_separate_card():
 
 
 @pytest.mark.skipif(not _PYQT6_OK or _SKIP, reason="PyQt6 requis")
+def test_v93_live_ollama_refused_is_offline_not_stale():
+    """Terrain : connexion refusée → ÉTAT LIVE et Accueil ≠ En ligne."""
+    from unittest.mock import patch
+
+    from gaia_opal_v93 import GaiaOpalWindow
+
+    offline = {
+        "ok": False,
+        "name": "Ollama",
+        "label": "Hors ligne",
+        "models": [],
+        "error": "Ollama injoignable (127.0.0.1:11434)",
+        "host": "127.0.0.1",
+        "port": 11434,
+        "fresh": True,
+    }
+    with patch("gaia_opal_v93.live_services", return_value=[
+        offline,
+        {"ok": False, "name": "Qdrant", "label": "Inactif"},
+        {"ok": False, "name": "Mini-PC", "label": "Hors ligne"},
+        {"ok": True, "name": "Réseau", "label": "Local"},
+    ]):
+        win = GaiaOpalWindow()
+        _APP.processEvents()
+    _icon, state = win._live_rows["Ollama"]
+    assert state.text() == "Hors ligne"
+    assert "En ligne" not in state.text()
+    assert "En ligne" not in win.accueil_page.ollama_header.text()
+    assert "Hors ligne" in win.accueil_page.ollama_header.text()
+    win._live_timer.stop()
+    win.config_page.refresh_timer.stop()
+    win.close()
+
+
+@pytest.mark.skipif(not _PYQT6_OK or _SKIP, reason="PyQt6 requis")
+def test_v93_refresh_ignores_injected_stale_online_snap():
+    """Chat ne doit plus recoller un ancien snap « En ligne » sur ÉTAT LIVE."""
+    from unittest.mock import patch
+
+    from gaia_opal_v93 import GaiaOpalWindow
+
+    offline = {
+        "ok": False,
+        "name": "Ollama",
+        "label": "Hors ligne",
+        "models": [],
+        "error": "Ollama injoignable (127.0.0.1:11434)",
+        "host": "127.0.0.1",
+        "port": 11434,
+        "fresh": True,
+    }
+    services = [
+        offline,
+        {"ok": False, "name": "Qdrant", "label": "Inactif"},
+        {"ok": False, "name": "Mini-PC", "label": "Hors ligne"},
+        {"ok": True, "name": "Réseau", "label": "Local"},
+    ]
+    with patch("gaia_opal_v93.live_services", return_value=services):
+        win = GaiaOpalWindow()
+        _APP.processEvents()
+        win.refresh_live_status(
+            ollama_snap={
+                "ok": True,
+                "label": "En ligne",
+                "models": [{"name": "stale"}],
+            }
+        )
+        _APP.processEvents()
+    _icon, state = win._live_rows["Ollama"]
+    assert state.text() == "Hors ligne"
+    assert "En ligne" not in win.accueil_page.ollama_header.text()
+    win._live_timer.stop()
+    win.config_page.refresh_timer.stop()
+    win.close()
+
+
+@pytest.mark.skipif(not _PYQT6_OK or _SKIP, reason="PyQt6 requis")
+def test_v93_chat_and_live_match_when_tags_refused():
+    """Même sonde /api/tags : Chat et ÉTAT LIVE disent Hors ligne."""
+    from unittest.mock import patch
+
+    from gaia_opal_v93 import GaiaOpalWindow
+
+    def _refused(*_a, **_k):
+        raise ConnectionRefusedError(111, "Connection refused")
+
+    with patch("core.live_status._urlopen_json", side_effect=_refused):
+        win = GaiaOpalWindow()
+        _APP.processEvents()
+        win.refresh_live_status()
+        _APP.processEvents()
+    _icon, state = win._live_rows["Ollama"]
+    assert state.text() == "Hors ligne"
+    assert win.chat_page.model_combo.currentText() == "Ollama hors ligne"
+    chat_txt = win.chat_page.status_label.text().lower()
+    assert "caractères" not in chat_txt
+    assert "injoignable" in chat_txt or "hors ligne" in chat_txt
+    assert "En ligne" not in win.accueil_page.ollama_header.text()
+    assert "Hors ligne" in win.config_page.ollama_settings_status.text()
+    win._live_timer.stop()
+    win.config_page.refresh_timer.stop()
+    win.close()
+
+
+@pytest.mark.skipif(not _PYQT6_OK or _SKIP, reason="PyQt6 requis")
 def test_gaia_opal_window_nav_smoke():
     from gaia_opal import GaiaOpalWindow
     from apps.registry import panel_index

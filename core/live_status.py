@@ -57,27 +57,47 @@ def scan_status_text(
 
 
 def _urlopen_json(url: str, timeout: float) -> dict[str, Any]:
-    req = urllib.request.Request(url, method="GET")
+    req = urllib.request.Request(
+        url,
+        method="GET",
+        headers={
+            "Cache-Control": "no-cache",
+            "Pragma": "no-cache",
+            "Accept": "application/json",
+        },
+    )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8", "replace"))
+        status = int(getattr(resp, "status", 200) or 200)
+        raw = resp.read().decode("utf-8", "replace")
+    if status < 200 or status >= 300:
+        raise OSError(f"HTTP {status} sur {url}")
+    data = json.loads(raw) if raw.strip() else {}
+    if not isinstance(data, dict):
+        raise ValueError("réponse /api/tags invalide")
+    return data
+
+
+def _ollama_result(*, ok: bool, models: list | None = None, error: str | None = None) -> dict[str, Any]:
+    host, port = gc.ollama_host_port()
+    return {
+        "ok": bool(ok),
+        "name": "Ollama",
+        "label": service_label(bool(ok)),
+        "models": list(models or []),
+        "error": error,
+        "host": host,
+        "port": port,
+        "fresh": True,
+    }
 
 
 def probe_ollama(*, timeout: float = 1.5) -> dict[str, Any]:
-    """GET /api/tags — source unique de vérité Ollama (pas un ping TCP seul)."""
+    """GET /api/tags frais sur ollama_host — jamais de cache ni de défaut « En ligne »."""
     if os.environ.get("GAIA_TEST_MODE") == "1":
         timeout = min(float(timeout), 0.35)
-    if os.environ.get("GAIA_OFFLINE", "").strip().lower() in ("1", "true", "yes"):
-        host, port = gc.ollama_host_port()
-        return {
-            "ok": False,
-            "name": "Ollama",
-            "label": service_label(False),
-            "models": [],
-            "error": "Mode offline forcé",
-            "host": host,
-            "port": port,
-        }
     host, port = gc.ollama_host_port()
+    if os.environ.get("GAIA_OFFLINE", "").strip().lower() in ("1", "true", "yes"):
+        return _ollama_result(ok=False, error="Mode offline forcé")
     url = f"http://{host}:{port}/api/tags"
     try:
         data = _urlopen_json(url, timeout)
@@ -88,25 +108,9 @@ def probe_ollama(*, timeout: float = 1.5) -> dict[str, Any]:
                 continue
             size = item.get("size")
             models.append({"name": name, "size": size})
-        return {
-            "ok": True,
-            "name": "Ollama",
-            "label": service_label(True),
-            "models": models,
-            "error": None,
-            "host": host,
-            "port": port,
-        }
+        return _ollama_result(ok=True, models=models)
     except Exception as exc:
-        return {
-            "ok": False,
-            "name": "Ollama",
-            "label": service_label(False),
-            "models": [],
-            "error": format_probe_error(exc),
-            "host": host,
-            "port": port,
-        }
+        return _ollama_result(ok=False, error=format_probe_error(exc))
 
 
 def probe_qdrant(*, timeout: float = 1.0) -> dict[str, Any]:

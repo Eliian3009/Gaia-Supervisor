@@ -204,20 +204,30 @@ class InsightRail(QFrame):
         try:
             from core.live_status import live_services
 
-            for svc in live_services():
-                name = svc.get("name", "?")
-                row = self._live_rows.get(name)
-                if row is None:
-                    row = QLabel()
-                    row.setStyleSheet(f"color:{C_MUTED}; font-size: 11px;")
-                    self._live_rows[name] = row
-                    self._live_layout.addWidget(row)
-                mark = "●" if svc.get("ok") else "○"
-                row.setText(f"{mark}  {name}  —  {svc.get('label', '…')}")
-                if svc.get("error"):
-                    row.setToolTip(str(svc["error"]))
+            services = live_services()
         except Exception:
-            pass
+            services = [{
+                "name": "Ollama",
+                "ok": False,
+                "label": "Hors ligne",
+                "error": "sonde indisponible",
+            }]
+        for svc in services:
+            name = svc.get("name", "?")
+            row = self._live_rows.get(name)
+            if row is None:
+                row = QLabel()
+                row.setStyleSheet(f"color:{C_MUTED}; font-size: 11px;")
+                self._live_rows[name] = row
+                self._live_layout.addWidget(row)
+            ok = svc.get("ok") is True
+            mark = "●" if ok else "○"
+            label = svc.get("label") or ("En ligne" if ok else "Hors ligne")
+            if name == "Ollama" and not ok:
+                label = "Hors ligne"
+            row.setText(f"{mark}  {name}  —  {label}")
+            if svc.get("error"):
+                row.setToolTip(str(svc["error"]))
 
     def _poll_models(self) -> None:
         def work():

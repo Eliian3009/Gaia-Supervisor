@@ -82,4 +82,8 @@ def test_v93_nav_one_active_and_correct_page():
     active = [b.nav_id for b in win.nav_buttons if b.isChecked()]
     assert active == ["Chat"], active
     assert win.center_stack.currentWidget() is win.chat_page
+    if hasattr(win, "_live_timer"):
+        win._live_timer.stop()
+    if hasattr(win, "config_page") and hasattr(win.config_page, "refresh_timer"):
+        win.config_page.refresh_timer.stop()
     win.close()

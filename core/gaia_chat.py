@@ -697,7 +697,7 @@ class GaiaChatPanel(QWidget):
             self._ollama_status.setText("Ollama hors ligne")
             self._ollama_status.setToolTip(str(exc))
             return
-        if snap.get("ok"):
+        if snap.get("ok") is True:
             n = len(snap.get("models") or [])
             self._ollama_status.setText(f"Ollama — En ligne · {n} modèle(s)")
             self._ollama_status.setStyleSheet("color:#34d399; font-size:11px;")
