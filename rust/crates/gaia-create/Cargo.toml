@@ -18,3 +18,8 @@ tokio = { workspace = true }
 
 [dev-dependencies]
 wiremock = "0.6"
+criterion = { workspace = true }
+
+[[bench]]
+name = "create_hot_path"
+harness = false

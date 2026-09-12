@@ -424,6 +424,33 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune)
 - **Notes** : PyQt6 installé dans `/tmp/gaia-rust-venv`
 
+## 2026-09-12 00:53 — bench-baseline-schema
+
+- **Résultat** : PASS
+- **Commande / action** : `pytest tests/test_bench_baseline.py`
+- **Attendu** : schéma cold/steady/throughput + catégories network/create/system
+- **Observé** : **3 passed**
+- **Erreurs** : (aucune)
+- **Notes** : TDD contrat `scripts/bench_baseline.py`
+
+## 2026-09-12 00:54 — cargo-bench-no-run
+
+- **Résultat** : PASS
+- **Commande / action** : `cargo bench --no-run -p gaia-network -p gaia-create -p gaia-system -p gaia-knowledge`
+- **Attendu** : Criterion compile
+- **Observé** : `Finished bench profile` ; `create_hot_path --quick` : dream_seed 254 ns, dream_seed_json 1.13 µs
+- **Erreurs** : (aucune)
+- **Notes** : gnuplot absent, backend plotters
+
+## 2026-09-12 00:54 — bench-examples-and-baseline
+
+- **Résultat** : PASS
+- **Commande / action** : `cargo run --example bench_{network,create,system} --release` ; `python scripts/bench_baseline.py --backend both`
+- **Attendu** : chiffres cold/steady/ops ; JSON Python + Rust
+- **Observé** : logs `/opt/cursor/artifacts/bench_*.txt` et `/opt/cursor/artifacts/benchmarks/baseline_*.json` ; tableau dans `docs/BENCHMARKS-FFI.md`
+- **Erreurs** : (aucune)
+- **Notes** : Python `network_scan` = SIM Linux ; Rust = scan local réel. Pas de face_detect.
+
 ## 2026-09-12 00:50 — compileall-ffi-surfaces
 
 - **Résultat** : PASS

@@ -37,3 +37,4 @@ uuid = { version = "1.11", features = ["v4", "serde"] }
 wiremock = "0.6"
 tauri = { version = "2.2" }
 tauri-build = { version = "2.0" }
+criterion = { version = "0.5", features = ["html_reports"] }
