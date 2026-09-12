@@ -12,7 +12,7 @@ Créé par le framework Superviseur Ga-ia (refonte UI). Ne touche pas au boot.
 from __future__ import annotations
 
 from PyQt6.QtCore import QSize, Qt, pyqtSignal
-from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QButtonGroup, QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from ui.amber_glass_pill import AmberGlassPillButton
 from ui.pill_metrics import (
@@ -102,6 +102,11 @@ class NavTwoTier(QFrame):
         self._main_btns: dict[str, AmberGlassPillButton] = {}
         self._sub_btns: list[AmberGlassPillButton] = []
         self._auto_btn = None
+        self._main_group = QButtonGroup(self)
+        self._main_group.setExclusive(True)
+        self._sub_group = QButtonGroup(self)
+        self._sub_group.setExclusive(True)
+        self._active_app: str | None = None
 
         root = QVBoxLayout(self)
         root.setContentsMargins(*CHROME_ROW_MARGINS)
@@ -113,7 +118,9 @@ class NavTwoTier(QFrame):
         self._row1.setSpacing(TAB_SPACING)
         for name in _MAIN_TABS:
             b = AmberGlassPillButton(f"{_ICONS.get(name, '•')} {name}")
+            b.setCheckable(True)
             b.clicked.connect(lambda _checked=False, n=name: self.set_main_tab(n))
+            self._main_group.addButton(b)
             self._main_btns[name] = b
             self._row1.addWidget(b)
         self._row1.addStretch(1)
@@ -137,7 +144,6 @@ class NavTwoTier(QFrame):
         self.main_tab_changed.emit(name)
 
     def _build_sub_row(self, name: str) -> None:
-        # nettoyage
         for w in self._sub_btns:
             w.deleteLater()
         self._sub_btns.clear()
@@ -146,6 +152,8 @@ class NavTwoTier(QFrame):
             if item and item.widget():
                 item.widget().deleteLater()
         self._auto_btn = None
+        for btn in list(self._sub_group.buttons()):
+            self._sub_group.removeButton(btn)
 
         for label, app_id, detail in _SUBTABS[name]:
             if app_id == "__auto__":
@@ -157,11 +165,44 @@ class NavTwoTier(QFrame):
                 self._row2.addWidget(b)
                 continue
             b = AmberGlassPillButton(label)
+            b.setCheckable(True)
+            b.setProperty("app_id", app_id)
             b.clicked.connect(
-                lambda _checked=False, a=app_id, d=detail: self.sub_tab_selected.emit(a, d))
+                lambda _checked=False, a=app_id, d=detail: self._on_sub_clicked(a, d))
+            self._sub_group.addButton(b)
             self._sub_btns.append(b)
             self._row2.addWidget(b)
         self._row2.addStretch(1)
+        self._sync_sub_checked()
+
+    def _on_sub_clicked(self, app_id: str, detail) -> None:
+        self._active_app = app_id
+        self._sync_sub_checked()
+        self.sub_tab_selected.emit(app_id, detail)
+
+    def _sync_sub_checked(self) -> None:
+        for b in self._sub_btns:
+            b.setChecked(b.property("app_id") == self._active_app)
+
+    def set_active_app(self, app_id: str) -> None:
+        """Coche un seul sous-onglet (et son onglet principal) pour app_id."""
+        if not app_id:
+            return
+        target_main = None
+        for main, subs in _SUBTABS.items():
+            for _label, aid, _detail in subs:
+                if aid == app_id:
+                    target_main = main
+                    break
+            if target_main:
+                break
+        self._active_app = app_id
+        if target_main and target_main != self._main:
+            self.set_main_tab(target_main)
+        else:
+            self._sync_sub_checked()
+        for n, b in self._main_btns.items():
+            b.setChecked(n == self._main)
 
     def _auto_state(self) -> bool:
         return bool(self._auto_btn and self._auto_btn.isChecked())
