@@ -20,6 +20,14 @@ def ensure_ui_fonts() -> str:
     global _LOADED, _FAMILY
     if _LOADED and _FAMILY:
         return _FAMILY
+    # QFontDatabase.families() SIGABRT sous Linux/offscreen sans QApplication
+    # (fontconfig). Ne pas figer _LOADED : le chrome réel rechargera après QApp.
+    try:
+        from PyQt6.QtWidgets import QApplication
+    except Exception:
+        return FALLBACK_FAMILY
+    if QApplication.instance() is None:
+        return FALLBACK_FAMILY
     for path in _FONT_FILES:
         if path.is_file():
             QFontDatabase.addApplicationFont(str(path))

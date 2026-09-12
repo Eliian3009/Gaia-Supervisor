@@ -38,6 +38,16 @@ def test_card_and_copper_qss_have_no_css_float_alpha():
     assert floats == [], floats
 
 
+def test_ensure_ui_fonts_safe_without_qapplication():
+    """Linux/offscreen : pas de SIGABRT si QFontDatabase est appelé trop tôt."""
+    from PyQt6.QtWidgets import QApplication
+    from ui.ui_typography import ensure_ui_fonts
+
+    assert QApplication.instance() is None
+    fam = ensure_ui_fonts()
+    assert isinstance(fam, str) and fam
+
+
 def test_minimal_shell_qss_has_no_template_placeholders():
     from ui.minimal_qss import minimal_shell_qss, minimal_global_qss
     import re
