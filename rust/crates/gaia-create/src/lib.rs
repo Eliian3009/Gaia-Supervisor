@@ -11,10 +11,21 @@ use serde::{Deserialize, Serialize};
 use std::time::Duration;
 
 const HTTP_TIMEOUT: Duration = Duration::from_secs(10);
+/// Probe rapide (create_status) : échouer vite si ComfyUI est down.
+const PROBE_TIMEOUT: Duration = Duration::from_millis(250);
+const PROBE_CONNECT_TIMEOUT: Duration = Duration::from_millis(100);
 
 fn http_client() -> Result<reqwest::Client, CreateError> {
     reqwest::Client::builder()
         .timeout(HTTP_TIMEOUT)
+        .build()
+        .map_err(|e| CreateError::Backend(e.to_string()))
+}
+
+fn http_client_probe() -> Result<reqwest::Client, CreateError> {
+    reqwest::Client::builder()
+        .connect_timeout(PROBE_CONNECT_TIMEOUT)
+        .timeout(PROBE_TIMEOUT)
         .build()
         .map_err(|e| CreateError::Backend(e.to_string()))
 }
@@ -90,7 +101,7 @@ pub enum CreateError {
 /// Probes a ComfyUI instance at `endpoint` (e.g. http://127.0.0.1:8188).
 pub async fn probe_comfyui(endpoint: &str) -> ServiceStatus {
     let url = format!("{endpoint}/system_stats");
-    let client = match http_client() {
+    let client = match http_client_probe() {
         Ok(c) => c,
         Err(e) => {
             return ServiceStatus {
@@ -289,7 +300,7 @@ pub async fn poll_image_job(
 }
 
 pub async fn probe_voice(tts_endpoint: &str, stt_endpoint: &str) -> VoiceStatus {
-    let client = match http_client() {
+    let client = match http_client_probe() {
         Ok(c) => c,
         Err(e) => {
             return VoiceStatus {
