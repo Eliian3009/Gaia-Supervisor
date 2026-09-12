@@ -154,12 +154,12 @@ Captures versionnées dans `docs/validation/screenshots/` (une par app + extras)
 
 ### DLL/SO natifs (fichiers git)
 
-| Plateforme | Fichier | Fonctionnalités visées |
-|------------|---------|------------------------|
-| **Windows** | `modules/gaia_network.dll` | Wi-Fi, Bluetooth, USB |
-| **Linux / Omarchy** | `modules/libgaia_network.so` | Wi-Fi, Bluetooth, USB |
+| Plateforme | Fichiers | Fonctionnalités visées |
+|------------|----------|------------------------|
+| **Windows** | `modules/gaia_network.dll` (+ `gaia_create.dll`, `gaia_system.dll`, `gaia_knowledge.dll` après rebuild) | Wi-Fi/BT/USB, ComfyUI, télémétrie, recherche locale |
+| **Linux / Omarchy** | `modules/libgaia_*.so` | idem |
 
-macOS `.dylib` : nom dans `gaia_ffi.py`, **fichier absent**. Sous `GAIA_TEST_MODE=1` le FFI **ne charge pas** ces binaires.
+Rebuild : `python scripts/build_dll.py` (voir `docs/BUILD-AND-INSTALL.md` et `rust/README.md`). macOS `.dylib` : nom dans `gaia_ffi.py`, **fichier absent**. Sous `GAIA_TEST_MODE=1` le FFI **ne charge pas** ces binaires. Opal garde un **fallback Python** si la bibliothèque manque.
 
 ### Commandes CLI (`rust_core/src/cli.rs`)
 

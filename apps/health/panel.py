@@ -127,6 +127,15 @@ class HealthPanel(BaseAppPanel):
 
     def _telemetry(self) -> None:
         try:
+            from modules.gaia_rust_bridge import system_telemetry
+
+            rust = system_telemetry()
+            if rust.get("ok"):
+                self._show("Télémétrie", rust)
+                return
+        except Exception:
+            pass
+        try:
             import telemetry
 
             res = {"ok": True, "result": {"summary": telemetry.get_telemetry().get_summary()}}

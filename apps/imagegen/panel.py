@@ -137,6 +137,24 @@ class ImageGenPanel(BaseAppPanel):
         self.install_simple_result_area("Décrivez une image puis cliquez « Générer ».")
 
     def refresh(self) -> None:
+        try:
+            from modules.gaia_rust_bridge import create_status
+
+            st = create_status()
+            if st.get("ok"):
+                avail = bool(st.get("available"))
+                backend = st.get("backend", "?")
+                detail = st.get("detail") or ""
+                if avail:
+                    self.status.setText(f"ComfyUI en ligne ({backend})")
+                else:
+                    self.status.setText(
+                        f"ComfyUI NON DISPONIBLE ({backend})"
+                        + (f" — {detail}" if detail else "")
+                    )
+                return
+        except Exception:
+            pass
         self.status.setText("Prêt")
 
     def _payload(self) -> dict:

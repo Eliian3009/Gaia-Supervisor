@@ -143,7 +143,8 @@ class NetworkPanel(BaseAppPanel):
                     "Backend réseau : indisponible (Windows + netsh requis)"
                 )
             else:
-                self.backend_label.setText(f"Backend réseau : {backend}")
+                rust = " · Rust FFI" if self._rust_available else " · Python (DLL absente)"
+                self.backend_label.setText(f"Backend réseau : {backend}{rust}")
         except Exception as exc:
             self.backend_label.setText(f"Backend réseau : {exc}")
 
