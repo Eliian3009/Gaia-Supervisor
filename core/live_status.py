@@ -180,6 +180,30 @@ def probe_network() -> dict[str, Any]:
         return {"ok": True, "name": "Réseau", "label": "Local", "error": None}
 
 
+def probe_open_notebook(*, timeout: float = 1.0) -> dict[str, Any]:
+    """Sonde Open Notebook (API :5055). Pas d'HTTP en mode test."""
+    name = "Open Notebook"
+    if os.environ.get("GAIA_TEST_MODE") == "1" and os.environ.get("GAIA_OPEN_NOTEBOOK_LIVE") != "1":
+        return {"ok": False, "name": name, "label": "Inactif", "error": "test-mode"}
+    try:
+        from modules.open_notebook_client import OpenNotebookClient, open_notebook_cfg
+
+        cfg = open_notebook_cfg()
+        if not cfg.get("enabled", True):
+            return {"ok": False, "name": name, "label": "Inactif", "error": None}
+        res = OpenNotebookClient(cfg=cfg).health(timeout=timeout)
+        if res.get("ok"):
+            return {"ok": True, "name": name, "label": "En ligne", "error": None}
+        return {
+            "ok": False,
+            "name": name,
+            "label": "Hors ligne",
+            "error": res.get("error"),
+        }
+    except Exception as exc:
+        return {"ok": False, "name": name, "label": "Hors ligne", "error": format_probe_error(exc)}
+
+
 def live_services() -> list[dict[str, Any]]:
     """Liste stable pour le panneau ÉTAT LIVE."""
-    return [probe_ollama(), probe_qdrant(), probe_minipc(), probe_network()]
+    return [probe_ollama(), probe_qdrant(), probe_minipc(), probe_network(), probe_open_notebook()]

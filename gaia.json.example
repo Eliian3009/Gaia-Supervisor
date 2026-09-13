@@ -14,5 +14,14 @@
   "deepseek_base": "https://openrouter.ai/api/v1",
   "reviewer_base": "https://openrouter.ai/api/v1",
   "reviewer_model": "deepseek/deepseek-v4-flash:free",
-  "openrouter_key": ""
+  "openrouter_key": "",
+  "open_notebook": {
+    "enabled": true,
+    "api_base": "http://127.0.0.1:5055",
+    "ui_url": "http://127.0.0.1:8502",
+    "password": "",
+    "compose_dir": "deploy/open-notebook",
+    "ollama_via": "http://host.docker.internal:11434",
+    "default_notebook": "Gaia"
+  }
 }

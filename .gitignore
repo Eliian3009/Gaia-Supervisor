@@ -17,7 +17,13 @@ env/
 # Secrets / config locale
 .env
 .env.*
+!.env.example
 !.env.gaia-real.example
+!deploy/open-notebook/.env.example
+
+# Volumes locaux Open Notebook (sidecar)
+deploy/open-notebook/surreal_data/
+deploy/open-notebook/notebook_data/
 
 # OS / editeurs
 Thumbs.db

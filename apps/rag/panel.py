@@ -9,15 +9,18 @@ Améliorations V123 :
 - Barre de progression détaillée
 - Scores de pertinence dans les résultats
 - Chat RAG conversationnel avec Ollama
+
+Open Notebook (sidecar Docker) : onglet dédié — l'API down ne casse pas Opal.
 """
 from __future__ import annotations
 
 import os
 
-from PyQt6.QtCore import Qt, QTimer, QThread, pyqtSignal
-from PyQt6.QtGui import QDragEnterEvent, QDropEvent
+from PyQt6.QtCore import Qt, QTimer, QThread, QUrl, pyqtSignal
+from PyQt6.QtGui import QDesktopServices, QDragEnterEvent, QDropEvent
 from PyQt6.QtWidgets import (
     QFileDialog,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QListWidget,
@@ -27,6 +30,7 @@ from PyQt6.QtWidgets import (
     QPlainTextEdit,
     QProgressBar,
     QPushButton,
+    QScrollArea,
     QTabWidget,
     QVBoxLayout,
     QWidget,
@@ -159,18 +163,31 @@ class RagPanel(BaseAppPanel):
     DESCRIPTION = "Indexez vos documents et interrogez-les en langage naturel."
     ICON = "📚"
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, open_notebook_client=None):
         super().__init__(parent)
         self._index_result = None
         self._chat_history = []
         self._worker = None
+        self._onb_client = open_notebook_client
+        self._onb_notebook_id = None
         self._build_ui()
+        if os.environ.get("GAIA_TEST_MODE") != "1":
+            QTimer.singleShot(80, self._refresh_open_notebook_status)
+
+    def _onb(self):
+        if self._onb_client is None:
+            from modules.open_notebook_client import OpenNotebookClient
+
+            self._onb_client = OpenNotebookClient()
+        return self._onb_client
 
     def _build_ui(self) -> None:
         tabs = QTabWidget()
         tabs.addTab(self._import_tab(), "📥 Importer")
         tabs.addTab(self._search_tab(), "🔍 Rechercher")
         tabs.addTab(self._chat_tab(), "💬 Chat")
+        tabs.addTab(self._open_notebook_tab(), "📒 Open Notebook")
+        self.tabs = tabs
         self.body_layout.addWidget(tabs, 1)
 
     # ── Onglet Importer ───────────────────────────────────────────────────
@@ -555,8 +572,260 @@ class RagPanel(BaseAppPanel):
         self._chat_history = []
         self.set_status("Historique effacé", True)
 
+    # ── Onglet Open Notebook ──────────────────────────────────────────────
+
+    def _open_notebook_tab(self) -> QWidget:
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(4, 4, 4, 4)
+        layout.setSpacing(8)
+
+        info = QLabel(
+            "Carnets et sources Open Notebook (sidecar Docker). "
+            "Si l'API est arrêtée, les onglets RAG locaux restent disponibles."
+        )
+        info.setWordWrap(True)
+        info.setObjectName("muted")
+        layout.addWidget(info)
+
+        status_row = QHBoxLayout()
+        self.onb_status_label = QLabel("○ Open Notebook — non sondé")
+        self.onb_status_label.setObjectName("muted")
+        self.onb_status_label.setWordWrap(True)
+        status_row.addWidget(self.onb_status_label, 1)
+
+        refresh_btn = QPushButton("↻ Actualiser")
+        refresh_btn.setToolTip("Revérifier l'API Open Notebook")
+        refresh_btn.clicked.connect(self._refresh_open_notebook_status)
+        status_row.addWidget(refresh_btn)
+
+        open_ui_btn = QPushButton("🌐 Ouvrir l'interface")
+        open_ui_btn.setToolTip("Ouvrir l'UI Open Notebook dans le navigateur")
+        open_ui_btn.clicked.connect(self._open_onb_ui)
+        status_row.addWidget(open_ui_btn)
+        layout.addLayout(status_row)
+
+        self.onb_fallback = QLabel("")
+        self.onb_fallback.setWordWrap(True)
+        self.onb_fallback.setObjectName("muted")
+        layout.addWidget(self.onb_fallback)
+
+        nb_label = QLabel("Carnets")
+        layout.addWidget(nb_label)
+        self.onb_notebook_list = QListWidget()
+        self.onb_notebook_list.setMaximumHeight(72)
+        self.onb_notebook_list.itemSelectionChanged.connect(self._on_onb_notebook_selected)
+        layout.addWidget(self.onb_notebook_list)
+
+        nb_row = QHBoxLayout()
+        self.onb_notebook_name = QLineEdit()
+        self.onb_notebook_name.setPlaceholderText("Nom du carnet (défaut : config)")
+        nb_row.addWidget(self.onb_notebook_name)
+        create_nb_btn = QPushButton("Créer un carnet")
+        create_nb_btn.clicked.connect(self._create_onb_notebook)
+        nb_row.addWidget(create_nb_btn)
+        layout.addLayout(nb_row)
+
+        src_label = QLabel("Sources")
+        layout.addWidget(src_label)
+        self.onb_sources_list = QListWidget()
+        self.onb_sources_list.setMaximumHeight(72)
+        layout.addWidget(self.onb_sources_list)
+
+        src_row = QHBoxLayout()
+        self.onb_source_title = QLineEdit()
+        self.onb_source_title.setPlaceholderText("Titre de la source")
+        src_row.addWidget(self.onb_source_title)
+        add_src_btn = QPushButton("Ajouter une source texte")
+        add_src_btn.clicked.connect(self._add_onb_text_source)
+        src_row.addWidget(add_src_btn)
+        layout.addLayout(src_row)
+
+        self.onb_source_text = QPlainTextEdit()
+        self.onb_source_text.setPlaceholderText("Coller un texte à indexer dans Open Notebook…")
+        self.onb_source_text.setMaximumHeight(64)
+        layout.addWidget(self.onb_source_text)
+
+        ask_row = QHBoxLayout()
+        self.onb_ask_input = QLineEdit()
+        self.onb_ask_input.setPlaceholderText("Question pour Open Notebook (search / ask)…")
+        self.onb_ask_input.returnPressed.connect(self._ask_onb)
+        ask_row.addWidget(self.onb_ask_input)
+        ask_btn = QPushButton("Interroger")
+        ask_btn.clicked.connect(self._ask_onb)
+        ask_row.addWidget(ask_btn)
+        layout.addLayout(ask_row)
+
+        self.onb_ask_result = QPlainTextEdit()
+        self.onb_ask_result.setReadOnly(True)
+        self.onb_ask_result.setPlaceholderText("La réponse ou les extraits s'afficheront ici…")
+        self.onb_ask_result.setMinimumHeight(90)
+        layout.addWidget(self.onb_ask_result, 1)
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setWidget(page)
+        return scroll
+
+    def _set_onb_down(self, error: str = "") -> None:
+        detail = (error or "API injoignable").strip()
+        self.onb_status_label.setText(f"○ Open Notebook — Hors ligne ({detail})")
+        self.onb_fallback.setText(
+            "Open Notebook n'est pas joignable (Docker arrêté ?). "
+            "Le RAG local reste disponible dans les onglets Importer, Rechercher et Chat."
+        )
+
+    def _refresh_open_notebook_status(self) -> None:
+        try:
+            client = self._onb()
+            if os.environ.get("GAIA_TEST_MODE") == "1" and os.environ.get("GAIA_OPEN_NOTEBOOK_LIVE") != "1":
+                self.onb_status_label.setText("○ Open Notebook — Mode test (API non sondée)")
+                self.onb_fallback.setText(
+                    "Mode test : l'API n'est pas contactée. "
+                    "Le RAG local reste disponible dans les autres onglets."
+                )
+                return
+            res = client.health()
+            if not res.get("ok"):
+                self._set_onb_down(str(res.get("error") or "hors ligne"))
+                self.set_status("Open Notebook hors ligne", False)
+                return
+            self.onb_status_label.setText("● Open Notebook — En ligne")
+            self.onb_fallback.setText(f"Interface : {client.ui_url()}")
+            self._load_onb_notebooks()
+            self.set_status("Open Notebook en ligne", True)
+        except Exception as exc:
+            self._set_onb_down(str(exc))
+
+    def _open_onb_ui(self) -> None:
+        try:
+            url = self._onb().ui_url()
+            QDesktopServices.openUrl(QUrl(url))
+            self.set_status(f"Ouverture {url}", True)
+        except Exception as exc:
+            self.set_status(f"Impossible d'ouvrir l'UI : {exc}", False)
+
+    def _load_onb_notebooks(self) -> None:
+        res = self._onb().list_notebooks()
+        self.onb_notebook_list.clear()
+        if not res.get("ok"):
+            self._set_onb_down(str(res.get("error") or ""))
+            return
+        notebooks = res.get("notebooks") or []
+        for nb in notebooks:
+            if not isinstance(nb, dict):
+                continue
+            name = nb.get("name") or nb.get("id") or "?"
+            item = QListWidgetItem(str(name))
+            item.setData(Qt.ItemDataRole.UserRole, nb)
+            self.onb_notebook_list.addItem(item)
+        if self.onb_notebook_list.count() and self.onb_notebook_list.currentRow() < 0:
+            self.onb_notebook_list.setCurrentRow(0)
+
+    def _selected_onb_notebook_id(self) -> str | None:
+        item = self.onb_notebook_list.currentItem()
+        if item:
+            data = item.data(Qt.ItemDataRole.UserRole) or {}
+            nid = data.get("id")
+            if nid:
+                self._onb_notebook_id = str(nid)
+                return str(nid)
+        return self._onb_notebook_id
+
+    def _on_onb_notebook_selected(self) -> None:
+        nid = self._selected_onb_notebook_id()
+        if nid:
+            self._load_onb_sources(nid)
+
+    def _create_onb_notebook(self) -> None:
+        name = self.onb_notebook_name.text().strip() or self._onb().default_notebook_name()
+        res = self._onb().create_notebook(name)
+        if not res.get("ok"):
+            self._set_onb_down(str(res.get("error") or "création refusée"))
+            self.set_status(f"Carnet : {res.get('error')}", False)
+            return
+        notebook = res.get("notebook") or {}
+        self._onb_notebook_id = notebook.get("id")
+        self.onb_notebook_name.clear()
+        self._load_onb_notebooks()
+        self.set_status(f"Carnet créé : {name}", True)
+
+    def _load_onb_sources(self, notebook_id: str) -> None:
+        res = self._onb().list_sources(notebook_id=notebook_id)
+        self.onb_sources_list.clear()
+        if not res.get("ok"):
+            self.onb_sources_list.addItem(f"Sources indisponibles : {res.get('error')}")
+            return
+        sources = res.get("sources") or []
+        if not sources:
+            self.onb_sources_list.addItem("(aucune source)")
+            return
+        for src in sources:
+            if not isinstance(src, dict):
+                self.onb_sources_list.addItem(str(src))
+                continue
+            title = src.get("title") or src.get("id") or "source"
+            self.onb_sources_list.addItem(str(title))
+
+    def _add_onb_text_source(self) -> None:
+        text = self.onb_source_text.toPlainText().strip()
+        if not text:
+            self.set_status("Saisissez un texte à ajouter", False)
+            return
+        nid = self._selected_onb_notebook_id()
+        title = self.onb_source_title.text().strip() or "Note Gaia"
+        res = self._onb().add_text_source(text, notebook_id=nid, title=title)
+        if not res.get("ok"):
+            self.set_status(f"Source : {res.get('error')}", False)
+            return
+        self.onb_source_text.clear()
+        if nid:
+            self._load_onb_sources(nid)
+        self.set_status("Source texte ajoutée", True)
+
+    def _ask_onb(self) -> None:
+        question = self.onb_ask_input.text().strip()
+        if not question:
+            return
+        nid = self._selected_onb_notebook_id()
+        self.onb_ask_result.setPlainText("Interrogation Open Notebook…")
+        try:
+            res = self._onb().ask(question, notebook_id=nid)
+            if not res.get("ok"):
+                self.onb_ask_result.setPlainText(
+                    f"Open Notebook injoignable : {res.get('error')}\n"
+                    "Utilisez l'onglet Rechercher ou Chat pour le RAG local."
+                )
+                self.set_status(f"Ask : {res.get('error')}", False)
+                return
+            answer = (res.get("answer") or "").strip()
+            results = res.get("results") or []
+            lines = []
+            if answer:
+                lines.append(answer)
+            if res.get("fallback") == "search":
+                lines.append("\n(Ask indisponible — résultats de recherche :)")
+            for item in results[:8]:
+                if isinstance(item, dict):
+                    title = item.get("title") or item.get("source") or ""
+                    snippet = item.get("content") or item.get("text") or item.get("final_answer") or ""
+                    lines.append(f"• {title} {snippet}".strip())
+                else:
+                    lines.append(f"• {item}")
+            self.onb_ask_result.setPlainText("\n".join(lines) or "Aucun résultat.")
+            self.set_status("Réponse Open Notebook", True)
+        except Exception as exc:
+            self.onb_ask_result.setPlainText(
+                f"Open Notebook injoignable : {exc}\n"
+                "Le RAG local reste disponible dans les autres onglets."
+            )
+            self.set_status(f"Ask : {exc}", False)
+
     def refresh(self) -> None:
         self._show_index_info()
+        if hasattr(self, "onb_status_label"):
+            self._refresh_open_notebook_status()
 
 
 def build_panel(parent=None) -> "RagPanel":

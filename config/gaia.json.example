@@ -9,7 +9,7 @@
     "courriel": "SMTP/IMAP pour l'envoi/réception courriel (app-password ou OAuth en v1.1).",
     "unreal": "Pont Unreal Engine 5 (HERMES) : projet, moteur, éditeur, Remote Control API.",
     "twinmotion": "Section RÉSERVÉE (pont Twinmotion, non lue par le code actuel — schéma prévu).",
-    "optins": "Modules optionnels désactivés par défaut (oauth/litellm/dspy/qdrant/hf_spaces/task_canvas). openrouter_key : clé API pour reviewer externe (ex: DeepSeek via OpenRouter).",
+    "optins": "Modules optionnels désactivés par défaut (oauth/litellm/dspy/qdrant/hf_spaces/task_canvas). open_notebook : sidecar Documents (API :5055). openrouter_key : clé API pour reviewer externe (ex: DeepSeek via OpenRouter).",
     "supervisor": "Pattern Supervisor (Volume 11) : supervisor_max_iterations = budget de la boucle plan→act→observe (défaut 5) ; supervisor_max_subtasks = nb max de sous-tâches par découpe (défaut 8)."
   },
 
@@ -93,5 +93,15 @@
   "openrouter_fallback_model": "nemotron-3-nano-omni-30b-a3b-reasoning:free",
 
   "supervisor_max_iterations": 5,
-  "supervisor_max_subtasks": 8
+  "supervisor_max_subtasks": 8,
+
+  "open_notebook": {
+    "enabled": true,
+    "api_base": "http://127.0.0.1:5055",
+    "ui_url": "http://127.0.0.1:8502",
+    "password": "",
+    "compose_dir": "deploy/open-notebook",
+    "ollama_via": "http://host.docker.internal:11434",
+    "default_notebook": "Gaia"
+  }
 }
