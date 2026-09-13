@@ -113,7 +113,9 @@ def test_network_panel_smoke_contract():
     try:
         assert hasattr(panel, "wifi_list")
         assert hasattr(panel, "bt_list")
+        assert hasattr(panel, "net_health_status")
         assert callable(panel._wifi_scan)
+        assert callable(panel._refresh_network_health)
     finally:
         panel.deleteLater()
 

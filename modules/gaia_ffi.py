@@ -99,6 +99,9 @@ def _setup_dll_types(lib: ctypes.CDLL) -> None:
     _bind_c_string(lib, "bt_sync_ffi", [ctypes.c_char_p])
 
     _bind_c_string(lib, "usb_scan_ffi", [])
+    _bind_c_string(lib, "network_telemetry_ffi", [])
+    _bind_c_string(lib, "network_snapshot_ffi", [])
+    _bind_c_string(lib, "network_diagnostic_ffi", [])
 
 
 def _setup_create_types(lib: ctypes.CDLL) -> None:
@@ -340,6 +343,104 @@ def usb_scan() -> dict[str, Any]:
     except Exception as e:
         return {"ok": False, "error": f"Fallback Python: {e}"}
 
+
+def _python_network_fallback() -> dict[str, Any]:
+    """Télémétrie réseau minimale (Trust=0, lecture seule) si la DLL manque."""
+    wifi: dict[str, Any] = {}
+    bt: dict[str, Any] = {}
+    try:
+        from modules.network_devices import wifi_status as _w
+
+        wifi = _w() or {}
+    except Exception:
+        wifi = {}
+    try:
+        from modules.bluetooth_devices import bt_status as _b
+
+        bt = _b() or {}
+    except Exception:
+        bt = {}
+    connected = bool(wifi.get("connected"))
+    connectivity = "online" if connected else "unknown"
+    wifi_state = "available" if connected or wifi.get("ok") else "unavailable"
+    bt_ok = bool(bt.get("ok") or bt.get("powered") or bt.get("paired_count"))
+    return {
+        "interfaces_count": 1 if connected else 0,
+        "active_interfaces_count": 1 if connected else 0,
+        "primary_ip": None,
+        "connectivity": connectivity,
+        "wifi_state": wifi_state,
+        "bluetooth_state": "available" if bt_ok else "unavailable",
+        "total_rx_bytes": 0,
+        "total_tx_bytes": 0,
+        "is_simulated": True,
+        "source": "python-fallback",
+        "wifi": wifi,
+        "bluetooth": bt,
+    }
+
+
+def network_telemetry() -> dict[str, Any]:
+    """Télémétrie réseau via Rust. Fallback Python si DLL absente."""
+    if _ensure_rust() and _dll is not None and hasattr(_dll, "network_telemetry_ffi"):
+        res = _call_ffi(_dll.network_telemetry_ffi)
+        res["backend"] = "rust"
+        return res
+    try:
+        tel = _python_network_fallback()
+        return {"ok": True, "telemetry": tel, "backend": "python"}
+    except Exception as e:
+        return {"ok": False, "error": f"Fallback Python: {e}", "backend": "python"}
+
+
+def network_snapshot() -> dict[str, Any]:
+    """Snapshot réseau via Rust. Fallback : même forme que la télémétrie Python."""
+    if _ensure_rust() and _dll is not None and hasattr(_dll, "network_snapshot_ffi"):
+        res = _call_ffi(_dll.network_snapshot_ffi)
+        res["backend"] = "rust"
+        return res
+    tel = _python_network_fallback()
+    return {
+        "ok": True,
+        "backend": "python",
+        "snapshot": {
+            "source": tel["source"],
+            "is_simulated": True,
+            "interfaces": [],
+            "connectivity": {"status": tel["connectivity"]},
+            "wifi": {"state": tel["wifi_state"]},
+            "bluetooth": {"state": tel["bluetooth_state"]},
+        },
+    }
+
+
+def network_diagnostic() -> dict[str, Any]:
+    """Diagnostic santé réseau via Rust. Fallback lecture seule Python."""
+    if _ensure_rust() and _dll is not None and hasattr(_dll, "network_diagnostic_ffi"):
+        res = _call_ffi(_dll.network_diagnostic_ffi)
+        res["backend"] = "rust"
+        return res
+    tel = _python_network_fallback()
+    status = "normal" if tel["connectivity"] == "online" else "degraded"
+    return {
+        "ok": True,
+        "backend": "python",
+        "diagnostic": {
+            "status": status,
+            "source": tel["source"],
+            "issues": []
+            if status == "normal"
+            else [
+                {
+                    "subsystem": "connectivity",
+                    "severity": status,
+                    "message": "Connectivité non confirmée (fallback Python)",
+                }
+            ],
+            "remediation_guidance": [],
+        },
+    }
+
 # ── Info ───────────────────────────────────────────────────────────────────
 
 def is_rust_available() -> bool:
@@ -471,6 +572,28 @@ def dream_seed(prompt: str) -> dict[str, Any]:
             "seed_prompt": f"{prompt}, {m1}, {m2}",
             "status": "reve",
         },
+    }
+
+
+def create_poll_job(job_id: str, endpoint: str | None = None) -> dict[str, Any]:
+    """Interroge l'historique ComfyUI via Rust. Fallback : refuse sans DLL."""
+    jid = (job_id or "").strip()
+    if not jid:
+        return {"ok": False, "error": "job_id vide", "backend": "python"}
+    ep = (endpoint or _DEFAULT_COMFY).rstrip("/")
+    if is_crate_available("create"):
+        res = _call_crate(
+            "create",
+            "create_poll_job_ffi",
+            ep.encode("utf-8"),
+            jid.encode("utf-8"),
+        )
+        res["backend"] = "rust"
+        return res
+    return {
+        "ok": False,
+        "error": "bibliothèque create absente — polling ComfyUI indisponible",
+        "backend": "python",
     }
 
 

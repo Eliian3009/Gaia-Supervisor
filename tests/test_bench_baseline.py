@@ -46,6 +46,7 @@ def test_categories_include_network_and_create_stub():
     assert "network_scan" in names
     assert "create_stub" in names
     assert "system_telemetry" in names
+    assert "network_telemetry" in names
     assert "face_detect" not in names  # vision plus tard
 
 

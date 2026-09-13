@@ -65,6 +65,20 @@ def test_live_create_dream_seed_ffi():
     assert data["dream"]["id"].startswith("reve-")
 
 
+def test_live_network_telemetry_ffi():
+    so = _find_so("gaia_network")
+    if so is None:
+        pytest.skip("libgaia_network.so / gaia_network.dll absent")
+    lib = ctypes.CDLL(str(so))
+    lib.network_telemetry_ffi.restype = ctypes.c_void_p
+    lib.free_string.argtypes = [ctypes.c_void_p]
+    data = _decode_and_free(lib, lib.network_telemetry_ffi(), "free_string")
+    assert data["ok"] is True
+    assert "telemetry" in data
+    assert "interfaces_count" in data["telemetry"]
+    assert "connectivity" in data["telemetry"]
+
+
 def test_live_knowledge_search_path_ffi(tmp_path):
     so = _find_so("gaia_knowledge")
     if so is None:

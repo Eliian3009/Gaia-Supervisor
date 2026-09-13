@@ -16,6 +16,8 @@ from ui.status_collectors import (
     fetch_monitoring,
     socket_ok,
     safe_call,
+    _rust_network_line,
+    _rust_system_metrics,
 )
 
 
@@ -105,6 +107,12 @@ class TestFormatNetwork:
             format_network()
         except Exception as exc:
             pytest.fail(f"format_network a levé: {exc}")
+
+    def test_rust_helpers_noop_in_test_mode(self, monkeypatch):
+        """Sous GAIA_TEST_MODE le pont natif ne charge rien."""
+        monkeypatch.setenv("GAIA_TEST_MODE", "1")
+        assert _rust_network_line() is None
+        assert _rust_system_metrics() is None
 
 
 class TestFormatUsb:

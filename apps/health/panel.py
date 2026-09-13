@@ -104,6 +104,15 @@ class HealthPanel(BaseAppPanel):
         self.present_result(title, res)
 
     def _diagnose(self) -> None:
+        try:
+            from modules.gaia_rust_bridge import system_diagnostic
+
+            rust = system_diagnostic()
+            if rust.get("ok") and rust.get("backend") == "rust":
+                self._show("Diagnostic matériel", rust)
+                return
+        except Exception:
+            pass
         self._show("Diagnostic matériel", self.call_tool("diagnose"))
 
     def _presence(self) -> None:
