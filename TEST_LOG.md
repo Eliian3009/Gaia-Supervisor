@@ -478,6 +478,69 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune sur ce sous-ensemble)
 - **Notes** : motif = re-test terrain Eliian (LIVE stale « En ligne » alors que Ollama arrêté). Pas de calib modèles. `tests/config/gaia.json` muté par un test (`ui_skin`) puis restauré, non commité.
 
+## 2026-09-13 01:34 — rust-gaia-network-ffi-json-red
+
+- **Résultat** : FAIL (attendu, TDD)
+- **Commande / action** : `cd rust && cargo test -p gaia-network --test ffi_json --offline`
+- **Attendu** : échec car `network_telemetry_json` absent
+- **Observé** : `error[E0432]: unresolved imports … network_telemetry_json`
+- **Erreurs** : symbole pas encore dans le crate
+- **Notes** : motif = RED avant implémentation FFI télémétrie
+
+## 2026-09-13 01:36 — rust-gaia-network-full
+
+- **Résultat** : PASS
+- **Commande / action** : `cd rust && cargo test -p gaia-network --offline`
+- **Attendu** : suite crate verte après FFI
+- **Observé** : 48 passed (lib 18 + authorized_decrypt 6 + connection 1 + ffi_json 2 + discovery 8 + deep_diagnostic 5 + secure_terminal 4 + windows_connection 4)
+- **Erreurs** : warnings wifi.rs `parse_signal` / `xml_escape` unused (préexistants)
+- **Notes** : `gaia-system` / `gaia-create` / `gaia-knowledge` aussi verts (`cargo test -p … --offline`)
+
+## 2026-09-13 01:36 — pytest-ffi-fallback
+
+- **Résultat** : PASS
+- **Commande / action** : `GAIA_TEST_MODE=1 PYTHONPATH=. pytest tests/test_rust_create_system.py tests/test_rust_bridge.py tests/test_bench_baseline.py tests/test_error_handling.py`
+- **Attendu** : fallback Python `backend=python`, contrat `{ok, telemetry|diagnostic}`
+- **Observé** : 64 passed sur ce sous-ensemble (hors `test_dual_os` sounddevice SKIP/FAIL préexistant)
+- **Erreurs** : (aucune sur les fichiers ciblés)
+- **Notes** : `network_telemetry` source=`python-fallback` ; `create_poll_job("")` → `job_id vide`
+
+## 2026-09-13 01:37 — live-ffi-stale-modules-so
+
+- **Résultat** : FAIL (copie `modules/libgaia_network.so` périmée)
+- **Commande / action** : `pytest tests/test_rust_ffi_live.py` (candidat `modules/` en premier)
+- **Attendu** : symbole `network_telemetry_ffi`
+- **Observé** : `undefined symbol: network_telemetry_ffi` sur l’ancienne .so 3.1 Mo
+- **Erreurs** : AttributeError ctypes
+- **Notes** : motif = rebuild release + copie `modules/` + préférence `rust/target` dans le test live
+
+## 2026-09-13 01:38 — live-ffi-network-telemetry
+
+- **Résultat** : PASS
+- **Commande / action** : `cargo build --release -p gaia-network` ; copie `modules/libgaia_network.so` ; `pytest tests/test_rust_ffi_live.py` ; appels `gaia_ffi.network_telemetry` / `network_diagnostic` sans `GAIA_TEST_MODE`
+- **Attendu** : `backend=rust`, télémétrie réelle, fallback TEST_MODE inchangé
+- **Observé** : 4 passed live ; `interfaces_count=3`, `connectivity=online`, `source=rust-sysinfo-ffi`, diagnostic `degraded` (DNS 0) ; TEST_MODE → `python-fallback` ; `nm -D` exporte `network_telemetry_ffi` / `snapshot` / `diagnostic`
+- **Erreurs** : (aucune)
+- **Notes** : `gaia_network.dll` Windows **non** rebuild sur cette VM Linux — à relancer via `python scripts\build_dll.py` sur PC-Puissance
+
+## 2026-09-13 01:38 — pytest-ffi-suite-rejeu
+
+- **Résultat** : PASS
+- **Commande / action** : `python -m compileall` surfaces FFI ; `pytest` create_system + rust_bridge + bench + error_handling + rust_ffi_live
+- **Attendu** : verts après copie .so
+- **Observé** : `COMPILE_OK` ; **77 passed**
+- **Erreurs** : (aucune)
+- **Notes** : motif = re-test après rebuild .so
+
+## 2026-09-13 01:39 — network-panel-smoke-offscreen
+
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_TEST_MODE=1 pytest tests/gui/test_apps_smoke.py -k network_panel`
+- **Attendu** : `NetworkPanel` a `net_health_status` + `_refresh_network_health`
+- **Observé** : 1 passed, 2 deselected
+- **Erreurs** : (aucune)
+- **Notes** : `test_build_reconstructed_panels` FAIL préexistant (`cryptography` absent) — hors diff
+
 
 
 
