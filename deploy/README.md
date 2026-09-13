@@ -92,9 +92,13 @@ deploy/
 ├── tablette/
 │   ├── README.md            # Préconfiguration complète
 │   └── setup.sh             # ⚡ Configuration automatique
-└── iphone/
-    ├── README.md            # Préconfiguration complète
-    └── GaiaApp/             # Projet Xcode
+├── iphone/
+│   ├── README.md            # Préconfiguration complète
+│   └── GaiaApp/             # Projet Xcode
+└── open-notebook/
+    ├── README.md            # Sidecar Documents (UI :8502 / API :5055)
+    ├── docker-compose.yml   # SurrealDB + Open Notebook (Ollama hôte)
+    └── .env.example         # Secrets locaux — copier vers .env
 ```
 
 ---
@@ -107,6 +111,7 @@ deploy/
 | **PC-Puissance** | 8080 (doc deploy) | « Gaia-Opal UI » | **Ne pas confondre** : UI = PyQt6 ; `:8080` = `gaia-rust-core` si lancé en `--role compute` |
 | **Mini-PC** | 6333 | Qdrant | `docker-compose.yml` ; `qdrant_enabled` false par défaut |
 | **Mini-PC** | 8000 | RAG Server | `deploy/mini-pc/docker-compose.yml` |
+| **PC local** | 8502 / 5055 | Open Notebook UI / API | `deploy/open-notebook/docker-compose.yml` — Ollama hôte |
 | **Mini-PC** | 11434 | Ollama embeddings | compose `host.docker.internal` |
 | **Mini-PC** | 8080 | Rust Core | `gaia-rust.service`, `--role rag` |
 | **Tablette** | 8080 (doc deploy) | « Gaia-OS UI » | Script tablette **non joué** ; UI PyQt6 possible via le même dépôt |

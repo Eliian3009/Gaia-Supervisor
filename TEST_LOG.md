@@ -478,6 +478,24 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune sur ce sous-ensemble)
 - **Notes** : motif = re-test terrain Eliian (LIVE stale « En ligne » alors que Ollama arrêté). Pas de calib modèles. `tests/config/gaia.json` muté par un test (`ui_skin`) puis restauré, non commité.
 
+## 2026-09-13 01:50 — open-notebook-client-red
+
+- **Résultat** : FAIL (attendu TDD)
+- **Commande / action** : `/tmp/gaia-onb-venv/bin/python -m pytest tests/test_open_notebook.py -q --tb=line`
+- **Attendu** : RED — client, compose, DEFAULTS, sonde absents
+- **Observé** : **14 failed** (`ModuleNotFoundError: modules.open_notebook_client`, `KeyError: open_notebook`, compose/README/.env.example absents, `probe_open_notebook` absent)
+- **Erreurs** : feature absente (cause du RED)
+- **Notes** : venv jetable `/tmp/gaia-onb-venv` (pytest 9.1.1, PyQt6)
+
+## 2026-09-13 02:05 — open-notebook-green
+
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen GAIA_SIM=1 GAIA_TEST_MODE=1 pytest tests/test_open_notebook.py tests/gui/test_rag_open_notebook.py tests/test_live_status.py tests/test_network_config_facts.py::test_defaults_keep_qdrant_and_mqtt_off_and_local_ollama tests/test_panels_smoke.py::test_no_top_level_cv2_torch_in_panels` ; `python -m tests.test_imports` ; `compileall` client/panel/live_status
+- **Attendu** : client HTTP mocké ; compose sans Ollama imbriqué ; onglet Documents si API down ; sondes live intactes
+- **Observé** : **30 passed** ; `test_imports` 4/4 PASS, cadquery SKIP ; `COMPILE_EXIT=0`. `test_network_config_facts` yaml / `test_all_panels_importable` cryptography : FAIL préexistants (venv minimal, hors diff)
+- **Erreurs** : (aucune sur le sous-ensemble Open Notebook)
+- **Notes** : Docker non lancé (volontaire). GUI offscreen uniquement. Motif = GREEN après client + onglet RagPanel + sidecar compose.
+
 
 
 

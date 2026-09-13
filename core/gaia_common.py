@@ -199,6 +199,16 @@ DEFAULTS = {
     "unreal_remote_control_host": "127.0.0.1",
     "unreal_remote_control_port": 30010,
     "hermes_base": "",
+    # Open Notebook (sidecar Docker — UI :8502 / API :5055, Ollama hôte)
+    "open_notebook": {
+        "enabled": True,
+        "api_base": "http://127.0.0.1:5055",
+        "ui_url": "http://127.0.0.1:8502",
+        "password": "",
+        "compose_dir": "deploy/open-notebook",
+        "ollama_via": "http://host.docker.internal:11434",
+        "default_notebook": "Gaia",
+    },
 }
 
 CHAT_MODEL_DEFAULT = DEFAULTS["chat_model"]

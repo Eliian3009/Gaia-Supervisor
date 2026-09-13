@@ -1,0 +1,60 @@
+# Gaia-Opal — sidecar Open Notebook (lfnovo/open-notebook)
+# UI  http://127.0.0.1:8502
+# API http://127.0.0.1:5055
+# Ollama : processus hôte (pas de conteneur ollama imbriqué).
+#
+# Linux : extra_hosts host.docker.internal → host-gateway
+# Windows / Docker Desktop : host.docker.internal est déjà fourni.
+#
+# Démarrage :
+#   cd deploy/open-notebook
+#   cp .env.example .env   # puis adapter les secrets locaux (non versionnés)
+#   docker compose up -d
+
+services:
+  surrealdb:
+    image: surrealdb/surrealdb:v2
+    command:
+      [
+        "start",
+        "--log",
+        "info",
+        "--user",
+        "${SURREAL_USER:-root}",
+        "--pass",
+        "${SURREAL_PASSWORD:-root}",
+        "rocksdb:/mydata/mydatabase.db",
+      ]
+    user: root
+    ports:
+      # Port hôte 8008 pour ne pas collisionner avec le RAG Mini-PC (:8000).
+      # Open Notebook parle à Surreal via le réseau compose (ws://surrealdb:8000/rpc).
+      - "127.0.0.1:8008:8000"
+    volumes:
+      - ./surreal_data:/mydata
+    environment:
+      - SURREAL_EXPERIMENTAL_GRAPHQL=true
+    restart: unless-stopped
+
+  open_notebook:
+    image: lfnovo/open_notebook:v1-latest
+    ports:
+      - "127.0.0.1:8502:8502"
+      - "127.0.0.1:5055:5055"
+    environment:
+      - OPEN_NOTEBOOK_ENCRYPTION_KEY=${OPEN_NOTEBOOK_ENCRYPTION_KEY:-change-me-to-a-secret-string}
+      - OPEN_NOTEBOOK_PASSWORD=${OPEN_NOTEBOOK_PASSWORD:-}
+      - SURREAL_URL=ws://surrealdb:8000/rpc
+      - SURREAL_USER=${SURREAL_USER:-root}
+      - SURREAL_PASSWORD=${SURREAL_PASSWORD:-root}
+      - SURREAL_NAMESPACE=open_notebook
+      - SURREAL_DATABASE=open_notebook
+      - OLLAMA_API_BASE=http://host.docker.internal:11434
+      - API_URL=http://127.0.0.1:5055
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./notebook_data:/app/data
+    depends_on:
+      - surrealdb
+    restart: unless-stopped

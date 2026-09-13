@@ -90,6 +90,7 @@ NAS / caméra / DHCP `10.0.0.100–200` : **aspirational**. Scripts `deploy/` **
 | Rust Core | `0.0.0.0:8080` | `gaia-rust-core` — **non compilé** ici |
 | Qdrant | `127.0.0.1:6333` | **off** dans `DEFAULTS` ; **on** dans `gaia.minipc.json` |
 | RAG compose | `:8000` | `deploy/mini-pc/docker-compose.yml` — **non joué** |
+| Open Notebook | `:8502` UI / `:5055` API | `deploy/open-notebook/` — `docker compose up -d` ; Ollama hôte |
 | UDP mesh kernel | `224.0.0.150:15050` | `kernel/transport.py` (`GAIA_TRANSPORT_PORT`) |
 | JSON `transport_port` | `8701` | Mini-PC JSON — **≠** bind UDP 15050 |
 | Repli `peer_status` | `8701` | `DEFAULTS.peer_port` (plus de troisième port 18991) |
@@ -127,6 +128,7 @@ Le README de `main` disait « 12 onglets ». Le code (`apps/pentest_hub/panel.py
 - **Indexation** : PDF, DOCX, TXT, MD, CSV, JSON, LOG (`modules/rag_docs.py`)
 - **Recherche sémantique** : embeddings Ollama + Qdrant **si** `qdrant_enabled` — **false** dans `DEFAULTS`
 - Chat contextuel / drag & drop : présents dans l’UI — **non validés live** ici
+- **Open Notebook** (onglet Documents) : sidecar Docker, `deploy/open-notebook/` — `docker compose up -d`. API down → Opal reste ouvert, RAG local intact.
 
 ### 🎨 Thème Cuivre/Noir
 
