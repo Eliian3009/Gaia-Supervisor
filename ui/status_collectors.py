@@ -19,20 +19,51 @@ def safe_call(fn: Callable[..., Any], default: Any = None) -> Any:
         return default
 
 
+def _rust_system_metrics() -> dict | None:
+    """CPU/RAM via gaia-system si la cdylib est chargée (None sinon / tests)."""
+    try:
+        from modules.gaia_ffi import is_crate_available, system_telemetry
+
+        if not is_crate_available("system"):
+            return None
+        res = system_telemetry()
+        tel = res.get("telemetry") if res.get("ok") else None
+        if not isinstance(tel, dict):
+            return None
+        cpu = tel.get("cpu_usage_percent")
+        mem = tel.get("memory_usage_percent")
+        return {
+            "cpu": int(cpu) if isinstance(cpu, (int, float)) else None,
+            "ram": int(mem) if isinstance(mem, (int, float)) else None,
+            "host": tel.get("host_name"),
+        }
+    except Exception:
+        return None
+
+
 def collect_resources() -> dict:
     """Collecte les métriques CPU, RAM, GPU, disque."""
     cpu_pct = ram_pct = gpu_pct = None
     disk_text = "Disque : —"
     summary_parts: list[str] = []
 
+    rust = _rust_system_metrics()
+    if rust:
+        cpu_pct = rust.get("cpu")
+        ram_pct = rust.get("ram")
+        if rust.get("host"):
+            summary_parts.append(str(rust["host"]))
+
     diag = safe_call(lambda: __import__("hardware_diag", fromlist=["diagnose"]).diagnose())
     if isinstance(diag, dict):
         cpu = diag.get("cpu") or {}
         ram = diag.get("ram") or {}
-        cpu_pct = cpu.get("percent")
-        ram_pct = ram.get("percent")
+        if cpu_pct is None:
+            cpu_pct = cpu.get("percent")
+        if ram_pct is None:
+            ram_pct = ram.get("percent")
         plat = diag.get("platform") or {}
-        if plat.get("system"):
+        if plat.get("system") and not rust:
             summary_parts.append(f"{plat.get('system')} {plat.get('release', '')}".strip())
 
     if cpu_pct is None:
@@ -155,9 +186,30 @@ def format_devices() -> str:
     return "\n".join(lines) if lines else "Aucun périphérique détecté"
 
 
+def _rust_network_line() -> str | None:
+    """Ligne télémétrie native (interfaces + connectivité) si DLL présente."""
+    try:
+        from modules.gaia_ffi import is_crate_available, network_telemetry
+
+        if not is_crate_available("network"):
+            return None
+        res = network_telemetry()
+        tel = res.get("telemetry") if res.get("ok") else None
+        if not isinstance(tel, dict):
+            return None
+        n_if = tel.get("interfaces_count", "?")
+        conn = tel.get("connectivity", "?")
+        return f"🖧 {n_if} interface(s) · {conn} [rust]"
+    except Exception:
+        return None
+
+
 def format_network() -> str:
     """Formatte l'état du réseau (Wi-Fi, Bluetooth)."""
     lines: list[str] = []
+    rust_line = _rust_network_line()
+    if rust_line:
+        lines.append(rust_line)
     try:
         try:
             from network_devices import wifi_status

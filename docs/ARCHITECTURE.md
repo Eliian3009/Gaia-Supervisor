@@ -478,15 +478,15 @@ docs_query(question) → similarité cosinus → top_k résultats
 ```
 modules/gaia_ffi.py — Bridge ctypes → Rust DLL
 ├── Chargement DLL (Windows .dll, Linux .so, macOS .dylib)
-├── Types FFI (wifi_scan_ffi, bt_scan_ffi, usb_scan_ffi, etc.)
+├── Types FFI (wifi_*, bt_*, usb_scan, network_telemetry/snapshot/diagnostic)
+├── create / system / knowledge (cdylib séparées)
 ├── Parsing JSON des réponses
 └── Fallback Python si DLL absente
 
 modules/gaia_rust_bridge.py — Wrapper Pythonique
-├── wifi_scan() → dict[str, Any]
-├── wifi_status() → dict[str, Any]
-├── bt_scan() → dict[str, Any]
-├── usb_scan() → dict[str, Any]
+├── wifi_scan() / wifi_status() / bt_* / usb_scan()
+├── network_telemetry() / network_snapshot() / network_diagnostic()
+├── create_status / dream_seed / system_telemetry / knowledge_search
 └── is_rust_available() → bool
 ```
 

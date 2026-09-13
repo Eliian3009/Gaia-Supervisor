@@ -44,12 +44,27 @@ copy /Y target\release\gaia_knowledge.dll ..\modules\gaia_knowledge.dll
 
 `GAIA_TEST_MODE=1` désactive tout chargement natif (pytest).
 
+## État des crates (FFI Opal)
+
+| Crate | cdylib | FFI C | Pont Python | Appel Opal | Manque pour Opal |
+|-------|--------|-------|-------------|------------|------------------|
+| `gaia-network` | oui | Wi-Fi / BT / USB + **télémétrie / snapshot / diagnostic** | `gaia_ffi` / `gaia_rust_bridge` | `apps/network` (scan + onglet Santé), `ui/status_collectors` | connexion guidée (`connection`), deep_diagnostic (volontairement hors FFI — pas un hub pentest) |
+| `gaia-create` | oui | probe ComfyUI, generate, poll job, dream_seed, probe voix | idem | `creation_hub`, `imagegen` (statut), `dreams` | `imagegen` génère encore via `modules.image_gen` (pipeline Python) |
+| `gaia-system` | oui | telemetry / snapshot / diagnostic | idem | `apps/system_panel`, `apps/health` (télémétrie + diagnostic natif) | peer HTTP reste Python (`observability`) |
+| `gaia-knowledge` | oui | `knowledge_search_path_ffi` | idem | `core/knowledge.search_all` | index persistant / RAG Python inchangé |
+| `gaia-chat` | rlib | — | — | — | orchestrateur encore Python |
+| `gaia-trust` | rlib | — | — | `core/confirm_tokens.py` | jetons Trust=0 Python |
+| `gaia-audit` | rlib | — | — | `core/log_event` | journal Python |
+| `gaia-productivity` | rlib | — | — | apps agenda / tâches | SQLite Rust non branché |
+| `gaia-core` | rlib | — | — | — | skills / autopilot Python |
+| `gaia-desktop` | Tauri | commandes desktop | — | **pas** le shell Opal | assemblage optionnel |
+
 ## FFI exposé
 
 | Crate | Symboles C | Fallback Python |
 |-------|------------|-----------------|
-| `gaia-network` | `wifi_*_ffi`, `bt_*_ffi`, `usb_scan_ffi` | `modules/network_devices.py`, `bluetooth_devices.py` |
-| `gaia-create` | `create_probe_comfyui_ffi`, `create_generate_image_ffi`, `create_dream_seed_ffi` | `modules/comfyui_client.py` + graine locale |
+| `gaia-network` | `wifi_*_ffi`, `bt_*_ffi`, `usb_scan_ffi`, `network_telemetry_ffi`, `network_snapshot_ffi`, `network_diagnostic_ffi` | `modules/network_devices.py`, `bluetooth_devices.py` + fallback télémétrie |
+| `gaia-create` | `create_probe_comfyui_ffi`, `create_generate_image_ffi`, `create_poll_job_ffi`, `create_dream_seed_ffi` | `modules/comfyui_client.py` + graine locale |
 | `gaia-system` | `system_telemetry_ffi`, `system_snapshot_ffi`, `system_diagnostic_ffi` | `core/observability.py` |
 | `gaia-knowledge` | `knowledge_search_path_ffi` | `core/knowledge.search_all` |
 

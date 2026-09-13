@@ -168,6 +168,7 @@ class NetworkPanel(BaseAppPanel):
         tabs.addTab(self._wifi_tab(), "Wi-Fi")
         tabs.addTab(self._bt_tab(), "Bluetooth")
         tabs.addTab(self._usb_tab(), "USB")
+        tabs.addTab(self._health_tab(), "Santé")
         if simple_ui_enabled():
             self.add_expert_section(tabs, "Détails Wi-Fi / Bluetooth / USB")
         else:
@@ -274,6 +275,59 @@ class NetworkPanel(BaseAppPanel):
         self.usb_brut.setMaximumHeight(100)
         layout.addWidget(self.usb_brut)
         return page
+
+    def _health_tab(self) -> QWidget:
+        """Onglet Santé — télémétrie / diagnostic réseau (Rust si disponible)."""
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        self.net_health_status = QLabel("Télémétrie réseau — prêt")
+        self.net_health_status.setObjectName("muted")
+        layout.addWidget(self.net_health_status)
+        self.net_health_detail = QPlainTextEdit()
+        self.net_health_detail.setReadOnly(True)
+        layout.addWidget(self.net_health_detail, 1)
+        btn = QPushButton("Rafraîchir télémétrie")
+        btn.setToolTip(
+            "Lire la télémétrie et le diagnostic réseau (bibliothèque Rust, sinon Python)"
+        )
+        btn.clicked.connect(self._refresh_network_health)
+        layout.addWidget(btn)
+        return page
+
+    def _refresh_network_health(self) -> None:
+        """Lecture seule : télémétrie + diagnostic via le pont FFI."""
+        try:
+            from modules.gaia_rust_bridge import network_diagnostic, network_telemetry
+
+            tel = network_telemetry()
+            diag = network_diagnostic()
+        except Exception as exc:
+            self.net_health_status.setText(f"Télémétrie indisponible : {exc}")
+            return
+        backend = tel.get("backend") or diag.get("backend") or "?"
+        t = tel.get("telemetry") if tel.get("ok") else {}
+        d = diag.get("diagnostic") if diag.get("ok") else {}
+        if not isinstance(t, dict):
+            t = {}
+        if not isinstance(d, dict):
+            d = {}
+        conn = t.get("connectivity", "—")
+        n_if = t.get("interfaces_count", "—")
+        status = d.get("status", "—")
+        summary = f"Santé {status} · {n_if} interface(s) · {conn} [{backend}]"
+        self.net_health_status.setText(summary)
+        lines = [
+            f"backend: {backend}",
+            f"source: {t.get('source', '—')}",
+            f"IP primaire: {t.get('primary_ip') or '—'}",
+            f"Wi-Fi: {t.get('wifi_state', '—')}",
+            f"Bluetooth: {t.get('bluetooth_state', '—')}",
+        ]
+        for issue in d.get("issues") or []:
+            if isinstance(issue, dict):
+                lines.append(f"• {issue.get('severity', '')}: {issue.get('message', '')}")
+        self.net_health_detail.setPlainText("\n".join(lines))
+        self.set_status(summary, bool(tel.get("ok")))
 
     def _toggle_usb_brut(self, visible: bool) -> None:
         self.usb_brut.setVisible(visible)
@@ -500,6 +554,7 @@ class NetworkPanel(BaseAppPanel):
     def refresh(self) -> None:
         self._wifi_status()
         self._bt_status()
+        self._refresh_network_health()
 
     def _wifi_status(self) -> None:
         res = self._call("network", "wifi_status")

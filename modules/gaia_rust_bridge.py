@@ -29,12 +29,16 @@ from modules.gaia_ffi import (
     dll_info,
     create_status,
     create_generate_image,
+    create_poll_job,
     dream_seed,
     create_probe_voice,
     system_telemetry,
     system_snapshot,
     system_diagnostic,
     knowledge_search,
+    network_telemetry,
+    network_snapshot,
+    network_diagnostic,
 )
 
 

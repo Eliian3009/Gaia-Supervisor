@@ -71,6 +71,49 @@ class TestSystemFallback:
         assert "ok" in res
 
 
+class TestNetworkServiceFallback:
+    """Télémétrie / diagnostic réseau — fallback Python sous GAIA_TEST_MODE."""
+
+    def test_network_telemetry_ok_contract(self):
+        from modules.gaia_ffi import network_telemetry
+
+        res = network_telemetry()
+        assert isinstance(res, dict)
+        assert res.get("ok") is True
+        assert res.get("backend") == "python"
+        tel = res.get("telemetry")
+        assert isinstance(tel, dict)
+        assert "interfaces_count" in tel
+        assert "connectivity" in tel
+        assert tel.get("source") == "python-fallback"
+        assert tel.get("is_simulated") is True
+
+    def test_network_snapshot_ok_contract(self):
+        from modules.gaia_ffi import network_snapshot
+
+        res = network_snapshot()
+        assert res.get("ok") is True
+        assert res.get("backend") == "python"
+        assert isinstance(res.get("snapshot"), dict)
+
+    def test_network_diagnostic_ok_contract(self):
+        from modules.gaia_ffi import network_diagnostic
+
+        res = network_diagnostic()
+        assert res.get("ok") is True
+        assert res.get("backend") == "python"
+        diag = res.get("diagnostic")
+        assert isinstance(diag, dict)
+        assert diag.get("status") in ("normal", "degraded", "critical")
+
+    def test_create_poll_job_empty_id_is_error(self):
+        from modules.gaia_ffi import create_poll_job
+
+        res = create_poll_job("  ")
+        assert res.get("ok") is False
+        assert "job_id" in res.get("error", "").lower()
+
+
 class TestKnowledgeFallback:
     def test_empty_query_rejected(self):
         from modules.gaia_ffi import knowledge_search
@@ -90,19 +133,26 @@ class TestKnowledgeFallback:
 class TestBridgeExports:
     def test_rust_bridge_reexports_new_api(self):
         from modules.gaia_rust_bridge import (
+            create_poll_job,
             create_status,
             dream_seed,
             is_crate_available,
             knowledge_search,
+            network_diagnostic,
+            network_telemetry,
             system_telemetry,
         )
 
         assert callable(create_status)
+        assert callable(create_poll_job)
         assert callable(dream_seed)
         assert callable(system_telemetry)
+        assert callable(network_telemetry)
+        assert callable(network_diagnostic)
         assert callable(knowledge_search)
         assert is_crate_available("create") is False
         assert is_crate_available("system") is False
+        assert is_crate_available("network") is False
 
     def test_dll_info_lists_crates(self):
         from modules.gaia_ffi import dll_info, native_lib_name

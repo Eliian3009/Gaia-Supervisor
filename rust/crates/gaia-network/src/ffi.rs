@@ -2,10 +2,29 @@
 //! All functions return JSON strings that must be freed with `free_string`.
 
 use std::ffi::{c_char, CStr, CString};
+use std::sync::OnceLock;
 
 use crate::bluetooth::{bt_scan, bt_status, bt_pair, bt_connect, bt_disconnect, bt_sync};
+use crate::collector::SysinfoNetworkCollector;
+use crate::service::NetworkService;
 use crate::usb::usb_scan;
 use crate::wifi::{wifi_scan, wifi_status, wifi_connect, wifi_disconnect};
+use crate::{network_diagnostic_json, network_snapshot_json, network_telemetry_json};
+
+fn to_raw(s: String) -> *mut c_char {
+    CString::new(s.replace('\0', ""))
+        .unwrap_or_else(|_| CString::new("{\"ok\":false,\"error\":\"nul\"}").expect("static"))
+        .into_raw()
+}
+
+fn service() -> &'static NetworkService {
+    static SVC: OnceLock<NetworkService> = OnceLock::new();
+    SVC.get_or_init(|| {
+        NetworkService::new(Box::new(
+            SysinfoNetworkCollector::new().with_source("rust-sysinfo-ffi"),
+        ))
+    })
+}
 
 /// Free a string previously allocated by Rust.
 #[no_mangle]
@@ -209,5 +228,32 @@ pub extern "C" fn usb_scan_ffi() -> *mut c_char {
             let json = serde_json::json!({"ok": false, "error": e.to_string()});
             CString::new(json.to_string()).unwrap().into_raw()
         }
+    }
+}
+
+/// Télémétrie réseau (interfaces, connectivité, Wi-Fi / BT). Lecture seule.
+#[no_mangle]
+pub extern "C" fn network_telemetry_ffi() -> *mut c_char {
+    match service().get_telemetry() {
+        Ok(summary) => to_raw(network_telemetry_json(&summary)),
+        Err(e) => to_raw(serde_json::json!({"ok": false, "error": e.to_string()}).to_string()),
+    }
+}
+
+/// Snapshot réseau complet. Lecture seule.
+#[no_mangle]
+pub extern "C" fn network_snapshot_ffi() -> *mut c_char {
+    match service().get_snapshot() {
+        Ok(snap) => to_raw(network_snapshot_json(&snap)),
+        Err(e) => to_raw(serde_json::json!({"ok": false, "error": e.to_string()}).to_string()),
+    }
+}
+
+/// Diagnostic santé réseau (issues + remédiations lecture seule).
+#[no_mangle]
+pub extern "C" fn network_diagnostic_ffi() -> *mut c_char {
+    match service().run_diagnostic() {
+        Ok(diag) => to_raw(network_diagnostic_json(&diag)),
+        Err(e) => to_raw(serde_json::json!({"ok": false, "error": e.to_string()}).to_string()),
     }
 }

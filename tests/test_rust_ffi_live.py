@@ -17,15 +17,25 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 
-def _find_so(stem: str) -> Path | None:
+def _find_so(stem: str, required_symbol: str | None = None) -> Path | None:
+    """Préfère rust/target (build frais) à modules/ (copie parfois périmée)."""
     name = f"lib{stem}.so" if sys.platform != "win32" else f"{stem}.dll"
-    for p in (
-        ROOT / "modules" / name,
+    candidates = (
         ROOT / "rust" / "target" / "debug" / name,
         ROOT / "rust" / "target" / "release" / name,
-    ):
-        if p.exists():
+        ROOT / "modules" / name,
+    )
+    for p in candidates:
+        if not p.exists():
+            continue
+        if required_symbol is None:
             return p
+        try:
+            lib = ctypes.CDLL(str(p))
+            getattr(lib, required_symbol)
+            return p
+        except (AttributeError, OSError):
+            continue
     return None
 
 
@@ -63,6 +73,20 @@ def test_live_create_dream_seed_ffi():
     )
     assert data["ok"] is True
     assert data["dream"]["id"].startswith("reve-")
+
+
+def test_live_network_telemetry_ffi():
+    so = _find_so("gaia_network", required_symbol="network_telemetry_ffi")
+    if so is None:
+        pytest.skip("libgaia_network.so / gaia_network.dll absent (symbole network_telemetry_ffi)")
+    lib = ctypes.CDLL(str(so))
+    lib.network_telemetry_ffi.restype = ctypes.c_void_p
+    lib.free_string.argtypes = [ctypes.c_void_p]
+    data = _decode_and_free(lib, lib.network_telemetry_ffi(), "free_string")
+    assert data["ok"] is True
+    assert "telemetry" in data
+    assert "interfaces_count" in data["telemetry"]
+    assert "connectivity" in data["telemetry"]
 
 
 def test_live_knowledge_search_path_ffi(tmp_path):

@@ -43,3 +43,18 @@ pub use usb::{
     usb_scan, usb_detect_changes,
     UsbDevice, UsbScanResult, UsbChanges, UsbError,
 };
+
+/// Enveloppe JSON télémétrie réseau pour le pont ctypes.
+pub fn network_telemetry_json(summary: &NetworkTelemetrySummary) -> String {
+    serde_json::json!({"ok": true, "telemetry": summary}).to_string()
+}
+
+/// Enveloppe JSON snapshot réseau pour le pont ctypes.
+pub fn network_snapshot_json(snapshot: &NetworkSnapshot) -> String {
+    serde_json::json!({"ok": true, "snapshot": snapshot}).to_string()
+}
+
+/// Enveloppe JSON diagnostic réseau pour le pont ctypes.
+pub fn network_diagnostic_json(diagnostic: &NetworkHealthDiagnostic) -> String {
+    serde_json::json!({"ok": true, "diagnostic": diagnostic}).to_string()
+}

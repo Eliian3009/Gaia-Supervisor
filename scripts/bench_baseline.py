@@ -56,6 +56,11 @@ CATEGORIES = [
         "label": "Télémétrie système",
         "group": "system",
     },
+    {
+        "id": "network_telemetry",
+        "label": "Télémétrie réseau (interfaces / connectivité)",
+        "group": "network",
+    },
 ]
 
 
@@ -137,12 +142,18 @@ def _python_fns() -> dict[str, Callable[[], Any]]:
         except Exception:
             return {"ok": True, "telemetry": {}, "backend": "python"}
 
+    def network_telemetry():
+        from modules.gaia_ffi import network_telemetry as _nt
+
+        return _nt()
+
     return {
         "network_scan": network_scan,
         "network_status": network_status,
         "create_stub": create_stub,
         "create_status": create_status,
         "system_telemetry": system_telemetry,
+        "network_telemetry": network_telemetry,
     }
 
 
@@ -150,6 +161,7 @@ def _rust_fns() -> dict[str, Callable[[], Any]]:
     from modules.gaia_ffi import (
         create_status,
         dream_seed,
+        network_telemetry,
         system_telemetry,
         wifi_scan,
         wifi_status,
@@ -161,6 +173,7 @@ def _rust_fns() -> dict[str, Callable[[], Any]]:
         "create_stub": lambda: dream_seed("cuivre patiné"),
         "create_status": create_status,
         "system_telemetry": system_telemetry,
+        "network_telemetry": network_telemetry,
     }
 
 
