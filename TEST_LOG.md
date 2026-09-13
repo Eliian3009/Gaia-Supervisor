@@ -496,6 +496,15 @@ Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=
 - **Erreurs** : (aucune sur le sous-ensemble Open Notebook)
 - **Notes** : Docker non lancé (volontaire). GUI offscreen uniquement. Motif = GREEN après client + onglet RagPanel + sidecar compose.
 
+## 2026-09-13 02:20 — open-notebook-tab-compact
+
+- **Résultat** : PASS
+- **Commande / action** : rejeu `pytest tests/test_open_notebook.py tests/gui/test_rag_open_notebook.py tests/test_live_status.py` ; captures offscreen RagPanel (API simulée up/down)
+- **Attendu** : 28 verts ; onglet compact avec ask visible ; fallback hors ligne
+- **Observé** : **28 passed** ; captures `/opt/cursor/artifacts/rag_open_notebook_online.png` et `rag_open_notebook_offline.png` ; ask « Qu'est-ce que Gaia ? » + réponse mockée ; message Docker arrêté
+- **Erreurs** : (aucune)
+- **Notes** : motif = QScrollArea + hauteurs réduites (ask était hors viewport). Thème Orange Rouille non appliqué (panneau isolé hors GaiaOpalWindow). `test_primary_actions_callable` FAIL préexistant (`cryptography` absent du venv).
+
 
 
 

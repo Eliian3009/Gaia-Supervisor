@@ -20,6 +20,7 @@ from PyQt6.QtCore import Qt, QTimer, QThread, QUrl, pyqtSignal
 from PyQt6.QtGui import QDesktopServices, QDragEnterEvent, QDropEvent
 from PyQt6.QtWidgets import (
     QFileDialog,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QListWidget,
@@ -29,6 +30,7 @@ from PyQt6.QtWidgets import (
     QPlainTextEdit,
     QProgressBar,
     QPushButton,
+    QScrollArea,
     QTabWidget,
     QVBoxLayout,
     QWidget,
@@ -575,6 +577,8 @@ class RagPanel(BaseAppPanel):
     def _open_notebook_tab(self) -> QWidget:
         page = QWidget()
         layout = QVBoxLayout(page)
+        layout.setContentsMargins(4, 4, 4, 4)
+        layout.setSpacing(8)
 
         info = QLabel(
             "Carnets et sources Open Notebook (sidecar Docker). "
@@ -609,7 +613,7 @@ class RagPanel(BaseAppPanel):
         nb_label = QLabel("Carnets")
         layout.addWidget(nb_label)
         self.onb_notebook_list = QListWidget()
-        self.onb_notebook_list.setMaximumHeight(120)
+        self.onb_notebook_list.setMaximumHeight(72)
         self.onb_notebook_list.itemSelectionChanged.connect(self._on_onb_notebook_selected)
         layout.addWidget(self.onb_notebook_list)
 
@@ -625,23 +629,22 @@ class RagPanel(BaseAppPanel):
         src_label = QLabel("Sources")
         layout.addWidget(src_label)
         self.onb_sources_list = QListWidget()
-        self.onb_sources_list.setMaximumHeight(140)
+        self.onb_sources_list.setMaximumHeight(72)
         layout.addWidget(self.onb_sources_list)
 
         src_row = QHBoxLayout()
         self.onb_source_title = QLineEdit()
         self.onb_source_title.setPlaceholderText("Titre de la source")
         src_row.addWidget(self.onb_source_title)
+        add_src_btn = QPushButton("Ajouter une source texte")
+        add_src_btn.clicked.connect(self._add_onb_text_source)
+        src_row.addWidget(add_src_btn)
         layout.addLayout(src_row)
 
         self.onb_source_text = QPlainTextEdit()
         self.onb_source_text.setPlaceholderText("Coller un texte à indexer dans Open Notebook…")
-        self.onb_source_text.setMaximumHeight(100)
+        self.onb_source_text.setMaximumHeight(64)
         layout.addWidget(self.onb_source_text)
-
-        add_src_btn = QPushButton("Ajouter une source texte")
-        add_src_btn.clicked.connect(self._add_onb_text_source)
-        layout.addWidget(add_src_btn)
 
         ask_row = QHBoxLayout()
         self.onb_ask_input = QLineEdit()
@@ -656,9 +659,14 @@ class RagPanel(BaseAppPanel):
         self.onb_ask_result = QPlainTextEdit()
         self.onb_ask_result.setReadOnly(True)
         self.onb_ask_result.setPlaceholderText("La réponse ou les extraits s'afficheront ici…")
+        self.onb_ask_result.setMinimumHeight(90)
         layout.addWidget(self.onb_ask_result, 1)
 
-        return page
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setWidget(page)
+        return scroll
 
     def _set_onb_down(self, error: str = "") -> None:
         detail = (error or "API injoignable").strip()
