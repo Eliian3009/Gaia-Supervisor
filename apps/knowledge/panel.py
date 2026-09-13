@@ -43,6 +43,10 @@ class KnowledgePanel(BaseAppPanel):
         btn_idx.clicked.connect(self._on_index)
         row.addWidget(btn_add)
         row.addWidget(btn_idx)
+        rag_btn = QPushButton("📚 Documents RAG")
+        rag_btn.setToolTip("Ouvrir l'indexation PDF/DOCX/TXT/MD et le chat contextuel")
+        rag_btn.clicked.connect(lambda: self.open_app_requested.emit("rag"))
+        row.addWidget(rag_btn)
         self.body_layout.addLayout(row)
 
         self._search = QLineEdit()

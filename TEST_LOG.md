@@ -3,6 +3,33 @@
 Journal unique des vérifications réellement exécutées (agent cloud, 2026-09-11).
 Environnement : Linux, Python 3.12.3, venv `/workspace/.venv`, `QT_QPA_PLATFORM=offscreen`.
 
+## 2026-09-11 22:50 — opal-functional-new-tests
+
+- **Résultat** : PASS
+- **Commande / action** : `QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest tests/test_theme_boot.py tests/test_provider_manager.py tests/test_network_control.py tests/test_skills_tools_catalog.py tests/test_rag_opal_wiring.py tests/test_pentest_offensive_refused.py -q`
+- **Attendu** : thème Orange Rouille, 19 providers + Ollama live, FFI/fallback réseau FR, catalogue skills lecture seule, RAG registre+smoke, pentest offensif refusé
+- **Observé** : **20 passed** in 0.24s
+- **Erreurs** : (aucune)
+- **Notes** : log `/opt/cursor/artifacts/pytest_opal_functional.log`
+
+## 2026-09-11 22:51 — test_imports-compileall
+
+- **Résultat** : PASS
+- **Commande / action** : `.venv/bin/python -m tests.test_imports` ; `python -m compileall` sur les modules touchés
+- **Attendu** : imports smoke verts ; bytecode OK
+- **Observé** : `4/4 PASS`, SKIP cadquery ; `COMPILE_OK`
+- **Erreurs** : (aucune)
+- **Notes** : `gaia_opal` importable avec PyQt6
+
+## 2026-09-11 22:52 — related-suite-notes
+
+- **Résultat** : PASS (ciblé rust_bridge / skills / rag v122)
+- **Commande / action** : pytest `test_rust_bridge.py` `test_v122_capture_rag.py` `test_skills_imported.py` (+ panels_smoke)
+- **Attendu** : pas de régression FFI / RAG / skills
+- **Observé** : rust_bridge + v122 + skills verts ; `test_all_panels_importable` FAIL `cryptography` absent (dette venv, hors scope)
+- **Erreurs** : `mail: ModuleNotFoundError: cryptography`
+- **Notes** : `test_generate_wasteland_textures` FAIL `PIL` absent (préexistant). `test_integration` segfault Qt hors QApplication (préexistant). Non rejoués après correctif typo Qt-safe.
+
 ## 2026-09-11 14:30 — env-pip-requirements
 
 - **Résultat** : PASS

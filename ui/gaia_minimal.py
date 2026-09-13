@@ -41,6 +41,7 @@ class GaiaMinimalShell(QWidget):
 
     _SUGGESTIONS = (
         "Scanne le wifi",
+        "Mes documents",
         "Mon agenda",
         "Mémorise une note importante",
         "Génère une image",
@@ -200,6 +201,9 @@ class GaiaMinimalShell(QWidget):
         self._on_drawer("media", self._btn_media.isChecked())
 
     def _use_suggestion(self, text: str) -> None:
+        if text == "Mes documents":
+            self.open_app_requested.emit("rag")
+            return
         self._input.setText(text)
         self._input.setFocus()
         if text.endswith("…"):
