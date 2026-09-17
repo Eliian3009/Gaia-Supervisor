@@ -1,0 +1,13 @@
+{
+  "name": "persona-zen",
+  "version": "1.0",
+  "created_at": "2026-09-17T03:31:48+00:00",
+  "payload": {
+    "greeting": "Bonjour",
+    "tone": "calme"
+  },
+  "meta": {
+    "instance": "A"
+  },
+  "sha256": "779b35046c5eee9f28a038e635b3e30f254a008b728705d17277c67a99cea45d"
+}

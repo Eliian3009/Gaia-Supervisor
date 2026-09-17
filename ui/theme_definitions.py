@@ -337,7 +337,43 @@ THEMES = {
         "mono":     False,
         "leather":  False,
     },
-}
 
+    "Gravure Industrielle": {
+        "name": "Gravure Industrielle",
+        "desc": "Gravure renaissance + atelier industriel — cuivre, fer, parchemin",
+        "minimal": True,
+        "bg":       "#14110e",
+        "panel":    "#1a1612",
+        "panel2":   "#221c16",
+        "line":     "#5c4632",
+        "accent":   "#c47a3a",
+        "accent2":  "#e0a05a",
+        "ink":      "#e8dcc8",
+        "muted":    "#a89880",
+        "dim":      "#7a6a55",
+        "sel":      "#2a2218",
+        "green":    "#8fbc8f",
+        "red":      "#c45c4a",
+        "gold":     "#d4a84b",
+        "purple":   "#9a7b9a",
+        "bar":      "#0e0c0a",
+        "on_accent": "#1a1208",
+        "crt_phos":    "#8a5a28",
+        "crt_phos_hi": "#e8a04a",
+        "crt_plastic": "#5a3a1e",
+        "crt_off":     "#1a0f06",
+        "crt_on":      "#2a1606",
+        "crt_scan":    "#5F000000",
+        "crt_burn":    "#28000000",
+        "vignette":    "#78000000",
+        "monitor_bg":    "rgba(20,17,14,0.94)",
+        "monitor_border": "#5c4632",
+        "cat": {"travail": "#c47a3a", "perso": "#8fbc8f", "urgent": "#c45c4a"},
+        "mono":     False,
+        "leather":  True,
+        "wasteland": True,
+    }
+
+}
 THEME_NAMES = list(THEMES.keys())
-THEME_DEFAULT = "Glass Pro"
+THEME_DEFAULT = "Gravure Industrielle"

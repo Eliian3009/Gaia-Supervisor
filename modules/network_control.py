@@ -6,6 +6,8 @@ import tempfile
 import os
 from typing import Optional
 
+from PyQt6.QtCore import QThread, pyqtSignal
+
 
 def run_cmd(cmd: str, timeout: int = 15) -> tuple[int, str, str]:
     """Exécute une commande et retourne (returncode, stdout, stderr)."""
@@ -286,3 +288,32 @@ Disable-PnpDevice -InstanceId '{instance_id}' -Confirm:$false
     if code != 0:
         return False, f"Erreur: {err}"
     return True, "Périphérique désactivé"
+
+# ══════════════════════════════════════════════════════════════════════════
+# QTHREAD POUR SCAN RÉSEAU (asynchrone - ne fige pas l'UI)
+# ══════════════════════════════════════════════════════════════════════════
+class NetworkScanThread(QThread):
+    """Thread pour exécuter les scans réseau sans bloquer l'interface."""
+    scan_finished = pyqtSignal(str, object)  # device_type, results/payload
+    scan_error = pyqtSignal(str, str)  # device_type, error_message
+
+    def __init__(self, device_type: str, parent=None):
+        super().__init__(parent)
+        self.device_type = device_type
+
+    def run(self):
+        """Exécute le scan dans un thread séparé."""
+        try:
+            if self.device_type == "wifi":
+                devices = wifi_scan()
+                self.scan_finished.emit("wifi", devices)
+            elif self.device_type == "bluetooth":
+                devices = bluetooth_scan()
+                self.scan_finished.emit("bluetooth", devices)
+            elif self.device_type == "usb":
+                devices = usb_scan()
+                self.scan_finished.emit("usb", devices)
+            else:
+                self.scan_error.emit(self.device_type, "Type de scan inconnu")
+        except Exception as e:
+            self.scan_error.emit(self.device_type, str(e))
