@@ -779,8 +779,43 @@ class BaseAppPanel(QWidget):
         # Trust gate — avant log / registry (évite exécution silencieuse)
         try:
             from core.trust_mode import gate_tool
-            blocked = gate_tool(tool.split(".")[-1], kwargs)
+            tool_name = tool.split(".")[-1]
+            blocked = gate_tool(tool_name, kwargs)
             if blocked is not None:
+                # Une seule invite UI si needs_confirm et pas déjà confirmé
+                already = bool(
+                    kwargs.get("user_confirmed")
+                    or kwargs.get("confirmed")
+                    or kwargs.get("confirm_token")
+                    or kwargs.get("_trust_prompted")
+                )
+                if (
+                    blocked.get("needs_confirm")
+                    and not already
+                    and not kwargs.get("skip_trust_prompt")
+                ):
+                    try:
+                        from ui.trust_controls import confirm_sensitive_tool
+                        accepted = confirm_sensitive_tool(
+                            self,
+                            tool_name,
+                            reason=str(blocked.get("error") or ""),
+                            zone=str(blocked.get("zone") or ""),
+                        )
+                    except Exception:
+                        accepted = False
+                    if accepted:
+                        retry = dict(kwargs)
+                        retry["user_confirmed"] = True
+                        retry["_trust_prompted"] = True
+                        try:
+                            from core.confirm_tokens import issue_token
+                            retry["confirm_token"] = issue_token(
+                                tool_name, str(retry.get("resource_id", "") or "")
+                            )
+                        except Exception:
+                            pass
+                        return self.call_tool(tool, **retry)
                 return blocked
         except Exception:
             pass

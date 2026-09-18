@@ -90,3 +90,40 @@ class TrustBadge(QLabel):
         self.refresh()
         self.mode_changed.emit(tm.mode())
         super().mousePressEvent(event)
+
+
+def confirm_sensitive_tool(
+    parent: Optional[QWidget],
+    tool: str,
+    *,
+    reason: str = "",
+    zone: str = "",
+) -> bool:
+    """Demande un Oui/Non avant une action sensible (ambre/rouge).
+
+    Retourne True seulement si l'utilisateur clique Oui.
+    En mode headless (pas de QApplication), retourne False (fail-safe).
+    """
+    try:
+        from PyQt6.QtWidgets import QApplication
+        if QApplication.instance() is None:
+            return False
+    except Exception:
+        return False
+
+    zone_lbl = f" [{zone}]" if zone else ""
+    detail = reason.strip() or "Cette action est classée sensible."
+    box = QMessageBox(parent)
+    box.setIcon(QMessageBox.Icon.Question)
+    box.setWindowTitle("Confirmation requise")
+    box.setText(f"Autoriser l'outil{zone_lbl} ?\n\n{tool}")
+    box.setInformativeText(
+        f"{detail}\n\n"
+        "Trust=0/1 : aucune mutation hors zone verte sans votre accord."
+    )
+    box.setStandardButtons(
+        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+    )
+    box.setDefaultButton(QMessageBox.StandardButton.No)
+    return box.exec() == QMessageBox.StandardButton.Yes
+
