@@ -132,23 +132,57 @@ Le README de `main` disait « 12 onglets ». Le code (`apps/pentest_hub/panel.py
 
 ### 🎨 Thème Cuivre/Noir
 
-Captures versionnées dans `docs/validation/screenshots/` (une par app + extras). Non revérifiées visuellement dans l’audit cloud.
+## Interface Gaia-Opal (Accueil Gravure — sept. 2026)
 
-| Cube | Ga-ia Hub |
-|------|-----------|
-| ![Cube](docs/validation/screenshots/cube.png) | ![Ga-ia](docs/validation/screenshots/gaia_hub.png) |
+Compagnon **Ga-iA** local-first, **Trust=0**, UI française PyQt6. Entrée : `gaia_opal.py` (lanceurs `Lancer-GaiaOpal*.bat`).
 
-| Chat | Réseau |
-|------|--------|
-| ![Chat](docs/validation/screenshots/chat.png) | ![Réseau](docs/validation/screenshots/network.png) |
+Thème **Gravure Industrielle** (cuivre / plaque) sur l'Accueil ; navigation par tuiles vers Chat, Projet, Création, Appareil, Connaissance, Réseau, Configuration.
 
-| Création | Vision |
-|----------|--------|
-| ![Création](docs/validation/screenshots/creation_hub.png) | ![Vision](docs/validation/screenshots/vision.png) |
+Captures à jour dans [`docs/validation/screenshots/`](docs/validation/screenshots/) (script : `scripts/capture_screenshots.py`).
 
-| Configuration | Terminal |
-|---------------|----------|
-| ![Configuration](docs/validation/screenshots/settings.png) | ![Terminal](docs/validation/screenshots/terminal.png) |
+| Accueil | Chat |
+|--------|------|
+| ![Accueil](docs/validation/screenshots/cube.png) | ![Chat](docs/validation/screenshots/chat.png) |
+
+| Projet | Réseau |
+|--------|--------|
+| ![Projet](docs/validation/screenshots/projet.png) | ![Réseau](docs/validation/screenshots/reseau.png) |
+
+| Création | Appareil |
+|----------|----------|
+| ![Création](docs/validation/screenshots/creation_hub.png) | ![Appareil](docs/validation/screenshots/appareil.png) |
+
+| Connaissance | Configuration |
+|--------------|---------------|
+| ![Connaissance](docs/validation/screenshots/connaissance.png) | ![Configuration](docs/validation/screenshots/settings.png) |
+
+| Danger | Vision |
+|--------|--------|
+| ![Danger](docs/validation/screenshots/danger.png) | ![Vision](docs/validation/screenshots/vision.png) |
+
+| DeepTutor | Reconnaissance |
+|-----------|----------------|
+| ![DeepTutor](docs/validation/screenshots/deeptutor.png) | ![Reconnaissance](docs/validation/screenshots/FaceRecognition.png) |
+
+| Voix | Providers |
+|-----|-----------|
+| ![Voix](docs/validation/screenshots/voice.png) | ![Providers](docs/validation/screenshots/providers.png) |
+
+| Documents (RAG) |
+|-----------------|
+| ![Documents](docs/validation/screenshots/rag.png) |
+
+### Tests Phase 1 — validés 2026-09-17
+
+| Test | Résultat | Détails |
+|------|----------|---------|
+| Fenêtre PyQt6 (headless) | OK | 1200×800, 15 pages accessibles sans crash |
+| WiFi / Bluetooth / USB | OK | Scans locaux |
+| Ollama API | OK | Modèles Qwen / Gaia locaux |
+| Build EXE (PyInstaller) | OK | `dist/Gaia-Opal-1.0_Final.exe` |
+
+Dépôt : [github.com/Eliian3009/Gaia-Supervisor](https://github.com/Eliian3009/Gaia-Supervisor) (privé) · Commit Accueil gravure : `2ae4dea`
+
 
 ---
 
