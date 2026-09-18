@@ -28,12 +28,27 @@ from PyQt6.QtCore import Qt, QTimer, QThread, pyqtSignal, QSize
 from PyQt6.QtGui import QFont, QPalette, QColor, QIcon, QImage, QPixmap, QAction
 
 from ui.theme_engine import apply_theme_opal
-from modules.camera_manager import CameraManager, camera_manager
-from modules.network_control import (
-    wifi_scan, wifi_status, wifi_connect, wifi_disconnect, wifi_enable, wifi_disable,
-    bluetooth_scan, bluetooth_status, bluetooth_enable, bluetooth_disable,
-    usb_scan, usb_status, run_cmd
-)
+
+# Imports lourds différés (camera / réseau) — chargés au premier usage UI
+_camera_manager = None
+_network_control = None
+
+
+def _get_camera_manager():
+    global _camera_manager
+    if _camera_manager is None:
+        from modules.camera_manager import camera_manager as _cm
+        _camera_manager = _cm
+    return _camera_manager
+
+
+def _net():
+    global _network_control
+    if _network_control is None:
+        from modules import network_control as _nc
+        _network_control = _nc
+    return _network_control
+
 
 def wifi_profiles():
     """Compat: wifi_profiles retiré du module — stub vide."""
@@ -1090,11 +1105,11 @@ class ReseauPage(QWidget):
         devices = []
         try:
             if device_type == "wifi":
-                devices = wifi_scan()
+                devices = _net().wifi_scan()
             elif device_type == "bluetooth":
-                devices = bluetooth_scan()
+                devices = _net().bluetooth_scan()
             elif device_type == "usb":
-                devices = usb_scan()
+                devices = _net().usb_scan()
         except Exception as e:
             logger.error(f"Erreur scan {device_type}: {e}")
         
@@ -1202,7 +1217,7 @@ class ReseauPage(QWidget):
                 continue
             results.append(f"   • {k}: {v}")
         if device_type == "wifi":
-            st = wifi_status()
+            st = _net().wifi_status()
             results.append(f"   • interface: {st}")
     
     def _analyze_selected(self, device_type):
@@ -1222,11 +1237,11 @@ class ReseauPage(QWidget):
         name = selected[0]
         if device_type == "wifi":
             results.append(f"⚡ Forçage WiFi: {name}")
-            ok, msg = wifi_enable()
+            ok, msg = _net().wifi_enable()
             results.append(f"   {'✅' if ok else '❌'} {msg}")
         elif device_type == "bluetooth":
             results.append(f"⚡ Forçage Bluetooth: {name}")
-            ok, msg = bluetooth_enable()
+            ok, msg = _net().bluetooth_enable()
             results.append(f"   {'✅' if ok else '❌'} {msg}")
         else:
             results.append(f"⚡ USB: {name} - Re-détection...")
@@ -1241,7 +1256,7 @@ class ReseauPage(QWidget):
         if device_type == "wifi":
             password, ok = QInputDialog.getText(self, "WiFi", f"Mot de passe pour {name}:")
             if ok:
-                ok, msg = wifi_connect(name, password)
+                ok, msg = _net().wifi_connect(name, password)
                 results.append(f"{'✅' if ok else '❌'} {msg}")
         elif device_type == "bluetooth":
             results.append(f"🔗 Appairage Bluetooth: {name}...")
@@ -1251,10 +1266,10 @@ class ReseauPage(QWidget):
     def _disconnect_device(self, device_type):
         results = self._get_results(device_type)
         if device_type == "wifi":
-            ok, msg = wifi_disconnect()
+            ok, msg = _net().wifi_disconnect()
             results.append(f"{'✅' if ok else '❌'} {msg}")
         elif device_type == "bluetooth":
-            ok, msg = bluetooth_disable()
+            ok, msg = _net().bluetooth_disable()
             results.append(f"{'✅' if ok else '❌'} {msg}")
         else:
             results.append("❌ USB: utilisez le Gestionnaire de périphériques")
@@ -1783,7 +1798,7 @@ class VisionPage(QWidget):
         return widget
     
     def _refresh_cameras(self):
-        cameras = self.camera_manager.detect_cameras()
+        cameras = self._get_camera_manager().detect_cameras()
         for combo in self.cam_combos:
             combo.clear()
             if cameras:
@@ -1831,7 +1846,7 @@ class VisionPage(QWidget):
                             self.vision_mic_combo.setCurrentIndex(self.vision_mic_combo.findData(m.index))
                             break
         # Cameras PnP
-        code, out, _ = run_cmd(
+        code, out, _ = _net().run_cmd(
             "powershell -NoProfile -Command \"Get-PnpDevice -Class Camera | Select-Object Name, Status | Format-List\"",
             timeout=10,
         )
@@ -1881,7 +1896,7 @@ class VisionPage(QWidget):
         elif combo is not None and combo.count() and "Aucune" in combo.currentText():
             self.cam_displays[index].setText("Aucune caméra")
             return
-        if self.camera_manager.open_camera(cam_idx):
+        if self._get_camera_manager().open_camera(cam_idx):
             self.cam_displays[index].setStyleSheet(
                 "background: #000; border: 1px solid #34d399; color: #34d399;"
             )
@@ -1901,7 +1916,7 @@ class VisionPage(QWidget):
 
     def _vision_tick(self, index):
         cam_idx = getattr(self, "_slot_cam", {}).get(index, index)
-        cam = self.camera_manager.get_camera(cam_idx)
+        cam = self._get_camera_manager().get_camera(cam_idx)
         if not cam:
             return
         frame = cam.get_frame()
@@ -1926,14 +1941,14 @@ class VisionPage(QWidget):
         if timer:
             timer.stop()
         cam_idx = getattr(self, "_slot_cam", {}).get(index, index)
-        self.camera_manager.close_camera(cam_idx)
+        self._get_camera_manager().close_camera(cam_idx)
         self.cam_displays[index].clear()
         self.cam_displays[index].setText(f"Caméra {index + 1}")
         self.cam_displays[index].setStyleSheet("background: #000; border: 1px solid #333; color: #666;")
 
     def _capture_cam(self, index):
         cam_idx = getattr(self, "_slot_cam", {}).get(index, index)
-        cam = self.camera_manager.get_camera(cam_idx)
+        cam = self._get_camera_manager().get_camera(cam_idx)
         if cam:
             path = f"capture_{index}_{int(time.time())}.png"
             frame = cam.get_frame()
@@ -2279,7 +2294,7 @@ class ConfigurationPage(QWidget):
             self.ram_metric.setValue(random.randint(30, 60))
         
         try:
-            code, out, _ = run_cmd("nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv,noheader,nounits", timeout=10)
+            code, out, _ = _net().run_cmd("nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv,noheader,nounits", timeout=10)
             if code == 0:
                 parts = out.strip().split(", ")
                 if len(parts) >= 3:
@@ -2301,7 +2316,7 @@ class ConfigurationPage(QWidget):
             self.vram_metric.setValue(random.randint(10, 30))
         
         self.devices_table.setRowCount(0)
-        code, out, _ = run_cmd("powershell -NoProfile -Command \"Get-PnpDevice | Where-Object {$_.Status -eq 'OK'} | Select-Object Class, Name | Format-List\"", timeout=10)
+        code, out, _ = _net().run_cmd("powershell -NoProfile -Command \"Get-PnpDevice | Where-Object {$_.Status -eq 'OK'} | Select-Object Class, Name | Format-List\"", timeout=10)
         cls = name = None
         for line in out.split('\n'):
             line = line.strip()
@@ -2319,7 +2334,7 @@ class ConfigurationPage(QWidget):
     
     def _set_firewall(self, enable):
         state = "on" if enable else "off"
-        code, out, err = run_cmd(f"netsh advfirewall set allprofiles state {state}", timeout=10)
+        code, out, err = _net().run_cmd(f"netsh advfirewall set allprofiles state {state}", timeout=10)
         if code == 0:
             self.audit_results.append(f"✅ Pare-feu {'activé' if enable else 'désactivé'}")
         else:
@@ -2328,7 +2343,7 @@ class ConfigurationPage(QWidget):
     def _run_audit(self):
         self.audit_results.append("🔍 Audit en cours...")
         
-        code, out, _ = run_cmd("netsh advfirewall show allprofiles state", timeout=10)
+        code, out, _ = _net().run_cmd("netsh advfirewall show allprofiles state", timeout=10)
         if "ON" in out:
             self.audit_results.append("✅ Pare-feu: Actif")
         else:
@@ -2336,7 +2351,7 @@ class ConfigurationPage(QWidget):
         
         self.audit_results.append("✅ Mises à jour: À vérifier manuellement")
         
-        code, out, _ = run_cmd("netstat -an | findstr LISTENING", timeout=10)
+        code, out, _ = _net().run_cmd("netstat -an | findstr LISTENING", timeout=10)
         ports = [line for line in out.split('\n') if "LISTENING" in line]
         self.audit_results.append(f"📡 {len(ports)} port(s) en écoute")
     
