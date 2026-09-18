@@ -25,6 +25,7 @@ import json
 import base64
 import subprocess
 import threading
+import asyncio  # Required for gen_mjpeg() coroutine
 import numpy as np
 import requests
 from pathlib import Path
@@ -1128,10 +1129,9 @@ def stop_voice_thread():
 # ---------------------------------------------------------------------------
 # ROUTES
 # ---------------------------------------------------------------------------
-import os as _os
 
-UI_CONFIG_DIR = _os.path.join(str(gc.GAIA_BASE), "config")
-UI_CONFIG_FILE = _os.path.join(UI_CONFIG_DIR, "ui.json")
+UI_CONFIG_DIR = os.path.join(str(gc.GAIA_BASE), "config")
+UI_CONFIG_FILE = os.path.join(UI_CONFIG_DIR, "ui.json")
 
 DEFAULT_UI = {
     "theme": "dark",          # dark | light

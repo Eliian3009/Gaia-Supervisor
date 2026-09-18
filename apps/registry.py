@@ -46,7 +46,7 @@ _APPS: list[AppSpec] = [
     AppSpec("creation_hub", "Création", "Hub création multimédia", "🎨", "apps.creation_hub.panel", "CreationHubPanel"),
     AppSpec("dreams", "Rêves", "Rêves de Gaia et illustration", "💭", "apps.dreams.panel", "DreamsPanel"),
     AppSpec("imagegen", "Images", "Génération d'images qualité", "🖼", "apps.imagegen.panel", "ImageGenPanel"),
-    AppSpec("studio3d", "3D", "Génération STL", "🧊", "apps.studio3d.panel", "Studio3DPanel"),
+    AppSpec("studio3d", "3D", "Génération STL", "📦", "apps.studio3d.panel", "Studio3DPanel"),
 
     # ── 📅 Quotidien ────────────────────────────────────────────────────
     AppSpec("agenda", "Calendrier", "Calendrier mensuel et événements", "📅", "apps.agenda.panel", "AgendaPanel"),

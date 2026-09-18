@@ -9,13 +9,26 @@ from typing import Optional
 from PyQt6.QtCore import QThread, pyqtSignal
 
 
-def run_cmd(cmd: str, timeout: int = 15) -> tuple[int, str, str]:
-    """Exécute une commande et retourne (returncode, stdout, stderr)."""
+def run_cmd(cmd, timeout: int = 15) -> tuple[int, str, str]:
+    """Exécute une commande et retourne (returncode, stdout, stderr).
+    
+    Args:
+        cmd: Commande à exécuter (str ou liste d'args)
+        timeout: Timeout en secondes
+    """
     try:
-        result = subprocess.run(
-            cmd, shell=True, capture_output=True, text=True,
-            encoding='utf-8', errors='replace', timeout=timeout
-        )
+        if isinstance(cmd, list):
+            # Mode sans shell (sécurisé, pas d'injection)
+            result = subprocess.run(
+                cmd, shell=False, capture_output=True, text=True,
+                encoding='utf-8', errors='replace', timeout=timeout
+            )
+        else:
+            # Mode shell (déprécié, utiliser liste si possible)
+            result = subprocess.run(
+                cmd, shell=True, capture_output=True, text=True,
+                encoding='utf-8', errors='replace', timeout=timeout
+            )
         return result.returncode, result.stdout, result.stderr
     except subprocess.TimeoutExpired:
         return -1, "", "Timeout"
@@ -109,11 +122,16 @@ def wifi_disable() -> tuple[bool, str]:
 
 def wifi_connect(ssid: str, password: str = "") -> tuple[bool, str]:
     """Se connecte à un réseau WiFi."""
+    # Échapper les caractères spéciaux XML pour injection
+    import xml.sax.saxutils as saxutils
+    safe_ssid = saxutils.escape(ssid)
+    safe_password = saxutils.escape(password) if password else ""
+    
     if password == "":
         profile = f'''<?xml version="1.0"?>
 <WLANProfile xmlns="http://www.microsoft.com/networking/WLAN/profile/v1">
-    <name>{ssid}</name>
-    <SSIDConfig><SSID><name>{ssid}</name></SSID></SSIDConfig>
+    <name>{safe_ssid}</name>
+    <SSIDConfig><SSID><name>{safe_ssid}</name></SSID></SSIDConfig>
     <connectionType>ESS</connectionType>
     <connectionMode>auto</connectionMode>
     <MSM><security><authEncryption>
@@ -125,8 +143,8 @@ def wifi_connect(ssid: str, password: str = "") -> tuple[bool, str]:
     else:
         profile = f'''<?xml version="1.0"?>
 <WLANProfile xmlns="http://www.microsoft.com/networking/WLAN/profile/v1">
-    <name>{ssid}</name>
-    <SSIDConfig><SSID><name>{ssid}</name></SSID></SSIDConfig>
+    <name>{safe_ssid}</name>
+    <SSIDConfig><SSID><name>{safe_ssid}</name></SSID></SSIDConfig>
     <connectionType>ESS</connectionType>
     <connectionMode>auto</connectionMode>
     <MSM><security><authEncryption>
@@ -136,7 +154,7 @@ def wifi_connect(ssid: str, password: str = "") -> tuple[bool, str]:
     </authEncryption><sharedKey>
         <keyType>passPhrase</keyType>
         <protected>false</protected>
-        <keyMaterial>{password}</keyMaterial>
+        <keyMaterial>{safe_password}</keyMaterial>
     </sharedKey></security></MSM>
 </WLANProfile>'''
     
@@ -145,11 +163,12 @@ def wifi_connect(ssid: str, password: str = "") -> tuple[bool, str]:
         profile_path = f.name
     
     try:
-        code, out, err = run_cmd(f'netsh wlan add profile filename="{profile_path}"')
+        # Use list args instead of shell=True to prevent command injection
+        code, out, err = run_cmd(['netsh', 'wlan', 'add', 'profile', f'filename={profile_path}'])
         if code != 0:
             return False, f"Erreur ajout profile: {err}"
         
-        code, out, err = run_cmd(f'netsh wlan connect name="{ssid}"')
+        code, out, err = run_cmd(['netsh', 'wlan', 'connect', f'name={ssid}'])
         if code != 0:
             return False, f"Erreur connexion: {err}"
         

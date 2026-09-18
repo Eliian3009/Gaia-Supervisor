@@ -205,7 +205,7 @@ class VoiceEngine:
         try:
             import winsound
             winsound.PlaySound(filepath, winsound.SND_FILENAME)
-        except:
+        except Exception:
             # Fallback avec subprocess
             subprocess.Popen(
                 ["start", "", filepath],

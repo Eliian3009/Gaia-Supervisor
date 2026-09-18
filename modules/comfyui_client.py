@@ -32,7 +32,7 @@ class ComfyUIClient:
             import requests
             response = requests.get(f"{self.url}/system_stats", timeout=3)
             return response.status_code == 200
-        except:
+        except Exception:
             return False
     
     def get_models(self) -> dict:
@@ -209,7 +209,7 @@ class ComfyUIClient:
             response = requests.get(f"{self.url}/system_stats", timeout=5)
             if response.status_code == 200:
                 return response.json()
-        except:
+        except Exception:
             pass
         return {}
 

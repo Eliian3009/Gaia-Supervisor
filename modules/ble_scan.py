@@ -106,9 +106,11 @@ def pair_device(mac: str) -> Dict[str, Any]:
     if os.environ.get("GAIA_TEST_MODE") == "1":
         return {"ok": True, "mac": mac, "paired": True, "mode": "sim"}
     # Réel : PowerShell + Windows.Devices.Bluetooth
+    # Échapper les guillemets simples pour PowerShell (injection)
+    safe_mac = mac.replace("'", "''")
     script = f"""
 try {{
-    $device = Get-PnpDevice -Class Bluetooth -ErrorAction SilentlyContinue | Where-Object {{ $_.InstanceId -match '{mac}' }}
+    $device = Get-PnpDevice -Class Bluetooth -ErrorAction SilentlyContinue | Where-Object {{ $_.InstanceId -match '{safe_mac}' }}
     if ($device) {{ "PAIRED" }} else {{ "NOT_FOUND" }}
 }} catch {{ "ERROR" }}
 """
@@ -123,9 +125,11 @@ def force_unpair(mac: str) -> Dict[str, Any]:
         return {"ok": False, "error": "désappairage refusé (Trust=0)", "code": "trust_confirm_required"}
     if os.environ.get("GAIA_TEST_MODE") == "1":
         return {"ok": True, "mac": mac, "unpaired": True, "mode": "sim"}
+    # Échapper les guillemets simples pour PowerShell (injection)
+    safe_mac = mac.replace("'", "''")
     script = f"""
 try {{
-    $device = Get-PnpDevice -Class Bluetooth | Where-Object {{ $_.InstanceId -match '{mac}' }}
+    $device = Get-PnpDevice -Class Bluetooth | Where-Object {{ $_.InstanceId -match '{safe_mac}' }}
     if ($device) {{ $device | Disable-PnpDevice -Confirm:$false; "UNPAIRED" }} else {{ "NOT_FOUND" }}
 }} catch {{ "ERROR" }}
 """

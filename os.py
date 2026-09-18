@@ -105,7 +105,6 @@ def _do_boot(args):
         print(f"    Journal de boot : {result.get('boot_log', 'boot.log')}")
 
     # Déterminer les services à lancer
-    cmd = args[0] if len(args) > 0 else "start"
     cmd = args[0] if args else "start"
 
     launch_web = cmd in ("start", "default", "web", "serveur", "server")
@@ -125,12 +124,12 @@ def _do_boot(args):
     start_supervisor()
 
     # Système prêt
-        print(f"\\n═══ Gaia-OS Ready ({kernel.status()['uptime']}s) ═══")
-        # Écrire le fichier de statut prêt (pour gaia_opal_run.py et les builds EXE)
-        ready_path = str(HERE / "READY.txt")
-        with open(ready_path, "w", encoding="utf-8") as _f:
-            _f.write("Gaia-OS Ready")
-        if launch_web:
+    print(f"\n═══ Gaia-OS Ready ({kernel.status()['uptime']}s) ═══")
+    # Écrire le fichier de statut prêt (pour gaia_opal_run.py et les builds EXE)
+    ready_path = str(HERE / "READY.txt")
+    with open(ready_path, "w", encoding="utf-8") as _f:
+        _f.write("Gaia-OS Ready")
+    if launch_web:
         print(f"  http://127.0.0.1:{cfg('server_port', 8001)}/")
     if launch_native:
         print("  App native (PyQt6)")
