@@ -42,6 +42,11 @@ def _get_camera_manager():
     return _camera_manager
 
 
+def _CameraManager():
+    from modules.camera_manager import CameraManager
+    return CameraManager
+
+
 def _net():
     global _network_control
     if _network_control is None:
@@ -1664,7 +1669,7 @@ class VisionPage(QWidget):
     def __init__(self, main_window, parent=None):
         super().__init__(parent)
         self.main_window = main_window
-        self.camera_manager = CameraManager()
+        self.camera_manager = _get_camera_manager()
         self._vision_timers = {}
         self._build_ui()
 
