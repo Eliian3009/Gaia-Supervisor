@@ -35,7 +35,7 @@ pytestmark = pytest.mark.gui
 
 @pytest.mark.skipif(not _PYQT6_OK or _SKIP, reason="PyQt6 requis")
 def test_v93_chat_error_not_fused_with_counter():
-    from gaia_opal_v93 import ChatPage
+    from gaia_opal import ChatPage
 
     page = ChatPage(main_window=type("W", (), {"refresh_live_status": lambda *a, **k: None})())
     _APP.processEvents()
@@ -57,7 +57,7 @@ def test_v93_chat_error_not_fused_with_counter():
 
 @pytest.mark.skipif(not _PYQT6_OK or _SKIP, reason="PyQt6 requis")
 def test_v93_config_vram_is_separate_card():
-    from gaia_opal_v93 import ConfigurationPage
+    from gaia_opal import ConfigurationPage
 
     page = ConfigurationPage(main_window=None)
     _APP.processEvents()
@@ -75,7 +75,7 @@ def test_v93_live_ollama_refused_is_offline_not_stale():
     """Terrain : connexion refusée → ÉTAT LIVE et Accueil ≠ En ligne."""
     from unittest.mock import patch
 
-    from gaia_opal_v93 import GaiaOpalWindow
+    from gaia_opal import GaiaOpalWindow
 
     offline = {
         "ok": False,
@@ -87,7 +87,7 @@ def test_v93_live_ollama_refused_is_offline_not_stale():
         "port": 11434,
         "fresh": True,
     }
-    with patch("gaia_opal_v93.live_services", return_value=[
+    with patch("gaia_opal.live_services", return_value=[
         offline,
         {"ok": False, "name": "Qdrant", "label": "Inactif"},
         {"ok": False, "name": "Mini-PC", "label": "Hors ligne"},
@@ -110,7 +110,7 @@ def test_v93_refresh_ignores_injected_stale_online_snap():
     """Chat ne doit plus recoller un ancien snap « En ligne » sur ÉTAT LIVE."""
     from unittest.mock import patch
 
-    from gaia_opal_v93 import GaiaOpalWindow
+    from gaia_opal import GaiaOpalWindow
 
     offline = {
         "ok": False,
@@ -128,7 +128,7 @@ def test_v93_refresh_ignores_injected_stale_online_snap():
         {"ok": False, "name": "Mini-PC", "label": "Hors ligne"},
         {"ok": True, "name": "Réseau", "label": "Local"},
     ]
-    with patch("gaia_opal_v93.live_services", return_value=services):
+    with patch("gaia_opal.live_services", return_value=services):
         win = GaiaOpalWindow()
         _APP.processEvents()
         win.refresh_live_status(
@@ -152,7 +152,7 @@ def test_v93_chat_and_live_match_when_tags_refused():
     """Même sonde /api/tags : Chat et ÉTAT LIVE disent Hors ligne."""
     from unittest.mock import patch
 
-    from gaia_opal_v93 import GaiaOpalWindow
+    from gaia_opal import GaiaOpalWindow
 
     def _refused(*_a, **_k):
         raise ConnectionRefusedError(111, "Connection refused")

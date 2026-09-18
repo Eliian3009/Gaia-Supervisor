@@ -71,7 +71,7 @@ def test_expert_shell_set_active_panel_syncs_nav():
 @pytest.mark.skipif(not _PYQT6_OK or _SKIP, reason="PyQt6 requis")
 def test_v93_nav_one_active_and_correct_page():
     """Console V0.1 : DeepTutor ne reste pas coché quand on ouvre Chat."""
-    from gaia_opal_v93 import GaiaOpalWindow
+    from gaia_opal import GaiaOpalWindow
 
     win = GaiaOpalWindow()
     _APP.processEvents()

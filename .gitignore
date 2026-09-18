@@ -73,3 +73,23 @@ _tour*.txt
 _pages_detail.txt
 _tour_app.py
 state/trust_journal.jsonl
+
+# --- cleanup 2026-09-18: artefacts locaux / builds ---
+.venv/
+venv/
+dist/
+build/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+logs/*.log
+*.log
+rust/**/target/
+rust_core/**/target/
+desktop/**/target/
+*.spec.bak
+.DS_Store
+Thumbs.db
+nul
