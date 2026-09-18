@@ -379,5 +379,5 @@ MIT — voir [LICENSE](LICENSE).
 
 ## Legacy — copies `gaia_opal_v*`
 
-Les fichiers `gaia_opal_v2.py` … `gaia_opal_v93.py` sont des **archives de chantier**.
+Les fichiers `gaia_opal.py` … `gaia_opal.py` sont des **archives de chantier**.
 **Entree officielle:** `gaia_opal.py` via `Lancer-GaiaOpal.bat`.

@@ -1,0 +1,146 @@
+==== AccueilPage L420
+421:     def __init__(self, main_window, parent=None):
+426:     def _build_ui(self):
+446:         def _section(title: str):
+460:         def _add_tiles(items, columns=3):
+487:             (_gicon("connaissance"), "Connaissance", "DeepTutor & savoir", accent, "Gestion connaissance"),
+493:             (_gicon("appareil"), "Appareil", "Caméra · visages · micro", accent, "Appareil"),
+498:             (_gicon("reseau"), "Réseau", "WiFi · BT · USB · Danger", accent, "Réseau"),
+499:             (_gicon("config"), "Configuration", "Santé · logs · Providers", accent, "Configuration"),
+525:     """Sépare la réflexion modèle de la réponse finale.
+531:     """
+
+==== ChatPage L563
+564:     def __init__(self, main_window, parent=None):
+569:     def _build_ui(self):
+603:         self.chat_area.setStyleSheet("""
+611:         """)
+630:             lambda: self.char_count.setText(f"{len(self.chat_input.text())} caractères")
+649:     def _load_models(self):
+681:                 self.status_label.setText(f"{len(models)} modèle(s) disponible(s)")
+686:                 self.status_label.setText("Aucun modèle")
+689:             self.model_combo.addItem("Ollama hors ligne")
+691:             self.status_label.setText(f"Erreur: {e}")
+694:     def _send_message(self):
+704:         self.status_label.setText("⏳ Réponse en cours...")
+722:     def _ollama_worker(self, text, model):
+723:         """Worker pour appeler Ollama (/api/chat puis fallback /api/generate)."""
+759:     def _check_ollama_response(self):
+760:         """Vérifie si le thread a terminé."""
+765:     def _update_reply(self, reply):
+
+==== ReseauPage L801
+802:     """Page Réseau avec scan Bluetooth/USB/WiFi SYNCHRONE."""
+804:     def __init__(self, main_window, parent=None):
+811:         """Auto-scan quand la page est affichée."""
+817:     def _open_danger(self):
+822:     def _build_ui(self):
+843:         tabs.addTab(self.wifi_widget, "📡 WiFi")
+846:         tabs.addTab(self.bt_widget, "🔵 Bluetooth")
+849:         tabs.addTab(self.usb_widget, "🔌 USB")
+855:             "Zone Danger — accès contrôlé (Trust=0).\n"
+873:         tabs.addTab(danger_tab, "DANGER")
+879:     def _on_tab_changed(self, index):
+887:     def _create_network_widget(self, device_type):
+978:         def _sync_btns(sel, buttons=action_btns, results=results_area, dt=device_type):
+988:             loc_btn = QPushButton("📍 Autoriser localisation WiFi")
+999:     def _open_location_settings(self):
+1000:         """Ouvre les paramètres Localisation Windows (requis pour scan WiFi live)."""
+1007:     def _scan_all(self):
+1008:         """Scanne tous les réseaux."""
+1013:     def _scan_device(self, device_type):
+1014:         """Scanne un type de périphérique (DIRECT - pas de thread)."""
+1019:             self.wifi_status_label.setText("Scan en cours...")
+
+==== CreationPage L1265
+1266:     def __init__(self, main_window, parent=None):
+1272:     def _check_generator(self):
+1276:                 self.status_label.setText("✅ Générateur disponible")
+1303:                 self.status_label.setText("⚠️ diffusers/torch non installés")
+1307:             self.status_label.setText(f"⚠️ Erreur: {e}")
+1311:     def _build_ui(self):
+1431:     def _reload_creation_projects(self):
+1441:     def _new_creation_project(self):
+1455:             self.status_label.setText(f"Projet: {e}")
+1457:     def _on_creation_mode(self):
+1467:             self.generate_btn.setText("🎨 Générer")
+1468:             self.status_label.setText("Mode photo")
+1470:             self.generate_btn.setText("🎬 Préparer vidéo")
+1471:             self.status_label.setText("Vidéo — stub")
+1473:             self.generate_btn.setText("🔌 Schéma")
+1474:             self.status_label.setText("Schéma électrique — stub projet")
+1476:             self.generate_btn.setText("🧊 Objet 3D")
+1477:             self.status_label.setText("Objet 3D — stub projet")
+1479:     def _generate(self):
+1482:             self.result_area.setText("⚠️ Entrez un prompt d'abord")
+
+==== VisionPage L1566
+1567:     def __init__(self, main_window, parent=None):
+1570:         self.camera_manager = CameraManager()
+1578:             QTimer.singleShot(0, self._refresh_cameras)
+1581:     def _build_ui(self):
+1593:         refresh_btn.clicked.connect(self._refresh_cameras)
+1606:             cam_widget = self._create_camera_widget(i)
+1645:         # Différer le scan cam/micro (évite hang au boot DirectShow)
+1646:         QTimer.singleShot(0, self._refresh_cameras)
+1649:     def _create_camera_widget(self, index):
+1703:     def _refresh_cameras(self):
+1704:         cameras = self.camera_manager.detect_cameras()
+1707:             if cameras:
+1708:                 for cam in cameras:
+1716:     def _refresh_audio(self):
+1728:                 self.vision_mic_combo.addItem("Aucun micro", -1)
+1735:                     if prefer is None and (("realtek" in low and "mic" in low) or "camera" in low or "uac" in low):
+1767:     def _toggle_vision_mic(self):
+1773:             self.vision_mic_btn.setText("Écouter")
+1777:             self.vision_mic_level.setFormat("Aucun micro")
+1781:             self.vision_mic_btn.setText("Stop")
+1785:     def _tick_vision_mic(self):
+
+==== ConfigurationPage L1867
+1868:     def __init__(self, main_window, parent=None):
+1874:     def _build_ui(self):
+1892:         tabs.addTab(self._create_sante_widget(), "💻 Santé")
+1893:         tabs.addTab(self._create_logs_widget(), "📋 Logs")
+1894:         tabs.addTab(self._create_securite_widget(), "🔒 Sécurité")
+1895:         tabs.addTab(self._create_settings_widget(), "🛠 Paramètres")
+1898:             tabs.addTab(_prov, "🔑 Providers")
+1902:     def _create_sante_widget(self):
+1944:     def _create_logs_widget(self):
+1969:         self.logs_area.setStyleSheet("""
+1977:         """)
+1982:     def _create_securite_widget(self):
+2067:     def _create_settings_widget(self):
+2078:         ollama_title = QLabel("🤖 Serveur Ollama")
+2082:         ollama_status = QLabel("● Ollama en ligne")
+
+==== DangerPage L2259
+2260:     """Zone Danger — accès au Pentest Hub derrière un bouton rouge + confirmation.
+2264:     """
+2266:     def __init__(self, main_window, parent=None):
+2273:     def _build_ui(self):
+2315:     def _unlock(self):
+2320:         box.setText(
+2332:         self.unlock_btn.setText("Hub ouvert")
+2333:         self.status.setText("Hub audit ouvert — actions offensives désactivées")
+2346:     def _disable_offensive_tabs(self, hub: QWidget):
+2347:         """Remplace les onglets clairement offensifs par un message + coupe les boutons."""
+
+==== GaiaOpalWindow L2380
+2381:     def __init__(self):
+2389:     def _build_ui(self):
+2473:         # Danger accessible depuis Réseau (onglet DANGER)
+2478:         # Zone centrale + barre Actualiser globale
+2489:         self.refresh_btn = QPushButton("↻ Actualiser")
+2491:         self.refresh_btn.setToolTip("Actualise l'onglet / fenêtre ouverte")
+2509:         # DeepTutor (sous Gestion connaissance)
+2510:         from ui.deeptutor_page import DeepTutorPage
+2511:         self.deeptutor_page = DeepTutorPage(self)
+2517:         # Providers (onglet dans Configuration)
+2518:         from ui.provider_page import ProviderPage
+2519:         self.provider_page = ProviderPage(self)
+2521:         # Voix / micro (sous Appareil → Micro)
+2529:         # Gestion connaissance = DeepTutor Fonctionnel
+2562:             "DeepTutor": self.connaissance_page,
+2565:             "Providers": self.config_page,
+2588:             ("●", "Ollama", "En ligne", "#c47a3a"),
