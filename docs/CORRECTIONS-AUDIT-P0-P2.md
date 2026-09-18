@@ -67,3 +67,15 @@ dans un commit suivant (badge sidebar + hook `call_tool`).
 - `desktop/src/**/*.tsx` + `tauri.ts` → passe TS dédiée
 - Harmonisation FR/EN des commentaires → décision de politique langue
 - Les 1478 fichiers du snapshot md → non réécrits (traçabilité tag `v1.0-opal-gravure`)
+
+## Addendum — Trust=1 supervisé (confirmation toujours requise)
+
+Décision produit : **Trust=1 est activable**, mais :
+
+1. L'activation exige un dialogue Oui/Non (user_confirmed=True).
+2. Chaque action hors zone verte exige encore une confirmation utilisateur,
+   même en Trust=1 (check(..., user_confirmed=...)).
+3. Trust=1 n'est pas persistant (retour Trust=0 au redémarrage).
+4. UI : pastille TrustBadge dans la sidebar expert.
+
+Fichiers : core/trust_mode.py, ui/trust_controls.py, ui/expert_sidebar.py.

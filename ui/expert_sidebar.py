@@ -23,6 +23,7 @@ from ui.dpi import fluid_bounds
 from ui.nav_group_card import NavGroupCard
 from ui.nav_module_button import NavModuleButton
 from ui.nav_quick_button import NavQuickButton
+from ui.trust_controls import TrustBadge
 
 
 class ExpertSidebar(QFrame):
@@ -69,6 +70,8 @@ class ExpertSidebar(QFrame):
         self.auto_badge.setObjectName("chip_badge")
         self.auto_badge.setStyleSheet(chip_badge_style())
         row.addWidget(self.auto_badge)
+        self.trust_badge = TrustBadge()
+        row.addWidget(self.trust_badge)
         brand_lay.addLayout(row)
 
         sub = QLabel("Ga-ia · compagnon local")

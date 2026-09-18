@@ -1,18 +1,20 @@
 """core/trust_mode.py — Politique Trust=0 / Trust=1 pour Gaia-Supervisor.
 
-Trust=0 (defaut) : toute mutation hors zone verte exige confirmation humaine
+Trust=0 (défaut) : toute mutation hors zone verte exige confirmation humaine
                    (jeton HMAC single-use, cf. core/confirm_tokens.py).
-Trust=1          : autonomie bornee — vert/ambre libres sous garde-fous,
-                   rouge toujours confirmee.
 
-Garde-fous Trust=1 (non negociables) :
-  - journal append-only obligatoire
-  - budget d'actions (20/min, 200/h)
-  - sandbox d'ecriture (memory/output/data/knowledge_ingest + workspaces)
-  - fenetre d'annulation 5 min (core/undo.py) pour les actions ambre
+Trust=1 (activable) : mode autonomie SUPERVISÉE.
+  - Activation UNIQUEMENT après confirmation explicite utilisateur
+    (set_mode("trust1", user_confirmed=True)). Jamais silencieux.
+  - Même en Trust=1, toute action hors zone verte exige ENCORE
+    une confirmation utilisateur (needs_confirm=True).
+  - Ce que Trust=1 ajoute : journal obligatoire, budget, sandbox,
+    undo 5 min prêt pour les actions ambre une fois confirmées,
+    et statut visible pour l'opérateur.
 
-Le mode Trust=1 n'est PAS persistant : au redemarrage on repart en Trust=0.
-Kill-switch : set_mode(\"trust0\") ou GAIA_TRUST_MODE=trust0.
+Liste rouge : toujours confirmation, jamais d'auto-exécution.
+Le mode Trust=1 n'est PAS persistant : au redémarrage → Trust=0.
+Kill-switch : set_mode("trust0") (sans confirmation requise pour redescendre).
 """
 from __future__ import annotations
 
@@ -35,9 +37,8 @@ Mode = Literal["trust0", "trust1"]
 
 _LOCK = threading.RLock()
 _MODE: Mode = "trust0"
-if (os.environ.get("GAIA_TRUST_MODE") or "").strip().lower() == "trust1":
-    # opt-in explicite via env pour session courante uniquement
-    _MODE = "trust1"
+# Env ne force PLUS Trust=1 tout seul — il signale seulement une intention UI.
+_ENV_SUGGESTS_TRUST1 = (os.environ.get("GAIA_TRUST_MODE") or "").strip().lower() == "trust1"
 
 _RED = frozenset({
     "confirm_send", "mail_confirm_send", "graph_send_draft",
@@ -148,7 +149,7 @@ def _journal(entry: dict[str, Any]) -> None:
     entry.setdefault("mode", _MODE)
     try:
         with _journal_path().open("a", encoding="utf-8") as f:
-            f.write(json.dumps(entry, ensure_ascii=False, default=str) + "\n")
+            f.write(json.dumps(entry, ensure_ascii=False, default=str) + "\\n")
     except Exception:
         pass
 
@@ -157,14 +158,39 @@ def mode() -> Mode:
     return _MODE
 
 
-def set_mode(new_mode: Mode) -> dict[str, Any]:
+def env_suggests_trust1() -> bool:
+    """True si GAIA_TRUST_MODE=trust1 — intention seulement, pas d'activation."""
+    return _ENV_SUGGESTS_TRUST1
+
+
+def set_mode(new_mode: Mode, *, user_confirmed: bool = False) -> dict[str, Any]:
+    """Change le mode Trust.
+
+    Monter en Trust=1 exige user_confirmed=True (dialogue UI Oui/Non).
+    Redescendre en Trust=0 est toujours libre (kill-switch).
+    """
     global _MODE
     if new_mode not in ("trust0", "trust1"):
         return {"ok": False, "error": f"mode inconnu: {new_mode}"}
+
+    if new_mode == "trust1" and not user_confirmed:
+        return {
+            "ok": False,
+            "error": "confirmation utilisateur requise pour activer Trust=1",
+            "needs_confirm": True,
+            "mode": _MODE,
+        }
+
     with _LOCK:
+        prev = _MODE
         _MODE = new_mode
-    _journal({"action": "mode_change", "to": new_mode})
-    return {"ok": True, "mode": new_mode}
+    _journal({
+        "action": "mode_change",
+        "from": prev,
+        "to": new_mode,
+        "user_confirmed": bool(user_confirmed),
+    })
+    return {"ok": True, "mode": new_mode, "from": prev}
 
 
 def zone_for(tool: str) -> Zone:
@@ -175,7 +201,7 @@ def zone_for(tool: str) -> Zone:
         return "amber"
     if name in _GREEN:
         return "green"
-    return "red"  # fail-safe : non classe = rouge
+    return "red"  # fail-safe : non classé = rouge
 
 
 @dataclass
@@ -203,23 +229,42 @@ def check(
     *,
     paths: Optional[list[Path]] = None,
     context: Optional[dict[str, Any]] = None,
+    user_confirmed: bool = False,
 ) -> Decision:
-    """Decide si un outil peut s'executer dans le mode courant."""
+    """Décide si un outil peut s'exécuter.
+
+    Règle produit (Julien) : Trust=1 est activable, mais toute action
+    hors zone verte exige TOUJOURS une confirmation utilisateur.
+    user_confirmed=True signifie que l'UI a déjà obtenu le Oui explicite
+    (et idéalement un jeton HMAC via confirm_tokens).
+    """
     zone = zone_for(tool)
-    _ = context  # reserve pour extensions (caller, agent_id)
+    _ = context
 
-    if _MODE == "trust0":
-        if zone == "green":
-            return Decision(True, "green", "lecture/ecriture locale reversible")
-        return Decision(False, zone, "Trust=0 — confirmation requise", needs_confirm=True)
+    # Vert : libre dans les deux modes
+    if zone == "green":
+        if paths:
+            bad = [p for p in paths if not _is_writable(p)]
+            if bad:
+                return Decision(
+                    False, "red",
+                    f"chemin hors sandbox: {bad[0]}",
+                    needs_confirm=True,
+                    meta={"blocked_paths": [str(p) for p in bad]},
+                )
+        return Decision(True, "green", "lecture/écriture locale réversible")
 
-    if zone == "red":
-        return Decision(
-            False, "red",
-            "action non-automatisable (liste rouge Trust=1)",
-            needs_confirm=True,
+    # Rouge / ambre / inconnu : confirmation OBLIGATOIRE (Trust=0 et Trust=1)
+    if not user_confirmed:
+        reason = (
+            "Trust=1 supervisé — confirmation utilisateur requise"
+            if _MODE == "trust1"
+            else "Trust=0 — confirmation requise"
         )
+        return Decision(False, zone, reason, needs_confirm=True)
 
+    # Confirmé : liste rouge reste exécutable seulement avec confirm
+    # (pas de distinction d'auto-run — l'humain a dit oui).
     if paths:
         bad = [p for p in paths if not _is_writable(p)]
         if bad:
@@ -230,16 +275,24 @@ def check(
                 meta={"blocked_paths": [str(p) for p in bad]},
             )
 
-    ok, why = _budget_ok()
-    if not ok:
-        return Decision(False, "red", why, needs_confirm=True)
+    if _MODE == "trust1":
+        ok, why = _budget_ok()
+        if not ok:
+            return Decision(False, "red", why, needs_confirm=True)
+        _record_action()
+        _journal({"action": "allow_confirmed", "tool": tool, "zone": zone})
+        undo = None
+        if zone == "amber":
+            undo = f"undo_{int(time.time() * 1000)}_{os.urandom(4).hex()}"
+        return Decision(
+            True, zone,
+            "exécuté après confirmation utilisateur",
+            undo_token=undo,
+        )
 
-    _record_action()
-    _journal({"action": "allow", "tool": tool, "zone": zone})
-    if zone == "amber":
-        token = f"undo_{int(time.time() * 1000)}_{os.urandom(4).hex()}"
-        return Decision(True, "amber", "execution + undo disponible", undo_token=token)
-    return Decision(True, "green", "execution libre")
+    # Trust=0 + confirmé
+    _journal({"action": "allow_confirmed", "tool": tool, "zone": zone})
+    return Decision(True, zone, "exécuté après confirmation utilisateur")
 
 
 def status() -> dict[str, Any]:
@@ -250,6 +303,8 @@ def status() -> dict[str, Any]:
     return {
         "module": "trust_mode.py",
         "mode": _MODE,
+        "always_confirm_mutations": True,
+        "env_suggests_trust1": _ENV_SUGGESTS_TRUST1,
         "budget": {
             "per_min": per_min,
             "max_per_min": _DEFAULT_BUDGET_PER_MIN,
