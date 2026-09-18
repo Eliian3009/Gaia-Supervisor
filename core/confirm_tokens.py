@@ -10,6 +10,7 @@ import hmac
 import os
 import threading
 import time
+from collections import OrderedDict
 from typing import Optional
 
 # NOTE (Volume 47) : on utilise os.urandom et NON le module stdlib `secrets` :
@@ -21,7 +22,7 @@ if not os.environ.get("GAIA_CONFIRM_SECRET"):
     os.environ["GAIA_CONFIRM_SECRET"] = os.urandom(32).hex()
 _SECRET = os.environ["GAIA_CONFIRM_SECRET"].encode("utf-8")
 _TTL_SEC = int(os.environ.get("GAIA_CONFIRM_TTL", "300"))  # 5 minutes
-_USED: set[str] = set()
+_USED: "OrderedDict[str, float]" = OrderedDict()
 _LOCK = threading.Lock()
 
 
@@ -58,9 +59,9 @@ def verify_token(token: Optional[str], action: str, resource_id: str = "") -> bo
         with _LOCK:
             if token in _USED:
                 return False
-            _USED.add(token)
-            if len(_USED) > 500:
-                _USED.clear()
+            _USED[token] = time.time()
+            while len(_USED) > 500:
+                _USED.popitem(last=False)
         return True
     if len(parts) == 2:
         # Legacy tokens (pre-nonce): accept once then consume
@@ -78,7 +79,9 @@ def verify_token(token: Optional[str], action: str, resource_id: str = "") -> bo
         with _LOCK:
             if token in _USED:
                 return False
-            _USED.add(token)
+            _USED[token] = time.time()
+            while len(_USED) > 500:
+                _USED.popitem(last=False)
         return True
     return False
 

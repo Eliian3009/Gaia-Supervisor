@@ -91,8 +91,6 @@ def write_json_versioned(
     p.parent.mkdir(parents=True, exist_ok=True)
     if isinstance(payload, dict) and not wrap:
         body = stamp_dict(payload, version)
-    elif wrap:
-        body = wrap_payload(payload, version)
     else:
         body = wrap_payload(payload, version)
     tmp = p.with_suffix(p.suffix + ".tmp")

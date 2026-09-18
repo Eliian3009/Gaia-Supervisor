@@ -16,6 +16,7 @@ Stockage local, aucun réseau. Le hash utilise SHA-256 (stdlib).
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import os
 import threading
@@ -106,8 +107,10 @@ def verify_chain() -> Dict[str, Any]:
 
 
 def hmac_compare(a: str, b: str) -> bool:
-    # compare hashes en temps constant
-    return hashlib.sha256(a.encode()).hexdigest() == hashlib.sha256(b.encode()).hexdigest()
+    """Compare deux chaînes en temps constant (stdlib hmac.compare_digest)."""
+    if not isinstance(a, str) or not isinstance(b, str):
+        return False
+    return hmac.compare_digest(a.encode("utf-8"), b.encode("utf-8"))
 
 
 def alerts() -> Dict[str, Any]:

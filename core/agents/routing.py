@@ -72,4 +72,3 @@ def system_prefix(agent: SpecialistAgent, extra: str = "") -> str:
 
 
 # Réexport couverture pour API unifiée
-__all_coverage__ = (APP_AGENT_MAP, agent_for_app)

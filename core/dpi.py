@@ -67,12 +67,18 @@ def _detect_touch_windows() -> Dict[str, Any]:
     return out
 
 
+_PROFILE_CACHE: Dict[str, Any] | None = None
+
+
 def get_display_profile() -> Dict[str, Any]:
-    """Profil d'affichage unifié (DPI + tactile + facteur d'échelle)."""
+    """Profil d'affichage (DPI + tactile). Cache process-local."""
+    global _PROFILE_CACHE
+    if _PROFILE_CACHE is not None:
+        return _PROFILE_CACHE
     dpi = _detect_dpi_windows()
     scale = round(dpi / 96.0, 3)
     touch = _detect_touch_windows()
-    return {
+    _PROFILE_CACHE = {
         "dpi": dpi,
         "scale": scale,
         "is_hidpi": dpi > 120,
@@ -80,6 +86,13 @@ def get_display_profile() -> Dict[str, Any]:
         "max_touches": touch["max_touches"],
         "platform": sys.platform,
     }
+    return _PROFILE_CACHE
+
+
+def invalidate_display_profile() -> None:
+    """Force la re-détection au prochain appel."""
+    global _PROFILE_CACHE
+    _PROFILE_CACHE = None
 
 
 def scaled(value: int, profile: Dict[str, Any] = None) -> int:

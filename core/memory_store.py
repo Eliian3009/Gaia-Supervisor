@@ -36,7 +36,8 @@ import requests
 import gaia_common as gc  # NORME: source unique de config
 
 # --- Constantes (configurables via gaia_common) ---
-MEM_DIR = Path(gc.cfg("base_memory", str(gc.GAIA_BASE) + "/memory"))
+_mem_cfg = gc.cfg("base_memory", "") or ""
+MEM_DIR = Path(_mem_cfg) if _mem_cfg else (Path(gc.GAIA_BASE) / "memory")
 MEM_FILE = MEM_DIR / "memory.json"
 VAULT = (MEM_DIR.parent / "memory_vault").resolve()
 INDEX_FILE = MEM_DIR / "m6_index.json"

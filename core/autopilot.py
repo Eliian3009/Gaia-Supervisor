@@ -47,10 +47,18 @@ _STATE: dict[str, Any] = {
 }
 
 
+_BASE_CACHE: Path | None = None
+
+
 def _base() -> Path:
+    global _BASE_CACHE
+    if _BASE_CACHE is not None:
+        return _BASE_CACHE
     if gc and hasattr(gc, "GAIA_BASE"):
-        return Path(gc.GAIA_BASE)
-    return Path(os.environ.get("GAIA_BASE", ".")).resolve()
+        _BASE_CACHE = Path(gc.GAIA_BASE)
+    else:
+        _BASE_CACHE = Path(os.environ.get("GAIA_BASE", ".")).resolve()
+    return _BASE_CACHE
 
 
 def _queue_path() -> Path:
@@ -249,8 +257,6 @@ def _json_safe(obj: Any) -> Any:
     if isinstance(obj, (list, tuple)):
         return [_json_safe(x) for x in obj]
     # Enum / dataclass-ish
-    if hasattr(obj, "value") and type(obj).__class__.__name__ == "EnumType":
-        return obj.value
     try:
         from enum import Enum
         if isinstance(obj, Enum):

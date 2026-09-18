@@ -63,7 +63,7 @@ if ($os.Caption -notlike "*Windows 11*") {
     $continue = Read-Host "Continuer quand même ? (o/N)"
     if ($continue -ne "o") { exit 1 }
 }
-Write-Système "Windows 11 détecté"
+Write-Success "Windows 11 détecté"
 
 # Vérifier la connexion internet
 if (-not (Test-NetConnection -ComputerName github.com -Port 443 -InformationLevel Quiet)) {

@@ -214,23 +214,35 @@ DEFAULTS = {
 CHAT_MODEL_DEFAULT = DEFAULTS["chat_model"]
 
 
+_cfg_cache: dict | None = None
+_cfg_cache_mtime: float | None = None
+
+
+def _config_mtime() -> float | None:
+    try:
+        return CONFIG_PATH.stat().st_mtime if CONFIG_PATH.exists() else None
+    except OSError:
+        return None
+
+
 def load_cfg():
-    """Charge gaia.json fusionne avec DEFAULTS. UNE seule source de config.
-    Toutes les cles de gaia.json sont prises en compte (pas seulement DEFAULTS),
-    DEFAULTS sert de fallback pour les cles absentes du fichier."""
+    """Charge gaia.json fusionné avec DEFAULTS (cache mtime + invalidation set_cfg)."""
+    global _cfg_cache, _cfg_cache_mtime
+    mtime = _config_mtime()
+    if _cfg_cache is not None and mtime == _cfg_cache_mtime:
+        return _cfg_cache
     d = dict(DEFAULTS)
     if CONFIG_PATH.exists():
         try:
-            raw = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-            # fusionne TOUTES les cles du fichier (source unique de config)
-            d.update(raw)
+            d.update(json.loads(CONFIG_PATH.read_text(encoding="utf-8")))
         except Exception:
             pass
-    # Ensure-Ollama.ps1 pose GAIA_OLLAMA_BASE=http://127.0.0.1:11434 sur ce PC
     env_base = (os.environ.get("GAIA_OLLAMA_BASE") or "").strip()
     if env_base:
         d["ollama_base"] = env_base.rstrip("/")
     d["gaia_version"] = __version__
+    _cfg_cache = d
+    _cfg_cache_mtime = mtime
     return d
 
 
@@ -262,6 +274,7 @@ def ollama_host_port() -> tuple[str, int]:
 def set_cfg(key, value):
     """Ecrit une cle dans gaia.json (source unique de config, NORME).
     Fusionne avec l'existant ; cree le fichier/repertoire si besoin."""
+    global _cfg_cache, _cfg_cache_mtime
     CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
     d = {}
     if CONFIG_PATH.exists():
@@ -274,10 +287,13 @@ def set_cfg(key, value):
     CONFIG_PATH.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
     # reflete aussi en runtime override pour prise en compte immediate
     _runtime_override[key] = value
+    _cfg_cache = None
+    _cfg_cache_mtime = None
 
 
 # --- config runtime dynamique (pour multi-profils M13) ---
 _runtime_override = {}
+
 
 def update_runtime_config(overrides: dict):
     """Met à jour la config à la volée (ex: switch profil M13)."""
@@ -704,54 +720,26 @@ def log_event(source, text, kind=None):
 
 # --- helper JSON tolérant (pour réponses LLM format=json) ---
 def parse_json(text: str) -> dict:
-    """Parse JSON en tolérant les blocs markdown ```json ...``` et guillemets simples."""
-    import json, re
+    """Parse un JSON tolérant : premier objet {...} équilibré."""
     if not text:
         return {}
-    # Extrait le premier bloc JSON valide
-    m = re.search(r"\{.*\}", text, re.DOTALL)
-    if m:
-        text = m.group(0)
+    depth = 0
+    start = -1
+    for i, ch in enumerate(text):
+        if ch == "{":
+            if depth == 0:
+                start = i
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0 and start >= 0:
+                candidate = text[start:i + 1]
+                try:
+                    return json.loads(candidate)
+                except json.JSONDecodeError:
+                    start = -1
     try:
-        return json.loads(text)
-    except json.JSONDecodeError:
-        # Remplace guillemets simples -> doubles (heuristique)
-        try:
-            return json.loads(text.replace("'", '"'))
-        except Exception:
-            return {}
+        return json.loads(text.replace("'", '"'))
+    except Exception:
+        return {}
 
-
-# --- helper de chemin : tout passe par GAIA_BASE (NORME : zéro chemin en dur) ---
-def path(name: str) -> Path:
-    """Retourne un chemin dérivé de GAIA_BASE (config/models/faces/voix/memory/
-    docs/assets/logs/agenda/repos/...). Utilise gc.cfg('base_*') si présent,
-    sinon PATHS[name]. NE JAMAIS coder D:\\Gaia en dur ailleurs."""
-    if name in PATHS:
-        return Path(cfg(f"base_{name}", PATHS[name]))
-    return Path(GAIA_BASE) / name
-
-
-# --- helper subprocess sûr (NORME : utf-8 partout, jamais UnicodeDecodeError) ---
-def run_cmd(cmd, timeout=60, cwd=None, env=None, check=False):
-    """Lance une commande subprocess avec la norme Gaia :
-    - text=True, encoding='utf-8', errors='replace' (jamais UnicodeDecodeError)
-    - timeout (défaut 60 s) ; TimeoutExpired -> returncode=-1, stderr explicite
-    - check=False : ne lève pas sur returncode != 0 (retourne CompletedProcess)
-    Retourne un objet avec .returncode/.stdout/.stderr (str, utf-8, tolerant).
-    """
-    import subprocess
-    try:
-        return subprocess.run(
-            cmd, capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=timeout, cwd=cwd, env=env, check=check,
-        )
-    except subprocess.TimeoutExpired as e:
-        # sous text=True, e.stdout/stderr sont str ; on normalise quand même
-        out = e.stdout if isinstance(e.stdout, str) else (e.stdout or b"").decode("utf-8", "replace")
-        err = e.stderr if isinstance(e.stderr, str) else (e.stderr or b"").decode("utf-8", "replace")
-        return SimpleNamespace(
-            returncode=-1,
-            stdout=out or "",
-            stderr=f"timeout après {timeout}s" + (f"\n{err}" if err else ""),
-        )
