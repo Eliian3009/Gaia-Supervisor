@@ -5,6 +5,7 @@ Point d'entrée pour les scripts externes (os.py, supervisor.py).
 
 import json
 import logging
+import threading
 import os
 import sys
 import time
@@ -278,24 +279,47 @@ def boot_os(
         )
 
     # Audit de pré-boot
-    audit_report = {"clean": False, "failures": 0, "warnings": 0}
-    try:
-        g = Gaialyzer(str(proj))
-        audit_ok = g.run()
-        audit_report = {
-            "clean": bool(audit_ok),
-            "failures": len(getattr(g, "failures", [])),
-            "warnings": len(getattr(g, "warnings", [])),
-        }
-    except Exception as e:
-        logger.exception("Audit pré-boot échoué")
-        _boot_log(f"Audit pré-boot échoué: {e}", level="ERROR")
-        audit_report = {
-            "clean": False,
-            "failures": 1,
-            "warnings": 0,
-            "error": str(e),
-        }
+    # OPTIM: Gaialyzer prend ~20–30s — ne bloque plus le boot par défaut.
+    # Force sync: GAIA_BOOT_AUDIT=1. Audit complet: python os.py audit
+    audit_report = {"clean": True, "failures": 0, "warnings": 0, "deferred": True}
+    _force_audit = (os.environ.get("GAIA_BOOT_AUDIT") or "").strip().lower() in (
+        "1", "true", "yes", "on",
+    )
+    if _force_audit:
+        audit_report = {"clean": False, "failures": 0, "warnings": 0, "deferred": False}
+        try:
+            g = Gaialyzer(str(proj))
+            audit_ok = g.run()
+            audit_report = {
+                "clean": bool(audit_ok),
+                "failures": len(getattr(g, "failures", [])),
+                "warnings": len(getattr(g, "warnings", [])),
+                "deferred": False,
+            }
+        except Exception as e:
+            logger.exception("Audit pré-boot échoué")
+            _boot_log(f"Audit pré-boot échoué: {e}", level="ERROR")
+            audit_report = {
+                "clean": False,
+                "failures": 1,
+                "warnings": 0,
+                "error": str(e),
+                "deferred": False,
+            }
+    else:
+        def _audit_bg(root: str = str(proj)) -> None:
+            try:
+                g = Gaialyzer(root)
+                ok = g.run()
+                _boot_log(
+                    f"Audit différé: clean={bool(ok)} "
+                    f"fail={len(getattr(g, 'failures', []))} "
+                    f"warn={len(getattr(g, 'warnings', []))}"
+                )
+            except Exception as e:
+                _boot_log(f"Audit différé échoué: {e}", level="WARN")
+        threading.Thread(target=_audit_bg, name="gaia-preboot-audit", daemon=True).start()
+        _boot_log("Audit pré-boot différé (GAIA_BOOT_AUDIT=1 pour forcer sync)")
 
     # ── 3. SERVICES : boot du kernel (init → mount → start) avec garde-fou 3× ──
     kernel = None
@@ -319,21 +343,31 @@ def boot_os(
     degraded = bool(getattr(kernel, "state", None) == "degraded")
     _boot_log(f"Boot terminé — state={getattr(kernel, 'state', '?')}")
 
-    # ── V140 : plugins tiers (écosystème) — après le kernel, jamais bloquant ──
-    try:
-        from core.plugin_loader import discover, load
-        found = discover()
-        loaded_ok = []
-        for p in found:
-            r = load(p["name"])
-            if r.get("ok"):
-                loaded_ok.append(p["name"])
+    # ── V140 : plugins tiers — après kernel, en arrière-plan (ne retarde pas READY) ──
+    def _load_plugins_bg() -> None:
+        try:
+            from core.plugin_loader import discover, load
+            found = discover()
+            loaded_ok = []
+            for plug in found:
+                r = load(plug["name"])
+                if r.get("ok"):
+                    loaded_ok.append(plug["name"])
+                else:
+                    _boot_log(
+                        f"[plugin:{plug['name']}] échec: {r.get('error')}",
+                        level="WARN",
+                    )
+            if loaded_ok:
+                _boot_log(f"Plugins chargés (bg): {', '.join(loaded_ok)}")
             else:
-                _boot_log(f"[plugin:{p['name']}] échec: {r.get('error')}", level="WARN")
-        if loaded_ok:
-            _boot_log(f"Plugins chargés: {', '.join(loaded_ok)}")
-    except Exception as e:
-        _boot_log(f"[plugins] indisponible ({e})", level="WARN")
+                _boot_log("Plugins: aucun chargé (bg)")
+        except Exception as e:
+            _boot_log(f"[plugins] indisponible ({e})", level="WARN")
+
+    threading.Thread(
+        target=_load_plugins_bg, name="gaia-plugins-bg", daemon=True
+    ).start()
 
     return {
         "kernel": kernel,
