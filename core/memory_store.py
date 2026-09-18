@@ -30,10 +30,31 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-import numpy as np
-import requests
 
 import gaia_common as gc  # NORME: source unique de config
+
+_np = None
+_requests = None
+
+
+def _numpy():
+    """Import différé de numpy (embeddings / cosine)."""
+    global _np
+    if _np is None:
+        import numpy as _numpy_mod
+        _np = _numpy_mod
+    return _np
+
+
+def _http():
+    """Import différé de requests (Ollama embeddings)."""
+    global _requests
+    if _requests is None:
+        import requests as _requests_mod
+        _requests = _requests_mod
+    return _requests
+
+
 
 # --- Constantes (configurables via gaia_common) ---
 _mem_cfg = gc.cfg("base_memory", "") or ""
@@ -171,7 +192,7 @@ def _embed_batch(texts: List[str]) -> List[Optional[List[float]]]:
     if not texts:
         return []
     try:
-        r = requests.post(
+        r = _http().post(
             EMBED_URL,
             json={"model": EMBED_MODEL, "input": texts},
             timeout=EMBED_TIMEOUT,
@@ -226,13 +247,13 @@ def _read_md(path: Path) -> Optional[str]:
         return None
 
 
-def _cosine(a: np.ndarray, b: np.ndarray) -> float:
+def _cosine(a: _numpy().ndarray, b: _numpy().ndarray) -> float:
     """Cosine similarity entre deux vecteurs deja normalises (ou non)."""
-    na = np.linalg.norm(a)
-    nb = np.linalg.norm(b)
+    na = _numpy().linalg.norm(a)
+    nb = _numpy().linalg.norm(b)
     if na == 0 or nb == 0:
         return 0.0
-    return float(np.dot(a, b) / (na * nb))
+    return float(_numpy().dot(a, b) / (na * nb))
 
 
 def index_vault(vault_dir: Optional[Path] = None) -> int:
@@ -285,8 +306,8 @@ def index_vault(vault_dir: Optional[Path] = None) -> int:
     # Pre-normalisation pour cosine rapide
     entries = []
     for (src, idx, txt), emb in zip(all_chunks, embeddings):
-        arr = np.asarray(emb, dtype=np.float32)
-        norm = np.linalg.norm(arr)
+        arr = _numpy().asarray(emb, dtype=_numpy().float32)
+        norm = _numpy().linalg.norm(arr)
         if norm > 0:
             arr = arr / norm
         entries.append({"src": src, "chunk": idx, "text": txt, "emb": arr.tolist()})
@@ -335,8 +356,8 @@ def query(text: str, who: Optional[str] = None, top_k: int = TOP_K) -> List[Dict
     if q_emb is None:
         return []  # Ollama down -> pas de resultats
 
-    q_arr = np.asarray(q_emb, dtype=np.float32)
-    q_norm = np.linalg.norm(q_arr)
+    q_arr = _numpy().asarray(q_emb, dtype=_numpy().float32)
+    q_norm = _numpy().linalg.norm(q_arr)
     if q_norm > 0:
         q_arr = q_arr / q_norm
 
@@ -348,8 +369,8 @@ def query(text: str, who: Optional[str] = None, top_k: int = TOP_K) -> List[Dict
             txt_match = who_lc in e["text"].lower()
             if not (src_match or txt_match):
                 continue
-        e_arr = np.asarray(e["emb"], dtype=np.float32)
-        score = float(np.dot(q_arr, e_arr))  # deja normalises
+        e_arr = _numpy().asarray(e["emb"], dtype=_numpy().float32)
+        score = float(_numpy().dot(q_arr, e_arr))  # deja normalises
         scored.append((score, e))
 
     scored.sort(key=lambda x: x[0], reverse=True)

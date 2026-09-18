@@ -16,6 +16,8 @@ Aucun chemin / port / IP en dur ; aucun etat global.
 """
 from __future__ import annotations
 
+_DPI_SCALE_CACHE: float | None = None
+
 
 def dpi_scale() -> float:
     """Facteur d'echelle DPI logique de l'ecran primaire (1.0 = 96 dpi).
@@ -23,7 +25,11 @@ def dpi_scale() -> float:
     Ne cree jamais de QApplication : si aucune n'existe, retourne 1.0.
     Borne a [0.9, 2.0] pour eviter les valeurs aberrantes (multi-ecrans,
     RDP, machines sans ecran — Trust=0 : jamais de lever d'exception).
+    Cache process-local : le DPI ne change pas pendant une session UI.
     """
+    global _DPI_SCALE_CACHE
+    if _DPI_SCALE_CACHE is not None:
+        return _DPI_SCALE_CACHE
     try:
         from PyQt6.QtGui import QGuiApplication
 
@@ -36,9 +42,16 @@ def dpi_scale() -> float:
         dpi = float(screen.logicalDotsPerInch())
         if dpi <= 0:
             return 1.0
-        return max(0.9, min(2.0, dpi / 96.0))
+        _DPI_SCALE_CACHE = max(0.9, min(2.0, dpi / 96.0))
+        return _DPI_SCALE_CACHE
     except Exception:
         return 1.0
+
+
+def invalidate_dpi_scale() -> None:
+    """Force la relecture DPI au prochain appel."""
+    global _DPI_SCALE_CACHE
+    _DPI_SCALE_CACHE = None
 
 
 def fluid_bounds(
