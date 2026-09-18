@@ -9,6 +9,14 @@ from typing import Optional
 from PyQt6.QtCore import QThread, pyqtSignal
 
 
+def _trust_log(kind: str, target: str, *, allowed: bool = True, detail: str = "") -> None:
+    try:
+        from modules import trust_journal as tj
+        tj.record(kind, str(target)[:200], allowed=allowed, detail=detail[:300])
+    except Exception:
+        pass
+
+
 def run_cmd(cmd, timeout: int = 15) -> tuple[int, str, str]:
     """Exécute une commande et retourne (returncode, stdout, stderr).
     
@@ -29,8 +37,15 @@ def run_cmd(cmd, timeout: int = 15) -> tuple[int, str, str]:
                 cmd, shell=True, capture_output=True, text=True,
                 encoding='utf-8', errors='replace', timeout=timeout
             )
+        _trust_log(
+            "shell" if not isinstance(cmd, list) else "exec",
+            cmd if isinstance(cmd, str) else " ".join(str(x) for x in cmd[:8]),
+            allowed=True,
+            detail=f"rc={result.returncode}",
+        )
         return result.returncode, result.stdout, result.stderr
     except subprocess.TimeoutExpired:
+        _trust_log("exec", str(cmd)[:120], allowed=False, detail="Timeout")
         return -1, "", "Timeout"
     except Exception as e:
         return -1, "", str(e)

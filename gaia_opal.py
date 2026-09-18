@@ -575,7 +575,11 @@ class ChatPage(QWidget):
         title = QLabel("💬 Chat")
         title.setObjectName("title")
         header.addWidget(title)
+        self.chat_project_label = QLabel("")
+        self.chat_project_label.setStyleSheet("color:#c47a3a; font-size:13px;")
+        header.addWidget(self.chat_project_label)
         header.addStretch()
+        self._refresh_chat_project_label()
         
         model_label = QLabel("Modèle:")
         model_label.setStyleSheet("color: #a1a1aa;")
@@ -691,6 +695,37 @@ class ChatPage(QWidget):
             self.status_label.setText(f"Erreur: {e}")
             self.status_label.setStyleSheet("color: #f87171; font-size:14px;")
     
+    def _refresh_chat_project_label(self):
+        try:
+            from modules import projects_store as ps
+            p = ps.get_current_project()
+            if p and hasattr(self, "chat_project_label"):
+                self.chat_project_label.setText(f"Projet: {p.get('name') or p.get('id')}")
+            elif hasattr(self, "chat_project_label"):
+                self.chat_project_label.setText("Projet: (aucun — crée-en un dans Projet)")
+        except Exception:
+            if hasattr(self, "chat_project_label"):
+                self.chat_project_label.setText("")
+
+    def _link_chat_to_project(self, user_text: str, answer: str):
+        try:
+            from modules import projects_store as ps
+            p = ps.get_current_project()
+            if not p:
+                return
+            pid = p["id"]
+            preview = (user_text or "")[:80]
+            ps.link_artifact(pid, "chat", ref=preview or "chat", title=preview or "échange")
+            body = f"Vous: {user_text}\n\nGa-iA: {(answer or '')[:4000]}"
+            ps.add_note(pid, title=f"Chat: {preview}", body=body, author="chat")
+            self.status_label.setText(f"Prêt · sauvé → {p.get('name')}")
+        except Exception as e:
+            # non bloquant
+            try:
+                self.status_label.setText(f"Prêt (projet non sauvé: {e})")
+            except Exception:
+                pass
+
     def _send_message(self):
         text = self.chat_input.text().strip()
         if not text:
@@ -698,6 +733,7 @@ class ChatPage(QWidget):
         
         model = self.model_combo.currentText() or "qwen3:4b"
         
+        self._last_user_text = text
         self.chat_area.append(f"Vous: {text}")
         self.chat_area.append(f"[{model} réfléchit...]")
         self.chat_input.clear()
@@ -793,6 +829,10 @@ class ChatPage(QWidget):
 
         self.status_label.setText("Prêt" if answer else "Réflexion seule")
         self.status_label.setStyleSheet("color: #34d399; font-size:14px;")
+        try:
+            self._link_chat_to_project(getattr(self, "_last_user_text", ""), answer or "")
+        except Exception:
+            pass
 
         scrollbar = self.chat_area.verticalScrollBar()
         scrollbar.setValue(scrollbar.maximum())
@@ -1428,6 +1468,21 @@ class CreationPage(QWidget):
         layout.addWidget(result_card, 1)
     
 
+    def sync_current_project(self):
+        """Aligne le combo Création sur le projet courant du hub."""
+        try:
+            from modules import projects_store as ps
+            cur = ps.get_current_project()
+            self._reload_creation_projects()
+            if not cur:
+                return
+            for i in range(self.creation_project_combo.count()):
+                if self.creation_project_combo.itemData(i) == cur.get("id"):
+                    self.creation_project_combo.setCurrentIndex(i)
+                    break
+        except Exception:
+            pass
+
     def _reload_creation_projects(self):
         self.creation_project_combo.clear()
         self.creation_project_combo.addItem("(aucun projet)", None)
@@ -1548,6 +1603,7 @@ class CreationPage(QWidget):
         self._last_gen_error = message or ""
 
     def _on_generation_finished(self, image_path):
+        import time
         self.generate_btn.setEnabled(True)
         if image_path and os.path.exists(image_path):
             pixmap = QPixmap(image_path).scaled(
@@ -1556,6 +1612,24 @@ class CreationPage(QWidget):
             self.result_area.setPixmap(pixmap)
             self.status_label.setText(f"OK Image: {os.path.basename(image_path)}")
             self.status_label.setStyleSheet("color: #34d399;")
+            try:
+                from modules import projects_store as ps
+                pid = None
+                if hasattr(self, "creation_project_combo"):
+                    pid = self.creation_project_combo.currentData()
+                if not pid:
+                    cur = ps.get_current_project()
+                    pid = cur["id"] if cur else None
+                if not pid:
+                    p = ps.create_project(f"Création {time.strftime('%Y%m%d-%H%M')}")
+                    pid = p["id"]
+                    self._reload_creation_projects()
+                ps.add_creation(pid, kind="photo", title=os.path.basename(image_path), path=str(image_path))
+                ps.link_artifact(pid, "creation", ref=str(image_path), title=os.path.basename(image_path))
+                p = ps.get_project(pid) or {}
+                self.status_label.setText(f"OK Image → projet {p.get('name', pid)}")
+            except Exception as e:
+                self.status_label.setText(f"OK Image (projet: {e})")
         else:
             err = getattr(self, "_last_gen_error", "") or "Erreur lors de la generation"
             self.result_area.setText(f"Erreur: {err}")
@@ -2725,6 +2799,26 @@ class GaiaOpalWindow(QMainWindow):
 
         self.statusBar().showMessage(f"Navigation: {label}")
 
+    def on_current_project_changed(self, project_id: str, name: str = ""):
+        """Hub Projet → met à jour Chat / Création / barre d'état."""
+        label = name or project_id
+        try:
+            self.statusBar().showMessage(f"Projet courant: {label}")
+        except Exception:
+            pass
+        chat = getattr(self, "chat_page", None)
+        if chat is not None and hasattr(chat, "_refresh_chat_project_label"):
+            try:
+                chat._refresh_chat_project_label()
+            except Exception:
+                pass
+        crea = getattr(self, "creation_page", None)
+        if crea is not None and hasattr(crea, "sync_current_project"):
+            try:
+                crea.sync_current_project()
+            except Exception:
+                pass
+
     def _refresh_current(self):
         """Actualise l'onglet / page ouverte (demande 13 sept)."""
         label = getattr(self, "_current_nav", None)
@@ -2779,6 +2873,8 @@ class GaiaOpalWindow(QMainWindow):
                 self.statusBar().showMessage("Actualisation: aucune méthode refresh")
         except Exception as e:
             self.statusBar().showMessage(f"Actualisation échouée: {e}")
+
+    # --- bound onto class below if missing; see patch ---
 
 def main():
     os.environ.setdefault('QT_QPA_PLATFORM', 'windows')

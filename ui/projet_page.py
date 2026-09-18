@@ -108,23 +108,55 @@ class ProjetPage(QWidget):
         it = self.project_list.currentItem()
         return it.data(Qt.ItemDataRole.UserRole) if it else None
 
+
     def _on_project_selected(self, cur, _prev=None) -> None:
-        if not cur or not ps:
+        if not cur:
             return
-        pid = cur.data(Qt.ItemDataRole.UserRole)
-        p = ps.get_project(pid)
-        self.proj_title.setText(p.get("name") if p else "Projet")
-        self.folder_list.clear()
-        for f in ps.list_folders(pid):
-            it = QListWidgetItem(f.get("name") or f["id"])
-            it.setData(Qt.ItemDataRole.UserRole, f["id"])
-            self.folder_list.addItem(it)
-        lines = []
-        for c in ps.list_creations(pid):
-            lines.append(f"• [{c.get('kind')}] {c.get('title')}  ({c.get('created_at','')})")
-        for n in ps.list_notes(pid)[:20]:
-            lines.append(f"📝 {n.name}")
-        self.items_view.setPlainText("\n".join(lines) or "(vide — assigne des créations depuis Création)")
+        pid = cur.data(Qt.ItemDataRole.UserRole) if hasattr(cur, 'data') else None
+        if pid is None:
+            pid = self.current_project_id()
+        if not pid:
+            return
+        try:
+            from modules import projects_store as ps
+            ps.set_current_project(str(pid))
+            proj = ps.get_project(str(pid))
+        except Exception as e:
+            if hasattr(self, 'items_view'):
+                self.items_view.setPlainText('Erreur projet: %s' % e)
+            return
+        name = (proj or {}).get('name') or str(pid)
+        if hasattr(self, 'proj_title'):
+            self.proj_title.setText(name)
+        mw = getattr(self, 'main_window', None)
+        if mw is not None and hasattr(mw, 'on_current_project_changed'):
+            try:
+                mw.on_current_project_changed(str(pid), name)
+            except Exception:
+                pass
+        if hasattr(self, 'folder_list'):
+            self.folder_list.clear()
+            for f in ps.list_folders(str(pid)):
+                it = QListWidgetItem(f.get('name') or f['id'])
+                it.setData(Qt.ItemDataRole.UserRole, f['id'])
+                self.folder_list.addItem(it)
+        lines = ['Projet courant: %s' % name, '']
+        try:
+            for a in ps.list_artifacts(str(pid)):
+                kind = a.get('kind')
+                title = a.get('title') or a.get('ref')
+                when = a.get('created_at') or a.get('ts') or ''
+                lines.append('- [%s] %s (%s)' % (kind, title, when))
+        except Exception:
+            pass
+        for c in ps.list_creations(str(pid)):
+            lines.append('- creation [%s] %s (%s)' % (c.get('kind'), c.get('title'), c.get('created_at', '')))
+        for n in ps.list_notes(str(pid))[:30]:
+            lines.append('- note %s' % getattr(n, 'name', n))
+        view = getattr(self, 'items_view', None) or getattr(self, 'items_area', None)
+        if view is not None:
+            view.setPlainText('\n'.join(lines) if len(lines) > 2 else '(vide — Chat/Creation alimentent ce projet)')
+
 
     def _new_project(self) -> None:
         if not ps:

@@ -1,28 +1,33 @@
-# READY — Smoke Ga-iA Opal (Sprint 1)
+# READY — Smoke Ga-iA Opal (v1 Gravure)
 
-Checklist des **7 tuiles Accueil Gravure**. A cocher sur PC-Puissance apres `Lancer-GaiaOpal.bat` ou `python gaia_opal.py`.
+Checklist **7 tuiles + hub Projet**. Apres `Lancer-GaiaOpal.bat`.
 
 ## Prerequis
 - [ ] Ollama demarre (`http://127.0.0.1:11434`)
-- [ ] Au moins un modele local (ex. Qwen)
-- [ ] Icones `assets/icons/gravure/*.png` presentes
-- [ ] Pre-vol au demarrage : message barre d'etat sans erreur bloquante
+- [ ] Au moins un modele local
+- [ ] `assets/icons/gravure/*.png` presents
+- [ ] Pre-vol barre d'etat OK ou message clair
 
 ## 7 tuiles
-| # | Tuile | Attendu | Stub OK ? |
-|---|-------|---------|-----------|
-| 1 | Accueil | Tuiles cuivre + metriques | Non |
-| 2 | Chat | Message -> reponse Ollama | Non |
-| 3 | Projet | Creer / lister / selectionner un projet | Non |
-| 4 | Connaissance | Shell + DeepTutor si dispo | Oui si DeepTutor absent |
-| 5 | Creation | Photo OK ; video/schema/3D stubs possibles | Oui hors photo |
-| 6 | Appareil | Camera / Visages / Micro sans crash import | Oui sans camera |
-| 7 | Reseau | Scans ; Danger bride Trust=0 | Non (scans) |
-| - | Configuration | Sante, logs, Trust journal, Providers | Non |
+| # | Tuile | Attendu |
+|---|-------|---------|
+| 1 | Accueil | Tuiles cuivre + metriques |
+| 2 | Chat | Reponse Ollama + **sauve dans projet courant** |
+| 3 | Projet | Creer/lister/selectionner = projet courant hub |
+| 4 | Connaissance | Statut DeepTutor **honnete** |
+| 5 | Creation | Photo → artefact projet ; autres modes stub |
+| 6 | Appareil | Camera / Visages / Micro sans crash |
+| 7 | Reseau | Scans ; Danger bride ; Trust journal |
+| - | Configuration | Sante + onglet **Trust** |
+
+## Hub Projet (Sprint 2)
+- [ ] Selectionner un projet met a jour le label Chat
+- [ ] Un echange Chat apparait dans Projet (note/artefact)
+- [ ] Une photo Creation apparait dans Projet
 
 ## Trust=0
-- [ ] Configuration -> onglet **Trust** : journal visible
-- [ ] Danger : pas d'action offensive reelle
+- [ ] Config → Trust montre pre-vol / exec reseau
+- [ ] Danger: pas d'action offensive reelle
 
-## GO / NO-GO
-**GO** si Chat + Projet + Accueil + Config Trust OK et aucun crash au boot.
+## GO
+**GO v1** si Chat+Projet+Creation photo+Trust+Accueil OK.
