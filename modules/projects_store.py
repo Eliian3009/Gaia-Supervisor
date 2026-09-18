@@ -96,6 +96,9 @@ def create_project(name: str) -> dict[str, Any]:
     (dest / "creations").mkdir(exist_ok=True)
     (dest / "notes").mkdir(exist_ok=True)
     (dest / "gaia").mkdir(exist_ok=True)
+    (dest / "chat").mkdir(exist_ok=True)
+    (dest / "docs").mkdir(exist_ok=True)
+    (dest / "artifacts").mkdir(exist_ok=True)
     meta = {
         "id": str(uuid.uuid4()),
         "name": name,
@@ -279,3 +282,69 @@ def list_notes(project_id: str) -> list[Path]:
         if d.is_dir():
             out.extend(sorted(d.glob("*.md"), reverse=True))
     return out
+
+
+def link_artifact(project_id: str, kind: str, ref: str, title: str = "") -> dict | None:
+    """Attache un artefact (chat / creation / docs) au projet."""
+    kind = (kind or "").strip().lower()
+    if kind in {"docs", "document", "documents"}:
+        kind = "docs"
+    if kind not in {"chat", "creation", "docs"}:
+        return None
+    got = _meta(project_id)
+    if not got:
+        return None
+    meta, meta_path = got
+    # _meta may return (meta, project_dir) or (meta, project.json)
+    meta_path = Path(meta_path)
+    if meta_path.is_dir():
+        json_path = meta_path / "project.json"
+    else:
+        json_path = meta_path
+    arts = meta.setdefault("artifacts", {"chat": [], "creation": [], "docs": []})
+    for k in ("chat", "creation", "docs"):
+        arts.setdefault(k, [])
+    entry = {
+        "id": str(uuid.uuid4()),
+        "ref": ref,
+        "title": title or ref,
+        "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+    }
+    arts[kind].append(entry)
+    json_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    data = _load_index()
+    for p in data.get("projects", []):
+        if p.get("id") == project_id:
+            p["artifacts"] = arts
+            break
+    _save_index(data)
+    return entry
+
+
+def list_artifacts(project_id: str, kind: str | None = None) -> list:
+    p = get_project(project_id)
+    if not p:
+        return []
+    arts = p.get("artifacts") or {}
+    if kind:
+        return list(arts.get(kind) or [])
+    out = []
+    for k, items in arts.items():
+        for it in items or []:
+            out.append({**it, "kind": k})
+    return out
+
+
+def set_current_project(project_id: str) -> None:
+    idx = _load_index()
+    for p in idx.get("projects") or []:
+        p["current"] = p.get("id") == project_id
+    _save_index(idx)
+
+
+def get_current_project() -> dict | None:
+    for p in list_projects():
+        if p.get("current"):
+            return p
+    items = list_projects()
+    return items[0] if items else None

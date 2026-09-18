@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import (
     QProgressBar, QStackedWidget, QTabWidget, QComboBox, QCheckBox,
     QSlider, QSpinBox, QTableWidget, QTableWidgetItem, QHeaderView,
     QGroupBox, QFormLayout, QMessageBox, QFileDialog, QInputDialog,
-    QGridLayout, QSplitter, QSizePolicy
+    QGridLayout, QSplitter, QSizePolicy, QMenu
 )
 from PyQt6.QtCore import Qt, QTimer, QThread, pyqtSignal, QSize
 from PyQt6.QtGui import QFont, QPalette, QColor, QIcon, QImage, QPixmap, QAction
@@ -394,8 +394,6 @@ class NetworkTable(QTableWidget):
             self.rowActivated.emit(sel)
         elif chosen == act_diag:
             self.selectionChangedRow.emit(sel)
-            self.parent()  # no-op keep ref
-            # signal via property callback set by ReseauPage
             cb = getattr(self, "_on_diag", None)
             if callable(cb):
                 cb()
@@ -706,11 +704,17 @@ class ChatPage(QWidget):
         self.status_label.setText("⏳ Réponse en cours...")
         self.status_label.setStyleSheet("color: #fbbf24; font-size:14px")
         
+        # Initialize result to prevent NameError if thread fails
+        self._ollama_result = ''
+        
         # Lancer le scan dans un thread Python (plus fiable que QThread pour les signaux)
         self._ollama_thread = threading.Thread(target=self._ollama_worker, args=(text, model), daemon=True)
         self._ollama_thread.start()
         
         # Timer pour vérifier si le thread a terminé
+        # Stop any existing timer first to prevent leaks
+        if hasattr(self, '_ollama_timer'):
+            self._ollama_timer.stop()
         self._ollama_timer = QTimer(self)
         self._ollama_timer.timeout.connect(self._check_ollama_response)
         self._ollama_timer.start(500)
@@ -1491,6 +1495,10 @@ class CreationPage(QWidget):
         enrich = self.enrich_check.isChecked() if hasattr(self, "enrich_check") else True
         self.status_label.setText("Generation qualite en cours (1024 / preset)...")
         self.status_label.setStyleSheet("color: #fbbf24;")
+        # Stop previous thread to prevent leaks
+        if hasattr(self, 'gen_thread') and self.gen_thread.isRunning():
+            self.gen_thread.terminate()
+            self.gen_thread.wait()
         self.gen_thread = ImageGenerationThread(
             prompt,
             self.gen_model_combo.currentText(),
@@ -1888,9 +1896,66 @@ class ConfigurationPage(QWidget):
         _prov = getattr(self.main_window, "provider_page", None)
         if _prov is not None:
             tabs.addTab(_prov, "🔑 Providers")
+        tabs.addTab(self._create_trust_widget(), "Trust")
         
         layout.addWidget(tabs, 1)
     
+
+    def _create_trust_widget(self):
+        """Journal Trust=0 — tentatives reseau observees."""
+        from PyQt6.QtWidgets import QWidget, QVBoxLayout, QLabel, QTextEdit, QPushButton, QHBoxLayout
+        try:
+            from modules import trust_journal as tj
+        except Exception:
+            tj = None
+        w = QWidget()
+        wl = QVBoxLayout(w)
+        title = QLabel("Trust=0 — journal reseau local")
+        title.setStyleSheet("font-size:16px; font-weight:600;")
+        wl.addWidget(title)
+        hint = QLabel(
+            "Les tentatives reseau pertinentes apparaissent ici. "
+            "Par defaut rien n'est exfiltre (offline-first)."
+        )
+        hint.setWordWrap(True)
+        wl.addWidget(hint)
+        self.trust_log = QTextEdit()
+        self.trust_log.setReadOnly(True)
+        wl.addWidget(self.trust_log, 1)
+        row = QHBoxLayout()
+        btn_r = QPushButton("Rafraichir")
+        btn_c = QPushButton("Effacer journal")
+        row.addWidget(btn_r)
+        row.addWidget(btn_c)
+        row.addStretch()
+        wl.addLayout(row)
+
+        def _refresh():
+            if tj is None:
+                self.trust_log.setPlainText("Module trust_journal indisponible")
+                return
+            entries = tj.list_entries(200)
+            if not entries:
+                self.trust_log.setPlainText("(vide — aucune tentative enregistree)")
+                return
+            lines = []
+            for e in entries:
+                flag = "OK" if e.get("allowed") else "BLOQUE/OBS"
+                lines.append(
+                    f"{e.get('ts','')}  [{flag}]  {e.get('kind','')} -> {e.get('target','')}  {e.get('detail','')}"
+                )
+            self.trust_log.setPlainText("\n".join(lines))
+
+        def _clear():
+            if tj is not None:
+                tj.clear()
+            _refresh()
+
+        btn_r.clicked.connect(_refresh)
+        btn_c.clicked.connect(_clear)
+        _refresh()
+        return w
+
     def _create_sante_widget(self):
         widget = QWidget()
         wl = QVBoxLayout(widget)
@@ -2127,7 +2192,7 @@ class ConfigurationPage(QWidget):
             import psutil
             self.cpu_metric.setValue(int(psutil.cpu_percent()))
             self.ram_metric.setValue(int(psutil.virtual_memory().percent))
-        except:
+        except Exception:
             self.cpu_metric.setValue(random.randint(10, 40))
             self.ram_metric.setValue(random.randint(30, 60))
         
@@ -2140,13 +2205,16 @@ class ConfigurationPage(QWidget):
                     vram_total = int(parts[1])
                     gpu_usage = int(parts[2])
                     self.gpu_metric.setValue(gpu_usage)
-                    self.vram_metric.setValue(int(vram_used / vram_total * 100))
+                    if vram_total > 0:
+                        self.vram_metric.setValue(int(vram_used / vram_total * 100))
+                    else:
+                        self.vram_metric.setValue(0)
                     self.vram_info.setText(
                         f"GPU: {vram_used}MB / {vram_total}MB\n"
                         f"Utilisation GPU: {gpu_usage}%\n"
                         f"Libre: {vram_total - vram_used}MB"
                     )
-        except:
+        except Exception:
             self.gpu_metric.setValue(random.randint(5, 25))
             self.vram_metric.setValue(random.randint(10, 30))
         
@@ -2201,7 +2269,7 @@ class ConfigurationPage(QWidget):
                 if result == 0:
                     self.audit_results.append(f"   ⚠️ Port {port}: OUVERT")
                 sock.close()
-            except:
+            except Exception:
                 pass
     
     def _check_secrets(self):
@@ -2216,8 +2284,17 @@ class ConfigurationPage(QWidget):
             self.logs_area.append(f"✅ Logs exportés: {path}")
     
     def _restart_ollama(self):
-        run_cmd("ollama serve", timeout=5)
-        self.audit_results.append("🔄 Ollama redémarré")
+        """Redémarre le serveur Ollama sans bloquer l'UI."""
+        try:
+            subprocess.Popen(
+                ["ollama", "serve"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0,
+            )
+            self.audit_results.append("🔄 Ollama redémarré (serveur en arrière-plan)")
+        except Exception as e:
+            self.audit_results.append(f"❌ Erreur Ollama: {e}")
     
     def _manage_models(self):
         self.audit_results.append("📦 Modèles Ollama installés:")
@@ -2227,7 +2304,7 @@ class ConfigurationPage(QWidget):
             data = response.json()
             for m in data.get("models", []):
                 self.audit_results.append(f"   - {m.get('name', 'inconnu')}")
-        except:
+        except Exception:
             self.audit_results.append("   Ollama non connecté")
 
 
@@ -2545,8 +2622,11 @@ class GaiaOpalWindow(QMainWindow):
             "Providers": self.config_page,
             "Documents": self.rag_page,
         }
+        _added_pages = set()
         for _page in self.page_by_label.values():
-            self.center_stack.addWidget(_page)
+            if _page not in _added_pages:
+                self.center_stack.addWidget(_page)
+                _added_pages.add(_page)
 
         layout.addWidget(center_wrap, 1)
         
@@ -2706,6 +2786,20 @@ def main():
     apply_theme_opal(app, 'Gravure Industrielle')
     window = GaiaOpalWindow()
     window.show()
+    try:
+        from modules.preflight import run_preflight
+        from modules import trust_journal as _tj
+        _rep = run_preflight()
+        window.statusBar().showMessage(_rep.summary_fr())
+        _tj.record("preflight", "local", allowed=True, detail=_rep.summary_fr())
+        for _c in _rep.checks:
+            if not _c.ok and _c.name == "Ollama":
+                _tj.record("ollama", "http://127.0.0.1:11434", allowed=False, detail=_c.detail)
+    except Exception as _pf_err:
+        try:
+            window.statusBar().showMessage(f"Pre-vol indisponible: {_pf_err}")
+        except Exception:
+            pass
     sys.exit(app.exec())
 
 

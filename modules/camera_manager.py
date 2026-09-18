@@ -19,7 +19,7 @@ try:
     # Suppress all OpenCV warnings/errors (obsensor, DSHOW, etc.)
     import os as _os
     _os.environ['OPENCV_LOG_LEVEL'] = 'SILENT'
-    cv2.setLogLevel(0)
+    (cv2.setLogLevel(0) if hasattr(cv2, "setLogLevel") else None)
     # Use DirectShow on Windows (more stable, avoids obsensor errors)
     import platform as _platform
     _IS_WINDOWS = _platform.system() == "Windows"
@@ -66,7 +66,10 @@ class CameraDevice:
     
     def close(self):
         """Ferme la caméra."""
-        self.stop_capture()
+        self.is_capturing = False  # Signal thread to stop first
+        if self._capture_thread:
+            self._capture_thread.join(timeout=2)
+            self._capture_thread = None
         if self.cap:
             self.cap.release()
             self.cap = None
@@ -173,15 +176,18 @@ class CameraManager:
         
         if index in self._cameras:
             self._cameras[index].close()
+            del self._cameras[index]  # Remove from dict to prevent stale state
             if self._active_camera == index:
                 self._active_camera = None
     
     def close_all(self):
         """Ferme toutes les caméras."""
-        for cam in self._cameras.values():
-            cam.close()
+        # Snapshot to avoid RuntimeError from dict modification during iteration
+        cameras = list(self._cameras.values())
         self._cameras.clear()
         self._active_camera = None
+        for cam in cameras:
+            cam.close()
     
     def get_camera(self, index: int = None) -> Optional[CameraDevice]:
         """Récupère une caméra."""

@@ -14,6 +14,21 @@
 
 Le même dépôt cible **Windows** (PC-Puissance) **et Linux / Omarchy** (Mini-PC, tablette). Ce n’est **pas un projet Windows-only**.
 
+
+## Produit actuel — Ga-iA Opal · Accueil Gravure (sept. 2026)
+
+**Ga-iA Opal** est le compagnon bureau **offline-first**, **Trust=0**, UI francaise PyQt6.
+Surface principale : **Accueil Gravure** (tuiles cuivre) → Chat · Projet · Connaissance · Creation · Appareil · Reseau · Configuration.
+
+- Entree : `gaia_opal.py` / `Lancer-GaiaOpal.bat`
+- Smoke : [`READY.md`](READY.md)
+- Pre-vol : `modules/preflight.py` (Ollama + assets Gravure)
+- Hub Projet : `modules/projects_store.py` + `ui/projet_page.py`
+- Journal Trust : Configuration → onglet **Trust** (`modules/trust_journal.py`)
+
+> L'ancienne carte « 34 applications / 9 groupes » reste dans l'historique du depot et dans `apps/` — ce n'est **plus** la lecture produit par defaut.
+
+
 ## Surfaces cibles (produit)
 
 Quatre interfaces **plus** deux canaux chat. Ne pas élargir iPhone / WhatsApp au-delà du chat.
@@ -99,7 +114,7 @@ NAS / caméra / DHCP `10.0.0.100–200` : **aspirational**. Scripts `deploy/` **
 
 ## 🎨 Interface Gaia-Opal
 
-### 34 Applications organisées en 9 groupes
+### Legacy — 34 Applications (historique, hors Accueil Gravure)
 
 Registre : `apps/registry.py`.
 

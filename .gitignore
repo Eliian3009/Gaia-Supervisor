@@ -61,3 +61,15 @@ output/
 *.tmp
 *.bak
 nul
+
+# Sprint 1 — backups / scratch / mobile chiffre
+*.bak
+*.bak_*
+gaia_opal.py.bak*
+mobile_backup/
+**/mobile_backup_*.enc
+_s1/
+_tour*.txt
+_pages_detail.txt
+_tour_app.py
+state/trust_journal.jsonl
