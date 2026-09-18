@@ -93,3 +93,9 @@ desktop/**/target/
 .DS_Store
 Thumbs.db
 nul
+
+# Conserver le snapshot de cleanup Opal
+!_archive/
+!_archive/cleanup-2026-09-18/
+!_archive/cleanup-2026-09-18/**/
+
