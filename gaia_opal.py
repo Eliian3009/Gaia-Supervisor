@@ -640,7 +640,15 @@ class ChatPage(QWidget):
         send_btn.setMinimumHeight(44)
         send_btn.clicked.connect(self._send_message)
         input_row.addWidget(send_btn)
-        
+
+        try:
+            from ui.trust_controls import make_trust_chat_button
+            self.trust_chat_btn = make_trust_chat_button(self)
+            self.trust_chat_btn.setMinimumHeight(44)
+            input_row.addWidget(self.trust_chat_btn)
+        except Exception:
+            self.trust_chat_btn = None
+
         clear_btn = QPushButton("🗑")
         clear_btn.setFixedSize(44, 44)
         clear_btn.clicked.connect(lambda: self.chat_area.clear())

@@ -95,6 +95,13 @@ class NoviceChatColumn(QWidget):
         self._send_btn.setFixedSize(40, 40)
         self._send_btn.clicked.connect(self._on_send)
         il.addWidget(self._send_btn)
+        try:
+            from ui.trust_controls import make_trust_chat_button
+            self._trust_btn = make_trust_chat_button(self)
+            self._trust_btn.setFixedHeight(40)
+            il.addWidget(self._trust_btn)
+        except Exception:
+            self._trust_btn = None
         lay.addWidget(input_bar)
 
     def _on_send(self) -> None:

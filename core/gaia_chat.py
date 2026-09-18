@@ -678,6 +678,12 @@ class GaiaChatPanel(QWidget):
         self._send_btn = make_send_button(size=38, relief=1.32)
         self._send_btn.clicked.connect(self._send_message)
         input_layout.addWidget(self._send_btn)
+        try:
+            from ui.trust_controls import make_trust_chat_button
+            self._trust_btn = make_trust_chat_button(self)
+            input_layout.addWidget(self._trust_btn)
+        except Exception:
+            self._trust_btn = None
         layout.addWidget(input_bar)
 
         if self._embedded:

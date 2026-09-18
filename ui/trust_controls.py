@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Any, Optional
 
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import QLabel, QMessageBox, QWidget
+from PyQt6.QtWidgets import QLabel, QMessageBox, QPushButton, QWidget
 
 
 def _tm():
@@ -90,3 +90,86 @@ class TrustBadge(QLabel):
         self.refresh()
         self.mode_changed.emit(tm.mode())
         super().mousePressEvent(event)
+
+
+def confirm_sensitive_tool(
+    parent: Optional[QWidget],
+    tool: str,
+    *,
+    reason: str = "",
+    zone: str = "",
+) -> bool:
+    """Demande un Oui/Non avant une action sensible (ambre/rouge).
+
+    Retourne True seulement si l'utilisateur clique Oui.
+    En mode headless (pas de QApplication), retourne False (fail-safe).
+    """
+    try:
+        from PyQt6.QtWidgets import QApplication
+        if QApplication.instance() is None:
+            return False
+    except Exception:
+        return False
+
+    zone_lbl = f" [{zone}]" if zone else ""
+    detail = reason.strip() or "Cette action est classée sensible."
+    box = QMessageBox(parent)
+    box.setIcon(QMessageBox.Icon.Question)
+    box.setWindowTitle("Confirmation requise")
+    box.setText(f"Autoriser l'outil{zone_lbl} ?\n\n{tool}")
+    box.setInformativeText(
+        f"{detail}\n\n"
+        "Trust=0/1 : aucune mutation hors zone verte sans votre accord."
+    )
+    box.setStandardButtons(
+        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+    )
+    box.setDefaultButton(QMessageBox.StandardButton.No)
+    return box.exec() == QMessageBox.StandardButton.Yes
+
+
+class TrustChatButton(QPushButton):
+    """Bouton Trust dans la barre du chat (à côté d'Envoyer)."""
+
+    mode_changed = pyqtSignal(str)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setObjectName("trustChatButton")
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setMinimumHeight(38)
+        self.setToolTip(
+            "Trust=0 : confirmation à chaque action sensible.\n"
+            "Trust=1 : autonomie supervisée — activation + actions sensibles\n"
+            "exigent toujours votre Oui."
+        )
+        self.clicked.connect(self._toggle)
+        self.refresh()
+
+    def refresh(self) -> None:
+        m = _tm().mode()
+        if m == "trust1":
+            self.setText("⚡ Trust=1")
+            self.setStyleSheet(
+                "QPushButton { color: #c47a20; font-weight: 700; padding: 4px 10px; }"
+            )
+        else:
+            self.setText("🛡 Trust=0")
+            self.setStyleSheet(
+                "QPushButton { color: #2f6b4f; font-weight: 700; padding: 4px 10px; }"
+            )
+
+    def _toggle(self) -> None:
+        tm = _tm()
+        if tm.mode() == "trust1":
+            deactivate_trust0()
+        else:
+            activate_trust1_with_confirm(self.window())
+        self.refresh()
+        self.mode_changed.emit(tm.mode())
+
+
+def make_trust_chat_button(parent=None) -> TrustChatButton:
+    """Factory pour la barre de composition du chat."""
+    return TrustChatButton(parent)
+
