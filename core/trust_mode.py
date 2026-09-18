@@ -295,6 +295,59 @@ def check(
     return Decision(True, zone, "exécuté après confirmation utilisateur")
 
 
+
+
+def gate_tool(tool: str, kwargs: dict | None = None) -> dict | None:
+    """Garde-fou pour call_tool / ToolRegistry.call.
+
+    Retourne None si l'appel peut continuer, sinon un dict d'erreur normalisé.
+    Flags reconnus (retirés de kwargs avant exécution outil) :
+      - user_confirmed / confirmed (bool)
+      - confirm_token (jeton HMAC issu de confirm_tokens)
+    """
+    kw = dict(kwargs or {})
+    token = kw.pop("confirm_token", None)
+    user_confirmed = bool(kw.pop("user_confirmed", False) or kw.pop("confirmed", False))
+
+    if token and not user_confirmed:
+        try:
+            from core.confirm_tokens import verify_token
+        except Exception:
+            try:
+                from confirm_tokens import verify_token  # type: ignore
+            except Exception:
+                verify_token = None  # type: ignore
+        if verify_token is not None:
+            try:
+                user_confirmed = bool(
+                    verify_token(str(token), tool, str(kw.get("resource_id", "") or ""))
+                )
+            except Exception:
+                user_confirmed = False
+
+    paths: list[Path] = []
+    for key in ("path", "file_path", "dest", "destination", "output_dir", "target"):
+        v = kw.get(key)
+        if isinstance(v, (str, Path)):
+            paths.append(Path(str(v)))
+
+    decision = check(tool, paths=paths or None, user_confirmed=user_confirmed)
+    if decision.allowed:
+        return None
+
+    return {
+        "ok": False,
+        "error": decision.reason,
+        "code": "trust_blocked",
+        "needs_confirm": decision.needs_confirm,
+        "zone": decision.zone,
+        "mode": mode(),
+        "tool": tool,
+        "meta": decision.meta,
+    }
+
+
+
 def status() -> dict[str, Any]:
     with _LOCK:
         now = time.time()

@@ -605,7 +605,20 @@ class ToolRegistry:
         tool = self._tools.get(tool_name)
         if not tool:
             return {"ok": False, "error": f"outil '{tool_name}' inconnu"}
-        return tool.call(**kwargs)
+        # Trust gate (confirmation toujours requise hors zone verte)
+        try:
+            from core.trust_mode import gate_tool
+            blocked = gate_tool(tool_name, kwargs)
+            if blocked is not None:
+                return blocked
+        except Exception:
+            pass
+        # Ne pas fuiter les flags de confirmation vers l'outil
+        clean = {
+            k: v for k, v in kwargs.items()
+            if k not in ("user_confirmed", "confirmed", "confirm_token")
+        }
+        return tool.call(**clean)
 
     def unregister(self, name: str) -> bool:
         """Retire un outil du registre (V140 : déchargement de plugin)."""

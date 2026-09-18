@@ -773,6 +773,14 @@ Règles Trust=0 :
     def call_tool(self, name: str, **kwargs) -> dict:
         """Appelle un outil enregistré."""
         from .tool import get_tool_registry
+        # Trust gate aussi ici (appel direct agent)
+        try:
+            from core.trust_mode import gate_tool
+            blocked = gate_tool(name, kwargs)
+            if blocked is not None:
+                return blocked
+        except Exception:
+            pass
         result = get_tool_registry().call(name, **kwargs)
         # Logger l'appel dans l'historique (sous verrou : _history partagé)
         with self._lock:

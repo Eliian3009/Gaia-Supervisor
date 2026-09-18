@@ -776,6 +776,14 @@ class BaseAppPanel(QWidget):
 
     def call_tool(self, tool: str, /, **kwargs: Any) -> dict[str, Any]:
         _ensure_kernel_package()
+        # Trust gate — avant log / registry (évite exécution silencieuse)
+        try:
+            from core.trust_mode import gate_tool
+            blocked = gate_tool(tool.split(".")[-1], kwargs)
+            if blocked is not None:
+                return blocked
+        except Exception:
+            pass
         try:
             from core.action_log import log_action
             log_action(self.APP_ID, f"call_tool:{tool}", detail=str(kwargs)[:300])
