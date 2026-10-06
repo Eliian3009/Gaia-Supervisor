@@ -141,35 +141,36 @@ class TileCard(QFrame):
 
         title_lbl = QLabel(title)
         title_lbl.setStyleSheet(
-            "font-size:20px; font-weight:700; color:#e8dcc8; background:transparent;"
-            "letter-spacing:0.4px;"
+            "font-size:17px; font-weight:700; color:#f5ebd9; background:transparent;"
+            "letter-spacing:0.5px;"
         )
         pl.addWidget(title_lbl)
 
         sub_lbl = QLabel(subtitle)
         sub_lbl.setWordWrap(True)
         sub_lbl.setStyleSheet(
-            "color:#c4b498; font-size:14px; background:transparent;"
+            "color:#c9ad8d; font-size:12px; background:transparent;"
         )
         pl.addWidget(sub_lbl)
         root.addWidget(self._plaque)
 
         self.setStyleSheet(f"""
             QFrame#card {{
-                background: #120e0b;
-                border: 1px solid #5c4632;
-                border-radius: 14px;
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1a1510, stop:1 #110d0a);
+                border: 1px solid #4a3625;
+                border-radius: 12px;
             }}
             QFrame#card:hover {{
                 border: 1px solid {color};
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #221a14, stop:1 #140e0a);
             }}
             QFrame#copperPlaque {{
                 border-top: 1px solid rgba(180,140,100,0.35);
                 border-bottom: 1px solid rgba(0,0,0,0.8);
                 border-left: none;
                 border-right: none;
-                border-bottom-left-radius: 13px;
-                border-bottom-right-radius: 13px;
+                border-bottom-left-radius: 11px;
+                border-bottom-right-radius: 11px;
                 background: transparent;
             }}
         """)
@@ -216,14 +217,14 @@ class TileCard(QFrame):
 
 
 class MetricCard(QFrame):
-    def __init__(self, icon, label, value, color="#34d399", parent=None):
+    def __init__(self, icon, label, value, color="#c47a3a", parent=None):
         super().__init__(parent)
-        self.setObjectName("card")
-        self.setMinimumHeight(100)
+        self.setObjectName("metricCard")
+        self.setMinimumHeight(105)
         
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(16, 16, 16, 16)
-        layout.setSpacing(8)
+        layout.setContentsMargins(14, 14, 14, 14)
+        layout.setSpacing(6)
         
         head = QHBoxLayout()
         icon_lbl = QLabel()
@@ -233,44 +234,56 @@ class MetricCard(QFrame):
             if not pix.isNull():
                 icon_lbl.setPixmap(
                     pix.scaled(
-                        28,
-                        28,
+                        24,
+                        24,
                         Qt.AspectRatioMode.KeepAspectRatio,
                         Qt.TransformationMode.SmoothTransformation,
                     )
                 )
             else:
                 icon_lbl.setText("◆")
-                icon_lbl.setStyleSheet("font-size:18px; color:#c47a3a;")
+                icon_lbl.setStyleSheet("font-size:16px; color:#c47a3a;")
         else:
             icon_lbl.setText(str(icon) if icon else "◆")
-            icon_lbl.setStyleSheet("font-size:22px;")
+            icon_lbl.setStyleSheet("font-size:18px; color:#c47a3a;")
         head.addWidget(icon_lbl)
         head.addStretch()
         self.value_lbl = QLabel(value)
-        self.value_lbl.setStyleSheet("font-size:14px; font-weight: 600; color: #a1a1aa;")
+        self.value_lbl.setStyleSheet("font-size:16px; font-weight: 700; color: #f59e0b;")
         head.addWidget(self.value_lbl)
         layout.addLayout(head)
         
-        name_lbl = QLabel(label)
-        name_lbl.setStyleSheet("color: #a89880; font-size:13px;")
+        name_lbl = QLabel(label.upper())
+        name_lbl.setStyleSheet("color: #a89880; font-size:11px; font-weight: 700; letter-spacing: 1px;")
         layout.addWidget(name_lbl)
         
         self.bar = QProgressBar()
-        self.bar.setMaximumHeight(4)
+        self.bar.setMaximumHeight(6)
         self.bar.setTextVisible(False)
         self.bar.setStyleSheet(f"""
             QProgressBar {{
-                background: rgba(255,255,255,0.06);
-                border-radius: 2px;
+                background: rgba(0, 0, 0, 0.5);
+                border: 1px solid #3d2b1f;
+                border-radius: 3px;
             }}
             QProgressBar::chunk {{
-                background: {color};
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #c47a3a, stop:1 #f59e0b);
                 border-radius: 2px;
             }}
         """)
         layout.addWidget(self.bar)
         
+        self.setStyleSheet("""
+            QFrame#metricCard {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #18130e, stop:1 #100c09);
+                border: 1px solid #4a3525;
+                border-radius: 10px;
+            }
+            QFrame#metricCard:hover {
+                border: 1px solid #c47a3a;
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1f1811, stop:1 #130e0a);
+            }
+        """)
         self.setValue(int(value.replace('%', '')))
     
     def setValue(self, value):
@@ -444,43 +457,59 @@ class AccueilPage(QWidget):
         self._build_ui()
     
     def _build_ui(self):
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(22, 18, 22, 18)
-        layout.setSpacing(10)
+        root = QVBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setStyleSheet("""
+            QScrollArea { background: transparent; border: none; }
+            QScrollBar:vertical { width: 6px; background: transparent; }
+            QScrollBar::handle:vertical { background: #3d2b1f; border-radius: 3px; }
+            QScrollBar::handle:vertical:hover { background: #c47a3a; }
+        """)
+
+        container = QWidget()
+        container.setStyleSheet("background: transparent;")
+        layout = QVBoxLayout(container)
+        layout.setContentsMargins(24, 18, 24, 20)
+        layout.setSpacing(12)
 
         header = QHBoxLayout()
         welcome = QLabel("Atelier Ga-iA")
         welcome.setObjectName("title")
-        welcome.setStyleSheet("font-size:24px; font-weight:700; color:#e8dcc8;")
+        welcome.setStyleSheet("font-size:26px; font-weight:800; color:#f5ece0; letter-spacing:0.5px;")
         header.addWidget(welcome)
         header.addStretch()
         status = QLabel("● En ligne")
-        status.setStyleSheet("color:#b8a078; font-weight:600;")
+        status.setStyleSheet("background: rgba(52, 211, 153, 0.12); color:#34d399; border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 10px; padding: 3px 10px; font-weight:600; font-size:12px;")
         header.addWidget(status)
         layout.addLayout(header)
 
-        subtitle = QLabel("Gravure & industrie — choisis un module")
-        subtitle.setStyleSheet("color:#a89880; font-size:13px; margin-bottom:2px;")
+        subtitle = QLabel("Gravure & industrie — console de commandement IA locale")
+        subtitle.setStyleSheet("color:#a89880; font-size:13px; margin-bottom:4px;")
         layout.addWidget(subtitle)
 
         def _section(title: str):
             row = QHBoxLayout()
-            row.setContentsMargins(0, 8, 0, 4)
+            row.setContentsMargins(0, 16, 0, 8)
             lbl = QLabel(title.upper())
             lbl.setStyleSheet(
-                "color:#c47a3a; font-size:11px; font-weight:700; letter-spacing:2px;"
+                "color:#c47a3a; font-size:11px; font-weight:800; letter-spacing:2.5px;"
             )
             row.addWidget(lbl)
             line = QFrame()
             line.setFixedHeight(1)
-            line.setStyleSheet("background:#5c4632;")
+            line.setStyleSheet("background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #5c4632, stop:1 transparent);")
             row.addWidget(line, 1)
             layout.addLayout(row)
 
         def _add_tiles(items, columns=3):
             grid = QGridLayout()
-            grid.setHorizontalSpacing(12)
-            grid.setVerticalSpacing(12)
+            grid.setHorizontalSpacing(16)
+            grid.setVerticalSpacing(16)
             for c in range(columns):
                 grid.setColumnStretch(c, 1)
             for i, (icon, title, desc, color, nav) in enumerate(items):
@@ -488,7 +517,7 @@ class AccueilPage(QWidget):
                     icon, title, desc, color,
                     lambda n=nav: self.main_window._on_nav(n),
                 )
-                tile.setMinimumHeight(188)
+                tile.setMinimumHeight(195)
                 grid.addWidget(tile, i // columns, i % columns)
             # centre les lignes incomplètes
             rem = len(items) % columns
@@ -519,19 +548,21 @@ class AccueilPage(QWidget):
             (_gicon("config"), "Configuration", "Santé · logs · Providers", accent, "Configuration"),
         ], 2)
 
-        layout.addStretch(1)
-
+        _section("Télémétrie Matérielle")
         metrics_layout = QHBoxLayout()
-        metrics_layout.setSpacing(12)
-        self.cpu_metric = MetricCard(_gicon("cpu"), "CPU", "23%", accent)
-        self.ram_metric = MetricCard(_gicon("ram"), "RAM", "45%", "#e0a05a")
-        self.gpu_metric = MetricCard(_gicon("gpu"), "GPU", "12%", accent)
-        self.vram_metric = MetricCard(_gicon("vram"), "VRAM", "15%", "#e0a05a")
+        metrics_layout.setSpacing(14)
+        self.cpu_metric = MetricCard(_gicon("cpu"), "CPU (20 Cœurs)", "20%", accent)
+        self.ram_metric = MetricCard(_gicon("ram"), "RAM Système", "37%", "#e0a05a")
+        self.gpu_metric = MetricCard(_gicon("gpu"), "GPU RTX 4070 Ti", "7%", accent)
+        self.vram_metric = MetricCard(_gicon("vram"), "VRAM Dédiée", "18%", "#e0a05a")
         metrics_layout.addWidget(self.cpu_metric)
         metrics_layout.addWidget(self.ram_metric)
         metrics_layout.addWidget(self.gpu_metric)
         metrics_layout.addWidget(self.vram_metric)
         layout.addLayout(metrics_layout)
+
+        scroll.setWidget(container)
+        root.addWidget(scroll)
         self.refresh()
 
     def refresh(self):
@@ -2932,13 +2963,13 @@ class GaiaOpalWindow(QMainWindow):
         
         right_panel = QWidget()
         right_panel.setFixedWidth(300)
-        right_panel.setStyleSheet("background: #14110e; border-left: 1px solid #5c4632;")
+        right_panel.setStyleSheet("background: #120e0b; border-left: 1px solid #4a3625;")
         right_layout = QVBoxLayout(right_panel)
         right_layout.setContentsMargins(16, 20, 16, 16)
-        right_layout.setSpacing(16)
+        right_layout.setSpacing(10)
         
-        live_title = QLabel("ÉTAT LIVE")
-        live_title.setStyleSheet("font-size:13px; font-weight: 700; color: #c47a3a; letter-spacing: 1.2px;")
+        live_title = QLabel("ÉTAT DU CLUSTER")
+        live_title.setStyleSheet("font-size:12px; font-weight: 800; color: #c47a3a; letter-spacing: 2px;")
         right_layout.addWidget(live_title)
         
         # Détection réelle Ollama & Qdrant
@@ -2962,42 +2993,76 @@ class GaiaOpalWindow(QMainWindow):
         except Exception:
             pass
 
-        for icon, name, state, color in [
-            ("●", "Ollama", "En ligne" if _ollama_ok else "Hors ligne", "#c47a3a" if _ollama_ok else "#8a5a3a"),
-            ("●", "Qdrant", "Actif" if _qdrant_ok else "Inactif", "#c47a3a" if _qdrant_ok else "#8a5a3a"),
-            ("●", "Mini-PC", "Hors ligne", "#8a5a3a"),
-            ("●", "Réseau", "Connecté", "#e0a05a"),
+        _minipc_ok = False
+        try:
+            with urllib.request.urlopen("http://10.0.0.2:11434/api/tags", timeout=0.2) as r:
+                _minipc_ok = True
+        except Exception:
+            pass
+
+        for name, state, is_ok in [
+            ("Ollama Local", "En ligne" if _ollama_ok else "Hors ligne", _ollama_ok),
+            ("Qdrant Vector DB", "Actif" if _qdrant_ok else "Inactif", _qdrant_ok),
+            ("Mini-PC (10.0.0.2)", "En ligne" if _minipc_ok else "Veille", _minipc_ok),
+            ("Connexion Réseau", "Connecté", True),
         ]:
-            row = QHBoxLayout()
-            icon_lbl = QLabel(icon)
-            icon_lbl.setStyleSheet(f"color: {color};")
-            row.addWidget(icon_lbl)
-            name_lbl = QLabel(name)
-            row.addWidget(name_lbl)
-            row.addStretch()
-            state_lbl = QLabel(state)
-            state_lbl.setStyleSheet(f"color: {color}; font-size:13px; font-weight: 600;")
-            row.addWidget(state_lbl)
-            right_layout.addLayout(row)
+            card = QFrame()
+            card.setStyleSheet("""
+                QFrame {
+                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1a1510, stop:1 #110d0a);
+                    border: 1px solid #3d2b1f;
+                    border-radius: 8px;
+                }
+                QFrame:hover {
+                    border-color: #5c4632;
+                }
+            """)
+            c_lay = QHBoxLayout(card)
+            c_lay.setContentsMargins(10, 8, 10, 8)
+            dot = QLabel("●")
+            dot_color = "#34d399" if is_ok else "#a87242"
+            dot.setStyleSheet(f"color: {dot_color}; font-size: 11px;")
+            c_lay.addWidget(dot)
+            lbl = QLabel(name)
+            lbl.setStyleSheet("color: #e8dcc8; font-size: 12px; font-weight: 500;")
+            c_lay.addWidget(lbl)
+            c_lay.addStretch()
+            pill = QLabel(state)
+            if is_ok:
+                pill.setStyleSheet("background: rgba(52, 211, 153, 0.14); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.3); border-radius: 9px; padding: 2px 7px; font-size: 10px; font-weight: 700;")
+            else:
+                pill.setStyleSheet("background: rgba(168, 114, 66, 0.12); color: #c49870; border: 1px solid rgba(168, 114, 66, 0.25); border-radius: 9px; padding: 2px 7px; font-size: 10px; font-weight: 500;")
+            c_lay.addWidget(pill)
+            right_layout.addWidget(card)
         
-        models_title = QLabel("MODÈLES IA")
-        models_title.setStyleSheet("font-size:13px; font-weight: 700; color: #c47a3a; letter-spacing: 1.2px; margin-top: 16px;")
+        models_title = QLabel("MODÈLES IA CHARGÉS")
+        models_title.setStyleSheet("font-size:12px; font-weight: 800; color: #c47a3a; letter-spacing: 2px; margin-top: 14px;")
         right_layout.addWidget(models_title)
         
         if not _models_list:
-            _models_list = [("Ollama", "Aucun modèle")]
+            _models_list = [("Ollama Local", "En attente")]
         for name, size in _models_list:
-            row = QHBoxLayout()
-            icon_lbl = QLabel("◆")
-            icon_lbl.setStyleSheet("color:#c47a3a; font-size:12px;")
-            row.addWidget(icon_lbl)
-            name_lbl = QLabel(name)
-            row.addWidget(name_lbl)
-            row.addStretch()
-            size_lbl = QLabel(size)
-            size_lbl.setStyleSheet("color: #71717a; font-size:13px;")
-            row.addWidget(size_lbl)
-            right_layout.addLayout(row)
+            card = QFrame()
+            card.setStyleSheet("""
+                QFrame {
+                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1a1510, stop:1 #110d0a);
+                    border: 1px solid #3d2b1f;
+                    border-radius: 8px;
+                }
+            """)
+            c_lay = QHBoxLayout(card)
+            c_lay.setContentsMargins(10, 8, 10, 8)
+            icon_m = QLabel("◆")
+            icon_m.setStyleSheet("color: #c47a3a; font-size: 11px;")
+            c_lay.addWidget(icon_m)
+            m_lbl = QLabel(name)
+            m_lbl.setStyleSheet("color: #e8dcc8; font-size: 12px; font-weight: 500;")
+            c_lay.addWidget(m_lbl)
+            c_lay.addStretch()
+            sz_lbl = QLabel(size)
+            sz_lbl.setStyleSheet("background: rgba(196, 122, 58, 0.15); color: #e0a05a; border-radius: 6px; padding: 2px 6px; font-size: 10px; font-weight: 700;")
+            c_lay.addWidget(sz_lbl)
+            right_layout.addWidget(card)
         
         right_layout.addStretch()
         layout.addWidget(right_panel)
@@ -3006,26 +3071,92 @@ class GaiaOpalWindow(QMainWindow):
         self._current_nav = "Accueil"
     
     def _apply_engraving_chrome(self):
-        """Couche visuelle gravure renaissance / industriel (13 sept)."""
+        """Couche visuelle gravure renaissance / industriel haut de gamme."""
         self.setStyleSheet(self.styleSheet() + """
-        QMainWindow { background: #14110e; }
+        QMainWindow { background: #120e0b; }
         QFrame#card {
-            background: #1a1612;
-            border: 1px solid #5c4632;
-            border-radius: 10px;
+            background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1a1510, stop:1 #110d0a);
+            border: 1px solid #4a3625;
+            border-radius: 12px;
         }
         QPushButton {
-            border: 1px solid #5c4632;
-            background: #221c16;
+            border: 1px solid #4a3625;
+            border-radius: 8px;
+            background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #221c16, stop:1 #18130e);
             color: #e8dcc8;
+            padding: 6px 14px;
+            font-weight: 600;
         }
-        QPushButton:hover { border-color: #c47a3a; color: #e0a05a; }
-        QTabWidget::pane { border: 1px solid #5c4632; background: #1a1612; }
+        QPushButton:hover {
+            border-color: #c47a3a;
+            color: #f59e0b;
+            background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #2d241c, stop:1 #201912);
+        }
+        QPushButton:pressed {
+            background: #14100c;
+            border-color: #925c2e;
+        }
+        QPushButton#accentButton {
+            background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #c47a3a, stop:1 #d97706);
+            border: 1px solid #f59e0b;
+            color: #ffffff;
+            font-weight: 700;
+        }
+        QPushButton#accentButton:hover {
+            background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #d97706, stop:1 #f59e0b);
+            color: #ffffff;
+        }
+        QTabWidget::pane {
+            border: 1px solid #3d2b1f;
+            background: #14100c;
+            border-radius: 8px;
+        }
         QTabBar::tab {
-            background: #1a1612; color: #a89880;
-            border: 1px solid #5c4632; padding: 6px 12px; margin-right: 2px;
+            background: #18130e;
+            color: #a89880;
+            border: 1px solid #3d2b1f;
+            border-bottom: none;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            padding: 8px 16px;
+            margin-right: 4px;
+            font-weight: 500;
         }
-        QTabBar::tab:selected { background: #221c16; color: #e0a05a; border-bottom-color: #c47a3a; }
+        QTabBar::tab:selected {
+            background: #241c14;
+            color: #f59e0b;
+            border-color: #5c4632;
+            border-bottom: 2px solid #c47a3a;
+            font-weight: 700;
+        }
+        QTableWidget {
+            background: #110d0a;
+            alternate-background-color: #17120d;
+            border: 1px solid #3d2b1f;
+            border-radius: 8px;
+            gridline-color: #241c14;
+            selection-background-color: rgba(196, 122, 58, 0.35);
+            selection-color: #f59e0b;
+        }
+        QHeaderView::section {
+            background: #1a1510;
+            color: #c4a888;
+            padding: 8px 10px;
+            border: 1px solid #3d2b1f;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        QScrollBar:vertical {
+            width: 6px;
+            background: transparent;
+        }
+        QScrollBar::handle:vertical {
+            background: #3d2b1f;
+            border-radius: 3px;
+        }
+        QScrollBar::handle:vertical:hover {
+            background: #c47a3a;
+        }
         """)
 
     def _on_nav(self, label):
