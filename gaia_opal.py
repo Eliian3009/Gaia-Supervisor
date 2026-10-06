@@ -1673,6 +1673,9 @@ class VisionPage(QWidget):
         self._vision_timers = {}
         self._build_ui()
 
+    def _get_camera_manager(self):
+        return _get_camera_manager()
+
     def showEvent(self, event):
         super().showEvent(event)
         if not getattr(self, "_cams_loaded", False):
@@ -1803,7 +1806,7 @@ class VisionPage(QWidget):
         return widget
     
     def _refresh_cameras(self):
-        cameras = self._get_camera_manager().detect_cameras()
+        cameras = _get_camera_manager().detect_cameras()
         for combo in self.cam_combos:
             combo.clear()
             if cameras:
@@ -1901,7 +1904,7 @@ class VisionPage(QWidget):
         elif combo is not None and combo.count() and "Aucune" in combo.currentText():
             self.cam_displays[index].setText("Aucune caméra")
             return
-        if self._get_camera_manager().open_camera(cam_idx):
+        if _get_camera_manager().open_camera(cam_idx):
             self.cam_displays[index].setStyleSheet(
                 "background: #000; border: 1px solid #34d399; color: #34d399;"
             )
@@ -1921,7 +1924,7 @@ class VisionPage(QWidget):
 
     def _vision_tick(self, index):
         cam_idx = getattr(self, "_slot_cam", {}).get(index, index)
-        cam = self._get_camera_manager().get_camera(cam_idx)
+        cam = _get_camera_manager().get_camera(cam_idx)
         if not cam:
             return
         frame = cam.get_frame()
@@ -1946,14 +1949,14 @@ class VisionPage(QWidget):
         if timer:
             timer.stop()
         cam_idx = getattr(self, "_slot_cam", {}).get(index, index)
-        self._get_camera_manager().close_camera(cam_idx)
+        _get_camera_manager().close_camera(cam_idx)
         self.cam_displays[index].clear()
         self.cam_displays[index].setText(f"Caméra {index + 1}")
         self.cam_displays[index].setStyleSheet("background: #000; border: 1px solid #333; color: #666;")
 
     def _capture_cam(self, index):
         cam_idx = getattr(self, "_slot_cam", {}).get(index, index)
-        cam = self._get_camera_manager().get_camera(cam_idx)
+        cam = _get_camera_manager().get_camera(cam_idx)
         if cam:
             path = f"capture_{index}_{int(time.time())}.png"
             frame = cam.get_frame()

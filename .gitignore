@@ -56,6 +56,7 @@ modules/__pycache__/
 .tmp_test_gaia/
 test_qr.png
 output/
+*.zip
 
 # Fichiers orphelins
 *.tmp
