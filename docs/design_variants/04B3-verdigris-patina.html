@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Gaia-Opal — Variante 04B-3 : Patine Vert-de-Gris & Cuivre Poli</title>
+<style>
+  :root {
+    --copper-glow: #e67e30;
+    --copper-hot: #f59e0b;
+    --patina-teal: #14b8a6;
+    --patina-dark: #0f766e;
+    --bronze-ground: #100c09;
+    --text-patina: #ccfbf1;
+    --text-copper: #ffedd5;
+    --text-muted: #997e6e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: #080605;
+    background-image: 
+      radial-gradient(circle at 75% 20%, rgba(20, 184, 166, 0.08) 0%, transparent 50%),
+      radial-gradient(circle at 25% 75%, rgba(230, 126, 48, 0.08) 0%, transparent 50%),
+      linear-gradient(180deg, #130e0a 0%, #060403 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", serif;
+    color: var(--text-copper);
+    display: flex; height: 100vh; overflow: hidden;
+  }
+
+  /* Verdigris crystal noise */
+  .verdigris-noise {
+    position: fixed; inset: 0; pointer-events: none; opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E");
+    z-index: 99;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px; background: #0c0907; border-right: 1px solid rgba(20, 184, 166, 0.25);
+    display: flex; flex-direction: column; align-items: center; padding: 24px 16px;
+    box-shadow: 2px 0 20px rgba(0,0,0,0.85);
+  }
+  .patina-shield {
+    width: 124px; height: 124px; border-radius: 50%;
+    background: radial-gradient(circle, #251308 0%, #081a17 85%);
+    border: 2px solid var(--patina-teal); position: relative; margin-bottom: 22px;
+    box-shadow: 0 0 25px rgba(20, 184, 166, 0.2), inset 0 0 15px rgba(0,0,0,0.9);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .shield-icon { font-size: 38px; color: var(--copper-hot); filter: drop-shadow(0 0 8px var(--copper-glow)); }
+  .patina-crust {
+    position: absolute; inset: 3px; border-radius: 50%;
+    border: 1px dashed rgba(20, 184, 166, 0.4);
+  }
+
+  .brand-patina {
+    font-size: 14px; font-weight: 800; letter-spacing: 4px;
+    color: var(--copper-hot); text-shadow: 0 0 10px rgba(230, 126, 48, 0.4);
+    margin-bottom: 22px;
+  }
+  .nav-group { width: 100%; display: flex; flex-direction: column; gap: 7px; }
+  .nav-btn {
+    padding: 10px 14px; border-radius: 6px; font-size: 13px; font-weight: 600;
+    color: var(--text-muted); cursor: pointer; transition: all 0.2s;
+    display: flex; justify-content: space-between; align-items: center;
+    border: 1px solid transparent;
+  }
+  .nav-btn:hover, .nav-btn.active {
+    background: linear-gradient(90deg, rgba(20, 184, 166, 0.12) 0%, rgba(230, 126, 48, 0.05) 100%);
+    color: var(--text-patina); border-color: rgba(20, 184, 166, 0.35);
+    box-shadow: inset 3px 0 0 var(--patina-teal);
+  }
+
+  /* Main Area */
+  .main { flex: 1; padding: 28px 36px; overflow-y: auto; display: flex; flex-direction: column; }
+  .patina-hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid rgba(20, 184, 166, 0.2); padding-bottom: 16px; margin-bottom: 22px;
+  }
+  .patina-title { font-size: 28px; font-weight: 800; color: #fff; letter-spacing: 0.5px; }
+  .patina-sub { font-size: 13px; color: var(--patina-teal); margin-top: 4px; font-family: sans-serif; }
+  .cluster-seal {
+    padding: 6px 14px; border: 1px solid var(--patina-teal); border-radius: 20px;
+    background: rgba(20, 184, 166, 0.1); color: var(--patina-teal);
+    font-size: 11px; font-weight: 800; letter-spacing: 1.5px;
+    box-shadow: 0 0 14px rgba(20, 184, 166, 0.25); display: flex; align-items: center; gap: 8px;
+    font-family: sans-serif;
+  }
+  .teal-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--patina-teal); box-shadow: 0 0 8px var(--patina-teal); }
+
+  /* Sections */
+  .sec-title {
+    font-size: 11px; font-weight: 800; color: var(--copper-hot);
+    letter-spacing: 2.5px; margin: 18px 0 12px 0; display: flex; align-items: center; gap: 12px;
+    font-family: sans-serif;
+  }
+  .sec-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(20, 184, 166, 0.3), transparent); }
+
+  /* Verdigris Tiles */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+
+  .patina-tile {
+    height: 195px; border-radius: 10px;
+    background: linear-gradient(160deg, #1f1208 0%, #0d1a17 100%);
+    border: 1px solid rgba(20, 184, 166, 0.3);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.7), inset 0 1px 0 rgba(230, 126, 48, 0.2);
+    position: relative; display: flex; flex-direction: column; justify-content: flex-end;
+    cursor: pointer; transition: all 0.25s; overflow: hidden;
+  }
+  .patina-tile:hover {
+    transform: translateY(-3px); border-color: var(--patina-teal);
+    box-shadow: 0 14px 30px rgba(0,0,0,0.85), 0 0 20px rgba(20, 184, 166, 0.3);
+  }
+  .tile-icon-chamber {
+    position: absolute; inset: 0 0 65px 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .chamber-orb {
+    width: 80px; height: 80px; border-radius: 50%;
+    border: 1px solid rgba(20, 184, 166, 0.4);
+    background: radial-gradient(circle, rgba(230, 126, 48, 0.2) 0%, rgba(20, 184, 166, 0.08) 60%, transparent 100%);
+    display: flex; align-items: center; justify-content: center; font-size: 30px;
+    color: var(--copper-hot); box-shadow: inset 0 0 10px rgba(0,0,0,0.7);
+  }
+
+  /* Cartouche Vert-de-Gris */
+  .patina-cartouche {
+    height: 64px; background: linear-gradient(180deg, #1b2623 0%, #0d1412 100%);
+    border-top: 1px solid rgba(20, 184, 166, 0.35);
+    padding: 10px 16px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .cartouche-title { font-size: 16px; font-weight: 800; color: #fff; letter-spacing: 0.5px; }
+  .cartouche-sub { font-size: 12px; color: var(--text-patina); margin-top: 2px; font-family: sans-serif; }
+
+  /* Verdigris Gauges */
+  .gauges-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 8px; }
+  .gauge-box {
+    background: linear-gradient(180deg, #17110c 0%, #0b1412 100%);
+    border: 1px solid rgba(20, 184, 166, 0.25); border-radius: 10px; padding: 14px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .dial-teal {
+    width: 50px; height: 50px; border-radius: 50%;
+    border: 2px solid var(--patina-teal); position: relative;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle, #0e1e1a 0%, #060e0c 100%);
+    box-shadow: 0 0 10px rgba(20, 184, 166, 0.2);
+  }
+  .dial-arrow {
+    position: absolute; width: 2px; height: 20px; background: var(--copper-hot);
+    top: 5px; transform-origin: bottom center; box-shadow: 0 0 5px var(--copper-hot);
+  }
+  .dial-dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; z-index: 2; }
+  .gauge-meta { flex: 1; }
+  .gauge-name { font-size: 10px; font-weight: 800; color: var(--patina-teal); letter-spacing: 1.5px; font-family: sans-serif; }
+  .gauge-val { font-size: 18px; font-weight: 800; color: #fff; font-family: sans-serif; margin-top: 2px; }
+
+  /* Right Panel */
+  .right-panel {
+    width: 280px; background: #0c0907; border-left: 1px solid rgba(20, 184, 166, 0.25);
+    padding: 26px 18px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .panel-hdr { font-size: 11px; font-weight: 800; color: var(--copper-hot); letter-spacing: 2px; font-family: sans-serif; }
+  .panel-card {
+    background: #121715; border: 1px solid rgba(20, 184, 166, 0.2); border-radius: 8px;
+    padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .pill-teal {
+    font-size: 10px; font-weight: 700; color: var(--patina-teal);
+    background: rgba(20, 184, 166, 0.12); border: 1px solid rgba(20, 184, 166, 0.3);
+    border-radius: 10px; padding: 2px 7px; font-family: sans-serif;
+  }
+  .pill-copper {
+    font-size: 10px; font-weight: 700; color: var(--copper-hot);
+    background: rgba(230, 126, 48, 0.12); border: 1px solid rgba(230, 126, 48, 0.3);
+    border-radius: 10px; padding: 2px 7px; font-family: sans-serif;
+  }
+</style>
+</head>
+<body>
+<div class="verdigris-noise"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="patina-shield">
+    <div class="patina-crust"></div>
+    <div class="shield-icon">⚚</div>
+  </div>
+  <div class="brand-patina">VERT-DE-GRIS</div>
+  <div class="nav-group">
+    <div class="nav-btn active"><span>Atelier Minéral</span><span>◈</span></div>
+    <div class="nav-btn"><span>Dialogue Local</span><span>◈</span></div>
+    <div class="nav-btn"><span>Archives RAG</span><span>◈</span></div>
+    <div class="nav-btn"><span>Spectre Réseau</span><span>◈</span></div>
+    <div class="nav-btn"><span>Forge Création</span><span>◈</span></div>
+    <div class="nav-btn"><span>Capteurs & Caméra</span><span>◈</span></div>
+    <div class="nav-btn"><span>Corpus MIT</span><span>◈</span></div>
+    <div class="nav-btn"><span>État Machine</span><span>◈</span></div>
+    <div class="nav-btn" style="color:#ef4444;"><span>Zone Danger</span><span>⚠</span></div>
+  </div>
+</div>
+
+<!-- Main Area -->
+<div class="main">
+  <div class="patina-hdr">
+    <div>
+      <div class="patina-title">Atelier Ga-iA // Patine & Vert-de-Gris</div>
+      <div class="patina-sub">Cuivre incandescent, oxydation turquoise & bronze antique</div>
+    </div>
+    <div class="cluster-seal">
+      <div class="teal-dot"></div>
+      RESONANCE MINÉRALE (2 NŒUDS)
+    </div>
+  </div>
+
+  <div class="sec-title">GOUVERNANCE & ANALYSE</div>
+  <div class="grid-3">
+    <div class="patina-tile">
+      <div class="tile-icon-chamber"><div class="chamber-orb">💬</div></div>
+      <div class="patina-cartouche">
+        <div class="cartouche-title">Console Chat</div>
+        <div class="cartouche-sub">Inférence Qwen3 locale & agents de calcul</div>
+      </div>
+    </div>
+    <div class="patina-tile">
+      <div class="tile-icon-chamber"><div class="chamber-orb">📐</div></div>
+      <div class="patina-cartouche">
+        <div class="cartouche-title">Espace Projets</div>
+        <div class="cartouche-sub">Vectorisation sémantique & dépôts RAG</div>
+      </div>
+    </div>
+    <div class="patina-tile">
+      <div class="tile-icon-chamber"><div class="chamber-orb">🧠</div></div>
+      <div class="patina-cartouche">
+        <div class="cartouche-title">MIT Knowledge</div>
+        <div class="cartouche-sub">DeepTutor & algorithmes fondamentaux du MIT</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-title">FORGE VISUELLE & CAPTEURS</div>
+  <div class="grid-2">
+    <div class="patina-tile">
+      <div class="tile-icon-chamber"><div class="chamber-orb">🎨</div></div>
+      <div class="patina-cartouche">
+        <div class="cartouche-title">Studio Création</div>
+        <div class="cartouche-sub">Diffusers SDXL, gravure vidéo & rendus 3D</div>
+      </div>
+    </div>
+    <div class="patina-tile">
+      <div class="tile-icon-chamber"><div class="chamber-orb">📷</div></div>
+      <div class="patina-cartouche">
+        <div class="cartouche-title">Appareil & Vision</div>
+        <div class="cartouche-sub">DirectShow OpenCV, micro & biométrie faciale</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-title">TÉLÉMÉTRIE MATÉRIELLE SCELLÉE</div>
+  <div class="gauges-row">
+    <div class="gauge-box">
+      <div class="dial-teal">
+        <div class="dial-arrow" style="transform: rotate(35deg);"></div>
+        <div class="dial-dot"></div>
+      </div>
+      <div class="gauge-meta">
+        <div class="gauge-name">CPU (20 CORES)</div>
+        <div class="gauge-val">17%</div>
+      </div>
+    </div>
+    <div class="gauge-box">
+      <div class="dial-teal">
+        <div class="dial-arrow" style="transform: rotate(70deg);"></div>
+        <div class="dial-dot"></div>
+      </div>
+      <div class="gauge-meta">
+        <div class="gauge-name">RAM SYSTÈME</div>
+        <div class="gauge-val">38%</div>
+      </div>
+    </div>
+    <div class="gauge-box">
+      <div class="dial-teal">
+        <div class="dial-arrow" style="transform: rotate(20deg);"></div>
+        <div class="dial-dot"></div>
+      </div>
+      <div class="gauge-meta">
+        <div class="gauge-name">RTX 4070 TI</div>
+        <div class="gauge-val">8%</div>
+      </div>
+    </div>
+    <div class="gauge-box">
+      <div class="dial-teal">
+        <div class="dial-arrow" style="transform: rotate(40deg);"></div>
+        <div class="dial-dot"></div>
+      </div>
+      <div class="gauge-meta">
+        <div class="gauge-name">VRAM DÉDIÉE</div>
+        <div class="gauge-val">16%</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Right Panel -->
+<div class="right-panel">
+  <div class="panel-hdr">NŒUDS DE L'ATELIER</div>
+  <div class="panel-card">
+    <span style="font-size: 12px;">Ollama Local</span>
+    <span class="pill-copper">En Veille</span>
+  </div>
+  <div class="panel-card">
+    <span style="font-size: 12px;">Qdrant Vector DB</span>
+    <span class="pill-copper">Inactif</span>
+  </div>
+  <div class="panel-card">
+    <span style="font-size: 12px;">Mini-PC (10.0.0.2)</span>
+    <span class="pill-teal">1ms Relié</span>
+  </div>
+  <div class="panel-card">
+    <span style="font-size: 12px;">Réseau Wi-Fi</span>
+    <span class="pill-teal">78% Actif</span>
+  </div>
+
+  <div class="panel-hdr" style="margin-top: 14px;">CHARGES MODÈLES</div>
+  <div class="panel-card">
+    <span style="font-size: 12px;">Qwen3 14B</span>
+    <span class="pill-copper">8.2 Go</span>
+  </div>
+  <div class="panel-card">
+    <span style="font-size: 12px;">Qwen2.5-VL</span>
+    <span class="pill-copper">4.8 Go</span>
+  </div>
+  <div class="panel-card">
+    <span style="font-size: 12px;">E5 Embedding</span>
+    <span class="pill-teal">Actif</span>
+  </div>
+</div>
+</body>
+</html>

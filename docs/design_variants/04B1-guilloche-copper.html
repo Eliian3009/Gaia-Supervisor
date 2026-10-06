@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Gaia-Opal — Variante 04B-1 : Guilloché Horloger & Cuivre Rose</title>
+<style>
+  :root {
+    --copper-rose: #e28042;
+    --copper-deep: #221208;
+    --copper-dark: #0f0804;
+    --steel-blue: #3b82f6;
+    --gold-subtle: #f8caa0;
+    --text-ivory: #fff5ea;
+    --text-bronze: #c49a7a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: var(--copper-dark);
+    background-image: 
+      radial-gradient(ellipse at 50% 20%, rgba(226, 128, 66, 0.12) 0%, transparent 55%),
+      linear-gradient(180deg, #180d06 0%, #080402 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", serif;
+    color: var(--text-ivory);
+    display: flex; height: 100vh; overflow: hidden;
+  }
+
+  /* Guilloché Clous de Paris Texture Shader */
+  .guilloche-pattern {
+    position: fixed; inset: 0; pointer-events: none; opacity: 0.08;
+    background-image: 
+      radial-gradient(circle at 50% 50%, #e28042 1px, transparent 1px),
+      radial-gradient(circle at 0 0, #e28042 1px, transparent 1px);
+    background-size: 12px 12px;
+    z-index: 99;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px; background: #130a04; border-right: 1px solid rgba(226, 128, 66, 0.3);
+    display: flex; flex-direction: column; align-items: center; padding: 24px 16px;
+    box-shadow: 4px 0 20px rgba(0,0,0,0.8);
+  }
+  .tourbillon-dial {
+    width: 124px; height: 124px; border-radius: 50%;
+    background: radial-gradient(circle, #2e1709 0%, #110803 70%);
+    border: 2px solid var(--copper-rose); position: relative; margin-bottom: 22px;
+    box-shadow: 0 0 25px rgba(226, 128, 66, 0.25), inset 0 0 15px rgba(0,0,0,0.9);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tourbillon-bridge {
+    position: absolute; width: 80px; height: 2px; background: var(--gold-subtle);
+    box-shadow: 0 0 6px var(--copper-rose);
+  }
+  .tourbillon-gear {
+    font-size: 42px; color: var(--copper-rose);
+    animation: rotDial 25s linear infinite;
+  }
+  @keyframes rotDial { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .brand-horology {
+    font-size: 14px; font-weight: 800; letter-spacing: 4px;
+    color: var(--gold-subtle); text-shadow: 0 0 10px rgba(226, 128, 66, 0.4);
+    margin-bottom: 22px;
+  }
+  .nav-strip { width: 100%; display: flex; flex-direction: column; gap: 7px; }
+  .nav-item {
+    padding: 10px 14px; border-radius: 6px; font-size: 13px; font-weight: 600;
+    color: var(--text-bronze); cursor: pointer; transition: all 0.2s;
+    display: flex; justify-content: space-between; align-items: center;
+    border: 1px solid transparent;
+  }
+  .nav-item:hover, .nav-item.active {
+    background: linear-gradient(90deg, rgba(226, 128, 66, 0.16) 0%, rgba(226, 128, 66, 0.02) 100%);
+    color: #fff; border-color: rgba(226, 128, 66, 0.4);
+    box-shadow: inset 3px 0 0 var(--copper-rose);
+  }
+
+  /* Main Area */
+  .main { flex: 1; padding: 28px 36px; overflow-y: auto; display: flex; flex-direction: column; }
+  .watch-hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid rgba(226, 128, 66, 0.25); padding-bottom: 16px; margin-bottom: 22px;
+  }
+  .watch-title { font-size: 28px; font-weight: 800; color: #fff; letter-spacing: 0.5px; }
+  .watch-sub { font-size: 13px; color: var(--gold-subtle); margin-top: 4px; font-family: sans-serif; }
+  .chronometer-pill {
+    padding: 6px 14px; border: 1px solid var(--copper-rose); border-radius: 20px;
+    background: rgba(226, 128, 66, 0.1); color: var(--gold-subtle);
+    font-size: 11px; font-weight: 800; letter-spacing: 1.5px; font-family: sans-serif;
+    box-shadow: 0 0 14px rgba(226, 128, 66, 0.2); display: flex; align-items: center; gap: 8px;
+  }
+  .jewel-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--steel-blue); box-shadow: 0 0 8px var(--steel-blue); }
+
+  /* Sections */
+  .sec-horo {
+    font-size: 11px; font-weight: 800; color: var(--copper-rose);
+    letter-spacing: 2.5px; margin: 18px 0 12px 0; display: flex; align-items: center; gap: 12px;
+    font-family: sans-serif;
+  }
+  .sec-horo::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(226, 128, 66, 0.4), transparent); }
+
+  /* Guilloché Tiles */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+
+  .guilloche-tile {
+    height: 195px; border-radius: 10px;
+    background: linear-gradient(160deg, #241309 0%, #120904 100%);
+    border: 1px solid rgba(226, 128, 66, 0.35);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.7), inset 0 1px 0 rgba(248, 202, 160, 0.2);
+    position: relative; display: flex; flex-direction: column; justify-content: flex-end;
+    cursor: pointer; transition: all 0.25s; overflow: hidden;
+  }
+  .guilloche-tile:hover {
+    transform: translateY(-3px); border-color: var(--copper-rose);
+    box-shadow: 0 14px 30px rgba(0,0,0,0.85), 0 0 22px rgba(226, 128, 66, 0.3);
+  }
+  .tile-dial-center {
+    position: absolute; inset: 0 0 65px 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .dial-guilloche-sun {
+    width: 82px; height: 82px; border-radius: 50%;
+    border: 1px dashed rgba(226, 128, 66, 0.4);
+    background: radial-gradient(circle, rgba(226, 128, 66, 0.15) 0%, transparent 70%);
+    display: flex; align-items: center; justify-content: center; font-size: 30px;
+    color: var(--gold-subtle); box-shadow: inset 0 0 12px rgba(0,0,0,0.7);
+  }
+
+  /* Cartouche Chanfreiné */
+  .watch-cartouche {
+    height: 64px; background: linear-gradient(180deg, #361b0c 0%, #180b04 100%);
+    border-top: 1px solid rgba(248, 202, 160, 0.4);
+    padding: 10px 16px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .cartouche-title { font-size: 16px; font-weight: 800; color: #fff; letter-spacing: 0.5px; }
+  .cartouche-sub { font-size: 12px; color: var(--text-bronze); margin-top: 2px; font-family: sans-serif; }
+
+  /* Chronograph Sub-Dials (Metrics) */
+  .subdials-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 8px; }
+  .subdial-card {
+    background: linear-gradient(180deg, #1c0e06 0%, #0d0603 100%);
+    border: 1px solid rgba(226, 128, 66, 0.3); border-radius: 10px; padding: 14px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: inset 0 1px 0 rgba(248, 202, 160, 0.1);
+  }
+  .subdial-circle {
+    width: 52px; height: 52px; border-radius: 50%;
+    border: 2px solid var(--copper-rose); position: relative;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle, #2d160a 0%, #0e0602 100%);
+    box-shadow: 0 0 12px rgba(226, 128, 66, 0.25);
+  }
+  /* Blued steel hand (aiguille en acier bleui thermiquement) */
+  .blued-hand {
+    position: absolute; width: 2px; height: 21px; background: var(--steel-blue);
+    top: 5px; transform-origin: bottom center; box-shadow: 0 0 6px var(--steel-blue);
+  }
+  .dial-ruby { width: 6px; height: 6px; border-radius: 50%; background: #ef4444; z-index: 2; box-shadow: 0 0 4px #ef4444; }
+  .subdial-meta { flex: 1; }
+  .subdial-name { font-size: 10px; font-weight: 800; color: var(--gold-subtle); letter-spacing: 1.5px; font-family: sans-serif; }
+  .subdial-val { font-size: 19px; font-weight: 800; color: #fff; font-family: sans-serif; margin-top: 2px; }
+
+  /* Right Panel */
+  .right-horology {
+    width: 280px; background: #130a04; border-left: 1px solid rgba(226, 128, 66, 0.3);
+    padding: 26px 18px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .sec-badge { font-size: 11px; font-weight: 800; color: var(--copper-rose); letter-spacing: 2px; font-family: sans-serif; }
+  .escapement-row {
+    background: #1c0e06; border: 1px solid rgba(226, 128, 66, 0.25); border-radius: 8px;
+    padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .jewel-pill {
+    font-size: 10px; font-weight: 700; color: #34d399;
+    background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35);
+    border-radius: 10px; padding: 2px 7px; font-family: sans-serif;
+  }
+  .jewel-pill.gold {
+    color: var(--gold-subtle); background: rgba(226, 128, 66, 0.12);
+    border-color: rgba(226, 128, 66, 0.35);
+  }
+</style>
+</head>
+<body>
+<div class="guilloche-pattern"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="tourbillon-dial">
+    <div class="tourbillon-bridge"></div>
+    <div class="tourbillon-gear">⚙️</div>
+  </div>
+  <div class="brand-horology">CHRONOMETRE</div>
+  <div class="nav-strip">
+    <div class="nav-item active"><span>Atelier Maître</span><span>◆</span></div>
+    <div class="nav-item"><span>Dialogue Qwen3</span><span>◆</span></div>
+    <div class="nav-item"><span>Registres RAG</span><span>◆</span></div>
+    <div class="nav-item"><span>Fréquences Wi-Fi</span><span>◆</span></div>
+    <div class="nav-item"><span>Studio Estampe</span><span>◆</span></div>
+    <div class="nav-item"><span>Optique Caméra</span><span>◆</span></div>
+    <div class="nav-item"><span>Académie MIT</span><span>◆</span></div>
+    <div class="nav-item"><span>Horloge Système</span><span>◆</span></div>
+    <div class="nav-item" style="color:#ef4444;"><span>Déclencheur Danger</span><span>⚠</span></div>
+  </div>
+</div>
+
+<!-- Main Area -->
+<div class="main">
+  <div class="watch-hdr">
+    <div>
+      <div class="watch-title">Atelier Ga-iA // Guilloché Horloger</div>
+      <div class="watch-sub">Cuivre rose, Clous de Paris & aiguilles en acier bleui</div>
+    </div>
+    <div class="chronometer-pill">
+      <div class="jewel-dot"></div>
+      CHRONOMÈTRE CERTIFIÉ (2 NŒUDS)
+    </div>
+  </div>
+
+  <div class="sec-horo">COMPLICATIONS & EXÉCUTION</div>
+  <div class="grid-3">
+    <div class="guilloche-tile">
+      <div class="tile-dial-center"><div class="dial-guilloche-sun">💬</div></div>
+      <div class="watch-cartouche">
+        <div class="cartouche-title">Console Chat</div>
+        <div class="cartouche-sub">Cadence conversationnelle & agents locaux</div>
+      </div>
+    </div>
+    <div class="guilloche-tile">
+      <div class="tile-dial-center"><div class="dial-guilloche-sun">📐</div></div>
+      <div class="watch-cartouche">
+        <div class="cartouche-title">Espace Projets</div>
+        <div class="cartouche-sub">Indexation vectorielle & RAG haute précision</div>
+      </div>
+    </div>
+    <div class="guilloche-tile">
+      <div class="tile-dial-center"><div class="dial-guilloche-sun">🧠</div></div>
+      <div class="watch-cartouche">
+        <div class="cartouche-title">MIT Knowledge</div>
+        <div class="cartouche-sub">DeepTutor & algorithmique fondamentale</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-horo">ATELIER VISUEL & ÉCHAPPEMENT</div>
+  <div class="grid-2">
+    <div class="guilloche-tile">
+      <div class="tile-dial-center"><div class="dial-guilloche-sun">🎨</div></div>
+      <div class="watch-cartouche">
+        <div class="cartouche-title">Studio Création</div>
+        <div class="cartouche-sub">Diffusers SDXL, flux cinématique et maillages 3D</div>
+      </div>
+    </div>
+    <div class="guilloche-tile">
+      <div class="tile-dial-center"><div class="dial-guilloche-sun">📷</div></div>
+      <div class="watch-cartouche">
+        <div class="cartouche-title">Appareil & Vision</div>
+        <div class="cartouche-sub">DirectShow OpenCV, micro & biométrie faciale</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-horo">SOUS-CADRANS DE TÉLÉMÉTRIE (AIGUILLES BLEUIES)</div>
+  <div class="subdials-row">
+    <div class="subdial-card">
+      <div class="subdial-circle">
+        <div class="blued-hand" style="transform: rotate(35deg);"></div>
+        <div class="dial-ruby"></div>
+      </div>
+      <div class="subdial-meta">
+        <div class="subdial-name">CPU (20 CORES)</div>
+        <div class="subdial-val">17%</div>
+      </div>
+    </div>
+    <div class="subdial-card">
+      <div class="subdial-circle">
+        <div class="blued-hand" style="transform: rotate(70deg);"></div>
+        <div class="dial-ruby"></div>
+      </div>
+      <div class="subdial-meta">
+        <div class="subdial-name">RAM SYSTÈME</div>
+        <div class="subdial-val">38%</div>
+      </div>
+    </div>
+    <div class="subdial-card">
+      <div class="subdial-circle">
+        <div class="blued-hand" style="transform: rotate(20deg);"></div>
+        <div class="dial-ruby"></div>
+      </div>
+      <div class="subdial-meta">
+        <div class="subdial-name">RTX 4070 TI</div>
+        <div class="subdial-val">8%</div>
+      </div>
+    </div>
+    <div class="subdial-card">
+      <div class="subdial-circle">
+        <div class="blued-hand" style="transform: rotate(40deg);"></div>
+        <div class="dial-ruby"></div>
+      </div>
+      <div class="subdial-meta">
+        <div class="subdial-name">VRAM DÉDIÉE</div>
+        <div class="subdial-val">16%</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Right Panel -->
+<div class="right-horology">
+  <div class="sec-badge">CADENCES DU CLUSTER</div>
+  <div class="escapement-row">
+    <span style="font-size: 12px;">Ollama Local</span>
+    <span class="jewel-pill gold">En veille</span>
+  </div>
+  <div class="escapement-row">
+    <span style="font-size: 12px;">Qdrant Vector DB</span>
+    <span class="jewel-pill gold">Inactif</span>
+  </div>
+  <div class="escapement-row">
+    <span style="font-size: 12px;">Mini-PC (10.0.0.2)</span>
+    <span class="jewel-pill">1ms Calé</span>
+  </div>
+  <div class="escapement-row">
+    <span style="font-size: 12px;">Réseau Wi-Fi</span>
+    <span class="jewel-pill">78% Stable</span>
+  </div>
+
+  <div class="sec-badge" style="margin-top: 14px;">ROUAGES MODÈLES</div>
+  <div class="escapement-row">
+    <span style="font-size: 12px;">Qwen3 14B</span>
+    <span class="jewel-pill gold">8.2 Go</span>
+  </div>
+  <div class="escapement-row">
+    <span style="font-size: 12px;">Qwen2.5-VL</span>
+    <span class="jewel-pill gold">4.8 Go</span>
+  </div>
+  <div class="escapement-row">
+    <span style="font-size: 12px;">E5 Embedding</span>
+    <span class="jewel-pill">Actif</span>
+  </div>
+</div>
+</body>
+</html>

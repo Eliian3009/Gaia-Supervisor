@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Gaia-Opal — Variante 04B-2 : Presse Typographique & Estampe en Creux</title>
+<style>
+  :root {
+    --deboss-bg: #100b07;
+    --deboss-plate: #1a110a;
+    --copper-ink: #e07d34;
+    --gold-stamp: #f5b066;
+    --paper-fiber: #2b1b10;
+    --text-lead: #faeedd;
+    --text-charcoal: #ad8a6e;
+    --shadow-deboss: inset 3px 3px 6px rgba(0,0,0,0.85), inset -1px -1px 3px rgba(245, 176, 102, 0.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: var(--deboss-bg);
+    background-image: 
+      radial-gradient(circle at 50% 15%, rgba(224, 125, 52, 0.08) 0%, transparent 60%),
+      linear-gradient(180deg, #170f08 0%, #0a0603 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", serif;
+    color: var(--text-lead);
+    display: flex; height: 100vh; overflow: hidden;
+  }
+
+  /* Paper fiber texture */
+  .paper-noise {
+    position: fixed; inset: 0; pointer-events: none; opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+    z-index: 99;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px; background: #130c07; border-right: 2px solid #2e1a0e;
+    display: flex; flex-direction: column; align-items: center; padding: 24px 16px;
+    box-shadow: 2px 0 15px rgba(0,0,0,0.7);
+  }
+  /* Lead block character stamp */
+  .lead-stamp {
+    width: 120px; height: 120px; border-radius: 4px;
+    background: #1e130a; border: 1px solid #3d2412;
+    box-shadow: var(--shadow-deboss);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    margin-bottom: 22px; position: relative;
+  }
+  .registration-cross {
+    position: absolute; width: 12px; height: 12px;
+  }
+  .rc-tl { top: 4px; left: 4px; border-top: 1px solid var(--copper-ink); border-left: 1px solid var(--copper-ink); }
+  .rc-tr { top: 4px; right: 4px; border-top: 1px solid var(--copper-ink); border-right: 1px solid var(--copper-ink); }
+  .stamp-letter { font-size: 42px; font-weight: 900; color: var(--gold-stamp); text-shadow: 2px 2px 4px #000; }
+  .stamp-serial { font-size: 9px; color: var(--copper-ink); letter-spacing: 2px; margin-top: 4px; }
+
+  .brand-title {
+    font-size: 14px; font-weight: 800; letter-spacing: 4px;
+    color: var(--copper-ink); margin-bottom: 22px;
+  }
+  .nav-blocks { width: 100%; display: flex; flex-direction: column; gap: 7px; }
+  .nav-btn {
+    padding: 10px 14px; border-radius: 4px; font-size: 13px; font-weight: 700;
+    color: var(--text-charcoal); cursor: pointer; transition: all 0.2s;
+    background: #170e08; border: 1px solid #2b180d;
+    box-shadow: var(--shadow-deboss); display: flex; justify-content: space-between; align-items: center;
+  }
+  .nav-btn:hover, .nav-btn.active {
+    color: #fff; border-color: var(--copper-ink);
+    box-shadow: inset 2px 2px 4px #000, 0 0 10px rgba(224, 125, 52, 0.2);
+  }
+
+  /* Main Area */
+  .main { flex: 1; padding: 28px 36px; overflow-y: auto; display: flex; flex-direction: column; }
+  .press-hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 2px solid #2b180d; padding-bottom: 16px; margin-bottom: 22px;
+  }
+  .press-title { font-size: 28px; font-weight: 800; color: #fff; letter-spacing: 0.5px; }
+  .press-sub { font-size: 13px; color: var(--copper-ink); margin-top: 4px; }
+  .foulage-pill {
+    padding: 6px 14px; border: 1px solid var(--copper-ink); border-radius: 4px;
+    background: #1e130a; color: var(--gold-stamp); box-shadow: var(--shadow-deboss);
+    font-size: 11px; font-weight: 800; letter-spacing: 1.5px;
+  }
+
+  /* Sections */
+  .sec-deboss {
+    font-size: 11px; font-weight: 800; color: var(--copper-ink);
+    letter-spacing: 2.5px; margin: 18px 0 12px 0; display: flex; align-items: center; gap: 12px;
+  }
+  .sec-deboss::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #3d2210, transparent); }
+
+  /* Deep Debossed Tiles */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+
+  .deboss-tile {
+    height: 195px; border-radius: 6px;
+    background: #160e08; border: 1px solid #331d0e;
+    box-shadow: inset 4px 4px 10px rgba(0,0,0,0.9), inset -1px -1px 3px rgba(245, 176, 102, 0.12);
+    position: relative; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 20px; cursor: pointer; transition: all 0.2s;
+  }
+  .deboss-tile:hover {
+    border-color: var(--copper-ink);
+    box-shadow: inset 3px 3px 6px #000, 0 0 18px rgba(224, 125, 52, 0.25);
+  }
+  .tile-press-mark {
+    display: flex; justify-content: space-between; align-items: flex-start;
+  }
+  .matrix-icon-block {
+    width: 46px; height: 46px; background: #201309; border: 1px solid #381f0f;
+    box-shadow: var(--shadow-deboss); border-radius: 4px;
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+    color: var(--gold-stamp);
+  }
+  .gauge-foulage { font-size: 10px; font-weight: 800; color: var(--copper-ink); letter-spacing: 1.5px; }
+  .tile-stamp-title { font-size: 18px; font-weight: 800; color: #fff; margin-top: 14px; }
+  .tile-stamp-sub { font-size: 12px; color: var(--text-charcoal); margin-top: 4px; line-height: 1.4; }
+
+  /* Letterpress Scale Gauges */
+  .deboss-gauges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 8px; }
+  .scale-block {
+    background: #160e08; border: 1px solid #331d0e; border-radius: 6px;
+    box-shadow: var(--shadow-deboss); padding: 16px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .scale-head { display: flex; justify-content: space-between; align-items: center; }
+  .scale-label { font-size: 10px; font-weight: 800; color: var(--copper-ink); letter-spacing: 1.5px; }
+  .scale-val { font-size: 20px; font-weight: 800; color: var(--gold-stamp); text-shadow: 1px 1px 2px #000; }
+  .ruler-track {
+    height: 8px; background: #0c0704; border: 1px solid #26150a;
+    box-shadow: inset 1px 1px 3px #000; border-radius: 2px; overflow: hidden;
+  }
+  .ruler-fill {
+    height: 100%; background: linear-gradient(90deg, #994812, #e07d34);
+    box-shadow: 0 0 6px var(--copper-ink);
+  }
+
+  /* Right Panel */
+  .right-press {
+    width: 280px; background: #130c07; border-left: 2px solid #2e1a0e;
+    padding: 26px 18px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .press-item {
+    background: #170e08; border: 1px solid #2b180d; box-shadow: var(--shadow-deboss);
+    border-radius: 4px; padding: 11px 13px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .stamp-pill {
+    font-size: 10px; font-weight: 800; color: var(--gold-stamp);
+    background: #201309; border: 1px solid var(--copper-ink);
+    padding: 2px 7px; border-radius: 3px;
+  }
+</style>
+</head>
+<body>
+<div class="paper-noise"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="lead-stamp">
+    <div class="registration-cross rc-tl"></div><div class="registration-cross rc-tr"></div>
+    <div class="stamp-letter">☿</div>
+    <div class="stamp-serial">MATRICE 01</div>
+  </div>
+  <div class="brand-title">PRESSE GA-IA</div>
+  <div class="nav-blocks">
+    <div class="nav-btn active"><span>[01] Composteur</span><span>✦</span></div>
+    <div class="nav-btn"><span>[02] Dialogue</span><span>✦</span></div>
+    <div class="nav-btn"><span>[03] Dossiers RAG</span><span>✦</span></div>
+    <div class="nav-btn"><span>[04] Fréquences</span><span>✦</span></div>
+    <div class="nav-btn"><span>[05] Estampes 3D</span><span>✦</span></div>
+    <div class="nav-btn"><span>[06] Optique</span><span>✦</span></div>
+    <div class="nav-btn"><span>[07] Corpus MIT</span><span>✦</span></div>
+    <div class="nav-btn"><span>[08] Registre</span><span>✦</span></div>
+    <div class="nav-btn" style="color:#ef4444;"><span>[!] Danger</span><span>⚠</span></div>
+  </div>
+</div>
+
+<!-- Main Area -->
+<div class="main">
+  <div class="press-hdr">
+    <div>
+      <div class="press-title">Atelier Ga-iA // Presse Typographique</div>
+      <div class="press-sub">Estampe à fort foulage, caractères de plomb & encre de cuivre</div>
+    </div>
+    <div class="foulage-pill">PRESSION CALIBRÉE // 2 NŒUDS</div>
+  </div>
+
+  <div class="sec-deboss">SECTIONS DE COMPOSITION</div>
+  <div class="grid-3">
+    <div class="deboss-tile">
+      <div class="tile-press-mark">
+        <div class="matrix-icon-block">💬</div>
+        <div class="gauge-foulage">FONTE 01</div>
+      </div>
+      <div>
+        <div class="tile-stamp-title">Console Chat</div>
+        <div class="tile-stamp-sub">Caractères mobiles Qwen3 & dialogue local</div>
+      </div>
+    </div>
+    <div class="deboss-tile">
+      <div class="tile-press-mark">
+        <div class="matrix-icon-block">📁</div>
+        <div class="gauge-foulage">FONTE 02</div>
+      </div>
+      <div>
+        <div class="tile-stamp-title">Espace Projets</div>
+        <div class="tile-stamp-sub">Dossiers classés RAG vectoriels et archives</div>
+      </div>
+    </div>
+    <div class="deboss-tile">
+      <div class="tile-press-mark">
+        <div class="matrix-icon-block">🧠</div>
+        <div class="gauge-foulage">FONTE 03</div>
+      </div>
+      <div>
+        <div class="tile-stamp-title">Corpus MIT</div>
+        <div class="tile-stamp-sub">DeepTutor & cours fondamentaux d'algorithmique</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-deboss">ATELIER D'ESTAMPAGE VISUEL</div>
+  <div class="grid-2">
+    <div class="deboss-tile">
+      <div class="tile-press-mark">
+        <div class="matrix-icon-block">🎨</div>
+        <div class="gauge-foulage">GRAVURE 04</div>
+      </div>
+      <div>
+        <div class="tile-stamp-title">Studio Création</div>
+        <div class="tile-stamp-sub">Diffusers SDXL, gravure vidéo cinématique & 3D</div>
+      </div>
+    </div>
+    <div class="deboss-tile">
+      <div class="tile-press-mark">
+        <div class="matrix-icon-block">📷</div>
+        <div class="gauge-foulage">OPTIQUE 05</div>
+      </div>
+      <div>
+        <div class="tile-stamp-title">Appareil & Vision</div>
+        <div class="tile-stamp-sub">DirectShow OpenCV, micro & biométrie faciale</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-deboss">RÉGLETTES DE FOULAGE (TÉLÉMÉTRIE MATÉRIELLE)</div>
+  <div class="deboss-gauges">
+    <div class="scale-block">
+      <div class="scale-head">
+        <div class="scale-label">CPU (20 CORES)</div>
+        <div class="scale-val">17%</div>
+      </div>
+      <div class="ruler-track"><div class="ruler-fill" style="width: 17%;"></div></div>
+    </div>
+    <div class="scale-block">
+      <div class="scale-head">
+        <div class="scale-label">RAM SYSTÈME</div>
+        <div class="scale-val">38%</div>
+      </div>
+      <div class="ruler-track"><div class="ruler-fill" style="width: 38%;"></div></div>
+    </div>
+    <div class="scale-block">
+      <div class="scale-head">
+        <div class="scale-label">RTX 4070 TI</div>
+        <div class="scale-val">8%</div>
+      </div>
+      <div class="ruler-track"><div class="ruler-fill" style="width: 8%;"></div></div>
+    </div>
+    <div class="scale-block">
+      <div class="scale-head">
+        <div class="scale-label">VRAM DÉDIÉE</div>
+        <div class="scale-val">16%</div>
+      </div>
+      <div class="ruler-track"><div class="ruler-fill" style="width: 16%;"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Right Panel -->
+<div class="right-press">
+  <div style="font-size: 11px; font-weight: 800; color: var(--copper-ink); letter-spacing: 2px;">NŒUDS TYPOGRAPHIQUES</div>
+  <div class="press-item">
+    <span style="font-size: 12px;">Ollama Local</span>
+    <span class="stamp-pill">En Veille</span>
+  </div>
+  <div class="press-item">
+    <span style="font-size: 12px;">Qdrant DB</span>
+    <span class="stamp-pill">Inactif</span>
+  </div>
+  <div class="press-item">
+    <span style="font-size: 12px;">Mini-PC (10.0.0.2)</span>
+    <span class="stamp-pill">Calé 1ms</span>
+  </div>
+  <div class="press-item">
+    <span style="font-size: 12px;">Réseau Wi-Fi</span>
+    <span class="stamp-pill">78% Actif</span>
+  </div>
+
+  <div style="font-size: 11px; font-weight: 800; color: var(--copper-ink); letter-spacing: 2px; margin-top: 14px;">POLICES ALLOUÉES</div>
+  <div class="press-item">
+    <span style="font-size: 12px;">Qwen3 14B</span>
+    <span class="stamp-pill">8.2 Go</span>
+  </div>
+  <div class="press-item">
+    <span style="font-size: 12px;">Qwen2.5-VL</span>
+    <span class="stamp-pill">4.8 Go</span>
+  </div>
+  <div class="press-item">
+    <span style="font-size: 12px;">E5 Embedding</span>
+    <span class="stamp-pill">Actif</span>
+  </div>
+</div>
+</body>
+</html>
