@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Gaia-Opal — Variante 04B : Eau-Forte & Taille-Douce</title>
+<style>
+  :root {
+    --copper-dark: #120b06;
+    --copper-plate: #22140a;
+    --copper-bright: #e88938;
+    --copper-burnished: #ffb066;
+    --copper-patina: #52341b;
+    --text-copper: #faebd7;
+    --text-dim: #b89370;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: #0d0804;
+    background-image: 
+      radial-gradient(circle at 50% 20%, rgba(232, 137, 56, 0.1) 0%, transparent 60%),
+      linear-gradient(180deg, #170e07 0%, #080503 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", serif;
+    color: var(--text-copper);
+    display: flex; height: 100vh; overflow: hidden;
+  }
+
+  /* Shader Hachures de gravure (Cross-Hatching Texture) */
+  .crosshatch-pattern {
+    position: fixed; inset: 0; pointer-events: none; opacity: 0.05;
+    background-image: repeating-linear-gradient(45deg, #e88938, #e88938 1px, transparent 1px, transparent 6px),
+                      repeating-linear-gradient(-45deg, #e88938, #e88938 1px, transparent 1px, transparent 6px);
+    z-index: 99;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px; background: #140c06; border-right: 2px solid #3d2311;
+    display: flex; flex-direction: column; align-items: center; padding: 24px 16px;
+    box-shadow: inset -2px 0 15px rgba(0,0,0,0.8);
+  }
+  .matrix-plate {
+    width: 120px; height: 120px; border-radius: 8px;
+    background: linear-gradient(135deg, #3a200f 0%, #150a04 100%);
+    border: 2px solid var(--copper-bright);
+    box-shadow: 0 0 20px rgba(232, 137, 56, 0.25), inset 0 0 10px rgba(0,0,0,0.8);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; margin-bottom: 22px;
+  }
+  .plate-engraving { font-size: 40px; color: var(--copper-burnished); filter: drop-shadow(0 0 6px var(--copper-bright)); }
+  .plate-corner { position: absolute; width: 6px; height: 6px; border: 1px solid var(--copper-burnished); }
+  .pc-tl { top: 4px; left: 4px; border-right: none; border-bottom: none; }
+  .pc-tr { top: 4px; right: 4px; border-left: none; border-bottom: none; }
+  .pc-bl { bottom: 4px; left: 4px; border-right: none; border-top: none; }
+  .pc-br { bottom: 4px; right: 4px; border-left: none; border-top: none; }
+
+  .brand-stamp {
+    font-size: 15px; font-weight: 800; letter-spacing: 3px;
+    color: var(--copper-burnished); margin-bottom: 22px;
+    text-shadow: 0 0 10px rgba(232, 137, 56, 0.4);
+  }
+  .nav-plates { width: 100%; display: flex; flex-direction: column; gap: 7px; }
+  .plate-link {
+    padding: 10px 14px; border-radius: 6px; font-size: 13px; font-weight: 600;
+    color: var(--text-dim); cursor: pointer; transition: all 0.2s;
+    display: flex; justify-content: space-between; align-items: center;
+    border: 1px solid transparent; background: rgba(0,0,0,0.2);
+  }
+  .plate-link:hover, .plate-link.active {
+    background: linear-gradient(90deg, rgba(232, 137, 56, 0.15) 0%, rgba(232, 137, 56, 0.02) 100%);
+    color: #fff; border-color: rgba(232, 137, 56, 0.4);
+    box-shadow: inset 3px 0 0 var(--copper-bright);
+  }
+
+  /* Main */
+  .main { flex: 1; padding: 28px 36px; overflow-y: auto; display: flex; flex-direction: column; }
+  .atelier-hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 2px solid #3d2311; padding-bottom: 16px; margin-bottom: 22px;
+  }
+  .atelier-title { font-size: 28px; font-weight: 800; color: #fff; letter-spacing: 0.5px; }
+  .atelier-sub { font-size: 13px; color: var(--copper-burnished); margin-top: 4px; }
+  .cluster-stamp {
+    padding: 6px 14px; border: 1px solid var(--copper-bright);
+    background: rgba(232, 137, 56, 0.1); color: var(--copper-burnished);
+    font-size: 11px; font-weight: 700; border-radius: 4px; letter-spacing: 1px;
+    box-shadow: 0 0 12px rgba(232, 137, 56, 0.2);
+  }
+
+  /* Sections */
+  .matrix-hdr {
+    font-size: 11px; font-weight: 800; color: var(--copper-bright);
+    letter-spacing: 2.5px; margin: 18px 0 12px 0; display: flex; align-items: center; gap: 12px;
+  }
+  .matrix-hdr::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #4d2b14, transparent); }
+
+  /* Copper Matrix Tiles */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+
+  .copper-tile {
+    height: 195px; border-radius: 8px;
+    background: linear-gradient(160deg, #2b180d 0%, #120904 100%);
+    border: 1px solid rgba(232, 137, 56, 0.3);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255, 176, 102, 0.2);
+    position: relative; display: flex; flex-direction: column; justify-content: flex-end;
+    cursor: pointer; transition: all 0.25s; overflow: hidden;
+  }
+  .copper-tile:hover {
+    transform: translateY(-3px); border-color: var(--copper-bright);
+    box-shadow: 0 14px 30px rgba(0,0,0,0.85), 0 0 20px rgba(232, 137, 56, 0.3);
+  }
+  .tile-engrave-art {
+    position: absolute; inset: 0 0 65px 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .engrave-ring {
+    width: 80px; height: 80px; border-radius: 50%;
+    border: 1px solid rgba(232, 137, 56, 0.35);
+    background: radial-gradient(circle, rgba(232, 137, 56, 0.1) 0%, transparent 70%);
+    display: flex; align-items: center; justify-content: center; font-size: 30px;
+    color: var(--copper-burnished);
+  }
+  /* Beveled Base Cartouche */
+  .cartouche {
+    height: 64px; background: linear-gradient(180deg, #3d210f 0%, #1c0e05 100%);
+    border-top: 1px solid rgba(255, 176, 102, 0.4);
+    padding: 10px 16px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .cartouche-title { font-size: 16px; font-weight: 800; color: #fff; letter-spacing: 0.5px; }
+  .cartouche-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+  /* Intaglio Vernier Callipers & Dials */
+  .dials-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 8px; }
+  .dial-box {
+    background: linear-gradient(180deg, #1f1107 0%, #0e0703 100%);
+    border: 1px solid #4a2914; border-radius: 8px; padding: 14px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: inset 0 1px 0 rgba(255, 176, 102, 0.1);
+  }
+  .vernier-disc {
+    width: 50px; height: 50px; border-radius: 50%;
+    border: 2px solid var(--copper-bright); position: relative;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle, #2d180b 0%, #0c0603 100%);
+    box-shadow: 0 0 10px rgba(232, 137, 56, 0.25);
+  }
+  .vernier-hand {
+    position: absolute; width: 2px; height: 20px; background: var(--copper-burnished);
+    top: 5px; transform-origin: bottom center;
+  }
+  .vernier-center { width: 6px; height: 6px; border-radius: 50%; background: #fff; z-index: 2; }
+  .vernier-meta { flex: 1; }
+  .vernier-title { font-size: 10px; font-weight: 800; color: var(--copper-burnished); letter-spacing: 1.5px; }
+  .vernier-readout { font-size: 18px; font-weight: 800; color: #fff; margin-top: 2px; }
+
+  /* Right Panel */
+  .right-matrix {
+    width: 280px; background: #140c06; border-left: 2px solid #3d2311;
+    padding: 26px 18px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .sec-stamp { font-size: 11px; font-weight: 800; color: var(--copper-bright); letter-spacing: 2px; }
+  .matrix-row {
+    background: #1d1007; border: 1px solid #42230e; border-radius: 6px;
+    padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .badge-matrix {
+    font-size: 10px; font-weight: 700; color: var(--copper-burnished);
+    background: rgba(232, 137, 56, 0.12); border: 1px solid rgba(232, 137, 56, 0.3);
+    border-radius: 6px; padding: 2px 7px;
+  }
+</style>
+</head>
+<body>
+<div class="crosshatch-pattern"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="matrix-plate">
+    <div class="plate-corner pc-tl"></div><div class="plate-corner pc-tr"></div>
+    <div class="plate-corner pc-bl"></div><div class="plate-corner pc-br"></div>
+    <div class="plate-engraving">⚙️</div>
+  </div>
+  <div class="brand-stamp">EAU-FORTE OPAL</div>
+  <div class="nav-plates">
+    <div class="plate-link active"><span>Matrice Atelier</span><span>◆</span></div>
+    <div class="plate-link"><span>Dialogue Chiffré</span><span>◆</span></div>
+    <div class="plate-link"><span>Dossiers Projets</span><span>◆</span></div>
+    <div class="plate-link"><span>Ondes & Réseau</span><span>◆</span></div>
+    <div class="plate-link"><span>Forge Gravure</span><span>◆</span></div>
+    <div class="plate-link"><span>Vision Caméra</span><span>◆</span></div>
+    <div class="plate-link"><span>Corpus MIT</span><span>◆</span></div>
+    <div class="plate-link"><span>Santé Machine</span><span>◆</span></div>
+    <div class="plate-link" style="color:#f87171;"><span>Zone Danger</span><span>⚠</span></div>
+  </div>
+</div>
+
+<!-- Main Area -->
+<div class="main">
+  <div class="atelier-hdr">
+    <div>
+      <div class="atelier-title">Atelier Ga-iA // Matrice de Taille-Douce</div>
+      <div class="atelier-sub">Gravure sur cuivre pur, eau-forte & cartouches d'artisan</div>
+    </div>
+    <div class="cluster-stamp">● CLUSTER GRAVÉ (2 NŒUDS)</div>
+  </div>
+
+  <div class="matrix-hdr">ORCHESTRATION & ANALYSE</div>
+  <div class="grid-3">
+    <div class="copper-tile">
+      <div class="tile-engrave-art"><div class="engrave-ring">💬</div></div>
+      <div class="cartouche">
+        <div class="cartouche-title">Console Chat</div>
+        <div class="cartouche-sub">Agents locaux Qwen3 & taille-douce textuelle</div>
+      </div>
+    </div>
+    <div class="copper-tile">
+      <div class="tile-engrave-art"><div class="engrave-ring">📐</div></div>
+      <div class="cartouche">
+        <div class="cartouche-title">Espace Projets</div>
+        <div class="cartouche-sub">Indexation RAG vectorielle & estampes</div>
+      </div>
+    </div>
+    <div class="copper-tile">
+      <div class="tile-engrave-art"><div class="engrave-ring">🧠</div></div>
+      <div class="cartouche">
+        <div class="cartouche-title">MIT Knowledge</div>
+        <div class="cartouche-sub">DeepTutor & corpus 6.006 algorithmes</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="matrix-hdr">FORGE VISUELLE & CAPTEURS</div>
+  <div class="grid-2">
+    <div class="copper-tile">
+      <div class="tile-engrave-art"><div class="engrave-ring">🎨</div></div>
+      <div class="cartouche">
+        <div class="cartouche-title">Studio Création</div>
+        <div class="cartouche-sub">Diffusers SDXL, gravure vidéo & modèles 3D</div>
+      </div>
+    </div>
+    <div class="copper-tile">
+      <div class="tile-engrave-art"><div class="engrave-ring">📷</div></div>
+      <div class="cartouche">
+        <div class="cartouche-title">Appareil & Vision</div>
+        <div class="cartouche-sub">Acquisition DirectShow, micro & biométrie</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="matrix-hdr">VERNIERS DE TÉLÉMÉTRIE (MATÉRIEL HÔTE)</div>
+  <div class="dials-grid">
+    <div class="dial-box">
+      <div class="vernier-disc">
+        <div class="vernier-hand" style="transform: rotate(35deg);"></div>
+        <div class="vernier-center"></div>
+      </div>
+      <div class="vernier-meta">
+        <div class="vernier-title">CPU (20 CORES)</div>
+        <div class="vernier-readout">17%</div>
+      </div>
+    </div>
+    <div class="dial-box">
+      <div class="vernier-disc">
+        <div class="vernier-hand" style="transform: rotate(70deg);"></div>
+        <div class="vernier-center"></div>
+      </div>
+      <div class="vernier-meta">
+        <div class="vernier-title">RAM SYSTÈME</div>
+        <div class="vernier-readout">38%</div>
+      </div>
+    </div>
+    <div class="dial-box">
+      <div class="vernier-disc">
+        <div class="vernier-hand" style="transform: rotate(20deg);"></div>
+        <div class="vernier-center"></div>
+      </div>
+      <div class="vernier-meta">
+        <div class="vernier-title">RTX 4070 TI</div>
+        <div class="vernier-readout">8%</div>
+      </div>
+    </div>
+    <div class="dial-box">
+      <div class="vernier-disc">
+        <div class="vernier-hand" style="transform: rotate(40deg);"></div>
+        <div class="vernier-center"></div>
+      </div>
+      <div class="vernier-meta">
+        <div class="vernier-title">VRAM 12 GO</div>
+        <div class="vernier-readout">16%</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Right Panel -->
+<div class="right-matrix">
+  <div class="sec-stamp">NŒUDS DE L'ATELIER</div>
+  <div class="matrix-row">
+    <span style="font-size: 12px;">Ollama Local</span>
+    <span class="badge-matrix">Veille</span>
+  </div>
+  <div class="matrix-row">
+    <span style="font-size: 12px;">Qdrant Vector</span>
+    <span class="badge-matrix">Inactif</span>
+  </div>
+  <div class="matrix-row">
+    <span style="font-size: 12px;">Mini-PC (10.0.0.2)</span>
+    <span class="badge-matrix">1ms Relié</span>
+  </div>
+  <div class="matrix-row">
+    <span style="font-size: 12px;">Réseau Wi-Fi</span>
+    <span class="badge-matrix">78% Actif</span>
+  </div>
+
+  <div class="sec-stamp" style="margin-top: 14px;">ESTAMPES CHARGÉES</div>
+  <div class="matrix-row">
+    <span style="font-size: 12px;">Qwen3 14B</span>
+    <span class="badge-matrix">8.2 Go</span>
+  </div>
+  <div class="matrix-row">
+    <span style="font-size: 12px;">Qwen2.5-VL</span>
+    <span class="badge-matrix">4.8 Go</span>
+  </div>
+  <div class="matrix-row">
+    <span style="font-size: 12px;">E5 Embedding</span>
+    <span class="badge-matrix">Actif</span>
+  </div>
+</div>
+</body>
+</html>

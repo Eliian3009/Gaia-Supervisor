@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Gaia-Opal — Variante 04A : Kintsugi & Or Liquide</title>
+<style>
+  :root {
+    --bg-obsidian: #050507;
+    --stone-dark: #0f1015;
+    --gold-liquid: #ffd000;
+    --gold-molten: #e6a817;
+    --gold-dark: #91680d;
+    --text-white: #f8fafc;
+    --text-muted: #94a3b8;
+    --kintsugi-glow: 0 0 16px rgba(255, 208, 0, 0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: var(--bg-obsidian);
+    background-image: 
+      radial-gradient(circle at 50% 15%, rgba(255, 208, 0, 0.08) 0%, transparent 60%),
+      radial-gradient(circle at 85% 85%, rgba(230, 168, 23, 0.04) 0%, transparent 50%),
+      linear-gradient(180deg, #0b0c10 0%, #030304 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Cinzel", serif;
+    color: var(--text-white);
+    display: flex; height: 100vh; overflow: hidden;
+  }
+
+  /* Micro basalt texture */
+  .basalt-noise {
+    position: fixed; inset: 0; pointer-events: none; opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    z-index: 99;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px; background: #0a0b0f; border-right: 1px solid rgba(255, 208, 0, 0.15);
+    display: flex; flex-direction: column; align-items: center; padding: 26px 16px;
+    box-shadow: 2px 0 20px rgba(0,0,0,0.8);
+  }
+  .kintsugi-orb {
+    width: 120px; height: 120px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #1f222e 0%, #08090d 80%);
+    border: 1px solid rgba(255, 208, 0, 0.3);
+    position: relative; margin-bottom: 22px;
+    box-shadow: 0 0 25px rgba(255, 208, 0, 0.15), inset 0 0 15px rgba(0,0,0,0.9);
+    display: flex; align-items: center; justify-content: center;
+  }
+  /* Kintsugi Gold Seams on Orb */
+  .kintsugi-orb svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    filter: drop-shadow(0 0 4px var(--gold-liquid));
+  }
+  .orb-center-gem {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--gold-liquid); box-shadow: 0 0 12px var(--gold-liquid); z-index: 2;
+  }
+
+  .brand-title {
+    font-size: 14px; font-weight: 800; letter-spacing: 4px;
+    color: var(--gold-liquid); text-shadow: var(--kintsugi-glow); margin-bottom: 22px;
+  }
+  .nav-group { width: 100%; display: flex; flex-direction: column; gap: 7px; }
+  .nav-item {
+    padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    color: var(--text-muted); cursor: pointer; transition: all 0.25s;
+    display: flex; justify-content: space-between; align-items: center;
+    border: 1px solid transparent;
+  }
+  .nav-item:hover, .nav-item.active {
+    background: linear-gradient(90deg, rgba(255, 208, 0, 0.1) 0%, rgba(255, 208, 0, 0.02) 100%);
+    color: #fff; border-color: rgba(255, 208, 0, 0.35);
+    box-shadow: inset 3px 0 0 var(--gold-liquid);
+  }
+
+  /* Main */
+  .main { flex: 1; padding: 28px 36px; overflow-y: auto; display: flex; flex-direction: column; }
+  .top-hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid rgba(255, 208, 0, 0.18); padding-bottom: 18px; margin-bottom: 20px;
+  }
+  .top-title { font-size: 30px; font-weight: 800; color: #fff; letter-spacing: 0.5px; }
+  .top-sub { font-size: 13px; color: var(--gold-molten); font-family: sans-serif; margin-top: 4px; }
+  .cluster-pill {
+    padding: 6px 14px; border-radius: 20px;
+    background: rgba(255, 208, 0, 0.1); border: 1px solid var(--gold-molten);
+    color: var(--gold-liquid); font-size: 11px; font-weight: 800; letter-spacing: 1px;
+    box-shadow: 0 0 14px rgba(255, 208, 0, 0.2); display: flex; align-items: center; gap: 8px;
+    font-family: sans-serif;
+  }
+
+  /* Sections */
+  .section-label {
+    font-size: 11px; font-weight: 800; color: var(--gold-liquid);
+    letter-spacing: 3px; margin: 18px 0 12px 0; display: flex; align-items: center; gap: 12px;
+    font-family: sans-serif;
+  }
+  .section-line { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255, 208, 0, 0.3), transparent); }
+
+  /* Kintsugi Stone Cards */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+
+  .kintsugi-card {
+    height: 195px; border-radius: 12px;
+    background: linear-gradient(160deg, #151720 0%, #0b0c10 100%);
+    border: 1px solid rgba(255, 208, 0, 0.2);
+    position: relative; overflow: hidden; padding: 22px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    cursor: pointer; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  /* Veines d'or Kintsugi SVG sur chaque carte */
+  .kintsugi-card svg.seam {
+    position: absolute; top: 0; right: 0; width: 140px; height: 140px;
+    pointer-events: none; opacity: 0.55; transition: opacity 0.3s, filter 0.3s;
+  }
+  .kintsugi-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--gold-liquid);
+    box-shadow: 0 14px 35px rgba(0,0,0,0.8), 0 0 25px rgba(255, 208, 0, 0.25);
+  }
+  .kintsugi-card:hover svg.seam {
+    opacity: 0.95; filter: drop-shadow(0 0 6px var(--gold-liquid));
+  }
+
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; z-index: 2; }
+  .icon-capsule {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: rgba(255, 208, 0, 0.08); border: 1px solid rgba(255, 208, 0, 0.25);
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+    color: var(--gold-liquid);
+  }
+  .card-tag { font-size: 10px; font-weight: 800; color: var(--gold-molten); letter-spacing: 1.5px; font-family: sans-serif; }
+  .card-title { font-size: 18px; font-weight: 700; color: #fff; margin-top: 14px; z-index: 2; }
+  .card-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; font-family: sans-serif; z-index: 2; }
+
+  /* Kintsugi Rings Instrumentation */
+  .kintsugi-rings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 8px; }
+  .ring-card {
+    background: linear-gradient(180deg, #12141a 0%, #090a0d 100%);
+    border: 1px solid rgba(255, 208, 0, 0.18); border-radius: 12px;
+    padding: 16px; display: flex; align-items: center; gap: 14px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  .gold-ring {
+    width: 52px; height: 52px; border-radius: 50%;
+    border: 2px solid rgba(255, 208, 0, 0.25); position: relative;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle, #1a1c24 0%, #0a0b0e 100%);
+  }
+  .ring-arc {
+    position: absolute; inset: -2px; border-radius: 50%;
+    border: 2px solid var(--gold-liquid); border-bottom-color: transparent; border-left-color: transparent;
+    filter: drop-shadow(0 0 5px var(--gold-liquid));
+  }
+  .ring-label { font-size: 10px; font-weight: 800; color: var(--gold-molten); letter-spacing: 1.5px; font-family: sans-serif; }
+  .ring-val { font-size: 18px; font-weight: 800; color: #fff; font-family: sans-serif; margin-top: 2px; }
+
+  /* Right Panel */
+  .right-panel {
+    width: 280px; background: #0a0b0f; border-left: 1px solid rgba(255, 208, 0, 0.15);
+    padding: 26px 18px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .panel-title { font-size: 11px; font-weight: 800; color: var(--gold-liquid); letter-spacing: 2px; font-family: sans-serif; }
+  .status-row {
+    background: #11131a; border: 1px solid rgba(255, 208, 0, 0.12);
+    border-radius: 8px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .status-name { font-size: 12px; font-weight: 600; color: #e2e8f0; font-family: sans-serif; }
+  .gold-pill {
+    font-size: 10px; font-weight: 800; color: var(--gold-liquid);
+    background: rgba(255, 208, 0, 0.12); border: 1px solid rgba(255, 208, 0, 0.35);
+    border-radius: 10px; padding: 2px 8px; font-family: sans-serif;
+  }
+  .dim-pill {
+    font-size: 10px; font-weight: 600; color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.05); border-radius: 10px; padding: 2px 8px; font-family: sans-serif;
+  }
+</style>
+</head>
+<body>
+<div class="basalt-noise"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="kintsugi-orb">
+    <svg viewBox="0 0 100 100" fill="none">
+      <path d="M 20 80 Q 40 40 50 50 T 80 20" stroke="#ffd000" stroke-width="2" />
+      <path d="M 50 50 Q 60 70 85 75" stroke="#ffd000" stroke-width="1.5" />
+    </svg>
+    <div class="orb-center-gem"></div>
+  </div>
+  <div class="brand-title">GAIA KINTSUGI</div>
+  <div class="nav-group">
+    <div class="nav-item active"><span>🏛️ Sanctum</span><span>✦</span></div>
+    <div class="nav-item"><span>💬 Dialogue</span><span>✦</span></div>
+    <div class="nav-item"><span>📁 Projets</span><span>✦</span></div>
+    <div class="nav-item"><span>📶 Réseau</span><span>✦</span></div>
+    <div class="nav-item"><span>🎨 Création</span><span>✦</span></div>
+    <div class="nav-item"><span>📷 Capteurs</span><span>✦</span></div>
+    <div class="nav-item"><span>🧠 Savoir MIT</span><span>✦</span></div>
+    <div class="nav-item"><span>⚙️ Registre</span><span>✦</span></div>
+    <div class="nav-item" style="color:#f87171;"><span>⚠ Danger</span><span>✦</span></div>
+  </div>
+</div>
+
+<!-- Main Area -->
+<div class="main">
+  <div class="top-hdr">
+    <div>
+      <div class="top-title">Atelier Ga-iA // Kintsugi & Or Liquide</div>
+      <div class="top-sub">Obsidienne volcanique, céramique sombre et coutures d'or pur</div>
+    </div>
+    <div class="cluster-pill">
+      <span>●</span> 2 NŒUDS SCELLÉS À L'OR
+    </div>
+  </div>
+
+  <div class="section-label">MAÎTRISE & EXÉCUTION <div class="section-line"></div></div>
+  <div class="grid-3">
+    <div class="kintsugi-card">
+      <svg class="seam" viewBox="0 0 100 100" fill="none">
+        <path d="M 10 90 Q 50 70 60 30 T 95 10" stroke="#ffd000" stroke-width="2" stroke-linecap="round" />
+        <path d="M 60 30 Q 75 40 90 60" stroke="#ffd000" stroke-width="1.2" />
+      </svg>
+      <div class="card-top">
+        <div class="icon-capsule">💬</div>
+        <div class="card-tag">SANCTUM 01</div>
+      </div>
+      <div>
+        <div class="card-title">Console Chat</div>
+        <div class="card-sub">Inférence Qwen3 locale unifiée et raisonnement profond</div>
+      </div>
+    </div>
+
+    <div class="kintsugi-card">
+      <svg class="seam" viewBox="0 0 100 100" fill="none">
+        <path d="M 0 40 Q 40 50 65 20 T 100 15" stroke="#ffd000" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+      <div class="card-top">
+        <div class="icon-capsule">📁</div>
+        <div class="card-tag">SANCTUM 02</div>
+      </div>
+      <div>
+        <div class="card-title">Codex Projets</div>
+        <div class="card-sub">RAG sémantique vectoriel et arborescence pérenne</div>
+      </div>
+    </div>
+
+    <div class="kintsugi-card">
+      <svg class="seam" viewBox="0 0 100 100" fill="none">
+        <path d="M 20 100 Q 30 50 70 40 T 85 0" stroke="#ffd000" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <div class="card-top">
+        <div class="icon-capsule">🧠</div>
+        <div class="card-tag">SANCTUM 03</div>
+      </div>
+      <div>
+        <div class="card-title">MIT Knowledge</div>
+        <div class="card-sub">DeepTutor & cours fondamentaux d'algorithmique du MIT</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">FORGE CRÉATIVE & ENTRÉES-SORTIES <div class="section-line"></div></div>
+  <div class="grid-2">
+    <div class="kintsugi-card">
+      <svg class="seam" viewBox="0 0 100 100" fill="none">
+        <path d="M 10 90 Q 60 60 70 20 T 95 5" stroke="#ffd000" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+      <div class="card-top">
+        <div class="icon-capsule">🎨</div>
+        <div class="card-tag">ATELIER 04</div>
+      </div>
+      <div>
+        <div class="card-title">Studio Création</div>
+        <div class="card-sub">Diffusion SDXL, orchestration vidéo cinématique et rendu 3D</div>
+      </div>
+    </div>
+
+    <div class="kintsugi-card">
+      <svg class="seam" viewBox="0 0 100 100" fill="none">
+        <path d="M 0 60 Q 50 50 60 20 T 100 10" stroke="#ffd000" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <div class="card-top">
+        <div class="icon-capsule">📷</div>
+        <div class="card-tag">ATELIER 05</div>
+      </div>
+      <div>
+        <div class="card-title">Appareil & Vision</div>
+        <div class="card-sub">DirectShow OpenCV, reconnaissance faciale & analyse spectrale micro</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">TÉLÉMÉTRIE MATÉRIELLE SCELLÉE <div class="section-line"></div></div>
+  <div class="kintsugi-rings">
+    <div class="ring-card">
+      <div class="gold-ring">
+        <div class="ring-arc" style="transform: rotate(45deg);"></div>
+        <span style="font-size: 11px; color: var(--gold-liquid);">✦</span>
+      </div>
+      <div>
+        <div class="ring-label">CPU (20 CORES)</div>
+        <div class="ring-val">17%</div>
+      </div>
+    </div>
+    <div class="ring-card">
+      <div class="gold-ring">
+        <div class="ring-arc" style="transform: rotate(110deg);"></div>
+        <span style="font-size: 11px; color: var(--gold-liquid);">✦</span>
+      </div>
+      <div>
+        <div class="ring-label">RAM SYSTÈME</div>
+        <div class="ring-val">38%</div>
+      </div>
+    </div>
+    <div class="ring-card">
+      <div class="gold-ring">
+        <div class="ring-arc" style="transform: rotate(30deg);"></div>
+        <span style="font-size: 11px; color: var(--gold-liquid);">✦</span>
+      </div>
+      <div>
+        <div class="ring-label">RTX 4070 TI</div>
+        <div class="ring-val">8%</div>
+      </div>
+    </div>
+    <div class="ring-card">
+      <div class="gold-ring">
+        <div class="ring-arc" style="transform: rotate(60deg);"></div>
+        <span style="font-size: 11px; color: var(--gold-liquid);">✦</span>
+      </div>
+      <div>
+        <div class="ring-label">VRAM 12 GO</div>
+        <div class="ring-val">16%</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Right Panel -->
+<div class="right-panel">
+  <div class="panel-title">NŒUDS DE CALCUL</div>
+  <div class="status-row">
+    <span class="status-name">Ollama Local</span>
+    <span class="dim-pill">Veille</span>
+  </div>
+  <div class="status-row">
+    <span class="status-name">Qdrant Vector</span>
+    <span class="dim-pill">Inactif</span>
+  </div>
+  <div class="status-row">
+    <span class="status-name">Mini-PC (10.0.0.2)</span>
+    <span class="gold-pill">1ms Relié</span>
+  </div>
+  <div class="status-row">
+    <span class="status-name">Réseau Wi-Fi</span>
+    <span class="gold-pill">78% Actif</span>
+  </div>
+
+  <div class="panel-title" style="margin-top: 14px;">MODÈLES ALLOUÉS</div>
+  <div class="status-row">
+    <span class="status-name">Qwen3 14B</span>
+    <span class="dim-pill">8.2 Go</span>
+  </div>
+  <div class="status-row">
+    <span class="status-name">Qwen2.5-VL</span>
+    <span class="dim-pill">4.8 Go</span>
+  </div>
+  <div class="status-row">
+    <span class="status-name">E5-Small Embed</span>
+    <span class="gold-pill">Actif</span>
+  </div>
+</div>
+</body>
+</html>
