@@ -532,12 +532,34 @@ class AccueilPage(QWidget):
         metrics_layout.addWidget(self.gpu_metric)
         metrics_layout.addWidget(self.vram_metric)
         layout.addLayout(metrics_layout)
+        self.refresh()
 
     def refresh(self):
-        self.cpu_metric.setValue(random.randint(10, 40))
-        self.ram_metric.setValue(random.randint(30, 60))
-        self.gpu_metric.setValue(random.randint(5, 25))
-        self.vram_metric.setValue(random.randint(10, 30))
+        try:
+            import psutil
+            self.cpu_metric.setValue(int(psutil.cpu_percent()))
+            self.ram_metric.setValue(int(psutil.virtual_memory().percent))
+        except Exception:
+            pass
+
+        try:
+            code, out, _ = _net().run_cmd(
+                "nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv,noheader,nounits",
+                timeout=3,
+            )
+            if code == 0:
+                parts = [p.strip() for p in out.strip().split(",")]
+                if len(parts) >= 3:
+                    v_used, v_tot, g_util = int(parts[0]), int(parts[1]), int(parts[2])
+                    self.gpu_metric.setValue(g_util)
+                    if v_tot > 0:
+                        self.vram_metric.setValue(int(v_used / v_tot * 100))
+        except Exception:
+            pass
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.refresh()
 
 
 
@@ -680,9 +702,22 @@ class ChatPage(QWidget):
     
     def _load_models(self):
         self.model_combo.clear()
+        
+        # 1. Modèles Google Gemini Pro (Cloud) si clé présente
+        has_cloud = False
+        try:
+            from modules.provider_manager import provider_manager
+            g_key = provider_manager.get_key("gemini") or os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
+            if g_key:
+                self.model_combo.addItem("gemini-3.8-flash (Google Cloud Pro)")
+                self.model_combo.addItem("gemini-3.1-pro-preview (Google Cloud Pro)")
+                has_cloud = True
+        except Exception:
+            pass
+
         try:
             import requests
-            response = requests.get("http://127.0.0.1:11434/api/tags", timeout=5)
+            response = requests.get("http://127.0.0.1:11434/api/tags", timeout=1.5)
             data = response.json()
             models = data.get("models", [])
             if models:
@@ -705,12 +740,17 @@ class ChatPage(QWidget):
                     if _want:
                         for i, n in enumerate(names):
                             if n == _want or n.startswith(str(_want) + ":") or str(_want) in n:
-                                self.model_combo.setCurrentIndex(i)
+                                self.model_combo.setCurrentIndex(i + (2 if has_cloud else 0))
                                 break
                 except Exception:
                     pass
                 self.model_indicator.setStyleSheet("color: #34d399; font-size:16px;")
-                self.status_label.setText(f"{len(models)} modèle(s) disponible(s)")
+                total_n = len(models) + (2 if has_cloud else 0)
+                self.status_label.setText(f"{total_n} modèle(s) disponible(s) (Local + Gemini Pro)")
+                self.status_label.setStyleSheet("color: #34d399; font-size:14px;")
+            elif has_cloud:
+                self.model_indicator.setStyleSheet("color: #34d399; font-size:16px;")
+                self.status_label.setText("2 modèles Gemini Pro actifs (Cloud)")
                 self.status_label.setStyleSheet("color: #34d399; font-size:14px;")
             else:
                 self.model_combo.addItem("Aucun modèle")
@@ -718,10 +758,15 @@ class ChatPage(QWidget):
                 self.status_label.setText("Aucun modèle")
                 self.status_label.setStyleSheet("color: #fbbf24; font-size:14px;")
         except Exception as e:
-            self.model_combo.addItem("Ollama hors ligne")
-            self.model_indicator.setStyleSheet("color: #f87171; font-size:16px;")
-            self.status_label.setText(f"Erreur: {e}")
-            self.status_label.setStyleSheet("color: #f87171; font-size:14px;")
+            if has_cloud:
+                self.model_indicator.setStyleSheet("color: #34d399; font-size:16px;")
+                self.status_label.setText("Ollama local déconnecté · Gemini Cloud actif")
+                self.status_label.setStyleSheet("color: #34d399; font-size:14px;")
+            else:
+                self.model_combo.addItem("Ollama hors ligne")
+                self.model_indicator.setStyleSheet("color: #f87171; font-size:16px;")
+                self.status_label.setText(f"Erreur: {e}")
+                self.status_label.setStyleSheet("color: #f87171; font-size:14px;")
     
     def _refresh_chat_project_label(self):
         try:
@@ -784,11 +829,41 @@ class ChatPage(QWidget):
         self._ollama_timer.start(500)
     
     def _ollama_worker(self, text, model):
-        """Worker pour appeler Ollama (/api/chat puis fallback /api/generate)."""
+        """Worker pour appeler Ollama ou Gemini Pro selon le modèle."""
         try:
             import requests
             resp = ""
             think = ""
+
+            # 1. Route Cloud Google Gemini Pro
+            if "gemini" in model.lower():
+                from modules.provider_manager import provider_manager
+                g_key = (
+                    provider_manager.get_key("gemini")
+                    or os.environ.get("GOOGLE_API_KEY")
+                    or os.environ.get("GEMINI_API_KEY")
+                )
+                clean_model = "gemini-3.8-flash" if "flash" in model.lower() else "gemini-3.1-pro-preview"
+                url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+                headers = {"Authorization": f"Bearer {g_key}", "Content-Type": "application/json"}
+                r = requests.post(
+                    url,
+                    headers=headers,
+                    json={
+                        "model": clean_model,
+                        "messages": [{"role": "user", "content": text}],
+                        "temperature": 0.4,
+                    },
+                    timeout=45,
+                )
+                if r.status_code == 200:
+                    resp = r.json()["choices"][0]["message"]["content"]
+                else:
+                    resp = f"Erreur Gemini (HTTP {r.status_code}): {r.text[:200]}"
+                self._ollama_result = resp
+                return
+
+            # 2. Route Locale Ollama
             try:
                 r = requests.post(
                     "http://127.0.0.1:11434/api/chat",
@@ -916,6 +991,9 @@ class ReseauPage(QWidget):
         self.usb_widget = self._create_network_widget("usb")
         tabs.addTab(self.usb_widget, "🔌 USB")
 
+        self.wifi_radar_widget = self._create_wifi_radar_widget()
+        tabs.addTab(self.wifi_radar_widget, "🎯 Radar Wi-Fi & Forçage")
+
         danger_tab = QWidget()
         dl = QVBoxLayout(danger_tab)
         dl.setContentsMargins(24, 24, 24, 24)
@@ -952,6 +1030,125 @@ class ReseauPage(QWidget):
         elif index == 2:
             self._scan_device("usb")
     
+    def _create_wifi_radar_widget(self):
+        """Radar Wi-Fi, Connexion Forcée (BSSID Lock) & Détection d'Intrus."""
+        from modules.wifi_radar import wifi_radar
+        from PyQt6.QtWidgets import (
+            QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel,
+            QTableWidget, QTableWidgetItem, QHeaderView, QFrame
+        )
+        w = QWidget()
+        wl = QVBoxLayout(w)
+        wl.setContentsMargins(16, 16, 16, 16)
+        wl.setSpacing(12)
+
+        # Header
+        top = QHBoxLayout()
+        t_lbl = QLabel("🎯 Radar Wi-Fi & Forçage Multi-Bornes")
+        t_lbl.setStyleSheet("color:#c47a3a; font-weight:700; font-size:14px;")
+        top.addWidget(t_lbl)
+        top.addStretch()
+
+        roam_btn = QPushButton("⚡ Forcer Meilleur Signal (Roaming)")
+        roam_btn.setStyleSheet("background:#2a2218; color:#fbbf24; font-weight:700; padding:6px 12px; border:1px solid #c47a3a; border-radius:6px;")
+        top.addWidget(roam_btn)
+
+        scan_btn = QPushButton("🔄 Scanner Réseaux")
+        scan_btn.setStyleSheet("background:#1a1612; color:#e8dcc8; padding:6px 12px; border:1px solid #5c4632; border-radius:6px;")
+        top.addWidget(scan_btn)
+        wl.addLayout(top)
+
+        # Table Wi-Fi
+        table = QTableWidget()
+        table.setColumnCount(5)
+        table.setHorizontalHeaderLabels(["SSID (Réseau)", "Signal", "Canal / Fréq.", "BSSID (Borne)", "Action Forcée"])
+        table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        table.setStyleSheet("background:#120e0b; color:#e8dcc8; border:1px solid #5c4632; border-radius:6px;")
+        wl.addWidget(table, 1)
+
+        # Section Intrus LAN
+        intrus_box = QFrame()
+        intrus_box.setStyleSheet("background:#171310; border:1px solid #5c4632; border-radius:8px; padding:10px;")
+        il = QVBoxLayout(intrus_box)
+        il.setContentsMargins(10, 8, 10, 8)
+        intrus_header = QHBoxLayout()
+        intrus_title = QLabel("🛡️ Surveillance LAN & Détection d'Intrusion (Trust=0)")
+        intrus_title.setStyleSheet("color:#c47a3a; font-weight:700; font-size:12px;")
+        intrus_header.addWidget(intrus_title)
+        intrus_header.addStretch()
+        scan_lan_btn = QPushButton("🔍 Scan ARP Hôtes")
+        scan_lan_btn.setStyleSheet("padding:4px 10px; font-size:11px;")
+        intrus_header.addWidget(scan_lan_btn)
+        il.addLayout(intrus_header)
+
+        lan_table = QTableWidget()
+        lan_table.setColumnCount(4)
+        lan_table.setHorizontalHeaderLabels(["Adresse IP", "Adresse MAC", "Nom de l'appareil", "Statut / Action"])
+        lan_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        lan_table.setMaximumHeight(130)
+        lan_table.setStyleSheet("background:#0f0c0a; color:#e8dcc8; border:1px solid #3f2f22;")
+        il.addWidget(lan_table)
+        wl.addWidget(intrus_box)
+
+        # Log
+        log_view = QTextEdit()
+        log_view.setReadOnly(True)
+        log_view.setMaximumHeight(65)
+        log_view.setStyleSheet("background:#0a0806; color:#a69480; font-size:11px; border:1px solid #3f2f22; border-radius:4px;")
+        wl.addWidget(log_view)
+
+        def _refresh_wifi_table():
+            nets = wifi_radar.scan_networks()
+            table.setRowCount(len(nets))
+            for r, n in enumerate(nets):
+                table.setItem(r, 0, QTableWidgetItem(f"📶 {n['ssid']} {'(CONNECTÉ)' if n.get('connected') else ''}"))
+                table.setItem(r, 1, QTableWidgetItem(n.get("signal", "")))
+                table.setItem(r, 2, QTableWidgetItem(n.get("channel", "")))
+                table.setItem(r, 3, QTableWidgetItem(n.get("bssid", "")))
+                b = QPushButton("🔒 Verrouiller BSSID")
+                b.setStyleSheet("background:#221c16; color:#e0a05a; font-size:11px; padding:3px 6px; border-radius:4px;")
+                b.clicked.connect(lambda ch, bs=n.get("bssid"): _lock(bs))
+                table.setCellWidget(r, 4, b)
+
+        def _refresh_lan_table():
+            devs = wifi_radar.scan_lan_intruders()
+            lan_table.setRowCount(len(devs))
+            for r, d in enumerate(devs):
+                lan_table.setItem(r, 0, QTableWidgetItem(d.get("ip", "")))
+                lan_table.setItem(r, 1, QTableWidgetItem(d.get("mac", "")))
+                lan_table.setItem(r, 2, QTableWidgetItem(d.get("name", "")))
+                if d.get("whitelisted"):
+                    it = QTableWidgetItem("✓ Autorisé")
+                    it.setForeground(QColor("#34d399"))
+                    lan_table.setItem(r, 3, it)
+                else:
+                    b = QPushButton("🚫 Isoler Intrus")
+                    b.setStyleSheet("background:#7f1d1d; color:#fecaca; font-size:11px; font-weight:700; padding:2px 6px;")
+                    b.clicked.connect(lambda ch, ip=d.get("ip"): _isolate(ip))
+                    lan_table.setCellWidget(r, 3, b)
+
+        def _lock(bssid):
+            res = wifi_radar.lock_bssid(bssid)
+            log_view.append(f"🔒 {res.get('message')}")
+
+        def _isolate(ip):
+            res = wifi_radar.isolate_ip(ip)
+            log_view.append(f"🚫 {res.get('message')}")
+            _refresh_lan_table()
+
+        def _on_roam():
+            res = wifi_radar.force_roam_best_signal()
+            log_view.append(f"⚡ {res.get('message')}")
+            _refresh_wifi_table()
+
+        scan_btn.clicked.connect(_refresh_wifi_table)
+        roam_btn.clicked.connect(_on_roam)
+        scan_lan_btn.clicked.connect(_refresh_lan_table)
+
+        _refresh_wifi_table()
+        _refresh_lan_table()
+        return w
+
     def _create_network_widget(self, device_type):
         widget = QWidget()
         wl = QVBoxLayout(widget)
@@ -1673,9 +1870,6 @@ class VisionPage(QWidget):
         self._vision_timers = {}
         self._build_ui()
 
-    def _get_camera_manager(self):
-        return _get_camera_manager()
-
     def showEvent(self, event):
         super().showEvent(event)
         if not getattr(self, "_cams_loaded", False):
@@ -1806,7 +2000,7 @@ class VisionPage(QWidget):
         return widget
     
     def _refresh_cameras(self):
-        cameras = _get_camera_manager().detect_cameras()
+        cameras = self.camera_manager.detect_cameras()
         for combo in self.cam_combos:
             combo.clear()
             if cameras:
@@ -1904,7 +2098,7 @@ class VisionPage(QWidget):
         elif combo is not None and combo.count() and "Aucune" in combo.currentText():
             self.cam_displays[index].setText("Aucune caméra")
             return
-        if _get_camera_manager().open_camera(cam_idx):
+        if self._get_camera_manager().open_camera(cam_idx):
             self.cam_displays[index].setStyleSheet(
                 "background: #000; border: 1px solid #34d399; color: #34d399;"
             )
@@ -1924,7 +2118,7 @@ class VisionPage(QWidget):
 
     def _vision_tick(self, index):
         cam_idx = getattr(self, "_slot_cam", {}).get(index, index)
-        cam = _get_camera_manager().get_camera(cam_idx)
+        cam = self._get_camera_manager().get_camera(cam_idx)
         if not cam:
             return
         frame = cam.get_frame()
@@ -1949,14 +2143,14 @@ class VisionPage(QWidget):
         if timer:
             timer.stop()
         cam_idx = getattr(self, "_slot_cam", {}).get(index, index)
-        _get_camera_manager().close_camera(cam_idx)
+        self._get_camera_manager().close_camera(cam_idx)
         self.cam_displays[index].clear()
         self.cam_displays[index].setText(f"Caméra {index + 1}")
         self.cam_displays[index].setStyleSheet("background: #000; border: 1px solid #333; color: #666;")
 
     def _capture_cam(self, index):
         cam_idx = getattr(self, "_slot_cam", {}).get(index, index)
-        cam = _get_camera_manager().get_camera(cam_idx)
+        cam = self._get_camera_manager().get_camera(cam_idx)
         if cam:
             path = f"capture_{index}_{int(time.time())}.png"
             frame = cam.get_frame()
@@ -2608,6 +2802,7 @@ class GaiaOpalWindow(QMainWindow):
             ("Appareil", "Appareil"),
             ("Gestion connaissance", "Connaissance"),
             ("Configuration", "Configuration"),
+            ("Danger", "Danger (Pentest)"),
         ]
         for nav_key, nav_label in nav_items:
             btn = SidebarButton(f"  {nav_label}")
@@ -2746,9 +2941,30 @@ class GaiaOpalWindow(QMainWindow):
         live_title.setStyleSheet("font-size:13px; font-weight: 700; color: #c47a3a; letter-spacing: 1.2px;")
         right_layout.addWidget(live_title)
         
+        # Détection réelle Ollama & Qdrant
+        import urllib.request
+        _ollama_ok = False
+        _models_list = []
+        try:
+            with urllib.request.urlopen("http://127.0.0.1:11434/api/tags", timeout=0.3) as r:
+                _tags = json.loads(r.read().decode("utf-8")).get("models", [])
+                _ollama_ok = True
+                for _m in _tags[:5]:
+                    _sz = f"{_m.get('size', 0)/(1024**3):.1f} GB"
+                    _models_list.append((_m.get("name", "Modèle"), _sz))
+        except Exception:
+            pass
+
+        _qdrant_ok = False
+        try:
+            with urllib.request.urlopen("http://127.0.0.1:6333/", timeout=0.2) as r:
+                _qdrant_ok = True
+        except Exception:
+            pass
+
         for icon, name, state, color in [
-            ("●", "Ollama", "En ligne", "#c47a3a"),
-            ("●", "Qdrant", "Actif", "#c47a3a"),
+            ("●", "Ollama", "En ligne" if _ollama_ok else "Hors ligne", "#c47a3a" if _ollama_ok else "#8a5a3a"),
+            ("●", "Qdrant", "Actif" if _qdrant_ok else "Inactif", "#c47a3a" if _qdrant_ok else "#8a5a3a"),
             ("●", "Mini-PC", "Hors ligne", "#8a5a3a"),
             ("●", "Réseau", "Connecté", "#e0a05a"),
         ]:
@@ -2768,7 +2984,9 @@ class GaiaOpalWindow(QMainWindow):
         models_title.setStyleSheet("font-size:13px; font-weight: 700; color: #c47a3a; letter-spacing: 1.2px; margin-top: 16px;")
         right_layout.addWidget(models_title)
         
-        for name, size in [("Qwen3 4B", "2.5 GB"), ("Qwen3 8B", "5.2 GB"), ("Qwen3 14B", "9.3 GB")]:
+        if not _models_list:
+            _models_list = [("Ollama", "Aucun modèle")]
+        for name, size in _models_list:
             row = QHBoxLayout()
             icon_lbl = QLabel("◆")
             icon_lbl.setStyleSheet("color:#c47a3a; font-size:12px;")

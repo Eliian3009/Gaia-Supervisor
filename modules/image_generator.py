@@ -1,4 +1,7 @@
-﻿"""modules/image_generator.py — Génération d'images haute qualité via ComfyUI subprocess."""
+"""modules/image_generator.py — Génération d'images via ComfyUI subprocess.
+
+Lance un processus Python séparé avec le venv ComfyUI pour générer des images.
+"""
 from __future__ import annotations
 
 import json
@@ -14,148 +17,110 @@ logger = logging.getLogger(__name__)
 
 COMFYUI_DIR = Path("C:/Users/sangoku/ComfyUI")
 COMFYUI_VENV_PY = COMFYUI_DIR / "venv_torch210" / "Scripts" / "python.exe"
-OUTPUT_DIR = Path("C:/Users/sangoku/Gaia-Supervisor/output")
+OUTPUT_DIR = Path(__file__).resolve().parent.parent / "output"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 class ImageGenerator:
     """Générateur d'images via ComfyUI."""
-
+    
     def __init__(self):
         self._pipeline = None
         self._current_model = None
-        self.last_error = ""
-
+    
     def is_available(self) -> bool:
+        """Vérifie si ComfyUI est installé."""
         return COMFYUI_VENV_PY.exists()
-
+    
     def generate(
         self,
         prompt: str,
         negative_prompt: str = "",
-        model_type: str = "sdxl",
+        model_type: str = "flux",
         width: int = 1024,
         height: int = 1024,
-        steps: int = 28,
-        guidance_scale: float = 6.5,
+        steps: int = 20,
+        guidance_scale: float = 3.5,
         seed: Optional[int] = None,
-        model_name: str | None = None,
-        **kwargs,
     ) -> Optional[str]:
-        self.last_error = ""
+        """Génère une image via un script externe utilisant le venv ComfyUI."""
         if not self.is_available():
-            self.last_error = f"ComfyUI Python non trouvé: {COMFYUI_VENV_PY}"
-            logger.error(self.last_error)
+            logger.error("ComfyUI non disponible")
             return None
-
+        
         if seed is None:
             seed = int(time.time()) % 2**32
-
-        selected_model = model_name or ""
-        m_lower = selected_model.lower()
-        if "flux" in m_lower:
-            resolved_type = "flux"
-        else:
-            resolved_type = "sdxl"
-
-        num_steps = max(int(steps), 25)
-
-        script = f"""import sys
+        
+        # Créer un script temporaire pour la génération
+        script = f"""
+import sys
+import json
 import os
 import time
-from pathlib import Path
 import torch
 
+# S'assurer qu'on utilise le bon venv
 sys.path.insert(0, r"{COMFYUI_DIR}")
 
 try:
-    from diffusers import (
-        FluxPipeline,
-        StableDiffusionXLPipeline,
-        EulerAncestralDiscreteScheduler
-    )
-
-    ckpt_dir = Path(r"{COMFYUI_DIR}") / "models" / "checkpoints"
-    chosen_file = r"{selected_model}"
+    from diffusers import FluxPipeline, StableDiffusionXLPipeline
+    from pathlib import Path
     
-    if chosen_file and (ckpt_dir / chosen_file).exists():
-        model_path = ckpt_dir / chosen_file
-    elif "{resolved_type}" == "flux":
-        model_path = ckpt_dir / "flux1-dev-fp8.safetensors"
+    # Déterminer le modèle
+    if "{model_type}" == "flux":
+        model_path = r"{COMFYUI_DIR}/models/checkpoints/flux1-dev-fp8.safetensors"
     else:
-        all_xl = list(ckpt_dir.glob("*xl*.safetensors")) + list(ckpt_dir.glob("*XL*.safetensors"))
-        model_path = all_xl[0] if all_xl else (ckpt_dir / "sd_xl_base_1.0.safetensors")
-
-    if not model_path.exists():
-        print("ERROR: Modèle introuvable: " + str(model_path))
+        model_path = r"{COMFYUI_DIR}/models/checkpoints/sd_xl_base_1.0.safetensors"
+    
+    if not Path(model_path).exists():
+        print("ERROR: Modèle non trouvé: " + model_path)
         sys.exit(1)
-
-    print("Chargement du modèle: " + str(model_path.name))
-    if "{resolved_type}" == "flux":
-        pipe = FluxPipeline.from_single_file(str(model_path), torch_dtype=torch.bfloat16)
-    else:
-        # Précision homogène float16 complète (supprime le conflit Half vs float)
-        pipe = StableDiffusionXLPipeline.from_single_file(
-            str(model_path),
-            torch_dtype=torch.float16,
-            use_safetensors=True
-        )
-
-        try:
-            pipe.scheduler = EulerAncestralDiscreteScheduler.from_config(pipe.scheduler.config)
-        except Exception:
-            pass
-
-    # Optimisation VRAM
-    try:
-        pipe.enable_model_cpu_offload()
-    except Exception:
-        pipe.to("cuda")
-        
-    try:
-        pipe.enable_vae_slicing()
-    except Exception:
-        pass
-
-    print("Génération en cours ({num_steps} étapes)...")
-    generator = torch.manual_seed({seed})
     
-    gen_kwargs = {{
-        "prompt": {repr(prompt)},
-        "width": {width},
-        "height": {height},
-        "num_inference_steps": {num_steps},
-        "guidance_scale": {guidance_scale},
-        "generator": generator,
-    }}
-    if "{resolved_type}" != "flux":
-        neg = {repr(negative_prompt)}
-        if not neg or neg.strip() == '""':
-            neg = "low quality, worst quality, blurry, distorted, deformed, watermark, bad anatomy, noise, grain, artifacts"
-        gen_kwargs["negative_prompt"] = neg
-
-    result = pipe(**gen_kwargs)
+    # Charger le pipeline
+    print("Chargement du modèle...")
+    if "{model_type}" == "flux":
+        pipe = FluxPipeline.from_single_file(model_path, torch_dtype=torch.bfloat16)
+    else:
+        pipe = StableDiffusionXLPipeline.from_single_file(model_path, torch_dtype=torch.float16)
+    
+    # Optimisations
+    pipe.enable_model_cpu_offload()
+    pipe.enable_vae_slicing()
+    
+    # Générer
+    print("Génération en cours...")
+    generator = torch.manual_seed({seed})
+    result = pipe(
+        prompt={repr(prompt)},
+        negative_prompt={repr(negative_prompt)},
+        width={width},
+        height={height},
+        num_inference_steps={steps},
+        guidance_scale={guidance_scale},
+        generator=generator,
+    )
+    
     image = result.images[0]
-
-    out_dir = Path(r"{OUTPUT_DIR}")
-    out_dir.mkdir(parents=True, exist_ok=True)
+    
+    # Sauvegarder
     filename = f"gaia_{int(time.time())}_{seed}.png"
-    output_path = out_dir / filename
+    output_path = Path(r"{OUTPUT_DIR}") / filename
     image.save(str(output_path))
     print("OK:" + str(output_path))
-
+    
 except Exception as e:
-    import traceback
     print("ERROR:" + str(e))
+    import traceback
     traceback.print_exc()
     sys.exit(1)
 """
-
+        
         with tempfile.NamedTemporaryFile(mode='w', suffix='.py', delete=False, encoding='utf-8') as f:
             f.write(script)
             script_path = f.name
-
+        
         try:
+            # Exécuter le script avec le venv ComfyUI
             result = subprocess.run(
                 [str(COMFYUI_VENV_PY), script_path],
                 capture_output=True,
@@ -166,46 +131,35 @@ except Exception as e:
                     **os.environ,
                     "PYTHONPATH": str(COMFYUI_DIR),
                     "PATH": str(COMFYUI_DIR / "venv_torch210" / "Scripts") + os.pathsep + os.environ.get("PATH", ""),
-                },
+                }
             )
-
-            stdout_text = result.stdout or ""
-            stderr_text = result.stderr or ""
             
-            lines = [l.strip() for l in stdout_text.splitlines() if l.strip()]
-            ok_lines = [l for l in lines if l.startswith("OK:")]
-            err_lines = [l for l in lines if l.startswith("ERROR:")]
-
-            if ok_lines:
-                image_path = ok_lines[-1][3:].strip()
+            # Traiter la sortie
+            output = result.stdout.strip()
+            if output.startswith("OK:"):
+                image_path = output[3:]
                 logger.info(f"Image générée: {image_path}")
                 return image_path
-            elif err_lines:
-                self.last_error = err_lines[-1][6:].strip()
-                logger.error(f"Erreur: {self.last_error}")
+            elif output.startswith("ERROR:"):
+                logger.error(f"Erreur: {output[6:]}")
                 return None
             else:
-                self.last_error = stderr_text.strip() or stdout_text.strip() or "Erreur inconnue dans ComfyUI"
-                logger.error(f"Sortie inattendue: {self.last_error}")
+                logger.error(f"Sortie inattendue: {output}")
                 return None
-
+                
         except subprocess.TimeoutExpired:
-            self.last_error = "Timeout de génération (600s)"
-            logger.error(self.last_error)
+            logger.error("Timeout génération")
             return None
         except Exception as e:
-            self.last_error = str(e)
             logger.error(f"Erreur: {e}")
             return None
         finally:
-            if os.path.exists(script_path):
-                try:
-                    os.unlink(script_path)
-                except Exception:
-                    pass
-
+            os.unlink(script_path)
+    
     def get_available_models(self) -> dict:
+        """Liste les modèles disponibles."""
         models = {"flux": [], "sdxl": [], "other": []}
+        
         ckpt_dir = COMFYUI_DIR / "models" / "checkpoints"
         if ckpt_dir.exists():
             for f in ckpt_dir.glob("*.safetensors"):
@@ -216,6 +170,9 @@ except Exception as e:
                     models["sdxl"].append(f.name)
                 else:
                     models["other"].append(f.name)
+        
         return models
 
+
+# Instance globale
 image_generator = ImageGenerator()

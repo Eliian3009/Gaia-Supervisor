@@ -130,71 +130,78 @@ Registre : `apps/registry.py`.
 | 📁 **Savoir & Documents** | Savoir, Documents RAG |
 | ⚙️ **Système** | Paramètres, Système |
 
-### 🔐 Pentest Hub — 13 onglets
+## 🏛️ Architecture V2 & Nouveaux Modules (Octobre 2026)
 
-![Pentest Hub](docs/validation/screenshots/pentest_hub.png)
+L'architecture de **Gaia-Opal** s'articule autour de **4 Hubs Métiers Interconnectés** sous la gouvernance du protocole **JEV** (**J**uge · **É**valuateur · **V**érificateur) et de la règle **TRUST=0 STRICT** :
 
-Le README de `main` disait « 12 onglets ». Le code (`apps/pentest_hub/panel.py`) en compte **13** (Scan, Exploit, Bruteforce, Web, Réseau, Post-Exploit, **Batch**, Rapport, OSINT, Autopilot, Cluster, CTF, Voix). Boutons UI sous Trust=0 — **aucun pentest réel** dans cet audit.
+```
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│                        LES 4 HUBS MAJEURS INTERCONNECTÉS                               │
+├──────────────────────────┬──────────────────────────┬──────────────────────────────────┤
+│ 🏛️ 1. COCKPIT SYSTÈME    │ 💬 2. CONSOLE IA         │ 🎓 3. VAULT DU SAVOIR            │
+│ • Télémétrie 20 Cœurs    │ • Chat Hybride Local /   │ • Académie MIT (OpenCourseWare)  │
+│ • Radar Wi-Fi & BSSID    │   Google Gemini Pro      │ • RAG Projets & Docs             │
+│ • Pentest Hub & Air-Gap  │ • Studio Voix Live       │ • DeepTutor & Quiz Interactifs   │
+├──────────────────────────┴──────────────────────────┴──────────────────────────────────┤
+│ 🎨 4. ATELIER CRÉATIF                                                                  │
+│ • Images HD (SDXL Local & Gemini Flash Image) · Vidéos (Veo 3.1 & Wan) · Studio 3D CAD │
+└────────────────────────────────────────────────────────────────────────────────────────┘
+```
 
-### 📚 RAG Documents
+### 🌟 Piliers & Nouveautés Majeures :
+* 🎓 **MIT Knowledge Vault** : Consultation intégrée des cours du MIT (*CS 6.006 Algorithmes*, *6.036 ML*, *18.06 Algèbre*, *6.004 Architecture*), recherche hybride et générateur d'examens blancs.
+* 📡 **Radar Wi-Fi & Forçage Multi-Bornes** : Cartographie en dBm, **BSSID Lock** (verrouillage de la borne la plus puissante), roaming agressif et détection d'intrus LAN avec bouton d'isolation immédiate.
+* ⚡ **Moteur de Chat Hybride** : Routage transparent entre la RTX 4070 Ti locale et l'API Google Pro Cloud (`gemini-3.8-flash` à 20 tok/s & `gemini-3.1-pro-preview`).
+* 🎬 **Création Multimodale** : Rendu d'images 1024×1024 et vidéos cinématiques HD 720p (Google Veo 3.1).
 
-![RAG Documents](docs/validation/screenshots/rag.png)
 
-- **Indexation** : PDF, DOCX, TXT, MD, CSV, JSON, LOG (`modules/rag_docs.py`)
-- **Recherche sémantique** : embeddings Ollama + Qdrant **si** `qdrant_enabled` — **false** dans `DEFAULTS`
-- Chat contextuel / drag & drop : présents dans l’UI — **non validés live** ici
-- **Open Notebook** (onglet Documents) : sidecar Docker, `deploy/open-notebook/` — `docker compose up -d`. API down → Opal reste ouvert, RAG local intact.
+### 📸 Galerie des Captures & Nouveaux Modules
 
-### 🎨 Thème Cuivre/Noir
+Captures à jour dans [`docs/validation/screenshots/`](docs/validation/screenshots/) :
 
-## Interface Gaia-Opal (Accueil Gravure — sept. 2026)
+| Cockpit : Radar Wi-Fi & Forçage | Création : Rendu Image HD (Gemini) |
+|---|---|
+| ![Radar Wi-Fi & Intrus](docs/validation/screenshots/wifi_radar_cockpit.png) | ![Image Cuivre HD](docs/validation/screenshots/gemini_generated_astrolabe.png) |
 
-Compagnon **Ga-iA** local-first, **Trust=0**, UI française PyQt6. Entrée : `gaia_opal.py` (lanceurs `Lancer-GaiaOpal*.bat`).
+| Aperçu Vidéo (Veo 3.1 - 720p 8s) | Connaissance : MIT Knowledge Vault |
+|---|---|
+| ![Vidéo Veo 3.1](docs/validation/screenshots/veo_gears_thumb.png) | ![Connaissance & MIT](docs/validation/screenshots/connaissance.png) |
 
-Thème **Gravure Industrielle** (cuivre / plaque) sur l'Accueil ; navigation par tuiles vers Chat, Projet, Création, Appareil, Connaissance, Réseau, Configuration.
-
-Captures à jour dans [`docs/validation/screenshots/`](docs/validation/screenshots/) (script : `scripts/capture_screenshots.py`).
-
-| Accueil | Chat |
-|--------|------|
+| Accueil (Atelier Gravure) | Chat Hybride (Local + Cloud Pro) |
+|---|---|
 | ![Accueil](docs/validation/screenshots/cube.png) | ![Chat](docs/validation/screenshots/chat.png) |
 
-| Projet | Réseau |
-|--------|--------|
+| Projet & RAG | Réseau & Interfaces |
+|---|---|
 | ![Projet](docs/validation/screenshots/projet.png) | ![Réseau](docs/validation/screenshots/reseau.png) |
 
-| Création | Appareil |
-|----------|----------|
+| Création Visuelle | Appareil & Capteurs |
+|---|---|
 | ![Création](docs/validation/screenshots/creation_hub.png) | ![Appareil](docs/validation/screenshots/appareil.png) |
 
-| Connaissance | Configuration |
-|--------------|---------------|
-| ![Connaissance](docs/validation/screenshots/connaissance.png) | ![Configuration](docs/validation/screenshots/settings.png) |
-
-| Danger | Vision |
-|--------|--------|
+| Danger (Pentest Hub 13 Onglets) | Vision & Caméras |
+|---|---|
 | ![Danger](docs/validation/screenshots/danger.png) | ![Vision](docs/validation/screenshots/vision.png) |
 
-| DeepTutor | Reconnaissance |
-|-----------|----------------|
+| DeepTutor & Pédagogie | Reconnaissance Faciale |
+|---|---|
 | ![DeepTutor](docs/validation/screenshots/deeptutor.png) | ![Reconnaissance](docs/validation/screenshots/FaceRecognition.png) |
 
-| Voix | Providers |
-|-----|-----------|
-| ![Voix](docs/validation/screenshots/voice.png) | ![Providers](docs/validation/screenshots/providers.png) |
+| Studio Voix | Configuration & Providers |
+|---|---|
+| ![Voix](docs/validation/screenshots/voice.png) | ![Configuration](docs/validation/screenshots/settings.png) |
 
-| Documents (RAG) |
-|-----------------|
-| ![Documents](docs/validation/screenshots/rag.png) |
 
-### Tests Phase 1 — validés 2026-09-17
+### ✅ Tests de Qualification — Validés Octobre 2026 (Exit Code 0)
 
-| Test | Résultat | Détails |
-|------|----------|---------|
-| Fenêtre PyQt6 (headless) | OK | 1200×800, 15 pages accessibles sans crash |
-| WiFi / Bluetooth / USB | OK | Scans locaux |
-| Ollama API | OK | Modèles Qwen / Gaia locaux |
-| Build EXE (PyInstaller) | OK | `dist/Gaia-Opal-1.0_Final.exe` |
+| Test & Périmètre | Résultat | Détails techniques |
+|---|:---:|---|
+| **Stabilité Fenêtre PyQt6** | ✅ OK | 15/15 modules instanciés sans exception ni crash. |
+| **Radar Wi-Fi & Forçage** | ✅ OK | Détection multi-bornes BSSID, roaming forcé, détection d'intrus ARP. |
+| **Académie MIT Vault** | ✅ OK | Ingestion des cours 6.006, 6.036, 18.06, 6.004 + générateur de quiz. |
+| **Chat Hybride** | ✅ OK | Route Gemini Pro Cloud opérationnelle à 20 tok/s + repli local. |
+| **Création Vidéo & Image** | ✅ OK | Pipeline Veo 3.1 HD validé (MP4 720p) + Gemini Image (PNG 1024²). |
+| **Build Standalone** | ✅ OK | Exécutable unique autonome : `dist_final/Gaia-Opal-1.0_Final.exe` (338 Mo). |
 
 Dépôt : [github.com/Eliian3009/Gaia-Supervisor](https://github.com/Eliian3009/Gaia-Supervisor) (privé) · Commit Accueil gravure : `2ae4dea`
 

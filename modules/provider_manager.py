@@ -14,7 +14,7 @@ from typing import Optional
 logger = logging.getLogger(__name__)
 
 # Dossier de configuration
-CONFIG_DIR = Path("C:/Users/sangoku/Gaia-Supervisor/config")
+CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"
 CONFIG_DIR.mkdir(parents=True, exist_ok=True)
 
 # Fichiers de configuration
@@ -24,6 +24,15 @@ PROVIDERS_FILE = CONFIG_DIR / "providers.json"
 
 # Liste des providers supportés avec leurs infos
 SUPPORTED_PROVIDERS = {
+    "gemini": {
+        "name": "Google Gemini",
+        "env_var": "GEMINI_API_KEY",
+        "key_url": "https://aistudio.google.com/apikey",
+        "status": "pro",
+        "status_label": "🟢 Pro / Actif",
+        "limits": "Compte Pro",
+        "models": "gemini-3.8-flash, gemini-3.1-pro-preview, gemini-2.5-pro",
+    },
     "ollama": {
         "name": "Ollama",
         "env_var": "",
@@ -217,7 +226,7 @@ class ProviderManager:
                         value = value.strip().strip('"').strip("'")
                         # Trouver le provider correspondant
                         for pid, info in SUPPORTED_PROVIDERS.items():
-                            if info["env_var"] == key:
+                            if info["env_var"] == key or (pid == "gemini" and key in ("GOOGLE_API_KEY", "GEMINI_API_KEY")):
                                 self._keys[pid] = value
                                 break
     
