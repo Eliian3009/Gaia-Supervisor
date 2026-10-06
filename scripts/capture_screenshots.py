@@ -2,7 +2,7 @@
 """Captures screenshots de toutes les pages Gaia-Opal pour le README."""
 import os, sys
 
-os.environ['QT_QPA_PLATFORM'] = 'offscreen'
+os.environ['QT_QPA_PLATFORM'] = 'windows'
 
 from PyQt6.QtWidgets import QApplication
 from PyQt6.QtGui import QPixmap
@@ -55,9 +55,8 @@ def capture_page(label: str):
     QTimer.singleShot(200, lambda: app.processEvents())
     app.processEvents()
     
-    # Capture fenêtre entière
-    pixmap = QPixmap(window.size())
-    window.render(pixmap)
+    # Capture fenêtre entière avec polices Windows DirectWrite natives
+    pixmap = window.grab()
     
     if pixmap.isNull() or pixmap.size().isEmpty():
         print(f'  ⚠ Capture nulle pour {label}')
