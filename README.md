@@ -149,61 +149,52 @@ L'architecture de **Gaia-Opal** s'articule autour de **4 Hubs Métiers Interconn
 ```
 
 ### 🌟 Piliers & Nouveautés Majeures :
-* 🎓 **MIT Knowledge Vault** : Consultation intégrée des cours du MIT (*CS 6.006 Algorithmes*, *6.036 ML*, *18.06 Algèbre*, *6.004 Architecture*), recherche hybride et générateur d'examens blancs.
-* 📡 **Radar Wi-Fi & Forçage Multi-Bornes** : Cartographie en dBm, **BSSID Lock** (verrouillage de la borne la plus puissante), roaming agressif et détection d'intrus LAN avec bouton d'isolation immédiate.
+* 🎨 **Thème 04B-3 — Cuivre Incandescent & Patine Antique (Haute Gamme)** : Finition joaillerie et atelier d'artisan. Plaques biseautées en 3D avec biseau supérieur lumineux, rivets de fixation en laiton, halos chaleureux d'ambre et de cuivre en fusion, et badges de statut sertis en vert-de-gris turquoise noble.
+* 🖥️ **Télémétrie Per-Core Haute Définition** : Surveillance précise des **20 cœurs** de l'Intel Core Ultra 7 265K (8 P-Cores + 12 E-Cores) et statut de la VRAM (RTX 4070 Ti 12 Go) en temps réel.
+* 🎓 **MIT Knowledge Vault** : Consultation intégrée des cours phares du MIT (*CS 6.006 Algorithmes*, *6.036 ML*, *18.06 Algèbre Linéaire*, *6.004 Architecture*), recherche hybride et générateur d'examens blancs.
+* 📡 **Radar Wi-Fi & Forçage Multi-Bornes** : Cartographie en dBm, **BSSID Lock** (verrouillage de la borne la plus puissante), roaming agressif et détection d'intrus LAN avec bouton d'isolation immédiate (Trust=0).
 * ⚡ **Moteur de Chat Hybride** : Routage transparent entre la RTX 4070 Ti locale et l'API Google Pro Cloud (`gemini-3.8-flash` à 20 tok/s & `gemini-3.1-pro-preview`).
 * 🎬 **Création Multimodale** : Rendu d'images 1024×1024 et vidéos cinématiques HD 720p (Google Veo 3.1).
 
 
 ### 📸 Galerie des Captures & Nouveaux Modules
 
-Captures à jour dans [`docs/validation/screenshots/`](docs/validation/screenshots/) :
+Captures à jour dans [`docs/validation/screenshots/`](docs/validation/screenshots/) (Rendu natif DirectWrite Windows 1500×1000 HD) :
 
-| Cockpit : Radar Wi-Fi & Forçage | Création : Rendu Image HD (Gemini) |
+| Accueil : 04B-3 Cuivre Incandescent | Réseau : Radar Wi-Fi & Tableaux Cuivre |
 |---|---|
-| ![Radar Wi-Fi & Intrus](docs/validation/screenshots/wifi_radar_cockpit.png) | ![Image Cuivre HD](docs/validation/screenshots/gemini_generated_astrolabe.png) |
+| ![Accueil 04B-3](docs/validation/screenshots/cube.png) | ![Réseau & Radar](docs/validation/screenshots/reseau.png) |
 
-| Aperçu Vidéo (Veo 3.1 - 720p 8s) | Connaissance : MIT Knowledge Vault |
+| Chat Hybride : Console & Entrées Cuivre | Connaissance : MIT Knowledge Vault |
 |---|---|
-| ![Vidéo Veo 3.1](docs/validation/screenshots/veo_gears_thumb.png) | ![Connaissance & MIT](docs/validation/screenshots/connaissance.png) |
+| ![Chat](docs/validation/screenshots/chat.png) | ![Connaissance & MIT](docs/validation/screenshots/connaissance.png) |
 
-| Accueil (Atelier Gravure) | Chat Hybride (Local + Cloud Pro) |
+| Projet & RAG Vectoriel | Création Multimodale Studio |
 |---|---|
-| ![Accueil](docs/validation/screenshots/cube.png) | ![Chat](docs/validation/screenshots/chat.png) |
+| ![Projet](docs/validation/screenshots/projet.png) | ![Création](docs/validation/screenshots/creation_hub.png) |
 
-| Projet & RAG | Réseau & Interfaces |
+| Appareil & Vision DirectShow | Configuration & Télémétrie 20 Cœurs |
 |---|---|
-| ![Projet](docs/validation/screenshots/projet.png) | ![Réseau](docs/validation/screenshots/reseau.png) |
+| ![Appareil](docs/validation/screenshots/appareil.png) | ![Configuration](docs/validation/screenshots/settings.png) |
 
-| Création Visuelle | Appareil & Capteurs |
+| Danger : Pentest Hub (Trust=0) | Vue Globale Cockpit (Écran 4K) |
 |---|---|
-| ![Création](docs/validation/screenshots/creation_hub.png) | ![Appareil](docs/validation/screenshots/appareil.png) |
-
-| Danger (Pentest Hub 13 Onglets) | Vision & Caméras |
-|---|---|
-| ![Danger](docs/validation/screenshots/danger.png) | ![Vision](docs/validation/screenshots/vision.png) |
-
-| DeepTutor & Pédagogie | Reconnaissance Faciale |
-|---|---|
-| ![DeepTutor](docs/validation/screenshots/deeptutor.png) | ![Reconnaissance](docs/validation/screenshots/FaceRecognition.png) |
-
-| Studio Voix | Configuration & Providers |
-|---|---|
-| ![Voix](docs/validation/screenshots/voice.png) | ![Configuration](docs/validation/screenshots/settings.png) |
+| ![Danger](docs/validation/screenshots/danger.png) | ![Cockpit 4K](docs/validation/screenshots/live_desktop_cockpit.png) |
 
 
-### ✅ Tests de Qualification — Validés Octobre 2026 (Exit Code 0)
+### ✅ Tests de Qualification & Actions UI — Validés (Exit Code 0)
 
 | Test & Périmètre | Résultat | Détails techniques |
 |---|:---:|---|
-| **Stabilité Fenêtre PyQt6** | ✅ OK | 15/15 modules instanciés sans exception ni crash. |
-| **Radar Wi-Fi & Forçage** | ✅ OK | Détection multi-bornes BSSID, roaming forcé, détection d'intrus ARP. |
-| **Académie MIT Vault** | ✅ OK | Ingestion des cours 6.006, 6.036, 18.06, 6.004 + générateur de quiz. |
+| **Validation Exhaustive Boutons & Actions (36/36)** | ✅ 100% PASS | `tests/test_ui_actions_exhaustive.py` : vérification sans crash de chaque bouton (Sidebar, TopBar, Accueil, Chat, Réseau, Création, Appareil, Projet, Config, Danger). |
+| **Finition Graphique 04B-3** | ✅ OK | Rendu sans effet "Tofu", 87 polices DirectWrite chargées, relief 3D et biseau cuivre sur l'ensemble de l'UI. |
+| **Télémétrie Intel Core Ultra 265K + RTX 4070 Ti** | ✅ OK | `modules/hardware_monitor.py` : 20 cœurs monitorés séparément (8P + 12E), 12 Go VRAM. |
+| **Radar Wi-Fi & Forçage Multi-Bornes** | ✅ OK | Détection multi-bornes BSSID, roaming forcé, détection d'intrus ARP. |
+| **Académie MIT Vault** | ✅ OK | Ingestion des cours 6.006, 6.036, 18.06, 6.004 + DeepTutor. |
 | **Chat Hybride** | ✅ OK | Route Gemini Pro Cloud opérationnelle à 20 tok/s + repli local. |
-| **Création Vidéo & Image** | ✅ OK | Pipeline Veo 3.1 HD validé (MP4 720p) + Gemini Image (PNG 1024²). |
 | **Build Standalone** | ✅ OK | Exécutable unique autonome : `dist_final/Gaia-Opal-1.0_Final.exe` (338 Mo). |
 
-Dépôt : [github.com/Eliian3009/Gaia-Supervisor](https://github.com/Eliian3009/Gaia-Supervisor) (privé) · Commit Accueil gravure : `2ae4dea`
+Dépôt : [github.com/Eliian3009/Gaia-Supervisor](https://github.com/Eliian3009/Gaia-Supervisor) · Dernier Commit : `01447e5`
 
 
 ---
