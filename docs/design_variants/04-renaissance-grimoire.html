@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Gaia-Opal — Variante 04 : Grimoire d'Or Noir & Alchimie</title>
+<style>
+  :root {
+    --bg-parchment: #080604;
+    --leather-dark: #140d08;
+    --gold-leaf: #f5c469;
+    --gold-foil: #dfa743;
+    --gold-burnished: #99712e;
+    --ink-dim: #7a6148;
+    --text-primary: #fcf6eb;
+    --text-muted: #bda58d;
+    --gold-shadow: 0 0 14px rgba(223, 167, 67, 0.3);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: var(--bg-parchment);
+    background-image: 
+      radial-gradient(circle at 50% 20%, rgba(223, 167, 67, 0.08) 0%, transparent 60%),
+      radial-gradient(circle at 80% 80%, rgba(138, 70, 20, 0.06) 0%, transparent 50%),
+      linear-gradient(180deg, #100b07 0%, #060403 100%);
+    font-family: "Georgia", "Palatino", serif;
+    color: var(--text-primary);
+    display: flex; height: 100vh; overflow: hidden;
+  }
+
+  /* Micro-crack vellum texture overlay */
+  .vellum-texture {
+    position: fixed; inset: 0; pointer-events: none; opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 300 300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    z-index: 99;
+  }
+
+  /* Sidebar : Reliure en cuir noirci */
+  .sidebar {
+    width: 270px; background: #0c0805; border-right: 2px solid #2e1d10;
+    display: flex; flex-direction: column; align-items: center; padding: 24px 16px;
+    box-shadow: inset -3px 0 10px rgba(0,0,0,0.8);
+  }
+  .alchemical-seal {
+    width: 130px; height: 130px; border-radius: 50%;
+    border: 2px double var(--gold-foil);
+    position: relative; margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle, #1a1009 0%, #080503 80%);
+    box-shadow: 0 0 20px rgba(223, 167, 67, 0.15), inset 0 0 15px rgba(0,0,0,0.9);
+  }
+  .seal-inner {
+    width: 90px; height: 90px; border: 1px solid var(--gold-burnished);
+    transform: rotate(45deg); display: flex; align-items: center; justify-content: center;
+  }
+  .seal-center {
+    font-size: 32px; color: var(--gold-leaf);
+    text-shadow: 0 0 10px var(--gold-leaf);
+    transform: rotate(-45deg);
+  }
+  .seal-rune {
+    position: absolute; font-size: 10px; color: var(--gold-foil); letter-spacing: 2px;
+  }
+  .seal-rune.top { top: 6px; }
+  .seal-rune.bot { bottom: 6px; }
+
+  .codex-title {
+    font-size: 18px; font-weight: 700; letter-spacing: 3px;
+    color: var(--gold-leaf); text-align: center; margin-bottom: 20px;
+    text-shadow: 0 0 8px rgba(245, 196, 105, 0.3);
+  }
+  .nav-folio { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+  .folio-btn {
+    padding: 10px 14px; border: 1px solid transparent; border-radius: 4px;
+    font-size: 13px; color: var(--text-muted); cursor: pointer; transition: all 0.2s;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .folio-btn:hover, .folio-btn.active {
+    background: rgba(223, 167, 67, 0.08); color: var(--gold-leaf);
+    border-color: rgba(223, 167, 67, 0.25);
+    box-shadow: inset 3px 0 0 var(--gold-foil);
+  }
+
+  /* Main Grimoire Area */
+  .main { flex: 1; padding: 26px 36px; overflow-y: auto; display: flex; flex-direction: column; }
+  .grimoire-hdr {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 2px solid #2a1c11; padding-bottom: 16px; margin-bottom: 20px;
+  }
+  .grimoire-title { font-size: 30px; font-weight: 700; color: var(--gold-leaf); letter-spacing: 1px; }
+  .grimoire-sub { font-size: 13px; color: var(--text-muted); font-style: italic; margin-top: 4px; }
+  .seal-status {
+    padding: 5px 12px; border: 1px solid rgba(52, 211, 153, 0.4);
+    background: rgba(52, 211, 153, 0.08); color: #6ee7b7;
+    font-size: 11px; letter-spacing: 1.5px; border-radius: 4px; font-family: monospace;
+  }
+
+  /* Section Title */
+  .rubric-hdr {
+    font-size: 12px; font-weight: 700; color: var(--gold-foil);
+    letter-spacing: 3px; margin: 20px 0 12px 0; display: flex; align-items: center; gap: 12px;
+  }
+  .rubric-line { flex: 1; height: 1px; background: linear-gradient(90deg, #3d2919, transparent); }
+
+  /* Folio Cards */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .folio-card {
+    height: 195px; background: linear-gradient(170deg, #1a120b 0%, #0d0805 100%);
+    border: 1px solid rgba(223, 167, 67, 0.22);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,230,170,0.12);
+    position: relative; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 18px; cursor: pointer; transition: all 0.25s;
+    border-radius: 6px;
+  }
+  .folio-card::before {
+    content: "❧"; position: absolute; top: 8px; right: 10px;
+    font-size: 14px; color: var(--gold-burnished);
+  }
+  .folio-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--gold-leaf);
+    box-shadow: 0 14px 32px rgba(0,0,0,0.8), 0 0 18px rgba(223,167,67,0.2);
+  }
+  .card-sigil {
+    width: 60px; height: 60px; border-radius: 50%;
+    border: 1px dashed rgba(223, 167, 67, 0.3); margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 26px;
+    color: var(--gold-leaf); background: rgba(0,0,0,0.4);
+  }
+  .card-heading { font-size: 17px; font-weight: 700; color: #fff4e0; letter-spacing: 0.5px; }
+  .card-desc { font-size: 12px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+
+  /* Circular Runic Proportion Wheels */
+  .instruments-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 10px; }
+  .runic-card {
+    background: linear-gradient(180deg, #160f0a 0%, #0a0604 100%);
+    border: 1px solid #2f1e11; padding: 14px; border-radius: 6px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: inset 0 1px 0 rgba(255,220,150,0.06);
+  }
+  .runic-circle {
+    width: 52px; height: 52px; border-radius: 50%;
+    border: 2px solid var(--gold-foil); position: relative;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 12px rgba(223, 167, 67, 0.2);
+    background: radial-gradient(circle, #241409 0%, #0d0704 100%);
+  }
+  .runic-arm {
+    position: absolute; width: 2px; height: 22px; background: var(--gold-leaf);
+    top: 4px; transform-origin: bottom center; box-shadow: 0 0 4px var(--gold-leaf);
+  }
+  .runic-pivot { width: 6px; height: 6px; border-radius: 50%; background: #fff; z-index: 2; }
+  .runic-data { flex: 1; }
+  .runic-label { font-size: 10px; font-weight: 700; color: var(--gold-burnished); letter-spacing: 1.5px; font-family: sans-serif; }
+  .runic-val { font-size: 18px; font-weight: 700; color: var(--gold-leaf); margin-top: 2px; }
+
+  /* Right Codex Panel */
+  .right-codex {
+    width: 290px; background: #0c0805; border-left: 2px solid #2e1d10;
+    padding: 24px 18px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .codex-sec { font-size: 11px; font-weight: 700; color: var(--gold-foil); letter-spacing: 2px; }
+  .parchment-row {
+    background: #140e08; border: 1px solid #2f1e11; border-radius: 4px;
+    padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .row-label { font-size: 12px; color: var(--text-primary); }
+  .wax-seal {
+    font-size: 10px; font-weight: 700; color: #6ee7b7;
+    background: rgba(110, 231, 183, 0.1); border: 1px solid rgba(110, 231, 183, 0.25);
+    border-radius: 10px; padding: 2px 7px; font-family: monospace;
+  }
+  .wax-seal.amber {
+    color: var(--gold-leaf); background: rgba(223, 167, 67, 0.1);
+    border-color: rgba(223, 167, 67, 0.25);
+  }
+</style>
+</head>
+<body>
+<div class="vellum-texture"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="alchemical-seal">
+    <div class="seal-rune top">IGNIS · LUX</div>
+    <div class="seal-inner">
+      <div class="seal-center">🜂</div>
+    </div>
+    <div class="seal-rune bot">ORACULUM</div>
+  </div>
+  <div class="codex-title">GA-IA CODEX</div>
+  <div class="nav-folio">
+    <div class="folio-btn active"><span>📜 Folio I · Accueil</span><span>❧</span></div>
+    <div class="folio-btn"><span>💬 Folio II · Dialogue</span><span>❧</span></div>
+    <div class="folio-btn"><span>📐 Folio III · Projets</span><span>❧</span></div>
+    <div class="folio-btn"><span>📶 Folio IV · Réseau</span><span>❧</span></div>
+    <div class="folio-btn"><span>🎨 Folio V · Création</span><span>❧</span></div>
+    <div class="folio-btn"><span>📷 Folio VI · Appareil</span><span>❧</span></div>
+    <div class="folio-btn"><span>🧠 Folio VII · Savoir</span><span>❧</span></div>
+    <div class="folio-btn"><span>⚙️ Folio VIII · Registre</span><span>❧</span></div>
+    <div class="folio-btn" style="color:#f87171;"><span>⚠ Sanctum Danger</span><span>🜏</span></div>
+  </div>
+</div>
+
+<!-- Main Area -->
+<div class="main">
+  <div class="grimoire-hdr">
+    <div>
+      <div class="grimoire-title">Atelier Ga-iA // Codex Magister</div>
+      <div class="grimoire-sub">Dorure à la feuille d'or, parchemin noirci & savoir alchimique</div>
+    </div>
+    <div class="seal-status">● HARMONIE CLUSTER // 2 NŒUDS</div>
+  </div>
+
+  <div class="rubric-hdr">LIVRE I · ORCHESTRATION & RAISONNEMENT <div class="rubric-line"></div></div>
+  <div class="grid-3">
+    <div class="folio-card">
+      <div class="card-sigil">🜁</div>
+      <div>
+        <div class="card-heading">Dialogue & Sagesse</div>
+        <div class="card-desc">Modèles locaux Qwen3 et inférence multimodale hermétique</div>
+      </div>
+    </div>
+    <div class="folio-card">
+      <div class="card-sigil">🜄</div>
+      <div>
+        <div class="card-heading">Codex des Projets</div>
+        <div class="card-desc">Arborescence du savoir, RAG vectoriel et archives pérennes</div>
+      </div>
+    </div>
+    <div class="folio-card">
+      <div class="card-sigil">🜃</div>
+      <div>
+        <div class="card-heading">MIT Knowledge Vault</div>
+        <div class="card-desc">Corpus 6.006 Algorithmes & 6.036 Réseaux Neuronaux</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rubric-hdr">LIVRE II · FORGE VISUELLE & CAPTEURS <div class="rubric-line"></div></div>
+  <div class="grid-2">
+    <div class="folio-card">
+      <div class="card-sigil">🝆</div>
+      <div>
+        <div class="card-heading">Forge de Création</div>
+        <div class="card-desc">Génération picturale SDXL, rendu 3D et matrices schématiques</div>
+      </div>
+    </div>
+    <div class="folio-card">
+      <div class="card-sigil">🝛</div>
+      <div>
+        <div class="card-heading">Appareil & Œil Numérique</div>
+        <div class="card-desc">DirectShow OpenCV, biométrie faciale et transcription acoustique</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rubric-hdr">COMPAS DE PROPORTION (TÉLÉMÉTRIE MATÉRIELLE) <div class="rubric-line"></div></div>
+  <div class="instruments-grid">
+    <div class="runic-card">
+      <div class="runic-circle">
+        <div class="runic-arm" style="transform: rotate(35deg);"></div>
+        <div class="runic-pivot"></div>
+      </div>
+      <div class="runic-data">
+        <div class="runic-label">CPU ULTRA 265K</div>
+        <div class="runic-val">17%</div>
+      </div>
+    </div>
+    <div class="runic-card">
+      <div class="runic-circle">
+        <div class="runic-arm" style="transform: rotate(70deg);"></div>
+        <div class="runic-pivot"></div>
+      </div>
+      <div class="runic-data">
+        <div class="runic-label">MÉMOIRE VIVE</div>
+        <div class="runic-val">38%</div>
+      </div>
+    </div>
+    <div class="runic-card">
+      <div class="runic-circle">
+        <div class="runic-arm" style="transform: rotate(20deg);"></div>
+        <div class="runic-pivot"></div>
+      </div>
+      <div class="runic-data">
+        <div class="runic-label">RTX 4070 TI</div>
+        <div class="runic-val">8%</div>
+      </div>
+    </div>
+    <div class="runic-card">
+      <div class="runic-circle">
+        <div class="runic-arm" style="transform: rotate(40deg);"></div>
+        <div class="runic-pivot"></div>
+      </div>
+      <div class="runic-data">
+        <div class="runic-label">VRAM DÉDIÉE</div>
+        <div class="runic-val">16%</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Right Panel -->
+<div class="right-codex">
+  <div class="codex-sec">SCEAUX DES SERVICES</div>
+  <div class="parchment-row">
+    <span class="row-label">Ollama Local</span>
+    <span class="wax-seal amber">Veille</span>
+  </div>
+  <div class="parchment-row">
+    <span class="row-label">Qdrant Vector DB</span>
+    <span class="wax-seal amber">Repos</span>
+  </div>
+  <div class="parchment-row">
+    <span class="row-label">Mini-PC (10.0.0.2)</span>
+    <span class="wax-seal">Scellé (1ms)</span>
+  </div>
+  <div class="parchment-row">
+    <span class="row-label">Ondes Wi-Fi</span>
+    <span class="wax-seal">78% (-60dBm)</span>
+  </div>
+
+  <div class="codex-sec" style="margin-top: 14px;">MANUSCRITS EN MÉMOIRE</div>
+  <div class="parchment-row">
+    <span class="row-label">Qwen3 14B</span>
+    <span class="wax-seal amber">8.2 Go</span>
+  </div>
+  <div class="parchment-row">
+    <span class="row-label">Qwen2.5-VL</span>
+    <span class="wax-seal amber">4.8 Go</span>
+  </div>
+  <div class="parchment-row">
+    <span class="row-label">E5 Multilingue</span>
+    <span class="wax-seal">118 Mo</span>
+  </div>
+</div>
+</body>
+</html>

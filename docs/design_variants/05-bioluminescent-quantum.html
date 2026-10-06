@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Gaia-Opal — Variante 05 : Bioluminescence & Nébuleuse Quantique</title>
+<style>
+  :root {
+    --bg-abyss: #04080b;
+    --card-membrane: rgba(6, 24, 32, 0.65);
+    --border-bio: rgba(16, 185, 129, 0.28);
+    --bio-emerald: #10b981;
+    --bio-teal: #06b6d4;
+    --bio-amber: #f59e0b;
+    --text-glow: #e6fff7;
+    --text-dim: #7ca8a0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: var(--bg-abyss);
+    background-image: 
+      radial-gradient(ellipse at 70% 30%, rgba(6, 182, 212, 0.12) 0%, transparent 60%),
+      radial-gradient(ellipse at 20% 70%, rgba(16, 185, 129, 0.1) 0%, transparent 60%),
+      linear-gradient(180deg, #060e14 0%, #030609 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--text-glow);
+    display: flex; height: 100vh; overflow: hidden;
+  }
+
+  /* Synaptic Aurora Background */
+  .neural-canvas {
+    position: fixed; inset: 0; pointer-events: none; opacity: 0.25;
+    background: radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 50%);
+    filter: blur(40px);
+  }
+
+  /* Sidebar : Bio-Spine */
+  .sidebar {
+    width: 260px; background: rgba(5, 12, 17, 0.85);
+    backdrop-filter: blur(20px); border-right: 1px solid var(--border-bio);
+    display: flex; flex-direction: column; align-items: center; padding: 24px 16px;
+  }
+  .organism-core {
+    width: 120px; height: 120px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(6, 182, 212, 0.25) 0%, rgba(16, 185, 129, 0.05) 70%, transparent 100%);
+    border: 1px solid rgba(6, 182, 212, 0.4);
+    box-shadow: 0 0 25px rgba(6, 182, 212, 0.3), inset 0 0 15px rgba(16, 185, 129, 0.2);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 18px; position: relative;
+  }
+  .core-pulse {
+    width: 70px; height: 70px; border-radius: 50%;
+    background: radial-gradient(circle, #10b981 0%, transparent 70%);
+    animation: bioPulse 4s ease-in-out infinite;
+  }
+  @keyframes bioPulse {
+    0%, 100% { transform: scale(0.85); opacity: 0.5; }
+    50% { transform: scale(1.15); opacity: 0.9; }
+  }
+
+  .brand-organism {
+    font-size: 15px; font-weight: 800; letter-spacing: 4px;
+    color: var(--bio-teal); text-shadow: 0 0 12px rgba(6, 182, 212, 0.5);
+    margin-bottom: 22px;
+  }
+  .nav-synapses { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+  .synapse-btn {
+    padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    color: var(--text-dim); cursor: pointer; transition: all 0.25s;
+    display: flex; align-items: center; gap: 12px; border: 1px solid transparent;
+  }
+  .synapse-btn:hover, .synapse-btn.active {
+    background: rgba(16, 185, 129, 0.12); color: var(--text-glow);
+    border-color: rgba(16, 185, 129, 0.35);
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+  }
+
+  /* Main Workspace */
+  .main { flex: 1; padding: 28px 36px; overflow-y: auto; display: flex; flex-direction: column; }
+  .bio-hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid rgba(6, 182, 212, 0.15);
+  }
+  .bio-title { font-size: 30px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+  .bio-sub { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+  .organism-badge {
+    padding: 6px 14px; border-radius: 20px;
+    background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #34d399; font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.25);
+  }
+  .pulse-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #34d399;
+    box-shadow: 0 0 8px #34d399; animation: bioPulse 2s infinite;
+  }
+
+  /* Section Title */
+  .bio-sec-title {
+    font-size: 11px; font-weight: 800; color: var(--bio-teal);
+    letter-spacing: 2.5px; margin: 20px 0 14px 0; display: flex; align-items: center; gap: 12px;
+  }
+  .bio-sec-title::after {
+    content: ""; flex: 1; height: 1px;
+    background: linear-gradient(90deg, rgba(6, 182, 212, 0.3), transparent);
+  }
+
+  /* Membrane Cards */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .membrane-tile {
+    height: 195px; border-radius: 16px;
+    background: var(--card-membrane); backdrop-filter: blur(20px);
+    border: 1px solid var(--border-bio);
+    padding: 22px; display: flex; flex-direction: column; justify-content: space-between;
+    cursor: pointer; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative; overflow: hidden;
+  }
+  .membrane-tile::before {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(circle at top right, rgba(6, 182, 212, 0.1) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .membrane-tile:hover {
+    transform: translateY(-3px);
+    border-color: var(--bio-teal);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.7), 0 0 25px rgba(6, 182, 212, 0.3);
+  }
+  .tile-icon-bubble {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: rgba(6, 182, 212, 0.12); border: 1px solid rgba(6, 182, 212, 0.3);
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+    box-shadow: 0 0 12px rgba(6, 182, 212, 0.2);
+  }
+  .tile-organ-name { font-size: 18px; font-weight: 700; color: #fff; margin-top: 14px; }
+  .tile-organ-sub { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+
+  /* Bioluminescent Liquid Vials (Metrics) */
+  .vials-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 8px; }
+  .vial-card {
+    background: var(--card-membrane); backdrop-filter: blur(20px);
+    border: 1px solid var(--border-bio); border-radius: 14px;
+    padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .vial-head { display: flex; justify-content: space-between; align-items: center; }
+  .vial-label { font-size: 10px; font-weight: 800; color: var(--bio-teal); letter-spacing: 1.5px; }
+  .vial-val { font-size: 18px; font-weight: 800; color: #fff; }
+  .vial-tube {
+    height: 6px; width: 100%; border-radius: 3px;
+    background: rgba(255, 255, 255, 0.06); overflow: hidden; position: relative;
+  }
+  .vial-liquid {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, #059669, #10b981, #06b6d4);
+    box-shadow: 0 0 10px #10b981;
+  }
+
+  /* Right Panel */
+  .right-neural {
+    width: 280px; background: rgba(5, 12, 17, 0.85);
+    backdrop-filter: blur(20px); border-left: 1px solid var(--border-bio);
+    padding: 28px 18px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .neural-row {
+    background: rgba(6, 24, 32, 0.6); border: 1px solid rgba(6, 182, 212, 0.15);
+    border-radius: 10px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .bio-pill {
+    font-size: 10px; font-weight: 700; color: #34d399;
+    background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 10px; padding: 2px 8px;
+  }
+  .bio-pill.amber {
+    color: #f59e0b; background: rgba(245, 158, 11, 0.15);
+    border-color: rgba(245, 158, 11, 0.35);
+  }
+</style>
+</head>
+<body>
+<div class="neural-canvas"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="organism-core">
+    <div class="core-pulse"></div>
+  </div>
+  <div class="brand-organism">GAIA BIO-CORE</div>
+  <div class="nav-synapses">
+    <div class="synapse-btn active">🌐 Centre Neuronal</div>
+    <div class="synapse-btn">💬 Flux Conversationnel</div>
+    <div class="synapse-btn">📁 Mémoire & RAG</div>
+    <div class="synapse-btn">📶 Résonance Réseau</div>
+    <div class="synapse-btn">🎨 Matrice Créative</div>
+    <div class="synapse-btn">📷 Vision & Capteurs</div>
+    <div class="synapse-btn">🧠 Connaissance MIT</div>
+    <div class="synapse-btn">⚙️ Système Vital</div>
+    <div class="synapse-btn" style="color:#f87171;">⚠ Zone Défense</div>
+  </div>
+</div>
+
+<!-- Main Area -->
+<div class="main">
+  <div class="bio-hdr">
+    <div>
+      <div class="bio-title">Atelier Ga-iA // Matrice Organique</div>
+      <div class="bio-sub">Bioluminescence abyssale, synapses quantiques & flux de pensée</div>
+    </div>
+    <div class="organism-badge">
+      <div class="pulse-dot"></div>
+      ORGANISME CONNECTÉ (2 CŒURS)
+    </div>
+  </div>
+
+  <div class="bio-sec-title">COGNITION & SYNAPSES</div>
+  <div class="grid-3">
+    <div class="membrane-tile">
+      <div class="tile-icon-bubble">💬</div>
+      <div>
+        <div class="tile-organ-name">Pôle Conscience</div>
+        <div class="tile-organ-sub">Raisonnement multi-agents & inférence Qwen3 locale</div>
+      </div>
+    </div>
+    <div class="membrane-tile">
+      <div class="tile-icon-bubble">📁</div>
+      <div>
+        <div class="tile-organ-name">Mémoire Synaptique</div>
+        <div class="tile-organ-sub">Vecteurs sémantiques, projets & documents assimilés</div>
+      </div>
+    </div>
+    <div class="membrane-tile">
+      <div class="tile-icon-bubble">🧠</div>
+      <div>
+        <div class="tile-organ-name">Arbre du Savoir</div>
+        <div class="tile-organ-sub">DeepTutor & corpus académique universel du MIT</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bio-sec-title">PERCEPTION & CRÉATIVITÉ</div>
+  <div class="grid-2">
+    <div class="membrane-tile">
+      <div class="tile-icon-bubble">🎨</div>
+      <div>
+        <div class="tile-organ-name">Forge Onirique</div>
+        <div class="tile-organ-sub">Diffusers SDXL, morphogenèse vidéo & modélisation 3D</div>
+      </div>
+    </div>
+    <div class="membrane-tile">
+      <div class="tile-icon-bubble">📷</div>
+      <div>
+        <div class="tile-organ-name">Œil & Capteurs Réels</div>
+        <div class="tile-organ-sub">Vision directe OpenCV, biométrie et écoute spectrale</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bio-sec-title">CONSTANTES VITALES (HARDWARE MONITOR)</div>
+  <div class="vials-row">
+    <div class="vial-card">
+      <div class="vial-head">
+        <div class="vial-label">PULSE CPU (20 CORES)</div>
+        <div class="vial-val">17%</div>
+      </div>
+      <div class="vial-tube"><div class="vial-liquid" style="width: 17%;"></div></div>
+    </div>
+    <div class="vial-card">
+      <div class="vial-head">
+        <div class="vial-label">FLUX RAM</div>
+        <div class="vial-val">38%</div>
+      </div>
+      <div class="vial-tube"><div class="vial-liquid" style="width: 38%;"></div></div>
+    </div>
+    <div class="vial-card">
+      <div class="vial-head">
+        <div class="vial-label">NEURAL RTX 4070 TI</div>
+        <div class="vial-val">8%</div>
+      </div>
+      <div class="vial-tube"><div class="vial-liquid" style="width: 8%;"></div></div>
+    </div>
+    <div class="vial-card">
+      <div class="vial-head">
+        <div class="vial-label">RÉSERVOIR VRAM 12G</div>
+        <div class="vial-val">18%</div>
+      </div>
+      <div class="vial-tube"><div class="vial-liquid" style="width: 18%;"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Right Panel -->
+<div class="right-neural">
+  <div style="font-size: 11px; font-weight: 800; color: var(--bio-teal); letter-spacing: 2px;">NŒUDS BIOLOGIQUES</div>
+  <div class="neural-row">
+    <span style="font-size: 12px;">Cortex Local</span>
+    <span class="bio-pill amber">En veille</span>
+  </div>
+  <div class="neural-row">
+    <span style="font-size: 12px;">Qdrant Mémoire</span>
+    <span class="bio-pill amber">Inactif</span>
+  </div>
+  <div class="neural-row">
+    <span style="font-size: 12px;">Nœud Relais (10.0.0.2)</span>
+    <span class="bio-pill">Connecté</span>
+  </div>
+  <div class="neural-row">
+    <span style="font-size: 12px;">Ondes Wi-Fi</span>
+    <span class="bio-pill">Synchronisé</span>
+  </div>
+
+  <div style="font-size: 11px; font-weight: 800; color: var(--bio-teal); letter-spacing: 2px; margin-top: 14px;">ORGANES NEURONAUX</div>
+  <div class="neural-row">
+    <span style="font-size: 12px;">Qwen3 14B</span>
+    <span class="bio-pill amber">8.2 Go</span>
+  </div>
+  <div class="neural-row">
+    <span style="font-size: 12px;">Qwen2.5-VL</span>
+    <span class="bio-pill amber">4.8 Go</span>
+  </div>
+  <div class="neural-row">
+    <span style="font-size: 12px;">E5 Embedding</span>
+    <span class="bio-pill">Actif</span>
+  </div>
+</div>
+</body>
+</html>
