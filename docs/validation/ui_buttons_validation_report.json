@@ -1,0 +1,260 @@
+{
+  "total": 36,
+  "pass": 36,
+  "warn": 0,
+  "fail": 0,
+  "checks": [
+    {
+      "page": "Sidebar",
+      "action": "Navigation vers 'Accueil'",
+      "element": "Bouton nav 'Accueil'",
+      "status": "PASS",
+      "detail": "Widget affiché conforme"
+    },
+    {
+      "page": "Sidebar",
+      "action": "Navigation vers 'Chat'",
+      "element": "Bouton nav 'Chat'",
+      "status": "PASS",
+      "detail": "Widget affiché conforme"
+    },
+    {
+      "page": "Sidebar",
+      "action": "Navigation vers 'Projet'",
+      "element": "Bouton nav 'Projet'",
+      "status": "PASS",
+      "detail": "Widget affiché conforme"
+    },
+    {
+      "page": "Sidebar",
+      "action": "Navigation vers 'Réseau'",
+      "element": "Bouton nav 'Réseau'",
+      "status": "PASS",
+      "detail": "Widget affiché conforme"
+    },
+    {
+      "page": "Sidebar",
+      "action": "Navigation vers 'Création'",
+      "element": "Bouton nav 'Création'",
+      "status": "PASS",
+      "detail": "Widget affiché conforme"
+    },
+    {
+      "page": "Sidebar",
+      "action": "Navigation vers 'Appareil'",
+      "element": "Bouton nav 'Appareil'",
+      "status": "PASS",
+      "detail": "Widget affiché conforme"
+    },
+    {
+      "page": "Sidebar",
+      "action": "Navigation vers 'Gestion connaissance'",
+      "element": "Bouton nav 'Gestion connaissance'",
+      "status": "PASS",
+      "detail": "Widget affiché conforme"
+    },
+    {
+      "page": "Sidebar",
+      "action": "Navigation vers 'Configuration'",
+      "element": "Bouton nav 'Configuration'",
+      "status": "PASS",
+      "detail": "Widget affiché conforme"
+    },
+    {
+      "page": "Sidebar",
+      "action": "Navigation vers 'Danger'",
+      "element": "Bouton nav 'Danger'",
+      "status": "PASS",
+      "detail": "Widget affiché conforme"
+    },
+    {
+      "page": "TopBar",
+      "action": "Action globale",
+      "element": "Bouton ↻ Actualiser",
+      "status": "PASS",
+      "detail": "Méthode refresh exécutée"
+    },
+    {
+      "page": "Accueil",
+      "action": "Télémétrie réelle",
+      "element": "CPU Metric Card",
+      "status": "PASS",
+      "detail": "Valeur: 20%"
+    },
+    {
+      "page": "Accueil",
+      "action": "Télémétrie réelle",
+      "element": "RAM Metric Card",
+      "status": "PASS",
+      "detail": "Valeur: 37%"
+    },
+    {
+      "page": "Accueil",
+      "action": "Télémétrie réelle",
+      "element": "GPU Metric Card",
+      "status": "PASS",
+      "detail": "Valeur: 7%"
+    },
+    {
+      "page": "Accueil",
+      "action": "Télémétrie réelle",
+      "element": "VRAM Metric Card",
+      "status": "PASS",
+      "detail": "Valeur: 18%"
+    },
+    {
+      "page": "Chat",
+      "action": "Chargement modèles",
+      "element": "Bouton 🔄 Refresh Modèles",
+      "status": "PASS",
+      "detail": "1 modèle(s) dans le combo"
+    },
+    {
+      "page": "Chat",
+      "action": "Vider l'historique",
+      "element": "Bouton 🗑 Clear",
+      "status": "PASS",
+      "detail": "Zone de texte vidée"
+    },
+    {
+      "page": "Chat",
+      "action": "Compteur caractères",
+      "element": "Input chat textChanged",
+      "status": "PASS",
+      "detail": "Détecté: 10 caractères"
+    },
+    {
+      "page": "Réseau",
+      "action": "Scan Wi-Fi",
+      "element": "Bouton 🔄 Scanner (WiFi)",
+      "status": "PASS",
+      "detail": "10 réseau(x) listé(s)"
+    },
+    {
+      "page": "Réseau",
+      "action": "Scan Bluetooth",
+      "element": "Bouton 🔄 Scanner (BT)",
+      "status": "PASS",
+      "detail": "10 appareil(s) listé(s)"
+    },
+    {
+      "page": "Réseau",
+      "action": "Scan USB",
+      "element": "Bouton 🔄 Scanner (USB)",
+      "status": "PASS",
+      "detail": "10 périphérique(s) listé(s)"
+    },
+    {
+      "page": "Réseau",
+      "action": "Scan Global",
+      "element": "Bouton 🔍 Tout Scanner",
+      "status": "PASS",
+      "detail": "Exécution synchrone réussie"
+    },
+    {
+      "page": "Réseau",
+      "action": "Diagnostic Wi-Fi",
+      "element": "Bouton 🔍 Diag",
+      "status": "PASS",
+      "detail": "Informations de trame affichées"
+    },
+    {
+      "page": "Création",
+      "action": "Vérif Backend SD/Flux",
+      "element": "Bouton 🔄 Rafraîchir",
+      "status": "PASS",
+      "detail": "Statut: ✅ Générateur disponible"
+    },
+    {
+      "page": "Création",
+      "action": "Sélecteur Mode 'Photo'",
+      "element": "Combo Type",
+      "status": "PASS",
+      "detail": "Bouton text: '🎨 Générer'"
+    },
+    {
+      "page": "Création",
+      "action": "Sélecteur Mode 'Vidéo'",
+      "element": "Combo Type",
+      "status": "PASS",
+      "detail": "Bouton text: '🎬 Préparer vidéo'"
+    },
+    {
+      "page": "Création",
+      "action": "Sélecteur Mode 'Schéma'",
+      "element": "Combo Type",
+      "status": "PASS",
+      "detail": "Bouton text: '🔌 Schéma'"
+    },
+    {
+      "page": "Création",
+      "action": "Sélecteur Mode '3D'",
+      "element": "Combo Type",
+      "status": "PASS",
+      "detail": "Bouton text: '🧊 Objet 3D'"
+    },
+    {
+      "page": "Création",
+      "action": "Liaison Projets",
+      "element": "Combo Projet",
+      "status": "PASS",
+      "detail": "4 projet(s) associés"
+    },
+    {
+      "page": "Appareil",
+      "action": "Détection Caméras DirectShow",
+      "element": "Bouton 🔄 Caméras",
+      "status": "PASS",
+      "detail": "1 entrée(s) caméras"
+    },
+    {
+      "page": "Appareil",
+      "action": "Détection Micros & Audio",
+      "element": "Audio Table / Micro Combo",
+      "status": "PASS",
+      "detail": "1 micro(s), 2 entrées PnP"
+    },
+    {
+      "page": "Projet",
+      "action": "Liste projets locaux",
+      "element": "QListWidget Projets",
+      "status": "PASS",
+      "detail": "3 projet(s) chargé(s)"
+    },
+    {
+      "page": "Configuration",
+      "action": "Santé PnP & Télémétrie",
+      "element": "Bouton 🔄 Rafraîchir",
+      "status": "PASS",
+      "detail": "210 device(s) PnP détectés"
+    },
+    {
+      "page": "Configuration",
+      "action": "Audit Pare-feu & Ports",
+      "element": "Bouton 🔍 Lancer un audit",
+      "status": "PASS",
+      "detail": "Rapport pare-feu généré"
+    },
+    {
+      "page": "Configuration",
+      "action": "Scan Ports Local (22/80/443)",
+      "element": "Bouton 📡 Scanner les ports",
+      "status": "PASS",
+      "detail": "Sockets TCP interrogés"
+    },
+    {
+      "page": "Configuration",
+      "action": "Analyse fuite secrets",
+      "element": "Bouton 🔍 Vérifier secrets",
+      "status": "PASS",
+      "detail": "Recherche terminée sans anomalie"
+    },
+    {
+      "page": "Danger",
+      "action": "Protection Trust=0",
+      "element": "Bouton Déverrouiller",
+      "status": "PASS",
+      "detail": "État: Verrouillé ('Danger — déverrouiller le hub')"
+    }
+  ]
+}
