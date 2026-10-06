@@ -97,9 +97,33 @@ class OllamaThread(QThread):
 class SidebarButton(QPushButton):
     def __init__(self, text, parent=None):
         super().__init__(text, parent)
-        self.setMinimumHeight(36)
+        self.setMinimumHeight(40)
         self.setCheckable(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setStyleSheet("""
+            QPushButton {
+                background: transparent;
+                color: #cfa98b;
+                border: 1px solid transparent;
+                border-radius: 8px;
+                padding: 8px 14px;
+                text-align: left;
+                font-size: 13px;
+                font-weight: 600;
+            }
+            QPushButton:hover {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(229, 120, 40, 0.16), stop:1 rgba(229, 120, 40, 0.02));
+                color: #fff5ea;
+                border-color: rgba(229, 120, 40, 0.35);
+            }
+            QPushButton:checked {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(229, 120, 40, 0.28), stop:1 rgba(229, 120, 40, 0.05));
+                color: #ffffff;
+                border: 1px solid rgba(229, 120, 40, 0.5);
+                border-left: 3px solid #e57828;
+                font-weight: 800;
+            }
+        """)
 
 
 class TileCard(QFrame):
@@ -110,7 +134,7 @@ class TileCard(QFrame):
         self.setMinimumWidth(220)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self._icon_path = Path(str(icon)) if icon else None
-        self._accent = color
+        self._accent = color or "#e57828"
         self._plaque_path = Path(__file__).resolve().parent / "assets" / "icons" / "gravure" / "copper_plaque.png"
 
         if callback:
@@ -125,53 +149,54 @@ class TileCard(QFrame):
         root.setSpacing(0)
         root.addStretch(1)
 
-        # Plaque en bas — écriture descendue (padding haut + alignement bas)
+        # Plaque en bas — cartouche biseauté en cuivre
         self._plaque = QFrame()
         self._plaque.setObjectName("copperPlaque")
-        self._plaque.setMinimumHeight(68)
-        self._plaque.setMaximumHeight(78)
+        self._plaque.setMinimumHeight(66)
+        self._plaque.setMaximumHeight(74)
         self._plaque_bg = QLabel(self._plaque)
         self._plaque_bg.setScaledContents(True)
         self._plaque_bg.lower()
 
         pl = QVBoxLayout(self._plaque)
-        pl.setContentsMargins(14, 14, 14, 8)
+        pl.setContentsMargins(16, 12, 16, 8)
         pl.setSpacing(2)
         pl.addStretch(1)
 
         title_lbl = QLabel(title)
         title_lbl.setStyleSheet(
-            "font-size:17px; font-weight:700; color:#f5ebd9; background:transparent;"
-            "letter-spacing:0.5px;"
+            "font-size:16px; font-weight:800; color:#fff5ea; background:transparent;"
+            "letter-spacing:0.6px;"
         )
         pl.addWidget(title_lbl)
 
         sub_lbl = QLabel(subtitle)
         sub_lbl.setWordWrap(True)
         sub_lbl.setStyleSheet(
-            "color:#c9ad8d; font-size:12px; background:transparent;"
+            "color:#c9a484; font-size:12px; background:transparent;"
         )
         pl.addWidget(sub_lbl)
         root.addWidget(self._plaque)
 
         self.setStyleSheet(f"""
             QFrame#card {{
-                background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1a1510, stop:1 #110d0a);
-                border: 1px solid #4a3625;
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #221208, stop:0.5 #150b05, stop:1 #0c0603);
+                border: 1px solid #4d2813;
+                border-top: 1px solid rgba(255, 185, 115, 0.35);
                 border-radius: 12px;
             }}
             QFrame#card:hover {{
-                border: 1px solid {color};
-                background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #221a14, stop:1 #140e0a);
+                border: 1px solid #f59e0b;
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #2b170c, stop:0.5 #1b0e07, stop:1 #100804);
             }}
             QFrame#copperPlaque {{
-                border-top: 1px solid rgba(180,140,100,0.35);
-                border-bottom: 1px solid rgba(0,0,0,0.8);
+                border-top: 1px solid rgba(255, 180, 110, 0.45);
+                border-bottom: 1px solid rgba(0, 0, 0, 0.9);
                 border-left: none;
                 border-right: none;
                 border-bottom-left-radius: 11px;
                 border-bottom-right-radius: 11px;
-                background: transparent;
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #32190c, stop:0.4 #231108, stop:1 #130904);
             }}
         """)
 
@@ -181,15 +206,44 @@ class TileCard(QFrame):
         plaque_h = max(self._plaque.height(), 58) if hasattr(self, "_plaque") else 58
         art_h = max(100, self.height() - plaque_h)
         full = QPixmap(self.width(), self.height())
-        full.fill(QColor("#120e0b"))
-        from PyQt6.QtGui import QPainter
+        full.fill(Qt.GlobalColor.transparent)
+        from PyQt6.QtGui import QPainter, QLinearGradient, QRadialGradient, QBrush, QPen
         painter = QPainter(full)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+
+        # Fond carte dégradé cuivre sombre
+        grad = QLinearGradient(0, 0, 0, self.height())
+        grad.setColorAt(0.0, QColor("#1f1108"))
+        grad.setColorAt(0.5, QColor("#140b05"))
+        grad.setColorAt(1.0, QColor("#0c0603"))
+        painter.setBrush(QBrush(grad))
+        painter.setPen(QPen(QColor("#4a2813"), 1))
+        painter.drawRoundedRect(1, 1, self.width() - 2, self.height() - 2, 12, 12)
+
+        # Biseau lumineux supérieur
+        painter.setPen(QPen(QColor(255, 185, 115, 65), 1))
+        painter.drawLine(14, 2, self.width() - 14, 2)
+
+        # Halo cuivré incandescent sous le médaillon
+        rad = QRadialGradient(self.width() / 2, art_h / 2, max(art_h / 2, 45))
+        rad.setColorAt(0.0, QColor(229, 120, 40, 40))
+        rad.setColorAt(1.0, QColor(0, 0, 0, 0))
+        painter.setBrush(QBrush(rad))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.drawEllipse(int(self.width() / 2 - art_h / 2), 0, int(art_h), int(art_h))
+
+        # Vis de fixation laiton / cuivre aux angles supérieurs
+        for rx in (10, self.width() - 16):
+            painter.setBrush(QBrush(QColor("#54331a")))
+            painter.setPen(QPen(QColor(255, 200, 130, 85), 1))
+            painter.drawEllipse(rx, 10, 6, 6)
+
+        # Logo gravé
         if self._icon_path is not None and self._icon_path.is_file():
             pix = QPixmap(str(self._icon_path))
             if not pix.isNull() and self.width() > 0 and art_h > 0:
-                # Contenir + centrer le logo dans la zone image
                 scaled = pix.scaled(
-                    QSize(self.width(), art_h),
+                    QSize(self.width() - 24, art_h - 10),
                     Qt.AspectRatioMode.KeepAspectRatio,
                     Qt.TransformationMode.SmoothTransformation,
                 )
@@ -317,19 +371,21 @@ class NetworkTable(QTableWidget):
         self.setWordWrap(False)
         self.setStyleSheet("""
             QTableWidget {
-                background: #111;
-                alternate-background-color: #161616;
-                border: 1px solid #333;
-                gridline-color: #2a2a2a;
-                selection-background-color: #d4956a;
-                selection-color: #000;
+                background: #0d0703;
+                alternate-background-color: #140c06;
+                border: 1px solid #3d2110;
+                border-radius: 8px;
+                gridline-color: #221208;
+                selection-background-color: rgba(229, 120, 40, 0.35);
+                selection-color: #ffffff;
             }
-            QTableWidget::item { color: #fafafa; padding: 6px; }
-            QTableWidget::item:selected { background: #d4956a; color: #000; }
-            QTableWidget::item:hover { background: #1f1a16; }
+            QTableWidget::item { color: #f5eedf; padding: 7px 10px; }
+            QTableWidget::item:selected { background: rgba(229, 120, 40, 0.35); color: #ffffff; }
+            QTableWidget::item:hover { background: #1c1008; }
             QHeaderView::section {
-                background: #1a1a1a; color: #a1a1aa; padding: 8px;
-                border: 1px solid #333; font-weight: 600;
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #22130a, stop:1 #150b05);
+                color: #e57828; padding: 8px 10px;
+                border: 1px solid #3d2110; font-weight: 800; letter-spacing: 0.5px;
             }
         """)
         self.itemSelectionChanged.connect(self._emit_selection)
@@ -3071,91 +3127,211 @@ class GaiaOpalWindow(QMainWindow):
         self._current_nav = "Accueil"
     
     def _apply_engraving_chrome(self):
-        """Couche visuelle gravure renaissance / industriel haut de gamme."""
+        """Couche visuelle 04B-3 : Cuivre Incandescent & Patine Antique (Haute Gamme)."""
         self.setStyleSheet(self.styleSheet() + """
-        QMainWindow { background: #120e0b; }
+        QMainWindow { background-color: #0c0805; }
+        QWidget#centralWidget { background-color: #0c0805; }
+        
+        /* Cartes et plaques biseautées en cuivre */
         QFrame#card {
-            background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1a1510, stop:1 #110d0a);
-            border: 1px solid #4a3625;
+            background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #221208, stop:0.5 #140b05, stop:1 #0c0603);
+            border: 1px solid #4d2813;
+            border-top: 1px solid rgba(255, 185, 115, 0.35);
             border-radius: 12px;
         }
+        QFrame#card:hover {
+            border: 1px solid #f59e0b;
+        }
+
+        /* Cartes métriques de télémétrie */
+        QFrame#metricCard {
+            background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1a0f07, stop:0.5 #120a04, stop:1 #0a0502);
+            border: 1px solid #422310;
+            border-top: 1px solid rgba(255, 180, 110, 0.25);
+            border-radius: 10px;
+        }
+        QFrame#metricCard:hover {
+            border: 1px solid #e57828;
+            background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #22130a, stop:0.5 #160c05, stop:1 #0e0703);
+        }
+
+        /* Boutons standards en laiton & cuivre brossé */
         QPushButton {
-            border: 1px solid #4a3625;
-            border-radius: 8px;
-            background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #221c16, stop:1 #18130e);
-            color: #e8dcc8;
-            padding: 6px 14px;
+            border: 1px solid #4a2813;
+            border-top: 1px solid rgba(255, 185, 115, 0.28);
+            border-radius: 7px;
+            background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #26150b, stop:1 #170d06);
+            color: #fff5ea;
+            padding: 8px 16px;
+            font-size: 13px;
             font-weight: 600;
         }
         QPushButton:hover {
-            border-color: #c47a3a;
-            color: #f59e0b;
-            background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #2d241c, stop:1 #201912);
+            border-color: #e57828;
+            color: #ffffff;
+            background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #321c0e, stop:1 #1e1008);
         }
         QPushButton:pressed {
-            background: #14100c;
-            border-color: #925c2e;
+            background: #110904;
+            border-color: #8c4515;
         }
+        QPushButton:disabled {
+            background: #120a05;
+            color: #6d5442;
+            border-color: #2b170b;
+        }
+
+        /* Boutons accent chaud incandescent (Générer, Tout Scanner, Envoyer) */
         QPushButton#accentButton {
-            background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #c47a3a, stop:1 #d97706);
-            border: 1px solid #f59e0b;
-            color: #ffffff;
-            font-weight: 700;
+            background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #b85d1d, stop:0.6 #e57828, stop:1 #f59e0b);
+            border: 1px solid #fbd38d;
+            border-radius: 8px;
+            color: #0d0602;
+            font-weight: 800;
+            padding: 10px 22px;
+            font-size: 13px;
+            letter-spacing: 0.5px;
         }
         QPushButton#accentButton:hover {
-            background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #d97706, stop:1 #f59e0b);
+            background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #d97706, stop:0.6 #f59e0b, stop:1 #fbbf24);
+            color: #000000;
+        }
+
+        /* Bouton Danger */
+        QPushButton#dangerButton {
+            background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #991b1b, stop:1 #580d0d);
+            border: 1px solid #ef4444;
+            color: #fee2e2;
+            font-weight: 800;
+            border-radius: 10px;
+        }
+        QPushButton#dangerButton:hover {
+            background: #b91c1c;
+            border-color: #f87171;
             color: #ffffff;
         }
+
+        /* Onglets QTabWidget stylisés en cartouches de cuivre gravé */
         QTabWidget::pane {
-            border: 1px solid #3d2b1f;
-            background: #14100c;
+            border: 1px solid #3d2110;
+            background: #0f0905;
             border-radius: 8px;
+            top: -1px;
         }
         QTabBar::tab {
-            background: #18130e;
-            color: #a89880;
-            border: 1px solid #3d2b1f;
+            background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1a0f07, stop:1 #110904);
+            color: #bfa188;
+            border: 1px solid #3a1e0d;
             border-bottom: none;
             border-top-left-radius: 8px;
             border-top-right-radius: 8px;
-            padding: 8px 16px;
+            padding: 8px 18px;
             margin-right: 4px;
-            font-weight: 500;
+            font-weight: 600;
+            font-size: 12px;
+        }
+        QTabBar::tab:hover {
+            color: #fff5ea;
+            border-color: #5c3218;
+            background: #20130a;
         }
         QTabBar::tab:selected {
-            background: #241c14;
+            background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #2b170c, stop:1 #160c05);
             color: #f59e0b;
-            border-color: #5c4632;
-            border-bottom: 2px solid #c47a3a;
-            font-weight: 700;
+            border: 1px solid #5c3218;
+            border-bottom: 2px solid #e57828;
+            font-weight: 800;
         }
+
+        /* Tableaux QTableWidget de précision */
         QTableWidget {
-            background: #110d0a;
-            alternate-background-color: #17120d;
-            border: 1px solid #3d2b1f;
+            background: #0d0703;
+            alternate-background-color: #140c06;
+            border: 1px solid #3d2110;
             border-radius: 8px;
-            gridline-color: #241c14;
-            selection-background-color: rgba(196, 122, 58, 0.35);
-            selection-color: #f59e0b;
+            gridline-color: #221208;
+            selection-background-color: rgba(229, 120, 40, 0.35);
+            selection-color: #ffffff;
+        }
+        QTableWidget::item {
+            color: #fff5ea;
+            padding: 7px 10px;
+        }
+        QTableWidget::item:hover {
+            background: #1e1108;
         }
         QHeaderView::section {
-            background: #1a1510;
-            color: #c4a888;
+            background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #22130a, stop:1 #150b05);
+            color: #e57828;
             padding: 8px 10px;
-            border: 1px solid #3d2b1f;
-            font-weight: 700;
+            border: 1px solid #3d2110;
+            font-weight: 800;
             letter-spacing: 0.5px;
+            font-size: 12px;
         }
+
+        /* Champs d'entrée texte */
+        QLineEdit, QTextEdit, QPlainTextEdit {
+            background: #0d0703;
+            border: 1px solid #3a1e0d;
+            border-radius: 7px;
+            padding: 8px 12px;
+            color: #fff5ea;
+            selection-background-color: #e57828;
+            selection-color: #000000;
+        }
+        QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus {
+            border: 1px solid #e57828;
+            background: #110904;
+        }
+
+        /* Menus déroulants QComboBox */
+        QComboBox {
+            background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #22130a, stop:1 #140b05);
+            border: 1px solid #45240f;
+            border-radius: 6px;
+            padding: 6px 12px;
+            color: #fff5ea;
+            font-weight: 600;
+        }
+        QComboBox:hover {
+            border-color: #e57828;
+        }
+        QComboBox QAbstractItemView {
+            background: #140b05;
+            border: 1px solid #e57828;
+            selection-background-color: rgba(229, 120, 40, 0.35);
+            selection-color: #ffffff;
+            color: #fff5ea;
+        }
+
+        /* Barres de progression */
+        QProgressBar {
+            background: #0b0603;
+            border: 1px solid #291508;
+            border-radius: 3px;
+        }
+        QProgressBar::chunk {
+            background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #b85d1d, stop:0.7 #e57828, stop:1 #f59e0b);
+            border-radius: 2px;
+        }
+
+        /* Barres de défilement discrètes */
         QScrollBar:vertical {
             width: 6px;
             background: transparent;
+            margin: 0;
         }
         QScrollBar::handle:vertical {
-            background: #3d2b1f;
+            background: #3d2110;
             border-radius: 3px;
+            min-height: 20px;
         }
         QScrollBar::handle:vertical:hover {
-            background: #c47a3a;
+            background: #e57828;
+        }
+        QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+            height: 0px;
         }
         """)
 
