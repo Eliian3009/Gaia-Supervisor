@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Gaia-Opal — Variante 01 : Horlogerie & Cuivre Damassé</title>
+<style>
+  :root {
+    --bg-deep: #0c0906;
+    --brass-dark: #26190f;
+    --brass-mid: #4a341e;
+    --copper-glow: #e08b38;
+    --gold-light: #fbe2a7;
+    --gold-dim: #b89254;
+    --text-primary: #f5eedf;
+    --text-secondary: #c4a989;
+    --card-bevel-top: rgba(255, 220, 160, 0.28);
+    --card-bevel-bot: rgba(0, 0, 0, 0.85);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background-color: var(--bg-deep);
+    background-image: 
+      radial-gradient(circle at 50% 30%, rgba(224, 139, 56, 0.08) 0%, transparent 60%),
+      linear-gradient(180deg, #120d09 0%, #0a0705 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--text-primary);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* SVG Noise overlay for Damascus metal texture */
+  .noise-overlay {
+    position: fixed; inset: 0; pointer-events: none; opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    z-index: 100;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px;
+    background: linear-gradient(180deg, #140e0a 0%, #0d0805 100%);
+    border-right: 1px solid #3d2817;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 14px;
+    box-shadow: inset -1px 0 0 rgba(255,200,120,0.06);
+  }
+  .astrolabe {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    border: 2px solid var(--gold-dim);
+    box-shadow: 0 0 25px rgba(224, 139, 56, 0.15), inset 0 0 20px rgba(0,0,0,0.8);
+    position: relative;
+    margin-bottom: 24px;
+    background: radial-gradient(circle, #201309 0%, #0d0805 80%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .astrolabe-ring {
+    position: absolute; border: 1px dashed rgba(224, 139, 56, 0.35);
+    border-radius: 50%; width: 110px; height: 110px;
+    animation: rotateSlow 40s linear infinite;
+  }
+  .astrolabe-star {
+    font-size: 32px; color: var(--gold-light);
+    filter: drop-shadow(0 0 6px var(--copper-glow));
+  }
+  @keyframes rotateSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .brand-title {
+    font-size: 20px; font-weight: 800; letter-spacing: 3px;
+    color: var(--copper-glow); text-shadow: 0 0 10px rgba(224,139,56,0.3);
+    margin-bottom: 18px;
+  }
+  .nav-list { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+  .nav-item {
+    padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    color: var(--text-secondary); display: flex; align-items: center; gap: 10px;
+    border: 1px solid transparent; cursor: pointer; transition: all 0.2s;
+  }
+  .nav-item:hover, .nav-item.active {
+    background: linear-gradient(90deg, rgba(224,139,56,0.14) 0%, rgba(224,139,56,0.02) 100%);
+    color: var(--gold-light);
+    border-color: rgba(224,139,56,0.3);
+    box-shadow: inset 2px 0 0 var(--copper-glow);
+  }
+
+  /* Main Workspace */
+  .main {
+    flex: 1; display: flex; flex-direction: column;
+    padding: 24px 32px; overflow-y: auto;
+  }
+  .header-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 24px; border-bottom: 1px solid #332012; padding-bottom: 16px;
+  }
+  .header-title { font-size: 28px; font-weight: 800; color: var(--gold-light); letter-spacing: 0.5px; }
+  .header-sub { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+  .cluster-status-pill {
+    padding: 6px 14px; border-radius: 20px;
+    background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35);
+    color: #34d399; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; }
+
+  /* Sections */
+  .section-label {
+    font-size: 11px; font-weight: 800; color: var(--copper-glow);
+    letter-spacing: 2.5px; margin: 18px 0 12px 0; display: flex; align-items: center; gap: 12px;
+  }
+  .section-line { flex: 1; height: 1px; background: linear-gradient(90deg, #4a341e, transparent); }
+
+  /* Tiles Grid */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 12px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 12px; }
+
+  .tile {
+    height: 195px; border-radius: 12px;
+    background: linear-gradient(165deg, #1c140d 0%, #100b07 100%);
+    border-top: 1px solid var(--card-bevel-top);
+    border-bottom: 1px solid var(--card-bevel-bot);
+    border-left: 1px solid rgba(184, 146, 84, 0.2);
+    border-right: 1px solid rgba(184, 146, 84, 0.2);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 220, 160, 0.1);
+    position: relative; display: flex; flex-direction: column; justify-content: flex-end;
+    overflow: hidden; cursor: pointer; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .tile:hover {
+    transform: translateY(-2px);
+    border-color: var(--copper-glow);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.65), 0 0 16px rgba(224, 139, 56, 0.25);
+  }
+
+  /* Antique Brass Corner Screws */
+  .screw {
+    position: absolute; width: 6px; height: 6px; border-radius: 50%;
+    background: #5c4126; box-shadow: inset 1px 1px 2px #ffe2a7, 1px 1px 2px #000;
+  }
+  .screw.tl { top: 8px; left: 8px; }
+  .screw.tr { top: 8px; right: 8px; }
+
+  .tile-icon-area {
+    position: absolute; inset: 0 0 65px 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .icon-engraving {
+    width: 82px; height: 82px; border-radius: 50%;
+    border: 1px solid rgba(224, 139, 56, 0.35);
+    background: radial-gradient(circle, rgba(224, 139, 56, 0.08) 0%, transparent 70%);
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.8), 0 0 12px rgba(224,139,56,0.1);
+    display: flex; align-items: center; justify-content: center; font-size: 32px; color: var(--gold-light);
+  }
+
+  /* Stamped Copper Plaque */
+  .plaque {
+    height: 64px;
+    background: linear-gradient(180deg, #382414 0%, #1e1208 100%);
+    border-top: 1px solid rgba(251, 226, 167, 0.35);
+    border-bottom: 1px solid #000;
+    padding: 10px 16px; display: flex; flex-direction: column; justify-content: center;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  .plaque-title {
+    font-size: 16px; font-weight: 800; color: #fff1d6; letter-spacing: 0.5px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+  }
+  .plaque-sub {
+    font-size: 12px; color: var(--text-secondary); margin-top: 2px;
+  }
+
+  /* Gauges & Manometers */
+  .gauges-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 10px;
+  }
+  .manometer-card {
+    background: linear-gradient(180deg, #1a130d 0%, #0f0a06 100%);
+    border: 1px solid #3d2b1f; border-radius: 10px; padding: 14px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: inset 0 1px 0 rgba(255,200,120,0.06);
+  }
+  .circular-dial {
+    width: 50px; height: 50px; border-radius: 50%;
+    background: radial-gradient(circle, #24160b 0%, #0f0905 100%);
+    border: 2px solid var(--copper-glow); position: relative;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 10px rgba(224, 139, 56, 0.2);
+  }
+  .dial-needle {
+    position: absolute; width: 2px; height: 20px; background: #f59e0b;
+    top: 5px; transform-origin: bottom center;
+  }
+  .dial-center { width: 8px; height: 8px; border-radius: 50%; background: #ffe2a7; z-index: 2; }
+  .gauge-info { flex: 1; }
+  .gauge-label { font-size: 10px; font-weight: 800; color: var(--gold-dim); letter-spacing: 1.5px; }
+  .gauge-value { font-size: 18px; font-weight: 800; color: var(--gold-light); margin-top: 2px; }
+
+  /* Right Panel */
+  .right-panel {
+    width: 290px;
+    background: linear-gradient(180deg, #120d09 0%, #0a0705 100%);
+    border-left: 1px solid #382414; padding: 24px 18px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .panel-title { font-size: 11px; font-weight: 800; color: var(--copper-glow); letter-spacing: 2px; }
+  .service-card {
+    background: linear-gradient(180deg, #1a130d 0%, #100b07 100%);
+    border: 1px solid #3d2b1f; border-radius: 8px; padding: 10px 12px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .service-name { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+  .badge-green {
+    font-size: 10px; font-weight: 700; color: #34d399;
+    background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.3);
+    border-radius: 10px; padding: 2px 7px;
+  }
+  .badge-dim {
+    font-size: 10px; font-weight: 600; color: var(--text-secondary);
+    background: rgba(184, 146, 84, 0.1); border: 1px solid rgba(184, 146, 84, 0.2);
+    border-radius: 10px; padding: 2px 7px;
+  }
+</style>
+</head>
+<body>
+<div class="noise-overlay"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="astrolabe">
+    <div class="astrolabe-ring"></div>
+    <div class="astrolabe-star">✦</div>
+  </div>
+  <div class="brand-title">GA-IA OPAL</div>
+  <div class="nav-list">
+    <div class="nav-item active">🏛️ Accueil</div>
+    <div class="nav-item">💬 Chat</div>
+    <div class="nav-item">📁 Projet</div>
+    <div class="nav-item">📶 Réseau</div>
+    <div class="nav-item">🎨 Création</div>
+    <div class="nav-item">📷 Appareil</div>
+    <div class="nav-item">🧠 Connaissance</div>
+    <div class="nav-item">⚙️ Configuration</div>
+    <div class="nav-item">🔐 Danger</div>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+  <div class="header-bar">
+    <div>
+      <div class="header-title">Atelier Ga-iA</div>
+      <div class="header-sub">Horlogerie fine, cuivre damassé & console locale</div>
+    </div>
+    <div class="cluster-status-pill">
+      <div class="status-dot"></div>
+      CLUSTER ACTIF (2 NŒUDS)
+    </div>
+  </div>
+
+  <div class="section-label">TRAVAIL <div class="section-line"></div></div>
+  <div class="grid-3">
+    <div class="tile">
+      <div class="screw tl"></div><div class="screw tr"></div>
+      <div class="tile-icon-area"><div class="icon-engraving">💬</div></div>
+      <div class="plaque">
+        <div class="plaque-title">Chat</div>
+        <div class="plaque-sub">Conversation locale & agents</div>
+      </div>
+    </div>
+    <div class="tile">
+      <div class="screw tl"></div><div class="screw tr"></div>
+      <div class="tile-icon-area"><div class="icon-engraving">📐</div></div>
+      <div class="plaque">
+        <div class="plaque-title">Projet</div>
+        <div class="plaque-sub">Dossiers, RAG & créations</div>
+      </div>
+    </div>
+    <div class="tile">
+      <div class="screw tl"></div><div class="screw tr"></div>
+      <div class="tile-icon-area"><div class="icon-engraving">⚙️</div></div>
+      <div class="plaque">
+        <div class="plaque-title">Connaissance</div>
+        <div class="plaque-sub">DeepTutor & MIT Vault</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">CRÉER & CAPTER <div class="section-line"></div></div>
+  <div class="grid-2">
+    <div class="tile">
+      <div class="screw tl"></div><div class="screw tr"></div>
+      <div class="tile-icon-area"><div class="icon-engraving">🎨</div></div>
+      <div class="plaque">
+        <div class="plaque-title">Création</div>
+        <div class="plaque-sub">Photo · vidéo · schéma · 3D</div>
+      </div>
+    </div>
+    <div class="tile">
+      <div class="screw tl"></div><div class="screw tr"></div>
+      <div class="tile-icon-area"><div class="icon-engraving">📷</div></div>
+      <div class="plaque">
+        <div class="plaque-title">Appareil</div>
+        <div class="plaque-sub">Caméra · visages · micro</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">INSTRUMENTATION MATÉRIELLE <div class="section-line"></div></div>
+  <div class="gauges-row">
+    <div class="manometer-card">
+      <div class="circular-dial">
+        <div class="dial-needle" style="transform: rotate(35deg);"></div>
+        <div class="dial-center"></div>
+      </div>
+      <div class="gauge-info">
+        <div class="gauge-label">CPU (20 CORES)</div>
+        <div class="gauge-value">17%</div>
+      </div>
+    </div>
+    <div class="manometer-card">
+      <div class="circular-dial">
+        <div class="dial-needle" style="transform: rotate(70deg);"></div>
+        <div class="dial-center"></div>
+      </div>
+      <div class="gauge-info">
+        <div class="gauge-label">RAM SYSTÈME</div>
+        <div class="gauge-value">38%</div>
+      </div>
+    </div>
+    <div class="manometer-card">
+      <div class="circular-dial">
+        <div class="dial-needle" style="transform: rotate(20deg);"></div>
+        <div class="dial-center"></div>
+      </div>
+      <div class="gauge-info">
+        <div class="gauge-label">GPU 4070 TI</div>
+        <div class="gauge-value">8%</div>
+      </div>
+    </div>
+    <div class="manometer-card">
+      <div class="circular-dial">
+        <div class="dial-needle" style="transform: rotate(40deg);"></div>
+        <div class="dial-center"></div>
+      </div>
+      <div class="gauge-info">
+        <div class="gauge-label">VRAM 12 GO</div>
+        <div class="gauge-value">16%</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Right Status Panel -->
+<div class="right-panel">
+  <div class="panel-title">ÉTAT DU CLUSTER</div>
+  <div class="service-card">
+    <span class="service-name">Ollama Local</span>
+    <span class="badge-dim">En veille</span>
+  </div>
+  <div class="service-card">
+    <span class="service-name">Qdrant Vector DB</span>
+    <span class="badge-dim">Inactif</span>
+  </div>
+  <div class="service-card">
+    <span class="service-name">Mini-PC (10.0.0.2)</span>
+    <span class="badge-green">Connecté (1ms)</span>
+  </div>
+  <div class="service-card">
+    <span class="service-name">Réseau Wi-Fi</span>
+    <span class="badge-green">78% (-60dBm)</span>
+  </div>
+
+  <div class="panel-title" style="margin-top: 14px;">MODÈLES IA EN MÉMOIRE</div>
+  <div class="service-card">
+    <span class="service-name">Qwen3-14B (Q4)</span>
+    <span class="badge-dim">8.2 Go</span>
+  </div>
+  <div class="service-card">
+    <span class="service-name">Qwen2.5-VL-7B</span>
+    <span class="badge-dim">4.8 Go</span>
+  </div>
+  <div class="service-card">
+    <span class="service-name">E5-Small Embed</span>
+    <span class="badge-dim">118 Mo</span>
+  </div>
+</div>
+</body>
+</html>

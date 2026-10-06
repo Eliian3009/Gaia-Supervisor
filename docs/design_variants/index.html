@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Gaia-Opal — Galerie de Variantes Shaders & Textures</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  body { background: #090705; color: #f5eedf; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  
+  .top-switcher {
+    height: 56px; background: #120e0b; border-bottom: 2px solid #3d2b1f;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.6); z-index: 10;
+  }
+  .title-brand { font-size: 15px; font-weight: 800; color: #e08b38; letter-spacing: 1.5px; display: flex; align-items: center; gap: 8px; }
+  
+  .tabs-group { display: flex; gap: 8px; }
+  .tab-btn {
+    background: #1c150f; border: 1px solid #4a3625; color: #c4a989;
+    padding: 8px 18px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+  }
+  .tab-btn:hover { background: #261d15; color: #fff; border-color: #e08b38; }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #c47a3a 0%, #d97706 100%);
+    color: #fff; border-color: #f59e0b; box-shadow: 0 0 12px rgba(224, 139, 56, 0.4);
+  }
+
+  .meta-tag { font-size: 11px; color: #8a7460; font-weight: 600; }
+  
+  .frame-container { flex: 1; width: 100%; border: none; }
+  iframe { width: 100%; height: 100%; border: none; }
+</style>
+</head>
+<body>
+<div class="top-switcher">
+  <div class="title-brand">
+    <span>✦</span> GAIA-OPAL // EXPLORATEUR DE SHADERS & TEXTURES
+  </div>
+  <div class="tabs-group">
+    <button class="tab-btn active" onclick="switchVariant('01-damascus-brass.html', this)">
+      <span>🕰️</span> 01 · Horlogerie & Cuivre Damassé
+    </button>
+    <button class="tab-btn" onclick="switchVariant('02-cyber-glass-pro.html', this)">
+      <span>⚡</span> 02 · Cyber Glass Pro & Neon
+    </button>
+    <button class="tab-btn" onclick="switchVariant('03-wasteland-tungsten.html', this)">
+      <span>⚙️</span> 03 · Wasteland & Acier Trempé
+    </button>
+  </div>
+  <div class="meta-tag">PC-PUISSANCE · 1500×1000 HD</div>
+</div>
+
+<div class="frame-container">
+  <iframe id="preview-frame" src="01-damascus-brass.html"></iframe>
+</div>
+
+<script>
+function switchVariant(file, btn) {
+  document.getElementById('preview-frame').src = file;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

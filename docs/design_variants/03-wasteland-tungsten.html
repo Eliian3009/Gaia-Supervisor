@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Gaia-Opal — Variante 03 : Wasteland Industriel & Acier Trempé</title>
+<style>
+  :root {
+    --steel-bg: #0d0e11;
+    --steel-plate: #16181f;
+    --steel-border: #383c4a;
+    --hazard-amber: #e59324;
+    --hazard-dark: #1f1406;
+    --crt-phosphor: #ffb444;
+    --text-terminal: #f3f4f6;
+    --text-stencil: #9ba1b0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: var(--steel-bg);
+    background-image: 
+      radial-gradient(ellipse at 50% 0%, rgba(229, 147, 36, 0.1) 0%, transparent 70%),
+      linear-gradient(180deg, #13151b 0%, #090a0d 100%);
+    font-family: "Consolas", "Monaco", monospace;
+    color: var(--text-terminal);
+    display: flex; height: 100vh; overflow: hidden;
+  }
+
+  /* Scanlines Shader Effect */
+  .crt-scanlines {
+    position: fixed; inset: 0; pointer-events: none;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+    background-size: 100% 4px; z-index: 99; opacity: 0.6;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 270px; background: #111318; border-right: 2px solid var(--steel-border);
+    display: flex; flex-direction: column; padding: 20px 14px;
+    box-shadow: inset -2px 0 0 rgba(0,0,0,0.5);
+  }
+  .unit-serial {
+    font-size: 10px; color: var(--hazard-amber); letter-spacing: 2px;
+    padding: 4px 8px; border: 1px dashed var(--hazard-amber); margin-bottom: 16px;
+    text-align: center; background: rgba(229, 147, 36, 0.06);
+  }
+  .military-logo {
+    width: 90px; height: 90px; border: 2px solid var(--steel-border);
+    margin: 0 auto 18px auto; display: flex; align-items: center; justify-content: center;
+    font-size: 36px; background: #1a1c24; position: relative;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.8), inset 0 0 10px rgba(0,0,0,0.5);
+  }
+  .hazard-stripe {
+    height: 6px; width: 100%;
+    background: repeating-linear-gradient(45deg, #e59324, #e59324 10px, #1a1608 10px, #1a1608 20px);
+    margin-bottom: 20px;
+  }
+  .nav-list { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+  .nav-btn {
+    padding: 10px 14px; border: 1px solid #2a2d38; background: #161820;
+    color: var(--text-stencil); font-size: 12px; font-weight: 700;
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    transition: all 0.15s;
+  }
+  .nav-btn:hover, .nav-btn.active {
+    border-color: var(--hazard-amber); color: #fff; background: #221c13;
+    box-shadow: inset 3px 0 0 var(--hazard-amber);
+    text-shadow: 0 0 6px var(--hazard-amber);
+  }
+
+  /* Main */
+  .main { flex: 1; padding: 26px 32px; overflow-y: auto; display: flex; flex-direction: column; }
+  .hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 2px solid var(--steel-border); padding-bottom: 16px; margin-bottom: 20px;
+  }
+  .hdr-title { font-size: 26px; font-weight: 900; letter-spacing: 1px; color: var(--crt-phosphor); text-shadow: 0 0 10px rgba(255,180,68,0.4); }
+  .hdr-sub { font-size: 12px; color: var(--text-stencil); margin-top: 4px; }
+  .status-terminal {
+    font-size: 11px; font-weight: 800; color: #10b981; padding: 6px 12px;
+    background: #091a13; border: 1px solid #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.3);
+  }
+
+  /* Grids */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 14px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 14px; }
+  .sec-tag {
+    font-size: 11px; font-weight: 900; color: var(--hazard-amber);
+    letter-spacing: 2px; margin: 18px 0 10px 0; display: flex; align-items: center; gap: 8px;
+  }
+  .sec-tag::after { content: ""; flex: 1; height: 1px; background: var(--steel-border); }
+
+  .heavy-tile {
+    height: 190px; background: var(--steel-plate); border: 2px solid var(--steel-border);
+    position: relative; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 18px; cursor: pointer; transition: all 0.15s;
+    box-shadow: inset 1px 1px 0 rgba(255,255,255,0.05), 0 6px 16px rgba(0,0,0,0.6);
+  }
+  .heavy-tile:hover {
+    border-color: var(--hazard-amber); background: #1c1d24;
+    box-shadow: 0 0 15px rgba(229,147,36,0.25);
+  }
+  .tile-rivet {
+    position: absolute; width: 6px; height: 6px; border-radius: 50%;
+    background: #4b5163; box-shadow: inset 1px 1px 1px #fff, 1px 1px 2px #000;
+  }
+  .rivet-tl { top: 6px; left: 6px; }
+  .rivet-tr { top: 6px; right: 6px; }
+  .rivet-bl { bottom: 6px; left: 6px; }
+  .rivet-br { bottom: 6px; right: 6px; }
+
+  .tile-header { display: flex; justify-content: space-between; align-items: center; }
+  .tile-code { font-size: 11px; font-weight: 800; color: var(--hazard-amber); }
+  .tile-center-icon {
+    font-size: 38px; text-align: center; margin: 12px 0; color: var(--crt-phosphor);
+    text-shadow: 0 0 10px rgba(255,180,68,0.3);
+  }
+  .tile-footer {
+    border-top: 1px solid #2a2d38; padding-top: 8px;
+  }
+  .tile-name { font-size: 15px; font-weight: 800; color: #fff; }
+  .tile-desc { font-size: 11px; color: var(--text-stencil); margin-top: 2px; }
+
+  /* Industrial LED Bargraphs */
+  .led-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 8px; }
+  .led-card {
+    background: #111318; border: 1px solid var(--steel-border); padding: 14px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .led-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; color: var(--hazard-amber); }
+  .led-val { font-size: 18px; font-weight: 900; color: var(--crt-phosphor); text-shadow: 0 0 8px rgba(255,180,68,0.4); }
+  .bargraph-track {
+    display: flex; gap: 3px; height: 10px; margin-top: 4px;
+  }
+  .segment {
+    flex: 1; background: #222530; border-radius: 1px;
+  }
+  .segment.lit {
+    background: var(--hazard-amber); box-shadow: 0 0 5px var(--hazard-amber);
+  }
+
+  /* Right Panel */
+  .right-panel {
+    width: 280px; background: #111318; border-left: 2px solid var(--steel-border);
+    padding: 24px 16px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .box-node {
+    background: #161820; border: 1px solid #2a2d38; padding: 10px 12px;
+    display: flex; justify-content: space-between; align-items: center; font-size: 11px;
+  }
+  .tag-ok { color: #10b981; font-weight: 800; }
+  .tag-warn { color: var(--hazard-amber); font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="crt-scanlines"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="unit-serial">UNIT-ID // GAIA-OPAL-2026</div>
+  <div class="military-logo">⚙️</div>
+  <div class="hazard-stripe"></div>
+  <div class="nav-list">
+    <div class="nav-btn active"><span>[01] ACCUEIL</span><span>▶</span></div>
+    <div class="nav-btn"><span>[02] CHAT</span><span>▶</span></div>
+    <div class="nav-btn"><span>[03] PROJETS</span><span>▶</span></div>
+    <div class="nav-btn"><span>[04] RESEAU</span><span>▶</span></div>
+    <div class="nav-btn"><span>[05] CREATION</span><span>▶</span></div>
+    <div class="nav-btn"><span>[06] APPAREIL</span><span>▶</span></div>
+    <div class="nav-btn"><span>[07] SAVOIR</span><span>▶</span></div>
+    <div class="nav-btn"><span>[08] CONFIG</span><span>▶</span></div>
+    <div class="nav-btn" style="border-color:#b91c1c; color:#f87171;"><span>[!] DANGER</span><span>⚠</span></div>
+  </div>
+</div>
+
+<!-- Main Area -->
+<div class="main">
+  <div class="hdr">
+    <div>
+      <div class="hdr-title">ATELIER GA-IA // TERMINAL MAÎTRE</div>
+      <div class="hdr-sub">Châssis acier trempé, barregraphes industriels & phosphore CRT</div>
+    </div>
+    <div class="status-terminal">[SECURE // TRUST=0 ACTIVE]</div>
+  </div>
+
+  <div class="sec-tag">SECTEUR A // EXÉCUTION & AGENTS</div>
+  <div class="grid-3">
+    <div class="heavy-tile">
+      <div class="rivet-tl tile-rivet"></div><div class="rivet-tr tile-rivet"></div>
+      <div class="rivet-bl tile-rivet"></div><div class="rivet-br tile-rivet"></div>
+      <div class="tile-header"><span class="tile-code">MOD-01</span><span>● LIVE</span></div>
+      <div class="tile-center-icon">💬</div>
+      <div class="tile-footer">
+        <div class="tile-name">CONSOLE CHAT</div>
+        <div class="tile-desc">Agents locaux Ollama & Mesh</div>
+      </div>
+    </div>
+    <div class="heavy-tile">
+      <div class="rivet-tl tile-rivet"></div><div class="rivet-tr tile-rivet"></div>
+      <div class="rivet-bl tile-rivet"></div><div class="rivet-br tile-rivet"></div>
+      <div class="tile-header"><span class="tile-code">MOD-02</span><span>● LIVE</span></div>
+      <div class="tile-center-icon">📁</div>
+      <div class="tile-footer">
+        <div class="tile-name">PROJET / RAG</div>
+        <div class="tile-desc">Dossiers & vectorisation</div>
+      </div>
+    </div>
+    <div class="heavy-tile">
+      <div class="rivet-tl tile-rivet"></div><div class="rivet-tr tile-rivet"></div>
+      <div class="rivet-bl tile-rivet"></div><div class="rivet-br tile-rivet"></div>
+      <div class="tile-header"><span class="tile-code">MOD-03</span><span>● LIVE</span></div>
+      <div class="tile-center-icon">🧠</div>
+      <div class="tile-footer">
+        <div class="tile-name">MIT KNOWLEDGE</div>
+        <div class="tile-desc">Corpus 6.006 & 6.036</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-tag">SECTEUR B // CRÉATION & ENTRÉES-SORTIES</div>
+  <div class="grid-2">
+    <div class="heavy-tile">
+      <div class="rivet-tl tile-rivet"></div><div class="rivet-tr tile-rivet"></div>
+      <div class="rivet-bl tile-rivet"></div><div class="rivet-br tile-rivet"></div>
+      <div class="tile-header"><span class="tile-code">MOD-04</span><span>● SDXL</span></div>
+      <div class="tile-center-icon">🎨</div>
+      <div class="tile-footer">
+        <div class="tile-name">STUDIO CRÉATION</div>
+        <div class="tile-desc">Génération photo, vidéo & STL 3D</div>
+      </div>
+    </div>
+    <div class="heavy-tile">
+      <div class="rivet-tl tile-rivet"></div><div class="rivet-tr tile-rivet"></div>
+      <div class="rivet-bl tile-rivet"></div><div class="rivet-br tile-rivet"></div>
+      <div class="tile-header"><span class="tile-code">MOD-05</span><span>● HARDWARE</span></div>
+      <div class="tile-center-icon">📷</div>
+      <div class="tile-footer">
+        <div class="tile-name">APPAREIL & VISION</div>
+        <div class="tile-desc">Caméras, biométrie & acquisition audio</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-tag">BARREGGRAPHES TÉLÉMÉTRIE (HARDWARE MONITOR)</div>
+  <div class="led-grid">
+    <div class="led-card">
+      <div class="led-top"><span>CPU (20 CORES)</span><span>17%</span></div>
+      <div class="led-val">17%</div>
+      <div class="bargraph-track">
+        <div class="segment lit"></div><div class="segment lit"></div><div class="segment"></div><div class="segment"></div><div class="segment"></div>
+        <div class="segment"></div><div class="segment"></div><div class="segment"></div><div class="segment"></div><div class="segment"></div>
+      </div>
+    </div>
+    <div class="led-card">
+      <div class="led-top"><span>RAM SYSTÈME</span><span>38%</span></div>
+      <div class="led-val">38%</div>
+      <div class="bargraph-track">
+        <div class="segment lit"></div><div class="segment lit"></div><div class="segment lit"></div><div class="segment lit"></div><div class="segment"></div>
+        <div class="segment"></div><div class="segment"></div><div class="segment"></div><div class="segment"></div><div class="segment"></div>
+      </div>
+    </div>
+    <div class="led-card">
+      <div class="led-top"><span>RTX 4070 TI</span><span>8%</span></div>
+      <div class="led-val">8%</div>
+      <div class="bargraph-track">
+        <div class="segment lit"></div><div class="segment"></div><div class="segment"></div><div class="segment"></div><div class="segment"></div>
+        <div class="segment"></div><div class="segment"></div><div class="segment"></div><div class="segment"></div><div class="segment"></div>
+      </div>
+    </div>
+    <div class="led-card">
+      <div class="led-top"><span>VRAM 12 GO</span><span>18%</span></div>
+      <div class="led-val">18%</div>
+      <div class="bargraph-track">
+        <div class="segment lit"></div><div class="segment lit"></div><div class="segment"></div><div class="segment"></div><div class="segment"></div>
+        <div class="segment"></div><div class="segment"></div><div class="segment"></div><div class="segment"></div><div class="segment"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Right Panel -->
+<div class="right-panel">
+  <div style="font-size: 11px; font-weight: 900; color: var(--hazard-amber); letter-spacing: 2px;">NŒUDS DE CALCUL</div>
+  <div class="box-node">
+    <span>OLLAMA LOCAL</span>
+    <span class="tag-warn">[STANDBY]</span>
+  </div>
+  <div class="box-node">
+    <span>QDRANT DB</span>
+    <span class="tag-warn">[OFFLINE]</span>
+  </div>
+  <div class="box-node">
+    <span>MINI-PC RELAIS</span>
+    <span class="tag-ok">[CONNECTED]</span>
+  </div>
+  <div class="box-node">
+    <span>RADAR WI-FI</span>
+    <span class="tag-ok">[SECURE]</span>
+  </div>
+
+  <div style="font-size: 11px; font-weight: 900; color: var(--hazard-amber); letter-spacing: 2px; margin-top: 14px;">MODÈLES ACTIFS</div>
+  <div class="box-node">
+    <span>QWEN3-14B</span>
+    <span class="tag-warn">8.2 GB</span>
+  </div>
+  <div class="box-node">
+    <span>QWEN2.5-VL-7B</span>
+    <span class="tag-warn">4.8 GB</span>
+  </div>
+  <div class="box-node">
+    <span>E5-SMALL</span>
+    <span class="tag-ok">118 MB</span>
+  </div>
+</div>
+</body>
+</html>
