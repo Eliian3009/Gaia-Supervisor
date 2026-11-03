@@ -364,6 +364,20 @@ Gaia-Supervisor/
 
 ---
 
+## 🎙️ Modèle Voix-à-Voix : Kyutai Moshi
+
+Gaia-Opal intègre le support du modèle **Moshi** (Kyutai) pour la voix-à-voix full-duplex :
+
+- **Latence** : 160-200ms (temps réel)
+- **Langue** : Bilingue FR/EN natif
+- **Full-duplex** : Écoute et parle en même temps, interruption naturelle
+- **Installation** : `pip install moshi` + `python -m moshi.server --hf-repo "kyutai/moshiko-pytorch-bf16"`
+- **Backend** : PyTorch (bf16) ou Rust/Candle (q8 pour 12GB VRAM)
+
+Documentation complète : [`docs/VOICE-TO-VOICE-MOSHI.md`](docs/VOICE-TO-VOICE-MOSHI.md)
+
+---
+
 ## 🤝 Contribution
 
 Voir [CONTRIBUTING.md](CONTRIBUTING.md).
